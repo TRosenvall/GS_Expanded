@@ -1,110 +1,159 @@
 # Contributing
 
-Issues and pull requests are welcome. If something is wrong, badly named or hard to find, [open an issue](https://github.com/PascalPixel/alchemy/issues); if you know the fix, send it.
+Issues and pull requests are welcome. If something is wrong, poorly named, or
+hard to follow, [open an issue](https://github.com/PascalPixel/alchemy/issues);
+if you know the fix, send a PR.
 
-Things you can help with:
+Ways you can help:
 
 - [Solve a fake match](#solving-a-fake-match)
 - [Give something a better name](#names)
 - [Make code easier to read](#code)
-- [Write or fix a comment](#comments), or answer one of the open questions
-- [Improve the guide](#the-guide)
-- [Fix a picture, a table or the build](#pictures-sound-text-and-tables)
+- [Write or fix a comment](#layout-and-comments), or answer an `XXX:` open
+  question
+- [Improve the documentation](#documentation)
+- [Fix an image, table, or build tool](#pictures-sound-text-and-tables)
 
-## What to work from
+## Clean-room sources
 
-Your own ROMs, this repository and public documentation. No other project’s Golden Sun work and no leaked code or development kits. Don’t commit, attach or share a ROM, original or modified.
+Work strictly from your own retail ROMs, this repository, and public
+documentation (such as GBATEK and SGL's manual). Do not use other projects'
+_Golden Sun_ decompilations/disassemblies, leaked source code, or proprietary
+SDKs. Never commit, attach, or distribute any ROM (original or modified).
 
-## Before you send a pull request
+## Verification before opening a PR
 
-Set up the build as the [README](README.md#build) says. Then:
-
-```bash
-make             # all twelve editions, each checked against the original ROM
-make test        # the tools' tests, the formatting and a check of every file
-```
-
-Alchemy is a matching decompilation, so `make` has to print OK twelve times. `make test` tells you which file is wrong and why. CI runs both on every push.
-
-More commands, for when you need them:
+Set up the build as described in [`README.md`](README.md#build), then run:
 
 ```bash
-make compare-tla-de   # one edition: tbs or tla, then ja en de es fr it
-make modern           # the C through a current GCC (needs arm-none-eabi-gcc)
-make test-linking     # adds a scene, a map and a resource, and checks that every name still links
-make help             # the rest
+make             # build all 12 editions and verify every SHA-1 against rom.sha1
+make test        # run build-tool tests, clang-format-20 checks, and ags-check
 ```
 
-If a build acts strangely after you switch branches or rename a file, delete `out/*/deps.mk` and `out/*/objects.mk` and build again.
+`make` must report `OK` for all twelve ROMs, and `make test` must pass with zero
+violations. CI runs both (plus `make modern`) on every push and pull request.
+
+Additional helpful targets:
+
+```bash
+make compare-tla-de   # build and verify one edition: {tbs,tla}-{ja,en,de,es,fr,it}
+make modern           # compile all 12 editions' C through GCC 13.2.1 (arm-none-eabi-gcc)
+make test-linking     # insert dummy scene/map/resource rows to verify symbol-based linking
+make help             # list all targets
+```
+
+If incremental builds behave strangely after switching branches or renaming
+files, delete `out/*/deps.mk` and `out/*/objects.mk` and rebuild.
 
 ## Code
 
-The source is C89 with the old compilers’ GNU extensions, written in the style of [SGL](https://www.infochunk.com/saturn/segahtml/sgl/sglr/), Sega’s Saturn library, which Camelot’s own system library is modelled on.
+The game source is C89 with 2000-era GNU extensions, styled after
+[SGL](https://www.infochunk.com/saturn/segahtml_en/sgl/sglr/), Sega's Saturn
+library on which Camelot modeled its system library.
 
-- Read data through structs and enums, and give a number a name once you know what it means.
-- Numbers are decimal, except where a programmer of the time wrote hex: flags, addresses, register bits and masks.
-- Types are SGL’s: `Uint8` to `Sint32`, `Bool` with `TRUE` and `FALSE`, `ON` and `OFF`, `OK` and `NG`. Fixed-point values are `toFIXED(0.3)` and angles `DEGtoANG(45)`. Positions are plain pixels.
-- A difference between editions has a name that says what it does, such as `LUCKY_DICE_HELP_AFTER_LOSS`, set per edition in the game’s `include/edition.h`. Ask for it with `#if FEATURE` or `WHEN(FEATURE, on, off)`. Text and layout that depend on the language use `JAPANESE_OR(ja, others)` and the other `<LANGUAGE>_OR` pickers, or `BY_LANGUAGE(ja, en, de, es, fr, it)`.
+- Access structured data through structs and enums, and replace magic numbers
+  with named constants once understood.
+- Use decimal for ordinary numbers; use hex where a programmer of the period
+  naturally would (bitmasks, hardware addresses, register bits, flags).
+- Use SGL types and macros: `Uint8`–`Sint32`, `Bool` (`TRUE`/`FALSE`),
+  `ON`/`OFF`, `OK`/`NG`, fixed-point `toFIXED(0.3)`, angles `DEGtoANG(45)`.
+  Plain pixel coordinates are plain integers.
+- Guard behavioral differences between editions with descriptive feature macros
+  in `games/<game>/include/edition.h` (e.g., `LUCKY_DICE_HELP_AFTER_LOSS`),
+  queried with `#if FEATURE` or `WHEN(FEATURE, on, off)`. Language-specific text
+  and layout use `JAPANESE_OR(ja, others)`, `<LANGUAGE>_OR`, or
+  `BY_LANGUAGE(ja, en, de, es, fr, it)`.
 
 ## Names
 
-A function’s name is two letters for the part that owns it, then its words: `fdActorGetById`, `btEffectRunCastingImpact`.
+Functions start with a two-letter subsystem prefix followed by `PascalCase`
+words (`fdActorGetById`, `btEffectRunCastingImpact`):
 
-| Prefix | Owner                                          |
-| ------ | ---------------------------------------------- |
-| `sy`   | the system library: `system/`, `sound/`        |
-| `bt`   | the battle engine: `battle/`, `battle_effect/` |
-| `fd`   | the field engine: `field/`                     |
-| `mn`   | the menu engine: `window/`, `menu/`, `shop/`   |
-| `gm`   | the game logic: `game/`                        |
-| `sc`   | a scene: `scene/`                              |
-| `db`   | the debug scenes: `debug/`                     |
+| Prefix | Subsystem                                                      |
+| ------ | -------------------------------------------------------------- |
+| `sy`   | System library and sound (`system/`, `sound/`)                 |
+| `bt`   | Battle engine and battle effects (`battle/`, `battle_effect/`) |
+| `fd`   | Field engine (`field/`)                                        |
+| `mn`   | Menu engine (`window/`, `menu/`, `shop/`)                      |
+| `gm`   | Game data and rules (`game/`)                                  |
+| `sc`   | Scene scripts (`scene/`)                                       |
+| `db`   | Debug scenes (`debug/`)                                        |
 
-Where SGL has the same call, the function takes SGL’s name: `sySetEvent`, `sySynch`, `syRotX`. [The system library’s page](games/tbs/src/system/README.md#the-calls) lists them.
+Where SGL defines the same routine, the system library uses SGL's name with `sy`
+in place of `sl` (`sySetEvent`, `sySynch`, `syRotX`; see
+[`games/tbs/src/system/README.md`](games/tbs/src/system/README.md#sgl-call-reference)).
 
-Globals and tables are the name alone (`TickCount`, `Formations`), types are capitals (`ACTOR`), fields and locals are `camelCase`, and constants are `UPPER_SNAKE_CASE`.
-
-Words are written out. The exceptions are the short forms modern C code commonly uses: `ptr`, `buf`, `src`, `dest`, `len`, `str`, `msg`, `init`, `min`, `max`, `num`, `tmp`, `err`, `ctx`, `args`, `info`, `pos`, `prev`, `addr`, `param` and `config`, and `i`, `j`, `k` for loop counters.
-
-A tick is one step of the game’s loop; a frame is one drawing of the screen.
-
-Pick a word from the game’s own English text first, then from what Game Boy Advance programmers already say, then plain English, and use one word for one thing. The glossaries in [`docs/tbs/glossary.md`](docs/tbs/glossary.md) and [`docs/tla/glossary.md`](docs/tla/glossary.md) hold the settled words.
+- **Globals & tables:** `PascalCase` (`TickCount`, `Formations`)
+- **Types (`struct`/`enum`/`typedef`):** `UPPER_SNAKE_CASE` (`ACTOR`, `UNIT`)
+- **Fields & locals:** `camelCase`
+- **Constants & macros:** `UPPER_SNAKE_CASE`
+- **Spelling:** Write words out in full, except standard C abbreviations (`ptr`,
+  `buf`, `src`, `dest`, `len`, `str`, `msg`, `init`, `min`, `max`, `num`, `tmp`,
+  `err`, `ctx`, `args`, `info`, `pos`, `prev`, `addr`, `param`, `config`, plus
+  `i`/`j`/`k` loop counters).
+- **Terminology:** Prefer _Golden Sun_'s English text first, then standard GBA
+  terms, then plain English — one word per concept. The glossaries in
+  [`docs/tbs/glossary.md`](docs/tbs/glossary.md) and
+  [`docs/tla/glossary.md`](docs/tla/glossary.md) hold the settled terms (for
+  example, a **tick** is one game-loop step; a **frame** is one hardware screen
+  refresh).
 
 ## Layout and comments
 
-Formatting is clang-format 20 with the repository’s [`.clang-format`](.clang-format): four spaces for each level, braces on their own lines, and declarations, assignments, macros and comments lined up. `make test` checks it.
+Formatting uses **clang-format 20** with [`.clang-format`](.clang-format):
+4-space indentation, Allman braces, and aligned declarations, assignments,
+macros, and trailing comments. `make test` enforces formatting.
 
-A comment says what the code does for the game, and is written with `//`, one paragraph wrapped at 100 columns. Only a comment inside a multi-line macro, or with code after it, is `/* ... */`. These marks are used in the source:
+Write comments with `//` explaining _what the code does for the game_, wrapped
+to 100 columns. Reserve `/* ... */` for comments inside multi-line macros or
+inline with code. Standard annotations:
 
-| Mark                     | Meaning                                                     |
-| ------------------------ | ----------------------------------------------------------- |
-| `/* BUG: */`, `BUGFIX`   | The original’s bug, kept, with a fix behind a `FIX_` flag   |
-| `/* UB: */`, `UBFIX`     | The same for undefined behaviour                            |
-| `/* DEAD: */`            | Code the ROM keeps that can’t change the result             |
-| `Unused:`, `UNUSED`      | Something nothing reaches                                   |
-| `XXX:`                   | An open question, with what would settle it                 |
+| Marker                 | Meaning                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| `/* BUG: */`, `BUGFIX` | Preserved retail bug with an opt-in fix behind a `FIX_` flag       |
+| `/* UB: */`, `UBFIX`   | Preserved C undefined behavior with a clean version behind `UBFIX` |
+| `/* DEAD: */`          | Code kept for ROM matching that cannot affect runtime output       |
+| `Unused:`, `UNUSED`    | Code or data nothing in the game reaches                           |
+| `XXX:`                 | Open question describing what needs investigation                  |
 
-Answering an `XXX:` is a good first contribution: `grep -rn "XXX:" games`.
+Answering an `XXX:` is a great first contribution: `grep -rn "XXX:" games`.
 
 ## Solving a fake match
 
-A fake match is code bent into an odd shape so the old compiler produces the original’s instructions. Each one is marked with what the plain code would be:
+A fake match is C shaped awkwardly to force the historical compiler to emit
+matching machine code. Each is annotated with the clean intent:
 
 ```c
 /* FAKEMATCH(temporary): the bits held in a local; as *flags |= bits. */
 ```
 
-Find them with `grep -rn "FAKEMATCH(" games`. To solve one, write the plain form and run `make compare-tla-en`. If it still prints OK, remove the mark and run `make` for all twelve. If not, try other ways of writing the same thing: the order of declarations, the type of a local, an `if` turned around. Don’t replace a fake match with a worse kind (`signature` and `volatile` are the worst, `dead` the mildest).
+Find them with `grep -rn "FAKEMATCH(" games`. To solve one, write the clean form
+and test with `make compare-tla-en` (or the relevant edition). If it matches,
+remove the comment and verify all 12 editions with `make`. If not, experiment
+with declaration order, local types, or inverted branches — never trade a mild
+fake match (`dead`) for a severe one (`signature` or `volatile`).
 
-Assembly lives in `.s` files and in the `ASM_` macros of `include/system/asm.h`, and nowhere else.
+Inline assembly is restricted to `.s` files and the `ASM_` macros in
+`include/system/asm.h`.
 
-## The guide
+## Documentation
 
-Each folder has a `README.md` that explains what’s in it, and the longer pages are in [`docs/`](docs). [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com) is built from both. When you change how something works, change the page that describes it in the same pull request.
+Division overviews live in [`docs/`](docs) (`docs/tbs/` and `docs/tla/`), and
+per-folder guides live in each directory's `README.md` under `games/`
+(`ags-check` permits only `README.md` for markdown files under `games/` and
+`tools/`). [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com) builds
+directly from both — update the relevant page in the same pull request whenever
+you change documented behavior.
 
-## Pictures, sound, text and tables
+## Pictures, sound, text, and tables
 
-- A picture is an indexed PNG with its real palette, drawn the way the game shows it.
-- Sound is WAV and MIDI. Text is in the `.po` files under `text/`.
-- A table is a `.tsv`: a header line, one row per thing, decimal numbers.
-- No raw dumps and no blobs. A build tool is a small C program in `tools/` with tests, and it knows a file format, never this game.
+- **Pictures:** Indexed PNGs carrying their real GBA palettes, oriented as
+  displayed in game.
+- **Sound & text:** WAV samples, MIDI songs, and gettext `.po` files under
+  `games/<game>/text/`.
+- **Tables:** Tab-separated `.tsv` files with a lowercase header row, decimal
+  numbers, one value per cell, and no blank or comment lines (enforced by
+  `tools/ags-check`).
+- **Build tools:** Small standalone C utilities under `tools/` with unit tests,
+  encoding general file formats rather than hardcoding game-specific knowledge.
+  No raw binary blobs.
