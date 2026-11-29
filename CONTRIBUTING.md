@@ -81,7 +81,7 @@ words (`fdActorGetById`, `btEffectRunCastingImpact`):
 
 Where SGL defines the same routine, the system library uses SGL's name with `sy`
 in place of `sl` (`sySetEvent`, `sySynch`, `syRotX`; see
-[`games/tbs/src/system/README.md`](games/tbs/src/system/README.md#sgl-call-reference)).
+[`games/tbs/src/system/README.md`](games/tbs/src/system/README.md#sgl-lineage-and-call-reference)).
 
 - **Globals & tables:** `PascalCase` (`TickCount`, `Formations`)
 - **Types (`struct`/`enum`/`typedef`):** `UPPER_SNAKE_CASE` (`ACTOR`, `UNIT`)
