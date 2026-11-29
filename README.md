@@ -8,8 +8,8 @@ cartridge from readable C, assembly, and editable assets.
 
 Sprites and tilesets live as indexed PNGs. Dialogue lives in `.po` catalogs.
 Maps live as plain text `.tsv` tables, and music and sound effects live as MIDI
-and WAV files. You can read how every scene, battle, and menu works, or edit
-anything and build a working ROM in seconds.
+and WAV files. You can read how every scene, battle, and menu works and verify
+the reconstructed source directly against all twelve original cartridges.
 
 ## Documentation
 
@@ -62,14 +62,14 @@ make
 
 ## Repository layout
 
-| Path                                      | Contents                                                                                                                    |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [`games/README.md`](games/README.md)      | Documentation homepage and entry point for [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)                       |
-| [`games/tbs/`](games/tbs/README.md)       | ☀️ **The Broken Seal:** source code, maps, sprites, audio, text, and build rules                                            |
-| [`games/tla/`](games/tla/README.md)       | ⚓️ **The Lost Age:** source code, maps, sprites, audio, text, and build rules                                               |
-| [`games/common/`](games/common/README.md) | Nintendo GBA SDK flash and MusicPlayer2000 (`m4a`) sound libraries ([SDK notes](games/common/sdk/README.md))                |
-| `docs/tbs/`, `docs/tla/`                  | Architecture guides, modding cookbooks, and glossaries for each game                                                        |
-| `tools/`                                  | Host asset compilers and checkers (`ags-graphics`, `ags-audio`, `ags-music`, `ags-text`, `ags-overlays`, `ags-check`, etc.) |
+| Path                                      | Contents                                                                                                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`games/README.md`](games/README.md)      | Documentation homepage and entry point for [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)                                                 |
+| [`games/tbs/`](games/tbs/README.md)       | ☀️ **The Broken Seal:** source code, maps, sprites, audio, text, and build rules                                                                      |
+| [`games/tla/`](games/tla/README.md)       | ⚓️ **The Lost Age:** source code, maps, sprites, audio, text, and build rules                                                                         |
+| [`games/common/`](games/common/README.md) | Reconstructed flash and MusicPlayer2000 (`m4a`) routines matching the libraries linked into both cartridges ([SDK notes](games/common/sdk/README.md)) |
+| `docs/tbs/`, `docs/tla/`                  | Architecture guides, retail debug references, and glossaries for each game                                                                            |
+| `tools/`                                  | Host asset compilers and checkers (`ags-graphics`, `ags-audio`, `ags-music`, `ags-text`, `ags-overlays`, `ags-check`, etc.)                           |
 
 ## Contributing
 
