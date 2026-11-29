@@ -1,22 +1,28 @@
 # 🌋 The Alchemy Project
 
 The Alchemy Project reconstructs the complete source code of both Game Boy
-Advance Golden Sun games — ☀️ The Broken Seal (`tbs`) and ⚓️ The Lost Age
-(`tla`) — across all six retail languages (`ja`, `en`, `de`, `es`, `fr`, `it`).
-Every ROM builds byte-for-byte identical to the original cartridge from clean C,
-assembly, and editable assets (PNG, WAV, MIDI, `.po`, `.tsv`).
+Advance Golden Sun games: ☀️ Golden Sun: The Broken Seal (`tbs`) and ⚓️ Golden
+Sun: The Lost Age (`tla`). Every edition across all six retail languages (`ja`,
+`en`, `de`, `es`, `fr`, and `it`) compiles byte-for-byte into the original
+cartridge from readable C, assembly, and editable assets.
+
+Sprites and tilesets live as indexed PNGs. Dialogue lives in `.po` catalogs.
+Maps live as plain text `.tsv` tables, and music and sound effects live as MIDI
+and WAV files. You can read how every scene, battle, and menu works, or edit
+anything and build a working ROM in seconds.
 
 ## Documentation
 
 [![Alchemy's documentation on the interface: Isaac talks to Garet's sister in Vale, beside the guide's sidebar](https://alchemy.pascalpixel.com/docs.png)](https://alchemy.pascalpixel.com)
 
-Read the searchable documentation, rendered town/dungeon maps, and cross-linked
-C reference at **[alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)**.
+Read the searchable documentation, rendered town and dungeon maps, and
+cross-linked C reference at
+**[alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)**.
 
-You can also browse the docs directly in this repository: start at
-[`games/README.md`](games/README.md) (the site's homepage), jump into
+You can also browse the docs directly in this repository. Start at
+[`games/README.md`](games/README.md) (the site's homepage), jump straight into
 [`games/tbs/`](games/tbs/README.md) or [`games/tla/`](games/tla/README.md), or
-read the conceptual division guides under [`docs/`](docs).
+read the architecture guides under [`docs/`](docs).
 
 ## Build
 
@@ -36,7 +42,8 @@ sudo apt install build-essential binutils-arm-none-eabi git libpng-dev
 **Windows:** run `wsl --install` in PowerShell, restart, open **Ubuntu**, and
 follow the Linux step inside it.
 
-Then clone (including the `alchemy-gcc` compiler submodule) and build:
+Then clone the repository (including the `alchemy-gcc` compiler submodule) and
+build:
 
 ```bash
 git clone --recurse-submodules https://github.com/PascalPixel/alchemy
@@ -45,29 +52,29 @@ make
 ```
 
 - `make` builds the pinned compilers once (into `tools/out/compilers/`), builds
-  all twelve editions into `out/<edition>/<edition>.gba`, and verifies each
+  all twelve editions into `out/<edition>/<edition>.gba`, and checks each ROM
   against `rom.sha1`.
-- `make tbs-en` / `make tla-en` builds one edition (`tbs` or `tla`, then `ja`,
-  `en`, `de`, `es`, `fr`, or `it`); `make compare-tbs-en` also verifies its
-  SHA-1 checksum.
-- `make test` runs the host tool unit tests and naming checks (`ags-check`).
-  `make help` lists all targets.
+- `make tbs-en` or `make tla-en` builds one edition (`tbs` or `tla`, followed by
+  `ja`, `en`, `de`, `es`, `fr`, or `it`). Run `make compare-tbs-en` to verify
+  its SHA-1 checksum at the same time.
+- `make test` runs the host tool unit tests and naming checks (`ags-check`). Run
+  `make help` to see every target.
 
 ## Repository layout
 
 | Path                                      | Contents                                                                                                                    |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [`games/README.md`](games/README.md)      | Documentation homepage (entry point for [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com))                         |
-| [`games/tbs/`](games/tbs/README.md)       | ☀️ **The Broken Seal** — source, maps, sprites, audio, text, and build rules                                                |
-| [`games/tla/`](games/tla/README.md)       | ⚓️ **The Lost Age** — source, maps, sprites, audio, text, and build rules                                                   |
+| [`games/README.md`](games/README.md)      | Documentation homepage and entry point for [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)                       |
+| [`games/tbs/`](games/tbs/README.md)       | ☀️ **The Broken Seal:** source code, maps, sprites, audio, text, and build rules                                            |
+| [`games/tla/`](games/tla/README.md)       | ⚓️ **The Lost Age:** source code, maps, sprites, audio, text, and build rules                                               |
 | [`games/common/`](games/common/README.md) | Nintendo GBA SDK flash and MusicPlayer2000 (`m4a`) sound libraries ([SDK notes](games/common/sdk/README.md))                |
-| `docs/tbs/`, `docs/tla/`                  | Conceptual architecture guides, modding cookbooks, and glossaries for each game                                             |
+| `docs/tbs/`, `docs/tla/`                  | Architecture guides, modding cookbooks, and glossaries for each game                                                        |
 | `tools/`                                  | Host asset compilers and checkers (`ags-graphics`, `ags-audio`, `ags-music`, `ags-text`, `ags-overlays`, `ags-check`, etc.) |
 
 ## Contributing
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for
-matching guidelines, naming conventions, `BUGFIX`/`UBFIX` markers, and the
+matching guidelines, naming conventions, `BUGFIX` and `UBFIX` markers, and the
 `ags-check` verification standard.
 
 ## Acknowledgements
