@@ -60,7 +60,7 @@ make
 | [`games/README.md`](games/README.md)      | Documentation homepage (entry point for [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com))                         |
 | [`games/tbs/`](games/tbs/README.md)       | ☀️ **The Broken Seal** — source, maps, sprites, audio, text, and build rules                                                |
 | [`games/tla/`](games/tla/README.md)       | ⚓️ **The Lost Age** — source, maps, sprites, audio, text, and build rules                                                   |
-| [`games/common/`](games/common/README.md) | Shared headers, build templates, and Nintendo GBA SDK libraries ([SDK notes](games/common/sdk/README.md))                   |
+| [`games/common/`](games/common/README.md) | Nintendo GBA SDK flash and MusicPlayer2000 (`m4a`) sound libraries ([SDK notes](games/common/sdk/README.md))                |
 | `docs/tbs/`, `docs/tla/`                  | Conceptual architecture guides, modding cookbooks, and glossaries for each game                                             |
 | `tools/`                                  | Host asset compilers and checkers (`ags-graphics`, `ags-audio`, `ags-music`, `ags-text`, `ags-overlays`, `ags-check`, etc.) |
 
