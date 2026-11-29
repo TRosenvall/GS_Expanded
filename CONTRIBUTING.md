@@ -14,12 +14,11 @@ Ways you can help:
 - [Improve the documentation](#documentation)
 - [Fix an image, table, or build tool](#pictures-sound-text-and-tables)
 
-## Clean-room sources
+## What to work from
 
-Work strictly from your own retail ROMs, this repository, and public
-documentation (such as GBATEK and SGL's manual). Do not use other projects'
-_Golden Sun_ decompilations/disassemblies, leaked source code, or proprietary
-SDKs. Never commit, attach, or distribute any ROM (original or modified).
+Work from your own retail ROMs, this repository, and public technical references
+(such as GBATEK and SGL's manual). Never commit, attach, or distribute any ROM,
+original or modified.
 
 ## Verification before opening a PR
 
