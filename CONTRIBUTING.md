@@ -251,11 +251,12 @@ output templates call:
 ## Documentation
 
 Division overviews live in [`docs/`](docs) (`docs/tbs/` and `docs/tla/`), and
-per-folder guides live in each directory's `README.md` under `games/`
-(`ags-check` permits only `README.md` for markdown files under `games/` and
-`tools/`). [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com) builds
-directly from both — update the relevant page in the same pull request whenever
-you change documented behavior.
+per-folder guides live in each directory's `README.md` under `games/`. Those are
+the only Markdown files besides this guide and the root `README.md`, and
+`make test` checks it.
+[alchemy.pascalpixel.com](https://alchemy.pascalpixel.com) builds directly from
+both — update the relevant page in the same pull request whenever you change
+documented behavior.
 
 - **Reader:** A programmer opening this code for the first time, or one already
   in it looking for where something lives. A page gives the model of its
