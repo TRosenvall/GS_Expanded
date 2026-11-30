@@ -7,6 +7,7 @@ if you know the fix, send a PR.
 Ways you can help:
 
 - [Solve a fake match](#solving-a-fake-match)
+- [Write the C for code still in assembly](#assembly-or-c)
 - [Give something a better name](#names)
 - [Make code easier to read](#code)
 - [Write or fix a comment](#layout-and-comments), or answer an `XXX:` open
@@ -134,6 +135,22 @@ fake match (`dead`) for a severe one (`signature` or `volatile`).
 
 Inline assembly is restricted to `.s` files and the `ASM_` macros in
 `include/system/asm.h`.
+
+## Assembly or C
+
+Code is assembly only when an instruction in it is one that no pattern of the
+compiler used for that code can emit. Cite that instruction and its line in the
+routine's `Why assembly:` comment. Anything else is C still to be written, and
+its comment says so: matching C is the only proof that it was C. Find it with
+`grep -rn "C still to be written" games`.
+
+The authority is the compiler's machine description, read with the backend C its
+output templates call:
+
+- Thumb: alchemy-gcc's `gcc/config/arm/arm.md` (game C) and old_agbcc's
+  `agbcc/gcc/thumb.md` (the sound and flash libraries)
+- ARM: GCC 2.95.2's `arm/sources/gcc-2.95.2/gcc/config/arm/arm.md`, in
+  alchemy-gcc
 
 ## Documentation
 
