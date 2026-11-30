@@ -73,7 +73,7 @@ words (`fdActorGetById`, `btEffectRunCastingImpact`):
 | `sy`   | System library and sound (`system/`, `sound/`)                 |
 | `bt`   | Battle engine and battle effects (`battle/`, `battle_effect/`) |
 | `fd`   | Field engine (`field/`)                                        |
-| `mn`   | Menu engine (`window/`, `menu/`, `shop/`)                      |
+| `mn`   | Menus, windows and shops (`window/`, `menu/`, `shop/`)         |
 | `gm`   | Game data and rules (`game/`)                                  |
 | `sc`   | Scene scripts (`scene/`)                                       |
 | `db`   | Debug scenes (`debug/`)                                        |
