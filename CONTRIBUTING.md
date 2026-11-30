@@ -18,25 +18,75 @@ remains falls under the following headings:
 
 ## What to work from
 
-Alchemy is a clean-room reconstruction. All of its information derives from the
-project’s own cartridge dumps and from publicly available sources, such as
-Telago’s walkthroughs on GameFAQs
+All of Alchemy’s information derives from the project’s own cartridge dumps and
+from publicly available sources, such as Telago’s walkthroughs on GameFAQs
 ([Golden Sun](https://gamefaqs.gamespot.com/gba/468548-golden-sun/faqs/39216),
 [The Lost Age](https://gamefaqs.gamespot.com/gba/561356-golden-sun-the-lost-age/faqs/44287)),
 [GBATEK](https://problemkaputt.de/gbatek.htm) and
 [Sega’s SGL manual](https://www.infochunk.com/saturn/segahtml_en/sgl/sglr/). No
-ROM, original or modified, is ever to be committed, attached, or distributed.
+ROM, original or modified, is ever to be committed, attached, or distributed,
+and no leaked source code or development material is ever to be consulted.
+
+## Background
+
+### Subject
+
+The games’ source code has never been published. They are two connected
+role-playing games, of 201 and 325 scenes on cartridges of 8 MB and 16 MB, a
+scale comparable to home-console titles of the period. Both run on a single
+custom engine that achieves pseudo-3D effects on a 16.8 MHz handheld with no 3D
+graphics hardware.
+
+### Method
+
+Routines were rewritten in C until compilers of the period reproduced the
+original machine code exactly. The whole is verified by building every edition
+and comparing it with its cartridge by checksum, as set out under
+[Building](#building).
+
+### Findings
+
+1. **Lineage.** Thirty-seven routines of the games’ system library correspond to
+   routines of [SGL](https://www.infochunk.com/saturn/segahtml_en/sgl/sglr/),
+   Sega’s library for the [Saturn](https://en.wikipedia.org/wiki/Sega_Saturn), a
+   platform for which Camelot had previously developed
+   [Shining Force III](https://en.wikipedia.org/wiki/Shining_Force_III). They
+   share its fixed-point format, its 65,536-unit angle, and its 12-word matrix,
+   with the bookkeeping reduced to fit 32 KB of fast memory
+   ([comparison](games/tbs/src/system/README.md#sgl-lineage-and-call-reference)).
+2. **Compiler.** The games appear to have been compiled with a development
+   snapshot of [GCC](https://en.wikipedia.org/wiki/GNU_Compiler_Collection) 2.96
+   from July 2000, a line the GCC project
+   [never released](https://gcc.gnu.org/gcc-2.96.html). The identification rests
+   on earlier public work by Tarpman, Karathan, and Coaltergeist.
+3. **Architecture.** Cutscenes, menus, and battles are written as straight-line
+   C: a single blocking call advances the game by one tick, and an engine loop
+   starts each mode of play from a clean state
+   ([the engine guide](docs/tbs/engine.md)).
+4. **The sequel.** The Lost Age is a direct evolution of the first game’s code,
+   and two pieces of that code show that it was forked from the Japanese edition
+   ([comparison of the two games](docs/tla/sequel.md)).
+5. **Development tools.** Camelot’s debug mode and its test rooms, ten in the
+   first game and twelve in the second, remain on the retail cartridges behind a
+   single flag ([first game](docs/tbs/debug.md),
+   [second game](docs/tla/debug.md)).
+
+### Limitations
+
+- A match shows that the compiled bytes agree. It does not show that the source
+  reads as Camelot wrote it: identifiers, comments, and the arrangement of files
+  are the project’s own, since none survive in a cartridge.
+- A small part of the code remains in assembly, and some of the C is still
+  shaped to satisfy the compiler. Both are marked in the source, as described
+  under [Solving a fake match](#solving-a-fake-match) and
+  [Assembly or C](#assembly-or-c).
+- The lineage and the compiler are inferred from the code. Neither is documented
+  by the games’ makers.
 
 ## Building
 
 Building is the means by which the source is verified: each edition must be
 identical to its original cartridge, as compared by SHA-1.
-
-Matching means that the compiled bytes agree; it does not mean that the work is
-finished. A small part of the code remains in assembly, and some of the C is
-still shaped to satisfy the compiler. Both are marked in the source, as
-described under [Solving a fake match](#solving-a-fake-match) and
-[Assembly or C](#assembly-or-c).
 
 The reconstruction is held entirely in readable formats: C and a little assembly
 for the code, PNG for images, gettext catalogues for dialogue, tab-separated
