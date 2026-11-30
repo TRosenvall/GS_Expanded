@@ -17,9 +17,14 @@ Ways you can help:
 
 ## What to work from
 
-Work from your own retail ROMs, this repository, and public technical references
-(such as GBATEK and SGL's manual). Never commit, attach, or distribute any ROM,
-original or modified.
+Alchemy is a clean-room matching decompilation: all of its information comes
+from our own cartridge dumps and publicly available information, such as
+Telago's walkthroughs on GameFAQs
+([The Broken Seal](https://gamefaqs.gamespot.com/gba/468548-golden-sun/faqs/39216),
+[The Lost Age](https://gamefaqs.gamespot.com/gba/561356-golden-sun-the-lost-age/faqs/44287)),
+[GBATEK](https://problemkaputt.de/gbatek.htm) and a
+[mirror of Sega's SGL manual](https://docs.exodusemulator.com/Archives/SSDDV25/segahtml/).
+Never commit, attach, or distribute any ROM, original or modified.
 
 ## Verification before opening a PR
 
@@ -203,8 +208,8 @@ Plain C, needing no tag:
   `system_call.h`).
 - A macro or inline helper shared by four or more sites of one kind, where one
   definition with no device in it gives the same code at every site in every
-  edition. A helper below that bar, or whose sites share nothing but the need
-  to match, keeps its tag: wrapping a device removes no fake match.
+  edition. A helper below that bar, or whose sites share nothing but the need to
+  match, keeps its tag: wrapping a device removes no fake match.
 
 Code whose own instructions are in the ROM but cannot change the result is
 Camelot's: write it as the ROM has it and mark it `// DEAD:`; leaving it out is
@@ -287,12 +292,12 @@ you change documented behavior.
   concept emoji (🏡 the field, ⚔️ a battle, 🎲 Lucky Dice, 🎰 Lucky Wheels, 🚩 a
   flag, 🎵 music, 📣 a sound effect), show a structure or order no recording
   can. Never a hand-drawn picture or a data dump.
-- **Pages and links:** A folder's README is its page, with a unique `#`
-  heading. Link a glossary word at its first use, once; where a word comes from
-  is said only in the glossary's `Evidence:` lines and a folder's `## Evidence`.
-  Prose names the games, never ☀️ or ⚓️, and cites no rule. Rename a heading
-  other pages link to only together with those links. The site's settings live
-  with the site, never as markup in the source.
+- **Pages and links:** A folder's README is its page, with a unique `#` heading.
+  Link a glossary word at its first use, once; where a word comes from is said
+  only in the glossary's `Evidence:` lines and a folder's `## Evidence`. Prose
+  names the games, never ☀️ or ⚓️, and cites no rule. Rename a heading other
+  pages link to only together with those links. The site's settings live with
+  the site, never as markup in the source.
 
 ## Pictures, sound, text, and tables
 
@@ -312,9 +317,9 @@ you change documented behavior.
   byte-identical output and don't grow.
 - **Build tools:** Small standalone C utilities under `tools/` with unit tests,
   encoding general file formats rather than hardcoding game-specific knowledge;
-  no other language beyond a command line, and tooling nothing needs is
-  removed. Every file an encoder reads is a prerequisite of its rule. No raw
-  binary blobs, and every rule of the Makefile can be read.
+  no other language beyond a command line, and tooling nothing needs is removed.
+  Every file an encoder reads is a prerequisite of its rule. No raw binary
+  blobs, and every rule of the Makefile can be read.
 
 The repository is short C files, pictures, music and tiny tools, as pret's are:
 
@@ -326,5 +331,5 @@ The repository is short C files, pictures, music and tiny tools, as pret's are:
   no per-asset recipe files, no stored offsets or sizes, one rule for each kind
   of asset.
 - Notes and plans stay out of the repository.
-- Add no file, table, section or line to look thorough; every new file says
-  what reads it.
+- Add no file, table, section or line to look thorough; every new file says what
+  reads it.
