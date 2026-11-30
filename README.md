@@ -42,18 +42,22 @@ sudo apt install build-essential binutils-arm-none-eabi git libpng-dev
 **Windows:** run `wsl --install` in PowerShell, restart, open **Ubuntu**, and
 follow the Linux step inside it.
 
-Then clone the repository (including the `alchemy-gcc` compiler submodule) and
-build:
+Then clone Alchemy and its compilers,
+[alchemy-gcc](https://github.com/PascalPixel/alchemy-gcc), side by side, install
+the compilers into Alchemy (once), and build:
 
 ```bash
-git clone --recurse-submodules https://github.com/PascalPixel/alchemy
+git clone https://github.com/PascalPixel/alchemy
+git clone https://github.com/PascalPixel/alchemy-gcc
+make -C alchemy-gcc install
 cd alchemy
 make
 ```
 
-- `make` builds the pinned compilers once (into `tools/out/compilers/`), builds
-  all twelve editions into `out/<edition>/<edition>.gba`, and checks each ROM
-  against `rom.sha1`.
+- `make -C alchemy-gcc install` builds the compilers, the assembler and libgcc,
+  and copies them into `alchemy/tools/alchemy-gcc/`, as pret installs agbcc.
+- `make` builds all twelve editions into `out/<edition>/<edition>.gba` and
+  checks each ROM against `rom.sha1`.
 - `make tbs-en` or `make tla-en` builds one edition (`tbs` or `tla`, followed by
   `ja`, `en`, `de`, `es`, `fr`, or `it`). Run `make compare-tbs-en` to verify
   its SHA-1 checksum at the same time.
