@@ -189,9 +189,11 @@ fake match (`dead`) for a severe one (`signature` or `volatile`).
 
 Assembly is in `.s` files, or inline in the system library function that does
 the work, in the header that declares it (`syDMAXCopy`, `syUnitMatrix`,
-`syMulFXArm`, `BiosStop`), as SGL's headers have it. The asm that is there only
-to steer the compiler, a local pinned to a register or a statement that emits
-nothing, is a fake match: the `ASM_` macros in `include/system/asm.h`.
+`syMulFXArm`, `BiosStop`), as SGL's headers have it: we think Camelot kept these
+as a small library of inline functions mirroring SGL's. Every asm in the C is
+still a fake match and carries a `FAKEMATCH(asm)` tag. The asm that is there
+only to steer the compiler, a local pinned to a register or a statement that
+emits nothing, is the `ASM_` macros in `include/system/asm.h`.
 
 ## Assembly or C
 
