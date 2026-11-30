@@ -1,42 +1,77 @@
-# 🌋 The Alchemy Project
+# <img src="https://alchemy.pascalpixel.com/icon.svg" width="32" height="32" alt="The Alchemy Project"> The Alchemy project
 
-The Alchemy Project reconstructs the complete source code of both Game Boy
-Advance Golden Sun games: ☀️ Golden Sun: The Broken Seal (`tbs`) and ⚓️ Golden
-Sun: The Lost Age (`tla`). Every edition across all six retail languages (`ja`,
-`en`, `de`, `es`, `fr`, and `it`) compiles byte-for-byte into the original
-cartridge from readable C, assembly, and editable assets.
+The Alchemy project reconstructs the source code of both Golden Sun games on
+Game Boy Advance for study and preservation. It is a 100% matching
+decompilation.
 
-Sprites and tilesets live as indexed PNGs. Dialogue lives in `.po` catalogs.
-Maps live as plain text `.tsv` tables, and music and sound effects live as MIDI
-and WAV files. You can read how every scene, battle, and menu works and verify
-the reconstructed source directly against all twelve original cartridges.
+Camelot Software Planning created these games between 2000 and 2003, and their
+source code was never released. They are two connected role-playing games on one
+custom engine, with pseudo-3D effects running on a 16.8 MHz handheld that has no
+3D graphics chip. Their scale is enormous, a match for the JRPGs on home
+consoles of the time.
+
+Before these games, Camelot had made Shining Force III for the Sega Saturn, and
+a lot of the code’s design seems to carry forward from SGL, Sega’s library for
+the Saturn, rewritten for the Game Boy Advance. That makes them a brilliant case
+study in how games were made at the time.
+
+You can study how every scene, battle, and menu works, because everything is
+kept as readable source:
+
+- Code is in C (`.c`, `.h`), with a little assembly (`.s`).
+- Sprites and tilesets are images (`.png`).
+- Dialogue is in translation catalogs (`.po`).
+- Maps are plain text tables (`.tsv`).
+- Music is MIDI (`.mid`).
+- Sound effects are WAV (`.wav`).
+
+Alchemy is for reading and study. Nintendo re-released both games on Nintendo
+Switch Online in 2024, and that is the way to play them.
 
 ## Documentation
 
-[![Alchemy's documentation on the interface: Isaac talks to Garet's sister in Vale, beside the guide's sidebar](https://alchemy.pascalpixel.com/docs.png)](https://alchemy.pascalpixel.com)
+[![Alchemy’s documentation on the field menus: Isaac opens the menu in Vale, above a diagram of what opens each menu, beside the guide’s sidebar](https://alchemy.pascalpixel.com/docs.png)](https://alchemy.pascalpixel.com)
 
-Read the searchable documentation, rendered town and dungeon maps, and
-cross-linked C reference at
+How the games work is written down too: searchable guides, every town and
+dungeon as a rendered map, and a cross-linked C reference, at
 **[alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)**.
 
 You can also browse the docs directly in this repository. Start at
-[`games/README.md`](games/README.md) (the site's homepage), jump straight into
-[`games/tbs/`](games/tbs/README.md) or [`games/tla/`](games/tla/README.md), or
-read the architecture guides under [`docs/`](docs).
+[`games/README.md`](games/README.md).
 
 ## Build
+
+The project covers both games in each of the six languages they were released
+in:
+
+| Edition  | Title                             | Language | Year |
+| -------- | --------------------------------- | -------- | ---- |
+| `tbs-ja` | 黄金の太陽 開かれし封印           | 日本語   | 2001 |
+| `tbs-en` | Golden Sun                        | English  | 2001 |
+| `tbs-de` | Golden Sun                        | Deutsch  | 2002 |
+| `tbs-es` | Golden Sun                        | Español  | 2002 |
+| `tbs-fr` | Golden Sun                        | Français | 2002 |
+| `tbs-it` | Golden Sun                        | Italiano | 2002 |
+| `tla-ja` | 黄金の太陽 失われし時代           | 日本語   | 2002 |
+| `tla-en` | Golden Sun: The Lost Age          | English  | 2003 |
+| `tla-de` | Golden Sun: Die vergessene Epoche | Deutsch  | 2003 |
+| `tla-es` | Golden Sun: La Edad Perdida       | Español  | 2003 |
+| `tla-fr` | Golden Sun: L’âge perdu           | Français | 2003 |
+| `tla-it` | Golden Sun: L’era perduta         | Italiano | 2003 |
+
+To build it, start with what your system needs:
+
+**Linux** (Debian or Ubuntu; install the equivalent packages on other distros):
+
+```bash
+sudo apt install build-essential binutils-arm-none-eabi git libpng-dev
+```
 
 **macOS**, with [Homebrew](https://brew.sh):
 
 ```bash
 xcode-select --install
 brew install arm-none-eabi-binutils libpng
-```
-
-**Linux** (Debian or Ubuntu; install the equivalent packages on other distros):
-
-```bash
-sudo apt install build-essential binutils-arm-none-eabi git libpng-dev
 ```
 
 **Windows:** run `wsl --install` in PowerShell, restart, open **Ubuntu**, and
@@ -64,22 +99,11 @@ make
 - `make test` runs the host tool unit tests and naming checks (`ags-check`). Run
   `make help` to see every target.
 
-## Repository layout
-
-| Path                                      | Contents                                                                                                                                              |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`games/README.md`](games/README.md)      | Documentation homepage and entry point for [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)                                                 |
-| [`games/tbs/`](games/tbs/README.md)       | ☀️ **The Broken Seal:** source code, maps, sprites, audio, text, and build rules                                                                      |
-| [`games/tla/`](games/tla/README.md)       | ⚓️ **The Lost Age:** source code, maps, sprites, audio, text, and build rules                                                                         |
-| [`games/common/`](games/common/README.md) | Reconstructed flash and MusicPlayer2000 (`m4a`) routines matching the libraries linked into both cartridges ([SDK notes](games/common/sdk/README.md)) |
-| `docs/tbs/`, `docs/tla/`                  | Architecture guides, retail debug references, and glossaries for each game                                                                            |
-| `tools/`                                  | Host asset compilers and checkers (`ags-graphics`, `ags-audio`, `ags-music`, `ags-text`, `ags-overlays`, `ags-check`, etc.)                           |
-
 ## Contributing
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for
-matching guidelines, naming conventions, `BUGFIX` and `UBFIX` markers, and the
-`ags-check` verification standard.
+Issues and pull requests are welcome. If something is wrong, poorly named, or
+hard to follow, say so. [CONTRIBUTING.md](CONTRIBUTING.md) lists the ways to
+help and the checks a change has to pass.
 
 ## Acknowledgements
 
@@ -90,11 +114,11 @@ project; neither company is involved with it or endorses it.
 Alchemy builds on the following public work and references:
 
 - [pret](https://github.com/pret), whose decompilations set the standard, and
-  whose [agbcc](https://github.com/pret/agbcc) builds the games' sound and save
+  whose [agbcc](https://github.com/pret/agbcc) builds the games’ sound and save
   code.
-- [GBATEK](https://problemkaputt.de/gbatek.htm), nocash's hardware reference,
+- [GBATEK](https://problemkaputt.de/gbatek.htm), nocash’s hardware reference,
   for GBA hardware names and ARM7TDMI timings.
-- [SGL](https://www.infochunk.com/saturn/segahtml_en/sgl/sglr/), Sega's engine
+- [SGL](https://www.infochunk.com/saturn/segahtml_en/sgl/sglr/), Sega’s library
   for the Saturn, whose names and layout the code follows.
 - Tarpman, Karathan, and Coaltergeist, for earlier public work identifying the
   GCC 2.96 compiler snapshot and `-fcall-used-r4`.
