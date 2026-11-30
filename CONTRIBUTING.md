@@ -133,8 +133,11 @@ remove the comment and verify all 12 editions with `make`. If not, experiment
 with declaration order, local types, or inverted branches — never trade a mild
 fake match (`dead`) for a severe one (`signature` or `volatile`).
 
-Inline assembly is restricted to `.s` files and the `ASM_` macros in
-`include/system/asm.h`.
+Assembly is in `.s` files, or inline in the system library function that does
+the work, in the header that declares it (`syDMAXCopy`, `syUnitMatrix`,
+`syMulFXArm`, `BiosStop`), as SGL's headers have it. The asm that is there only
+to steer the compiler, a local pinned to a register or a statement that emits
+nothing, is a fake match: the `ASM_` macros in `include/system/asm.h`.
 
 ## Assembly or C
 
