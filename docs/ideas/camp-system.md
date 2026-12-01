@@ -259,6 +259,15 @@ forest, beach, shallows, desert, snowfield and others), which is what the genera
   blank map, using the engine's existing map-copying. Open: whether the dice are seeded by the
   tile's position (the same spot always gives the same camp) or rolled fresh each night.
 
+**Decided, 1 December 2026:** "The camp should be new every time you visit a spot I think". So a
+camp is not tied to the tile it was made on: camping twice in one place gives two different
+camps, drawn for that land.
+
+(Claude's notes, not decided: the scripted camps, such as Garet's halt on the way to Vault, are
+hand-made and so always the same. A camp left in the middle of a stay is the same camp when the
+player comes back to it from its outskirts or its dungeon; "new" means the next time camp is
+made. Whether a Djinni's campsite is also new each time, or a fixed place, has not been said.)
+
 ### Controls
 
 - **R opens a wheel of Psynergy,** in place of one fixed shortcut, to switch between several.
