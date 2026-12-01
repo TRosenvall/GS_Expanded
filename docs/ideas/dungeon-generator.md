@@ -57,7 +57,7 @@ Notes (Claude's, not decided):
 - **Battles as the clock fits a ruling already made.** The camp design says the World Map is
   timeless. Counting battles gives the world a clock without a calendar, and a player who grinds
   is also the player who makes the world harder and richer, which balances itself.
-- **Which battles count** needs deciding: every battle anywhere, or only those in the villain's
+- **Which battles count** (decided below: any battle anywhere that is not run from) was open: every battle anywhere, or only those in the villain's
   region. Anywhere means the world keeps moving while the player is elsewhere, which seems to be
   the intent. Battles the party runs from probably should not count.
 - **The cap on active dungeons also fixes the save cost.** Each active villain needs a place, a
@@ -68,7 +68,7 @@ Notes (Claude's, not decided):
   four strengths of the same creature under different colours. A villain's tier can choose which
   member of its family appears nearby, with no formula for scaling an enemy's numbers. That also
   gives the cap a simple form: never a family member above the party's level.
-- **Whose level the cap reads** needs deciding: the highest in the party, the average, or the
+- **Whose level the cap reads** (decided below: the average) was open: the highest in the party, the average, or the
   lowest. The lowest protects a new member; the highest keeps rewards worth having.
 - **A cap, not a match.** If nearby enemies always rise to the party's level, levelling stops
   meaning anything. Villains raise an area towards the cap over many battles, and a defeated

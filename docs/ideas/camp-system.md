@@ -234,10 +234,11 @@ Rough mapping onto the expanded cartridge, to be refined against the actual repo
   (Current lean: never critical.)
 - Rest rules at camp: full restore, or partial PP so inns stay relevant?
 - How does the cap interact with the merged game's larger roster (TLA-era 8 characters): N
-  provisions across active party only, or whole roster?
+  provisions across active party only, or whole roster? **Answered 1 December 2026: the whole
+  roster.**
 - Are camps strictly safe, or do rare night events (raids, story ambushes) exist?
 - Do forced story camps (e.g. scripted nights) reuse this system so it's load-bearing for the
-  narrative too?
+  narrative too? **Answered 1 December 2026: yes, starting with the first camp in each book.**
 - Cooking recipes: discovered by experiment, taught by visitors, or both?
 
 ## Additions, 1 December 2026
@@ -256,8 +257,8 @@ forest, beach, shallows, desert, snowfield and others), which is what the genera
   and outskirts beyond it that hold the forage spots, puzzles and anything a quest needs.
 - Proposed build: assemble each camp from hand-made pieces (clearings, edges that match the
   surroundings, puzzle pieces built whole so they are always solvable, dressing) stamped into a
-  blank map, using the engine's existing map-copying. Open: whether the dice are seeded by the
-  tile's position (the same spot always gives the same camp) or rolled fresh each night.
+  blank map, using the engine's existing map-copying. Whether the dice are seeded by the
+  tile's position or rolled fresh each night was open, and is decided just below.
 
 **Decided, 1 December 2026:** "The camp should be new every time you visit a spot I think". So a
 camp is not tied to the tile it was made on: camping twice in one place gives two different
@@ -285,8 +286,9 @@ is in camp, at an unhurried pace.
 
 - **Each day in camp costs one more provision.** The party can stay as long as it can feed itself,
   by foraging there or by going back to a town for more.
-- Open: what happens at dawn with no provision left; whether the clock stops during conversations
-  and menus so reading is never taxed; how long a day is.
+- What happens at dawn with no provision left, whether the clock stops during conversations and
+  menus, and how long a day is were open here. All three are decided under "Visitors arrive
+  while you are away, and the camp's clock" below.
 
 ### Camps yield quests
 
@@ -657,8 +659,8 @@ Notes (Claude's, not decided):
   of play, about ten of daylight and seven of night with dusk and dawn between. At that length
   the twelve-day stay is four hours.
 - **How long a day is** sets everything else. Twelve days at ten minutes each is two hours in one
-  camp. Whether the clock runs during conversations and menus is still open from "Time passes in
-  camp" above.
+  camp. Whether the clock runs during conversations and menus is decided at the end of this
+  list.
 - **It changes the original design's "nighttime by default".** A camp is now made at dusk and can
   see several mornings. The World Map stays timeless, so the ruling that day and night belong to
   camp still holds.
