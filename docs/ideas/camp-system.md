@@ -417,6 +417,36 @@ Notes on that (Claude's, not decided, and from memory):
 - With both books in one ROM, a player meets them at the fire in Book 1 and hears them remembered
   in Book 2. That is something only this build can do.
 
+### Alex keeps the parties apart
+
+The user's idea, 1 December 2026: "I think it also gives room for Alex's motivations to shine
+through from the beginning. If perhaps there is an opportunity from time to time from the two
+parties to almost meet, and the player can see that Saturos actually puts himself in danger to
+save someone. Or they hear word from other visitors at camp of that party's generosity. But
+whenever the player almost has an opportunity to catch and discuss with Saturos and Menardi, Alex
+appears and intervenes in a way that paints himself as generous or good or helpful, but seems to
+always prevent the two parties from meeting."
+
+Notes on that (Claude's, not decided):
+
+- **It needs a kind of camp of its own, the near miss.** The other party's fire is in sight, or
+  a visitor has just come from it. These are placed by story progress, a few in each book, so
+  that it reads as a pattern and not as teasing.
+- **Alex's help should be real.** A provision, a healing, a warning about the road ahead that
+  turns out true. The player comes out ahead every time. The only cost is that by morning the
+  other fire is cold. Nothing he does is hostile, so nothing in the original story has to change.
+- **The player works it out; the party does not say it.** His motive stays unspoken until Book 2
+  reveals it, as the originals have it. On a second playthrough every gift reads as a delay.
+- **Mia is the one who knows him.** Her camp conversations are where unease can grow without
+  anyone naming it: he was never this generous at home.
+- **Book 2 gives the payoff.** The originals' whole conflict between Isaac and Felix is a
+  conversation that does not happen until Jupiter Lighthouse. If Alex is who kept it from
+  happening, at camp after camp in both books, the misunderstanding stops being a contrivance and
+  becomes his work. He does the same there with Karst and Agatio.
+- **What the visitors report** (Saturos putting himself in danger for someone, the party's
+  generosity) belongs to the travellers and locals pools: a line or two from people who have no
+  reason to lie.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
