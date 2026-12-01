@@ -495,6 +495,12 @@ Notes (Claude's, not decided, and from memory):
   would help: islets become landings where a camp is made on the shore, and the ship's deck could
   itself be a place to camp at sea.
 
+The user, on the ship's deck as a camp: "That lets looking at the waves fill the role of looking
+into the fire". So at sea the water is where Psynergy is reshaped, as the fire is on land.
+(Claude's note: the two could feel different without working differently. The fire is the hearth
+and Mars; the sea is Mercury and belongs to Piers and Lemuria, which gives him the place at camp
+that Garet has on land.)
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
