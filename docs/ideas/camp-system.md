@@ -598,6 +598,46 @@ Notes (Claude's, not decided):
   that the story itself calls; a visitor's quest should wait and never expire; and a story
   visitor who was due stays due until the next camp, whenever that is.
 
+The user then agreed to all four notes above ("Yes, exactly on all of those"), so they are
+decided: who comes is chosen after the roll, with story ahead of quest ahead of merchant; quests
+wait and never expire; no camp is needed for the story except the scripted ones; a story visitor
+who was due stays due.
+
+### Visitors arrive while you are away, and the camp's clock
+
+The user, 1 December 2026: "An addendum to the visitors in camp rule — while the player is
+exploring away from camp, visitors may arrive. I'd like camps to be on a real world timer with a
+day/night cycle. Each day requires one provision. So if the camp comes with three or four
+collectible provisions which is more of an endgame amount, and you have all 8 party members, you
+can stay in the camp for close to 12 full days."
+
+Decided:
+
+- **A visitor can arrive while the player is out exploring** around the camp, and is there on
+  their return.
+- **Camp time runs on a real timer, with day and night.** Each day takes one provision.
+- **The length of a stay is what the party carries plus what the camp holds.** Eight members with
+  one provision each, and three or four to find in a late-game camp, is close to twelve days.
+
+Notes (Claude's, not decided):
+
+- **This settles one of the design's open questions.** The cap counts the whole roster, all
+  eight, and not only the four in the active party.
+- **"Real timer" is taken here to mean time spent in the camp,** counted by the game while it
+  runs, and not the calendar. A Game Boy Advance has no clock of its own, and the project's rule
+  is no emulator-only features. If the calendar was meant (time passing while the game is off),
+  it needs saying, because it is a different and harder thing.
+- **How long a day is** sets everything else. Twelve days at ten minutes each is two hours in one
+  camp. Whether the clock runs during conversations and menus is still open from "Time passes in
+  camp" above.
+- **It changes the original design's "nighttime by default".** A camp is now made at dusk and can
+  see several mornings. The World Map stays timeless, so the ruling that day and night belong to
+  camp still holds.
+- **The visitor roll can be taken once a day,** at dusk, in place of once a camp. The growing
+  chance then works across a long stay as it does across several short ones.
+- **What happens at dawn with no provision left** is still open: the camp breaks by itself, or
+  the party wakes unrested.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
