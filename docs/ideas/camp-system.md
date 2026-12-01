@@ -447,6 +447,32 @@ Notes on that (Claude's, not decided):
   generosity) belongs to the travellers and locals pools: a line or two from people who have no
   reason to lie.
 
+Agreed in the same conversation: the player gets there first once. One camp where the party
+arrives before Alex and has a few guarded lines with Menardi before he turns up, so the other
+near misses feel earned. The user: "Be tough to pull off, but yeah."
+
+The user, continuing: "I do think it's interesting that even Karst and Agatio praise Saturos and
+Menardi. I just need some way to fit the tone of Mercury lighthouse into things".
+
+Notes on Mercury Lighthouse (Claude's, not decided, and from memory; check the scene in the
+replay):
+
+- **It can be the one meeting Alex allows.** Every near miss before it, he prevents. This one he
+  lets happen, because of where it is: on top of a Mercury lighthouse, where Saturos is at his
+  weakest and Alex at his strongest, with the beacon just lit and no time to talk. Then he stands
+  by and lets Saturos lose. The scene is unchanged; the camps before it change what it means.
+- **The conversation there is about Alex.** Mia's anger is at him and at what was done to her
+  clan's lighthouse. Nobody asks Saturos why. Alex being the subject is itself the interruption.
+- **It fits the rule already written for Saturos.** He warned the party at Sol Sanctum. They
+  followed. Mercury is him not yielding, and choosing to fight alone on the worst ground he could
+  have picked, which is the over-reliance on strength.
+- **It turns the arc.** Before Mercury, talking is possible and Alex has to work to prevent it.
+  After it, Saturos has been beaten by children and will not talk at all, so Alex has less to do.
+  Menardi, who was not there, becomes the one who might, which is where the camp the player
+  reaches first belongs.
+- **Karst and Agatio's praise in Book 2** then lands on someone the player met. It is no longer
+  the first sign that there was more to them.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
