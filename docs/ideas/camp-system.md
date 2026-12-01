@@ -240,6 +240,51 @@ Rough mapping onto the expanded cartridge, to be refined against the actual repo
   narrative too?
 - Cooking recipes: discovered by experiment, taught by visitors, or both?
 
+## Additions, 1 December 2026
+
+Tarosie's later thinking, from conversation. Where it differs from the design above, this is the
+newer view; the points marked "open" are Claude's questions, not decisions.
+
+### Camps are generated
+
+No fixed pool of campsites. A camp is assembled when the party makes camp, from the World Map tile
+underfoot. The game already labels every World Map tile with a region (Book 1 has eight: Vale–Vault,
+Bilibin–Kolima, Fuchin, Xian–Altin, Kalay, Tolbi, Suhalla, the snowfield) and a terrain (grassland,
+forest, beach, shallows, desert, snowfield and others), which is what the generator reads.
+
+- **The camp itself is small; the land around it can be explored.** A core clearing with the fire,
+  and outskirts beyond it that hold the forage spots, puzzles and anything a quest needs.
+- Proposed build: assemble each camp from hand-made pieces (clearings, edges that match the
+  surroundings, puzzle pieces built whole so they are always solvable, dressing) stamped into a
+  blank map, using the engine's existing map-copying. Open: whether the dice are seeded by the
+  tile's position (the same spot always gives the same camp) or rolled fresh each night.
+
+### Controls
+
+- **R opens a wheel of Psynergy,** in place of one fixed shortcut, to switch between several.
+- **L rotates the controlled character.** Of little use elsewhere; in camp it flips rapidly between
+  party members, each wherever they are.
+
+### Time passes in camp
+
+Replaces "break camp and it becomes morning". Day, night and possibly weather run while the party
+is in camp, at an unhurried pace.
+
+- **Each day in camp costs one more provision.** The party can stay as long as it can feed itself,
+  by foraging there or by going back to a town for more.
+- Open: what happens at dawn with no provision left; whether the clock stops during conversations
+  and menus so reading is never taxed; how long a day is.
+
+### Camps yield quests
+
+Visitors do more than talk. Different camps offer different quests.
+
+- Example: Sean and Ouranos are in camp. Talking to them as Isaac offers a mini adventure: they join
+  as temporary party members who are not Adepts, the player picks one more of the party to come,
+  and the group goes to solve a dungeon together.
+- Finishing it moves that visitor's story forward and gives a reward, such as a new artifact or
+  relic.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
@@ -260,6 +305,16 @@ code as it stands, not changes to the design.
   scene, which is a starting point.
 - **Night** on a camp map can be a palette treatment, which the engine already does for some
   scenes. It needs no day/night system.
+- **Temporary party members.** The engine has eight player-character slots. Book 1 uses four, so
+  guests fit there today; Book 2 uses all eight, so a guest needs slots added or a member left
+  behind. Leaving members at camp, as the Sean and Ouranos example does, solves it by design.
+- **Non-Adepts in battle** have no Psynergy and no Djinn, so they need something of their own to
+  do. The design's artifacts (powerful, unlimited, no Psynergy) are the obvious fit: a guest is who
+  artifacts are for.
+- **L and R today** are the two Psynergy shortcuts. A wheel on R replaces both with something
+  better, which frees L.
+- **Switching characters in camp** means each member is a controllable actor at their own place.
+  The same machinery is what co-operative play needs, with each player holding one member.
 - **Scale.** This is several projects: the camp shell (trigger, maps, rest), the Djinn move, the
   banter writing, per-character equipment screens, the psynergy rework and weapon development. The
   camp shell and the Djinn move could ship without the rest.
