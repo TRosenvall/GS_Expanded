@@ -11,7 +11,7 @@ What is unfinished or broken in the game as it stands is not an idea: that is
 | [small-changes.md](small-changes.md) | Small departures from the originals: silence at the top of Venus Lighthouse, pictures behind The Lost Age's credits, Send for friend codes, higher-resolution graphics, a landscape picture, scrolling menu rows | Each a day or less, where possible at all |
 | [camp-system.md](camp-system.md) | Camping on the World Map: party conversations, foraging puzzles, Djinn found by staying the night, psynergy that grows with use and is reshaped at the fire, weapon familiarity, provisions and tents, visitors | Several projects |
 | [harvest-of-weyard.md](harvest-of-weyard.md) | A farming and life simulator inside the game, unlocked at Garet's house: a farm, animals, crafting, relationships, an economy that Isaac's adventure moves, a solo Golden Sun the farmer plays, the Wheat Sword, and the farmer as a final boss | A second game |
-| [long-term-vision.md](long-term-vision.md) | Where it is all meant to end up: PC and DS builds that play together, a dungeon generator, better graphics on PC, mods switched on and off from the main menu, and Dark Dawn in this engine in 2D | Years |
+| [long-term-vision.md](long-term-vision.md) | Where it is all meant to end up: PC and DS builds that play together and against each other, a dungeon generator, a deeper treatment of Weyard's cultures, better graphics on PC, mods switched on and off from the main menu, and Dark Dawn in this engine in 2D | Years |
 | [ds-port-and-multiplayer.md](ds-port-and-multiplayer.md) | What comes after the GBA: a Nintendo DS port, networking, co-op puzzle dungeons | A new project |
 
 ## What fits on a Game Boy Advance

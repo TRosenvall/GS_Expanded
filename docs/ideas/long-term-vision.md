@@ -6,13 +6,26 @@ after them are commentary added by Claude when filing.
 
 ## The goals
 
-1. **Cross-platform play.** People on different platforms play together.
+1. **Cross-platform play, together and against each other.** People on different platforms play
+   co-operatively and also compete.
 2. **A dungeon generator.**
 3. **Improved graphics and resolution on PC.**
 4. **All of it also works on the Nintendo DS.**
 5. **Mods that can be added, and enabled or disabled from the main menu.**
 6. **Golden Sun: Dark Dawn brought into this engine,** back-ported to 2D graphics, and made easier
    to mod than it is on its own.
+
+7. **A deeper world: Weyard's cultures.** A system, or an expansion of the existing ones, that
+   explores more of Weyard's cultures: how each people lives, what it believes, its traditions.
+   Sources to draw on:
+   - *In Awe of Ataraxia*.
+   - The Daft Monk posts.
+   - Tarosie's own thinking on Gnostic philosophies and where they meet and part from Daoist
+     traditions. Still to be written down.
+
+**What this project is.** Stated with the goals: the present project is the foundation, and it is
+nearly all it needs to be. What remains is testing it end to end so that everything works. The
+ideas in this folder begin after that.
 
 The camp system ([camp-system.md](camp-system.md)) and Harvest of Weyard
 ([harvest-of-weyard.md](harvest-of-weyard.md)) are the first two large mods this is meant to carry.
@@ -50,6 +63,17 @@ of work in this list, and everything else here is much cheaper once it exists.
   and for two mods changing the same thing. Saves must record which mods they depend on. On the
   GBA cartridge this can only ever be mods chosen at build time; a real in-game mod list is a PC
   and DS feature.
+- **Competing as well as co-operating.** The games already have competition between two players in
+  the Battle Arena over a link cable, with its own rules for which party each brings. That is the
+  natural starting point for play against each other; co-op is the newer problem
+  ([ds-port-and-multiplayer.md](ds-port-and-multiplayer.md)).
+- **Weyard's cultures.** This is a writing and design project before it is a code one, and it does
+  not depend on any platform. Where it lands in the game is already sketched: the camp system's
+  conversations and visitors are a place for people to talk about how they live, and Harvest of
+  Weyard's village, festivals and relationships are a place to show it. The two named sources have
+  not been read for this document, and Tarosie's own notes are not written yet; both come before
+  any design. Golden Sun's alchemy, its four elements and its sealed knowledge already lean on
+  the traditions named, so the material has somewhere to attach.
 - **Dark Dawn in this engine.** The biggest and least certain item:
   - There is no reconstruction of Dark Dawn's code as there is for the first two games. Its data
     (maps, text, tables, models) would have to be extracted and understood first.
