@@ -388,8 +388,17 @@ Perhaps they're a bit over reliant on strength, but nobody died because of them 
 And on Suhalla, in the next message: "Even then, that might have been self defense in defense of
 accomplishing their goals".
 
+And the evidence: "There are guards and scholars scattered across the ground around Venus
+lighthouse and seen at Suhalla gate."
+
 Notes on that (Claude's, not decided, and from memory):
 
+- To check in the replay: whether those guards and scholars speak when examined, and what they
+  say. Wounded or dead, and who they say struck first, decides how far the self-defence reading
+  goes.
+- A camp near Suhalla Gate or the lighthouse could have one of them as its visitor: a scholar
+  carried out, giving the other side's account at the fire the night before the player meets
+  Saturos and Menardi for the last time.
 - Read that way, their rule is consistent: they never strike first, they warn, and they do not
   yield. Whoever is hurt was standing between them and a lighthouse, and was usually defending
   something too. Neither side is the aggressor in its own eyes, which is the tragedy of Book 1.
