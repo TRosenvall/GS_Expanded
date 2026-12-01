@@ -626,7 +626,10 @@ Notes (Claude's, not decided):
 - **"Real timer" is taken here to mean time spent in the camp,** counted by the game while it
   runs, and not the calendar. A Game Boy Advance has no clock of its own, and the project's rule
   is no emulator-only features. If the calendar was meant (time passing while the game is off),
-  it needs saying, because it is a different and harder thing.
+  it needs saying, because it is a different and harder thing. **Confirmed by the user:** "Yes,
+  that's correct, more of a Minecraft day sort of situation." A Minecraft day is twenty minutes
+  of play, about ten of daylight and seven of night with dusk and dawn between. At that length
+  the twelve-day stay is four hours.
 - **How long a day is** sets everything else. Twelve days at ten minutes each is two hours in one
   camp. Whether the clock runs during conversations and menus is still open from "Time passes in
   camp" above.
