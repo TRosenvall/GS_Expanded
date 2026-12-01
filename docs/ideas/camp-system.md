@@ -301,10 +301,23 @@ Decided in the same conversation:
 - **Every statistic can contribute,** not only elemental power. That allows martial builds, where a
   player keeps elemental power and resistance low on purpose in favour of physical statistics.
 
-Proposed limits for "controlled" (Claude's, not decided): a class is only re-read at the end of a
-round, never in the middle of an action; the change is announced; a spell already chosen for the
-round is still cast; and a margin has to be crossed before a class changes back, so a character on
-a threshold does not flicker between two classes.
+Limits for "controlled". Claude proposed four; the user decided on them the same day: "yes on
+one, no on two, yes on three, yes on four. Possibly yes on two if it's only to the owning player.
+If I'm playing against another player, they don't get to know what my classes are."
+
+1. **Decided: yes.** A class is only re-read at the end of a round, never in the middle of an
+   action.
+2. **Decided: no, or only to the owner.** A change is not announced to everyone. It may be shown
+   to the player who owns the character. Against another player, an opponent is never told what
+   class a character is or has become.
+3. **Decided: yes.** A spell already chosen for the round is still cast.
+4. **Decided: yes.** A margin has to be crossed before a class changes back, so a character on a
+   threshold does not flicker between two classes.
+
+(Claude's note on the second: against the computer, the owner is the only player, so showing it
+there gives nothing away. In a match between two consoles each screen can show only its own
+side's changes. The opponent can still infer a class from the spells it sees cast, which seems to
+be the intent: hidden, but readable by a player who pays attention.)
 
 Added later the same day:
 
