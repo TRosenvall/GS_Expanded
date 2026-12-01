@@ -306,6 +306,21 @@ round, never in the middle of an action; the change is announced; a spell alread
 round is still cast; and a margin has to be crossed before a class changes back, so a character on
 a threshold does not flicker between two classes.
 
+Added later the same day:
+
+- **Martial builds belong to the individual, not the element.** It is less about each element
+  having a martial branch and more about each character having their own.
+- **Unused capacity can pay.** Free memory or memorization slots might give bonuses while they are
+  unused, so that going into battle with no weapon equipped and every memorization slot free is
+  still a legitimate way to play.
+
+Notes on that (Claude's, not decided): this makes the memory budget a three-way choice between a
+wider spell list, a stronger weapon, and leaving it empty for the bonus. The empty bonus has to
+beat a few slots of weak filler spells, or nobody leaves them empty, and has to lose to a full,
+well-chosen list in the situations a list is good at. A per-character martial line also gives each
+of the eight a second identity besides their element, and gives non-Adept guests, who have nothing
+to memorize, a natural place on the same scale.
+
 This answers part of the question left open under "Psynergy development and memorization" (how
 Djinn-driven class changes read against the memorized list), since a class becomes a consequence
 of the build and not only of the Djinn menu.
