@@ -285,6 +285,17 @@ Visitors do more than talk. Different camps offer different quests.
 - Finishing it moves that visitor's story forward and gives a reward, such as a new artifact or
   relic.
 
+### Classes follow elemental power, not Djinn directly
+
+A character's class is decided by their statistics, above all their Venus, Mars, Jupiter and Mercury
+power, and no longer by which Djinn they have set. Djinn still move those numbers a great deal, so
+they still drive most class changes, but a class is not strictly dependent on Djinn: anything that
+raises a character's power in an element can contribute.
+
+This answers part of the question left open under "Psynergy development and memorization" (how
+Djinn-driven class changes read against the memorized list), since a class becomes a consequence
+of the build and not only of the Djinn menu.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
@@ -311,6 +322,15 @@ code as it stands, not changes to the design.
 - **Non-Adepts in battle** have no Psynergy and no Djinn, so they need something of their own to
   do. The design's artifacts (powerful, unlimited, no Psynergy) are the obvious fit: a guest is who
   artifacts are for.
+- **Classes by elemental power** is a small change to how the engine already works. A class's
+  requirement is not a count of Djinn: it is a level in each of the four elements, and the lookup
+  (`gmClassDetermine`) works those levels out from the character's own element plus one for each
+  Djinni set. Feeding that lookup levels derived from elemental power, in place of the Djinn
+  count, is the whole change to the rule. What it opens up is everything else that moves power:
+  equipment, weapon attunement at the elemental rocks, the boost after a summon, a camp meal. The
+  care needed is in the thresholds, so that the original games' Djinn setups still give the
+  classes players expect, and in deciding whether a class may change in the middle of a battle
+  as power rises and falls (it already drops when a set Djinni is used).
 - **L and R today** are the two Psynergy shortcuts. A wheel on R replaces both with something
   better, which frees L.
 - **Switching characters in camp** means each member is a controllable actor at their own place.
