@@ -17,6 +17,14 @@ the World Map; the pause and Psynergy menus; one random battle in Kolima Forest,
 Not replayed: any scripted battle, Colosso, the lighthouses, the ship, the ending, the arena, or
 anything in Book 2 past its opening.
 
+- **Alchemy's own checks do not pass on this fork.** `make test` holds every file under `games/`
+  and `tools/` to Alchemy's standard (`ags-check`) and allows no Markdown at the root but
+  README.md and CONTRIBUTING.md. On 2026-12-01 it reported 409 files against the standard, in
+  `games/book1`, `tools/gs-book1` and `tools/gs-shot` (blank lines in `.tsv` tables, `.inc`,
+  `.py`, `.sh` and `.txt` files), and CHANGELOG.md is a third Markdown file at the root.
+  `make modern` has not been tried. The GitHub workflow therefore runs only
+  `make compare-editions`, which passes there for all twelve editions, and does not run for a
+  change to the documents alone. It matters if any of this is ever offered back to Alchemy.
 - **Names in this file** written before the sync use the old style
   (`Party_EndChildhood` for `gmPartyEndChildhood`, and so on).
 
