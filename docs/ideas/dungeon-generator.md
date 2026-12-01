@@ -116,6 +116,7 @@ Notes (Claude's, not decided):
 - **Spread goes only from one area to an adjacent area.** Decided by the user the same day: "Nope,
   I think spread can only go from one area to another adjacent area". So it does not cross the
   sea, and each landmass holds its own villains.
-- **Whether towns and the story's own dungeons are always outside it** is still open
-  (recommended: they are).
-- **Whether a battle the party runs from counts** is the one part of "any battle" still open.
+- **Towns and the story's own dungeons are always outside the spread,** and **a battle the party
+  runs from does not count.** Decided by the user the same day: "Yes towns and story dungeons are
+  always external, and no. If you run from a battle it doesn't count. That gives the player some
+  autonomy".
