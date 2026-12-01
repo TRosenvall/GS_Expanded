@@ -292,6 +292,18 @@ anything in Book 2 past its opening.
   through the translators) are taken to have cured it; the player has not
   been back. Not replayed: the west pillar's Move, the pond room after the
   stump lands, and Kolima Forest's logs.
+  **Reported again on 1 December (playtest 64):** the stump "appears on the
+  bottom layer" and disappears without falling. Reproduced by casting Move
+  on it from a test start: The Lost Age's Move puts the target's map layer
+  back when the push ends, and The Broken Seal's leaves it on the overhead
+  layer, which is what holds the stump up over the pit until the scene
+  drops it. A Book 1 file now leaves the layer alone
+  (`script_commands_move.c`). Seen on playtest 65: Move pushes the stump to
+  the edge, it rocks, sheds dust and falls. The scene's own test entrance
+  set the layer itself and so never showed the fault, which is likely why
+  29 November's replay passed. Not replayed: the pond room afterwards, the
+  jump across the gap it opens, and any other thing Move pushes in Book 1,
+  all of which now keep the overhead layer after a push.
 - **Golden rings of script Psynergy:** Book 1's scenes draw them from the
   spark tiles of the engine's swelling arcs
   (`script_commands_field_psynergy_state.c`). Built after the elders at the

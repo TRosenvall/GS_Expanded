@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 65 (2026-12-01)
+
+- Fixed: in Goma Cave, the stump pushed with Move in the room of two pillars dropped straight to
+  the floor below and vanished. It now rocks on the edge, sheds dust and falls, as in The Broken
+  Seal. Anything Move pushes in Book 1 now stays on the upper map layer afterwards, as it did
+  there.
+
 ## Playtest 64 (2026-12-01)
 
 - Added: German, Spanish, French, Italian and Japanese builds (`make gs-de` and so on) work again

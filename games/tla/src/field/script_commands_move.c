@@ -225,7 +225,14 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
         break;
     }
 
-    target->layer = savedLayer;
+#if GS_EXPANDED
+    // The Broken Seal leaves what Move pushed on the overhead layer (its
+    // fdPsynergySteerPushedTarget never puts the layer back), and its scenes count on that: Goma
+    // Cave's stump is pushed out over the pond room's pit and stays up on the ledge's layer until
+    // the scene drops it.
+    if (MainRoutineStateWork.book != BOOK_1)
+#endif
+        target->layer = savedLayer;
     fdActorSetSpriteColorModeStub(target, scene->savedPalette);
     fdActorStartScriptStub(target, scene->savedScript);
     target->update = (OBJECT_UPDATE)scene->savedCallback;
