@@ -526,6 +526,48 @@ Notes (Claude's, not decided):
 - **Book 2 needs its own version for Echo.** Kraden is the obvious one to call the halt: he is
   old, he has been walking since the lighthouse, and the originals already have him complain.
 
+The user, continuing: "That also gives you the opportunity to find your first provision in a camp.
+And I like the idea of Kraden calling the halt in book 2. I'm pretty married to this idea, it
+doesn't feel super tacked on I hope. I want it to be a natural extension of golden sun with
+character and plot development as the reward."
+
+So: the first provision is found in the first camp, Kraden calls the halt for Echo's camp in
+Book 2, and the measure for the whole system is that character and plot development are the
+reward.
+
+### Reputation
+
+The user's design, 1 December 2026: "I think it makes the most sense to have a town reputation
+system. When camping in an area, there's a chance for a visitor and that visitor may come with
+some quest or some sort, when your town reputation is full, people in town treat you differently,
+maybe the town has a slightly different or new structure in it, but also, it lets the player know
+that all the quests in the area are done. Then also a global reputation system. The associated
+quests can occur from any campsite. And perhaps one camp gets you a quest that the next one lets
+you finish, like finishing a kind of scripted dungeon instead of a random one."
+
+Notes (Claude's, not decided):
+
+- **The originals already do a version of this.** Book 1 remembers optional good deeds (the
+  thieves caught at Vault, Hsu freed, Tret healed, Colosso won), and Book 2 has people speak of
+  them when the file is carried over. Reputation is that, made regular. It is the strongest
+  answer to whether the system is tacked on.
+- **Show it in the town, not on a meter.** The games have no bars of this kind. People greeting
+  the party differently and a new building going up are the display. A town that has visibly
+  changed is also how the player learns that its quests are done, as the design asks.
+- **Reputation can be counted, not stored.** A town's reputation is how many of its quests are
+  finished, and each quest already needs its own flag. The engine already swaps a town's state on
+  story flags, as Kolima and Vault do.
+- **"A chance for a visitor" meets a rule in the original design,** that triggers are "region +
+  story progress, never pure random", so that no camp feels emptier than the last. Both hold if
+  chance only picks among the visitors who are due, and a camp with none due is never followed
+  by a second.
+- **Two pools.** Town quests come from camps in that town's region; global quests can come from
+  any camp. Global reputation is the one that should cross from Book 1 into Book 2, where Felix's
+  party would hear what Isaac's has been doing.
+- **Quests that span camps.** One camp gives the quest and a later one lets it be finished, with
+  a hand-made dungeon as its end. This is where the scripted mini-dungeons from "Camps yield
+  quests" belong, and it keeps them apart from the villains' generated ones.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
