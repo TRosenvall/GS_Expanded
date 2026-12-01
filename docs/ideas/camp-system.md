@@ -241,6 +241,33 @@ Rough mapping onto the expanded cartridge, to be refined against the actual repo
   narrative too? **Answered 1 December 2026: yes, starting with the first camp in each book.**
 - Cooking recipes: discovered by experiment, taught by visitors, or both?
 
+Answered by the user on 1 December 2026: "Camp puzzles never gate anything critical. Provisions,
+ingredients. Maybe some quests, but never anything story related.
+
+Rest at camp is a full restore.
+
+I do like rare night events, but I think mostly safe.
+
+Recipes are both. I like the idea of certain amounts of craftability being available in camp. But
+this is still a group of only a few people and they really can't carry a ton."
+
+(The user's message read "never fare anything critical"; "gate" is taken as meant.)
+
+So, decided:
+
+- **Camp puzzles never gate anything the story needs.** They give provisions and ingredients, and
+  may be part of a quest.
+- **Rest at camp is a full restore.**
+- **Camps are mostly safe, with rare night events.**
+- **Recipes are both discovered by experiment and taught by visitors.**
+- **Some crafting is possible in camp, kept small.** The party is a few people on foot and cannot
+  carry much.
+
+Notes (Claude's, not decided): a full restore at camp leaves inns with their towns, their save
+point and their place to buy provisions, which may be enough. The limit on carrying fits the
+per-character equipment screens: what can be crafted is bounded by what each pack holds, with no
+shared store to fill.
+
 ## Additions, 1 December 2026
 
 Tarosie's later thinking, from conversation. Where it differs from the design above, this is the
