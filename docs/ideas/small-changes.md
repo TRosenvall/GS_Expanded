@@ -40,3 +40,26 @@ decision. Faults in the port belong in [GAPS.md](../book1/GAPS.md), not here.
   selected row of a menu could scroll sideways to show it. Nothing needs it today: the File
   Screen's menu window was widened at playtest 64 and every language's rows fit. Raised on
   1 December 2026.
+
+## A hidden fight with Gord from the code screen
+
+The user's idea, 1 December 2026: "if you go into the password screen, and input a password, there
+should be a place at some point in the password enter screen that isn't obvious, like how the
+press select multiple times lets you rename characters, where you can input the Konami code and
+fight Gord. (Look up the golden sun meme)"
+
+Notes (Claude's):
+
+- **Who Gord is has not been found.** Three web searches on 1 December 2026 turned up nothing
+  linking "Gord" to Golden Sun. The user needs to say what the meme is before the enemy can be
+  described: its picture, its name on screen, and whether it should be winnable.
+- **Where the code goes.** On the entry screen itself the Konami code's buttons already do things:
+  the pad moves the cursor, A enters a character and B removes one. The code needs a moment when
+  they do nothing, such as while the "that code is wrong" message is showing, or on the prompt
+  that asks whether to go on. That also makes it "not obvious", as asked.
+- **Starting a battle from there is not new.** The File Screen's Battle option already starts a
+  fight with a file's party and comes back afterwards. A hidden fight can go the same way, with
+  its own enemy group.
+- **Which party fights** needs deciding: the party the entered code describes, or a file's.
+- It adds something neither original game had, so it belongs with the departures and not in the
+  faithful release, unless the user decides a hidden extra is harmless there.
