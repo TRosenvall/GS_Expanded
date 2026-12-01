@@ -1,6 +1,6 @@
 // The summit of Mt. Aleph, at the end of the game: the Golden Sun forms over the mountain, Alex
 // claims its power, and the scene's colours and dust follow what happens.
-#include "scene/script_layer.h"
+#include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
 #include "game/game.h"
@@ -8,7 +8,7 @@
 #include "field/call.h"
 #include "scene/scene.h"
 #include "text/msg_ids.h"
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 
 // The summit, by the rows of ActorPlacements.
 typedef enum MT_ALEPH_SUMMIT_ACTOR_ID
@@ -33,11 +33,11 @@ enum
     ENTRANCE_SKIP_TO_CREDITS      = 10
 };
 
-// Alex's lines that open a run of the summit's talk, as messages after
-// MsgGoldenSunEternalLifeAndPower.
+// Alex's lines that open a run of the summit's talk, as message numbers counted from the talk's
+// first line, MsgGoldenSunEternalLifeAndPower.
 typedef enum MT_ALEPH_SUMMIT_ALEX_LINE
 {
-    ALEX_WHO_ARE_YOU        = 4, // "Wh-Who are you?" (MsgGoldenSunWhoAreYou)
+    ALEX_WHO_ARE_YOU        = 4, // "Wh-Who are you?"
     // "If you are trying to anger me, have a little taste of exactly how much power I have
     // attained!"
     ALEX_TRYING_TO_ANGER_ME = 12
@@ -74,7 +74,8 @@ extern Uint32        FieldEffectLongScript[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
@@ -112,24 +113,24 @@ void scMtAlephSummitStepColorsToward(Uint16 *colors, Uint16 *target, Sint32 coun
         return;
     do
     {
-        Sint32 to_r = RGB_RED(*target);
-        Sint32 to_g = RGB_GREEN(*target);
-        Sint32 to_b = RGB_BLUE(*target);
-        Sint32 r    = RGB_RED(*colors);
-        Sint32 g    = RGB_GREEN(*colors);
-        Sint32 b    = RGB_BLUE(*colors);
+        Sint32 targetRed   = RGB_RED(*target);
+        Sint32 targetGreen = RGB_GREEN(*target);
+        Sint32 targetBlue  = RGB_BLUE(*target);
+        Sint32 r           = RGB_RED(*colors);
+        Sint32 g           = RGB_GREEN(*colors);
+        Sint32 b           = RGB_BLUE(*colors);
 
-        if (r < to_r)
+        if (r < targetRed)
             r++;
-        else if (r > to_r)
+        else if (r > targetRed)
             r--;
-        if (g < to_g)
+        if (g < targetGreen)
             g++;
-        else if (g > to_g)
+        else if (g > targetGreen)
             g--;
-        if (b < to_b)
+        if (b < targetBlue)
             b++;
-        else if (b > to_b)
+        else if (b > targetBlue)
             b--;
         *colors = RGB(r, g, b);
         i++;
@@ -168,14 +169,14 @@ void scMtAlephSummitShiftColors(Uint16 *colors, Sint32 count, Sint32 delta)
     }
 }
 
-// An event: background palette 4's colours 1 to 15 pulse up to two levels brighter and darker than
-// palette 6's, once every 64 ticks.
+// Each tick after Alex takes the power: background palette 4's colours 1 to 15 pulse up to two
+// levels brighter and darker than palette 6's, once every 64 ticks.
 void scMtAlephSummitPulseColors(void)
 {
     Uint16 *src   = (Uint16 *)&BG_PLTT_COLOR(6, 1);
     Uint16 *dest  = (Uint16 *)&BG_PLTT_COLOR(4, 1);
     // The pulse turns a 64th of a turn a tick.
-    Sint32  delta = FIXEDtoINT(syMathSin(TickCount * (TRIG_TURN / 32) / 2) * 2);
+    Sint32  delta = FIXEDtoINT(sySin(TickCount * (TRIG_TURN / 32) / 2) * 2);
     Sint32  i;
 
     for (i = 0; i != PALETTE_COLORS - 1; i++, src++, dest++)
@@ -248,8 +249,6 @@ CUE SceneCues[] = {
 
 #include "../field/field_effect_advance_motion.c"
 
-// The summit's scripts: the Golden Sun's formation and what follows it.
-
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
                         Sint32                z,
@@ -279,7 +278,7 @@ void scMtAlephSummitScatterDustRing(Sint32 radius, Uint32 count)
         angle        = i * (TRIG_TURN / (Sint32)count);
         direction.x  = syCos(angle) * radius / 256;
         direction.y  = 0;
-        direction.z  = syMathSin(angle) * radius / 256;
+        direction.z  = sySin(angle) * radius / 256;
         direction.x += direction.x >> 1;
         direction.x += syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
         direction.z += syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
@@ -295,10 +294,6 @@ void scMtAlephSummitScatterDustRing(Sint32 radius, Uint32 count)
         i++;
     } while (i <= count);
 }
-
-void scMtAlephSummitStepColorsToward(Uint16 *colors, Uint16 *target, Sint32 count);
-void scMtAlephSummitShiftColors(Uint16 *colors, Sint32 count, Sint32 delta);
-void scMtAlephSummitPulseColors(void);
 
 // Alex's climb as the Golden Sun forms: he creeps up the mountain's side a pixel every 30 ticks for
 // CREEP_STEPS steps, the camera drifting after him from the third; the sky turns gold in
@@ -334,7 +329,8 @@ void scMtAlephSummitPulseColors(void);
 // The Wise One's blinks at each of its four sways as Alex gathers his power.
 #define WISE_ONE_BLINKS          10
 
-// The passes of the other entrances' hold on the summit, which waits no tick between them.
+// How many times any other entrance reads the buttons before it goes on to the credits. It waits no
+// tick between reads, so it passes at once unless B is held.
 #define SUMMIT_HOLD_PASSES       320
 
 // Plays the stretch of the ending the entrance names, the Golden Sun forming or Alex taking its
@@ -343,10 +339,10 @@ Sint32 scInit(void)
 {
     PALETTE_FADE    *fade;
     void            *buf;
-    Sint32           mode;
+    Sint32           entrance;
     Sint32           i, j;
     FIXED            scale;
-    Sint32           r, g, b, value;
+    Sint32           r, g, b, blend;
     Sint32           c;
     Uint16          *color, *out;
     ACTOR           *actor;
@@ -358,12 +354,12 @@ Sint32 scInit(void)
     syWindowLoadGraphics();
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     fdActorSetPos(ACTOR_FELIX, 0, 0);
-    mode = MainRoutineStateWork.entrance;
-    if (mode == ENTRANCE_SKIP_TO_CREDITS)
+    entrance = MainRoutineStateWork.entrance;
+    if (entrance == ENTRANCE_SKIP_TO_CREDITS)
     {
         fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_FROM_MT_ALEPH_SUMMIT);
     }
-    else if (mode == ENTRANCE_GOLDEN_SUN_FORMS)
+    else if (entrance == ENTRANCE_GOLDEN_SUN_FORMS)
     {
         fdCameraMoveTo(256, CAMERA_KEEP, 128, 0);
         fdCameraSetSpeed(1);
@@ -390,7 +386,7 @@ Sint32 scInit(void)
                 fdCameraMoveTo(316, CAMERA_KEEP, 300, 1);
             }
             fdActorGet(ACTOR_ALEX)->z.fixed -= toFIXED(1);
-            syWait(30);
+            sySynch(30);
         }
         fdActorSetAnimationSpeedById(ACTOR_ALEX, 0);
         // DEAD: nothing reads the buffer in this stretch; the ROM keeps the copy.
@@ -424,14 +420,14 @@ Sint32 scInit(void)
                 color++;
                 out++;
             }
-            syWait(4);
+            sySynch(4);
         }
         fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
-        syWait(30);
-        syFieldScriptSetMessageId((Sint32)MsgGoldenSunFormation);
+        sySynch(30);
+        scFieldScriptSetMessageId((Sint32)MsgGoldenSunFormation);
         // "The Golden Sun... The very quintessence of Alchemy's power! It's..."
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_ALEX, 0);
-        syWait(30);
+        sySynch(30);
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
         // "Wait for me! Please, wait! Wait until I reach the summit of Mt. Aleph!"
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_ALEX, 0);
@@ -446,11 +442,11 @@ Sint32 scInit(void)
             if (i == CLIMB_FADE_STEP)
                 fdScriptFinishScreenTransition();
             fdActorGet(ACTOR_ALEX)->z.fixed -= toFIXED(2);
-            syWait(8);
+            sySynch(8);
         }
         fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_TO_BEACONS);
     }
-    else if (mode == ENTRANCE_ALEX_TAKES_THE_POWER)
+    else if (entrance == ENTRANCE_ALEX_TAKES_THE_POWER)
     {
         heap = RamHeapSlots;
         fade = heap->paletteFade;
@@ -459,7 +455,7 @@ Sint32 scInit(void)
         fdCameraSetSpeed(1);
         fdActorSetAnimation(ACTOR_ALEX, 14);
         actor                           = fdActorGet(ACTOR_ALEX);
-        actor->facing                   = 0;
+        actor->facing                   = FACING_EAST;
         fdActorGet(ACTOR_ALEX)->x.fixed = toFIXED(248);
         fdActorGet(ACTOR_ALEX)->z.fixed = toFIXED(152);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT,
@@ -472,7 +468,7 @@ Sint32 scInit(void)
         REG_BG1CNT  |= BGCNT_PRIORITY(3);
         REG_BG3CNT  &= ~BGCNT_PRIORITY(3);
         REG_BG3CNT  |= BGCNT_PRIORITY(2);
-        syWait(1);
+        sySynch(1);
         ((FIELD_STATE *)heap->fieldState)->transition  = 0;
         REG_DISPCNT                                   &= ~DISPCNT_BG1_ON;
         fdScriptStartScreenTransition();
@@ -481,10 +477,10 @@ Sint32 scInit(void)
         for (i = 0; i != BG2_SCROLL_STEPS; i++)
         {
             BgScrollWork[2].y += 8;
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
         }
         fdActorSetAnimation(ACTOR_ALEX, 15);
-        syWait(60);
+        sySynch(60);
         fdScriptPlaySound(SE_POWER_UP);
         REG_BG1CNT &= ~BGCNT_PRIORITY(3);
         REG_BG1CNT |= BGCNT_PRIORITY(1);
@@ -509,15 +505,15 @@ Sint32 scInit(void)
             }
             if (j >= POWER_ALEX_GOLDEN && j <= POWER_BLEND_PAUSE)
             {
-                value = (j - POWER_ALEX_GOLDEN) / 2 + 2;
+                blend = (j - POWER_ALEX_GOLDEN) / 2 + 2;
                 IO_WRITE_QUEUE_PUSH(
-                    (Uint32)&REG_BLDALPHA, BLEND_ALPHA(value, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
+                    (Uint32)&REG_BLDALPHA, BLEND_ALPHA(blend, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
             }
             if (j >= POWER_BLEND_RESUME && j <= POWER_BLEND_FULL)
             {
-                value = (j - POWER_BLEND_RESUME) / 2 + 8;
+                blend = (j - POWER_BLEND_RESUME) / 2 + 8;
                 IO_WRITE_QUEUE_PUSH(
-                    (Uint32)&REG_BLDALPHA, BLEND_ALPHA(value, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
+                    (Uint32)&REG_BLDALPHA, BLEND_ALPHA(blend, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
             }
             if (j >= POWER_SUMMIT_GOLDEN && j <= POWER_TREMOR)
                 scMtAlephSummitStepColorsToward(
@@ -525,7 +521,7 @@ Sint32 scInit(void)
             if (j >= POWER_WHITEN)
                 scMtAlephSummitShiftColors(
                     (Uint16 *)&BG_PLTT_COLOR(0, 0), PALETTE_FADE_BG_COLORS, 1);
-            syWait(4);
+            sySynch(4);
         }
         scFieldActorSetSpritePriority(ACTOR_ALEX, 3);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -535,7 +531,7 @@ Sint32 scInit(void)
                             (REG_BG1CNT & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3),
                             IO_WRITE_HALFWORD);
         fdScriptPlaySound(SE_POWER_UP);
-        syWait(1);
+        sySynch(1);
         sySetTickEvent(scMtAlephSummitPulseColors, EVENT_PASS_TICK);
         // The background walks back to the saved colours, a level a step, as many steps as a
         // channel has levels.
@@ -543,7 +539,7 @@ Sint32 scInit(void)
         {
             scMtAlephSummitStepColorsToward(
                 (Uint16 *)&BG_PLTT_COLOR(0, 0), buf, PALETTE_FADE_BG_COLORS);
-            syWait(4);
+            sySynch(4);
         }
         scFieldActorSetSpritePriority(ACTOR_ALEX, 1);
         fdActorSetAnimation(ACTOR_ALEX, 1);
@@ -553,86 +549,86 @@ Sint32 scInit(void)
         fdActorSetSpeed(ACTOR_ALEX, 0.3);
         fdActorWalkToAndWait(ACTOR_ALEX, 248, 128);
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-        syFieldScriptSetMessageId((Sint32)MsgGoldenSunEternalLifeAndPower);
+        scFieldScriptSetMessageId((Sint32)MsgGoldenSunEternalLifeAndPower);
         // "At last! I have it! Eternal life...and limitless power!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH, 0);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorSetAnimation(ACTOR_ALEX, 14);
         // "At last, the power of nature is mine to control as I will!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorSetAnimation(ACTOR_ALEX, 15);
         // "Rise, storms! Rise up and unleash your might upon Vale and the..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 150);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 150);
         fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         fdActorSetAnimation(ACTOR_ALEX, 1);
         fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHWEST, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHWEST, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH, 0);
-        syFieldScriptWait(50);
+        scFieldScriptWait(50);
         fdActorSetAnimation(ACTOR_ALEX, 15);
-        syFieldScriptWait(50);
+        scFieldScriptWait(50);
         // "That's odd... I should have limitless power... So why can't I call..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
-        syFieldScriptWait(50);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptWait(50);
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_WISE_ONE), 0);
         fdActorWalkToAndWait(ACTOR_WISE_ONE, 216, 96);
         fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
         fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
-        syFieldScriptSetMessageId((Sint32)MsgGoldenSunEternalLifeAndPower + ALEX_WHO_ARE_YOU);
+        scFieldScriptSetMessageId((Sint32)MsgGoldenSunEternalLifeAndPower + ALEX_WHO_ARE_YOU);
         // "Wh-Who are you?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdScriptPlaySound(MUS_ELEMENTAL_STARS);
         // "I am called the Wise One..."
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         fdActorSetAnimation(ACTOR_ALEX, 1);
         fdActorFaceDirection(ACTOR_ALEX, FACING_NORTHWEST, 0);
         fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         fdActorGet(ACTOR_ALEX)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkTo(ACTOR_ALEX, 256, 136);
         fdActorSetSpeed(ACTOR_ALEX, 0.6);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimation(ACTOR_ALEX, 1);
         // "The Wise One? Vale's protector?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorSetAnimation(ACTOR_WISE_ONE, 4);
         // "You wish to have limitless power?"
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         // "Wish to? I just got it!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorSetAnimation(ACTOR_WISE_ONE, 5);
         // "No. Your power is nearly limitless, but it has boundaries."
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         fdActorSetAttachedEffect(ACTOR_ALEX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "Nearly limitless? You speak in riddles. Can't you see? The power is..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorSetAnimation(ACTOR_WISE_ONE, 6);
         // "Yes. You also have nearly endless life. And your Psynergy is..."
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
-        syFieldScriptSetMessageId((Sint32)MsgGoldenSunEternalLifeAndPower
+        scFieldScriptSetMessageId((Sint32)MsgGoldenSunEternalLifeAndPower
                                   + ALEX_TRYING_TO_ANGER_ME);
         // "If you are trying to anger me, have a little taste of exactly how..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorSetAnimation(ACTOR_ALEX, 13);
         fdBattleEffectStartArcEffect();
         fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_ALEX), CASTER_LOOK_CYCLING_COLORS);
         fdScriptPlaySound(SE_GATHERING_POWER);
         fdScriptStartColorTransition(8, RGB(4, 4, 16));
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimation(ACTOR_WISE_ONE, 3);
         fdActorSetSpeed(ACTOR_WISE_ONE, 0.1);
         for (j = 0; j != 4; j++)
@@ -649,79 +645,79 @@ Sint32 scInit(void)
             for (i = 0; i != WISE_ONE_BLINKS; i++)
             {
                 fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_BLINK);
-                syFieldScriptWait(3);
-                fdActorSetSpriteColorById(ACTOR_WISE_ONE, 0);
-                syFieldScriptWait(3);
+                scFieldScriptWait(3);
+                fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_NORMAL);
+                scFieldScriptWait(3);
             }
         }
         fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
         // "Look at me! My body is brimming with power!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
-        syFieldScriptWait(10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptWait(10);
         fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_ALEX), CASTER_LOOK_NORMAL);
         fdBattleEffectWaitForArcGroups();
         fdBattleEffectEndArcEffect();
         fdActorSetAnimation(ACTOR_WISE_ONE, 6);
         fdBattleEffectStartArcEffect();
         fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_WISE_ONE), CASTER_LOOK_CYCLING_COLORS);
-        syWait(30);
+        sySynch(30);
         fdScriptPlaySound(SE_POWER_UP);
         fdMapGridSetShake(16, 16, 1);
         for (i = 0; i != 4; i++)
         {
             fdPaletteFadeApplyTarget(PALETTE_TINT_PALE, PALETTES_BG);
             fdPaletteFadeInterpolate(1);
-            syFieldScriptWait(2);
+            scFieldScriptWait(2);
             fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
             fdPaletteFadeInterpolate(1);
-            syFieldScriptWait(2);
+            scFieldScriptWait(2);
         }
         fdMapGridSetShake(0, 0, 0);
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
         fdStartPaletteTransition(1);
         fdScriptStartColorTransition(8, RGB(16, 8, 4));
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetSpeed(ACTOR_ALEX, 8);
         scMtAlephSummitScatterDustRing(128, 8);
         fdActorGet(ACTOR_ALEX)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkTo(ACTOR_ALEX, 280, 160);
         fdActorSetAnimation(ACTOR_ALEX, 17);
         fdScriptPlaySound(SE_HEAVY_IMPACT);
-        syFieldScriptWait(2);
+        scFieldScriptWait(2);
         scMtAlephSummitScatterDustRing(128, 8);
-        syFieldScriptWait(2);
+        scFieldScriptWait(2);
         scMtAlephSummitScatterDustRing(128, 8);
-        syFieldScriptWait(56);
+        scFieldScriptWait(56);
         fdScriptPlaySound(SE_GATHERING_POWER);
-        i                                   = 0;
-        fdActorGet(ACTOR_ALEX)->motionFlags = i;
-        for (; i != 64; i++)
+        // Alex leaves the ground and rises, 3/20 of a pixel a tick for 64 ticks.
+        fdActorGet(ACTOR_ALEX)->motionFlags = 0;
+        for (i = 0; i != 64; i++)
         {
             if (i == 16)
                 fdActorSetAnimation(ACTOR_ALEX, 18);
             fdActorGet(ACTOR_ALEX)->y.fixed += toFIXED(3) / 20;
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
         }
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         // "How!? What's going on? I should be all-powerful! How can you defeat..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         for (i = 0; i != 32; i++)
         {
             fdActorGet(ACTOR_ALEX)->y.fixed += toFIXED(1);
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
         }
         fdActorGet(ACTOR_ALEX)->motionFlags = ACTOR_FOLLOWS_TERRAIN;
         for (i = 0; i != 5; i++)
         {
             fdActorGet(ACTOR_ALEX)->y.fixed -= toFIXED(832) / 100;
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
         }
         scMtAlephSummitScatterDustRing(256, 16);
         fdActorSetAnimation(ACTOR_ALEX, 17);
         fdScriptPlaySound(SE_CRASH);
         fdMapGridSetShake(16, 16, 1);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_WISE_ONE), CASTER_LOOK_NORMAL);
         fdBattleEffectWaitForArcGroups();
@@ -729,56 +725,59 @@ Sint32 scInit(void)
         fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
         fdActorSetAnimation(ACTOR_WISE_ONE, 4);
         fdStartPaletteTransition(32);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "You are not all-powerful, Alex. Your power has its limits, as does..."
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         // "That cannot be! Who is responsible for this treachery? Who has..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorSetAnimation(ACTOR_WISE_ONE, 3);
         // "I, the Wise One, imbued the Mars Star with some of the power of the..."
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         fdActorSetAnimation(ACTOR_ALEX, 18);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "Why?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
-        syFieldScriptWait(120);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptWait(120);
         fdScriptPlaySound(SE_TREMOR);
         for (i = 0; i != 2; i++)
         {
             fdMapGridSetShakeFX(toFIXED(i) + toFIXED(1), toFIXED(i) + toFIXED(1), toFIXED(1));
-            syFieldScriptWait(8);
+            scFieldScriptWait(8);
         }
         fdActorSetAnimation(ACTOR_WISE_ONE, 8);
-        syFieldScriptWait(60);
+        scFieldScriptWait(60);
         fdActorSetAnimation(ACTOR_WISE_ONE, 7);
         // "The heavens and earth are changing, Alex! You must flee now!"
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         // "Wha-What!?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorSetAnimation(ACTOR_WISE_ONE, 8);
         // "Mt. Aleph will soon be drawn into the heart of the earth! You must..."
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         for (i = 0, j = toFIXED(2); i != 4; i++, j += toFIXED(1))
         {
             fdMapGridSetShakeFX(j, j, toFIXED(1));
-            syFieldScriptWait(8);
+            scFieldScriptWait(8);
         }
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         // "Flee?! I can't flee! I can't even move!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 5);
         fdActorSetAnimation(ACTOR_WISE_ONE, 3);
         // "Ah, yes. You now see the limits of your power. If you are swallowed..."
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         fdActorSetAnimation(ACTOR_WISE_ONE, 4);
         // "If you survive, perhaps we shall meet again someday..."
-        syFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
-        syFieldScriptWait(10);
+        scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
+        scFieldScriptWait(10);
+        // Mt. Aleph is drawn into the earth: for 128 ticks the summit (map layer 1) and Alex sink a
+        // pixel a tick, while the Wise One stretches thin and tall, rises and is gone, and from the
+        // 64th tick the screen fades to white.
         map = RamHeapSlots->mapGrid;
         fdMapGridSetShake(16, 16, 1);
         for (j = 0, scale = -toFIXED(15) / 8; j != 128; j++, scale += toFIXED(1) / 16)
@@ -800,20 +799,20 @@ Sint32 scInit(void)
             }
             map->layers[1].offsetY          -= toFIXED(1);
             fdActorGet(ACTOR_ALEX)->z.fixed += toFIXED(1);
-            syWait(1);
+            sySynch(1);
         }
         fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-        syFieldScriptWait(32);
+        scFieldScriptWait(32);
         fdScriptPlaySound(SE_BANE_ESCAPE);
-        syFieldScriptWait(120);
-        syFieldCloseEvent(scMtAlephSummitPulseColors);
+        scFieldScriptWait(120);
+        scFieldCloseEvent(scMtAlephSummitPulseColors);
         fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
         fdPaletteFadeInterpolate(1);
-        syWait(1);
+        sySynch(1);
         fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
         fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
         fdPaletteFadeInterpolate(120);
-        syWait(300);
+        sySynch(300);
         fdScriptSetDestination(SCENE_EPILOGUE, EPILOGUE_FROM_MT_ALEPH_SUMMIT);
     }
     else

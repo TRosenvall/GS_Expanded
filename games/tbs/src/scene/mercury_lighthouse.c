@@ -9,65 +9,51 @@
 //
 // In the order the party meets them:
 //
-// - Outside. The party comes from the World Map up a causeway between two
-//   blue statues standing in the water, past the dry Fountain of Healing
-// and its sign, to the lighthouse door. Until the party has met Mia in Imil
-//       (FLAG_IMIL_MET_MIA) the door glows and searching it shows "Strange
-// forces are at work...". Then Mia kneels before it, and a stone statue stands in her way. Spoken
-// to, she senses someone inside; Move pushes the statue
-//       aside, she asks whether Isaac did that, learns the word Psynergy from
-//       Garet and Ivan, and opens the door with Ply before going in alone
-//       (FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA).
-// - SceneIdMercuryLighthouseLower: the floor above the goddess's pool. Its
-//   great pool room is set with stepping squares, some marked with a cross.
-//   Stairs from the platform in its middle lead to a ledge where Mia is
-// stuck again, before a blue statue that was not there before; Move drops it into the gap at her
-// feet and she joins the party with Fizz, a Mercury Djinni
-//       (FLAG_MIA_JOINED_PARTY). In the pipe room three pipe sections pushed
-//       across their grated pools join the channels (FLAG_PIPE_1_JOINED to
-//       FLAG_PIPE_3_JOINED), and the water runs on into the rooms below
-//       (FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN): before and after are
-//       places/mercury-lighthouse-lower/map-4.png and
-//       places/mercury-lighthouse-lower_mercury-lighthouse-channels-open/map-4.png.
-//       In a small room a hole behind a blue crystal drops to the goddess's
-// pool. Once Ply has woken that pool (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), the cross-marked
-// squares here give Isaac golden rings of light, each of which
-//       holds him up on the water for one hop
-//       (shared/mercury_lighthouse_pillar.c). That is the way across the great
-//       pool room, whose chest holds a Sleep Bomb.
-// - SceneIdMercuryLighthouseMiddle. In the big pipe room one pipe section,
-//   joined, sets water spouting from four pipe ends (FLAG_SPOUTS_RUNNING);
-// a chest there holds a Psy Crystal. In the gate room a blue statue moved onto the floor switch
-// holds the sealed arch on the dais open for good
-//       (FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN), where Isaac standing on the
-//       switch holds it only while he stays; past it is the crystal room.
-//       In the room with the Nut chest a pipe joined across its pool sends a
-// jet along the north wall and opens a doorway up to the room of six waterfalls
-// (FLAG_NORTH_JET_RUNNING). Sleet, a Mercury Djinni, waits in a room of its own and fights when
-// spoken to.
-// - SceneIdMercuryLighthouseUpper. Walking into the third waterfall from the
-//   west of the first room of six waterfalls leads down to Sleet. In the
-// room of jets a pipe pushed along its pool turns the water from one pipe end to another, and each
-// jet pushes a blue statue a step, until it slides into a
-//       square hole and falls to the gate room below
-//       (FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL). There Move sets it on the floor
-//       switch, which holds the middle arch open
-//       (FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN). Past it, five stone
-//       statues stand along the wall; the third and the fifth hide doorways
-// down to the room with the Nut chest. In the second room of six waterfalls the
-//       easternmost leads to a room of vines, where Move pushes a stone statue
-//       off the doorway to the paths outside.
-// - Outside again, high up. The paths end at a waterfall under a rainbow,
-//   whose riddle appears on arrival: "He who honors the goddess of rainbows
-//   shall be guided to the heavens upon wings of fluid grace." Ply on the
-//   blue statue beside it reverses the waterfall, and Mia, Isaac, Garet and
-//   Ivan rise up the water one by one to the Lighthouse Aerie, where
-// Saturos waits (mercury_lighthouse_aerie.c). Once he is beaten
-//       (FLAG_SATUROS_BEATEN_AT_MERCURY) the lift brings the party down from
-// the aerie to the fountain, which flows again. People come to drink from it,
-//       and an Empty Bottle used there becomes Hermes' Water, once a visit
-//       (FLAG_HERMES_WATER_TAKEN). The waterfall still carries the leader up,
-//       alone.
+// - Outside. The party comes from the World Map up a causeway between two blue statues standing in
+//   the water, past the dry Fountain of Healing and its sign, to the lighthouse door. Until the
+//   party has met Mia in Imil (FLAG_IMIL_MET_MIA) the door glows and searching it shows "Strange
+//   forces are at work...". Then Mia kneels before it, and a stone statue stands in her way. Spoken
+//   to, she senses someone inside; Move pushes the statue aside, she asks whether Isaac did that,
+//   learns the word Psynergy from Garet and Ivan, and opens the door with Ply before going in alone
+//   (FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA).
+// - SceneIdMercuryLighthouseLower: the floor above the goddess's pool. Its great pool room is set
+//   with stepping squares, some marked with a cross. Stairs from the platform in its middle lead to
+//   a ledge where Mia is stuck again, before a blue statue that was not there before; Move drops it
+//   into the gap at her feet and she joins the party with Fizz, a Mercury Djinni
+//   (FLAG_MIA_JOINED_PARTY). In the pipe room three pipe sections pushed across their grated pools
+//   join the channels (FLAG_PIPE_1_JOINED to FLAG_PIPE_3_JOINED), and the water runs on into the
+//   rooms below (FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN). In a small room a hole behind a blue
+//   crystal drops to the goddess's pool. Once Ply has woken that pool
+//   (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), the cross-marked squares here give Isaac golden rings
+//   of light, each of which holds him up on the water for one hop
+//   (shared/mercury_lighthouse_column.c). That is the way across the great pool room, whose chest
+//   holds a Sleep Bomb.
+// - SceneIdMercuryLighthouseMiddle. In the big pipe room one pipe section, joined, sets water
+//   spouting from four pipe ends (FLAG_SPOUTS_RUNNING): a tall spout rising in the room's west, and
+//   three shooting across the floor that bar the way. A chest there holds a Psy Crystal. In the
+//   gate room a blue statue moved onto the floor switch holds the sealed arch on the dais open for
+//   good (FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN), where Isaac standing on the switch holds it only
+//   while he stays; past it is the crystal room. In the room with the Nut chest a pipe joined
+//   across its pool sends a jet along the north wall and opens a doorway up to the room of six
+//   waterfalls (FLAG_NORTH_JET_RUNNING). Sleet, a Mercury Djinni, waits in a room of its own and
+//   fights when spoken to.
+// - SceneIdMercuryLighthouseUpper. Walking into the third waterfall from the west of the first room
+//   of six waterfalls leads down to Sleet. In the room of jets a pipe pushed along its pool turns
+//   the water from one pipe end to another, and each jet pushes a blue statue a step, until it
+//   slides into a square hole and falls to the gate room below
+//   (FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL). There Move sets it on the floor switch, which holds the
+//   middle arch open (FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN). Past it, five stone statues
+//   stand along the wall; the third and the fifth hide doorways down to the room with the Nut
+//   chest. In the second room of six waterfalls the easternmost leads to a room of vines, where
+//   Move pushes a stone statue off the doorway to the paths outside.
+// - Outside again, high up. The paths end at a waterfall under a rainbow, whose riddle appears on
+//   arrival: "He who honors the goddess of rainbows shall be guided to the heavens upon wings of
+//   fluid grace." Ply on the blue statue beside it reverses the waterfall, and Mia, Isaac, Garet
+//   and Ivan rise up the water one by one to the Lighthouse Aerie, where Saturos waits
+//   (mercury_lighthouse_aerie.c). Once he is beaten (FLAG_SATUROS_BEATEN_AT_MERCURY) the lift
+//   brings the party down from the aerie to the fountain, which flows again. People come to drink
+//   from it, and an Empty Bottle used there becomes Hermes' Water, once a visit
+//   (FLAG_HERMES_WATER_TAKEN). The waterfall still carries the leader up, alone.
 
 #include "scene/mercury_lighthouse.h"
 #include "ability_ids.h"
@@ -77,10 +63,10 @@
 #include "field/facing.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/mercury_lighthouse_lights.h"
-#include "scene/mercury_lighthouse_pillar.h"
+#include "scene/mercury_lighthouse_column.h"
 #include "scene/walk_into_leader.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
@@ -95,7 +81,7 @@ extern Uint16         MercuryLighthouseGateMetatiles[];
 extern Uint16         MercuryLighthouseGateCloseMetatiles[];
 extern Uint16         MercuryLighthouseUpperGateMetatiles[];
 extern Uint16         MercuryLighthouseUpperGateCloseMetatiles[];
-extern Uint16         MercuryLighthouseColumnMetatiles[];
+extern Uint16         MercuryLighthouseDoorOpenMetatiles[];
 extern SCENE_ENTRANCE MercuryLighthouseLowerEntrances[];
 extern SCENE_ENTRANCE MercuryLighthouseMiddleEntrances[];
 extern SCENE_ENTRANCE MercuryLighthouseUpperEntrances[];
@@ -151,8 +137,9 @@ enum
 // exits' numbers past EXIT_METATILE_BEHAVIOR_OFFSET.
 enum
 {
-    // The great pool room: two metatiles of the floor beside the Sleep Bomb chest, (7, 15) and (9,
-    // 15), which put out Isaac's lights like the pool's plain squares but are no place to hop from.
+    // The great pool room: two metatiles of the floor beside the Sleep Bomb chest, (7, 15) and
+    // (9, 15), which put out Isaac's lights like the pool's plain squares but are no place to hop
+    // from.
     METATILE_BEHAVIOR_SLEEP_BOMB_LEDGE         = 32,
     // The crystal room's hole behind its blue crystal, (29, 37), and the edge of the gate room's
     // terrace above another blue crystal, (13, 19).
@@ -177,8 +164,7 @@ enum
     // The floor switch of the gate room in the middle scene, (5, 13), and of the one in the upper
     // scene, (10, 23).
     METATILE_BEHAVIOR_GATE_FLOOR_SWITCH        = 12,
-    // The three metatiles round the middle scene's floor switch, (5, 12), (4,
-    // 13) and (6, 13).
+    // The three metatiles round the middle scene's floor switch, (5, 12), (4, 13) and (6, 13).
     METATILE_BEHAVIOR_BESIDE_GATE_FLOOR_SWITCH = 13,
     // The sealed arch of either gate room, searched from in front.
     METATILE_BEHAVIOR_SEALED_GATE              = 20,
@@ -271,44 +257,44 @@ typedef enum MERCURY_LIGHTHOUSE_EXTERIOR_ACTOR_ID
 enum
 {
     // The big pipe room's spout pipe is joined and its spouts run.
-    FLAG_SPOUTS_RUNNING                  = FLAG_AREA_TEMP_02,
+    FLAG_SPOUTS_RUNNING                  = FLAG_AREA_TEMP(0x02),
     // The pipe across the pool in the room with the Nut chest is joined, and the jet along the
     // room's north wall runs.
-    FLAG_NORTH_JET_RUNNING               = FLAG_AREA_TEMP_06,
-    // the camera has shown it start once
-    FLAG_NORTH_JET_SHOWN                 = FLAG_AREA_TEMP_07,
+    FLAG_NORTH_JET_RUNNING               = FLAG_AREA_TEMP(0x06),
+    // The camera has turned to show the jet start, which it does only the first time.
+    FLAG_NORTH_JET_SHOWN                 = FLAG_AREA_TEMP(0x07),
     // The pipe room's first pipe section has been pushed into place, joining the water pipes. With
     // all three joined the water runs on below.
-    FLAG_PIPE_1_JOINED                   = FLAG_AREA_TEMP_10,
-    FLAG_PIPE_2_JOINED                   = FLAG_AREA_TEMP_11,
-    FLAG_PIPE_3_JOINED                   = FLAG_AREA_TEMP_12,
+    FLAG_PIPE_1_JOINED                   = FLAG_AREA_TEMP(0x10),
+    FLAG_PIPE_2_JOINED                   = FLAG_AREA_TEMP(0x11),
+    FLAG_PIPE_3_JOINED                   = FLAG_AREA_TEMP(0x12),
     // Unused: cleared with the three, but nothing sets or tests it.
-    FLAG_UNUSED_PIPE_4_JOINED            = FLAG_AREA_TEMP_13,
-    FLAG_WEST_EAST_PIPE_PUSHED           = FLAG_AREA_TEMP_18,
+    FLAG_UNUSED_PIPE_4_JOINED            = FLAG_AREA_TEMP(0x13),
+    FLAG_WEST_EAST_PIPE_PUSHED           = FLAG_AREA_TEMP(0x18),
     // Where the switch pipe rests in the room of jets, and so which jet runs
     // (scMercuryLighthousePushJetRoomPipes). At column 47 it is JET_WESTWARD, along the sliding
     // statue's row.
-    FLAG_SWITCH_PIPE_STARTS_WESTWARD_JET = FLAG_AREA_TEMP_19,
+    FLAG_SWITCH_PIPE_STARTS_WESTWARD_JET = FLAG_AREA_TEMP(0x19),
     // At column 48 it is JET_EASTWARD, which slides the statue into the hole.
-    FLAG_SWITCH_PIPE_STARTS_EASTWARD_JET = FLAG_AREA_TEMP_1A,
+    FLAG_SWITCH_PIPE_STARTS_EASTWARD_JET = FLAG_AREA_TEMP(0x1a),
     // At column 53 no jet runs. With none of the three set JET_SOUTHWARD runs.
-    FLAG_SWITCH_PIPE_STOPS_JETS          = FLAG_AREA_TEMP_1B,
+    FLAG_SWITCH_PIPE_STOPS_JETS          = FLAG_AREA_TEMP(0x1b),
     // Two flags per stone statue of the row along the north wall, one for each column it can be
     // pushed to, then the last statue's.
-    FLAG_FIRST_ROW_STATUE                = FLAG_AREA_TEMP_30,
-    FLAG_LAST_ROW_STATUE_WEST            = FLAG_AREA_TEMP_38,
-    FLAG_LAST_ROW_STATUE_EAST            = FLAG_AREA_TEMP_39,
+    FLAG_FIRST_ROW_STATUE                = FLAG_AREA_TEMP(0x30),
+    FLAG_LAST_ROW_STATUE_WEST            = FLAG_AREA_TEMP(0x38),
+    FLAG_LAST_ROW_STATUE_EAST            = FLAG_AREA_TEMP(0x39),
     // The stone statue of the room of vines has been moved west off the doorway out to the paths,
     // for good.
-    FLAG_PASSAGE_STATUE_MOVED            = FLAG_AREA_TEMP_48
+    FLAG_PASSAGE_STATUE_MOVED            = FLAG_AREA_TEMP(0x48)
 };
 
 // Scene flags, kept while the party stays in the scene.
 enum
 {
     // The Empty Bottle has been filled at the Fountain of Healing this visit.
-    FLAG_HERMES_WATER_TAKEN     = FLAG_SCENE_TEMP_00,
-    FLAG_LEADER_ON_FLOOR_SWITCH = FLAG_SCENE_TEMP_56
+    FLAG_HERMES_WATER_TAKEN     = FLAG_SCENE_TEMP(0x00),
+    FLAG_LEADER_ON_FLOOR_SWITCH = FLAG_SCENE_TEMP(0x56)
 };
 
 // The chests: a Sleep Bomb, a Psy Crystal and a Nut.
@@ -346,16 +332,16 @@ static void scMercuryLighthouseStartDjinnBattle(void)
 
 // Event: the ground mask stops following the leader while he crosses the rows from
 // UNMASKED_FIRST_ROW to UNMASKED_LAST_ROW on MAPGRID_LAYER_GROUND.
-static void scMercuryLighthouseUpdateLeaderEffectTarget(void)
+static void scMercuryLighthouseUnmaskLeaderOnTerrace(void)
 {
-    ACTOR             *leader      = fdActorGet(ACTOR_PARTY_LEADER);
-    GROUND_MASK_STATE *effectState = GroundMaskStateWork;
+    ACTOR             *leader     = fdActorGet(ACTOR_PARTY_LEADER);
+    GROUND_MASK_STATE *groundMask = GroundMaskStateWork;
 
     if (leader->layer == 0 && FIELD_METATILE(leader->z.fixed) >= UNMASKED_FIRST_ROW
         && FIELD_METATILE(leader->z.fixed) <= UNMASKED_LAST_ROW)
-        effectState->actor = NULL;
+        groundMask->actor = NULL;
     else
-        effectState->actor = leader;
+        groundMask->actor = leader;
 }
 #endif
 
@@ -443,7 +429,7 @@ static void scMercuryLighthouseLoseLightsOnLower(void)
 //
 // A hop onto open water spends one of the golden rings over his head, which flies ahead to hold him
 // up where he lands; with none left he does not hop out onto it
-// (shared/mercury_lighthouse_pillar.c).
+// (shared/mercury_lighthouse_column.c).
 static void scMercuryLighthouseHopAcrossPoolOnLower(void)
 {
     scMercuryLighthouseHopAcrossPool();
@@ -573,7 +559,6 @@ static void scMercuryLighthousePushChannelPipes(void)
     fdScriptStart();
     if (scPushedActorFindClearPos(&probe) != 0)
     {
-        // Each pipe controls one channel; restore the connected water tiles too.
         switch ((Uint32)probe.actorSlot)
         {
             case ACTOR_FIRST_PIPE:
@@ -725,7 +710,7 @@ static void scMercuryLighthouseOpenGateWithMovedStatue(void)
 // sinks it under Isaac and opens the sealed arch at the top of the ladder on the dais, for as long
 // as he stays on it.
 //
-// The switch answers only once Isaac stands near its middle, the x and z range checked here.
+// The switch answers only once Isaac stands near its middle, x 84 to 91 and z 212 to 219.
 static void scMercuryLighthousePressGateFloorSwitch(void)
 {
     Sint32 x;
@@ -827,7 +812,7 @@ static void scMercuryLighthouseRestoreNorthJetTiles(Sint32 delayTicks)
                 {
                     Sint32 stripHeight = 4;
 
-                    fdMapGridCopyMetatileTilesIndicesRect(105, 51, column, 32, width, stripHeight);
+                    fdMapGridCopyMetatileTilesRect(105, 51, column, 32, width, stripHeight);
                     if (delayTicks != 0)
                     {
                         fdMapGridSetShake(5, 5, 1);
@@ -856,15 +841,15 @@ static void scMercuryLighthouseSparkleOnNorthJet(void)
 // spray and sparkles, and keeps it sparkling.
 static void scMercuryLighthouseStartNorthJet(Sint32 delayTicks)
 {
-    Uint32         row;
-    Sint32         rowOffset;
+    Uint32         step;
+    Sint32         stepOffset;
     FIXED          particleX;
     Uint32         particleIndex;
     Sint32         sparkleOffset;
-    Sint32         rowShift;
+    Sint32         stepShift;
     FIXED          velocityX;
     FIXED          velocityZ;
-    Uint32         nextRow;
+    Uint32         nextStep;
     EFFECT_OPTIONS options;
 
     fdMapGridCopyMetatilesTo(78, 59, 110, 36, 1, 1);
@@ -872,14 +857,14 @@ static void scMercuryLighthouseStartNorthJet(Sint32 delayTicks)
     options.palette     = SPRITE_COLOR_WHITE;
     options.startScaleX = toFIXED(1) / 2;
     options.startScaleY = toFIXED(1) / 2;
-    row                 = 0;
-    // Each row's edge sparkles and throws up spray as it opens.
+    step                = 0;
+    // Each step's edge sparkles and throws up spray as it opens.
     do
     {
-        rowOffset     = row << 4;
+        stepOffset    = step << 4;
         particleIndex = 0;
-        rowShift      = -(row * toFIXED(16));
-        particleX     = toFIXED(728) + rowShift;
+        stepShift     = -(step * toFIXED(16));
+        particleX     = toFIXED(728) + stepShift;
         do
         {
             if ((particleIndex & 1) != 0)
@@ -901,20 +886,20 @@ static void scMercuryLighthouseStartNorthJet(Sint32 delayTicks)
             {
                 sparkleOffset = -particleIndex;
             }
-            scMercuryLighthouseSparkleAt(MERCURY_LIGHTHOUSE_OFFSET_FIXED(sparkleOffset - rowOffset)
+            scMercuryLighthouseSparkleAt(MERCURY_LIGHTHOUSE_OFFSET_FIXED(sparkleOffset - stepOffset)
                                              + toFIXED(728),
                                          0,
                                          toFIXED(584));
             particleIndex++;
             particleX -= toFIXED(1);
         } while (particleIndex <= 7);
-        fdMapGridCopyMetatilesTo(76, 59, 108 - row, 36, 2, 1);
-        nextRow = row + 1;
-        scMercuryLighthouseDrawNorthJetTiles(delayTicks, row, nextRow);
-        row = nextRow;
-    } while (nextRow <= 1);
+        fdMapGridCopyMetatilesTo(76, 59, 108 - step, 36, 2, 1);
+        nextStep = step + 1;
+        scMercuryLighthouseDrawNorthJetTiles(delayTicks, step, nextStep);
+        step = nextStep;
+    } while (nextStep <= 1);
     fdScriptWait(delayTicks);
-    scMercuryLighthouseDrawNorthJetTiles(0, nextRow, nextRow + 1);
+    scMercuryLighthouseDrawNorthJetTiles(0, nextStep, nextStep + 1);
     sySoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
     sySetTickEvent(scMercuryLighthouseSparkleOnNorthJet, EVENT_PASS_TICK);
     fdMapGridWaitForShakeToSettle();
@@ -923,7 +908,7 @@ static void scMercuryLighthouseStartNorthJet(Sint32 delayTicks)
 // As the pipe moves away (the push's callback): spray drifts off the jet and its sparkles stop.
 static void scMercuryLighthouseStopNorthJet(void)
 {
-    Uint32         row;
+    Uint32         step;
     Uint32         particleIndex;
     FIXED          offsetX;
     FIXED          particleX;
@@ -934,7 +919,7 @@ static void scMercuryLighthouseStopNorthJet(void)
     options.palette     = SPRITE_COLOR_BRG;
     options.startScaleX = toFIXED(1) / 2;
     options.startScaleY = toFIXED(1) / 2;
-    for (row = 0; row <= 2; row++)
+    for (step = 0; step <= 2; step++)
     {
         offsetX = -toFIXED(2);
         for (particleIndex = 1; particleIndex <= 7; particleIndex++)
@@ -942,7 +927,7 @@ static void scMercuryLighthouseStopNorthJet(void)
             if ((particleIndex & 1) != 0)
             {
                 particleZ = ((584 - syRandomBelow(5)) & 0xffff) << 16;
-                particleX = (offsetX - row * toFIXED(8)) + toFIXED(728);
+                particleX = (offsetX - step * toFIXED(8)) + toFIXED(728);
                 fdEffectSpawn(particleX,
                               0,
                               particleZ,
@@ -955,7 +940,7 @@ static void scMercuryLighthouseStopNorthJet(void)
             }
             offsetX -= toFIXED(2);
         }
-        fdMapGridCopyMetatilesTo(111, 35, (109 - row), 36, 1, 1);
+        fdMapGridCopyMetatilesTo(111, 35, (109 - step), 36, 1, 1);
     }
     syCloseEvent(scMercuryLighthouseSparkleOnNorthJet);
 }
@@ -978,15 +963,15 @@ static void scMercuryLighthouseStopNorthJet(void)
 static void scMercuryLighthousePushSpoutAndNorthJetPipes(void)
 {
     PUSHED_ACTOR_PROBE probe;
-    Sint32             pillarId;
+    Sint32             pipeSlot;
     Sint32             column;
 
     fdScriptStart();
     if (scPushedActorFindClearPos(&probe) != 0)
     {
-        pillarId = probe.actorSlot;
+        pipeSlot = probe.actorSlot;
         // The spout pipe starts or stops the spouts; the other starts or stops the jet.
-        if (pillarId == ACTOR_SPOUT_PIPE)
+        if (pipeSlot == ACTOR_SPOUT_PIPE)
         {
             column = probe.pos.x;
             if (FIELD_METATILE(column) == SPOUT_PIPE_JOINED_COLUMN)
@@ -1018,7 +1003,7 @@ static void scMercuryLighthousePushSpoutAndNorthJetPipes(void)
                 gmFlagClear(FLAG_SPOUTS_RUNNING);
             }
         }
-        else if (pillarId == ACTOR_NORTH_JET_PIPE)
+        else if (pipeSlot == ACTOR_NORTH_JET_PIPE)
         {
             if (FIELD_METATILE(probe.pos.z) == NORTH_JET_PIPE_RUNNING_ROW)
             {
@@ -1167,7 +1152,7 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
 {
     EFFECT_OPTIONS options;
     Uint32         particleIndex;
-    Uint32         row;
+    Uint32         step;
 
     sySoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
     if (jet == JET_SOUTHWARD)
@@ -1177,8 +1162,8 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
     }
     else if (jet == JET_EASTWARD)
     {
-        fdMapGridCopyMetatilesTo(113, 58, 112, 46, jet, jet);
-        fdMapGridCopyMetatilesTo(115, 58, 113, 46, jet, jet);
+        fdMapGridCopyMetatilesTo(113, 58, 112, 46, 1, 1);
+        fdMapGridCopyMetatilesTo(115, 58, 113, 46, 1, 1);
     }
     else
     {
@@ -1188,7 +1173,7 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
     options.palette     = SPRITE_COLOR_WHITE;
     options.startScaleX = toFIXED(1) / 2;
     options.startScaleY = toFIXED(1) / 2;
-    for (row = 0; row <= 1; row++)
+    for (step = 0; step <= 1; step++)
     {
         for (particleIndex = 0; particleIndex <= 7; particleIndex++)
         {
@@ -1198,7 +1183,7 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
                 {
                     fdEffectSpawn(toFIXED(792),
                                   0,
-                                  toFIXED(704) + (row * 16 + particleIndex) * toFIXED(1),
+                                  toFIXED(704) + (step * 16 + particleIndex) * toFIXED(1),
                                   scMercuryLighthouseRandomSpraySpeed() - toFIXED(4) / 5,
                                   0,
                                   scMercuryLighthouseRandomSpraySpeed() - toFIXED(4) / 5,
@@ -1207,7 +1192,7 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
                 }
                 else if (jet == JET_EASTWARD)
                 {
-                    fdEffectSpawn(toFIXED(800) + (row * 16 + particleIndex) * toFIXED(1),
+                    fdEffectSpawn(toFIXED(800) + (step * 16 + particleIndex) * toFIXED(1),
                                   0,
                                   toFIXED(746),
                                   scMercuryLighthouseRandomSpraySpeed() - toFIXED(4) / 5,
@@ -1218,7 +1203,7 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
                 }
                 else
                 {
-                    fdEffectSpawn(toFIXED(812) + (row * 16 + particleIndex) * -toFIXED(1),
+                    fdEffectSpawn(toFIXED(812) + (step * 16 + particleIndex) * -toFIXED(1),
                                   0,
                                   toFIXED(714),
                                   scMercuryLighthouseRandomSpraySpeed() - toFIXED(4) / 5,
@@ -1232,18 +1217,18 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
         }
         if (jet == JET_SOUTHWARD)
         {
-            fdMapGridCopyMetatilesTo(111, 58, 113, row + 43, 1, 1);
-            fdMapGridCopyMetatilesTo(111, 59, 113, row + 44, 1, 1);
+            fdMapGridCopyMetatilesTo(111, 58, 113, step + 43, 1, 1);
+            fdMapGridCopyMetatilesTo(111, 59, 113, step + 44, 1, 1);
         }
         else if (jet == JET_EASTWARD)
         {
-            fdMapGridCopyMetatilesTo(114, 58, row + 113, 46, jet, jet);
-            fdMapGridCopyMetatilesTo(115, 58, row + 114, 46, jet, jet);
+            fdMapGridCopyMetatilesTo(114, 58, step + 113, 46, 1, 1);
+            fdMapGridCopyMetatilesTo(115, 58, step + 114, 46, 1, 1);
         }
         else
         {
-            fdMapGridCopyMetatilesTo(114, 57, 115 - row, 44, 1, 1);
-            fdMapGridCopyMetatilesTo(113, 57, 114 - row, 44, 1, 1);
+            fdMapGridCopyMetatilesTo(114, 57, 115 - step, 44, 1, 1);
+            fdMapGridCopyMetatilesTo(113, 57, 114 - step, 44, 1, 1);
         }
     }
 }
@@ -1253,7 +1238,7 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
 static void scMercuryLighthouseStopJet(Sint32 jet)
 {
     EFFECT_OPTIONS options;
-    Uint32         particleIndex, row;
+    Uint32         particleIndex, step;
 
     fdMapGridCopyMetatilesTo(112, 57, 113, 42, 1, 1);
     fdMapGridCopyMetatilesTo(117, 58, 112, 46, 1, 1);
@@ -1262,7 +1247,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
     options.palette     = SPRITE_COLOR_BRG;
     options.startScaleX = toFIXED(1) / 2;
     options.startScaleY = toFIXED(1) / 2;
-    for (row = 0; row <= 2; row++)
+    for (step = 0; step <= 2; step++)
     {
         for (particleIndex = 1; particleIndex <= 7; particleIndex++)
         {
@@ -1272,16 +1257,16 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
                 {
                     fdEffectSpawn(toFIXED(793 - syRandomBelow(5)),
                                   0,
-                                  (row * 4 + particleIndex) * toFIXED(2) + toFIXED(695),
+                                  (step * 4 + particleIndex) * toFIXED(2) + toFIXED(695),
                                   0,
-                                  jet,
+                                  0,
                                   toFIXED(1) / 4,
                                   EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE,
                                   &options);
                 }
                 else if (jet == JET_EASTWARD)
                 {
-                    fdEffectSpawn((row * 4 + particleIndex) * toFIXED(2) + toFIXED(786),
+                    fdEffectSpawn((step * 4 + particleIndex) * toFIXED(2) + toFIXED(786),
                                   0,
                                   toFIXED(syRandomBelow(5)) + toFIXED(744),
                                   toFIXED(1) / 4,
@@ -1292,7 +1277,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
                 }
                 else
                 {
-                    fdEffectSpawn(toFIXED(824) - particleIndex * toFIXED(2) - row * toFIXED(8),
+                    fdEffectSpawn(toFIXED(824) - particleIndex * toFIXED(2) - step * toFIXED(8),
                                   0,
                                   toFIXED(syRandomBelow(5)) + toFIXED(712),
                                   toFIXED(1) / 4,
@@ -1305,11 +1290,11 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
             }
         }
         if (jet == JET_SOUTHWARD)
-            fdMapGridCopyMetatilesTo(112, 58, 113, row + 43, 1, 1);
+            fdMapGridCopyMetatilesTo(112, 58, 113, step + 43, 1, 1);
         else if (jet == JET_EASTWARD)
-            fdMapGridCopyMetatilesTo(112, 58, row + 113, 46, jet, jet);
+            fdMapGridCopyMetatilesTo(112, 58, step + 113, 46, 1, 1);
         else
-            fdMapGridCopyMetatilesTo(112, 58, 115 - row, 44, 1, 1);
+            fdMapGridCopyMetatilesTo(112, 58, 115 - step, 44, 1, 1);
     }
 }
 
@@ -1320,7 +1305,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
 // The camera turns to the blue statue of the room of jets, and the jet just started pushes it a
 // step if the statue stands where that jet hits it: JET_WESTWARD from its first place, then
 // JET_SOUTHWARD from under the falling jet's pipe end, then JET_EASTWARD from the row of the hole,
-// into the hole. Returns 1 when the slide is that last one.
+// into the hole. Returns TRUE when the slide is that last one.
 //
 // The flags read are the switch pipe's new place, set before this is called.
 static Bool scMercuryLighthouseStartStatueSlide(void)
@@ -1383,8 +1368,8 @@ static Sint32 scMercuryLighthouseStartStatueSparkles(ACTOR *actor)
     return 0;
 }
 
-// The sparkles stop when the statue halts; slide scripts and code call it. An actor script passes
-// its actor, which this one does not read.
+// The sparkles stop, at the end of a slide script and in scMercuryLighthousePushJetRoomPipes as the
+// eastward jet starts. An actor script passes its actor, which this one does not read.
 #if FIX_FUNCTION_SIGNATURES
 static Sint32 scMercuryLighthouseStopStatueSparkles(ACTOR *actor)
 {
@@ -1455,8 +1440,12 @@ static void scMercuryLighthousePushJetRoomPipes(void)
 #endif
                         scMercuryLighthouseStartJet(JET_EASTWARD);
                         fdActorWaitForScriptEndById(ACTOR_SLIDING_STATUE);
-                        scActorPrepareFX(x, 0, toFIXED(786), SPRITE_CRATE);
-                        scActorPrepareFX(x, 0, toFIXED(818), SPRITE_CRATE);
+                        // Two still, translucent black crates are set in front of the hole, at z
+                        // 786 and 818, before the statue slides into it. They show nothing of
+                        // themselves: they cut the statue off at the hole's south edge as it drops,
+                        // so it sinks into the floor and is gone in a few frames.
+                        scPlaceTranslucentBlackActorFX(x, 0, toFIXED(786), SPRITE_CRATE);
+                        scPlaceTranslucentBlackActorFX(x, 0, toFIXED(818), SPRITE_CRATE);
                         fdActorSetDestination(ACTOR_SLIDING_STATUE, 840, 744);
                         fdScriptWait(5);
                         sySoundPlay(SE_STONE_GRIND);
@@ -1876,7 +1865,7 @@ static void scMercuryLighthouseMiaOpensEntranceWithPly(void)
         sySoundPlay(SE_MERCURY_LIGHTHOUSE_DOOR_OPEN);
         scMercuryLighthouseFadePaletteToWhite();
         fdMapGridCopyMetatilesTo(126, 35, 116, 35, 1, 2);
-        fdMapGridPlayMapEdit(MercuryLighthouseColumnMetatiles, 116, 35);
+        fdMapGridPlayMapEdit(MercuryLighthouseDoorOpenMetatiles, 116, 35);
         syCloseEvent(scMercuryLighthouseCycleEntrancePalette);
         fdScriptWait(20);
         // She nods, jumps up and goes in.
@@ -1887,7 +1876,10 @@ static void scMercuryLighthouseMiaOpensEntranceWithPly(void)
         fdActorWalkTo(ACTOR_MIA, 840, 600);
         fdActorWaitForMoveById(ACTOR_MIA);
         fdMapGridCopyMetatileAttributes(116, 36, 3, 4, 52, 36);
-        fdActorPrepare(840, 56, 608, SPRITE_CRATE);
+        // A translucent black crate over the doorway, in front of Mia as she walks in. It shows
+        // nothing of itself: it cuts her off at the doorway's foot, so she sinks out of sight from
+        // the feet up as she walks on into the dark.
+        scPlaceTranslucentBlackActor(840, 56, 608, SPRITE_CRATE);
         fdActorSetSpeed(ACTOR_MIA, 0.8);
         fdActorWalkToAndWait(ACTOR_MIA, 840, 560);
         fdActorSetPos(ACTOR_MIA, 0, 0);
@@ -1932,7 +1924,6 @@ static void scMercuryLighthouseCycleWaterfallPalette(void)
 // The rainbow's colours fade to black, so it vanishes, as Ply takes effect.
 static void scMercuryLighthouseFadePaletteToBlack(void)
 {
-    // Palette RAM is hardware, read through a volatile pointer.
     volatile Uint16 *palette;
     Uint32           colorIndex;
     Sint32           blackColors;
@@ -2026,7 +2017,7 @@ static void scMercuryLighthouseRaiseActorWithSparks(Sint32 actorId)
 static void scMercuryLighthousePlyOpensWaterfallPassage(void)
 {
     Sint32         rowOffset;
-    Uint32         wave;
+    Uint32         i;
     Uint32         particleIndex;
     FIXED          particleX;
     FIXED          particleVelocityX;
@@ -2043,19 +2034,19 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
     options.type     = SPRITE_GLINT;
     options.script   = GlintTwinkleScript;
     // Two bursts spread sparks across the water before it begins to part.
-    for (wave = 0; wave < WATERFALL_BURST_SPARKS; wave++)
+    for (i = 0; i < WATERFALL_BURST_SPARKS; i++)
     {
-        Uint32 particleX, z;
+        Uint32 sparkX, sparkZ;
 
-        if ((1 & wave) != 0)
+        if ((1 & i) != 0)
         {
             sySoundPlay(SE_GLITTER);
         }
-        particleX = toFIXED(syRandomBelow(48)) + toFIXED(768);
-        z         = toFIXED(syRandomBelow(56)) + toFIXED(136);
-        fdEffectSpawn(particleX,
+        sparkX = toFIXED(syRandomBelow(48)) + toFIXED(768);
+        sparkZ = toFIXED(syRandomBelow(56)) + toFIXED(136);
+        fdEffectSpawn(sparkX,
                       0,
-                      z,
+                      sparkZ,
                       0,
                       0,
                       0,
@@ -2065,21 +2056,21 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
         fdScriptWait(2);
     }
     fdScriptWait(40);
-    for (wave = 0; wave < WATERFALL_BURST_SPARKS; wave++)
+    for (i = 0; i < WATERFALL_BURST_SPARKS; i++)
     {
-        Uint32 particleX, z;
+        Uint32 sparkX, sparkZ;
         Sint32 particleSpeed;
 
-        if ((1 & wave) != 0)
+        if ((1 & i) != 0)
         {
             sySoundPlay(SE_GLITTER);
         }
-        particleX     = toFIXED(syRandomBelow(48)) + toFIXED(768);
-        z             = toFIXED(syRandomBelow(56)) + toFIXED(152);
+        sparkX        = toFIXED(syRandomBelow(48)) + toFIXED(768);
+        sparkZ        = toFIXED(syRandomBelow(56)) + toFIXED(152);
         particleSpeed = -(syRandomBelow(10) * (toFIXED(1) / 5)) - toFIXED(1) / 5;
-        fdEffectSpawn(particleX,
+        fdEffectSpawn(sparkX,
                       0,
-                      z,
+                      sparkZ,
                       0,
                       0,
                       particleSpeed,
@@ -2097,13 +2088,13 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
     options.startScaleY  = toFIXED(7) / 10;
     options.targetScaleX = toFIXED(6) / 5;
     options.targetScaleY = toFIXED(6) / 5;
-    for (wave = 0; wave <= 3; wave++)
+    for (i = 0; i <= 3; i++)
     {
         FIXED particleSpeed;
 
-        fdMapGridCopyMetatilesTo(59, (12 - wave), 48, (12 - wave), 3, 1);
+        fdMapGridCopyMetatilesTo(59, (12 - i), 48, (12 - i), 3, 1);
         particleIndex = 0;
-        rowOffset     = (wave << 4);
+        rowOffset     = (i << 4);
         do
         {
             particleX         = toFIXED(syRandomBelow(48)) + toFIXED(768);
@@ -2237,8 +2228,8 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
     }
 }
 
-// Searching the sign in front of the Fountain of Healing, at the top of the causeway (metatile (52,
-// 50)), shows "Fountain of Healing" and "Water of Hermes: It brings rejuvenation to all that
+// Searching the sign in front of the Fountain of Healing, at the top of the causeway (metatile
+// (52, 50)), shows "Fountain of Healing" and "Water of Hermes: It brings rejuvenation to all that
 // lives."
 static void scMercuryLighthouseReadHermesFountainSign(void)
 {
@@ -2275,7 +2266,7 @@ static void scMercuryLighthouseInspectHealingFountain(void)
         mnFieldMessageShow(MSGNO(MsgMercuryLighthouseFountainFlowsWithWater), 1);
     if (gmPartyInventoryFindMember(ITEM_EMPTY_BOTTLE) != -1)
     {
-        // The field mode handles this menu request after the inspection ends.
+        // The field engine handles this menu request after the inspection ends.
         FieldStateWork->fieldMenu = 1;
     }
     fdScriptEnd();
@@ -2311,18 +2302,21 @@ static void scMercuryLighthouseJumpDownPastCrystal(void)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 10);
         fdCameraMoveTo(464, CAMERA_KEEP, 656, 1);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
-        scActorPrepareFX(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed, 0, toFIXED(702), SPRITE_CRATE);
+        // A crate drawn translucent black in front of him shows nothing of itself: it cuts him off
+        // at the hole's south edge as he drops, so the floor seems to close over him.
+        scPlaceTranslucentBlackActorFX(
+            fdActorGet(ACTOR_PARTY_LEADER)->x.fixed, 0, toFIXED(702), SPRITE_CRATE);
         fdMapGridCopyMetatilesTo(92, 46, 92, 40, 3, 2);
         fdActorGet(ACTOR_PARTY_LEADER)->gravity = toFIXED(1) / 2;
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
-        syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, -1);
+        scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, -1);
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
         fdScriptWait(60);
         syImportScriptSetExitRequest(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_HOLE);
     }
     else
     {
-        syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, -1);
+        scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, -1);
     }
     fdScriptEnd();
 }
@@ -2420,10 +2414,10 @@ static void scMercuryLighthouseStopSpoutsWithSparkles(void)
 static void scMercuryLighthouseSparkleAroundLeader(void)
 {
     EFFECT_OPTIONS options;
-    ACTOR         *leader     = fdActorGet(ACTOR_PARTY_LEADER);
-    Sint32         framePhase = TickCount & 3;
+    ACTOR         *leader    = fdActorGet(ACTOR_PARTY_LEADER);
+    Sint32         tickPhase = TickCount & 3;
 
-    if (framePhase == 0)
+    if (tickPhase == 0)
     {
         options.palette = SPRITE_COLOR_WHITE;
         if (((syRandomBelow(2)) & 1) == 0)
@@ -2440,7 +2434,7 @@ static void scMercuryLighthouseSparkleAroundLeader(void)
                           leader->z.fixed,
                           velocityX,
                           velocityY,
-                          framePhase,
+                          0,
                           EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE,
                           &options);
         }
@@ -2451,9 +2445,9 @@ static void scMercuryLighthouseSparkleAroundLeader(void)
 static void scMercuryLighthouseSparkleAt(Sint32 x, Sint32 y, Sint32 z)
 {
     EFFECT_OPTIONS options;
-    Sint32         framePhase = TickCount & 3;
+    Sint32         tickPhase = TickCount & 3;
 
-    if (framePhase == 0)
+    if (tickPhase == 0)
     {
         options.palette = SPRITE_COLOR_WHITE;
         if (((syRandomBelow(2)) & 1) == 0)
@@ -2469,7 +2463,7 @@ static void scMercuryLighthouseSparkleAt(Sint32 x, Sint32 y, Sint32 z)
                           z,
                           velocityX,
                           velocityY,
-                          framePhase,
+                          0,
                           EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE,
                           &options);
         }
@@ -2606,13 +2600,11 @@ Sint32 scInit(void)
                 scPushedActorBlockFootprint(ACTOR_SECOND_PIPE);
                 scPushedActorBlockFootprint(ACTOR_THIRD_PIPE);
                 scSetActorSpritePriority(fdActorGet(ACTOR_PIPE_END), 1);
-                // The metatiles scMercuryLighthousePushChannelPipes copies as it sets the flag,
-                // redrawn on arrival.
+                // The water in the joined pipes, redrawn on arrival as
+                // scMercuryLighthousePushChannelPipes drew it when each pipe was joined.
                 if (gmFlagGet(FLAG_PIPE_1_JOINED))
                 {
                     fdMapGridCopyMetatilesTo(119, 9, 109, 11, 1, 1);
-                    // The metatiles scMercuryLighthousePushChannelPipes copies as it sets the flag,
-                    // redrawn on arrival.
                     if (gmFlagGet(FLAG_PIPE_2_JOINED))
                         fdMapGridCopyMetatilesTo(118, 9, 104, 13, 1, 1);
                     fdMapGridCenterOnFollowedPoint();
@@ -2683,7 +2675,7 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatileAttributes(9, 5, 1, 1, 9, 10);
                 }
 #if MERCURY_LIGHTHOUSE_GATE_TERRACE_UNMASKED
-                sySetTickEvent(scMercuryLighthouseUpdateLeaderEffectTarget, EVENT_PASS_TICK);
+                sySetTickEvent(scMercuryLighthouseUnmaskLeaderOnTerrace, EVENT_PASS_TICK);
 #endif
                 break;
             case MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST:
@@ -2928,11 +2920,11 @@ Sint32 scInit(void)
                 }
                 fdActorSetPos(ACTOR_DOOR_STATUE, 824, 600);
                 fdMapGridCopyMetatileAttributes(116, 36, 3, 4, 52, 36);
-                fdActorGet(ACTOR_DOOR_STATUE)->motionFlags = keepPartyPos;
+                fdActorGet(ACTOR_DOOR_STATUE)->motionFlags = 0;
                 scSetActorSpritePriority(fdActorGet(ACTOR_DOOR_STATUE), 1);
                 fdScriptStart();
                 fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-                fdCameraGetActor()->motionFlags = keepPartyPos;
+                fdCameraGetActor()->motionFlags = 0;
                 fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
                 fdActorSetSpritePriority(ACTOR_LIFT_STATUE, 1);
                 scMercuryLighthouseRideLift();
@@ -2946,6 +2938,8 @@ Sint32 scInit(void)
             case MERCURY_LIGHTHOUSE_EXTERIOR_FROM_WORLD_MAP:
                 fdMapGridCopyMetatileAttributes(104, 34, 5, 4, 40, 34);
                 fdMapGridCopyMetatilesTo(45, 91, 40, 91, 5, 4);
+                // Until Saturos is beaten the Fountain of Healing, round (52, 47), and the pool
+                // above it are drawn dry.
                 if (!gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
                 {
                     fdMapGridCopyMetatilesTo(30, 45, 50, 45, 5, 6);
@@ -3227,7 +3221,7 @@ static void scMercuryLighthouseSpawnRipple(ACTOR *src)
     ACTOR *effect;
     SPR   *sprite;
 
-    effect = syFieldActorCreate(SPRITE_RIPPLE, src->x.fixed, src->y.fixed, src->z.fixed);
+    effect = scFieldActorCreate(SPRITE_RIPPLE, src->x.fixed, src->y.fixed, src->z.fixed);
     if (effect == NULL)
     {
         return;
@@ -3248,7 +3242,7 @@ static void scMercuryLighthouseSpawnRipple(ACTOR *src)
     }
 }
 
-#include "shared/mercury_lighthouse_pillar.c"
+#include "shared/mercury_lighthouse_column.c"
 
 #include "shared/field_effect_duration_scripts.c"
 
@@ -3275,7 +3269,7 @@ Sint32 MercuryLighthouseLightOutScript[] = {
     SC_RELEASE,
 };
 
-#include "shared/mercury_lighthouse_pillar_tables.c"
+#include "shared/mercury_lighthouse_column_tables.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
@@ -3285,7 +3279,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 #include "shared/glint_twinkle_script.c"
 
-// The blue statue's slides in the room of jets, each three quarters of a second or a second after the jet starts: JET_WESTWARD pushes it west under the falling jet's pipe end, JET_SOUTHWARD south to the row of the hole, and JET_EASTWARD east into the hole.
+// The blue statue's slides in the room of jets, each three quarters of a second or a second after
+// the jet starts: JET_WESTWARD pushes it west under the falling jet's pipe end, JET_SOUTHWARD south
+// to the row of the hole, and JET_EASTWARD east into the hole.
 Sint32 MercuryLighthouseStatueSlideWest[] = {
     SC_WAIT(45),
     SC_SPEED(0.8),
@@ -3318,7 +3314,8 @@ Sint32 MercuryLighthouseStatueSlideIntoHole[] = {
     SC_END,
 };
 
-// JET_WESTWARD again once the statue is under the falling jet's pipe end: the sparkles start, but the statue stays where it is.
+// JET_WESTWARD again once the statue is under the falling jet's pipe end: the sparkles start, but
+// the statue stays where it is.
 Sint32 MercuryLighthouseStatueStaysPut[] = {
     SC_WAIT(45),
     SC_CALL(scMercuryLighthouseStartStatueSparkles),
@@ -3330,145 +3327,270 @@ Sint32 PaletteCycleRed = 0;
 Sint32 PaletteCycleGreen = 0;
 Sint32 PaletteCycleBlue = 0;
 
-// The gate room's sealed arch on the dais opening a column at a time, and closing; then the upper gate room's middle arch, the same.
+// The gate room's sealed arch on the dais opening a column at a time, and closing; then the upper
+// gate room's middle arch, the same.
 Uint16 MercuryLighthouseGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(15, 1, 1, 2, 10), MAPGRID_ANIMATION_STEP(13, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(11, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(9, 1, 1, 2, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(15, 1, 1, 2, 10), MAP_EDIT_STEP_ROW(13, 1, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(11, 1, 1, 2, 6), MAP_EDIT_STEP_ROW(9, 1, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseGateCloseMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(9, 1, 1, 2, 10), MAPGRID_ANIMATION_STEP(11, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(13, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(15, 1, 1, 2, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(9, 1, 1, 2, 10), MAP_EDIT_STEP_ROW(11, 1, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(13, 1, 1, 2, 6), MAP_EDIT_STEP_ROW(15, 1, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseUpperGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(16, 28, 1, 2, 10), MAPGRID_ANIMATION_STEP(14, 28, 1, 2, 6), MAPGRID_ANIMATION_STEP(12, 28, 1, 2, 6), MAPGRID_ANIMATION_STEP(10, 28, 1, 2, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(16, 28, 1, 2, 10), MAP_EDIT_STEP_ROW(14, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(12, 28, 1, 2, 6), MAP_EDIT_STEP_ROW(10, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseUpperGateCloseMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(10, 28, 1, 2, 10), MAPGRID_ANIMATION_STEP(12, 28, 1, 2, 6), MAPGRID_ANIMATION_STEP(14, 28, 1, 2, 6), MAPGRID_ANIMATION_STEP(16, 28, 1, 2, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(10, 28, 1, 2, 10), MAP_EDIT_STEP_ROW(12, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(14, 28, 1, 2, 6), MAP_EDIT_STEP_ROW(16, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The lighthouse door opening in five steps as Mia casts Ply on it.
-Uint16 MercuryLighthouseColumnMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(126, 35, 1, 2, 2), MAPGRID_ANIMATION_STEP(126, 38, 1, 2, 2), MAPGRID_ANIMATION_STEP(126, 41, 1, 2, 2), MAPGRID_ANIMATION_STEP(126, 44, 1, 2, 2), MAPGRID_ANIMATION_STEP(126, 47, 1, 2, 2), MAPGRID_ANIMATION_STEPS_END,
+Uint16 MercuryLighthouseDoorOpenMetatiles[] = {
+    MAP_EDIT_STEP_ROW(126, 35, 1, 2, 2), MAP_EDIT_STEP_ROW(126, 38, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(126, 41, 1, 2, 2), MAP_EDIT_STEP_ROW(126, 44, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(126, 47, 1, 2, 2), MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE MercuryLighthouseLowerEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_WEST, CONDITION_ALWAYS, 56, 0, 440, FACING_NORTH, 0, 16, 16, 496, 448, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST, CONDITION_ALWAYS, 248, 0, 440, FACING_NORTH, 0, 16, 16, 496, 448, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_POOL_FROM_STATUE, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, 16, 16, 496, 448, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST, CONDITION_ALWAYS, 760, 0, 344, FACING_NORTH, 0, 544, 16, 816, 352, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_FROM_STATUE, CONDITION_ALWAYS, 120, 0, 936, FACING_NORTH, 0, 64, 784, 384, 944, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH, CONDITION_ALWAYS, 344, 0, 936, FACING_NORTH, 0, 64, 784, 384, 944, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_SOUTHWEST, CONDITION_ALWAYS, 120, 0, 584, FACING_SOUTH, 0, 80, 528, 320, 688, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_UPPER, CONDITION_ALWAYS, 280, 0, 584, FACING_SOUTH, 0, 80, 528, 320, 688, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_POOL, CONDITION_ALWAYS, 776, 0, 472, FACING_SOUTH, 0, 640, 416, 896, 704, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_WATERFALLS, CONDITION_ALWAYS, 856, 0, 520, FACING_SOUTH, 0, 640, 416, 896, 704, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH, CONDITION_ALWAYS, 472, 0, 696, FACING_NORTH, 0, 352, 512, 592, 720, 0 },
-    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_PIPE, CONDITION_ALWAYS, 712, 0, 264, FACING_SOUTH, 0, 544, 16, 816, 352, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_WEST, CONDITION_ALWAYS,
+      56, 0, 440, FACING_NORTH, 0, 16, 16, 496, 448, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST, CONDITION_ALWAYS,
+      248, 0, 440, FACING_NORTH, 0, 16, 16, 496, 448, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_POOL_FROM_STATUE, CONDITION_ALWAYS,
+      248, 0, 344, FACING_SOUTH, 0, 16, 16, 496, 448, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST, CONDITION_ALWAYS,
+      760, 0, 344, FACING_NORTH, 0, 544, 16, 816, 352, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_FROM_STATUE, CONDITION_ALWAYS,
+      120, 0, 936, FACING_NORTH, 0, 64, 784, 384, 944, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH, CONDITION_ALWAYS,
+      344, 0, 936, FACING_NORTH, 0, 64, 784, 384, 944, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_SOUTHWEST, CONDITION_ALWAYS,
+      120, 0, 584, FACING_SOUTH, 0, 80, 528, 320, 688, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_UPPER, CONDITION_ALWAYS,
+      280, 0, 584, FACING_SOUTH, 0, 80, 528, 320, 688, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_POOL, CONDITION_ALWAYS,
+      776, 0, 472, FACING_SOUTH, 0, 640, 416, 896, 704, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_WATERFALLS, CONDITION_ALWAYS,
+      856, 0, 520, FACING_SOUTH, 0, 640, 416, 896, 704, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH, CONDITION_ALWAYS,
+      472, 0, 696, FACING_NORTH, 0, 352, 512, 592, 720, 0 },
+    { MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_ENTRANCE_PIPE, CONDITION_ALWAYS,
+      712, 0, 264, FACING_SOUTH, 0, 544, 16, 816, 352, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE MercuryLighthouseMiddleEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_SOUTH, CONDITION_ALWAYS, 120, 0, 472, FACING_SOUTH, 0, 32, 400, 480, 848, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_PIPES_FROM_GATE, CONDITION_ALWAYS, 152, 0, 824, FACING_NORTH, 0, 32, 400, 480, 848, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTH, CONDITION_ALWAYS, 152, 0, 184, FACING_SOUTH, 0, 48, 16, 592, 416, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_GATE_FROM_PIPES, CONDITION_ALWAYS, 488, 0, 136, FACING_SOUTH, 0, 48, 16, 592, 416, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST, CONDITION_ALWAYS, 728, 0, 88, FACING_SOUTH, 0, 656, 16, 896, 272, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR, CONDITION_ALWAYS, 728, 0, 216, FACING_SOUTH, 0, 656, 16, 896, 272, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST, CONDITION_ALWAYS, 632, 0, 712, FACING_NORTH, 0, 576, 480, 832, 736, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST, CONDITION_ALWAYS, 792, 0, 712, FACING_NORTH, 0, 576, 480, 832, 736, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST, CONDITION_ALWAYS, 712, 0, 568, FACING_SOUTH, 0, 576, 480, 832, 736, 0 },
-    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST, CONDITION_ALWAYS, 888, 0, 440, FACING_NORTH, 0, 760, 304, 1040, 464, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_SOUTH, CONDITION_ALWAYS,
+      120, 0, 472, FACING_SOUTH, 0, 32, 400, 480, 848, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_PIPES_FROM_GATE, CONDITION_ALWAYS,
+      152, 0, 824, FACING_NORTH, 0, 32, 400, 480, 848, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTH, CONDITION_ALWAYS,
+      152, 0, 184, FACING_SOUTH, 0, 48, 16, 592, 416, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_GATE_FROM_PIPES, CONDITION_ALWAYS,
+      488, 0, 136, FACING_SOUTH, 0, 48, 16, 592, 416, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST, CONDITION_ALWAYS,
+      728, 0, 88, FACING_SOUTH, 0, 656, 16, 896, 272, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR, CONDITION_ALWAYS,
+      728, 0, 216, FACING_SOUTH, 0, 656, 16, 896, 272, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST, CONDITION_ALWAYS,
+      632, 0, 712, FACING_NORTH, 0, 576, 480, 832, 736, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST, CONDITION_ALWAYS,
+      792, 0, 712, FACING_NORTH, 0, 576, 480, 832, 736, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST, CONDITION_ALWAYS,
+      712, 0, 568, FACING_SOUTH, 0, 576, 480, 832, 736, 0 },
+    { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST, CONDITION_ALWAYS,
+      888, 0, 440, FACING_NORTH, 0, 760, 304, 1040, 464, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE MercuryLighthouseUpperEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST, CONDITION_ALWAYS, 88, 0, 184, FACING_NORTH, 0, 32, 32, 544, 208, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST, CONDITION_ALWAYS, 504, 0, 184, FACING_NORTH, 0, 32, 32, 544, 208, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTHWEST, CONDITION_ALWAYS, 264, 0, 120, FACING_SOUTH, 0, 32, 32, 544, 208, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_FROM_GATE, CONDITION_ALWAYS, 648, 0, 168, FACING_NORTH, 0, 592, 16, 992, 320, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST, CONDITION_ALWAYS, 776, 0, 88, FACING_SOUTH, 0, 592, 16, 992, 320, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST, CONDITION_ALWAYS, 936, 0, 88, FACING_SOUTH, 0, 592, 16, 992, 320, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_LOWER, CONDITION_ALWAYS, 88, 0, 328, FACING_SOUTH, 0, 48, 272, 288, 432, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_ROW_STATUES, CONDITION_ALWAYS, 168, 0, 328, FACING_SOUTH, 0, 48, 272, 288, 432, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS, CONDITION_ALWAYS, 248, 0, 328, FACING_SOUTH, 0, 48, 272, 288, 432, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_EAST, CONDITION_ALWAYS, 472, 0, 328, FACING_SOUTH, 0, 352, 272, 592, 432, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_GAP_FROM_WATERFALLS, CONDITION_ALWAYS, 424, 0, 408, FACING_NORTH, 0, 352, 272, 592, 432, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_WEST, CONDITION_ALWAYS, 88, 0, 600, FACING_SOUTH, 0, 48, 512, 544, 672, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_FROM_GAP, CONDITION_ALWAYS, 456, 0, 600, FACING_SOUTH, 0, 48, 512, 544, 672, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE, CONDITION_ALWAYS, 888, 0, 712, FACING_SOUTH, 0, 688, 384, 928, 816, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS_STATUE_FALLS, CONDITION_ALWAYS, 168, 0, 368, FACING_SOUTH, 0, 40, 256, 296, 448, 0 },
-    { MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE_STATUE_FALLS, CONDITION_ALWAYS, 760, 0, 584, FACING_SOUTH, 0, 688, 384, 928, 816, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST, CONDITION_ALWAYS,
+      88, 0, 184, FACING_NORTH, 0, 32, 32, 544, 208, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST, CONDITION_ALWAYS,
+      504, 0, 184, FACING_NORTH, 0, 32, 32, 544, 208, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTHWEST, CONDITION_ALWAYS,
+      264, 0, 120, FACING_SOUTH, 0, 32, 32, 544, 208, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_FROM_GATE, CONDITION_ALWAYS,
+      648, 0, 168, FACING_NORTH, 0, 592, 16, 992, 320, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST, CONDITION_ALWAYS,
+      776, 0, 88, FACING_SOUTH, 0, 592, 16, 992, 320, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST, CONDITION_ALWAYS,
+      936, 0, 88, FACING_SOUTH, 0, 592, 16, 992, 320, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_LOWER, CONDITION_ALWAYS,
+      88, 0, 328, FACING_SOUTH, 0, 48, 272, 288, 432, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_ROW_STATUES, CONDITION_ALWAYS,
+      168, 0, 328, FACING_SOUTH, 0, 48, 272, 288, 432, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS, CONDITION_ALWAYS,
+      248, 0, 328, FACING_SOUTH, 0, 48, 272, 288, 432, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_EAST, CONDITION_ALWAYS,
+      472, 0, 328, FACING_SOUTH, 0, 352, 272, 592, 432, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_GAP_FROM_WATERFALLS, CONDITION_ALWAYS,
+      424, 0, 408, FACING_NORTH, 0, 352, 272, 592, 432, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_WEST, CONDITION_ALWAYS,
+      88, 0, 600, FACING_SOUTH, 0, 48, 512, 544, 672, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_FROM_GAP, CONDITION_ALWAYS,
+      456, 0, 600, FACING_SOUTH, 0, 48, 512, 544, 672, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE, CONDITION_ALWAYS,
+      888, 0, 712, FACING_SOUTH, 0, 688, 384, 928, 816, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS_STATUE_FALLS, CONDITION_ALWAYS,
+      168, 0, 368, FACING_SOUTH, 0, 40, 256, 296, 448, 0 },
+    { MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE_STATUE_FALLS, CONDITION_ALWAYS,
+      760, 0, 584, FACING_SOUTH, 0, 688, 384, 928, 816, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE MercuryLighthouseExteriorEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_MIDDLE, CONDITION_ALWAYS, 232, 0, 104, FACING_SOUTH, 0, 64, 32, 288, 504, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_UPPER_WEST, CONDITION_ALWAYS, 232, 0, 488, FACING_NORTH, 0, 64, 32, 288, 504, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST, CONDITION_ALWAYS, 408, 0, 104, FACING_SOUTH, 0, 352, 32, 592, 328, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_FROM_WATERFALL, CONDITION_ALWAYS, 408, 0, 312, FACING_NORTH, 0, 352, 32, 592, 328, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_FROM_UPPER_PATH, CONDITION_ALWAYS, 792, 0, 216, FACING_SOUTH, 0, 664, 124, 920, 292, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_WORLD_MAP, CONDITION_ALWAYS, 840, 0, 856, FACING_NORTH, 0, 576, 328, 960, 912, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_ENTRANCE, CONDITION_ALWAYS, 840, 0, 600, FACING_SOUTH, 0, 576, 328, 960, 912, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_UNUSED, CONDITION_ALWAYS, 872, 0, 600, FACING_SOUTH, 0, 720, 544, 960, 912, 0 },
-    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_AERIE, CONDITION_ALWAYS, 680, 0, 584, FACING_SOUTH, 0, 576, 328, 960, 912, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_MIDDLE, CONDITION_ALWAYS,
+      232, 0, 104, FACING_SOUTH, 0, 64, 32, 288, 504, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_UPPER_WEST, CONDITION_ALWAYS,
+      232, 0, 488, FACING_NORTH, 0, 64, 32, 288, 504, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST, CONDITION_ALWAYS,
+      408, 0, 104, FACING_SOUTH, 0, 352, 32, 592, 328, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_FROM_WATERFALL, CONDITION_ALWAYS,
+      408, 0, 312, FACING_NORTH, 0, 352, 32, 592, 328, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_FROM_UPPER_PATH, CONDITION_ALWAYS,
+      792, 0, 216, FACING_SOUTH, 0, 664, 124, 920, 292, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_WORLD_MAP, CONDITION_ALWAYS,
+      840, 0, 856, FACING_NORTH, 0, 576, 328, 960, 912, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_ENTRANCE, CONDITION_ALWAYS,
+      840, 0, 600, FACING_SOUTH, 0, 576, 328, 960, 912, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_UNUSED, CONDITION_ALWAYS,
+      872, 0, 600, FACING_SOUTH, 0, 720, 544, 960, 912, 0 },
+    { MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_AERIE, CONDITION_ALWAYS,
+      680, 0, 584, FACING_SOUTH, 0, 576, 328, 960, 912, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 MercuryLighthouseExits[] = {
     SCENE_EXITS(MercuryLighthouseLower),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST, MercuryLighthouseEntrance, MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_WEST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST, MercuryLighthouseEntrance, MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_WEST_NORTHWEST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_POOL_TO_STATUE, MercuryLighthouseLower, MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_POOL),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST, MercuryLighthouseEntrance, MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_EAST_NORTHEAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_NORTHEAST, MercuryLighthouseEntrance, MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTHEAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_UPPER, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_LOWER),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTH),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_HOLE, MercuryLighthouseEntrance, MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_HOLE),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_POOL, MercuryLighthouseLower, MERCURY_LIGHTHOUSE_LOWER_POOL_FROM_STATUE),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_WATERFALLS, MercuryLighthouseLower, MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_FROM_STATUE),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_TO_STATUE, MercuryLighthouseLower, MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_WATERFALLS),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_SOUTH),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_PIPE, MercuryLighthouseEntrance, MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_PIPE),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST,
+               MercuryLighthouseEntrance,
+               MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_WEST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST,
+               MercuryLighthouseEntrance,
+               MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_WEST_NORTHWEST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_POOL_TO_STATUE, MercuryLighthouseLower,
+               MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_POOL),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST,
+               MercuryLighthouseEntrance,
+               MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_EAST_NORTHEAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_NORTHEAST,
+               MercuryLighthouseEntrance,
+               MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTHEAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_UPPER, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_LOWER),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH, MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTH),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_HOLE,
+               MercuryLighthouseEntrance,
+               MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_HOLE),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_POOL, MercuryLighthouseLower,
+               MERCURY_LIGHTHOUSE_LOWER_POOL_FROM_STATUE),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_WATERFALLS, MercuryLighthouseLower,
+               MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_FROM_STATUE),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_TO_STATUE, MercuryLighthouseLower,
+               MERCURY_LIGHTHOUSE_LOWER_STATUE_FROM_WATERFALLS),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH, MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_SOUTH),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_PIPE,
+               MercuryLighthouseEntrance,
+               MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_PIPE),
     SCENE_EXITS(MercuryLighthouseMiddle),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_NORTH, MercuryLighthouseLower, MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_GATE_TO_PIPES, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_PIPES_FROM_GATE),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_EXTERIOR, MercuryLighthouseExterior, MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_MIDDLE),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTHWEST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_SOUTH, MercuryLighthouseLower, MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_PIPES_TO_GATE, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_GATE_FROM_PIPES),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_NORTH, MercuryLighthouseLower,
+               MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_GATE_TO_PIPES, MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_PIPES_FROM_GATE),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST,
+               MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_EXTERIOR, MercuryLighthouseExterior,
+               MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_MIDDLE),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST,
+               MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTHWEST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_SOUTH, MercuryLighthouseLower,
+               MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_PIPES_TO_GATE, MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_GATE_FROM_PIPES),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST,
+               MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST,
+               MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST,
+               MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST),
     SCENE_EXITS(MercuryLighthouseUpper),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHWEST, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_TO_GATE, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_ROW_STATUES),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_LOWER, MercuryLighthouseLower, MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_UPPER),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_GATE_TO_ROW_STATUES, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_FROM_GATE),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_EAST, MercuryLighthouseExterior, MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_GAP_TO_WATERFALLS, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_FROM_GAP),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_WEST, MercuryLighthouseExterior, MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_UPPER_WEST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_TO_GAP, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_GAP_FROM_WATERFALLS),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE_STATUE_FALLS, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS_STATUE_FALLS),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS_STATUE_FALLS, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE_STATUE_FALLS),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST,
+               MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST,
+               MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHWEST,
+               MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_TO_GATE, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_ROW_STATUES),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST,
+               MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST,
+               MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_LOWER, MercuryLighthouseLower,
+               MERCURY_LIGHTHOUSE_LOWER_FROM_MERCURY_LIGHTHOUSE_UPPER),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_GATE_TO_ROW_STATUES, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_FROM_GATE),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_EAST,
+               MercuryLighthouseExterior,
+               MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_UPPER_EAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_GAP_TO_WATERFALLS, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_FROM_GAP),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_WEST,
+               MercuryLighthouseExterior,
+               MERCURY_LIGHTHOUSE_EXTERIOR_FROM_MERCURY_LIGHTHOUSE_UPPER_WEST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_TO_GAP, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_GAP_FROM_WATERFALLS),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE_STATUE_FALLS, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS_STATUE_FALLS),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS_STATUE_FALLS, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE_STATUE_FALLS),
     SCENE_EXITS(MercuryLighthouseExterior),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_MIDDLE, MercuryLighthouseMiddle, MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_WEST, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_WEST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_EAST, MercuryLighthouseUpper, MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_EAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_TO_WATERFALL, MercuryLighthouseExterior, MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_FROM_UPPER_PATH),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_TO_UPPER_PATH, MercuryLighthouseExterior, MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_FROM_WATERFALL),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_EAST),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_ENTRANCE, MercuryLighthouseEntrance, MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_WORLD_MAP_LIGHTHOUSE_LIT, WorldMap, WORLD_MAP_AFTER_MERCURY_LIGHTHOUSE_LIT),
-    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_AERIE, MercuryLighthouseAerie, MERCURY_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_MIDDLE, MercuryLighthouseMiddle,
+               MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_WEST, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_WEST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_EAST, MercuryLighthouseUpper,
+               MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_EAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_TO_WATERFALL, MercuryLighthouseExterior,
+               MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_FROM_UPPER_PATH),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_TO_UPPER_PATH, MercuryLighthouseExterior,
+               MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_FROM_WATERFALL),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_WORLD_MAP_EAST, WorldMap,
+               WORLD_MAP_FROM_MERCURY_LIGHTHOUSE_EXTERIOR_EAST),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_ENTRANCE,
+               MercuryLighthouseEntrance,
+               MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_WORLD_MAP_LIGHTHOUSE_LIT, WorldMap,
+               WORLD_MAP_AFTER_MERCURY_LIGHTHOUSE_LIT),
+    SCENE_EXIT(MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_AERIE, MercuryLighthouseAerie,
+               MERCURY_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EXTERIOR),
     SCENE_EXITS_END,
 };
 
@@ -3507,7 +3629,8 @@ ACTOR_PLACE MercuryLighthouseMiddleActorPlacements[] = {
 };
 
 ACTOR_PLACE MercuryLighthouseUpperActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_BLUE_STATUE, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL), MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_BLUE_STATUE, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL),
+        MOVEMENT_TYPE_STAND,
         200, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BLUE_STATUE, FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL, MOVEMENT_TYPE_STAND,
         808, 0, 712, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3553,140 +3676,330 @@ ACTOR_PLACE MercuryLighthouseExteriorActorPlacements[] = {
         8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BLUE_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         856, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLUE_STATUE, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_BLUE_STATUE, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+        MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+        MOVEMENT_TYPE_STAND,
         824, 0, 696, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MOVEMENT_TYPE_WANDER,
+    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+        MOVEMENT_TYPE_WANDER,
         760, 0, 744, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MOVEMENT_TYPE_WANDER,
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+        MOVEMENT_TYPE_WANDER,
         920, 0, 744, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+        MOVEMENT_TYPE_STAND,
         856, 0, 792, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
 
 CUE MercuryLighthouseLowerCues[] = {
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_POOL_TO_STATUE, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_POOL_TO_STATUE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_POOL, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_POOL },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_WATERFALLS, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_WATERFALLS },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_TO_STATUE, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_TO_STATUE },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_NORTHEAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_NORTHEAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_UPPER, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_UPPER },
-    { CUE_STEP, METATILE_BEHAVIOR_SLEEP_BOMB_LEDGE, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), SCRIPT_REF(scMercuryLighthouseLoseLightsOnLower) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), SCRIPT_REF(scMercuryLighthouseHopAcrossPoolOnLower) },
-    { CUE_STEP, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), SCRIPT_REF(scMercuryLighthouseLoseLightsOnLower) },
-    { STEP_CUE_WALKING | STEP_CUE_FLAG_QUICK, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), SCRIPT_REF(scMercuryLighthouseHopAcrossPoolOnLower) },
-    { CUE_STEP, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), SCRIPT_REF(scMercuryLighthouseRippleWhileInPool) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), SCRIPT_REF(scMercuryLighthouseHopAcrossPoolOnLower) },
-    { CUE_STEP, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), SCRIPT_REF(scMercuryLighthouseChargeLightsOnLower) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BY_CRYSTAL, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseJumpDownPastCrystal) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_CHANNEL_PIPE_PUSH, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushChannelPipes) },
-    { CUE_TALK, ACTOR_MIA, FLAG_MIA_JOINED_PARTY, MSGNO(MsgMercuryLighthouseThePathIsBlockedAgainWhat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MIA, FLAG_MIA_JOINED_PARTY, MSGNO(MsgMercuryLighthouseThisStatueWasntHereBeforeI) },
-    { PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRemoveColumnOnRetreat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STATUE_BLOCKING_MIA, FLAG_MIA_JOINED_PARTY, SCRIPT_REF(scMercuryLighthouseMiaJoinsAfterRescue) },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_POOL_TO_STATUE,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_POOL_TO_STATUE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_POOL,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_POOL },
+    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_WATERFALLS,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_STATUE_TO_WATERFALLS },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST },
+    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_TO_STATUE,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_WATERFALLS_TO_STATUE },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_SOUTH },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_NORTHEAST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_NORTHEAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_UPPER,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_UPPER },
+    { CUE_STEP, METATILE_BEHAVIOR_SLEEP_BOMB_LEDGE,
+      IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED),
+      SCRIPT_REF(scMercuryLighthouseLoseLightsOnLower) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP,
+      IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED),
+      SCRIPT_REF(scMercuryLighthouseHopAcrossPoolOnLower) },
+    { CUE_STEP, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP,
+      IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED),
+      SCRIPT_REF(scMercuryLighthouseLoseLightsOnLower) },
+    { STEP_CUE_WALKING | STEP_CUE_FLAG_QUICK, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER,
+      IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED),
+      SCRIPT_REF(scMercuryLighthouseHopAcrossPoolOnLower) },
+    { CUE_STEP, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER,
+      IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED),
+      SCRIPT_REF(scMercuryLighthouseRippleWhileInPool) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART,
+      IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED),
+      SCRIPT_REF(scMercuryLighthouseHopAcrossPoolOnLower) },
+    { CUE_STEP, METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART,
+      IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED),
+      SCRIPT_REF(scMercuryLighthouseChargeLightsOnLower) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BY_CRYSTAL,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseJumpDownPastCrystal) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_CHANNEL_PIPE_PUSH,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushChannelPipes) },
+    { CUE_TALK, ACTOR_MIA,
+      FLAG_MIA_JOINED_PARTY, MSGNO(MsgMercuryLighthouseThePathIsBlockedAgainWhat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MIA,
+      FLAG_MIA_JOINED_PARTY, MSGNO(MsgMercuryLighthouseThisStatueWasntHereBeforeI) },
+    { PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST), 0,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRemoveColumnOnRetreat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STATUE_BLOCKING_MIA,
+      FLAG_MIA_JOINED_PARTY, SCRIPT_REF(scMercuryLighthouseMiaJoinsAfterRescue) },
     { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_CHEST_SLEEP_BOMB, FIND_ITEM(ITEM_SLEEP_BOMB) },
     { CUE_TABLE_END },
 };
 
 CUE MercuryLighthouseMiddleCues[] = {
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_GATE_TO_PIPES, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_GATE_TO_PIPES },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_NORTH, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_NORTH },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_SOUTH, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_SOUTH },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_PIPES_TO_GATE, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_PIPES_TO_GATE },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_EXTERIOR, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_EXTERIOR },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BY_CRYSTAL, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseJumpDownPastCrystal) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_SPOUT_PIPE_PUSH, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushSpoutAndNorthJetPipes) },
-    { CUE_STEP, METATILE_BEHAVIOR_EAST_SPOUT, IF_FLAG_SET(FLAG_SPOUTS_RUNNING), SCRIPT_REF(scMercuryLighthousePushLeaderOutOfSpout) },
-    { CUE_STEP, METATILE_BEHAVIOR_SOUTH_SPOUT, IF_FLAG_SET(FLAG_SPOUTS_RUNNING), SCRIPT_REF(scMercuryLighthousePushLeaderOutOfSpout) },
-    { CUE_STEP, METATILE_BEHAVIOR_WEST_SPOUT, IF_FLAG_SET(FLAG_SPOUTS_RUNNING), SCRIPT_REF(scMercuryLighthousePushLeaderOutOfSpout) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_GATE_ROOM_FLOOR, FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthousePushGateSwitchStatue) },
-    { CUE_STEP, METATILE_BEHAVIOR_GATE_FLOOR_SWITCH, FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthousePressGateFloorSwitch) },
-    { CUE_STEP, METATILE_BEHAVIOR_GATE_ROOM_FLOOR, FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthouseReleaseGateFloorSwitch) },
-    { CUE_STEP, METATILE_BEHAVIOR_BESIDE_GATE_FLOOR_SWITCH, FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthouseReleaseGateFloorSwitch) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_NORTH_JET_PIPE_PUSH, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushSpoutAndNorthJetPipes) },
-    { CUE_STEP, METATILE_BEHAVIOR_NORTH_JET, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushLeaderOutOfSpout) },
+    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_GATE_TO_PIPES,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_GATE_TO_PIPES },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_NORTH,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_NORTH },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_SOUTH,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_LOWER_SOUTH },
+    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_PIPES_TO_GATE,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_PIPES_TO_GATE },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_WEST_NORTHWEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_EXTERIOR,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_EXTERIOR },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHWEST },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTHEAST },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_EAST_NORTHEAST },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_MIDDLE_TO_MERCURY_LIGHTHOUSE_UPPER_NORTH_NORTHEAST },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BY_CRYSTAL,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseJumpDownPastCrystal) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_SPOUT_PIPE_PUSH,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushSpoutAndNorthJetPipes) },
+    { CUE_STEP, METATILE_BEHAVIOR_EAST_SPOUT,
+      IF_FLAG_SET(FLAG_SPOUTS_RUNNING), SCRIPT_REF(scMercuryLighthousePushLeaderOutOfSpout) },
+    { CUE_STEP, METATILE_BEHAVIOR_SOUTH_SPOUT,
+      IF_FLAG_SET(FLAG_SPOUTS_RUNNING), SCRIPT_REF(scMercuryLighthousePushLeaderOutOfSpout) },
+    { CUE_STEP, METATILE_BEHAVIOR_WEST_SPOUT,
+      IF_FLAG_SET(FLAG_SPOUTS_RUNNING), SCRIPT_REF(scMercuryLighthousePushLeaderOutOfSpout) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_GATE_ROOM_FLOOR,
+      FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthousePushGateSwitchStatue) },
+    { CUE_STEP, METATILE_BEHAVIOR_GATE_FLOOR_SWITCH,
+      FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthousePressGateFloorSwitch) },
+    { CUE_STEP, METATILE_BEHAVIOR_GATE_ROOM_FLOOR,
+      FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN,
+      SCRIPT_REF(scMercuryLighthouseReleaseGateFloorSwitch) },
+    { CUE_STEP, METATILE_BEHAVIOR_BESIDE_GATE_FLOOR_SWITCH,
+      FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN,
+      SCRIPT_REF(scMercuryLighthouseReleaseGateFloorSwitch) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_NORTH_JET_PIPE_PUSH,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushSpoutAndNorthJetPipes) },
+    { CUE_STEP, METATILE_BEHAVIOR_NORTH_JET,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushLeaderOutOfSpout) },
     { CUE_TALK, ACTOR_SLEET, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseStartDjinnBattle) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_SEALED_GATE, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseInspectLockedDoor) },
-    { PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRemoveColumnOnRetreat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_GATE_STATUE, FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthouseOpenGateWithMovedStatue) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_SEALED_GATE,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseInspectLockedDoor) },
+    { PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST), 0,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRemoveColumnOnRetreat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_GATE_STATUE,
+      FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN,
+      SCRIPT_REF(scMercuryLighthouseOpenGateWithMovedStatue) },
     { EXAMINE_CUE(EXAMINE_CHEST), 101, FLAG_CHEST_PSY_CRYSTAL, FIND_ITEM(ITEM_PSY_CRYSTAL) },
     { EXAMINE_CUE(EXAMINE_CHEST), 102, FLAG_CHEST_NUT, FIND_ITEM(ITEM_NUT) },
     { CUE_TABLE_END },
 };
 
 CUE MercuryLighthouseUpperCues[] = {
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseWaterfallToSleetsRoom) },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_LOWER, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_LOWER },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_GATE_TO_ROW_STATUES, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_GATE_TO_ROW_STATUES },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_GAP_TO_WATERFALLS, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_GAP_TO_WATERFALLS },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_EAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_EAST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_WEST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_WEST },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_TO_GAP, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseWaterfallToGapRoom) },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_TO_GATE, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_TO_GATE },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_GATE_ROOM_FLOOR, FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthousePushUpperGateSwitchStatue) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_GATE_FLOOR_SWITCH, FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthousePushUpperGateSwitchStatue) },
-    { CUE_STEP, METATILE_BEHAVIOR_GATE_FLOOR_SWITCH, FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthousePressUpperGateFloorSwitch) },
-    { CUE_STEP, METATILE_BEHAVIOR_GATE_ROOM_FLOOR, FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthouseReleaseUpperGateFloorSwitch) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_JET_ROOM_PIPE_PUSH, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushJetRoomPipes) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_ROW_STATUE_PUSH, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushRowStatue) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_SEALED_GATE, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseInspectLockedDoor) },
-    { PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRemoveColumnOnRetreat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FALLEN_STATUE, FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN, SCRIPT_REF(scMercuryLighthouseOpenUpperGateWithMovedStatue) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROW_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROW_STATUE + 1, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROW_STATUE + 2, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROW_STATUE + 3, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LAST_ROW_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_GAP_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseMoveGapStatueOffDoorway) },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTH_NORTHEAST },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHWEST,
+      CONDITION_ALWAYS,
+      SCRIPT_REF(scMercuryLighthouseWaterfallToSleetsRoom) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_LOWER,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_LOWER },
+    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_GATE_TO_ROW_STATUES,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_GATE_TO_ROW_STATUES },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS },
+    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_GAP_TO_WATERFALLS,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_GAP_TO_WATERFALLS },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_EAST,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_EAST },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_WEST,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_EXTERIOR_WEST },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_WATERFALLS_TO_GAP,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseWaterfallToGapRoom) },
+    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_TO_GATE,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_ROW_STATUES_TO_GATE },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_NORTHEAST },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET
+          + MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST,
+      CONDITION_ALWAYS,
+      MERCURY_LIGHTHOUSE_UPPER_TO_MERCURY_LIGHTHOUSE_MIDDLE_EAST_NORTHEAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_GATE_ROOM_FLOOR,
+      FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN,
+      SCRIPT_REF(scMercuryLighthousePushUpperGateSwitchStatue) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_GATE_FLOOR_SWITCH,
+      FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN,
+      SCRIPT_REF(scMercuryLighthousePushUpperGateSwitchStatue) },
+    { CUE_STEP, METATILE_BEHAVIOR_GATE_FLOOR_SWITCH,
+      FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN,
+      SCRIPT_REF(scMercuryLighthousePressUpperGateFloorSwitch) },
+    { CUE_STEP, METATILE_BEHAVIOR_GATE_ROOM_FLOOR,
+      FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN,
+      SCRIPT_REF(scMercuryLighthouseReleaseUpperGateFloorSwitch) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_JET_ROOM_PIPE_PUSH,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushJetRoomPipes) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_ROW_STATUE_PUSH,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePushRowStatue) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_SEALED_GATE,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseInspectLockedDoor) },
+    { PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST), 0,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRemoveColumnOnRetreat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FALLEN_STATUE,
+      FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN,
+      SCRIPT_REF(scMercuryLighthouseOpenUpperGateWithMovedStatue) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROW_STATUE,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROW_STATUE + 1,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROW_STATUE + 2,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROW_STATUE + 3,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LAST_ROW_STATUE,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRecordRowStatues) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_GAP_STATUE,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseMoveGapStatueOffDoorway) },
     { CUE_TABLE_END },
 };
 
 CUE MercuryLighthouseExteriorCues[] = {
-    { CUE_EXIT, METATILE_BEHAVIOR_LIGHTHOUSE_DOOR, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_ENTRANCE },
-    { CUE_EXIT, METATILE_BEHAVIOR_CAUSEWAY_FOOT, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_WORLD_MAP_EAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_MIDDLE, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_MIDDLE },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_WEST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_EAST, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_EAST },
-    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_TO_WATERFALL, CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_TO_WATERFALL },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_TO_UPPER_PATH, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseWaterfallToUpperPath) },
-    { CUE_TALK, ACTOR_MIA, FLAG_MIA_SENSED_SOMEONE_INSIDE, SCRIPT_REF(scMercuryLighthouseMiaSensesSomeoneInside) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_MIA, FLAG_MIA_SENSED_SOMEONE_INSIDE, SCRIPT_REF(scMercuryLighthouseMiaSensesSomeoneInside) },
-    { CUE_TALK, ACTOR_MIA, FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA, SCRIPT_REF(scMercuryLighthouseMiaDiscussesBlockedEntrance) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MIA, FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA, MSGNO(MsgMercuryLighthouseSomeoneDoesntWantMeToGet) },
-    { CUE_TALK, ACTOR_FIRST_VISITOR, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseTheLegendsSaidThatIfThe) },
-    { CUE_TALK, ACTOR_FIRST_VISITOR + 1, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseOurFountainIsBackTheySay) },
-    { CUE_TALK, ACTOR_FIRST_VISITOR + 2, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseIDrankTheHealingWaterAnd) },
-    { CUE_TALK, ACTOR_FIRST_VISITOR + 3, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseWeDontHaveToFearAny) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_VISITOR, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseHowDidTheFountainKnowThat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_VISITOR + 1, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseAllThatLivesThatMeansIt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_VISITOR + 2, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseIKnewItWouldWorkBut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_VISITOR + 3, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseINeverBelievedThoseStoriesBut) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_SEALED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseInspectSealedDoor) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_FOUNTAIN_SIGN, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseReadHermesFountainSign) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_HEALING_FOUNTAIN, FLAG_HERMES_WATER_TAKEN, SCRIPT_REF(scMercuryLighthouseInspectHealingFountain) },
+    { CUE_EXIT, METATILE_BEHAVIOR_LIGHTHOUSE_DOOR,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_ENTRANCE },
+    { CUE_EXIT, METATILE_BEHAVIOR_CAUSEWAY_FOOT,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_WORLD_MAP_EAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_MIDDLE,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_MIDDLE },
+    { CUE_EXIT,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_WEST,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_EAST,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_UPPER_EAST },
+    { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_TO_WATERFALL,
+      CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_UPPER_PATH_TO_WATERFALL },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_TO_UPPER_PATH,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseWaterfallToUpperPath) },
+    { CUE_TALK, ACTOR_MIA,
+      FLAG_MIA_SENSED_SOMEONE_INSIDE, SCRIPT_REF(scMercuryLighthouseMiaSensesSomeoneInside) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_MIA,
+      FLAG_MIA_SENSED_SOMEONE_INSIDE, SCRIPT_REF(scMercuryLighthouseMiaSensesSomeoneInside) },
+    { CUE_TALK, ACTOR_MIA,
+      FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA,
+      SCRIPT_REF(scMercuryLighthouseMiaDiscussesBlockedEntrance) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MIA,
+      FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA, MSGNO(MsgMercuryLighthouseSomeoneDoesntWantMeToGet) },
+    { CUE_TALK, ACTOR_FIRST_VISITOR,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+      MSGNO(MsgMercuryLighthouseTheLegendsSaidThatIfThe) },
+    { CUE_TALK, ACTOR_FIRST_VISITOR + 1,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+      MSGNO(MsgMercuryLighthouseOurFountainIsBackTheySay) },
+    { CUE_TALK, ACTOR_FIRST_VISITOR + 2,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+      MSGNO(MsgMercuryLighthouseIDrankTheHealingWaterAnd) },
+    { CUE_TALK, ACTOR_FIRST_VISITOR + 3,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseWeDontHaveToFearAny) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_VISITOR,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+      MSGNO(MsgMercuryLighthouseHowDidTheFountainKnowThat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_VISITOR + 1,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+      MSGNO(MsgMercuryLighthouseAllThatLivesThatMeansIt) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_VISITOR + 2,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgMercuryLighthouseIKnewItWouldWorkBut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_VISITOR + 3,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+      MSGNO(MsgMercuryLighthouseINeverBelievedThoseStoriesBut) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_SEALED_DOOR,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseInspectSealedDoor) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_FOUNTAIN_SIGN,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseReadHermesFountainSign) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_HEALING_FOUNTAIN,
+      FLAG_HERMES_WATER_TAKEN, SCRIPT_REF(scMercuryLighthouseInspectHealingFountain) },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_DOOR_STATUE, FLAG_IMIL_MET_MIA, 0 },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_DOOR_STATUE, FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA, SCRIPT_REF(scMercuryLighthouseMiaOpensEntranceWithPly) },
-    { PSYNERGY_ON_ACTOR(ABILITY_PLY), ACTOR_WATERFALL_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePlyOpensWaterfallPassage) },
-    { PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRemoveColumnOnRetreat) },
-    { USE_ITEM(ITEM_EMPTY_BOTTLE), METATILE_BEHAVIOR_HEALING_FOUNTAIN, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), SCRIPT_REF(scMercuryLighthouseFillHermesWaterBottle) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_DOOR_STATUE,
+      FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA,
+      SCRIPT_REF(scMercuryLighthouseMiaOpensEntranceWithPly) },
+    { PSYNERGY_ON_ACTOR(ABILITY_PLY), ACTOR_WATERFALL_STATUE,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthousePlyOpensWaterfallPassage) },
+    { PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST), 0,
+      CONDITION_ALWAYS, SCRIPT_REF(scMercuryLighthouseRemoveColumnOnRetreat) },
+    { USE_ITEM(ITEM_EMPTY_BOTTLE), METATILE_BEHAVIOR_HEALING_FOUNTAIN,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+      SCRIPT_REF(scMercuryLighthouseFillHermesWaterBottle) },
     { CUE_TABLE_END },
 };
 // clang-format on

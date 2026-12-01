@@ -24,7 +24,7 @@ enum
 
 // ICON_PALETTE.slot of an icon colour given no slot yet.
 #define ICON_PALETTE_SLOT_UNSET 255
-// The colours an icon's 256-colour pixels hold, each with a ICON_PALETTE.slot entry.
+// The colours an icon's 256-colour pixels hold, each with an ICON_PALETTE.slot entry.
 #define ICON_PALETTE_COLORS     256
 
 // A compact palette shared by a selection's command icons: the slot each icon colour was given, or
@@ -52,17 +52,16 @@ STATIC_ASSERT(sizeof(GLYPH) == (2 + FONT_GLYPH_ROWS * 2));
 extern const GLYPH FontGlyphs[];
 
 // The buffers an icon (command, item, Psynergy or status) or a portrait is decoded through, held in
-// HEAP_SLOT_ICON_TRANSFER while one icon is drawn: mnIconDecode unpacks encoded into input, then
-// expands input into tiles.
+// HEAP_SLOT_ICON_TRANSFER while one icon is drawn: mnIconDecode unpacks encoded into input (via
+// mnTileDecompress4bpp, or syDecompressByteLZ for 256-colour ResourceIdCommandIcons used as is),
+// then expands input into tiles.
 typedef struct
 {
-    // The icon unpacked by mnTileDecompress4bpp; a 256-colour command icon (ResourceIdCommandIcons)
-    // is unpacked here by syDecompressByteLZ and used as it is.
-    Uint8  input[1024];
-    Uint8  tiles[512]; // the icon as sprite tiles, ready for VRAM
-    Sint16 width;      // tiles
-    Sint16 height;     // tiles
-    Uint8 *encoded;    // the compressed icon
+    Uint8  input[1024]; // unpacked icon data (used directly for 256-colour command icons)
+    Uint8  tiles[512];  // the icon as sprite tiles, ready for VRAM
+    Sint16 width;       // tiles
+    Sint16 height;      // tiles
+    Uint8 *encoded;     // the compressed icon
 } ICON_TRANSFER;
 
 STATIC_ASSERT(sizeof(ICON_TRANSFER) == 1544);

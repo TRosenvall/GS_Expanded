@@ -8,12 +8,12 @@
 #include "game/game.h"
 #include "macros.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "window/window.h"
 #include "edition.h"
 #include "field/call.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "text/msg_ids.h"
 
 // The spring's actors, as The Broken Seal numbers Tolbi's spring, by the rows of ActorPlacements.
@@ -33,8 +33,10 @@ typedef enum LEMURIA_SPRING_ACTOR_ID
     ACTOR_LEMURIA_SPRING_CRAB_B,
     ACTOR_LEMURIA_SPRING_TURTLE_A,
     ACTOR_LEMURIA_SPRING_TURTLE_B,
-    ACTOR_LEMURIA_SPRING_MEDAL_SIGN, // east of the spring
-    ACTOR_LEMURIA_SPRING_COIN_SIGN,  // west of the spring
+    // East of the spring.
+    ACTOR_LEMURIA_SPRING_MEDAL_SIGN,
+    // West of the spring.
+    ACTOR_LEMURIA_SPRING_COIN_SIGN,
     // The grey slabs at the foot of each sign: the signs' sprite in its second picture, drawn
     // underfoot (scInit).
     ACTOR_LEMURIA_SPRING_EAST_SIGN_SLAB,
@@ -70,14 +72,12 @@ typedef enum LEMURIA_SPRING_ANIMATION
     ANIM_TOKEN_FLOAT      = 1, // turning on the water as it drifts
     ANIM_TOKEN_REST       = 2, // lying still
     ANIM_TOKEN_SHADOW     = 3, // a grey spot on the ground below it
-    // A twinkle, as each of the three marks trailing a flying token.
-    ANIM_TOKEN_GLINT      = 4,
+    ANIM_TOKEN_GLINT      = 4, // a twinkle, as each of the three marks trailing a flying token
     ANIM_CRAB_SCUTTLE     = 1, // stepping sideways (crab.png)
     ANIM_CRAB_RAISE_CLAWS = 3, // snapping its raised claws (crab.png)
     ANIM_TURTLE_SWIM      = 2, // paddling (turtle.png)
     ANIM_TURTLE_HIDE      = 3, // head and flippers drawn in (turtle.png)
-    // The signpost sprite sheet's second picture, a grey slab (signpost.png).
-    ANIM_SIGN_SLAB        = 2
+    ANIM_SIGN_SLAB        = 2  // the signpost sheet's second picture, a grey slab (signpost.png)
 } LEMURIA_SPRING_ANIMATION;
 
 // What searching answers at Lemuria's spring.
@@ -91,7 +91,7 @@ typedef enum LEMURIA_SPRING_METATILE_BEHAVIOR
 
 // Set once the spring's water has faded to show the target at its bottom, for the rest of the
 // visit.
-#define FLAG_LEMURIA_SPRING_TARGET_SHOWN FLAG_SCENE_TEMP_00
+#define FLAG_LEMURIA_SPRING_TARGET_SHOWN FLAG_SCENE_TEMP(0x00)
 
 // The middle of the target, which the target pulls the tossed token toward.
 #define LEMURIA_SPRING_CENTER_X          toFIXED(120)
@@ -222,8 +222,8 @@ void          scLemuriaSpringDrainSpring(void)
     }
     for (i = 0; i < 8; i++)
     {
-        syIOWrite16(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL, &REG_BLDCNT);
-        syIOWrite16(LemuriaSpringAlphaSteps[i], &REG_BLDALPHA);
+        IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL, &REG_BLDCNT);
+        IO_WRITE16(LemuriaSpringAlphaSteps[i], &REG_BLDALPHA);
         sySynch(8);
     }
 }
@@ -241,7 +241,7 @@ void scLemuriaSpringTossCoinOrMedal(void)
         scLemuriaSpringDrainSpring();
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorWalkToAndWait(actor, 120, 152);
     fdActorFaceDirection(actor, FACING_SOUTH, 0);
     scLemuriaSpringRunSpringGame();
@@ -268,7 +268,7 @@ Sint32 scInit(void)
     leader->priorityFlags      = ACTOR_PRIORITY_IGNORES_RISES | leader->priorityFlags;
     blend                      = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BLDCNT                 = blend;
-    syIOWrite16(BLEND_ALPHA(12, 8), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(12, 8), &REG_BLDALPHA);
     fdActorSetAnimation(ACTOR_LEMURIA_SPRING_EAST_SIGN_SLAB, ANIM_SIGN_SLAB);
     fdActorSetAnimation(ACTOR_LEMURIA_SPRING_WEST_SIGN_SLAB, ANIM_SIGN_SLAB);
     fdActorGet(ACTOR_LEMURIA_SPRING_EAST_SIGN_SLAB)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
@@ -279,8 +279,8 @@ Sint32 scInit(void)
         scLemuriaSpringInitTossSimulation();
         if (fdScriptGetFlag(FLAG_LEMURIA_SPRING_TARGET_SHOWN))
         {
-            syIOWrite16(blend, &REG_BLDCNT);
-            syIOWrite16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
+            IO_WRITE16(blend, &REG_BLDCNT);
+            IO_WRITE16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
         }
     }
     return 0;
@@ -522,7 +522,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
             else
             {
                 fdScriptPlaySound(SE_MENU_CANCEL);
-                syFieldScriptWait(10);
+                scFieldScriptWait(10);
             }
         }
         else
@@ -564,7 +564,7 @@ static inline void scLemuriaSpringShowPrizePicture(Sint32 srcColumn, Sint32 srcR
 {
     fdMapGridCopyMetatilesTo(srcColumn, srcRow, 70, 0, 3, 8);
     fdScriptPlaySound(SE_CAST);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
 }
 
 // A medal's prize comes up out of the spring as at Tolbi's: a roar, the leader turns to the spring,
@@ -578,14 +578,14 @@ void scLemuriaSpringGivePrize(Sint32 item)
     ACTOR *prize;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptWait(30);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_BOSS_ROAR);
-    syFieldScriptWait(100);
+    scFieldScriptWait(100);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdMapGridCopyMetatilesTo(82, 20, 70, 0, 3, 8);
-    syFieldScriptWait(3);
+    scFieldScriptWait(3);
     scLemuriaSpringShowPrizePicture(85, 20);
     scLemuriaSpringShowPrizePicture(88, 20);
     scLemuriaSpringShowPrizePicture(91, 20);
@@ -601,7 +601,7 @@ void scLemuriaSpringGivePrize(Sint32 item)
     scLemuriaSpringShowPrizePicture(97, 29);
     fdMapGridCopyMetatilesTo(100, 29, 70, 0, 3, 8);
     fdScriptPlaySound(SE_CAST);
-    syFieldScriptWait(70);
+    scFieldScriptWait(70);
     fdScriptPlaySound(SE_RECOVERY);
     if (item == PRIZE_ECLIPSE)
     {
@@ -620,7 +620,7 @@ void scLemuriaSpringGivePrize(Sint32 item)
     {
         Call2(fdItemDisplayShowItem, item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
         gmPartyGiveItem(item, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
     }
     scLemuriaSpringShowPrizePicture(97, 29);
     scLemuriaSpringShowPrizePicture(94, 29);
@@ -666,12 +666,12 @@ void scLemuriaSpringSetActorAppearance(
         entry = sprite->entries;
         for (; i < sprite->count; i++)
         {
-            SPR_ANIMATION *animation = *entry++;
+            SPR_ANIMATION *spriteAnimation = *entry++;
 
-            if (animation->colorMode != colorMode)
+            if (spriteAnimation->colorMode != colorMode)
             {
-                animation->colorMode = colorMode;
-                animation->picture   = SPRITE_PICTURE_NONE;
+                spriteAnimation->colorMode = colorMode;
+                spriteAnimation->picture   = SPRITE_PICTURE_NONE;
             }
         }
     }
@@ -1301,7 +1301,7 @@ Sint32 scLemuriaSpringRunToss(Sint32 tossKind)
                 scLemuriaSpringSetSpriteStorageKind(LEMURIA_SPRING_COIN_TRAIL(3), 1);
             }
         }
-        syWait(1);
+        sySynch(1);
         if (LemuriaSpringTossEnded == 1)
             break;
     }
@@ -1495,7 +1495,8 @@ ACTOR_PLACE ActorPlacements[] = {
 };
 
 // clang-format off
-// The blend weights the spring fades in through, eight steps from 10/9 to 0/16 (first target over second, in sixteenths).
+// The blend weights the spring fades in through, eight steps from 10/9 to 0/16 (first target over
+// second, in sixteenths).
 Uint16 LemuriaSpringAlphaSteps[] = {
     BLEND_ALPHA(10, 9), BLEND_ALPHA(8, 10), BLEND_ALPHA(6, 11), BLEND_ALPHA(4, 12),
     BLEND_ALPHA(3, 13), BLEND_ALPHA(2, 14), BLEND_ALPHA(1, 15),
@@ -1506,16 +1507,23 @@ CUE SceneCues[] = {
     {CUE_EXIT, LEMURIA_SPRING_TO_LEMURIA, CONDITION_ALWAYS, LEMURIA_SPRING_TO_LEMURIA},
     {CUE_TALK, ACTOR_LEMURIA_SPRING_MEDAL_SIGN, CONDITION_ALWAYS, MSGNO(MsgReadTheSign)},
     {CUE_TALK, ACTOR_LEMURIA_SPRING_COIN_SIGN, CONDITION_ALWAYS, MSGNO(MsgReadTheSignThe)},
-    {CUE_TALK, ACTOR_LEMURIA_SPRING_VISITOR_FACING_AWAY, CONDITION_ALWAYS, MSGNO(MsgLemuriaSpringIfYouFaceAway)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIA_SPRING_VISITOR_FACING_AWAY, CONDITION_ALWAYS, MSGNO(MsgLemuriaSpringIdLoveToTest)},
-    {CUE_TALK, ACTOR_LEMURIA_SPRING_VISITOR_REMEMBERING_OUTSIDER, CONDITION_ALWAYS, MSGNO(MsgLemuriaSpringIRememberOutsiderWhoCame)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIA_SPRING_VISITOR_REMEMBERING_OUTSIDER, CONDITION_ALWAYS, MSGNO(MsgLemuriaSpringHeHadSuchGoodTime)},
-    {CUE_EXAMINE, METATILE_BEHAVIOR_LEMURIA_SPRING_RIM, FLAG_LEMURIA_SPRING_TARGET_SHOWN, SCRIPT_REF(scLemuriaSpringDrinkFromSpring)},
-    {CUE_EXAMINE, METATILE_BEHAVIOR_LEMURIA_SPRING_WATER, CONDITION_ALWAYS, SCRIPT_REF(scLemuriaSpringTossCoinOrMedal)},
+    {CUE_TALK, ACTOR_LEMURIA_SPRING_VISITOR_FACING_AWAY,
+        CONDITION_ALWAYS, MSGNO(MsgLemuriaSpringIfYouFaceAway)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIA_SPRING_VISITOR_FACING_AWAY,
+        CONDITION_ALWAYS, MSGNO(MsgLemuriaSpringIdLoveToTest)},
+    {CUE_TALK, ACTOR_LEMURIA_SPRING_VISITOR_REMEMBERING_OUTSIDER,
+        CONDITION_ALWAYS, MSGNO(MsgLemuriaSpringIRememberOutsiderWhoCame)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIA_SPRING_VISITOR_REMEMBERING_OUTSIDER,
+        CONDITION_ALWAYS, MSGNO(MsgLemuriaSpringHeHadSuchGoodTime)},
+    {CUE_EXAMINE, METATILE_BEHAVIOR_LEMURIA_SPRING_RIM,
+        FLAG_LEMURIA_SPRING_TARGET_SHOWN, SCRIPT_REF(scLemuriaSpringDrinkFromSpring)},
+    {CUE_EXAMINE, METATILE_BEHAVIOR_LEMURIA_SPRING_WATER,
+        CONDITION_ALWAYS, SCRIPT_REF(scLemuriaSpringTossCoinOrMedal)},
     {CUE_TABLE_END},
 };
 
-// The items a medal can win, drawn by the weights in MainRoutineStateWork: the middle ring draws from the first three, each ring further out from three more.
+// The items a medal can win, drawn by the weights in MainRoutineStateWork: the middle ring draws
+// from the first three, each ring further out from three more.
 Uint32 LemuriaSpringMedalPrizes[MEDAL_PRIZE_COUNT] = {
     ITEM_HESTIA_BLADE, ITEM_AEGIS_SHIELD, ITEM_EREBUS_ARMOR,
     ITEM_MINERVA_HELM, ITEM_MIGHTY_AXE, ITEM_FLORAL_DRESS,
@@ -1549,7 +1557,8 @@ Uint8 LemuriaSpringObstacleStartZ[] = {
     32, 104, 68, 72,
 };
 
-// The way each obstacle starts heading: the crabs east or west, the turtles by their angle round their loops.
+// The way each obstacle starts heading: the crabs east or west, the turtles by their angle round
+// their loops.
 Uint16 LemuriaSpringObstacleHeadings[] = {
     CRAB_HEADING_EAST, CRAB_HEADING_WEST, 0, DEGtoANG(180),
 };

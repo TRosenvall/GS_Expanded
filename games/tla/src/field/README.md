@@ -1,24 +1,25 @@
 # Field Engine (`games/tla/src/field/`)
 
-Walking through towns, solving dungeon puzzles, sailing the Lemurian Ship, and
-playing minigames all run from this folder.
+This page is a guide to the `games/tla/src/field/` folder of the Alchemy
+project. Walking through towns, solving dungeon puzzles, sailing the Lemurian
+Ship, and playing minigames all run from its code.
 
-Every non-battle scene runs inside `fdModeRun`, coordinating actors, map
+Every non-battle scene runs inside `fdEngineRun`, coordinating actors, map
 scrolling, dialogue cues, and encounters tick by tick. Over The Broken Seal,
-this engine adds carrier-rider physics so moving platforms carry Felix cleanly,
-and puts step and push cues ahead of random battles. It also adds 12 new field
-Psynergies alongside the Lemurian Ship and Super Lucky Dice.
+this engine adds carrier-rider physics so that moving platforms carry Felix with
+them, and places step and push cues ahead of random battles. It also adds 12 new
+field Psynergies alongside the Lemurian Ship and Super Lucky Dice.
 
-The sections below cover the per-tick event stack, the 12 prioritized field
+The sections below cover the per-tick event stack, the 12 prioritised field
 requests, actor movement and World Map sailing, the new field Psynergies,
-Contigo's minigames, and a file map. For the conceptual model, see
+Contigo's minigames, and a file map. The conceptual model is described in
 [World, Scenes & Maps](../../../../docs/tla/world.md).
 
 ## Event priorities and the twelve requests
 
 Setting up a scene installs these per-tick events. `fdActorMoveWithCarriers` is
-new in TLA, bumping `fdActorUpdateAllOnField` up to `+11` so riders track their
-carriers on the same tick without lagging behind:
+new in TLA, and moves `fdActorUpdateAllOnField` up to `+11` so that riders track
+their carriers on the same tick without lagging behind:
 
 | Priority offset      | Callback                                                         | Per-tick job                                       |
 | -------------------- | ---------------------------------------------------------------- | -------------------------------------------------- |
@@ -31,9 +32,10 @@ carriers on the same tick without lagging behind:
 | `+0` _(if animated)_ | `fdTilesetAnimationUpdate`                                       | Repaint animated map tiles on timers               |
 | VBlank pass          | `mnWindowSystemUploadTilemap`                                    | Copy window tilemap to VRAM                        |
 
-Between ticks, `fdModeRun` services the 12 prioritized requests in `FIELD_STATE`
-(`RamHeapSlots->fieldState`). The Lost Age reverses TBS's order so **step cues
-(#3)** and **pushes (#4)** take priority over **random battles (#5)**:
+Between ticks, `fdEngineRun` services the 12 prioritised requests in
+`FIELD_STATE` (`RamHeapSlots->fieldState`). The Lost Age reverses TBS's order so
+**step cues (#3)** and **pushes (#4)** take priority over **random battles
+(#5)**:
 
 1. Exit
 2. Engine or scene override (poison collapse, rope, or tightrope entry)
@@ -59,13 +61,13 @@ Between ticks, `fdModeRun` services the 12 prioritized requests in `FIELD_STATE`
 - **Movement modes (`fdActorStartMovementModeScript`):** Dedicated leader
   control scripts switch between walking (`SC_PLAYER`), ropes and tightropes,
   Sand burrowing, Hover, World Map walking, and sailing or flying the Lemurian
-  Ship. NPCs select from 11 stock behaviors.
+  Ship. NPCs select from 11 stock behaviours.
 - **Motion, probing, and terrain:** Actors ease acceleration and braking while
-  probing 8 px ahead and sideways (`±22.5°`, `±45°`, `±67.5°`) to slide smoothly
-  along walls. They step up ≤ 8 px and down ≤ 12 px, trigger ledge or ladder
-  pushes after >12 blocked ticks, and match talk targets within 32 px (roughly
-  in front past 11 px). Terrain shapes drop TBS's two axis bends, duplicate
-  sample tables with X and Y swapped, and add two 3-way step shapes.
+  probing 8 px ahead and sideways (`±22.5°`, `±45°`, `±67.5°`) to slide along
+  walls. They step up ≤ 8 px and down ≤ 12 px, trigger ledge or ladder pushes
+  after >12 blocked ticks, and match talk targets within 32 px (roughly in front
+  past 11 px). Terrain shapes drop TBS's two axis bends, duplicate sample tables
+  with X and Y swapped, and add two 3-way step shapes.
 - **World Map and ship (`world_map_lines.c`):** Holding `L` pulls the
   perspective camera back slightly, and `R` opens the flag-driven world chart
   (`L` and `R` cycle markers, while `Select` zooms out). Sailing reads sea
@@ -96,18 +98,18 @@ Parch, Sand (sand ground only), Burst, Grind, Hover, Teleport, and Blaze.
 ![Super Lucky Dice in Contigo: four dice thrown for a Pair, followed by the Hi-Lo Double Up game](https://alchemy.pascalpixel.com/tla/guides/overworld/super-lucky-dice.gif)
 
 Lucky Dice (`fdLuckyDiceRun`), Lucky Wheels (`fdLuckyWheelsRun`), and the new
-Super Lucky Dice (`MODE_SUPER_DICE` via `fdSuperLuckyDiceRun` in `dice_game.c`)
-run as standalone modes through `gmMainRoutineRun`. Each minigame saves and
-restores BG palettes 14–15 around its session.
+Super Lucky Dice (`ENGINE_SUPER_LUCKY_DICE` via `fdSuperLuckyDiceRun` in
+`super_lucky_dice.c`) run as standalone engines through `gmMainRoutineRun`. Each
+minigame saves and restores BG palettes 14–15 around its session.
 
 ## File map
 
-| File(s)                                                                                                           | Role                                                                                                          |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `field.c`, `field_internal.h`, `field_*.c`                                                                        | Core field object (decompression, sprites, actors, player control, map grid, World Map, terrain, and view)    |
-| `field_mode.c`, `field_mode_*.c`                                                                                  | `fdModeRun`, setup, walking, requests, cues, encounters, item displays and Reveal, transitions, and fades     |
-| `script_commands.c`, `script_commands_*.c`                                                                        | Stock behaviors, ropes, tightropes, and vines (`script_commands_ropes.c`), and elemental Psynergy dispatch    |
-| `field_psynergy.c`, `field_psynergy_*.c`                                                                          | TLA's 12 new field Psynergies over `FIELD_EFFECT_STATE`                                                       |
-| `actor_*.c`, `field_effect_*.c`, `map_*.c`, `facing.c`                                                            | Actor and particle helpers (small helpers like `map_metatile_get.c` are also `#include`d into overlays)       |
-| `scenes.s`, `map_resources.s`, `map_grid_data.c`, `scene_items.s`, `encounter_*.{s,c}`, `*_rules.{s,c}`           | `ScenesWork` (325 scenes), `MapsWork` (332 rows), per-scene treasure items, and area, music, and return rules |
-| `world_map_lines.c`, `grid_outline.c`, `map_grid_convert.s`, `draw_map.s`, `lucky_*.c`, `dice_game.c`, `*stubs.s` | ARM and IWRAM routines, Contigo's three minigames, and module stub tables                                     |
+| File(s)                                                                                                                  | Role                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `field.c`, `field_internal.h`, `field_*.c`                                                                               | Core field object (decompression, sprites, actors, player control, map grid, World Map, terrain, and view)    |
+| `field_engine.c`, `field_engine_*.c`                                                                                     | `fdEngineRun`, setup, walking, requests, cues, encounters, item displays and Reveal, transitions, and fades   |
+| `script_commands.c`, `script_commands_*.c`                                                                               | Stock behaviours, ropes, tightropes, and vines (`script_commands_ropes.c`), and elemental Psynergy dispatch   |
+| `field_psynergy.c`, `field_psynergy_*.c`                                                                                 | TLA's 12 new field Psynergies over `FIELD_EFFECT_STATE`                                                       |
+| `actor_*.c`, `field_effect_*.c`, `map_*.c`, `facing.c`                                                                   | Actor and particle helpers (small helpers like `map_metatile_get.c` are also `#include`d into overlays)       |
+| `scenes.s`, `../map/resources.s`, `map_grid_data.c`, `scene_items.s`, `encounter_*.{s,c}`, `*_rules.{s,c}`               | `ScenesWork` (325 scenes), `MapsWork` (332 rows), per-scene treasure items, and area, music, and return rules |
+| `world_map_lines.c`, `grid_outline.c`, `map_grid_convert.s`, `draw_map.s`, `lucky_*.c`, `super_lucky_dice.c`, `*stubs.s` | ARM and IWRAM routines, Contigo's three minigames, and module stub tables                                     |

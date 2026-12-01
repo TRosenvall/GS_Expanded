@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BLITTER_H
 #define ALCHEMY_BLITTER_H
 
-// The battle effect argument and the rectangle-drawing functions battle effects call.
+// How battle effects draw a picture onto their canvas: the blitter btEffectBuildBlitter builds, the
+// edges it clips at, how it mirrors and how its pixels combine with the canvas's.
 
 #include "edition.h"
 #include "types.h"
@@ -12,8 +13,7 @@ struct BATTLE_EFFECT_PARM;
 // picture.
 enum
 {
-    // Skips columns outside the canvas; without it a width mask wraps x.
-    BLITTER_CLIP_X   = 1,
+    BLITTER_CLIP_X   = 1, // skips columns outside the canvas; without it a width mask wraps x
     BLITTER_CLIP_Y   = 2, // skips rows outside the canvas's height
     COMPOSITE_FLIP_X = 4, // mirrors the picture left to right
     COMPOSITE_FLIP_Y = 8, // mirrors the picture top to bottom
@@ -21,7 +21,7 @@ enum
 };
 
 // btEffectBuildBlitter's modes: how a picture's pixels combine with the canvas's (the fragments in
-// blitter_fragments.s).
+// blitter_fragments.c).
 enum
 {
     COMPOSITE_COPY,        // writes every pixel

@@ -12,7 +12,7 @@
 #include "window/window.h"
 #include "field/field_state.h"
 #include "sound/sound_driver_symbols.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "macros.h"
 #include "field/script_inline.h"
@@ -21,6 +21,12 @@
 
 // A MainRoutineStateWork.party byte with no member in it, all ones.
 #define PARTY_SLOT_EMPTY 255
+
+extern Uint8 MsgLobbyYouHaveSongRequest[];
+extern Uint8 MsgLobbyComeBackWhenYoureReady[];
+// The sounds the song request offers, numbered from 0 in its window.
+#define SONG_REQUEST_SOUNDS 97
+extern Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
 
 // The map's tileset animation of the iron gate in the north wall, run for eight ticks as the party
 // walks to it from the diamond mark.
@@ -48,7 +54,7 @@ const SCENE_REGION *scGetExitRegions(void)
 
 void               syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-// Stores a byte in the eight game flags from `flags`.
+// Stores value in the eight game flags from flag, the lowest bit in flag itself.
 static inline void scFieldGameFlagSetByte(Sint32 flag, Sint32 value)
 {
     syGameFlagSetByte(flag, value);
@@ -71,23 +77,28 @@ const Uint32 *scGetExits(void)
 }
 
 // The lobby's people, by the rows of ActorPlacements, as The Broken Seal's Battle Arena keeps them
-// where it has the same ones; the party's rows go to their party slots. The fumbling visitor, the
+// where it has the same ones; the party's rows go to their party slots. The practicing visitor, the
 // debug helper, the visitor who wins and loses, the one who tells the Monster Battle rules and the
 // song request taker stand at z 376 to 384, below the hall's south wall and past the camera's box,
 // where the player can neither walk nor see them.
 typedef enum LINK_LOBBY_ACTOR_ID
 {
-    ACTOR_ATTENDANT = ACTOR_FIRST_PLACED, // arranges every battle
-    ACTOR_LINKED_WINS_TELLER,             // reports the linked battles won
-    ACTOR_HEALER,                         // opens a Sanctum's services
-    ACTOR_GREETER,                        // "Welcome to the Battle Arena, where..."
+    // Arranges every battle.
+    ACTOR_ATTENDANT = ACTOR_FIRST_PLACED,
+    // Reports the linked battles won.
+    ACTOR_LINKED_WINS_TELLER,
+    // Opens a Sanctum's services.
+    ACTOR_HEALER,
+    // "Welcome to the Battle Arena, where..."
+    ACTOR_GREETER,
     // "Hm... It comes in like this... Then you do this, and... Whoa, that's not right..."
     ACTOR_PRACTICING_VISITOR,
     // "You look a little scrawny...", then "I'll be rooting..."
     ACTOR_ROOTING_VISITOR,
     // "I like my men macho"; with L or R held, takes a song request.
     ACTOR_MACHO_LOVING_VISITOR,
-    ACTOR_DEBUG_HELPER, // loads a debug parameter set
+    // Loads a debug parameter set.
+    ACTOR_DEBUG_HELPER,
     // Explains the linked finals' limit of three allies, then the party order.
     ACTOR_PARTY_ORDER_VISITOR,
     // "In the linked finals, you can't delay after your opponent selects a move."
@@ -96,13 +107,16 @@ typedef enum LINK_LOBBY_ACTOR_ID
     ACTOR_WIN_AND_LOSE_VISITOR,
     // "You could use Psynergy, Djinn, even summons and items!"
     ACTOR_STRATEGY_VISITOR,
-    ACTOR_WARY_VISITOR, // "Should I enter or not? I'm so stressed..."
+    // "Should I enter or not? I'm so stressed..."
+    ACTOR_WARY_VISITOR,
+    // "Monster Battle rules say you all must fight as a team against a monster."
     ACTOR_MONSTER_RULES_VISITOR,
-    // reports the most Monster Battles won in a row
+    // Reports the most Monster Battles won in a row.
     ACTOR_MONSTER_WINS_TELLER,
     // "Sometimes, your class changes when you unleash a Djinni."
     ACTOR_CLASS_CHANGE_VISITOR,
-    ACTOR_SONG_REQUEST_VISITOR, // "You have a song request?"
+    // "You have a song request?"
+    ACTOR_SONG_REQUEST_VISITOR,
     // "I don't have the guts to fight in the battle arena."
     ACTOR_GUTLESS_VISITOR
 } LINK_LOBBY_ACTOR_ID;
@@ -112,11 +126,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// One linked console's published words, as the link exchange last received them: its signature,
-// then its state (LinkLobbySlotColumns gives each LOBBY_SLOT's word).
+// One linked console's published words, as the link exchange last received them: its row of
+// LinkPeerSignatures read as words. The lobby reads only the first two, the signature and the
+// state (LinkLobbySlotColumns gives each LOBBY_SLOT's word).
 typedef struct LINK_PEER
 {
-    Sint32 values[6];
+    Sint32 values[sizeof(LinkPeerSignatures[0]) / sizeof(Sint32)];
 } LINK_PEER;
 
 // The words of LinkLobbySlotValues, by slot, as The Broken Seal's Battle Arena numbers them. They
@@ -126,18 +141,17 @@ typedef enum LOBBY_SLOT
     LOBBY_SLOT_SIGNATURE = 0,
     LOBBY_SLOT_ASKED     = 1, // has asked for a battle
     LOBBY_SLOT_IN_CIRCLE = 2, // stands in the circle
-    LOBBY_SLOT_UNUSED    = 3,
-    LOBBY_SLOT_IDLE      = 4,
-    // Replaces the signature when no partner answers the attendant and during a monster series.
-    LOBBY_SLOT_ALONE     = 5
+    LOBBY_SLOT_UNUSED    = 3, // never published
+    LOBBY_SLOT_IDLE      = 4, // has neither asked nor stepped into the circle
+    LOBBY_SLOT_ALONE     = 5  // replaces signature when no partner answers, or in a monster series
 } LOBBY_SLOT;
 
-// The hall's metatiles, as map.txt has them.
+// The hall's metatile behaviors, as the map's grid_behavior.tsv has them.
 typedef enum LOBBY_METATILE_BEHAVIOR
 {
-    // The hall's south doorway, metatile (13, 18): the way out.
+    // The hall's south doorway, metatile (13, 19): the way out.
     METATILE_BEHAVIOR_WAY_OUT    = 1,
-    // The diamond mark before the arched door to the arena, metatile (13, 11).
+    // The diamond mark before the arched door to the arena, metatile (13, 12).
     METATILE_BEHAVIOR_ARENA_MARK = 10
 } LOBBY_METATILE_BEHAVIOR;
 
@@ -158,39 +172,39 @@ typedef enum LOBBY_RAISED_CUE
 
 // The attendant has asked the player to take part. Every LOBBY_PROMPT_REPEAT_TICKS calls of
 // scLinkLobbyPromptToParticipate clear it so she asks again.
-#define FLAG_LINK_LOBBY_ATTENDANT_ASKED      FLAG_SCENE_TEMP_00
+#define FLAG_LINK_LOBBY_ATTENDANT_ASKED      FLAG_SCENE_TEMP(0x00)
 // The linked partner has asked for a battle. Its signature matches and it stands asked or in the
 // circle.
-#define FLAG_LINK_LOBBY_PARTNER_ASKED        FLAG_SCENE_TEMP_01
+#define FLAG_LINK_LOBBY_PARTNER_ASKED        FLAG_SCENE_TEMP(0x01)
 // The player has applied for a battle ("Would you like to apply?").
-#define FLAG_LINK_LOBBY_PLAYER_APPLIED       FLAG_SCENE_TEMP_02
+#define FLAG_LINK_LOBBY_PLAYER_APPLIED       FLAG_SCENE_TEMP(0x02)
 // The party is on its way into the battle.
-#define FLAG_LINK_LOBBY_ENTERING_BATTLE      FLAG_SCENE_TEMP_03
+#define FLAG_LINK_LOBBY_ENTERING_BATTLE      FLAG_SCENE_TEMP(0x03)
 // ACTOR_PARTY_ORDER_VISITOR has given the linked finals' limit of three allies, so the next talk
 // explains how to change the party's order.
-#define FLAG_LINK_LOBBY_PARTY_ORDER_NEXT     FLAG_SCENE_TEMP_04
+#define FLAG_LINK_LOBBY_PARTY_ORDER_NEXT     FLAG_SCENE_TEMP(0x04)
 // The link was lost and the attendant has yet to say so.
-#define FLAG_LINK_LOBBY_LINK_LOST_UNREPORTED FLAG_SCENE_TEMP_05
+#define FLAG_LINK_LOBBY_LINK_LOST_UNREPORTED FLAG_SCENE_TEMP(0x05)
 // A visitor has spoken once this visit, so the rooting visitor goes on to "I'll be rooting..."
 // (scLinkLobbyTalkToVisitor).
-#define FLAG_LINK_LOBBY_VISITOR_SPOKE        FLAG_SCENE_TEMP_06
+#define FLAG_LINK_LOBBY_VISITOR_SPOKE        FLAG_SCENE_TEMP(0x06)
 // The first of eight flags, one per character from Isaac, each set while that character is in the
-// battle party (scLinkLobbyInit).
-#define FLAG_LINK_LOBBY_IN_PARTY_FIRST       FLAG_SCENE_TEMP_F0
+// battle party (scInit).
+#define FLAG_LINK_LOBBY_IN_PARTY_FIRST       FLAG_SCENE_TEMP(0xf0)
 // The attendant has explained the Battle Arena once. Talking to her again offers to apply.
-#define FLAG_LINK_LOBBY_ATTENDANT_EXPLAINED  FLAG_AREA_TEMP_00
+#define FLAG_LINK_LOBBY_ATTENDANT_EXPLAINED  FLAG_AREA_TEMP(0x00)
 // This console is the link's child (multiplayer id 1), which receives the parties first.
-#define FLAG_LINK_LOBBY_LINK_CHILD           FLAG_AREA_TEMP_02
-// The link is up. Both consoles were heard (LOBBY_LINK_READY_MASK).
-#define FLAG_LINK_LOBBY_LINK_UP              FLAG_AREA_TEMP_03
+#define FLAG_LINK_LOBBY_LINK_CHILD           FLAG_AREA_TEMP(0x02)
+// The link is up. Both consoles were heard (LINK_STATUS_HEARD_BOTH).
+#define FLAG_LINK_LOBBY_LINK_UP              FLAG_AREA_TEMP(0x03)
 // A linked battle has ended since the leader last walked south of z 224, so the party and the
 // visitors speak of it.
-#define FLAG_LINK_LOBBY_LINK_BATTLE_ENDED    FLAG_AREA_TEMP_04
+#define FLAG_LINK_LOBBY_LINK_BATTLE_ENDED    FLAG_AREA_TEMP(0x04)
 // The last linked battle was won.
-#define FLAG_LINK_LOBBY_LINK_BATTLE_WON      FLAG_AREA_TEMP_05
-
-// LinkStatusWork bits 0 and 1: both consoles were heard this tick.
-#define LOBBY_LINK_READY_MASK                3
+#define FLAG_LINK_LOBBY_LINK_BATTLE_WON      FLAG_AREA_TEMP(0x05)
+// The byte of eight flags counting a monster series' victories, 0 to 2, towards a stronger monster.
+// Its lowest bit is FLAG_LINK_BATTLE_BROKE.
+#define FLAG_LINK_LOBBY_MONSTER_VICTORIES    FLAG_AREA_TEMP(0xe8)
 
 // The highest level bonus a monster series reaches (FLAG_MONSTER_BATTLE_WINS, raised by every third
 // win in a row), which battle_formation.c adds to the next monster's level over the party's
@@ -224,7 +238,7 @@ Bool scLinkLobbyPeerSlotMatches(Sint32 slot)
 {
     Sint32 id = -1;
 
-    if ((LinkStatusWork & LOBBY_LINK_READY_MASK) == LOBBY_LINK_READY_MASK)
+    if ((LinkStatusWork & LINK_STATUS_HEARD_BOTH) == LINK_STATUS_HEARD_BOTH)
     {
         // 0 for the parent, 1 for the child.
         id = SIO_ID_OF(REG_SIOCNT);
@@ -264,13 +278,15 @@ void scLinkLobbyWriteSlotValue(Sint32 slot)
     dest[LinkLobbySlotColumns[slot]] = *src;
 }
 
-Sint32 LinkLobbyWaitTicks BSS_DATA; // ticks without the partner
-Sint32 LinkLobbyCallTicks BSS_DATA;
+// Ticks without the partner.
+Sint32 LinkLobbyWaitTicks   BSS_DATA;
+// Ticks since the attendant last asked the player to step into the circle.
+Sint32 LinkLobbyPromptTicks BSS_DATA;
 
-// The lobby's event each tick: counts ticks without the opponent, clears the peer signatures after
-// 25, and raises the script cue when both sides are ready or the link is lost. Returns whether the
-// peer answered.
-Sint32                    scLinkLobbyPollPeerReady(void)
+// The lobby's event each tick: counts ticks without the partner, forgets what the partner published
+// after LOBBY_PEER_WAIT_TICKS of them, and raises the attendant's cue when both players have
+// applied or the link is lost. Returns whether the partner has asked for a battle.
+Sint32                      scLinkLobbyPollPeerReady(void)
 {
     FIELD_STATE *state;
     Bool         result;
@@ -292,6 +308,7 @@ Sint32                    scLinkLobbyPollPeerReady(void)
         {
             if (++LinkLobbyWaitTicks > LOBBY_PEER_WAIT_TICKS)
             {
+                // Forget the rows of all four consoles a link can join.
                 for (i = 0; i < 4; i++)
                     syWordsClearEntry(LinkPeerSignatures[i], sizeof(SerialTransfer.payload));
                 LinkLobbyWaitTicks = 0;
@@ -352,9 +369,9 @@ Sint32 scLinkLobbyPromptToParticipate(void)
     {
         return set;
     }
-    if (++LinkLobbyCallTicks == LOBBY_PROMPT_REPEAT_TICKS)
+    if (++LinkLobbyPromptTicks == LOBBY_PROMPT_REPEAT_TICKS)
     {
-        LinkLobbyCallTicks = 0;
+        LinkLobbyPromptTicks = 0;
         fdScriptClearFlag(FLAG_LINK_LOBBY_ATTENDANT_ASKED);
     }
     set = fdScriptGetFlag(FLAG_LINK_LOBBY_ATTENDANT_ASKED);
@@ -405,8 +422,11 @@ Sint32 scLinkLobbyReportLinkDisconnected(void)
 // Ticks, about fifteen seconds, for all four records received.
 #define LOBBY_RECEIVE_TIMEOUT_TICKS 900
 
-// The Broken Seal's BattleArenaReceivePartyRecords: takes the other player's party records over the
-// link.
+// Takes the other player's party over the link, as The Broken Seal's
+// scBattleArenaReceivePartyRecords does: three member records into the enemy units from
+// FIRST_ENEMY_UNIT, each name headed by "Enemy" (MsgEnemyLabel), then their Djinn recovery table.
+// Returns how many members came, not counting records marked absent, or a negative result when a
+// record fails.
 Sint32 scLinkLobbyReceivePartyRecords(void)
 {
     Uint16 namePrefix[24];
@@ -438,7 +458,7 @@ recordWait:
         goto done;
     }
     sySynch(1);
-    if (--timeout < 0 || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+    if (--timeout < 0 || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
     {
         if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
         {
@@ -475,7 +495,7 @@ recordTest:
 recordNext:
     if (slot >= LOBBY_UNIT_RECORD_COUNT)
         goto table;
-    unit     = syUnitGet(slot + FIRST_ENEMY_UNIT);
+    unit     = gmUnitGet(slot + FIRST_ENEMY_UNIT);
     transfer = sySerialStartReceive(unit);
     tries    = 0;
     if (transfer == -1)
@@ -492,7 +512,7 @@ tableWait:
     }
 }
     sySynch(1);
-    if (--timeout < 0 || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+    if (--timeout < 0 || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
     {
         if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
         {
@@ -523,14 +543,15 @@ done:
     return result;
 }
 
-// Writes up to three active party owners to out, ending the list with PARTY_SLOT_EMPTY.
+// Writes the first three party members to out, ending the list with PARTY_SLOT_EMPTY, and returns
+// how many there are.
 Sint32 scLinkLobbyCopyPartyOwnerIds(Uint16 *out)
 {
     Sint32 count = gmPartyCountMembers();
     Sint32 i;
 
-    if (count > 3)
-        count = 3;
+    if (count > LOBBY_UNIT_RECORD_COUNT)
+        count = LOBBY_UNIT_RECORD_COUNT;
     for (i = 0; i < count; i++)
     {
         Uint8 owner = MainRoutineStateWork.party[i];
@@ -543,12 +564,15 @@ Sint32 scLinkLobbyCopyPartyOwnerIds(Uint16 *out)
     return count;
 }
 
-// The Broken Seal's BattleArenaSendPartyRecords: sends the party's records to the other player.
+// Sends the party to the other player, as The Broken Seal's scBattleArenaSendPartyRecords does: the
+// first three members' records, padded to three with absent ones, then the Djinn recovery table
+// with each Djinni's owner renumbered as the partner will hold it. Returns 0, or a negative result
+// when a record fails.
 Sint32 scLinkLobbySendPartyRecords(void)
 {
     Sint32               result;
     Uint16               memberIds[8];
-    Uint8                peerSlots[8];
+    Uint8                peerSlots[PARTY_UNIT_COUNT];
     Sint32               transferResult;
     Uint8               *heap;
     Sint32               memberCount;
@@ -565,7 +589,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
     result      = 0;
     timeout     = LOBBY_SEND_TIMEOUT_TICKS;
     memberCount = scLinkLobbyCopyPartyOwnerIds(memberIds);
-    for (i = 0; i <= 7; i++)
+    for (i = 0; i <= ALLY_MAX; i++)
         peerSlots[i] = 0;
     // Each send waits a tick at a time to finish. Once the timeout has run out, or while the link
     // is not ready, every tick is a try, and past LOBBY_TRANSFER_RETRY_LIMIT tries the exchange
@@ -576,7 +600,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
         {
             Sint32 tries = 0;
 
-            syWordsCopyEntry(heap, syUnitGet(memberIds[i]), size);
+            syWordsCopyEntry(heap, gmUnitGet(memberIds[i]), size);
             ((UNIT *)heap)->side    = BATTLE_SIDE_PARTY;
             peerSlots[memberIds[i]] = FIRST_ENEMY_UNIT + i;
             if ((transferResult = sySerialStartSend(heap, size)) == -1)
@@ -588,7 +612,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
             {
                 sySynch(1);
                 if (--timeout < 0
-                    || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+                    || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
                 {
                     if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
                     {
@@ -609,7 +633,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
             {
                 sySynch(1);
                 if (--timeout < 0
-                    || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+                    || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
                 {
                     if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
                     {
@@ -659,7 +683,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
             {
                 sySynch(1);
                 if (--timeout < 0
-                    || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+                    || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
                 {
                     if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
                     {
@@ -695,8 +719,8 @@ static __inline__ void scLobbyResetTransferState(void)
     IRQ_UNLOCK(saved);
 }
 
-// Exchanges the two parties. The parent sends first, and the child (area flag
-// FLAG_BATTLE_ARENA_LINK_CHILD) receives first.
+// Exchanges the two parties. The parent sends first, and the child (FLAG_LINK_LOBBY_LINK_CHILD)
+// receives first.
 //
 // On success stores the partner's party member count in FLAG_LINK_PARTY_COUNT and returns it. On
 // failure resets the transfer state and returns a negative result.
@@ -745,7 +769,7 @@ check:
     return result;
 }
 
-// Felix steps onto the diamond mark before the arched door to the arena, metatile (13, 11), once he
+// Felix steps onto the diamond mark before the arched door to the arena, metatile (13, 12), once he
 // has applied: "Awaiting your opponent..." shows until the other player steps on theirs, the
 // attendant says "Good luck!", Felix walks to the door, the two parties are traded over the link
 // and the battle starts. After choosing a Monster Battle, the mark starts it at once.
@@ -821,7 +845,8 @@ Sint32 scLinkLobbyEnterBattle(void)
     {
         // The exchange below receives the opponent's party members and Djinn into units
         // FIRST_ENEMY_UNIT on; what those units held is kept here meanwhile.
-        savedUnits = syHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, 6 * BATTLE_UNIT_SIZE);
+        savedUnits =
+            syHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE);
         syCloseEvent(scLinkLobbyPollPeerReady);
         fdTilesetAnimationResume(BATTLE_ARENA_GATE_ANIMATION);
         sySynch(8);
@@ -890,8 +915,10 @@ Sint32 scLinkLobbyEnterBattle(void)
         table[1] = 'X';
         table[2] = 'E';
         table[3] = 'C';
-        // The six units go to the battle's actor sprite slots, where the battle takes them from.
-        for (i = 0; i < 6 * BATTLE_UNIT_SIZE; i++)
+        // The six units go to the battle's actor sprite slots (ActorSpriteSlots, 32 KB into the
+        // map's metatile buffer), which btRun copies into the enemy units when a link battle
+        // starts.
+        for (i = 0; i < ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE; i++)
             (RamMapMetatileBuffer + 32 * 1024)[i] = savedUnits[i];
         syHeapSlotRelease(HEAP_SLOT_ENEMY_UNITS);
     }
@@ -923,11 +950,11 @@ Sint32 scLinkLobbyChooseBattleMode(void)
             // "You do not have an opponent. Would you like to battle a monster?"
             fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
             answer = fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
-            // Yes starts a monster series: FLAG_AREA_TEMP_E8's byte, which counts the victories
-            // towards a stronger monster, and LINK_TALLY_MONSTER_STREAK start at 0.
+            // Yes starts a monster series: the victories towards a stronger monster and
+            // LINK_TALLY_MONSTER_STREAK start at 0.
             if (answer == 0)
             {
-                scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
+                scFieldGameFlagSetByte(FLAG_LINK_LOBBY_MONSTER_VICTORIES, 0);
                 fdScriptSetFlag(FLAG_MONSTER_BATTLE);
                 fdScriptClearFlag(FLAG_LINK_BATTLE_ARRANGED);
                 fdScriptClearFlag(FLAG_LINK_BATTLE);
@@ -968,7 +995,7 @@ Sint32 scLinkLobbyChooseBattleMode(void)
             line = msg + 3;
         message:
             fdScriptSetMessageId(line);
-        open_message:
+        openMessage:
             fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
         }
         else if (!fdScriptGetFlag(FLAG_LINK_LOBBY_PARTNER_ASKED)
@@ -1004,7 +1031,7 @@ Sint32 scLinkLobbyChooseBattleMode(void)
                         fdScriptSetMessageId(msg + 4);
                     scLinkLobbyWriteSlotValue(LOBBY_SLOT_ASKED);
                     fdScriptSetFlag(FLAG_LINK_LOBBY_PLAYER_APPLIED);
-                    goto open_message;
+                    goto openMessage;
                 }
                 else
                 {
@@ -1078,19 +1105,19 @@ Sint32 scLinkLobbyReportWinTallies(Sint32 actor)
 // by number with Left and Right. The man at the right counter answers, "The settings are made. The
 // rest is up to you.", or for a set that does not exist, "There's no such parameter. Ask Mr.
 // Sugimoto."
-Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actorId)
+Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
 {
     WINDOW *window;
     Sint32  choice;
     Sint32  shown;
-    Sint32  ok;
+    Sint32  missing;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdActorFaceActor(actorId, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActor(actor, MainRoutineStateWork.leaderActorId, 0);
     fdScriptSetMessageId((Sint32)MsgLobbyChooseYourParametersHere);
     // "Choose your parameters here."
-    fdScriptShowMessage(actorId, 0);
+    fdScriptShowMessage(actor, 0);
     window = mnWindowCreate(0, 0, 6, 4, 2);
     choice = 0;
     shown  = -1;
@@ -1128,7 +1155,7 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actorId)
     mnWindowClose(window, 1);
     if (choice >= 0)
     {
-        ok = btDebugParamSetLoad(choice);
+        missing = btDebugParamSetLoad(choice);
     }
     else
     {
@@ -1139,7 +1166,7 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actorId)
         fdScriptEnd();
         return;
     }
-    if (ok != 0)
+    if (missing != 0)
     {
         fdScriptSetMessageId((Sint32)MsgLobbyTheresNoSuchParameterAsk);
         // "There's no such parameter. Ask Mr. Sugimoto."
@@ -1164,16 +1191,16 @@ void scLinkLobbyOpenSanctum(Sint32 actor)
     fdScriptEnd();
 }
 
-// Whether owner is one of the first three active owners, or the first four while
-// FLAG_LINK_BATTLE_ARRANGED is clear; an 0xff entry ends the list.
+// Whether owner is one of the first three party members, or the first four while
+// FLAG_LINK_BATTLE_ARRANGED is clear; a PARTY_SLOT_EMPTY entry ends the list.
 Bool scLinkLobbyPartyContains(Sint32 owner)
 {
     Sint32 count = gmPartyCountMembers();
-    Sint32 limit = 3;
+    Sint32 limit = LOBBY_UNIT_RECORD_COUNT;
     Sint32 i;
 
     if (!fdScriptGetFlag(FLAG_LINK_BATTLE_ARRANGED))
-        limit = 4;
+        limit = PARTY_BATTLE_SIZE;
     if (count > limit)
         count = limit;
     for (i = 0; i < count; i++)
@@ -1191,12 +1218,6 @@ UNUSED void scLinkLobbyNoOperation(void)
 {
 }
 
-extern Uint8 MsgLobbyYouHaveSongRequest[];
-extern Uint8 MsgLobbyComeBackWhenYoureReady[];
-// The sounds the song request offers, numbered from 0 in its window.
-#define SONG_REQUEST_SOUNDS 97
-extern Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
-
 // "You have a song request?": the player picks a piece of music or a sound by number with Left and
 // Right and hears it with A, until B ends it with "Come back when you're ready to rock!"
 //
@@ -1204,7 +1225,7 @@ extern Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
 // request opens, or this game or a file on the cartridge has been cleared. The woman in red takes
 // requests while L or R is held (scLinkLobbyTalkToVisitor); ACTOR_SONG_REQUEST_VISITOR, a
 // strongman, stands below the hall where the player cannot walk.
-void          scLinkLobbyTakeSongRequest(Sint32 actor)
+void scLinkLobbyTakeSongRequest(Sint32 actor)
 {
     WINDOW *window;
     Sint32  song;
@@ -1334,7 +1355,7 @@ Sint32 scLinkLobbyTalkByProgress(Sint32 actor)
     fdScriptEnd();
 }
 
-// Felix walks out of the hall's south doorway, metatile (13, 18): the link ends and the game
+// Felix walks out of the hall's south doorway, metatile (13, 19): the link ends and the game
 // returns to the File Screen.
 //
 // The serial handlers come off and the sound's normal reverb is loaded again before the scene
@@ -1369,6 +1390,7 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
     {
         switch (actor)
         {
+            // "I'll be rooting for you! Do your best!"
             case ACTOR_ROOTING_VISITOR     : msg = (Sint32)MsgLobbyIllBeRooting; break;
             case ACTOR_MACHO_LOVING_VISITOR: msg = (Sint32)MsgLobbyILikeMyMenMacho; break;
             default                        : msg = (Sint32)MsgLobbySometimesYourClassChangesWhen; break;
@@ -1378,6 +1400,7 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
     {
         switch (actor)
         {
+            // "You look a little scrawny, but guys like you are often surprisingly strong..."
             case ACTOR_ROOTING_VISITOR     : msg = (Sint32)MsgLobbyYouLookLittleScrawny; break;
             case ACTOR_MACHO_LOVING_VISITOR: msg = (Sint32)MsgLobbyILikeMyMenMacho; break;
             default                        : msg = (Sint32)MsgLobbySometimesYourClassChangesWhen; break;
@@ -1385,9 +1408,10 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
         fdScriptSetFlag(FLAG_LINK_LOBBY_VISITOR_SPOKE);
     }
     fdScriptSetMessageId(msg);
-    // "Sometimes, your class changes when you unleash a Djinni. You need to..."
     fdScriptOpenMessage(actor, 0);
     fdScriptWait(1);
+    // The woman in red turns to Felix: "Fighting a guy with a build like that would really wear me
+    // out! Whew!"
     if (msg == (Sint32)MsgLobbyYouLookLittleScrawny)
     {
         fdActorStartRepeatedMotion(ACTOR_MACHO_LOVING_VISITOR, 1);
@@ -1412,9 +1436,12 @@ Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
     fdActorFaceActor(actor, MainRoutineStateWork.leaderActorId, 0);
     if (!fdScriptGetFlag(FLAG_LINK_LOBBY_PARTY_ORDER_NEXT))
     {
-        if (gmPartyCountMembers() == 8)
+        // "Up to three allies can join you in a Link Mode battle. Your party has eight allies
+        // total...", "...So all of you can fight!", or "...There are four in your party, so the
+        // rightmost ally will have to pass."
+        if (gmPartyCountMembers() == PARTY_UNIT_COUNT)
             msg = (Sint32)MsgLobbyUpToThreeAlliesCan;
-        else if (gmPartyCountMembers() <= 3)
+        else if (gmPartyCountMembers() <= LOBBY_UNIT_RECORD_COUNT)
             msg = (Sint32)MsgLobbyUpToThreeAlliesCanFight;
         else
             msg = (Sint32)MsgLobbyUpToThreeAlliesCanFightInLinked;
@@ -1422,37 +1449,38 @@ Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
     }
     else
     {
+        // "You can change the order of your party in the status screen. But you knew that, right?"
         msg = (Sint32)MsgLobbyYouCanChangeOrder;
         fdScriptClearFlag(FLAG_LINK_LOBBY_PARTY_ORDER_NEXT);
     }
     fdScriptSetMessageId(msg);
-    // "You can change the order of your party in the status screen. But you..."
     fdScriptOpenMessage(actor, 0);
     fdScriptEnd();
 }
 
 // Felix talks to the old man with a cane right of the arched door: he tells the most Monster
 // Battles won in a row, or before any, "I can't wait to see how many Monster Battles you win."
-Sint32 scLinkLobbyReportMonsterRecord(Sint32 id)
+Sint32 scLinkLobbyReportMonsterRecord(Sint32 actor)
 {
-    MAIN_ROUTINE_STATE *gs;
+    MAIN_ROUTINE_STATE *state;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    gs = &MainRoutineStateWork;
-    fdActorFaceActor(id, gs->leaderActorId, 0);
-    if (gs->linkTallies[LINK_TALLY_MONSTER_BEST_STREAK] != 0)
+    state = &MainRoutineStateWork;
+    fdActorFaceActor(actor, state->leaderActorId, 0);
+    if (state->linkTallies[LINK_TALLY_MONSTER_BEST_STREAK] != 0)
     {
-        mnMessageArgumentPush(gs->linkTallies[LINK_TALLY_MONSTER_BEST_STREAK],
+        mnMessageArgumentPush(state->linkTallies[LINK_TALLY_MONSTER_BEST_STREAK],
                               MESSAGE_ARGUMENT_NUMBER);
+        // "You've won ... consecutive Monster Battles. Keep up the good work!"
         fdScriptSetMessageId((Sint32)MsgLobbyYouveWonConsecutiveMonsterBattle);
     }
     else
     {
+        // "I can't wait to see how many Monster Battles you win. I'll be counting your victories!"
         fdScriptSetMessageId((Sint32)MsgLobbyICantWaitToSee);
     }
-    // "I can't wait to see how many Monster Battles you win. I'll be..."
-    fdScriptOpenMessage(id, 0);
+    fdScriptOpenMessage(actor, 0);
     fdScriptEnd();
 }
 
@@ -1461,14 +1489,14 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Saves and reports the link battle's results.
+// Saves the Battle Arena's tallies: "Battle results were saved."
 Sint32 scLinkLobbySaveBattleResults(void)
 {
     mnSaveWriteLinkTallies();
     mnFieldMessageShow(MsgLobbyBattleResultsWereSaved, 1);
 }
 
-// Saves and reports the monster battle's results.
+// Saves the Battle Arena's tallies: "Monster Battle results were saved."
 Sint32 scLinkLobbySaveMonsterBattleResults(void)
 {
     mnSaveWriteLinkTallies();
@@ -1493,26 +1521,30 @@ void scLinkLobbyDrawThreeDigitValue(Sint32 value)
     fdMapGridCenterOnFollowedPoint();
 }
 
-// Sets the lobby up as The Broken Seal's BattleArenaInitialize sets the arena up.
-Sint32 scLinkLobbyInit(void)
+// Sets the lobby up, as battle_arena.c's scInit sets up The Broken Seal's Battle Arena.
+Sint32 scInit(void)
 {
     Sint32 i;
-    Sint32 windows;
+    Sint32 levelBonus;
 
     fdScriptSetFlag(FLAG_IN_BATTLE_ARENA);
     MainRoutineStateWork.firstShortcut  = 0;
     MainRoutineStateWork.secondShortcut = 0;
-    LinkLobbyCallTicks                  = 0;
+    LinkLobbyPromptTicks                = 0;
     LinkLobbyWaitTicks                  = 0;
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     sySoundLoadReverbCode(SOUND_REVERB_NORMAL);
     scLinkLobbyDrawThreeDigitValue(MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK]);
+    // The arched door's cell, (13, 10), takes the attributes of (11, 11), which the party cannot
+    // walk on, so only the walk into battle (scLinkLobbyEnterBattle) passes the door.
     fdMapGridCopyMetatileAttributes(11, 11, 1, 1, 13, 10);
     scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
     sySynch(1);
     fdTilesetAnimationPause(BATTLE_ARENA_GATE_ANIMATION);
     {
-        // The payload's halfwords, as every signature's writer holds them.
+        // Halfwords 4 to 7 of the payload tell the partner which stage of a linked battle this
+        // console is at, as the battle's command menu also writes them ("VSST", "EDVS"); in the
+        // lobby, "TALK".
         Uint16 *name = (Uint16 *)SerialTransfer.payload;
 
         name[4]      = 'T';
@@ -1520,7 +1552,7 @@ Sint32 scLinkLobbyInit(void)
         name[6]      = 'L';
         name[7]      = 'K';
     }
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < PARTY_UNIT_COUNT; i++)
     {
         fdScriptClearFlag(FLAG_LINK_LOBBY_IN_PARTY_FIRST + i);
         if (scLinkLobbyPartyContains(i))
@@ -1528,8 +1560,8 @@ Sint32 scLinkLobbyInit(void)
     }
     if (MainRoutineStateWork.entrance == LOBBY_AFTER_MONSTER_WIN)
     {
-        Sint32 msg;
-        Sint32 v;
+        Sint32 offer;
+        Sint32 victories;
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -1539,32 +1571,33 @@ Sint32 scLinkLobbyInit(void)
         MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_WINS]++;
         MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_STREAK]++;
         // The offer has two lines a level (FLAG_MONSTER_BATTLE_WINS, -1 when a series starts), the
-        // even line capped at MONSTER_OFFER_UNBELIEVABLE. FLAG_AREA_TEMP_E8's byte counts the
-        // victories 0 to 2; the third raises the level and takes the next, odd line, which promises
-        // a stronger monster.
-        windows = (Sint8)syGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
-        msg     = windows * 2 + 2;
-        if (msg > MONSTER_OFFER_UNBELIEVABLE)
-            msg = MONSTER_OFFER_UNBELIEVABLE;
-        v = scFieldGameFlagGetByte(FLAG_AREA_TEMP_E8);
-        if (v == 2)
+        // even line capped at MONSTER_OFFER_UNBELIEVABLE. FLAG_LINK_LOBBY_MONSTER_VICTORIES counts
+        // the victories 0 to 2; the third raises the level and takes the next, odd line, which
+        // promises a stronger monster.
+        levelBonus = (Sint8)syGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
+        offer      = levelBonus * 2 + 2;
+        if (offer > MONSTER_OFFER_UNBELIEVABLE)
+            offer = MONSTER_OFFER_UNBELIEVABLE;
+        victories = scFieldGameFlagGetByte(FLAG_LINK_LOBBY_MONSTER_VICTORIES);
+        if (victories == 2)
         {
-            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
-            windows++;
-            msg++;
+            scFieldGameFlagSetByte(FLAG_LINK_LOBBY_MONSTER_VICTORIES, 0);
+            levelBonus++;
+            offer++;
         }
         else
         {
-            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, v + 1);
+            scFieldGameFlagSetByte(FLAG_LINK_LOBBY_MONSTER_VICTORIES, victories + 1);
         }
         fdActorFaceActor(ACTOR_ATTENDANT, MainRoutineStateWork.leaderActorId, 0);
-        fdScriptSetMessageId((Sint32)MsgLobbyNotBadWouldYouLike + msg);
+        // "Not bad! Would you like to fight the next monster?", or a line after it.
+        fdScriptSetMessageId((Sint32)MsgLobbyNotBadWouldYouLike + offer);
         fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
         {
-            if (windows > LEVEL_BONUS_MAX)
-                windows = LEVEL_BONUS_MAX;
-            scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, windows);
+            if (levelBonus > LEVEL_BONUS_MAX)
+                levelBonus = LEVEL_BONUS_MAX;
+            scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, levelBonus);
         }
         else
         {
@@ -1627,7 +1660,7 @@ Sint32 scLinkLobbyInit(void)
     }
     else if (MainRoutineStateWork.entrance == LOBBY_AFTER_LINK_WIN)
     {
-        Sint32 v;
+        Sint32 streak;
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -1635,12 +1668,11 @@ Sint32 scLinkLobbyInit(void)
         fdScriptWaitTransitionTicks();
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_SIGNATURE);
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
-        // FLAG_AREA_TEMP_E8: the linked battle broke off rather than being won.
-        if (fdScriptGetFlag(FLAG_AREA_TEMP_E8))
+        if (fdScriptGetFlag(FLAG_LINK_BATTLE_BROKE))
         {
             FIELD_STATE *state = RamHeapSlots->fieldState;
 
-            fdScriptClearFlag(FLAG_AREA_TEMP_E8);
+            fdScriptClearFlag(FLAG_LINK_BATTLE_BROKE);
             state->raisedCue = LOBBY_CUE_DISCONNECTED;
             fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_BATTLE_ENDED);
             sySynch(20);
@@ -1651,10 +1683,10 @@ Sint32 scLinkLobbyInit(void)
         else
         {
             MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_WINS]++;
-            v = MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] + 1;
-            MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] = v;
-            if (MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] < (Uint16)v)
-                MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] = v;
+            streak = MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] + 1;
+            MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] = streak;
+            if (MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] < (Uint16)streak)
+                MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] = streak;
             scLinkLobbyDrawThreeDigitValue(
                 MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK]);
             scLinkLobbySaveBattleResults();
@@ -1709,7 +1741,7 @@ Sint32 scLinkLobbyInit(void)
         || !fdScriptGetFlag(FLAG_MONSTER_BATTLE))
     {
         gmPartyRestoreHpPp(1);
-        btDjinnRecoveryCountDownTwenty();
+        btDjinnRecoverAll();
     }
     return 0;
 }
@@ -1754,6 +1786,8 @@ Sint32 LinkLobbySlotValues[] = {
 #endif
 };
 
+// The column of LINK_PEER.values each LOBBY_SLOT's word is published in: the signature's, or the
+// state's.
 Uint8 LinkLobbySlotColumns[] = {
     0, 1, 1, 1, 1, 0,
 };
@@ -1874,61 +1908,111 @@ Uint32 SceneExits[] = {
 };
 
 ACTOR_PLACE ActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 204, FACING_SOUTH, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 204, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 272, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_PERSON_WITH_SWORD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 128, 0, 380, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_STRIPED_TOP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 252, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 80, 0, 284, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 256, 0, 384, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 112, 0, 216, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 96, 0, 216, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 384, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 64, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 184, 0, 256, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 64, 0, 376, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 184, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_WHITE_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 56, 0, 136, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 376, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, 8, 360, 0, 296, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_ISAAC, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_ISAAC)), MOVEMENT_TYPE_STAND, 324, 0, 216, FACING_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GARET, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_GARET)), MOVEMENT_TYPE_STAND, 296, 0, 168, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IVAN, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_IVAN)), MOVEMENT_TYPE_STAND, 352, 0, 152, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MIA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_MIA)), MOVEMENT_TYPE_STAND, 352, 0, 108, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_SHEBA)), MOVEMENT_TYPE_STAND, 376, 0, 136, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_PIERS)), MOVEMENT_TYPE_STAND, 328, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_JENNA)), MOVEMENT_TYPE_STAND, 328, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 204,
+                    FACING_SOUTH, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    280, 0, 204, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    152, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    248, 0, 272, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_PERSON_WITH_SWORD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    128, 0, 380, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_STRIPED_TOP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    104, 0, 252, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    80, 0, 284, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    256, 0, 384, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    112, 0, 216, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    96, 0, 216, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    104, 0, 384, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    64, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+                    184, 0, 256, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    64, 0, 376, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    248, 0, 184, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_WHITE_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    56, 0, 136, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    72, 0, 376, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_SQUASH,
+                    360, 0, 296, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_ISAAC, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_ISAAC)), MOVEMENT_TYPE_STAND,
+                    324, 0, 216, FACING_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GARET, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_GARET)), MOVEMENT_TYPE_STAND,
+                    296, 0, 168, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IVAN, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_IVAN)), MOVEMENT_TYPE_STAND,
+                    352, 0, 152, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MIA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_MIA)), MOVEMENT_TYPE_STAND,
+                    352, 0, 108, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_SHEBA)), MOVEMENT_TYPE_STAND,
+                    376, 0, 136, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_PIERS)), MOVEMENT_TYPE_STAND,
+                    328, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_JENNA)), MOVEMENT_TYPE_STAND,
+                    328, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 // Unused: a placement table nothing reads.
 ACTOR_PLACE LinkLobbyUnusedPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 204, FACING_SOUTH, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 204, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 304, 0, 168, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 192, 0, 272, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_PERSON_WITH_SWORD, FLAG_IN_PARTY(ACTOR_ISAAC), MOVEMENT_TYPE_STAND, 328, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_STRIPED_TOP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 64, 0, 92, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 40, 0, 116, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 256, 0, 384, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 248, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 248, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SOLDIER, FLAG_IN_PARTY(ACTOR_GARET), MOVEMENT_TYPE_STAND, 352, 0, 108, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, FLAG_IN_PARTY(ACTOR_IVAN), MOVEMENT_TYPE_STAND, 352, 0, 156, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, FLAG_IN_PARTY(ACTOR_MIA), MOVEMENT_TYPE_STAND, 376, 0, 136, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 64, 0, 136, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 184, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_WHITE_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 288, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_SQUASH, 360, 0, 296, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_ISAAC, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_ISAAC)), MOVEMENT_TYPE_STAND, 328, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GARET, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_GARET)), MOVEMENT_TYPE_STAND, 352, 0, 108, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IVAN, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_IVAN)), MOVEMENT_TYPE_STAND, 352, 0, 156, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MIA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_MIA)), MOVEMENT_TYPE_STAND, 376, 0, 136, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_SHEBA)), MOVEMENT_TYPE_STAND, 152, 0, 144, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_PIERS)), MOVEMENT_TYPE_STAND, 104, 0, 144, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_JENNA)), MOVEMENT_TYPE_STAND, 128, 0, 124, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 204,
+                    FACING_SOUTH, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    280, 0, 204, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    304, 0, 168, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    192, 0, 272, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_PERSON_WITH_SWORD, FLAG_IN_PARTY(ACTOR_ISAAC), MOVEMENT_TYPE_STAND,
+                    328, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_STRIPED_TOP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    64, 0, 92, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    40, 0, 116, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    256, 0, 384, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    104, 0, 248, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    328, 0, 248, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SOLDIER, FLAG_IN_PARTY(ACTOR_GARET), MOVEMENT_TYPE_STAND,
+                    352, 0, 108, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, FLAG_IN_PARTY(ACTOR_IVAN), MOVEMENT_TYPE_STAND,
+                    352, 0, 156, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, FLAG_IN_PARTY(ACTOR_MIA), MOVEMENT_TYPE_STAND,
+                    376, 0, 136, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    64, 0, 136, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    248, 0, 184, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_WHITE_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    328, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    72, 0, 288, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_SQUASH,
+                    360, 0, 296, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_ISAAC, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_ISAAC)), MOVEMENT_TYPE_STAND,
+                    328, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GARET, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_GARET)), MOVEMENT_TYPE_STAND,
+                    352, 0, 108, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IVAN, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_IVAN)), MOVEMENT_TYPE_STAND,
+                    352, 0, 156, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MIA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_MIA)), MOVEMENT_TYPE_STAND,
+                    376, 0, 136, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_SHEBA)), MOVEMENT_TYPE_STAND,
+                    152, 0, 144, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_PIERS)), MOVEMENT_TYPE_STAND,
+                    104, 0, 144, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_JENNA)), MOVEMENT_TYPE_STAND,
+                    128, 0, 124, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on

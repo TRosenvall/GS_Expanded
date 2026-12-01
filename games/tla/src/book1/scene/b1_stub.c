@@ -3,8 +3,8 @@
 // with nobody home.
 
 #include "game/game.h"
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "field/script_inline.h"
 #include "book1/scene_ids.h"
 

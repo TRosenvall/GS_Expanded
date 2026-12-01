@@ -1,7 +1,6 @@
 // The debug room Shop test, whose people each run a test when talked to: the inn, the sanctum and
 // four shops, Sunshine's forge, the shop and sanctum messages, the party's names, items, Djinn and
-// levels, and the icon and portrait browsers. Its tables sit among its functions, before
-// dbShopTestDamageAndAfflictParty.
+// levels, and the icon and portrait browsers.
 
 #include "debug/debug.h"
 #include "game/game.h"
@@ -11,8 +10,8 @@
 
 #include "item_ids.h"
 #include "edition.h"
-#include "field/field_mode_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine_script.h"
+#include "field/field_engine.h"
 #include "window/window.h"
 #include "shop/shop.h"
 #include "window/screens.h"
@@ -22,7 +21,7 @@
 
 // Set while Sunshine forges what the party brought him, as Yallam's FLAG_SUNSHINE_FORGING is; here
 // only leaving the room clears it.
-#define FLAG_SHOP_TEST_SUNSHINE_FORGING FLAG_SCENE_TEMP_00
+#define FLAG_SHOP_TEST_SUNSHINE_FORGING FLAG_SCENE_TEMP(0x00)
 
 // The room's people, numbered in the order of ActorPlacements: the shops' people, then the testers,
 // each named for what talking to it opens (SceneCues).
@@ -78,8 +77,18 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Browses `count` messages from `msg`, each typed out at once: A for the next, B to close; each
-// moves on by itself after 10 ticks held, or 60 ticks before it is typed out.
+// The testers' tools that SceneCues names before their definitions.
+void dbShopTestDamageAndAfflictParty(void);
+void dbShopTestGivePartyDjinn(void);
+void dbShopTestGiveMuramasaAndSummon(void);
+void dbShopTestRunLevelEditor(void);
+void dbShopTestSelectItem(void);
+void dbShopTestOpenIconBrowser(void);
+void dbShopTestOpenPortraitBrowser(void);
+void dbShopTestNoOperation(void);
+
+// Shows `count` messages from `msg` in turn: each waits 60 ticks, or until A or B is pressed, then
+// types out at once, and the next follows 10 ticks later or on A. B closes the browser.
 void dbShopTestBrowseMessageRange(Sint32 msg, Sint32 count)
 {
     Sint32 i;
@@ -279,7 +288,7 @@ void dbShopTestTalkToSunshinesWife(Sint32 actor)
     else if (mnForgeGetItem())
     {
         Sint32 item  = mnForgeGetItem();
-        Uint32 price = (Uint16)gmItemGetDirect(item)->price;
+        Uint32 price = (Uint16)gmItemGetDefinition(item)->price;
         Sint32 msg;
 
         mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
@@ -343,8 +352,8 @@ void dbShopTestEditPartyNames(void)
         mnNameEntryEditMemberName(i);
 }
 
-// Adds an item to a member's inventory, from a script.
-static inline void dbScriptGiveItemTo(Sint32 item, Sint32 owner)
+// Puts item in owner's bag.
+static inline void dbShopTestGiveItemTo(Sint32 item, Sint32 owner)
 {
     gmInventoryAddItem(owner, item);
 }
@@ -361,56 +370,46 @@ void dbShopTestGiveEquipmentTestStock(void)
     MainRoutineStateWork.coins = 777777;
     for (i = 0; i < 10; i++)
     {
-        dbScriptGiveItemTo(ITEM_GAME_TICKET, FELIX);
-        dbScriptGiveItemTo(ITEM_LUCKY_MEDAL, FELIX);
+        dbShopTestGiveItemTo(ITEM_GAME_TICKET, FELIX);
+        dbShopTestGiveItemTo(ITEM_LUCKY_MEDAL, FELIX);
     }
-    dbScriptGiveItemTo(ITEM_HERMES_WATER, FELIX);
-    dbScriptGiveItemTo(ITEM_HALT_GEM, FELIX);
-    dbScriptGiveItemTo(ITEM_MYTHRIL_BAG, FELIX);
-    dbScriptGiveItemTo(ITEM_MURAMASA, FELIX);
-    dbScriptGiveItemTo(ITEM_FAIRY_RING, FELIX);
-    dbScriptGiveItemTo(ITEM_MYTHRIL_BAG_JUPITER_STAR, FELIX);
-    dbScriptGiveItemTo(ITEM_SMOKE_BOMB, JENNA);
-    dbScriptGiveItemTo(ITEM_SLEEP_BOMB, JENNA);
-    dbScriptGiveItemTo(ITEM_DRAGONS_EYE, JENNA);
-    dbScriptGiveItemTo(ITEM_ANCHOR_CHARM, JENNA);
-    dbScriptGiveItemTo(ITEM_BONE, JENNA);
-    dbScriptGiveItemTo(ITEM_MYSTIC_DRAUGHT, JENNA);
-    dbScriptGiveItemTo(ITEM_HEALING_RING, JENNA);
-    dbScriptGiveItemTo(ITEM_BLACK_CRYSTAL, SHEBA);
-    dbScriptGiveItemTo(ITEM_FUR_BOOTS, SHEBA);
-    dbScriptGiveItemTo(ITEM_RUNNING_SHIRT, SHEBA);
-    dbScriptGiveItemTo(ITEM_TEAR_STONE, SHEBA);
-    dbScriptGiveItemTo(ITEM_TEAR_STONE, SHEBA);
-    dbScriptGiveItemTo(ITEM_TEAR_STONE, SHEBA);
-    dbScriptGiveItemTo(ITEM_SALAMANDER_TAIL, SHEBA);
-    dbScriptGiveItemTo(ITEM_MYTHRIL_SILVER, SHEBA);
-    dbScriptGiveItemTo(ITEM_RUSTY_SWORD, SHEBA);
-    dbScriptGiveItemTo(ITEM_RUSTY_SWORD, SHEBA);
-    dbScriptGiveItemTo(ITEM_RUSTY_SWORD_ROBBERS_BLADE, SHEBA);
-    dbScriptGiveItemTo(ITEM_RUSTY_SWORD_PIRATES_SABRE, SHEBA);
-    dbScriptGiveItemTo(ITEM_WATER_OF_LIFE, PIERS);
-    dbScriptGiveItemTo(ITEM_ORB_OF_FORCE, PIERS);
-    dbScriptGiveItemTo(ITEM_DOUSE_DROP, PIERS);
-    dbScriptGiveItemTo(ITEM_FROST_JEWEL, PIERS);
-    dbScriptGiveItemTo(ITEM_LIFTING_GEM, PIERS);
-    dbScriptGiveItemTo(ITEM_HALT_GEM, PIERS);
-    dbScriptGiveItemTo(ITEM_CATCH_BEADS, PIERS);
+    dbShopTestGiveItemTo(ITEM_HERMES_WATER, FELIX);
+    dbShopTestGiveItemTo(ITEM_HALT_GEM, FELIX);
+    dbShopTestGiveItemTo(ITEM_MYTHRIL_BAG, FELIX);
+    dbShopTestGiveItemTo(ITEM_MURAMASA, FELIX);
+    dbShopTestGiveItemTo(ITEM_FAIRY_RING, FELIX);
+    dbShopTestGiveItemTo(ITEM_MYTHRIL_BAG_JUPITER_STAR, FELIX);
+    dbShopTestGiveItemTo(ITEM_SMOKE_BOMB, JENNA);
+    dbShopTestGiveItemTo(ITEM_SLEEP_BOMB, JENNA);
+    dbShopTestGiveItemTo(ITEM_DRAGONS_EYE, JENNA);
+    dbShopTestGiveItemTo(ITEM_ANCHOR_CHARM, JENNA);
+    dbShopTestGiveItemTo(ITEM_BONE, JENNA);
+    dbShopTestGiveItemTo(ITEM_MYSTIC_DRAUGHT, JENNA);
+    dbShopTestGiveItemTo(ITEM_HEALING_RING, JENNA);
+    dbShopTestGiveItemTo(ITEM_BLACK_CRYSTAL, SHEBA);
+    dbShopTestGiveItemTo(ITEM_FUR_BOOTS, SHEBA);
+    dbShopTestGiveItemTo(ITEM_RUNNING_SHIRT, SHEBA);
+    dbShopTestGiveItemTo(ITEM_TEAR_STONE, SHEBA);
+    dbShopTestGiveItemTo(ITEM_TEAR_STONE, SHEBA);
+    dbShopTestGiveItemTo(ITEM_TEAR_STONE, SHEBA);
+    dbShopTestGiveItemTo(ITEM_SALAMANDER_TAIL, SHEBA);
+    dbShopTestGiveItemTo(ITEM_MYTHRIL_SILVER, SHEBA);
+    dbShopTestGiveItemTo(ITEM_RUSTY_SWORD, SHEBA);
+    dbShopTestGiveItemTo(ITEM_RUSTY_SWORD, SHEBA);
+    dbShopTestGiveItemTo(ITEM_RUSTY_SWORD_ROBBERS_BLADE, SHEBA);
+    dbShopTestGiveItemTo(ITEM_RUSTY_SWORD_PIRATES_SABRE, SHEBA);
+    dbShopTestGiveItemTo(ITEM_WATER_OF_LIFE, PIERS);
+    dbShopTestGiveItemTo(ITEM_ORB_OF_FORCE, PIERS);
+    dbShopTestGiveItemTo(ITEM_DOUSE_DROP, PIERS);
+    dbShopTestGiveItemTo(ITEM_FROST_JEWEL, PIERS);
+    dbShopTestGiveItemTo(ITEM_LIFTING_GEM, PIERS);
+    dbShopTestGiveItemTo(ITEM_HALT_GEM, PIERS);
+    dbShopTestGiveItemTo(ITEM_CATCH_BEADS, PIERS);
     gmPartyRemoveMember(ISAAC);
     gmPartyRemoveMember(GARET);
     gmPartyRemoveMember(IVAN);
     gmPartyRemoveMember(MIA);
 }
-
-void           dbShopTestDamageAndAfflictParty(void);
-void           dbShopTestGivePartyDjinn(void);
-void           dbShopTestGiveMuramasaAndSummon(void);
-void           dbShopTestRunLevelEditor(void);
-void           dbShopTestSelectItem(void);
-void           dbShopTestOpenIconBrowser(void);
-void           dbShopTestOpenPortraitBrowser(void);
-
-void           dbShopTestNoOperation(void);
 
 // The level editor's label before a member's level, as IncreaseItemAndLevelLvLabel.
 char           ShopTestLvLabel[4]     = "Lv";
@@ -436,6 +435,7 @@ SCENE_ENTRANCE SceneEntrances[]       = {
 
 #include "../scene/shared/psynergy_test_exits.c"
 
+// The room's people, in SHOP_TEST_ACTOR_ID's order.
 ACTOR_PLACE ActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON,
                     CONDITION_ALWAYS,
@@ -714,8 +714,6 @@ CUE SceneCues[] = {
     {CUE_TABLE_END},
 };
 
-// The functions after the tables.
-
 // Takes HP and PP from Felix, Jenna and Sheba, poisons and haunts Felix, curses and envenoms Jenna,
 // and breaks the first item each of Felix and Jenna holds that may break when used. Talking to
 // ACTOR_FORTUNE_TELLER.
@@ -733,16 +731,16 @@ void dbShopTestDamageAndAfflictParty(void)
     gmUnitAddPp(FELIX, -50);
     gmUnitAddPp(JENNA, -40);
     gmUnitAddPp(SHEBA, -35);
-    unit         = syUnitGet(FELIX);
+    unit         = gmUnitGet(FELIX);
     unit->poison = POISON_NORMAL;
     unit->haunt  = 1;
-    unit         = syUnitGet(JENNA);
+    unit         = gmUnitGet(JENNA);
     unit->curse  = CURSE_BOUND;
     unit->poison = POISON_VENOM;
-    unit         = syUnitGet(FELIX);
+    unit         = gmUnitGet(FELIX);
     for (i = 0; i < INVENTORY_SLOTS; i++)
     {
-        item = gmItemGetDirect(unit->inventory[i]);
+        item = gmItemGetDefinition(unit->inventory[i]);
         if (unit->inventory[i] == 0)
             break;
         if (item->useType == ITEM_USE_MAY_BREAK)
@@ -751,10 +749,10 @@ void dbShopTestDamageAndAfflictParty(void)
             break;
         }
     }
-    unit = syUnitGet(JENNA);
+    unit = gmUnitGet(JENNA);
     for (i = 0; i < INVENTORY_SLOTS; i++)
     {
-        item = gmItemGetDirect(unit->inventory[i]);
+        item = gmItemGetDefinition(unit->inventory[i]);
         if (unit->inventory[i] == 0)
             break;
         if (item->useType == ITEM_USE_MAY_BREAK)
@@ -837,10 +835,10 @@ Sint32 scInit(void)
 {
     FIELD_STATE        *state      = RamHeapSlots->fieldState;
     Sint32             *transition = &state->transition;
-    MAIN_ROUTINE_STATE *mainState  = &MainRoutineStateWork;
+    MAIN_ROUTINE_STATE *routine    = &MainRoutineStateWork;
 
     *transition                    = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    mainState->msgSpeed            = MESSAGE_SPEED_FAST;
+    routine->msgSpeed              = MESSAGE_SPEED_FAST;
     fdActorSetAnimationById(ACTOR_SANCTUM_MESSAGES, EMOTE_ELLIPSIS);
     fdActorSetAnimationById(ACTOR_WEAPON_SHOP_MESSAGES, EMOTE_ELLIPSIS);
     fdActorSetAnimationById(ACTOR_ARMOR_SHOP_MESSAGES, EMOTE_ELLIPSIS);
@@ -849,7 +847,7 @@ Sint32 scInit(void)
     fdActorSetAnimationById(ACTOR_LIGHT_BULB_B, EMOTE_LIGHT_BULB);
     fdActorSetAnimationById(ACTOR_LIGHT_BULB_C, EMOTE_LIGHT_BULB);
     fdActorSetAnimationById(ACTOR_LIGHT_BULB_D, EMOTE_LIGHT_BULB);
-    if (mainState->entrance == ENTRANCE_WITH_ISAACS_PARTY)
+    if (routine->entrance == ENTRANCE_WITH_ISAACS_PARTY)
         gmPartyAddIsaacsParty();
     return 0;
 }
@@ -863,14 +861,14 @@ Sint32 scPrepareMap(void)
 void dbShopTestRaisePartyLevels(Sint32 levels)
 {
     Sint16 owners[16];
-    Sint32 count = syFieldPartyListMembers(owners);
+    Sint32 count = scFieldPartyListMembers(owners);
     Sint32 i;
 
     for (i = 0; i < count;)
     {
         Uint16 owner = owners[i++];
 
-        gmUnitLevelUpTo(owner, syUnitGet(owner)->level + levels);
+        gmUnitLevelUpTo(owner, gmUnitGet(owner)->level + levels);
         gmUnitCalculate(owner);
     }
 }
@@ -880,7 +878,7 @@ void dbShopTestRaisePartyLevels(Sint32 levels)
 // A, and closes on B. Talking to ACTOR_LEVEL_EDITOR.
 void dbShopTestRunLevelEditor(void)
 {
-    UNIT        *unit   = syUnitGet(MainRoutineStateWork.leaderActorId);
+    UNIT        *unit   = gmUnitGet(MainRoutineStateWork.leaderActorId);
     void        *window = mnWindowCreate(0, 0, 30, 9, WINDOW_FLAG_INSTANT);
     const Uint8 *msg    = MsgRaiseEveryoneS;
     Sint32       redraw;
@@ -1031,14 +1029,14 @@ void dbShopTestSelectItem(void)
         if (step == -1)
         {
             for (item = (item + ITEM_SELECTOR_ITEM_COUNT) % entryCount;
-                 gmItemGetDirect(item & INVENTORY_ITEM_ID_MASK)->icon == 0;
+                 gmItemGetDefinition(item & INVENTORY_ITEM_ID_MASK)->icon == 0;
                  item = (item + ITEM_SELECTOR_ITEM_COUNT - 1) % entryCount)
                 ;
         }
         if (step == 1)
         {
             for (item = (item + ITEM_SELECTOR_ITEM_COUNT) % entryCount;
-                 gmItemGetDirect(item & INVENTORY_ITEM_ID_MASK)->icon == 0;
+                 gmItemGetDefinition(item & INVENTORY_ITEM_ID_MASK)->icon == 0;
                  item = (item + ITEM_SELECTOR_ITEM_COUNT + 1) % entryCount)
                 ;
         }
@@ -1112,9 +1110,9 @@ UNUSED void dbShopTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
     }
 }
 
-// Unused: the Psynergy test's dbPsynergyTestRaiseStatue again, which starts the battle in slot
-// `slot` of encounter zone `zone`.
-UNUSED void dbShopTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 zone, Sint32 slot)
+// Unused: the Psynergy test's dbPsynergyTestRaiseStatue again, which starts the battle with the
+// formation at `column` of encounter zone `row`.
+UNUSED void dbShopTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
 {
     ACTOR *actor;
 
@@ -1150,7 +1148,7 @@ UNUSED void dbShopTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 zone,
             actor->scaleY = toFIXED(1);
             actor->facing =
                 fdActorGetById(MainRoutineStateWork.leaderActorId)->facing + DEGtoANG(180);
-            fdRequestBattleFromEncounterTable(zone, slot);
+            fdRequestBattleFromEncounterTable(row, column);
         }
     }
 }

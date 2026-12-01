@@ -172,19 +172,19 @@ typedef enum VALE_CAVE_LOG_ANIMATION
 // The cave's scene flags: each room reuses them for its own puzzle, so the first room's two have
 // one name at the riding log's pool and another in Kite's part. The riding log's pool: the western
 // crates have sunk into the water.
-#define FLAG_VALE_CAVE_WEST_CRATES_SUNK      FLAG_SCENE_TEMP_00
+#define FLAG_VALE_CAVE_WEST_CRATES_SUNK      FLAG_SCENE_TEMP(0x00)
 // The riding log's pool: the eastern crates have sunk into the water.
-#define FLAG_VALE_CAVE_EAST_CRATES_SUNK      FLAG_SCENE_TEMP_01
+#define FLAG_VALE_CAVE_EAST_CRATES_SUNK      FLAG_SCENE_TEMP(0x01)
 // Kite's part: Kite has run off once (scValeCaveKiteRunsOff).
-#define FLAG_VALE_CAVE_KITE_RAN_OFF          FLAG_SCENE_TEMP_00
+#define FLAG_VALE_CAVE_KITE_RAN_OFF          FLAG_SCENE_TEMP(0x00)
 // Kite's part: Kite has run behind the mossy rocks (scValeCaveKiteRunsBehindRocks).
-#define FLAG_VALE_CAVE_KITE_RAN_BEHIND_ROCKS FLAG_SCENE_TEMP_01
+#define FLAG_VALE_CAVE_KITE_RAN_BEHIND_ROCKS FLAG_SCENE_TEMP(0x01)
 
 // The cave's area flags. The first room and the room of logs are one area, so these last while the
 // party goes between them; the clearing is another. The riding log is at the east end of its pool.
-#define FLAG_VALE_CAVE_RIDING_LOG_EAST       FLAG_AREA_TEMP_01
+#define FLAG_VALE_CAVE_RIDING_LOG_EAST       FLAG_AREA_TEMP(0x01)
 // Kite has run behind the mossy rocks and keeps to their far side.
-#define FLAG_VALE_CAVE_KITE_BEHIND_ROCKS     FLAG_AREA_TEMP_02
+#define FLAG_VALE_CAVE_KITE_BEHIND_ROCKS     FLAG_AREA_TEMP(0x02)
 
 static void scValeCaveCenterActorOnMetatile(Sint32 actorId, Sint32 column, Sint32 row);
 static void scValeCaveApplyEntryState(void);
@@ -194,16 +194,16 @@ static void scValeCaveApplyEntryState(void);
 #include "shared/pushed_actor.c"
 
 // In the room of logs, the west log has been rolled into the pool.
-#define FLAG_VALE_CAVE_WEST_LOG_PUSHED_OFF_LEDGE FLAG_SCENE_TEMP_02
+#define FLAG_VALE_CAVE_WEST_LOG_PUSHED_OFF_LEDGE FLAG_SCENE_TEMP(0x02)
 // In the room of logs, the east log has been pushed along its ledge and has rolled off into the
 // pool.
-#define FLAG_VALE_CAVE_EAST_LOG_PUSHED_OVER_EDGE FLAG_SCENE_TEMP_03
+#define FLAG_VALE_CAVE_EAST_LOG_PUSHED_OVER_EDGE FLAG_SCENE_TEMP(0x03)
 // In the room of logs, the south log has been pushed north and stopped on the northern of its two
 // rows.
-#define FLAG_VALE_CAVE_SOUTH_LOG_ON_NORTH_ROW    FLAG_SCENE_TEMP_04
+#define FLAG_VALE_CAVE_SOUTH_LOG_ON_NORTH_ROW    FLAG_SCENE_TEMP(0x04)
 // In the room of logs, the south log has been pushed north and stopped on the southern of its two
 // rows (SOUTH_LOG_SOUTH_ROW).
-#define FLAG_VALE_CAVE_SOUTH_LOG_ON_SOUTH_ROW    FLAG_SCENE_TEMP_05
+#define FLAG_VALE_CAVE_SOUTH_LOG_ON_SOUTH_ROW    FLAG_SCENE_TEMP(0x05)
 
 // Talking to Kite, once Halt has stopped it on the round floor below the ridge, makes the Jupiter
 // Djinni join the party.
@@ -357,14 +357,16 @@ static void scValeCaveMoveWestCratesIntoWater(void)
         fdActorMoveToAndWait(ACTOR_PARTY_LEADER, 360, 664);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 10);
         fdActorGet(ACTOR_WEST_CRATES)->x.fixed += toFIXED(2);
-        leftEffect  = scActorPrepareFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed,
-                                      0,
-                                      fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
-                                      SPRITE_CRATES);
-        rightEffect = scActorPrepareFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed + toFIXED(16),
-                                       0,
-                                       fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
-                                       SPRITE_CRATES);
+        leftEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed,
+                                           0,
+                                           fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
+        rightEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed + toFIXED(16),
+                                           0,
+                                           fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
         fdActorGet(ACTOR_WEST_CRATES)->motionFlags = 0;
         // Surround the sinking crates with one particle per tick.
         options.startScaleX                        = toFIXED(3) / 5;
@@ -396,14 +398,16 @@ static void scValeCaveMoveEastCratesIntoWater(void)
     fdScriptStart();
     if (FIELD_METATILE(fdActorGet(ACTOR_EAST_CRATES)->x.fixed) == EAST_CRATES_SINK_COLUMN)
     {
-        leftEffect  = scActorPrepareFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed - toFIXED(8),
-                                      0,
-                                      fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
-                                      SPRITE_CRATES);
-        rightEffect = scActorPrepareFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed + toFIXED(8),
-                                       0,
-                                       fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
-                                       SPRITE_CRATES);
+        leftEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed - toFIXED(8),
+                                           0,
+                                           fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
+        rightEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed + toFIXED(8),
+                                           0,
+                                           fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
         // This clears the western crates' motion flags, not these crates', where
         // scValeCaveMoveWestCratesIntoWater clears its own. These sink all the same, since the
         // sinking writes their height directly and nothing pulls them back up, as the recording of
@@ -459,7 +463,7 @@ static Bool scValeCaveLeapOffRidingLog(Sint32 unusedArgument)
     landingPos[1].fixed = leader->y.fixed;
     landingPos[2].fixed = leader->z.fixed + toFIXED(32);
 #endif
-    if (syFieldActorCheckMovementCollision(leader, (FIELD_POS *)landingPos) == 0)
+    if (scFieldActorCheckMovementCollision(leader, (FIELD_POS *)landingPos) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -821,7 +825,7 @@ static void scValeCaveApplyEntryState(void)
                 // A still actor of sprite 223 (crate.png, a wooden crate) that shows nothing. XXX
                 // (no evidence): what it and the chest below were meant to show; the sprites alone
                 // hold neither, and neither actor is solid or a target.
-                fdActorCreateConfigured(120, 0, 232, SPRITE_CRATE);
+                scPlaceHiddenActor(120, 0, 232, SPRITE_CRATE);
                 break;
             case VALE_CAVE_KITE_EAST_FROM_WEST:
             case VALE_CAVE_KITE_EAST_FROM_SOUTH:
@@ -853,7 +857,7 @@ static void scValeCaveApplyEntryState(void)
             case VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_SOUTH:
                 // The riding log's part: a still chest actor that shows nothing, the riding log's
                 // passage, and the metatiles of crates already sunk.
-                fdActorCreateConfigured(642, 0, 552, SPRITE_CHEST);
+                scPlaceHiddenActor(642, 0, 552, SPRITE_CHEST);
                 fdMapGridCopyMetatileAttributes(23, 34, 13, 3, 0, 34);
                 scValeCaveUpdateRidingLogPassage();
                 // The metatiles scValeCaveMoveWestCratesIntoWater copies as it sets the flag,
@@ -932,7 +936,8 @@ static void scValeCaveTouchRidingLog(void)
 #include "shared/pushed_actor_tables.c"
 // clang-format off
 
-// The twelve points round Kite's mossy rocks, x then z in pixels, one for each metatile behavior from METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE on.
+// The twelve points round Kite's mossy rocks, x then z in pixels, one for each metatile behavior
+// from METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE on.
 Sint32 ValeCaveWalkTargets[][2] = {
     760, 296,
     760, 280,
@@ -954,62 +959,100 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-#include "shared/fallback_entrances.c"
+#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE ValeCaveMouthEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, 16, 0, 336, 368, 0 },
-    { VALE_CAVE_MOUTH_FROM_VALE_KRADENS_COTTAGE_WEST, CONDITION_ALWAYS, 104, 0, 344, FACING_NORTH, 0, 16, 0, 336, 368, 0 },
-    { VALE_CAVE_MOUTH_FROM_VALE_CAVE_KITE, CONDITION_ALWAYS, 136, 0, 184, FACING_SOUTH, 0, 16, 0, 336, 368, 0 },
-    { VALE_CAVE_MOUTH_FROM_VALE_KRADENS_COTTAGE_EAST, CONDITION_ALWAYS, 136, 0, 376, FACING_NORTH, 0, 16, 0, 336, 368, 0 },
+    { VALE_CAVE_MOUTH_FROM_VALE_KRADENS_COTTAGE_WEST, CONDITION_ALWAYS,
+      104, 0, 344, FACING_NORTH, 0, 16, 0, 336, 368, 0 },
+    { VALE_CAVE_MOUTH_FROM_VALE_CAVE_KITE, CONDITION_ALWAYS,
+      136, 0, 184, FACING_SOUTH, 0, 16, 0, 336, 368, 0 },
+    { VALE_CAVE_MOUTH_FROM_VALE_KRADENS_COTTAGE_EAST, CONDITION_ALWAYS,
+      136, 0, 376, FACING_NORTH, 0, 16, 0, 336, 368, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE ValeCaveKiteEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_CAVE_KITE_FROM_VALE_CAVE_MOUTH, CONDITION_ALWAYS, 328, 0, 392, FACING_NORTH, 0, 48, 32, 544, 416, 0 },
-    { VALE_CAVE_KITE_WEST_FROM_EAST, CONDITION_ALWAYS, 312, 0, 160, FACING_SOUTH, 0, 48, 32, 544, 416, 0 },
-    { VALE_CAVE_KITE_WEST_FROM_SOUTH, CONDITION_ALWAYS, 120, 0, 120, FACING_SOUTH, 0, 48, 32, 544, 416, 0 },
-    { VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_WEST, CONDITION_ALWAYS, 504, 0, 136, FACING_SOUTH, 0, 48, 32, 544, 416, 0 },
-    { VALE_CAVE_KITE_EAST_FROM_WEST, CONDITION_ALWAYS, 792, 0, 360, FACING_NORTH, 0, 624, 16, 944, 384, 0 },
-    { VALE_CAVE_KITE_EAST_FROM_SOUTH, CONDITION_ALWAYS, 680, 0, 248, FACING_SOUTH, 0, 624, 16, 944, 384, 0 },
-    { VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_EAST, CONDITION_ALWAYS, 904, 0, 232, FACING_SOUTH, 0, 624, 16, 944, 384, 0 },
-    { VALE_CAVE_KITE_SOUTH_FROM_WEST, CONDITION_ALWAYS, 408, 0, 872, FACING_NORTH, 0, 312, 472, 704, 896, 0 },
-    { VALE_CAVE_KITE_SOUTH_FROM_EAST, CONDITION_ALWAYS, 488, 0, 744, FACING_NORTH, 0, 312, 472, 704, 896, 0 },
-    { VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_SOUTH, CONDITION_ALWAYS, 632, 0, 552, FACING_SOUTH, 0, 312, 472, 704, 896, 0 },
+    { VALE_CAVE_KITE_FROM_VALE_CAVE_MOUTH, CONDITION_ALWAYS,
+      328, 0, 392, FACING_NORTH, 0, 48, 32, 544, 416, 0 },
+    { VALE_CAVE_KITE_WEST_FROM_EAST, CONDITION_ALWAYS,
+      312, 0, 160, FACING_SOUTH, 0, 48, 32, 544, 416, 0 },
+    { VALE_CAVE_KITE_WEST_FROM_SOUTH, CONDITION_ALWAYS,
+      120, 0, 120, FACING_SOUTH, 0, 48, 32, 544, 416, 0 },
+    { VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_WEST, CONDITION_ALWAYS,
+      504, 0, 136, FACING_SOUTH, 0, 48, 32, 544, 416, 0 },
+    { VALE_CAVE_KITE_EAST_FROM_WEST, CONDITION_ALWAYS,
+      792, 0, 360, FACING_NORTH, 0, 624, 16, 944, 384, 0 },
+    { VALE_CAVE_KITE_EAST_FROM_SOUTH, CONDITION_ALWAYS,
+      680, 0, 248, FACING_SOUTH, 0, 624, 16, 944, 384, 0 },
+    { VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_EAST, CONDITION_ALWAYS,
+      904, 0, 232, FACING_SOUTH, 0, 624, 16, 944, 384, 0 },
+    { VALE_CAVE_KITE_SOUTH_FROM_WEST, CONDITION_ALWAYS,
+      408, 0, 872, FACING_NORTH, 0, 312, 472, 704, 896, 0 },
+    { VALE_CAVE_KITE_SOUTH_FROM_EAST, CONDITION_ALWAYS,
+      488, 0, 744, FACING_NORTH, 0, 312, 472, 704, 896, 0 },
+    { VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_SOUTH, CONDITION_ALWAYS,
+      632, 0, 552, FACING_SOUTH, 0, 312, 472, 704, 896, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE ValeCaveLogsEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 200, 0, 432, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_WEST, CONDITION_ALWAYS, 200, 0, 432, FACING_NORTH, 0, 64, 24, 416, 464, 0 },
-    { VALE_CAVE_LOGS_NORTH_FROM_SOUTH, CONDITION_ALWAYS, 344, 0, 120, FACING_SOUTH, 0, 64, 24, 416, 464, 0 },
-    { VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_EAST, CONDITION_ALWAYS, 120, 0, 264, FACING_NORTH, 0, 64, 24, 416, 464, 0 },
-    { VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_SOUTH, CONDITION_ALWAYS, 536, 0, 776, FACING_NORTH, 0, 400, 440, 896, 800, 0 },
-    { VALE_CAVE_LOGS_SOUTH_FROM_NORTH, CONDITION_ALWAYS, 840, 0, 776, FACING_NORTH, 0, 400, 440, 896, 800, 0 },
+    { VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_WEST, CONDITION_ALWAYS,
+      200, 0, 432, FACING_NORTH, 0, 64, 24, 416, 464, 0 },
+    { VALE_CAVE_LOGS_NORTH_FROM_SOUTH, CONDITION_ALWAYS,
+      344, 0, 120, FACING_SOUTH, 0, 64, 24, 416, 464, 0 },
+    { VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_EAST, CONDITION_ALWAYS,
+      120, 0, 264, FACING_NORTH, 0, 64, 24, 416, 464, 0 },
+    { VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_SOUTH, CONDITION_ALWAYS,
+      536, 0, 776, FACING_NORTH, 0, 400, 440, 896, 800, 0 },
+    { VALE_CAVE_LOGS_SOUTH_FROM_NORTH, CONDITION_ALWAYS,
+      840, 0, 776, FACING_NORTH, 0, 400, 440, 896, 800, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 ValeCaveExits[] = {
     SCENE_EXITS(ValeCaveMouth),
-    SCENE_EXIT(VALE_CAVE_MOUTH_TO_VALE_KRADENS_COTTAGE_WEST, ValeKradensCottage, VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_WEST),
-    SCENE_EXIT(VALE_CAVE_MOUTH_TO_VALE_CAVE_KITE, ValeCaveKite, VALE_CAVE_KITE_FROM_VALE_CAVE_MOUTH),
-    SCENE_EXIT(VALE_CAVE_MOUTH_TO_VALE_KRADENS_COTTAGE_EAST, ValeKradensCottage, VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST),
+    SCENE_EXIT(VALE_CAVE_MOUTH_TO_VALE_KRADENS_COTTAGE_WEST,
+               ValeKradensCottage,
+               VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_WEST),
+    SCENE_EXIT(VALE_CAVE_MOUTH_TO_VALE_CAVE_KITE,
+               ValeCaveKite,
+               VALE_CAVE_KITE_FROM_VALE_CAVE_MOUTH),
+    SCENE_EXIT(VALE_CAVE_MOUTH_TO_VALE_KRADENS_COTTAGE_EAST,
+               ValeKradensCottage,
+               VALE_KRADENS_COTTAGE_FROM_VALE_CAVE_MOUTH_EAST),
     SCENE_EXITS(ValeCaveKite),
-    SCENE_EXIT(VALE_CAVE_KITE_TO_VALE_CAVE_MOUTH, ValeCaveMouth, VALE_CAVE_MOUTH_FROM_VALE_CAVE_KITE),
+    SCENE_EXIT(VALE_CAVE_KITE_TO_VALE_CAVE_MOUTH,
+               ValeCaveMouth,
+               VALE_CAVE_MOUTH_FROM_VALE_CAVE_KITE),
     SCENE_EXIT(VALE_CAVE_KITE_WEST_TO_EAST, ValeCaveKite, VALE_CAVE_KITE_EAST_FROM_WEST),
     SCENE_EXIT(VALE_CAVE_KITE_WEST_TO_SOUTH, ValeCaveKite, VALE_CAVE_KITE_SOUTH_FROM_WEST),
-    SCENE_EXIT(VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_WEST, ValeCaveLogs, VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_WEST),
+    SCENE_EXIT(VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_WEST,
+               ValeCaveLogs,
+               VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_WEST),
     SCENE_EXIT(VALE_CAVE_KITE_EAST_TO_WEST, ValeCaveKite, VALE_CAVE_KITE_WEST_FROM_EAST),
     SCENE_EXIT(VALE_CAVE_KITE_EAST_TO_SOUTH, ValeCaveKite, VALE_CAVE_KITE_SOUTH_FROM_EAST),
-    SCENE_EXIT(VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_EAST, ValeCaveLogs, VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_EAST),
+    SCENE_EXIT(VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_EAST,
+               ValeCaveLogs,
+               VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_EAST),
     SCENE_EXIT(VALE_CAVE_KITE_SOUTH_TO_WEST, ValeCaveKite, VALE_CAVE_KITE_WEST_FROM_SOUTH),
     SCENE_EXIT(VALE_CAVE_KITE_SOUTH_TO_EAST, ValeCaveKite, VALE_CAVE_KITE_EAST_FROM_SOUTH),
-    SCENE_EXIT(VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_SOUTH, ValeCaveLogs, VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_SOUTH),
+    SCENE_EXIT(VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_SOUTH,
+               ValeCaveLogs,
+               VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_SOUTH),
     SCENE_EXITS(ValeCaveLogs),
-    SCENE_EXIT(VALE_CAVE_LOGS_TO_VALE_CAVE_KITE_WEST, ValeCaveKite, VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_WEST),
+    SCENE_EXIT(VALE_CAVE_LOGS_TO_VALE_CAVE_KITE_WEST,
+               ValeCaveKite,
+               VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_WEST),
     SCENE_EXIT(VALE_CAVE_LOGS_NORTH_TO_SOUTH, ValeCaveLogs, VALE_CAVE_LOGS_SOUTH_FROM_NORTH),
-    SCENE_EXIT(VALE_CAVE_LOGS_TO_VALE_CAVE_KITE_EAST, ValeCaveKite, VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_EAST),
-    SCENE_EXIT(VALE_CAVE_LOGS_TO_VALE_CAVE_KITE_SOUTH, ValeCaveKite, VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_SOUTH),
+    SCENE_EXIT(VALE_CAVE_LOGS_TO_VALE_CAVE_KITE_EAST,
+               ValeCaveKite,
+               VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_EAST),
+    SCENE_EXIT(VALE_CAVE_LOGS_TO_VALE_CAVE_KITE_SOUTH,
+               ValeCaveKite,
+               VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_SOUTH),
     SCENE_EXIT(VALE_CAVE_LOGS_SOUTH_TO_NORTH, ValeCaveLogs, VALE_CAVE_LOGS_NORTH_FROM_SOUTH),
     SCENE_EXITS_END,
 };
@@ -1065,51 +1108,85 @@ CUE ValeCaveCuesOther[] = {
 };
 
 CUE ValeCaveMouthCues[] = {
-    { CUE_STEP, VALE_CAVE_MOUTH_TO_VALE_KRADENS_COTTAGE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveLeaveRoom) },
-    { CUE_STEP, VALE_CAVE_MOUTH_TO_VALE_CAVE_KITE, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveLeaveRoom) },
-    { CUE_STEP, VALE_CAVE_MOUTH_TO_VALE_KRADENS_COTTAGE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveLeaveRoom) },
+    { CUE_STEP, VALE_CAVE_MOUTH_TO_VALE_KRADENS_COTTAGE_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scValeCaveLeaveRoom) },
+    { CUE_STEP, VALE_CAVE_MOUTH_TO_VALE_CAVE_KITE, CONDITION_ALWAYS,
+      SCRIPT_REF(scValeCaveLeaveRoom) },
+    { CUE_STEP, VALE_CAVE_MOUTH_TO_VALE_KRADENS_COTTAGE_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scValeCaveLeaveRoom) },
     { CUE_TABLE_END },
 };
 
 CUE ValeCaveKiteCues[] = {
-    { CUE_EXIT, VALE_CAVE_KITE_TO_VALE_CAVE_MOUTH, CONDITION_ALWAYS, VALE_CAVE_KITE_TO_VALE_CAVE_MOUTH },
+    { CUE_EXIT, VALE_CAVE_KITE_TO_VALE_CAVE_MOUTH, CONDITION_ALWAYS,
+      VALE_CAVE_KITE_TO_VALE_CAVE_MOUTH },
     { CUE_EXIT, VALE_CAVE_KITE_WEST_TO_EAST, CONDITION_ALWAYS, VALE_CAVE_KITE_WEST_TO_EAST },
     { CUE_EXIT, VALE_CAVE_KITE_WEST_TO_SOUTH, CONDITION_ALWAYS, VALE_CAVE_KITE_WEST_TO_SOUTH },
-    { CUE_EXIT, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_WEST, CONDITION_ALWAYS, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_WEST },
+    { CUE_EXIT, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_WEST, CONDITION_ALWAYS,
+      VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_WEST },
     { CUE_EXIT, VALE_CAVE_KITE_EAST_TO_WEST, CONDITION_ALWAYS, VALE_CAVE_KITE_EAST_TO_WEST },
     { CUE_EXIT, VALE_CAVE_KITE_EAST_TO_SOUTH, CONDITION_ALWAYS, VALE_CAVE_KITE_EAST_TO_SOUTH },
-    { CUE_EXIT, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_EAST, CONDITION_ALWAYS, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_EAST },
+    { CUE_EXIT, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_EAST, CONDITION_ALWAYS,
+      VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_EAST },
     { CUE_EXIT, VALE_CAVE_KITE_SOUTH_TO_WEST, CONDITION_ALWAYS, VALE_CAVE_KITE_SOUTH_TO_WEST },
     { CUE_EXIT, VALE_CAVE_KITE_SOUTH_TO_EAST, CONDITION_ALWAYS, VALE_CAVE_KITE_SOUTH_TO_EAST },
-    { CUE_EXIT, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_SOUTH, CONDITION_ALWAYS, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_SOUTH },
-    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_WEST_END, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveRideLogEast) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_EAST_END, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveRideLogWest) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_EAST_END, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveLeapOffRidingLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_WEST_END, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveTouchRidingLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_EAST_END, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveTouchRidingLog) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VALE_CAVE_EAST_CRATES_BANK, FLAG_VALE_CAVE_EAST_CRATES_SUNK, SCRIPT_REF(scValeCavePushEastCratesIntoWater) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_KITE_RIDGE_TOP, FLAG_KITE, SCRIPT_REF(scValeCaveKiteRunsOff) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_KITE_RIDGE_FOOT, FLAG_KITE, SCRIPT_REF(scValeCaveKiteRunsBehindRocks) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 1, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 2, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 3, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 4, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 5, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 6, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 7, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 8, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 9, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 10, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
-    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 11, FLAG_KITE, SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_EXIT, VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_SOUTH, CONDITION_ALWAYS,
+      VALE_CAVE_KITE_TO_VALE_CAVE_LOGS_SOUTH },
+    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_WEST_END,
+      CONDITION_ALWAYS, SCRIPT_REF(scValeCaveRideLogEast) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_EAST_END,
+      CONDITION_ALWAYS, SCRIPT_REF(scValeCaveRideLogWest) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_EAST_END,
+      CONDITION_ALWAYS, SCRIPT_REF(scValeCaveLeapOffRidingLog) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_WEST_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scValeCaveTouchRidingLog) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_RIDING_LOG_EAST_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scValeCaveTouchRidingLog) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VALE_CAVE_EAST_CRATES_BANK,
+      FLAG_VALE_CAVE_EAST_CRATES_SUNK, SCRIPT_REF(scValeCavePushEastCratesIntoWater) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_KITE_RIDGE_TOP, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteRunsOff) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_KITE_RIDGE_FOOT, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteRunsBehindRocks) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 1, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 2, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 3, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 4, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 5, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 6, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 7, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 8, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 9, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 10, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE + 11, FLAG_KITE,
+      SCRIPT_REF(scValeCaveKiteKeepsAway) },
     { CUE_TALK_HALTED, ACTOR_KITE, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveTalkToKite) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VALE_CAVE_HALT_GEM_CHEST, FLAG_VALE_CAVE_HALT_GEM, FIND_ITEM(ITEM_HALT_GEM) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VALE_CAVE_NUT_CHEST, FLAG_VALE_CAVE_NUT, FIND_ITEM(ITEM_NUT) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveRevealHiddenTile) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveHideRevealedTile) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_CRATES, FLAG_VALE_CAVE_WEST_CRATES_SUNK, SCRIPT_REF(scValeCaveMoveWestCratesIntoWater) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_CRATES, FLAG_VALE_CAVE_EAST_CRATES_SUNK, SCRIPT_REF(scValeCaveMoveEastCratesIntoWater) },
-    { PSYNERGY_ON_ACTOR(ABILITY_HALT), ACTOR_KITE, CONDITION_ALWAYS, SCRIPT_REF(scValeCaveHaltKite) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VALE_CAVE_HALT_GEM_CHEST,
+      FLAG_VALE_CAVE_HALT_GEM, FIND_ITEM(ITEM_HALT_GEM) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VALE_CAVE_NUT_CHEST, FLAG_VALE_CAVE_NUT,
+      FIND_ITEM(ITEM_NUT) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS,
+      SCRIPT_REF(scValeCaveRevealHiddenTile) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS,
+      SCRIPT_REF(scValeCaveHideRevealedTile) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_CRATES, FLAG_VALE_CAVE_WEST_CRATES_SUNK,
+      SCRIPT_REF(scValeCaveMoveWestCratesIntoWater) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_CRATES, FLAG_VALE_CAVE_EAST_CRATES_SUNK,
+      SCRIPT_REF(scValeCaveMoveEastCratesIntoWater) },
+    { PSYNERGY_ON_ACTOR(ABILITY_HALT), ACTOR_KITE, CONDITION_ALWAYS,
+      SCRIPT_REF(scValeCaveHaltKite) },
     { CUE_TABLE_END },
 };
 // clang-format on

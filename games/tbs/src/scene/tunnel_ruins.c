@@ -15,7 +15,9 @@
 //   hop across their tops past a wall. Beyond, a room of stone columns in a
 //   pit gets one more column for each route opened. One route goes by a
 //   second pair of pillars and a room where Whirlwind blows ivy off a small
-//   pillar, then by the balance and its carved stones to the Oracle's Robe.
+//   pillar (the small pillars' room, the whirlwind room of its entrances,
+//   TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_FROM_SECOND_PILLARS and its kin),
+//   then by the balance and its carved stones to the Oracle's Robe.
 //   The other goes by a room of two pillars that sink onto water crests,
 //   raising stepping stones from a pit, to the Asura's Armor.
 // - TunnelRuinsLadyStatues (SceneIdTunnelRuinsLadyStatues) holds the rest:
@@ -55,16 +57,16 @@
 // The rest keep scene flags, which mean different things in each scene:
 //
 // - TunnelRuinsGreatStatue: the two halves of the ivy over the small pillar
-//   blown away (FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE and _EAST_HALF_GONE),
-// and in the sinking pillars' room, on the same two flags, the two pillars'
-//       Frost targets frozen; and the south-east pillar soaked by Douse.
+//   blown away (FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE and _EAST_HALF_GONE);
+//   in the sinking pillars' room, on the same two flags, the two pillars'
+//   Frost targets frozen; and the south-east pillar soaked by Douse.
 // - TunnelRuinsLadyStatues: the carved stones set on the balance
 //   (FLAG_TUNNEL_RUINS_FIRST_STONE_SET on), and the Douse pillar soaked and
 //   its Frost target frozen.
 //
-// Each balance platform's timer is its weight. Both start at 3. A carved stone set on one adds one
-// to it and takes one from the other. BalancePlatformHeights turns each weight into the platform's
-// height.
+// Each balance platform's scriptParameter is its weight. Both start at 3. A carved stone set on one
+// adds one to it and takes one from the other. BalancePlatformHeights turns each weight into the
+// platform's height.
 //
 // Coming into the balance's room from the north, out of the first scene, sets the balance up empty.
 // Coming back up from the south (TUNNEL_RUINS_LADY_STATUES_BALANCE_SOUTH) sets all three stones on
@@ -84,24 +86,24 @@
 
 // In TunnelRuinsGreatStatue's small pillars' room, Whirlwind has blown away the west half of the
 // clump of ivy on the ledge.
-#define FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE        FLAG_SCENE_TEMP_00
+#define FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE        FLAG_SCENE_TEMP(0x00)
 // The east half of that clump is gone.
-#define FLAG_TUNNEL_RUINS_IVY_EAST_HALF_GONE        FLAG_SCENE_TEMP_01
+#define FLAG_TUNNEL_RUINS_IVY_EAST_HALF_GONE        FLAG_SCENE_TEMP(0x01)
 // In TunnelRuinsGreatStatue's sinking pillars' room, Frost has raised a pillar of ice from the
 // north-west pillar, and Isaac can no longer hop over it.
-#define FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN   FLAG_SCENE_TEMP_00
+#define FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN   FLAG_SCENE_TEMP(0x00)
 // The same for the south-east pillar.
-#define FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN   FLAG_SCENE_TEMP_01
+#define FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN   FLAG_SCENE_TEMP(0x01)
 // Douse has filled the south-east pillar with water, so that it sinks on its crest.
-#define FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED   FLAG_SCENE_TEMP_02
+#define FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED   FLAG_SCENE_TEMP(0x02)
 // In TunnelRuinsLadyStatues, the first of the three carved stones is set on the balance; the next
 // two flags are the second and third.
-#define FLAG_TUNNEL_RUINS_FIRST_STONE_SET           FLAG_SCENE_TEMP_00
+#define FLAG_TUNNEL_RUINS_FIRST_STONE_SET           FLAG_SCENE_TEMP(0x00)
 // In TunnelRuinsLadyStatues, Douse has soaked the pillar, and its Frost target follows it.
-#define FLAG_TUNNEL_RUINS_DOUSE_PILLAR_SOAKED       FLAG_SCENE_TEMP_03
+#define FLAG_TUNNEL_RUINS_DOUSE_PILLAR_SOAKED       FLAG_SCENE_TEMP(0x03)
 // In TunnelRuinsLadyStatues, Frost has raised a pillar of ice from the soaked pillar's hidden
 // target, 32 pixels below the pillar.
-#define FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN FLAG_SCENE_TEMP_04
+#define FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN FLAG_SCENE_TEMP(0x04)
 
 extern Uint32            BalancePlatformHeights[];
 extern Sint32            TunnelRuinsDouseSplashScript[];
@@ -247,6 +249,15 @@ enum
     TREASURE_SPOT_ASURAS_ARMOR
 };
 
+// SPRITE_SINKING_PILLAR's pictures (sinking_pillar.tsv): the grey pillar with its top empty, the
+// same with water filling its top, and only the square of water left once it has sunk.
+enum
+{
+    SINKING_PILLAR_ANIMATION_EMPTY = 1,
+    SINKING_PILLAR_ANIMATION_FULL,
+    SINKING_PILLAR_ANIMATION_SUNK
+};
+
 static UNREAD_RESULT scTunnelRuinsRideStoneBelow(ACTOR *actor);
 static void          scTunnelRuinsUpdateFirstPillarMetatiles(void);
 static void          scTunnelRuinsUpdateSecondPillarMetatiles(void);
@@ -266,7 +277,8 @@ static Sint32 scTunnelRuinsHideLighthouseShadow(ACTOR *actor)
     return 0;
 }
 
-// Later patches land at the metatile's centre. The base release uses the target pixel.
+// Where a hop lands: the target metatile's centre in the editions that fix it, the target pixel
+// itself in the first release.
 static inline Sint32 scTunnelRuinsGetLandingPixel(FIXED coordinate)
 {
 #if JUMP_LANDS_ON_CELL_CENTER
@@ -277,8 +289,8 @@ static inline Sint32 scTunnelRuinsGetLandingPixel(FIXED coordinate)
 }
 
 // Isaac crouches, leaps over the metatile ahead with the jump sound and lands on the target, when
-// that metatile is no wall and the target is clear: across a gap or over a pillar. Returns 1 when
-// there is no hop.
+// that metatile is no wall and the target is clear: across a gap or over a pillar. Returns TRUE
+// when there is no room to hop.
 static Bool scTunnelRuinsHopLeaderTo(FIELD_POS *target)
 {
     ACTOR    *actor            = fdActorGet(ACTOR_PARTY_LEADER);
@@ -289,10 +301,10 @@ static Bool scTunnelRuinsHopLeaderTo(FIELD_POS *target)
     adjacentTile.y = actor->y.fixed;
     adjacentTile.z = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
 
-    syFieldVectorAddPolarOffset(16, FACING_NEAREST_CARDINAL(actor->facing), &adjacentTile);
+    scFieldVectorAddPolarOffset(16, FACING_NEAREST_CARDINAL(actor->facing), &adjacentTile);
 
-    if (syFieldActorCheckMovementCollision(actor, &adjacentTile) != 1
-        && syFieldActorCheckMovementCollision(actor, target) == 0)
+    if (scFieldActorCheckMovementCollision(actor, &adjacentTile) != 1
+        && scFieldActorCheckMovementCollision(actor, target) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
@@ -324,8 +336,8 @@ static Bool scTunnelRuinsHopLeaderTo(FIELD_POS *target)
 // metatiles on: from the ledge onto a small pillar's top, from top to top, or over a pillar on its
 // walkway in the sinking pillars' room.
 //
-// It also runs from the row of Babi Lighthouse's two grey pillars in the basement (metatiles (44,
-// 19) and (47, 19)).
+// It also runs from the row of Babi Lighthouse's two grey pillars in the basement, metatiles
+// (44, 19) and (47, 19).
 static void scTunnelRuinsHopSouth(void)
 {
     FIELD_POS target;
@@ -396,8 +408,8 @@ static void scTunnelRuinsUpdateGroundMaskLeader(void)
 
 #include "shared/actor_depth.c"
 
-// While Douse rains on a pillar: its two ticks alternate, and every fourth tick a small splash
-// appears on its top.
+// While Douse rains on a pillar it flickers between empty and full every two ticks, and every
+// fourth tick a small splash appears on its top.
 static UNREAD_RESULT scTunnelRuinsSplashDousedPillar(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
@@ -405,9 +417,9 @@ static UNREAD_RESULT scTunnelRuinsSplashDousedPillar(ACTOR *actor)
     FIXED          z;
 
     if (TickCount & 2)
-        fdActorSelectAnimation(actor, 1);
+        fdActorSelectAnimation(actor, SINKING_PILLAR_ANIMATION_EMPTY);
     else
-        fdActorSelectAnimation(actor, 2);
+        fdActorSelectAnimation(actor, SINKING_PILLAR_ANIMATION_FULL);
     if (TickCount & 3)
         RETURN_UNREAD(0);
     options.startScaleX = toFIXED(3) / 10;
@@ -449,7 +461,8 @@ static UNREAD_RESULT scTunnelRuinsFrostTargetFollowsPillar(ACTOR *frostTarget)
     RETURN_UNREAD(0);
 }
 
-// Waits up to 60 ticks for landing, then stops vertical motion at the ground.
+// Waits up to 60 ticks for a carved stone dropping into the pit to reach the ground, and stops it
+// there.
 static void scTunnelRuinsWaitForActorToLand(ACTOR *actor)
 {
     Sint32 remainingTicks = 60;
@@ -501,7 +514,7 @@ static void scTunnelRuinsHopDownStep(void)
     leader->motionFlags |= ACTOR_FALLS;
     sySoundPlay(SE_JUMP);
     leader->velocityY = toFIXED(4);
-    syFieldActorSetMoveTargetFX(
+    scFieldActorSetMoveTargetFX(
         leader, leader->x.fixed, leader->y.fixed, leader->z.fixed + toFIXED(12));
     sySynch(6);
     leader->motionFlags = 0;
@@ -597,7 +610,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Walking into one of the two gold-topped pillars in the room south of the giant statue pushes it a
-// metatile, across their floor (metatiles (9, 38) to (13, 43)).
+// metatile, across their floor (metatiles (9, 38) to (13, 42)).
 //
 // Pushing one east lets Isaac hop from the ledge east of them onto its top and on past the wall.
 static void scTunnelRuinsPushFirstPillars(void)
@@ -626,7 +639,7 @@ static void scTunnelRuinsHopWest(void)
 }
 
 // Walking into one of the second pair of gold-topped pillars, on the route past the small pillars,
-// pushes it a metatile, across their floor (metatiles (28, 30) to (34, 34)).
+// pushes it a metatile, across their floor (metatiles (29, 30) to (34, 34)).
 //
 // With both pushed down and to the west, Isaac can hop onto their tops from the ledge at metatile
 // (27, 33) and cross to the next room.
@@ -644,7 +657,7 @@ static void scTunnelRuinsPushSecondPillars(void)
 // Douse pillar (metatile (28, 10)), makes Isaac jump down to the floor below.
 static void scTunnelRuinsJumpDownLedge(void)
 {
-    syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
+    scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
 }
 
 // Walking east against a one-metatile gap or a pillar makes Isaac leap over it and land two
@@ -699,6 +712,8 @@ static void scTunnelRuinsHopSouthOrPushSmallPillars(void)
 static void scTunnelRuinsBlowAwayIvyA(void)
 {
     gmFlagSet(FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE);
+    // While ivy is left, a sceneCount of 1 keeps the pillar from being pushed
+    // (scPushedActorAdvancePair), and Move cannot take hold of it.
     if (gmFlagGet(FLAG_TUNNEL_RUINS_IVY_EAST_HALF_GONE) != 0)
     {
         fdActorGet(ACTOR_SMALL_PILLAR_C)->sceneCount      = 0;
@@ -789,7 +804,7 @@ static inline void scTunnelRuinsRaiseSteppingStone(Sint32 srcColumn, Sint32 colu
 static void scTunnelRuinsSinkNorthwestPillar(void)
 {
     Uint32         i;
-    ACTOR         *overlay;
+    ACTOR         *floorMask;
     FIXED          effectX;
     FIXED          effectZ;
     EFFECT_OPTIONS options;
@@ -799,7 +814,8 @@ static void scTunnelRuinsSinkNorthwestPillar(void)
         == NORTHWEST_PILLAR_CREST_COLUMN)
     {
         fdScriptWait(30);
-        overlay             = fdActorPrepare(744, 0, 184, SPRITE_CAPPED_PILLAR);
+        // A black mask over the floor south of the pillar hides its foot as it sinks.
+        floorMask           = scPlaceTranslucentBlackActor(744, 0, 184, SPRITE_CAPPED_PILLAR);
         // The pillar sinks a pixel every three ticks, raising dust around it.
         options.startScaleX = toFIXED(3) / 5;
         options.startScaleY = toFIXED(3) / 5;
@@ -824,8 +840,8 @@ static void scTunnelRuinsSinkNorthwestPillar(void)
         fdMapGridCopyMetatileAttributes(51, 8, 1, 1, 49, 8);
         fdScriptWait(30);
         fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-        fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, 3);
-        fdActorRelease(overlay);
+        fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, SINKING_PILLAR_ANIMATION_SUNK);
+        fdActorRelease(floorMask);
         fdMapGridCopyMetatileAttributes(45, 4, 1, 1, 46, 8);
         fdActorSetPos(ACTOR_NORTHWEST_PILLAR_FROST_TARGET, 744, 136);
         scTunnelRuinsRaiseSteppingStone(58, 49, 8);
@@ -868,7 +884,7 @@ static void scTunnelRuinsFreezeNorthwestPillarFrostTarget(void)
 static void scTunnelRuinsSinkSoutheastPillar(void)
 {
     Uint32         i;
-    ACTOR         *overlay;
+    ACTOR         *floorMask;
     FIXED          effectX;
     FIXED          effectZ;
     EFFECT_OPTIONS options;
@@ -880,7 +896,7 @@ static void scTunnelRuinsSinkSoutheastPillar(void)
         if (gmFlagGet(FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED) != 0)
         {
             fdScriptWait(30);
-            overlay             = fdActorPrepare(770, 0, 274, SPRITE_CRATE);
+            floorMask           = scPlaceTranslucentBlackActor(770, 0, 274, SPRITE_CRATE);
             options.startScaleX = toFIXED(3) / 5;
             options.startScaleY = toFIXED(3) / 5;
             options.palette     = SPRITE_COLOR_WHITE;
@@ -904,8 +920,8 @@ static void scTunnelRuinsSinkSoutheastPillar(void)
             fdMapGridCopyMetatileAttributes(51, 8, 1, 1, 45, 14);
             fdScriptWait(30);
             fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-            fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR, 3);
-            fdActorRelease(overlay);
+            fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR, SINKING_PILLAR_ANIMATION_SUNK);
+            fdActorRelease(floorMask);
             fdMapGridCopyMetatileAttributes(45, 4, 1, 1, 48, 14);
             fdActorSetPos(ACTOR_SOUTHEAST_PILLAR_FROST_TARGET, 776, 232);
             scTunnelRuinsRaiseSteppingStone(58, 45, 14);
@@ -1040,10 +1056,10 @@ static void scTunnelRuinsFreezeDousePillarFrostTarget(void)
 }
 
 // A carved stone set on the balance rides up and down with the platform or stone it rests on, 16
-// pixels above it. Its timer holds that actor.
+// pixels above it. Its scriptParameter holds that actor.
 static UNREAD_RESULT scTunnelRuinsRideStoneBelow(ACTOR *supportedActor)
 {
-    ACTOR *supportingActor  = fdActorGet(supportedActor->timer);
+    ACTOR *supportingActor  = fdActorGet(supportedActor->scriptParameter);
 
     supportedActor->y.fixed = supportingActor->y.fixed + toFIXED(16);
     RETURN_UNREAD(0);
@@ -1065,24 +1081,27 @@ static void scTunnelRuinsSettleBalance(Sint32 ticks)
     {
         sySoundPlay(SE_SETTLE);
     }
-    syFieldActorSetMoveTargetFX(fdActorGet(ACTOR_BALANCE_WEST),
-                                fdActorGet(ACTOR_BALANCE_WEST)->x.fixed,
-                                BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->timer],
-                                fdActorGet(ACTOR_BALANCE_WEST)->z.fixed);
-    syFieldActorSetMoveTargetFX(fdActorGet(ACTOR_BALANCE_EAST),
-                                fdActorGet(ACTOR_BALANCE_EAST)->x.fixed,
-                                BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->timer],
-                                fdActorGet(ACTOR_BALANCE_EAST)->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        fdActorGet(ACTOR_BALANCE_WEST),
+        fdActorGet(ACTOR_BALANCE_WEST)->x.fixed,
+        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter],
+        fdActorGet(ACTOR_BALANCE_WEST)->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        fdActorGet(ACTOR_BALANCE_EAST),
+        fdActorGet(ACTOR_BALANCE_EAST)->x.fixed,
+        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter],
+        fdActorGet(ACTOR_BALANCE_EAST)->z.fixed);
     fdActorWaitForMoveById(ACTOR_BALANCE_WEST);
     fdActorWaitForMoveById(ACTOR_BALANCE_EAST);
     fdActorGet(ACTOR_BALANCE_WEST)->y.fixed =
-        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->timer];
+        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter];
     fdActorGet(ACTOR_BALANCE_EAST)->y.fixed =
-        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->timer];
+        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter];
     if (ticks != 0)
     {
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     }
+    // The two platforms and the three carved stones.
     for (i = 0; i < 5; i++)
     {
         if (fdActorGet(i + ACTOR_BALANCE_WEST)->y.fixed / toFIXED(1) < 0
@@ -1107,6 +1126,7 @@ static void scTunnelRuinsDropStoneOnStack(Sint32 actorId)
     FIXED  highestHeight = -toFIXED(80);
     Uint32 i;
 
+    // The two platforms and the three carved stones, besides the one dropping.
     for (i = 0; i <= 4; i++)
     {
         Sint32 candidateId = i + ACTOR_BALANCE_WEST;
@@ -1124,8 +1144,8 @@ static void scTunnelRuinsDropStoneOnStack(Sint32 actorId)
         if (highestHeight > fdActorGet(candidateId)->y.fixed + toFIXED(16))
             continue;
 
-        highestHeight              = fdActorGet(candidateId)->y.fixed + toFIXED(16);
-        fdActorGet(actorId)->timer = candidateId;
+        highestHeight                        = fdActorGet(candidateId)->y.fixed + toFIXED(16);
+        fdActorGet(actorId)->scriptParameter = candidateId;
     }
 
     fdActorSetSpeed(actorId, 4);
@@ -1135,7 +1155,7 @@ static void scTunnelRuinsDropStoneOnStack(Sint32 actorId)
         ACTOR *srcActor = fdActorGet(actorId);
         FIXED  z        = fdActorGet(actorId)->z.fixed;
 
-        syFieldActorSetMoveTargetFX(actor, srcActor->x.fixed, highestHeight, z);
+        scFieldActorSetMoveTargetFX(actor, srcActor->x.fixed, highestHeight, z);
     }
 
     fdActorWaitForMoveById(actorId);
@@ -1165,6 +1185,8 @@ static void scTunnelRuinsSetStoneOnBalance(void)
     fdScriptStart();
     for (i = 0; i <= 2; i++)
     {
+        // A stone set down over the pit has dropped behind the floor (sprite priority 3): it falls
+        // out of sight and is gone for this visit.
         if (fdActorGet(i + ACTOR_WEST_CARRY_STONE)->sprite->image.priority == 3
             && fdScriptGetFlag(i + FLAG_TUNNEL_RUINS_FIRST_STONE_SET) == 0)
         {
@@ -1173,16 +1195,17 @@ static void scTunnelRuinsSetStoneOnBalance(void)
             gmFlagSet(i + FLAG_TUNNEL_RUINS_FIRST_STONE_SET);
             break;
         }
+        // A stone set down over the platforms, in map row 9.
         if (FIELD_METATILE(fdActorGet(i + ACTOR_WEST_CARRY_STONE)->z.fixed) == 9
             && gmFlagGet(i + FLAG_TUNNEL_RUINS_FIRST_STONE_SET) == 0)
         {
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->groundHeight = 0;
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->velocityY    = 0;
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->targetY      = ACTOR_NO_TARGET;
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->motionFlags  = 0;
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->timer        = 0;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->groundHeight    = 0;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->velocityY       = 0;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->targetY         = ACTOR_NO_TARGET;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->motionFlags     = 0;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->scriptParameter = 0;
             // The carved stone set down takes the place of the first carved stone not yet set.
-            settledIndex                                         = i;
+            settledIndex                                            = i;
             for (j = 0; j < i; j++)
             {
                 if (gmFlagGet(FLAG_TUNNEL_RUINS_FIRST_STONE_SET + j) == 0)
@@ -1203,26 +1226,27 @@ static void scTunnelRuinsSetStoneOnBalance(void)
                     break;
                 }
             }
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->groundHeight = 0;
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->velocityY    = 0;
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->targetY      = ACTOR_NO_TARGET;
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->motionFlags  = 0;
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->timer        = 0;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->groundHeight    = 0;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->velocityY       = 0;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->targetY         = ACTOR_NO_TARGET;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->motionFlags     = 0;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->scriptParameter = 0;
             // The camera turns to the balance as the carved stone drops and the platforms move.
             fdCameraSetSpeed(3);
             fdCameraGetActor()->motionFlags = 0;
             fdCameraMoveTo(168, 8, 184, 1);
             fdCameraWaitForMove();
             scTunnelRuinsDropStoneOnStack(settledIndex + ACTOR_WEST_CARRY_STONE);
+            // A stone on the west platform, in map column 8, weighs it down and raises the east.
             if (FIELD_METATILE(fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->x.fixed) == 8)
             {
-                fdActorGet(ACTOR_BALANCE_WEST)->timer++;
-                (fdActorGet(ACTOR_BALANCE_EAST)->timer)--;
+                fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter++;
+                (fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter)--;
             }
             else
             {
-                (fdActorGet(ACTOR_BALANCE_WEST)->timer)--;
-                fdActorGet(ACTOR_BALANCE_EAST)->timer++;
+                (fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter)--;
+                fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter++;
             }
             fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->update =
                 (void (*)(ACTOR *))scTunnelRuinsRideStoneBelow;
@@ -1490,7 +1514,7 @@ const CUE *scGetCues(void)
 // Isaac can leap onto it.
 //
 // It also runs after a push and on entering the room. The floor's own behaviours are kept in a
-// spare copy at metatiles (73, 38) to (77, 43); the hop square is copied from metatile (2, 36).
+// spare copy at metatiles (73, 38) to (77, 42); the hop square is copied from metatile (2, 36).
 static void scTunnelRuinsUpdateFirstPillarMetatiles(void)
 {
     Sint32 row;
@@ -1510,7 +1534,7 @@ static void scTunnelRuinsUpdateFirstPillarMetatiles(void)
 }
 
 // Nothing visible happens after Move shifts one of the second pair of gold-topped pillars. As for
-// the first pair, the game resets their floor (kept at metatiles (92, 30) to (98, 34)) and makes
+// the first pair, the game resets their floor (kept at metatiles (93, 30) to (98, 34)) and makes
 // each pillar's top a hop square.
 static void scTunnelRuinsUpdateSecondPillarMetatiles(void)
 {
@@ -1531,7 +1555,7 @@ static void scTunnelRuinsUpdateSecondPillarMetatiles(void)
 }
 
 // Nothing visible happens after Move shifts one of the three small pillars. The game resets their
-// floor (kept at metatiles (89, 49) to (96, 56)) and makes each pillar's top a square Isaac can
+// floor (kept at metatiles (89, 49) to (96, 55)) and makes each pillar's top a square Isaac can
 // leap from in any direction.
 static void scTunnelRuinsUpdateSmallPillarMetatiles(void)
 {
@@ -1558,8 +1582,8 @@ static void scTunnelRuinsUpdateSmallPillarMetatiles(void)
                                     FIELD_METATILE(fdActorGet(ACTOR_SMALL_PILLAR_C)->z.fixed));
 }
 
-// Resets the row of Babi Lighthouse's two grey pillars (kept at metatiles (108,
-// 19) to (111, 19)) and makes each pillar's metatile a wall.
+// Resets the row of Babi Lighthouse's two grey pillars (kept at metatiles (108, 19) to (111, 19))
+// and makes each pillar's metatile a wall.
 static void scTunnelRuinsUpdateGreyPillarMetatiles(void)
 {
     fdMapGridCopyMetatileAttributes(108, 19, 4, 1, 44, 19);
@@ -1660,7 +1684,7 @@ Sint32 scInit(void)
             case TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_FROM_COLUMNS_SOUTH:
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR), 0);
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR), 0);
-                fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, 2);
+                fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, SINKING_PILLAR_ANIMATION_FULL);
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_NORTHWEST_PILLAR_FROST_TARGET), 0);
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_SOUTHEAST_PILLAR_FROST_TARGET), 0);
                 fdActorSetSpriteColorById(ACTOR_NORTHWEST_PILLAR_FROST_TARGET, SPRITE_COLOR_HIDDEN);
@@ -1674,7 +1698,8 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatileAttributes(51, 8, 1, 1, 49, 8);
                     fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR)->priorityFlags |=
                         ACTOR_PRIORITY_UNDERFOOT;
-                    fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, 3);
+                    fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR,
+                                        SINKING_PILLAR_ANIMATION_SUNK);
                     fdMapGridCopyMetatileAttributes(45, 4, 1, 1, 46, 8);
                     fdActorSetPos(ACTOR_NORTHWEST_SINKING_PILLAR, 744, 136);
                     fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR)->y.fixed = -toFIXED(16);
@@ -1688,14 +1713,16 @@ Sint32 scInit(void)
                                         PUDDLE_ANIMATION_PILLAR);
                 }
                 if (fdScriptGetFlag(FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED))
-                    fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR, 2);
+                    fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR,
+                                        SINKING_PILLAR_ANIMATION_FULL);
                 if (gmFlagGet(FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_IN_FLOOR))
                 {
                     fdMapGridCopyMetatilesTo(59, 8, 45, 14, 1, 3);
                     fdMapGridCopyMetatileAttributes(51, 8, 1, 1, 45, 14);
                     fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR)->priorityFlags |=
                         ACTOR_PRIORITY_UNDERFOOT;
-                    fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR, 3);
+                    fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR,
+                                        SINKING_PILLAR_ANIMATION_SUNK);
                     fdMapGridCopyMetatileAttributes(45, 4, 1, 1, 48, 14);
                     fdActorSetPos(ACTOR_SOUTHEAST_SINKING_PILLAR, 776, 232);
                     fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR)->y.fixed = -toFIXED(16);
@@ -1775,16 +1802,16 @@ Sint32 scInit(void)
             case TUNNEL_RUINS_LADY_STATUES_BALANCE_SOUTH:
                 if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
                 {
-                    fdActorGet(ACTOR_BALANCE_WEST)->motionFlags     = 0;
-                    fdActorGet(ACTOR_BALANCE_EAST)->motionFlags     = 0;
-                    fdActorGet(ACTOR_BALANCE_WEST)->y.fixed         = -toFIXED(48);
-                    fdActorGet(ACTOR_BALANCE_EAST)->y.fixed         = -toFIXED(48);
-                    fdActorGet(ACTOR_BALANCE_WEST)->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-                    fdActorGet(ACTOR_BALANCE_EAST)->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-                    fdActorGet(ACTOR_BALANCE_WEST)->collisionFlags &= ~ACTOR_SOLID;
-                    fdActorGet(ACTOR_BALANCE_EAST)->collisionFlags &= ~ACTOR_SOLID;
-                    fdActorGet(ACTOR_BALANCE_WEST)->timer           = 3;
-                    fdActorGet(ACTOR_BALANCE_EAST)->timer           = 3;
+                    fdActorGet(ACTOR_BALANCE_WEST)->motionFlags      = 0;
+                    fdActorGet(ACTOR_BALANCE_EAST)->motionFlags      = 0;
+                    fdActorGet(ACTOR_BALANCE_WEST)->y.fixed          = -toFIXED(48);
+                    fdActorGet(ACTOR_BALANCE_EAST)->y.fixed          = -toFIXED(48);
+                    fdActorGet(ACTOR_BALANCE_WEST)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_BALANCE_EAST)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_BALANCE_WEST)->collisionFlags  &= ~ACTOR_SOLID;
+                    fdActorGet(ACTOR_BALANCE_EAST)->collisionFlags  &= ~ACTOR_SOLID;
+                    fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter  = 3;
+                    fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter  = 3;
                     fdActorSetSpritePriority(ACTOR_BALANCE_WEST, 1);
                     fdActorSetSpritePriority(ACTOR_BALANCE_EAST, 1);
                     fdActorGet(ACTOR_WEST_CARRY_STONE)->motionFlags   = 0;
@@ -1793,27 +1820,27 @@ Sint32 scInit(void)
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_WEST_CARRY_STONE), 0);
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_MIDDLE_CARRY_STONE), 0);
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_EAST_CARRY_STONE), 0);
-                    fdActorGet(ACTOR_WEST_CARRY_STONE)->timer   = 0;
-                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->timer = 0;
-                    fdActorGet(ACTOR_EAST_CARRY_STONE)->timer   = 0;
+                    fdActorGet(ACTOR_WEST_CARRY_STONE)->scriptParameter   = 0;
+                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->scriptParameter = 0;
+                    fdActorGet(ACTOR_EAST_CARRY_STONE)->scriptParameter   = 0;
                     if (MainRoutineStateWork.entrance != TUNNEL_RUINS_LADY_STATUES_BALANCE_SOUTH)
                         break;
-                    fdActorGet(ACTOR_BALANCE_WEST)->y.fixed = -toFIXED(32);
-                    fdActorGet(ACTOR_BALANCE_EAST)->y.fixed = -toFIXED(64);
-                    fdActorGet(ACTOR_BALANCE_WEST)->timer   = 2;
-                    fdActorGet(ACTOR_BALANCE_EAST)->timer   = 4;
+                    fdActorGet(ACTOR_BALANCE_WEST)->y.fixed         = -toFIXED(32);
+                    fdActorGet(ACTOR_BALANCE_EAST)->y.fixed         = -toFIXED(64);
+                    fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter = 2;
+                    fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter = 4;
                     fdActorSetPos(ACTOR_WEST_CARRY_STONE, 200, 152);
-                    fdActorGet(ACTOR_WEST_CARRY_STONE)->timer          = ACTOR_BALANCE_EAST;
-                    fdActorGet(ACTOR_WEST_CARRY_STONE)->update         = UPDATE_RIDE_STONE_BELOW;
-                    fdActorGet(ACTOR_WEST_CARRY_STONE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_WEST_CARRY_STONE)->scriptParameter  = ACTOR_BALANCE_EAST;
+                    fdActorGet(ACTOR_WEST_CARRY_STONE)->update           = UPDATE_RIDE_STONE_BELOW;
+                    fdActorGet(ACTOR_WEST_CARRY_STONE)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
                     fdActorSetPos(ACTOR_MIDDLE_CARRY_STONE, 200, 152);
-                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->timer          = ACTOR_WEST_CARRY_STONE;
-                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->update         = UPDATE_RIDE_STONE_BELOW;
+                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->scriptParameter = ACTOR_WEST_CARRY_STONE;
+                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->update          = UPDATE_RIDE_STONE_BELOW;
                     fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
                     fdActorSetPos(ACTOR_EAST_CARRY_STONE, 136, 152);
-                    fdActorGet(ACTOR_EAST_CARRY_STONE)->timer          = ACTOR_BALANCE_WEST;
-                    fdActorGet(ACTOR_EAST_CARRY_STONE)->update         = UPDATE_RIDE_STONE_BELOW;
-                    fdActorGet(ACTOR_EAST_CARRY_STONE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_EAST_CARRY_STONE)->scriptParameter  = ACTOR_BALANCE_WEST;
+                    fdActorGet(ACTOR_EAST_CARRY_STONE)->update           = UPDATE_RIDE_STONE_BELOW;
+                    fdActorGet(ACTOR_EAST_CARRY_STONE)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
                     fdScriptWait(2);
                     gmFlagSet(FLAG_TUNNEL_RUINS_FIRST_STONE_SET);
                     gmFlagSet(FLAG_TUNNEL_RUINS_FIRST_STONE_SET + 1);
@@ -1935,28 +1962,28 @@ Sint32 TunnelRuinsStretchScript[] = {
     SC_END,
 };
 
-// Douse splashes on the pillar from tick 35 for 130 ticks.
+// Douse splashes on the pillar from tick 35 for 130 ticks, and leaves it full of water.
 Sint32 TunnelRuinsDouseSplashScript[] = {
     SC_WAIT(35),
     SC_SET(SW_HOOK, (Sint32)scTunnelRuinsSplashDousedPillar),
     SC_WAIT(130),
     SC_SET(SW_HOOK, 0),
-    SC_ANIMATION(ANIM_WALK),
+    SC_ANIMATION(SINKING_PILLAR_ANIMATION_FULL),
     SC_END,
 };
 
 // The east wall's door opening once all five statues stand on their marks, and shutting again.
 Uint16 TunnelRuinsDoorOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(28, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(26, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(24, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(28, 59, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(26, 59, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(24, 59, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 TunnelRuinsDoorCloseSteps[] = {
-    MAPGRID_ANIMATION_STEP(26, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(28, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(30, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(26, 59, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(28, 59, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(30, 59, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 // Unused: the entrances of any scene but the two this overlay serves, so no scene reads them.
@@ -2575,135 +2602,214 @@ ACTOR_PLACE TunnelRuinsActorPlacementsOther[] = {
 
 // clang-format off
 CUE TunnelRuinsGreatStatueCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, TUNNEL_RUINS_GREAT_STATUE_TO_BABI_LIGHTHOUSE_STONE_DOOR, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_TO_BABI_LIGHTHOUSE_STONE_DOOR},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_STATUE_TO_FIRST_PILLARS, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_STATUE_TO_FIRST_PILLARS},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_FIRST_PILLARS_TO_STATUE, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_FIRST_PILLARS_TO_STATUE},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_FIRST_PILLARS_TO_COLUMNS_NORTH, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_FIRST_PILLARS_TO_COLUMNS_NORTH},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_FIRST_PILLARS, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_FIRST_PILLARS},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_SECOND_PILLARS, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_SECOND_PILLARS},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_SINKING_PILLARS, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_SINKING_PILLARS},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_SECOND_PILLARS_TO_COLUMNS_NORTH, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_SECOND_PILLARS_TO_COLUMNS_NORTH},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_SECOND_PILLARS_TO_WHIRLWIND_ROOM, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_SECOND_PILLARS_TO_WHIRLWIND_ROOM},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_TO_COLUMNS_NORTH, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_TO_COLUMNS_NORTH},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_TO_COLUMNS_SOUTH, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_TO_COLUMNS_SOUTH},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_TO_SECOND_PILLARS, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_TO_SECOND_PILLARS},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_TO_LONG_PASSAGE, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_TO_LONG_PASSAGE},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_LONG_PASSAGE_TO_WHIRLWIND_ROOM, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_LONG_PASSAGE_TO_WHIRLWIND_ROOM},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_NORTH, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_NORTH},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_SOUTH_TO_SINKING_PILLARS, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_SOUTH_TO_SINKING_PILLARS},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_SOUTHWEST, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_SOUTHWEST},
-    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_SOUTHEAST, CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_SOUTHEAST},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_FIRST_PILLARS_LEDGE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsJumpDownLedge)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_FIRST_PILLARS_LEDGE, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopWest)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_FIRST_PILLARS_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushFirstPillars)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLARS_STEP, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopDownStep)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_SECOND_PILLARS_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushSecondPillars)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SECOND_PILLARS_LEDGE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsJumpDownLedge)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_SECOND_PILLARS_LEDGE, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLAR_TOP, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopWestBySmallPillars)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLAR_TOP, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopEast)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLAR_TOP, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopNorthBySmallPillars)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLAR_TOP, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopSouth)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLARS_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopSouthOrPushSmallPillars)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLARS_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushSmallPillars)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY, FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_IN_FLOOR, SCRIPT_REF(scTunnelRuinsPushNorthwestSinkingPillar)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY, FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN,
-        SCRIPT_REF(scTunnelRuinsHopEast)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY, FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN,
-        SCRIPT_REF(scTunnelRuinsHopSouth)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY, FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN,
-        SCRIPT_REF(scTunnelRuinsHopNorth)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY_END, FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN,
-        SCRIPT_REF(scTunnelRuinsHopWest)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY_END, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopEast)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_IN_FLOOR, SCRIPT_REF(scTunnelRuinsPushSoutheastSinkingPillar)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN,
-        SCRIPT_REF(scTunnelRuinsHopWest)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN,
-        SCRIPT_REF(scTunnelRuinsHopSouth)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN,
-        SCRIPT_REF(scTunnelRuinsHopNorth)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY_END, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED, SCRIPT_REF(scTunnelRuinsPushSoutheastSinkingPillar)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY_END, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN,
-        SCRIPT_REF(scTunnelRuinsHopEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY_END, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopWest)},
-    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_TUNNEL_RUINS_GIANT_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSearchGiantStatue)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateFirstPillarMetatiles)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR_B, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateFirstPillarMetatiles)},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, TUNNEL_RUINS_GREAT_STATUE_TO_BABI_LIGHTHOUSE_STONE_DOOR,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_TO_BABI_LIGHTHOUSE_STONE_DOOR},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_STATUE_TO_FIRST_PILLARS,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_STATUE_TO_FIRST_PILLARS},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_FIRST_PILLARS_TO_STATUE,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_FIRST_PILLARS_TO_STATUE},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_FIRST_PILLARS_TO_COLUMNS_NORTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_FIRST_PILLARS_TO_COLUMNS_NORTH},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_FIRST_PILLARS,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_FIRST_PILLARS},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_SECOND_PILLARS,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_SECOND_PILLARS},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_SINKING_PILLARS,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_TO_SINKING_PILLARS},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_SECOND_PILLARS_TO_COLUMNS_NORTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_SECOND_PILLARS_TO_COLUMNS_NORTH},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_SECOND_PILLARS_TO_WHIRLWIND_ROOM,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_SECOND_PILLARS_TO_WHIRLWIND_ROOM},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_TO_COLUMNS_NORTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_TO_COLUMNS_NORTH},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_TO_COLUMNS_SOUTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_TO_COLUMNS_SOUTH},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_TO_SECOND_PILLARS,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_TO_SECOND_PILLARS},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_TO_LONG_PASSAGE,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_TO_LONG_PASSAGE},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_LONG_PASSAGE_TO_WHIRLWIND_ROOM,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_LONG_PASSAGE_TO_WHIRLWIND_ROOM},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_NORTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_NORTH},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_SOUTH_TO_SINKING_PILLARS,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_COLUMNS_SOUTH_TO_SINKING_PILLARS},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_SOUTHWEST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_SOUTHWEST},
+    {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_SOUTHEAST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_TO_TUNNEL_RUINS_LADY_STATUES_SOUTHEAST},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_FIRST_PILLARS_LEDGE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsJumpDownLedge)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_FIRST_PILLARS_LEDGE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopWest)},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_FIRST_PILLARS_FLOOR,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushFirstPillars)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLARS_STEP,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopDownStep)},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_SECOND_PILLARS_FLOOR,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushSecondPillars)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SECOND_PILLARS_LEDGE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsJumpDownLedge)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_SECOND_PILLARS_LEDGE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLAR_TOP,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopWestBySmallPillars)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLAR_TOP,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopEast)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLAR_TOP,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopNorthBySmallPillars)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLAR_TOP,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopSouth)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLARS_FLOOR,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopSouthOrPushSmallPillars)},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_SMALL_PILLARS_FLOOR,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushSmallPillars)},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY,
+     FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_IN_FLOOR,
+     SCRIPT_REF(scTunnelRuinsPushNorthwestSinkingPillar)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY,
+     FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsHopEast)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY,
+     FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsHopSouth)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY,
+     FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsHopNorth)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY_END,
+     FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsHopWest)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_NORTH_WALKWAY_END,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopEast)},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY,
+     FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_IN_FLOOR,
+     SCRIPT_REF(scTunnelRuinsPushSoutheastSinkingPillar)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY,
+     FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsHopWest)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY,
+     FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsHopSouth)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY,
+     FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsHopNorth)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY_END,
+     FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED,
+     SCRIPT_REF(scTunnelRuinsPushSoutheastSinkingPillar)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY_END,
+     FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsHopEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_SOUTH_WALKWAY_END,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopWest)},
+    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_TUNNEL_RUINS_GIANT_STATUE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSearchGiantStatue)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR_A,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateFirstPillarMetatiles)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR_B,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateFirstPillarMetatiles)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_PILLAR_A, CONDITION_ALWAYS,
         SCRIPT_REF(scTunnelRuinsUpdateSecondPillarMetatiles)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_PILLAR_B, CONDITION_ALWAYS,
         SCRIPT_REF(scTunnelRuinsUpdateSecondPillarMetatiles)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SMALL_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateSmallPillarMetatiles)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SMALL_PILLAR_B, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateSmallPillarMetatiles)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SMALL_PILLAR_C, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateSmallPillarMetatiles)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY_A, FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE, SCRIPT_REF(scTunnelRuinsBlowAwayIvyA)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY_B, FLAG_TUNNEL_RUINS_IVY_EAST_HALF_GONE, SCRIPT_REF(scTunnelRuinsBlowAwayIvyB)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY_C, FLAG_TUNNEL_RUINS_IVY_BLOWN_AWAY, SCRIPT_REF(scTunnelRuinsBlowAwayIvyC)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_NORTHWEST_SINKING_PILLAR, FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_IN_FLOOR, SCRIPT_REF(scTunnelRuinsSinkNorthwestPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_NORTHWEST_PILLAR_FROST_TARGET, FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsFreezeNorthwestPillarFrostTarget)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SOUTHEAST_SINKING_PILLAR, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_IN_FLOOR, SCRIPT_REF(scTunnelRuinsSinkSoutheastPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SOUTHEAST_PILLAR_FROST_TARGET, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN, SCRIPT_REF(scTunnelRuinsFreezeSoutheastPillarFrostTarget)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_DOUSE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SOUTHEAST_SINKING_PILLAR, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED, SCRIPT_REF(scTunnelRuinsDouseStartsOnSoutheastPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_SOUTHEAST_SINKING_PILLAR, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED, SCRIPT_REF(scTunnelRuinsDouseSoutheastPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SMALL_PILLAR_A,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateSmallPillarMetatiles)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SMALL_PILLAR_B,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateSmallPillarMetatiles)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SMALL_PILLAR_C,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsUpdateSmallPillarMetatiles)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY_A,
+     FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE, SCRIPT_REF(scTunnelRuinsBlowAwayIvyA)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY_B,
+     FLAG_TUNNEL_RUINS_IVY_EAST_HALF_GONE, SCRIPT_REF(scTunnelRuinsBlowAwayIvyB)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY_C,
+     FLAG_TUNNEL_RUINS_IVY_BLOWN_AWAY, SCRIPT_REF(scTunnelRuinsBlowAwayIvyC)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_NORTHWEST_SINKING_PILLAR,
+     FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_IN_FLOOR, SCRIPT_REF(scTunnelRuinsSinkNorthwestPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_NORTHWEST_PILLAR_FROST_TARGET,
+     FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN,
+     SCRIPT_REF(scTunnelRuinsFreezeNorthwestPillarFrostTarget)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SOUTHEAST_SINKING_PILLAR,
+     FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_IN_FLOOR, SCRIPT_REF(scTunnelRuinsSinkSoutheastPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST),
+     ACTOR_SOUTHEAST_PILLAR_FROST_TARGET, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN,
+     SCRIPT_REF(scTunnelRuinsFreezeSoutheastPillarFrostTarget)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_DOUSE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_SOUTHEAST_SINKING_PILLAR, FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED,
+     SCRIPT_REF(scTunnelRuinsDouseStartsOnSoutheastPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_SOUTHEAST_SINKING_PILLAR,
+     FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED, SCRIPT_REF(scTunnelRuinsDouseSoutheastPillar)},
     {CUE_TABLE_END},
 };
 
 CUE TunnelRuinsCuesOther[] = {
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_NORTH, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_NORTH},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHWEST, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHWEST},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_SOUTHWEST, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_SOUTHWEST},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHEAST, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHEAST},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_BALANCE_SOUTH, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_BALANCE_SOUTH},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_DOUSE_PILLAR_SOUTH, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_DOUSE_PILLAR_SOUTH},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_REVEAL_STATUE_WEST, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_REVEAL_STATUE_WEST},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_FIVE_STATUES_NORTH, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_FIVE_STATUES_NORTH},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_SOUTHWEST, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_SOUTHWEST},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_SOUTHEAST, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_SOUTHEAST},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TREE_DOOR_SOUTH, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TREE_DOOR_SOUTH},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_SOUTHEAST, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_SOUTHEAST},
-    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_FIVE_STATUES_EAST, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_FIVE_STATUES_EAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, TUNNEL_RUINS_LADY_STATUES_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR, CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_DOUSE_PILLAR_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushDousePillar)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_DOUSE_PILLAR_LEDGE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsJumpDownLedge)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_DOUSE_PILLAR_LEDGE, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopWest)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_DOUSE_PILLAR_STEP, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopDownStep)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_CARVED_STONES_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushCarvedStone)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_RISEN_PLATFORM, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_RISEN_PLATFORM, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopWest)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_RISEN_PLATFORM, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushCarvedStone)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_GREY_PILLARS_ROW, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushEastPillar)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_GREY_PILLARS_ROW, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopSouth)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_TUNNEL_RUINS_GREY_PILLARS_ROW, CONDITION_ALWAYS,
-        SCRIPT_REF(scTunnelRuinsHopNorth)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_LADY_STATUES_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushLadyStatue)},
-    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_TUNNEL_RUINS_STATUE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSearchLockedDoor)},
-    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_TUNNEL_RUINS_LADY_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSearchLadyStatue)},
-    {EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ORACLES_ROBE, FLAG_TUNNEL_RUINS_ORACLES_ROBE, FIND_ITEM(ITEM_ORACLES_ROBE)},
-    {EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ASURAS_ARMOR, FLAG_TUNNEL_RUINS_ASURAS_ARMOR, FIND_ITEM(ITEM_ASURAS_ARMOR)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_DOUSE_PILLAR, FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN, SCRIPT_REF(scTunnelRuinsMoveDousePillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_DOUSE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_DOUSE_PILLAR, FLAG_TUNNEL_RUINS_DOUSE_PILLAR_SOAKED, SCRIPT_REF(scTunnelRuinsDouseStartsOnPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_DOUSE_PILLAR_FROST_TARGET, FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN, SCRIPT_REF(scTunnelRuinsFreezeDousePillarFrostTarget)},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_NORTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_NORTH},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHWEST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHWEST},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_SOUTHWEST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_SOUTHWEST},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHEAST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHEAST},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_BALANCE_SOUTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_BALANCE_SOUTH},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_DOUSE_PILLAR_SOUTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_DOUSE_PILLAR_SOUTH},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_REVEAL_STATUE_WEST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_REVEAL_STATUE_WEST},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_FIVE_STATUES_NORTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_FIVE_STATUES_NORTH},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_SOUTHWEST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_SOUTHWEST},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_SOUTHEAST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_SOUTHEAST},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TREE_DOOR_SOUTH,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TREE_DOOR_SOUTH},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_SOUTHEAST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_SOUTHEAST},
+    {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_FIVE_STATUES_EAST,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_FIVE_STATUES_EAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, TUNNEL_RUINS_LADY_STATUES_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR,
+     CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_DOUSE_PILLAR_FLOOR,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushDousePillar)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_DOUSE_PILLAR_LEDGE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsJumpDownLedge)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_DOUSE_PILLAR_LEDGE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopWest)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_DOUSE_PILLAR_STEP,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopDownStep)},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_CARVED_STONES_FLOOR,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushCarvedStone)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_RISEN_PLATFORM,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_TUNNEL_RUINS_RISEN_PLATFORM,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopWest)},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_RISEN_PLATFORM,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushCarvedStone)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_TUNNEL_RUINS_GREY_PILLARS_ROW,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushEastPillar)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TUNNEL_RUINS_GREY_PILLARS_ROW,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopSouth)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_TUNNEL_RUINS_GREY_PILLARS_ROW,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsHopNorth)},
+    {CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_TUNNEL_RUINS_LADY_STATUES_FLOOR,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsPushLadyStatue)},
+    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_TUNNEL_RUINS_STATUE_DOOR,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSearchLockedDoor)},
+    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_TUNNEL_RUINS_LADY_STATUE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSearchLadyStatue)},
+    {EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ORACLES_ROBE,
+     FLAG_TUNNEL_RUINS_ORACLES_ROBE, FIND_ITEM(ITEM_ORACLES_ROBE)},
+    {EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ASURAS_ARMOR,
+     FLAG_TUNNEL_RUINS_ASURAS_ARMOR, FIND_ITEM(ITEM_ASURAS_ARMOR)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_DOUSE_PILLAR,
+     FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN, SCRIPT_REF(scTunnelRuinsMoveDousePillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_DOUSE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_DOUSE_PILLAR,
+     FLAG_TUNNEL_RUINS_DOUSE_PILLAR_SOAKED, SCRIPT_REF(scTunnelRuinsDouseStartsOnPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_DOUSE_PILLAR_FROST_TARGET,
+     FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN,
+     SCRIPT_REF(scTunnelRuinsFreezeDousePillarFrostTarget)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_CARRY_STONE, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_MIDDLE_CARRY_STONE, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_CARRY_STONE, CONDITION_ALWAYS, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_WEST_CARRY_STONE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSetStoneOnBalance)},
-    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_MIDDLE_CARRY_STONE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSetStoneOnBalance)},
-    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_EAST_CARRY_STONE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSetStoneOnBalance)},
+    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_WEST_CARRY_STONE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSetStoneOnBalance)},
+    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_MIDDLE_CARRY_STONE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSetStoneOnBalance)},
+    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_EAST_CARRY_STONE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsSetStoneOnBalance)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS,
         SCRIPT_REF(scTunnelRuinsHideVanishingStatues)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS,
@@ -2712,11 +2818,16 @@ CUE TunnelRuinsCuesOther[] = {
         SCRIPT_REF(scTunnelRuinsMoveEastPillar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_PILLAR_B, CONDITION_ALWAYS,
         SCRIPT_REF(scTunnelRuinsMoveEastPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VIOLET_LADY_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_GREEN_LADY_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BLUE_LADY_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_RED_LADY_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_YELLOW_LADY_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VIOLET_LADY_STATUE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_GREEN_LADY_STATUE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BLUE_LADY_STATUE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_RED_LADY_STATUE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_YELLOW_LADY_STATUE,
+     CONDITION_ALWAYS, SCRIPT_REF(scTunnelRuinsMoveLadyStatue)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VIOLET_LADY_STATUE, CONDITION_ALWAYS,
         MSGNO(MsgTunnelRuinsRedShinesNorthwestOfMe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GREEN_LADY_STATUE, CONDITION_ALWAYS,

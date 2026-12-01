@@ -11,10 +11,8 @@
 // This unit declares its own form of fdRopeLash, below.
 #define OWN_fdRopeLash
 
-#include "scene/script_layer.h"
 #include "field/actor_script.h"
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 #include "item_ids.h"
 #include "macros.h"
@@ -22,55 +20,54 @@
 #include "game/game.h"
 #include "edition.h"
 #include "scene/scene.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/call.h"
 #include "graphics/glyph.h"
 #include "text/msg_ids.h"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes the rope and two posts and
-// returns nothing.
+// Declared here the old way, with no parameter list and an Sint32 result; the routine takes the
+// rope and its two posts and returns nothing.
 Sint32 fdRopeLash();
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // SW Atteka Islet's background palette whose water colours run down the falls.
 #define FALLS_PALETTE             3
 
 // Kalt Island's rope across the frozen river, tied by Lash, for this visit.
-#define FLAG_KALT_ROPE_TIED       FLAG_SCENE_TEMP_03
+#define FLAG_KALT_ROPE_TIED       FLAG_SCENE_TEMP(0x03)
 // Kalt Island: set by a step onto metatile (5, 12), the top of the climb on the frozen river's west
 // bank, and cleared by one onto metatile (5, 13) below it; while it is set the river's ice slides
 // no one (fdLeaderSlideOnIce).
-#define FLAG_ICE_SLIDES_STOPPED   FLAG_SCENE_TEMP_01
+#define FLAG_ICE_SLIDES_STOPPED   FLAG_SCENE_TEMP(0x01)
 // SW Atteka Islet: the pillar has been pushed into the river at metatile (11, 12), and its top
 // stands in the water like the river's other posts.
-#define FLAG_PILLAR_SUNK          FLAG_SCENE_TEMP_04
+#define FLAG_PILLAR_SUNK          FLAG_SCENE_TEMP(0x04)
 // SW Atteka Islet: the crate has gone down the falls and stuck against the sunk pillar, making the
 // path to the Dragon Skin's chest.
-#define FLAG_FALLS_CRATE_AT_REST  FLAG_SCENE_TEMP_05
+#define FLAG_FALLS_CRATE_AT_REST  FLAG_SCENE_TEMP(0x05)
 // SW Atteka Islet: the crate has gone down the falls with no pillar to stop it, and is lost.
-#define FLAG_FALLS_CRATE_LOST     FLAG_SCENE_TEMP_06
+#define FLAG_FALLS_CRATE_LOST     FLAG_SCENE_TEMP(0x06)
 // SW Atteka Islet: the crate, moved onto metatile (16, 12) at the grass's south edge, has dropped
 // down the cliff there.
-#define FLAG_FALLS_CRATE_DROPPED  FLAG_SCENE_TEMP_07
+#define FLAG_FALLS_CRATE_DROPPED  FLAG_SCENE_TEMP(0x07)
 // SW Atteka Islet: Lift has raised the boulder.
-#define FLAG_BOULDER_LIFTED       FLAG_SCENE_TEMP_08
+#define FLAG_BOULDER_LIFTED       FLAG_SCENE_TEMP(0x08)
 // Hesperia Settlement: Felix has stepped on metatile (13, 11) and walks by the wall top's metatiles
 // (scSettlementsStepOntoWall).
-#define FLAG_ON_WALL              FLAG_SCENE_TEMP_20
+#define FLAG_ON_WALL              FLAG_SCENE_TEMP(0x20)
 // Hesperia Settlement: the crate has been pushed down off the wall.
-#define FLAG_WALL_CRATE_DROPPED   FLAG_SCENE_TEMP_21
+#define FLAG_WALL_CRATE_DROPPED   FLAG_SCENE_TEMP(0x21)
 // Hesperia Settlement: the crate has been pushed off the wall at metatile (16, 15), the wall's
 // whole height, to the ground below.
-#define FLAG_WALL_CRATE_ON_GROUND FLAG_SCENE_TEMP_05
+#define FLAG_WALL_CRATE_ON_GROUND FLAG_SCENE_TEMP(0x05)
 // Hesperia Settlement: the crate, pushed down onto the step at metatile (12, 15), has been pushed
 // east off it to the ground at metatile (13, 15).
-#define FLAG_WALL_CRATE_OFF_STEP  FLAG_SCENE_TEMP_04
+#define FLAG_WALL_CRATE_OFF_STEP  FLAG_SCENE_TEMP(0x04)
 // Hesperia Settlement: Growth has made the sprout below the west cliff a vine.
-#define FLAG_VINE_GROWN           FLAG_SCENE_TEMP_30
+#define FLAG_VINE_GROWN           FLAG_SCENE_TEMP(0x30)
 
 // The bush over the ladder hole in the west of Gondowan Settlement is blown away.
 #define FLAG_LADDER_BUSH_CUT      0xa60
@@ -108,6 +105,17 @@ typedef enum HESPERIA_SETTLEMENT_METATILE
     HESPERIA_OFF_WALL          = 35
 } HESPERIA_SETTLEMENT_METATILE;
 
+// The stairs inside Hesperia Settlement's house, between the room the north door opens into and
+// the room with beds the south door opens into: up from the first, arriving by the second's
+// entrance 13, and down from the second, arriving at the first's north wall by its entrance 12.
+enum
+{
+    HESPERIA_HOUSES_UP_TO_BED_ROOM         = 12,
+    HESPERIA_HOUSES_DOWN_FROM_BED_ROOM     = 13,
+    HESPERIA_HOUSES_NORTH_ROOM_FROM_STAIRS = 12,
+    HESPERIA_HOUSES_BED_ROOM_FROM_STAIRS   = 13
+};
+
 // Kalt Island's metatiles that run a script.
 typedef enum KALT_ISLAND_METATILE
 {
@@ -120,6 +128,13 @@ typedef enum KALT_ISLAND_METATILE
     // The frozen river's ice.
     KALT_ICE            = 20
 } KALT_ISLAND_METATILE;
+
+// Kalt Island's houses' metatiles that run a script.
+typedef enum KALT_ISLAND_HOUSES_METATILE
+{
+    // The oven with the Kaltic stew.
+    KALT_HOUSES_OVEN = 200
+} KALT_ISLAND_HOUSES_METATILE;
 
 // The people of Gondowan Settlement, by the rows of SettlementsGondowanSettlementPlacements.
 typedef enum GONDOWAN_SETTLEMENT_ACTOR_ID
@@ -176,22 +191,25 @@ typedef enum KALT_ISLAND_HOUSES_ACTOR_ID
 typedef enum ATTEKA_ISLET_ACTOR_ID
 {
     ACTOR_ISLANDER = ACTOR_FIRST_PLACED,
-    ACTOR_PILLAR,      // on the grass by the river, pushed into it
-    ACTOR_FALLS_CRATE, // by the tent, pushed down the falls
+    // On the grass by the river, pushed into it.
+    ACTOR_PILLAR,
+    // By the tent, pushed down the falls.
+    ACTOR_FALLS_CRATE,
     // The stone posts standing in the river, alike, bobbing in the current; the last is kept out of
     // sight until the pillar sinks in its place.
-    ACTOR_RIVER_STONE_A,
-    ACTOR_RIVER_STONE_B,
-    ACTOR_RIVER_STONE_C,
-    ACTOR_RIVER_STONE_D,
-    ACTOR_RIVER_STONE_E,
-    ACTOR_RIVER_STONE_F,
-    ACTOR_RIVER_STONE_G,
-    ACTOR_RIVER_STONE_H,
-    ACTOR_RIVER_STONE_I,
-    ACTOR_RIVER_STONE_J,
-    ACTOR_RIVER_STONE_K,
-    ACTOR_BOULDER, // on the grass above the river's posts, raised by Lift
+    ACTOR_RIVER_POST_A,
+    ACTOR_RIVER_POST_B,
+    ACTOR_RIVER_POST_C,
+    ACTOR_RIVER_POST_D,
+    ACTOR_RIVER_POST_E,
+    ACTOR_RIVER_POST_F,
+    ACTOR_RIVER_POST_G,
+    ACTOR_RIVER_POST_H,
+    ACTOR_RIVER_POST_I,
+    ACTOR_RIVER_POST_J,
+    ACTOR_RIVER_POST_K,
+    // On the grass above the river's posts, raised by Lift.
+    ACTOR_BOULDER,
     // The Jupiter Djinni among the posts in the river, standing for whichever of The Broken Seal's
     // Jupiter Djinn the party lacks.
     ACTOR_JUPITER_DJINNI
@@ -224,49 +242,34 @@ void                scLayerTrackScroll(void);
 extern SCENE_REGION SettlementsHesperiaSettlementHousesRegions[];
 extern SCENE_REGION SettlementsGondowanSettlementCaveRegions[];
 
-#include "shared/script_check_spheres_overlap.h"
+#include "scene/script_check_spheres_overlap.h"
 
 extern Sint16 SlideOnIceAnglesByKey[];
 
 void          scSettlementsStepOntoWall(void);
-
 void          fdLeaderStopIfPending(void);
-
 void          scSettlementsMeetTinder(void);
-
 void          scSettlementsCatchApple(void);
 void          scSettlementsCutBushes(void);
-
 void          scSettlementsCutLadderBush(void);
-
 void          scSettlementsStepOntoLadderFromEast(void);
-
 void          scSettlementsTurnAndClimbDownLadder(void);
-
 void          scSettlementsStopIceSlides(void);
-
 void          scSettlementsResumeIceSlides(void);
 void          scSettlementsStepOnIceSlide(void);
 void          scSettlementsLashRope(void);
-
 void          scSettlementsUnblockFallsObjects(void);
-
 void          scSettlementsStartPushingFallsObject(void);
-
 void          scSettlementsMoveCrate(void);
-
 void          scSettlementsStepOffWall(void);
-
 void          scSettlementsUnblockCrate(void);
-
 void          scSettlementsBlockCrate(void);
-
 void          scSettlementsLiftBoulder(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
-extern Sint32 SettlementsBobScript[];
-extern Sint32 SettlementsCrateBobScript[];
+extern Sint32 SettlementsRiverPostScript[];
+extern Sint32 SettlementsWallCrateScript[];
 
 // Three 16.16 fixed-point components.
 typedef struct SETTLEMENTS_VECTOR
@@ -275,8 +278,6 @@ typedef struct SETTLEMENTS_VECTOR
     Sint32 y;
     Sint32 z;
 } SETTLEMENTS_VECTOR;
-
-void                                   scSettlementsStepOntoWall(void);
 
 // The falls' palette as the map loads it, and as it is shown with its water colours turned.
 Uint16                                 SettlementsLoadedWaterColors[16] BSS_DATA;
@@ -313,14 +314,16 @@ void scSettlementsMeetLostJupiterDjinni(void)
         ACTOR_JUPITER_DJINNI, DJINNI_WIND19 / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_WIND19));
 }
 
-// A script call: clears the actor's sprite flags.
-Sint32 scSettlementsClearSpriteFlags(ACTOR *actor)
+// A script call for SW Atteka Islet's river posts, which stand sunk 16 pixels in the water: their
+// shadow, drawn at the water's surface, would show as a black blot on each post's top, so it is
+// taken away with the rest of the sprite's flags.
+Sint32 scSettlementsHidePostShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
 }
 
-#include "shared/actor_bob.h"
+#include "shared/actor_bob.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -330,14 +333,14 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 const SCENE_REGION *scGetExitRegions(void)
 {
     Sint32        scene = MainRoutineStateWork.next;
-    SCENE_REGION *placements;
+    SCENE_REGION *regions;
 
     if (scene == SCENE_HESPERIA_SETTLEMENT_HOUSES)
         return SettlementsHesperiaSettlementHousesRegions;
-    placements = 0;
+    regions = 0;
     if (scene == SCENE_GONDOWAN_SETTLEMENT_CAVE)
-        placements = SettlementsGondowanSettlementCaveRegions;
-    return placements;
+        regions = SettlementsGondowanSettlementCaveRegions;
+    return regions;
 }
 
 const Uint32 *scGetExits(void)
@@ -382,15 +385,15 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // the hand brings it to him, he holds it up, and "Felix got an Apple."
 void scSettlementsCatchApple(void)
 {
-    Sint32 mode;
+    Sint32 flags;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_APPLE, 0, 0);
     fdScriptSetFlag(FLAG_KALT_ISLAND_APPLE_TAKEN);
     fdItemDisplayShowItem(ITEM_APPLE, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
-    mode = 0;
-    gmPartyGiveItem(ITEM_APPLE, mode);
+    flags = 0;
+    gmPartyGiveItem(ITEM_APPLE, flags);
     fdScriptEnd();
 }
 
@@ -401,17 +404,17 @@ void scSettlementsWarnOfRiddleOfRock(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgSettlementsDontTellMeYoureHere;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -420,7 +423,7 @@ void scSettlementsWarnOfRiddleOfRock(Sint32 actor)
 // and the rest), and the ones the whirlwind reaches are blown away and stay gone.
 void scSettlementsCutBushes(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(5, 70, 9, 7, 5, 43, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(5, 70, 9, 7, 5, 43, 1);
 }
 
 // Felix casts Cyclone on the leftmost bush west of Gondowan Settlement (metatile (5, 17)), and
@@ -450,7 +453,7 @@ void scSettlementsClimbDownLadder(void)
     Sint32 next = FieldStateWork->stepCue;
 
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorGet(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdMapGridCopyMetatilesTo(96, 14, 72, 14, 2, 1);
     fdActorSetDestinationOffset(ACTOR_FELIX, 0, 4);
@@ -460,9 +463,9 @@ void scSettlementsClimbDownLadder(void)
     fdActorSetDestinationOffset(ACTOR_FELIX, 0, 16);
     scFieldActorWaitForMoveById(ACTOR_FELIX);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_LEADER_CLIMB);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syFieldScriptSetExitRequest(next);
+    scFieldScriptSetExitRequest(next);
     fdScriptEnd();
 }
 
@@ -473,7 +476,7 @@ void scSettlementsClimbDownLadder(void)
 void scSettlementsStepOntoLadderFromWest(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWait(ACTOR_FELIX, 16, 0);
     scSettlementsClimbDownLadder();
@@ -484,7 +487,7 @@ void scSettlementsStepOntoLadderFromWest(void)
 void scSettlementsStepOntoLadderFromEast(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorWalkByAndWait(ACTOR_FELIX, -2, -6);
     fdActorWalkByAndWait(ACTOR_FELIX, -14, -8);
     scSettlementsClimbDownLadder();
@@ -496,7 +499,7 @@ void scSettlementsStepOntoLadderFromEast(void)
 void scSettlementsTurnAndClimbDownLadder(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     scSettlementsClimbDownLadder();
 }
@@ -542,9 +545,8 @@ const CUE *scGetCues(void)
     return SettlementsCues;
 }
 
-#include "shared/smoke_drift.h"
-
-#include "shared/smoke_spawn.h"
+#include "shared/smoke_drift.c"
+#include "shared/smoke_spawn.c"
 
 // An event on Kalt Island: a puff from the house's chimney every 64 ticks.
 void scSettlementsPuffChimneySmoke(void)
@@ -559,7 +561,7 @@ void scSettlementsPuffChimneySmoke(void)
 Sint32 scSettlementsFloatApple(ACTOR *apple)
 {
     FIELD_SPR *sprite = (FIELD_SPR *)apple->sprite;
-    FIXED      dip    = syMathSin(apple->speedLimit) * 2;
+    FIXED      dip    = sySin(apple->speedLimit) * 2;
 
     if (dip > 0)
         dip = -dip;
@@ -586,7 +588,7 @@ void scSettlementsSetUpKaltIsland(void)
     {
         Sint32 priority = EVENT_PASS_TICK;
 
-        syFieldSetTickEvent(scSettlementsPuffChimneySmoke, priority);
+        scFieldSetTickEvent(scSettlementsPuffChimneySmoke, priority);
     }
     fdRopeInit();
     fdRopeInit();
@@ -637,9 +639,12 @@ Sint32        scInit(void)
         if (fdScriptGetFlag(FLAG_FALLS_CRATE_LOST))
             fdActorSetPos(ACTOR_FALLS_CRATE, 0, 0);
         fdActorGetById(ACTOR_FALLS_CRATE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-        fdActorSetAnimation(ACTOR_RIVER_STONE_H, 2);
-        fdActorSetAnimation(ACTOR_RIVER_STONE_I, 2);
-        fdActorSetAnimation(ACTOR_RIVER_STONE_K, 2);
+        // The posts in the pool at the foot of the falls, the one that stands for the sunk pillar
+        // among them, and the crate once it rests there take their sheet's animation 2; the posts
+        // in the running river above keep SettlementsRiverPostScript's 3.
+        fdActorSetAnimation(ACTOR_RIVER_POST_H, 2);
+        fdActorSetAnimation(ACTOR_RIVER_POST_I, 2);
+        fdActorSetAnimation(ACTOR_RIVER_POST_K, 2);
         if (fdScriptGetFlag(FLAG_FALLS_CRATE_AT_REST))
             fdActorSetAnimation(ACTOR_FALLS_CRATE, 2);
         scSettlementsStartWaterfall();
@@ -647,8 +652,8 @@ Sint32        scInit(void)
         if (fdScriptGetFlag(FLAG_PILLAR_SUNK))
         {
             fdActorSetPos(ACTOR_PILLAR, 0, 0);
-            fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-            fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags = 0;
+            fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+            fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags = 0;
             fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         }
 #endif
@@ -691,8 +696,8 @@ Sint32 scPrepareMap(void)
         if (fdScriptGetFlag(FLAG_PILLAR_SUNK))
         {
             fdActorSetPos(ACTOR_PILLAR, 0, 0);
-            fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-            fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags = 0;
+            fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+            fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags = 0;
             fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         }
 #endif
@@ -741,7 +746,7 @@ void scSettlementsEnterHouse(void)
     Uint32 i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
         ACTOR *actor = fdActorGet(i);
@@ -757,9 +762,9 @@ void scSettlementsEnterHouse(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -4);
-    syFieldScriptWait(6);
+    scFieldScriptWait(6);
     // Both houses' doors are their scene's exit 2.
-    syFieldScriptSetExitRequest(HESPERIA_HOUSE_DOOR);
+    scFieldScriptSetExitRequest(HESPERIA_HOUSE_DOOR);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -780,38 +785,38 @@ extern Sint32 SettlementsWaterColorTick;
 void          scSettlementsCycleWaterColors(void)
 {
     FIELD_STATE *state = (FIELD_STATE *)RamHeapSlots->fieldState;
-    Sint32      *frame;
+    Sint32      *tick;
     Sint32       phase, i;
 
     if (state->psynergy != 0 || state->revealActive != 0)
         return;
-    frame = &SettlementsWaterColorTick;
-    if (*frame == -1)
+    tick = &SettlementsWaterColorTick;
+    if (*tick == -1)
     {
         Uint16 *colors = SettlementsLoadedWaterColors;
 
         syWordsCopy(
             colors, (void *)&BG_PLTT_COLOR(FALLS_PALETTE, 0), sizeof(SettlementsLoadedWaterColors));
         syWordsCopy(SettlementsShownWaterColors, colors, sizeof(SettlementsLoadedWaterColors));
-        *frame = 0;
+        *tick = 0;
     }
-    phase = (*frame / 8) % 4;
+    phase = (*tick / 8) % WATER_COLORS;
     for (i = 0; i < WATER_COLORS; i++)
         SettlementsShownWaterColors[FIRST_WATER_COLOR + (phase + i) % WATER_COLORS] =
             SettlementsLoadedWaterColors[FIRST_WATER_COLOR + i];
     {
-        IO_WRITE_QUEUE *q = &IoWriteQueueWork;
+        IO_WRITE_QUEUE *queue = &IoWriteQueueWork;
         Uint32          saved;
         Sint32          count;
 
         IRQ_LOCK(saved);
-        count = q->count;
+        count = queue->count;
         if (count < IO_WRITE_QUEUE_SIZE)
         {
-            Uint32 *entry = q->entries[count];
+            Uint32 *entry = queue->entries[count];
 
             *entry++      = (Uint32)SettlementsShownWaterColors;
-            q->count      = count + 1;
+            queue->count  = count + 1;
             *entry++      = (Uint32)&BG_PLTT_COLOR(FALLS_PALETTE, 0);
             *entry        = DMA_COPY_WORDS(PALETTE_COLORS / 2);
         }
@@ -825,7 +830,7 @@ void          scSettlementsCycleWaterColors(void)
 void scSettlementsStartWaterfall(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
-    syFieldSetTickEvent(scSettlementsCycleWaterColors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scSettlementsCycleWaterColors, EVENT_PASS_TICK);
     fdQueueMusic(SE_AMBIENT_WATER);
     scScrollStartHBlank();
 }
@@ -837,33 +842,32 @@ void scScrollHBlank(void)
 {
     if (REG_VCOUNT < SettlementsWaterfallLine)
     {
-        syIOWrite16(SettlementsWaterfallScrollAbove, &REG_BG1HOFS);
+        IO_WRITE16(SettlementsWaterfallScrollAbove, &REG_BG1HOFS);
         REG_BLDCNT = 0;
     }
     else
     {
-        syIOWrite16(SettlementsWaterfallScrollBelow, &REG_BG1HOFS);
+        IO_WRITE16(SettlementsWaterfallScrollBelow, &REG_BG1HOFS);
         REG_BLDALPHA = BLEND_ALPHA(12, 16);
         REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     }
 }
 
-// Each tick: where scScrollHBlank's line falls on screen, from the third map layer's scroll, and
-// how far BG1 is scrolled above and below it.
+// The falls' tick event: where scScrollHBlank's line falls on screen, from the third map layer's
+// scroll, and how far BG1 is scrolled above and below it.
 void scLayerTrackScroll(void)
 {
     MAP_LAYER *layer                = fdMapGridGetLayer(2);
     Sint16     y                    = FIXEDtoINT(layer->y);
 
-    // The third layer's picture starts 1024 pixels down the map; the line is the map's row 424,
-    // line 72 of the screen with the view at the foot of its box (render probe SouthwestAttekaIslet
-    // --entrance 99).
+    // The third layer's picture starts 1024 pixels down the map, and the split is its row 424: line
+    // 72 of the screen with the view as far down as it goes.
     SettlementsWaterfallLine        = 1024 + 424 - y;
     SettlementsWaterfallScrollAbove = FIXEDtoINT(layer->x);
     SettlementsWaterfallScrollBelow = (Sint16)FIXEDtoINT(layer->x) - (TickCount >> 2);
 }
 
-#include "shared/scroll_start_hblank.h"
+#include "shared/scroll_start_hblank.c"
 
 // Nothing visible happens as Felix casts Move on SW Atteka Islet's pillar or crate; the game frees
 // the metatile it stands on so it can move.
@@ -902,9 +906,9 @@ void scSettlementsSinkPillar(void)
         }
         scSettlementsSplashIntoRiver(ACTOR_PILLAR);
         fdActorSetPos(ACTOR_PILLAR, 0, 0);
-        fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-        fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags  = 0;
-        fdActorGetById(ACTOR_RIVER_STONE_K)->y.fixed     -= toFIXED(64);
+        fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+        fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags  = 0;
+        fdActorGetById(ACTOR_RIVER_POST_K)->y.fixed     -= toFIXED(64);
         fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         fdScriptSetFlag(FLAG_PILLAR_SUNK);
     }
@@ -915,7 +919,7 @@ void scSettlementsSinkPillar(void)
     i = (ticks);                                                                                   \
     do                                                                                             \
     {                                                                                              \
-        syFieldScriptWait(1);                                                                      \
+        scFieldScriptWait(1);                                                                      \
         actor->y.fixed -= toFIXED(2);                                                              \
         i--;                                                                                       \
     } while (i > 0)
@@ -938,12 +942,12 @@ void scSettlementsSlideCrateDownFalls(void)
         actor->motionFlags = 0;
         SINK(8);
         scSettlementsSplashIntoRiver(ACTOR_FALLS_CRATE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdCameraMoveTo(192, CAMERA_KEEP, 224, 1);
         fdActorSetSpeed(ACTOR_FALLS_CRATE, 0.8);
         fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 8);
         scFieldActorWaitForMoveById(ACTOR_FALLS_CRATE);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
         fdActorSetSpeed(ACTOR_FALLS_CRATE, 2.4);
         fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 80);
@@ -951,13 +955,13 @@ void scSettlementsSlideCrateDownFalls(void)
         scSettlementsSplashIntoRiver(ACTOR_FALLS_CRATE);
         if (!fdScriptGetFlag(FLAG_PILLAR_SUNK))
         {
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdActorSetSpeed(ACTOR_FALLS_CRATE, 0.8);
             fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 80);
             scFieldActorWaitForMoveById(ACTOR_FALLS_CRATE);
             fdActorSetSpeed(ACTOR_FALLS_CRATE, 2.5);
             fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 80);
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
             fdActorSetPos(ACTOR_FALLS_CRATE, 0, 0);
             fdScriptSetFlag(FLAG_FALLS_CRATE_LOST);
         }
@@ -967,10 +971,10 @@ void scSettlementsSlideCrateDownFalls(void)
             fdMapGridCopyMetatilesTo(77, 15, 75, 15, 1, 1);
             fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 12);
             scFieldActorWaitForMoveById(ACTOR_FALLS_CRATE);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 11);
             fdActorSetAnimation(ACTOR_FALLS_CRATE, 2);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdScriptSetFlag(FLAG_FALLS_CRATE_AT_REST);
         }
         fdScriptEnd();
@@ -980,7 +984,7 @@ void scSettlementsSlideCrateDownFalls(void)
         fdMapGridCopyMetatileAttributes(17, 12, 1, 1, column, row);
         flags  = &actor->motionFlags;
         *flags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         *flags = 0;
         fdScriptSetFlag(FLAG_FALLS_CRATE_DROPPED);
         fdScriptEnd();
@@ -1027,17 +1031,12 @@ void scSettlementsRestoreWallMetatiles(void)
 }
 
 // Nothing visible happens when Felix steps on metatile (13, 11), on the stairs in the cliff west of
-// Hesperia Settlement's wall; the game swaps in the wall top's metatiles until he steps on metatile
-// (10, 9). Until the crate is pushed off the wall it is done again when he comes back after a
-// battle there. The metatiles swapped in are the overhead layer's (map.txt's rows 73 on are its
-// rows 9 on): its closed block over the wall, metatiles (11, 11) to (20, 14), becomes open ground
-// 96 pixels up at (12, 12) to (19, 14), ringed by closed metatiles, as the probe of the room with
-// FLAG_ON_WALL set shows. What they let him do shows nowhere on screen: with the swap made (the
-// room entered after a battle with FLAG_ON_WALL set, which makes it at entry) and without it, Move
-// cast from metatile (17, 13) at the crate two metatiles north of him, with South held, pulls it
-// one metatile south, and Felix then walks west and north past its old place along its west side,
-// alike. A walk from metatile (12, 9) down the stairs onto (13, 11) and on into the fenced square
-// did not run this.
+// Hesperia Settlement's wall: until the crate is pushed off the wall, the wall's metatiles are kept
+// and the overhead layer's are swapped in, so that its closed block over the wall, metatiles
+// (11, 11) to (20, 14), becomes open ground 96 pixels up, ringed by closed metatiles. Coming back
+// after a battle there does it again; stepping on metatile (10, 9) undoes it. Nothing the player
+// does on the wall top shows the swap: walks along its north and south edges, and moving the crate
+// from (17, 13), go alike with it and without.
 void scSettlementsStepOntoWall(void)
 {
     if (!fdScriptGetFlag(FLAG_WALL_CRATE_DROPPED) && !fdScriptGetFlag(FLAG_ON_WALL))
@@ -1092,13 +1091,14 @@ void scSettlementsUnblockCrate(void)
     }
 }
 
-extern Sint32 SettlementsCrateDropScript[];
+extern Sint32 SettlementsCrateOnTinderScript[];
 
 // Hesperia Settlement's crate pushed off the south edge of the wall drops with the camera following
 // it and lands in a ring of dust: through the leftmost gap onto the step at metatile (12, 15), from
 // there east to the ground at metatile (13, 15) (the way to Tinder, leaving a step up the wall), at
 // metatile (16, 15) the wall's whole height to the ground, or onto Tinder's ledge at metatile (19,
-// 15), where Tinder, not yet met, is gone for this visit.
+// 15). Tinder, if not yet met, is gone from the ledge for this visit, and the crate where he stood
+// hops and rocks from then on (scActorBob).
 void          scSettlementsDropCrate(void)
 {
     ACTOR *actor;
@@ -1107,8 +1107,8 @@ void          scSettlementsDropCrate(void)
     Sint32 i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syScriptCameraFollowActor(ACTOR_WALL_CRATE, 1);
+    scFieldScriptEndLastingPsynergy(0);
+    scScriptCameraFollowActor(ACTOR_WALL_CRATE, 1);
     actor  = fdActorGet(ACTOR_WALL_CRATE);
     column = FIELD_METATILE(actor->x.fixed);
     row    = FIELD_METATILE(actor->z.fixed);
@@ -1118,7 +1118,7 @@ void          scSettlementsDropCrate(void)
         actor->motionFlags = 0;
         SINK(32);
         scSettlementsSpawnDustRing(ACTOR_WALL_CRATE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
     }
     else if (!fdScriptGetFlag(FLAG_WALL_CRATE_ON_GROUND) && column == 16 && row == 15)
     {
@@ -1127,7 +1127,7 @@ void          scSettlementsDropCrate(void)
         fdScriptSetFlag(FLAG_WALL_CRATE_DROPPED);
         SINK(48);
         scSettlementsSpawnDustRing(ACTOR_WALL_CRATE);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
     }
     else if (column == 19 && row == 15)
     {
@@ -1139,10 +1139,10 @@ void          scSettlementsDropCrate(void)
         if (!fdScriptGetFlag(FLAG_DJINNI(DJINNI_TINDER)))
         {
             fdActorSetPos(ACTOR_TINDER, 0, 0);
-            fdActorSetScript(ACTOR_WALL_CRATE, SettlementsCrateDropScript);
-            syFieldScriptWait(20);
+            fdActorSetScript(ACTOR_WALL_CRATE, SettlementsCrateOnTinderScript);
+            scFieldScriptWait(20);
         }
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
     }
     else if (!fdScriptGetFlag(FLAG_WALL_CRATE_OFF_STEP) && column == 13 && row == 15)
     {
@@ -1151,7 +1151,7 @@ void          scSettlementsDropCrate(void)
         actor->motionFlags = 0;
         SINK(16);
         scSettlementsSpawnDustRing(ACTOR_WALL_CRATE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdScriptSetFlag(FLAG_WALL_CRATE_OFF_STEP);
     }
     else if (column == 14 && row == 15)
@@ -1176,8 +1176,7 @@ extern Sint32 SettlementsSmokeScript[];
 // Water splashes up where the pillar or crate goes into the river.
 void          scSettlementsSplashIntoRiver(Sint32 id)
 {
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED SETTLEMENTS_VECTOR velocity;
     EFFECT_OPTIONS            spawn;
     ACTOR                    *actor = fdActorGet(id);
@@ -1204,14 +1203,6 @@ void          scSettlementsSplashIntoRiver(Sint32 id)
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 #undef SINK
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
 
 // Puffs a ring of dust out from the crate as it lands.
 void scSettlementsSpawnDustRing(Sint32 actorId)
@@ -1231,7 +1222,7 @@ void scSettlementsSpawnDustRing(Sint32 actorId)
         angle       = angleStep * FACING_STEP;
         velocity.x  = syCos(angle);
         velocity.y  = 0;
-        velocityZ   = syMathSin(angle);
+        velocityZ   = sySin(angle);
         velocityX   = velocity.x;
         velocity.z  = velocityZ;
         velocityX  += velocityX / 3;
@@ -1256,17 +1247,12 @@ void scSettlementsLiftBoulder(void)
 
 extern Sint16 SlideOnIceSteerAngles[];
 
-#include "shared/actor_steer_by_pad.h"
-
-#include "shared/leader_stop_if_pending.h"
-
-extern Sint16 SlideOnIceAnglesByKey[];
-
-#include "shared/leader_slide_on_ice.h"
+#include "shared/actor_steer_by_pad.c"
+#include "shared/leader_stop_if_pending.c"
+#include "shared/leader_slide_on_ice.c"
 
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 
-extern Sint16                     SlideOnIceAnglesByKey[];
 void                              fdActorSteerByPad(ACTOR *actor);
 void                              fdLeaderStopIfPending(void);
 Sint32                            fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
@@ -1279,7 +1265,7 @@ void scLeaderSetSlideStopped(Sint32 value)
     SlideOnIceStopped = value;
 }
 
-#include "shared/leader_slide_on_ice_ahead.h"
+#include "shared/leader_slide_on_ice_ahead.c"
 
 void          scSettlementsMeetGel(void);
 void          scSettlementsMeetLostJupiterDjinni(void);
@@ -1293,7 +1279,8 @@ extern Uint32 FieldEffectLongScript[];
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
-// The blocks Move pushes, ended by ACTOR_LIST_END: by the falls, a pillar and a crate; by the wall, a crate.
+// The blocks Move pushes, ended by ACTOR_LIST_END: by the falls, a pillar and a crate; by the wall,
+// a crate.
 Sint16 SettlementsFallsObjects[] = {
     ACTOR_PILLAR, ACTOR_FALLS_CRATE, ACTOR_LIST_END,
 };
@@ -1309,11 +1296,11 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Sint32 SettlementsBobScript[] = {
+Sint32 SettlementsRiverPostScript[] = {
     SC_ANIMATION(3),
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, -toFIXED(16)),
-    SC_CALL((Sint32)scSettlementsClearSpriteFlags),
+    SC_CALL((Sint32)scSettlementsHidePostShadow),
     SC_END,
 };
 
@@ -1322,16 +1309,20 @@ Sint32 SettlementsSmokeScript[] = {
     SC_END,
 };
 
-Sint32 SettlementsCrateBobScript[] = {
+// The crate on Hesperia Settlement's wall stands still until it is pushed.
+Sint32 SettlementsWallCrateScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_END,
 };
 
-Sint32 SettlementsCrateDropScript[] = {
+// The crate dropped onto Tinder's ledge before he is met: it hops and rocks where he stood.
+Sint32 SettlementsCrateOnTinderScript[] = {
     SC_CALL((Sint32)scActorBob),
     SC_END,
 };
 
+// The overlay's own entrances. The maps' entrances place the party; no exit leads to entrance 99,
+// out in the black below the caves' rooms, by SettlementsPlacements' Kraden.
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 216, 0, 216, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {99, CONDITION_ALWAYS, 320, 0, 830, FACING_NORTH, 0, -1, -1, -1, -1, 0},
@@ -1350,113 +1341,189 @@ SCENE_REGION SettlementsGondowanSettlementCaveRegions[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(GondowanSettlement),
-    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_GONDOWAN_SETTLEMENT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_TO_GONDOWAN_SETTLEMENT_HOUSES_NORTH, GondowanSettlementHouses, GONDOWAN_SETTLEMENT_HOUSES_FROM_GONDOWAN_SETTLEMENT_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_TO_GONDOWAN_SETTLEMENT_CAVE_A, GondowanSettlementCave, GONDOWAN_SETTLEMENT_CAVE_FROM_GONDOWAN_SETTLEMENT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_TO_GONDOWAN_SETTLEMENT_CAVE_B, GondowanSettlementCave, GONDOWAN_SETTLEMENT_CAVE_FROM_GONDOWAN_SETTLEMENT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_TO_WORLD_MAP, WorldMap,
+                      WORLD_MAP_FROM_GONDOWAN_SETTLEMENT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_TO_GONDOWAN_SETTLEMENT_HOUSES_NORTH,
+                      GondowanSettlementHouses,
+                      GONDOWAN_SETTLEMENT_HOUSES_FROM_GONDOWAN_SETTLEMENT_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_TO_GONDOWAN_SETTLEMENT_CAVE_A, GondowanSettlementCave,
+                      GONDOWAN_SETTLEMENT_CAVE_FROM_GONDOWAN_SETTLEMENT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_TO_GONDOWAN_SETTLEMENT_CAVE_B, GondowanSettlementCave,
+                      GONDOWAN_SETTLEMENT_CAVE_FROM_GONDOWAN_SETTLEMENT, EXIT_FLAG_NONE),
     SCENE_EXITS(GondowanSettlementHouses),
-    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_HOUSES_TO_GONDOWAN_SETTLEMENT_NORTH, GondowanSettlement, GONDOWAN_SETTLEMENT_FROM_GONDOWAN_SETTLEMENT_HOUSES_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_HOUSES_TO_GONDOWAN_SETTLEMENT_NORTH, GondowanSettlement,
+                      GONDOWAN_SETTLEMENT_FROM_GONDOWAN_SETTLEMENT_HOUSES_NORTH, EXIT_FLAG_NONE),
     SCENE_EXITS(GondowanSettlementCave),
-    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_CAVE_TO_GONDOWAN_SETTLEMENT, GondowanSettlement, GONDOWAN_SETTLEMENT_FROM_GONDOWAN_SETTLEMENT_CAVE_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_CAVE_TO_GONDOWAN_SETTLEMENT, GondowanSettlement,
+                      GONDOWAN_SETTLEMENT_FROM_GONDOWAN_SETTLEMENT_CAVE_A, EXIT_FLAG_NONE),
     // Hesperia Settlement's entrance 4 is where the caves below come up.
-    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_CAVE_TO_HESPERIA_SETTLEMENT, HesperiaSettlement, HESPERIA_SETTLEMENT_FROM_CAVES, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_SETTLEMENT_CAVE_TO_HESPERIA_SETTLEMENT, HesperiaSettlement,
+                      HESPERIA_SETTLEMENT_FROM_CAVES, EXIT_FLAG_NONE),
     SCENE_EXITS(HesperiaSettlement),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_HESPERIA_SETTLEMENT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_HOUSES_NORTH, HesperiaSettlementHouses, HESPERIA_SETTLEMENT_HOUSES_FROM_HESPERIA_SETTLEMENT_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_HOUSES_SOUTH_A, HesperiaSettlementHouses, HESPERIA_SETTLEMENT_HOUSES_FROM_HESPERIA_SETTLEMENT_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_HOUSES_SOUTH_B, HesperiaSettlementHouses, HESPERIA_SETTLEMENT_HOUSES_FROM_HESPERIA_SETTLEMENT_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_HOUSES_SOUTH_C, HesperiaSettlementHouses, HESPERIA_SETTLEMENT_HOUSES_FROM_HESPERIA_SETTLEMENT_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_CAVE, HesperiaSettlementCave, HESPERIA_SETTLEMENT_CAVE_FROM_HESPERIA_SETTLEMENT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_WORLD_MAP, WorldMap,
+                      WORLD_MAP_FROM_HESPERIA_SETTLEMENT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_HOUSES_NORTH,
+                      HesperiaSettlementHouses,
+                      HESPERIA_SETTLEMENT_HOUSES_FROM_HESPERIA_SETTLEMENT_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_HOUSES_SOUTH_A,
+                      HesperiaSettlementHouses,
+                      HESPERIA_SETTLEMENT_HOUSES_FROM_HESPERIA_SETTLEMENT_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_HOUSES_SOUTH_B,
+                      HesperiaSettlementHouses,
+                      HESPERIA_SETTLEMENT_HOUSES_FROM_HESPERIA_SETTLEMENT_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_HOUSES_SOUTH_C,
+                      HesperiaSettlementHouses,
+                      HESPERIA_SETTLEMENT_HOUSES_FROM_HESPERIA_SETTLEMENT_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_TO_HESPERIA_SETTLEMENT_CAVE, HesperiaSettlementCave,
+                      HESPERIA_SETTLEMENT_CAVE_FROM_HESPERIA_SETTLEMENT, EXIT_FLAG_NONE),
     SCENE_EXITS(HesperiaSettlementCave),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_CAVE_TO_HESPERIA_SETTLEMENT, HesperiaSettlement, HESPERIA_SETTLEMENT_FROM_CAVES, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_CAVE_TO_HESPERIA_SETTLEMENT, HesperiaSettlement,
+                      HESPERIA_SETTLEMENT_FROM_CAVES, EXIT_FLAG_NONE),
     SCENE_EXITS(HesperiaSettlementHouses),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_NORTH, HesperiaSettlement, HESPERIA_SETTLEMENT_FROM_HESPERIA_SETTLEMENT_HOUSES_NORTH, EXIT_FLAG_NONE),
-    // The stairs between the room with beds and the floor above it.
-    SCENE_EXIT_UNLESS(12, HesperiaSettlementHouses, 13, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(13, HesperiaSettlementHouses, 12, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_SOUTH, HesperiaSettlement, HESPERIA_SETTLEMENT_FROM_HESPERIA_SETTLEMENT_HOUSES_SOUTH_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_NORTH, HesperiaSettlement,
+                      HESPERIA_SETTLEMENT_FROM_HESPERIA_SETTLEMENT_HOUSES_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_HOUSES_UP_TO_BED_ROOM, HesperiaSettlementHouses,
+                      HESPERIA_HOUSES_BED_ROOM_FROM_STAIRS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_HOUSES_DOWN_FROM_BED_ROOM, HesperiaSettlementHouses,
+                      HESPERIA_HOUSES_NORTH_ROOM_FROM_STAIRS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_SOUTH, HesperiaSettlement,
+                      HESPERIA_SETTLEMENT_FROM_HESPERIA_SETTLEMENT_HOUSES_SOUTH_A, EXIT_FLAG_NONE),
     SCENE_EXITS(KaltIsland),
-    SCENE_EXIT_UNLESS(KALT_ISLAND_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KALT_ISLAND, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KALT_ISLAND_TO_KALT_ISLAND_HOUSES, KaltIslandHouses, KALT_ISLAND_HOUSES_FROM_KALT_ISLAND, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KALT_ISLAND_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KALT_ISLAND,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KALT_ISLAND_TO_KALT_ISLAND_HOUSES, KaltIslandHouses,
+                      KALT_ISLAND_HOUSES_FROM_KALT_ISLAND, EXIT_FLAG_NONE),
     SCENE_EXITS(KaltIslandHouses),
-    SCENE_EXIT_UNLESS(KALT_ISLAND_HOUSES_TO_KALT_ISLAND, KaltIsland, KALT_ISLAND_FROM_KALT_ISLAND_HOUSES, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KALT_ISLAND_HOUSES_TO_KALT_ISLAND, KaltIsland,
+                      KALT_ISLAND_FROM_KALT_ISLAND_HOUSES, EXIT_FLAG_NONE),
     SCENE_EXITS(SouthwestAttekaIslet),
-    SCENE_EXIT_UNLESS(SOUTHWEST_ATTEKA_ISLET_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_SOUTHWEST_ATTEKA_ISLET, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(SOUTHWEST_ATTEKA_ISLET_TO_SOUTHWEST_ATTEKA_ISLET_HOUSES_NORTH, SouthwestAttekaIsletHouses, SOUTHWEST_ATTEKA_ISLET_HOUSES_FROM_SOUTHWEST_ATTEKA_ISLET_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(SOUTHWEST_ATTEKA_ISLET_TO_WORLD_MAP, WorldMap,
+                      WORLD_MAP_FROM_SOUTHWEST_ATTEKA_ISLET, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(SOUTHWEST_ATTEKA_ISLET_TO_SOUTHWEST_ATTEKA_ISLET_HOUSES_NORTH,
+                      SouthwestAttekaIsletHouses,
+                      SOUTHWEST_ATTEKA_ISLET_HOUSES_FROM_SOUTHWEST_ATTEKA_ISLET_SOUTH,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS(SouthwestAttekaIsletHouses),
-    SCENE_EXIT_UNLESS(SOUTHWEST_ATTEKA_ISLET_HOUSES_TO_SOUTHWEST_ATTEKA_ISLET_NORTH, SouthwestAttekaIslet, SOUTHWEST_ATTEKA_ISLET_FROM_SOUTHWEST_ATTEKA_ISLET_HOUSES_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(SOUTHWEST_ATTEKA_ISLET_HOUSES_TO_SOUTHWEST_ATTEKA_ISLET_NORTH,
+                      SouthwestAttekaIslet,
+                      SOUTHWEST_ATTEKA_ISLET_FROM_SOUTHWEST_ATTEKA_ISLET_HOUSES_NORTH,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
+// The two caves' actors, scGetActorPlacements' last resort: Kraden alone, standing in the black by
+// entrance 99, where the party never comes.
 ACTOR_PLACE SettlementsPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 808, FACING_NORTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 808, FACING_NORTH,
+                    TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE SettlementsGondowanSettlementPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 192, 0, 240, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_SPIKY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 336, 0, 240, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 192, 0, 240,
+                    FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_SPIKY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 336, 0, 240,
+                    FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE SettlementsGondowanSettlementHousesPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 120, 0, 632, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 120,
+                    0, 632, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE SettlementsHesperiaSettlementPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 392, 0, 280, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 56, 0, 240, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TALL_CRATE, CONDITION_ALWAYS, SettlementsCrateBobScript, 280, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_TINDER), MOVEMENT_TYPE_STAND, 312, 0, 248, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 392, 0, 280,
+                    FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 56, 0, 240,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TALL_CRATE, CONDITION_ALWAYS, SettlementsWallCrateScript, 280, 0, 184,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_TINDER), MOVEMENT_TYPE_STAND, 312, 0,
+                    248, FACING_WEST, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE SettlementsHesperiaSettlementHousesPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 664, 0, 168, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_SPIKY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 696, 0, 456, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 664, 0,
+                    168, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_SPIKY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 696, 0,
+                    456, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE SettlementsAttekaIsletPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_RUFFIAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 176, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 200, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_STACKED_CRATES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 168, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 120, 0, 72, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 72, 0, 104, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 88, 0, 104, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 120, 0, 104, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 72, 0, 136, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 104, 0, 136, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 104, 0, 152, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 120, 0, 184, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 152, 0, 184, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 152, 0, 152, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 92, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_WIND19), MOVEMENT_TYPE_STAND, 72, 0, 104, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_RUFFIAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 176,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 200,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_STACKED_CRATES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 168,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 120, 0, 72,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 72, 0, 104,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 88, 0, 104,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 120, 0, 104,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 72, 0, 136,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 104, 0, 136,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 104, 0, 152,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 120, 0, 184,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 152, 0, 184,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 152, 0, 152,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 0, 0, 0,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 92,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_WIND19), MOVEMENT_TYPE_STAND, 72, 0,
+                    104, FACING_WEST, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE SettlementsAttekaIsletHousesPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_RUFFIAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 96, 0, 816, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_RUFFIAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 96, 0, 816, FACING_SOUTH,
+                    TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE SettlementsKaltIslandPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 184, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_GEL), MOVEMENT_TYPE_STAND, 312, 0, 296, FACING_WEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 88, 0, 336, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 200,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 184, 0, 200,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_GEL), MOVEMENT_TYPE_STAND, 312, 0,
+                    296, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 88, 0,
+                    336, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE SettlementsKaltIslandHousesPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_COAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 216, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_IN_GREEN_SHAWL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 136, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_COAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 216,
+                    FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_IN_GREEN_SHAWL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0,
+                    136, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
+// The two caves' cues: their exits 1 and 2, and an exit 9 by metatiles 11 to 14, which neither
+// cave's exit table holds.
 CUE SettlementsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
@@ -1544,9 +1611,15 @@ CUE SettlementsHesperiaSettlementCues[] = {
 };
 
 CUE SettlementsHesperiaSettlementHousesCues[] = {
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 12, CONDITION_ALWAYS, 12},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 13, CONDITION_ALWAYS, 13},
+    {CUE_EXIT,
+     HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_NORTH, CONDITION_ALWAYS,
+     HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_NORTH},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     HESPERIA_HOUSES_UP_TO_BED_ROOM, CONDITION_ALWAYS,
+     HESPERIA_HOUSES_UP_TO_BED_ROOM},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     HESPERIA_HOUSES_DOWN_FROM_BED_ROOM, CONDITION_ALWAYS,
+     HESPERIA_HOUSES_DOWN_FROM_BED_ROOM},
     {CUE_TALK,
      ACTOR_WOMAN_ON_SHAMAN_VILLAGE, CONDITION_ALWAYS,
      MSGNO(MsgSettlementsTheresPlaceCalledShamanVillage)},
@@ -1595,7 +1668,7 @@ CUE SettlementsKaltIslandHousesCues[] = {
      ACTOR_OLD_WOMAN_ON_PROX_TRADE, CONDITION_ALWAYS,
      MSGNO(MsgSettlementsNorthernSeaIsThick)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     KALT_HOUSES_OVEN, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgSettlementsTheresKalticStewMade))},
     {CUE_TABLE_END},
 };

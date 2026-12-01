@@ -18,8 +18,8 @@ Sint32 mnIconCountPsynergyIcons(void)
     return PsynergyIconsEnd - PsynergyIcons;
 }
 
-// Builds a command's icon, its picture over a tick (ICON_FRAME), and loads it into a sprite tile
-// slot: *slot, or a free one when reuse is 0.
+// Builds a command's icon, its picture over one of the frames (ICON_FRAME), and loads it into a
+// sprite tile slot: *slot, or a free one when reuse is 0.
 void mnIconBuildCommandIconTiles(
     Sint32 overlayIcon, Sint32 frame, Sint32 *slot, Sint32 *tileOut, Sint32 reuse)
 {
@@ -47,7 +47,7 @@ void mnIconBuildCommandIconTiles(
 UNUSED void mnAbilityBuildItemIconTiles(
     Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse)
 {
-    mnIconBuildItemIconTiles(gmAbilityGetDirectStub(action)->icon, withBase, slot, tile, reuse);
+    mnIconBuildItemIconTiles(gmAbilityGetDefinitionStub(action)->icon, withBase, slot, tile, reuse);
 }
 
 // Builds item icon number icon, over the item frame when withBase is set, and loads it into
@@ -86,7 +86,7 @@ void mnIconBuildItemIconTiles(
 }
 
 // Draws an item's icon into the glyph transfer buffer from its inventory code (INVENTORY_ENCODING)
-// with the layers asked for (ICON_ flags): the tick, the equipped, broken and artifact marks, and
+// with the layers asked for (ICON_ flags): the frame, the equipped, broken and cursed marks, and
 // the count. Returns -1 with no glyph transfer buffer and 256 otherwise; no caller reads the
 // result.
 Sint32 mnItemIconCompose(Uint32 code, Uint32 layers)
@@ -98,7 +98,7 @@ Sint32 mnItemIconCompose(Uint32 code, Uint32 layers)
 
     overlay = FALSE;
     count   = 0;
-    item    = gmItemGetDirectStub(code & INVENTORY_ITEM_ID_MASK);
+    item    = gmItemGetDefinitionStub(code & INVENTORY_ITEM_ID_MASK);
     state   = GlyphState;
     if (state == NULL)
         return -1;
@@ -216,12 +216,12 @@ Sint32 mnTitleLoadFirstTile(Uint32 entry, Sint32 unused, Uint32 slot)
     return 1;
 }
 
-// Draws an item's icon from its inventory code into the glyph transfer buffer, with no tick or
+// Draws an item's icon from its inventory code into the glyph transfer buffer, with no frame or
 // marks; code 0 draws icon 0. The caller holds the buffer.
 void mnIconDrawItem(Sint32 code)
 {
     ICON_TRANSFER   *glyph = GlyphState;
-    ITEM_DEFINITION *item  = gmItemGetDirectStub(INVENTORY_ITEM_ID_MASK & code);
+    ITEM_DEFINITION *item  = gmItemGetDefinitionStub(INVENTORY_ITEM_ID_MASK & code);
 
     if (code != 0)
     {
@@ -240,7 +240,8 @@ void mnIconDrawItem(Sint32 code)
 void mnAbilityBuildIconTiles(
     Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse)
 {
-    mnIconBuildAbilityIconTiles(gmAbilityGetDirectStub(action)->icon, withBase, slot, tile, reuse);
+    mnIconBuildAbilityIconTiles(
+        gmAbilityGetDefinitionStub(action)->icon, withBase, slot, tile, reuse);
 }
 
 // Builds Psynergy icon number icon, over the item frame when withBase is set, and loads it into

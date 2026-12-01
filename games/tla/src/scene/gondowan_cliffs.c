@@ -11,7 +11,7 @@
 // turn Felix back. Late in the game, Grind breaks the boulder in the river channel so the ship can
 // sail on south to the western sea.
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
 #include "game/game.h"
@@ -23,7 +23,7 @@
 extern SCENE_ENTRANCE GondowanCliffsEntrances[];
 extern SCENE_ENTRANCE GondowanCliffsPassEntrances[];
 
-#include "shared/tile_sprite_reset.h"
+#include "shared/tile_sprite_reset.c"
 
 // The cliffs' actors by their rows (Jenna's and Sheba's rows take their own numbers).
 enum
@@ -37,13 +37,14 @@ enum
     // The two puddles Frost freezes into pillars of ice.
     ACTOR_FIRST_PUDDLE,
     ACTOR_SECOND_PUDDLE,
-    ACTOR_WEEDS,  // over the mouth of the cave Whirlwind opens
-                  // The stump that stands in the stream once
-                  // FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER is set.
+    // Over the mouth of the cave Whirlwind opens.
+    ACTOR_WEEDS,
+    // The stump that stands in the stream once FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER is set.
     ACTOR_STUMP,
     ACTOR_DOG,
-    ACTOR_GEYSER, // the unseen point the geyser rises from
-                  // The two Kibombo warriors stranded by the river until Briggs is caught.
+    // The unseen point the geyser rises from.
+    ACTOR_GEYSER,
+    // The two Kibombo warriors stranded by the river until Briggs is caught.
     ACTOR_FIRST_WARRIOR,
     ACTOR_SECOND_WARRIOR,
     // The boulder in the river channel, seen from the cliffs above until Grind breaks it.
@@ -68,14 +69,15 @@ enum
     DOG_ANIMATION_LYING = 4
 };
 
-// The metatile behaviour of the patch of yellow sand beside the dog, metatile (119, 45), where
+// The metatile behavior of the patch of yellow sand beside the dog, metatile (119, 45), where
 // Scoop digs up the geyser.
 enum
 {
     METATILE_BEHAVIOR_GEYSER_SAND = 10
 };
 
-// The river channel's entrance a script sends the party in by, aboard the ship.
+// The river channel's entrance that sets the party aboard the ship and sends it on in by the way
+// from the world map's north. No exit or script in the game names it.
 enum
 {
     ENTRANCE_PASS_BY_SHIP = 99
@@ -126,28 +128,21 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 #include "shared/field_effect_duration_scripts.c"
 // clang-format on
 
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
-
-// The Gondowan Cliffs' scripts and set-up, and the geysers Scoop digs up out of the yellow sand:
-// each rises and falls on its timer, carrying the leader up its column of water (scGeyserUpdate,
-// btGeyserDraw).
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // The rope Lash ties, for this visit.
-#define FLAG_GONDOWAN_CLIFFS_ROPE_LASHED          FLAG_SCENE_TEMP_00
+#define FLAG_GONDOWAN_CLIFFS_ROPE_LASHED          FLAG_SCENE_TEMP(0x00)
 // Set as Frost freezes each puddle into a pillar of ice, for this visit.
-#define FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP_01
-#define FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP_02
+#define FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x01)
+#define FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x02)
 
 struct ACTOR;
 struct EFFECT_OPTIONS;
@@ -219,7 +214,7 @@ void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
 
     while (count != 0)
     {
-        syWait(1);
+        sySynch(1);
         count--;
         if (actor->y.fixed <= height)
             break;
@@ -235,8 +230,7 @@ void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
 void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
 {
     ACTOR         *actor = fdActorGetById(id);
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     Sint32         unused[3];
     EFFECT_OPTIONS options;
     FIELD_SPR     *sprite;
@@ -253,7 +247,7 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
         actor->collisionFlags = 0;
         for (i = 0; i <= 17; i++)
         {
-            syWait(1);
+            sySynch(1);
             sprite            = actor->sprite;
             sprite->rotation -= TRIG_TURN / 256;
             actor->x.fixed   -= syCos(((FIELD_SPR *)actor->sprite)->rotation) / 2;
@@ -288,7 +282,7 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
                            &options);
         fdScriptPlaySound(SE_CAST);
         fdActorSetAnimation(id, STUMP_ANIMATION_SPLASH);
-        syFieldMapGridWaitForShakeToSettle();
+        scFieldMapGridWaitForShakeToSettle();
         fdActorGetById(ACTOR_STUMP)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         fdScriptSetFlag(FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER);
     }
@@ -329,8 +323,8 @@ void scGondowanCliffsFreezeSecondPuddle(void)
     fdScriptSetFlag(FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN);
 }
 
-// Whirlwind on the weeds hanging over a cave mouth west of the dog blows it away for good, opening
-// the way into the cave where the Kibombo warriors hide.
+// Whirlwind on the weeds hanging over a cave mouth west of the dog blows them away for good,
+// opening the way into the cave where the Kibombo warriors hide.
 //
 // The leaves are Whirlwind's own; the script only sets the flag that keeps the weeds gone and opens
 // the cave's exit.
@@ -344,11 +338,11 @@ void scGondowanCliffsBlowAwayWeeds(void)
 //
 // The Scoop row runs the script every tick of the dig; at `SCOOP_DUG_TICK` it redraws the dug
 // ground from a spare metatile of the map and moves the geyser's unseen point onto it.
-void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 frame)
+void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 tick)
 {
     ACTOR *actor;
 
-    if (frame == SCOOP_DUG_TICK)
+    if (tick == SCOOP_DUG_TICK)
     {
         actor = fdActorGet(ACTOR_GEYSER);
         fdMapGridCopyMetatilesLayered(124, 1, 1, 1, 119, 43);
@@ -379,7 +373,7 @@ void scGondowanCliffsTalkToDog(void)
     out[0]      = actor->x.fixed;
     out[1]      = actor->y.fixed;
     out[2]      = actor->z.fixed;
-    syFieldVectorAddPolarOffset(16, actor->facing, out);
+    scFieldVectorAddPolarOffset(16, actor->facing, out);
     if (FIELD_METATILE(pos.x) == 119 && FIELD_METATILE(pos.z) == 45)
     {
         FieldStateWork->fieldMenu = 1;
@@ -387,9 +381,9 @@ void scGondowanCliffsTalkToDog(void)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorFaceEachOther(ACTOR_DOG, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptSetMessageId((Sint32)MsgRrruffRrruff);
+        scFieldScriptSetMessageId((Sint32)MsgRrruffRrruff);
         // "Rrruff! Rrruff!"
         fdScriptShowMessage(ACTOR_DOG, 0);
         fdActorFaceDirection(ACTOR_DOG, FACING_WEST, 0);
@@ -461,7 +455,7 @@ void scGondowanCliffsSetUpPass(void)
 void scGondowanCliffsTurnBackToHelpPiers(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 552, 488);
@@ -474,7 +468,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 608, 472);
-    syFieldScriptSetMessageId((Sint32)MsgWhereDoYou);
+    scFieldScriptSetMessageId((Sint32)MsgWhereDoYou);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     // "Felix! Where do you intend to go?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -490,7 +484,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     scFieldActorWatchAndSetScript(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "It looks like the majority wins! Let's go back to Kibombo and help..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -498,7 +492,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 584, 472);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 568, 480);
@@ -510,10 +504,10 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 512, 488);
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(GONDOWAN_CLIFFS_TO_WORLD_MAP_A);
+    scFieldScriptSetExitRequest(GONDOWAN_CLIFFS_TO_WORLD_MAP_A);
 }
 
-GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high);
+GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight);
 
 // Sets up the scene being entered. The river channel has its own set-up; the cliffs turn the party
 // back while Piers still needs their help, and otherwise tie the rope and string the tightrope, put
@@ -595,40 +589,41 @@ Sint32        scPrepareMap(void)
     return 0;
 }
 
-#include "shared/geyser_update.h"
+// The geysers Scoop digs up out of the yellow sand: each rises and falls on its timer, carrying the
+// leader up its column of water.
+#include "shared/geyser_update.c"
+#include "shared/geyser_draw.c"
+#include "shared/geyser_start.c"
 
-#include "shared/geyser_draw.h"
-
-#include "shared/geyser_start.h"
-
-// Makes actor id the geyser of entry slot, rising from low to high pixels every six seconds, with
-// an unseen platform at its top for the leader.
-GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high)
+// Makes actor id the geyser of entry slot, rising from minHeight to maxHeight pixels every six
+// seconds, starting timer ticks into its round, with an unseen platform at its top for the leader.
+GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight)
 {
     GEYSER_WORK *state = GEYSER_STATE;
     GEYSER      *entry = &state->entries[slot];
     ACTOR       *actor = fdActorGet(id);
     ACTOR       *rider;
 
+    // DEAD: the actor looked up again and dropped; the ROM keeps the call.
     fdActorGet(id);
     fdActorSetSpriteFlags(actor, 0);
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
-        if (high < low)
+        if (maxHeight < minHeight)
         {
-            Sint32 swap = low;
+            Sint32 swap = minHeight;
 
-            low         = high;
-            high        = swap;
+            minHeight   = maxHeight;
+            maxHeight   = swap;
         }
         entry->id              = id;
         entry->height          = 0;
         entry->timer           = timer;
         entry->period          = GEYSER_PERIOD_TICKS;
-        entry->max             = high;
+        entry->max             = maxHeight;
         entry->riseAt          = GEYSER_RISE_TICK;
         entry->fallAt          = GEYSER_FALL_TICK;
-        entry->min             = low;
+        entry->min             = minHeight;
         entry->unreadSetToOne  = 1;
         actor->motionFlags     = 0;
         actor->collisionFlags  = ACTOR_NOT_TARGETED;
@@ -662,9 +657,12 @@ LATE_DATA Sint32 GondowanCliffsResetTileSpriteScript[] = {
 // clang-format off
 LATE_DATA SCENE_ENTRANCE GondowanCliffsEntrances[] = {
     {0, CONDITION_ALWAYS, 680, 0, 280, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {GONDOWAN_CLIFFS_FROM_WORLD_MAP_A, CONDITION_ALWAYS, 536, 0, 488, FACING_EAST, 0, 512, 0, 2048, 864, 0},
-    {GONDOWAN_CLIFFS_FROM_WORLD_MAP_B, CONDITION_ALWAYS, 2024, 0, 792, FACING_WEST, 0, 512, 0, 2048, 864, 0},
-    {GONDOWAN_CLIFFS_FROM_GONDOWAN_CLIFFS_HIDEOUT, CONDITION_ALWAYS, 1576, 0, 680, FACING_SOUTH, 0, 512, 0, 2048, 864, 0},
+    {GONDOWAN_CLIFFS_FROM_WORLD_MAP_A, CONDITION_ALWAYS, 536, 0, 488, FACING_EAST,
+     0, 512, 0, 2048, 864, 0},
+    {GONDOWAN_CLIFFS_FROM_WORLD_MAP_B, CONDITION_ALWAYS, 2024, 0, 792, FACING_WEST,
+     0, 512, 0, 2048, 864, 0},
+    {GONDOWAN_CLIFFS_FROM_GONDOWAN_CLIFFS_HIDEOUT, CONDITION_ALWAYS, 1576, 0, 680, FACING_SOUTH,
+     0, 512, 0, 2048, 864, 0},
     {ENTRANCE_STUMP_LEDGE, CONDITION_ALWAYS, 1272, 0, 552, FACING_SOUTH, 0, 512, 0, 2048, 864, 0},
     {SCENE_TABLE_END},
 };
@@ -676,41 +674,67 @@ LATE_DATA SCENE_ENTRANCE GondowanCliffsPassEntrances[] = {
 
 LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS(GondowanCliffs),
-    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_TO_WORLD_MAP_A, WorldMap, WORLD_MAP_FROM_GONDOWAN_CLIFFS_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_TO_WORLD_MAP_B, WorldMap, WORLD_MAP_FROM_GONDOWAN_CLIFFS_B, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_TO_GONDOWAN_CLIFFS_HIDEOUT, GondowanCliffsHideout, GONDOWAN_CLIFFS_HIDEOUT_FROM_GONDOWAN_CLIFFS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_TO_WORLD_MAP_A,
+        WorldMap, WORLD_MAP_FROM_GONDOWAN_CLIFFS_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_TO_WORLD_MAP_B,
+        WorldMap, WORLD_MAP_FROM_GONDOWAN_CLIFFS_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_TO_GONDOWAN_CLIFFS_HIDEOUT,
+        GondowanCliffsHideout, GONDOWAN_CLIFFS_HIDEOUT_FROM_GONDOWAN_CLIFFS, EXIT_FLAG_NONE),
     SCENE_EXITS(GondowanCliffsPass),
-    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_PASS_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_PASS_TO_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_PASS_TO_WORLD_MAP_NORTH,
+        WorldMap, WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_PASS_TO_WORLD_MAP_SOUTH,
+        WorldMap, WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_SOUTH, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
 LATE_DATA ACTOR_PLACE GondowanCliffsActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 728, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 904, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1560, 0, 760, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1624, 0, 760, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1304, 0, 456, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1880, 0, 568, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1576, 0, 672, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1232, 0, 544, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_DOG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1928, 0, 728, FACING_WEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_KIBOMBO_WARRIOR, FLAG_BRIGGS_CAUGHT, MOVEMENT_TYPE_STAND, 888, 0, 200, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_KIBOMBO_WARRIOR, FLAG_BRIGGS_CAUGHT, MOVEMENT_TYPE_STAND, 888, 0, 232, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SEA_ROCK, FLAG_GONDOWAN_CLIFFS_ROCK_GROUND, MOVEMENT_TYPE_STAND, 816, 0, 232, FACING_WEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_KINDLE), MOVEMENT_TYPE_STAND, 1336, 0, 648, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, IF_FLAG_SET(FLAG_KIBOMBO_PIERS_MET), MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, IF_FLAG_SET(FLAG_KIBOMBO_PIERS_MET), MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, IF_FLAG_SET(FLAG_KIBOMBO_PIERS_MET), MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        728, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        904, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        1560, 0, 760, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        1624, 0, 760, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        1304, 0, 456, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        1880, 0, 568, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        1576, 0, 672, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        1232, 0, 544, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_DOG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        1928, 0, 728, FACING_WEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_KIBOMBO_WARRIOR, FLAG_BRIGGS_CAUGHT, MOVEMENT_TYPE_STAND,
+        888, 0, 200, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_KIBOMBO_WARRIOR, FLAG_BRIGGS_CAUGHT, MOVEMENT_TYPE_STAND,
+        888, 0, 232, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SEA_ROCK, FLAG_GONDOWAN_CLIFFS_ROCK_GROUND, MOVEMENT_TYPE_STAND,
+        816, 0, 232, FACING_WEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_KINDLE), MOVEMENT_TYPE_STAND,
+        1336, 0, 648, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, IF_FLAG_SET(FLAG_KIBOMBO_PIERS_MET), MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, IF_FLAG_SET(FLAG_KIBOMBO_PIERS_MET), MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, IF_FLAG_SET(FLAG_KIBOMBO_PIERS_MET), MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 LATE_DATA ACTOR_PLACE GondowanCliffsPassActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, (Sint32)GondowanCliffsResetTileSpriteScript, 330, 0, 79, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SEA_ROCK, FLAG_GONDOWAN_CLIFFS_ROCK_GROUND, MOVEMENT_TYPE_STAND, 304, 0, 232, FACING_WEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, (Sint32)GondowanCliffsResetTileSpriteScript,
+        330, 0, 79, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        216, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SEA_ROCK, FLAG_GONDOWAN_CLIFFS_ROCK_GROUND, MOVEMENT_TYPE_STAND,
+        304, 0, 232, FACING_WEST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -723,7 +747,8 @@ LATE_DATA const Sint32 *FieldEffectDurationScripts[] = {
 LATE_DATA CUE GondowanCliffsPassCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {PSYNERGY_ON_ACTOR(ABILITY_GRIND), ACTOR_PASS_SEA_ROCK, CONDITION_ALWAYS, SCRIPT_REF(scGondowanCliffsGrindTheRock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_GRIND), ACTOR_PASS_SEA_ROCK,
+     CONDITION_ALWAYS, SCRIPT_REF(scGondowanCliffsGrindTheRock)},
     {CUE_TABLE_END},
 };
 
@@ -732,19 +757,27 @@ LATE_DATA CUE GondowanCliffsCues[] = {
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, IF_FLAG_SET(FLAG_GONDOWAN_CLIFFS_WEEDS_BLOWN), 3},
     {CUE_TALK, ACTOR_DOG, CONDITION_ALWAYS, SCRIPT_REF(scGondowanCliffsTalkToDog)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DOG, FLAG_GONDOWAN_CLIFFS_GEYSER_DUG, MSGNO(MsgDigHereYou)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DOG,
+     FLAG_GONDOWAN_CLIFFS_GEYSER_DUG, MSGNO(MsgDigHereYou)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DOG, CONDITION_ALWAYS, MSGNO(MsgIKnewIt)},
     {CUE_TALK, ACTOR_FIRST_WARRIOR, CONDITION_ALWAYS, MSGNO(MsgITriedTo)},
     {CUE_TALK, ACTOR_SECOND_WARRIOR, CONDITION_ALWAYS, MSGNO(MsgIWonderWho)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_WARRIOR, CONDITION_ALWAYS, MSGNO(MsgIfTheOther)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SECOND_WARRIOR, CONDITION_ALWAYS, MSGNO(MsgILongTo)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FIRST_WARRIOR,
+     CONDITION_ALWAYS, MSGNO(MsgIfTheOther)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SECOND_WARRIOR,
+     CONDITION_ALWAYS, MSGNO(MsgILongTo)},
     {CUE_TALK, ACTOR_KINDLE, CONDITION_ALWAYS, SCRIPT_REF(scGondowanCliffsFightKindle)},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_ROPE_POST_A, FLAG_GONDOWAN_CLIFFS_ROPE_LASHED, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_PUDDLE, FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN, SCRIPT_REF(scGondowanCliffsFreezeFirstPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SECOND_PUDDLE, FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN, SCRIPT_REF(scGondowanCliffsFreezeSecondPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scGondowanCliffsBlowAwayWeeds)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP, FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER, SCRIPT_REF(scGondowanCliffsLeapStumpIntoWater)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_GEYSER_SAND, FLAG_GONDOWAN_CLIFFS_GEYSER_DUG, SCRIPT_REF(scGondowanCliffsScoopUpGeyser)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_PUDDLE,
+     FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN, SCRIPT_REF(scGondowanCliffsFreezeFirstPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SECOND_PUDDLE,
+     FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN, SCRIPT_REF(scGondowanCliffsFreezeSecondPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_WEEDS,
+     CONDITION_ALWAYS, SCRIPT_REF(scGondowanCliffsBlowAwayWeeds)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP,
+     FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER, SCRIPT_REF(scGondowanCliffsLeapStumpIntoWater)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_GEYSER_SAND,
+     FLAG_GONDOWAN_CLIFFS_GEYSER_DUG, SCRIPT_REF(scGondowanCliffsScoopUpGeyser)},
     {CUE_TABLE_END},
 };
 

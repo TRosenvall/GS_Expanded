@@ -4,7 +4,7 @@
 // Resource numbers, named where their contents are known, as The Broken Seal's resource_ids.h.
 //
 // Each ResourceId is an absolute symbol whose value is the resource's row in
-// syResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
+// ResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
 // RESOURCE_RUNE_SHEET for ResourceIdRuneSheet.
 
 #include "types.h"
@@ -23,7 +23,7 @@ extern char ResourceIdBlueGlowSheet;
 // Drawn by Bind, Gasp, the healing motes, Lucky Wheels, Rime, the stat changes, Thor and Vengeance.
 extern char ResourceIdJupiterDjinnSheet;
 #define RESOURCE_JUPITER_DJINN_SHEET ((Sint32)&ResourceIdJupiterDjinnSheet)
-// Shared by the burst showers, the canvas layer, the casting impacts, the charge of Core and
+// Drawn by the burst showers, the canvas layer, the casting impacts, the charge of Core and
 // Cannon, the glowing lunge, the rushing strike and the monster strikes, and by Catastrophe,
 // Charon, Cruel Ruin, Daedalus, Death Plunge, Dragon Cloud, Fume, Legend, Liquifier, Meteor Blow,
 // Moloch, Ocean Fist, Plasma, Procne, Raging Heat, Ragnarok, Thunder Mine, Trident, Undead Sword
@@ -207,7 +207,7 @@ extern char ResourceIdMercuryDjinnSmallSheet;
 #define RESOURCE_MERCURY_DJINN_SMALL_SHEET ((Sint32)&ResourceIdMercuryDjinnSmallSheet)
 // Drawn by Bolt, the blessings' burst showers, the canvas layer, the casting impacts, Catastrophe,
 // the rush bursts, Judgment, the Djinn openings, the status motes, the monster strikes, Thor,
-// Thunder Mine, Trident and Froth and Whirlwind.
+// Thunder Mine, Trident, and Froth and Whirlwind.
 extern char ResourceIdTornadoSheet;
 #define RESOURCE_TORNADO_SHEET ((Sint32)&ResourceIdTornadoSheet)
 // Drawn by the effect position helpers and the monster strikes.
@@ -312,7 +312,8 @@ extern char ResourceIdPetalSheet;
 // strike, Meteor Blow, Moloch, Serac, Trident and Zagan.
 extern char ResourceIdFlameBandTexture;
 #define RESOURCE_FLAME_BAND_TEXTURE ((Sint32)&ResourceIdFlameBandTexture)
-extern char ResourceIdSheepCardSheet; // directory row 0xe3
+// Drawn by the Sleep Card and Sleep: the card's picture, then a tumbling sheep.
+extern char ResourceIdSheepCardSheet;
 #define RESOURCE_SHEEP_CARD_SHEET ((Sint32)&ResourceIdSheepCardSheet)
 // Drawn by the Djinni sign and the target strike.
 extern char ResourceIdStarCrossSheet;
@@ -320,7 +321,7 @@ extern char ResourceIdStarCrossSheet;
 // Drawn by the blade rain and Sabre Dance.
 extern char ResourceIdCrossedDaggersSheet;
 #define RESOURCE_CROSSED_DAGGERS_SHEET ((Sint32)&ResourceIdCrossedDaggersSheet)
-// Drawn by the burst showers, the casting impacts and the stat boosts.
+// Colours for the burst showers, the casting impacts and the stat boosts.
 extern char ResourceIdGreyPaletteA;
 #define RESOURCE_GREY_PALETTE_A ((Sint32)&ResourceIdGreyPaletteA)
 // Drawn by Azul, the breaths, the casting impacts, Catastrophe, Charon, Coatlicue, Cruel Ruin,
@@ -332,7 +333,7 @@ extern char ResourceIdFireRingTexture;
 // family, Light Surge, Liquifier and Megiddo.
 extern char ResourceIdGlowBandTextureA;
 #define RESOURCE_GLOW_BAND_TEXTURE_A ((Sint32)&ResourceIdGlowBandTextureA)
-// Drawn by the bolt trail and the drain motes.
+// Colours for the bolt trail and the drain motes.
 extern char ResourceIdVioletPaletteC;
 #define RESOURCE_VIOLET_PALETTE_C ((Sint32)&ResourceIdVioletPaletteC)
 // Drawn by the burst showers and the Gasp family.
@@ -344,12 +345,14 @@ extern char ResourceIdFlameWallTexture;
 // Drawn by Atalanta.
 extern char ResourceIdLeafWarriorTiles;
 #define RESOURCE_LEAF_WARRIOR_TILES ((Sint32)&ResourceIdLeafWarriorTiles)
-// Drawn by the form changes.
+// Colours for the form changes.
 extern char ResourceIdOrangePaletteC;
 #define RESOURCE_ORANGE_PALETTE_C ((Sint32)&ResourceIdOrangePaletteC)
-extern char ResourceIdCometTexture; // directory row 0xd0
+// Drawn by Balm.
+extern char ResourceIdCometTexture;
 #define RESOURCE_COMET_TEXTURE ((Sint32)&ResourceIdCometTexture)
-extern char ResourceIdFeatherSheet; // directory row 0xd1
+// Drawn by Tinder and Phoenix.
+extern char ResourceIdFeatherSheet;
 #define RESOURCE_FEATHER_SHEET ((Sint32)&ResourceIdFeatherSheet)
 // Drawn by Zagan.
 extern char ResourceIdCrescentRowSheet;
@@ -464,10 +467,10 @@ extern char ResourceIdCloudPuffSheet;
 #define RESOURCE_CLOUD_PUFF_SHEET ((Sint32)&ResourceIdCloudPuffSheet)
 extern char ResourceIdFlameSheetA;
 #define RESOURCE_FLAME_SHEET_A ((Sint32)&ResourceIdFlameSheetA)
-// Drawn by the casting impacts, Flora, Megaera and the wind funnel.
+// Colours for the casting impacts, Flora, Megaera and the wind funnel.
 extern char ResourceIdTanPalette;
 #define RESOURCE_TAN_PALETTE ((Sint32)&ResourceIdTanPalette)
-// Drawn by the casting impacts.
+// Colours for the casting impacts.
 extern char ResourceIdVioletPaletteG;
 #define RESOURCE_VIOLET_PALETTE_G ((Sint32)&ResourceIdVioletPaletteG)
 extern char ResourceIdBlueBeastSheet;
@@ -562,8 +565,8 @@ extern char ResourceIdWhirlBeamSheet;
 // Drawn by Light Surge.
 extern char ResourceIdGlowOrbTexture;
 #define RESOURCE_GLOW_ORB_TEXTURE ((Sint32)&ResourceIdGlowOrbTexture)
-// Drawn by Catastrophe, Death Plunge, the element cards, the Gasp family, Light Surge, Trident and
-// Whiplash.
+// Colours for Catastrophe, Death Plunge, the element cards, the Gasp family, Light Surge, Trident
+// and Whiplash.
 extern char ResourceIdVioletPaletteF;
 #define RESOURCE_VIOLET_PALETTE_F ((Sint32)&ResourceIdVioletPaletteF)
 // Drawn by the geyser and the water column.
@@ -817,8 +820,10 @@ extern char ResourceIdKolimaForestBackdrop;
 #define RESOURCE_KOLIMA_FOREST_BACKDROP ((Sint32)&ResourceIdKolimaForestBackdrop)
 extern char ResourceIdTretTreeRoomsBackdrop;
 #define RESOURCE_TRET_TREE_ROOMS_BACKDROP ((Sint32)&ResourceIdTretTreeRoomsBackdrop)
-extern char ResourceIdRoomsBackdrop;
-#define RESOURCE_ROOMS_BACKDROP ((Sint32)&ResourceIdRoomsBackdrop)
+// A wooden storeroom of crates, a barrel and a red chest, The Broken Seal's backdrop for Vault's
+// and Lalivero's rooms; here only the credits' slideshow shows it.
+extern char ResourceIdStoreroomBackdrop;
+#define RESOURCE_STOREROOM_BACKDROP ((Sint32)&ResourceIdStoreroomBackdrop)
 extern char ResourceIdAltinPeakBackdrop;
 #define RESOURCE_ALTIN_PEAK_BACKDROP ((Sint32)&ResourceIdAltinPeakBackdrop)
 extern char ResourceIdTolbiShipDeckBackdrop;
@@ -835,7 +840,8 @@ extern char ResourceIdGrasslandBackdrop;
 #define RESOURCE_GRASSLAND_BACKDROP ((Sint32)&ResourceIdGrasslandBackdrop)
 extern char ResourceIdSolSanctumBackdrop;
 #define RESOURCE_SOL_SANCTUM_BACKDROP ((Sint32)&ResourceIdSolSanctumBackdrop)
-// Loaded by btTransitionRun; listed in SceneBattleBackgroundRules.
+// Serpent statues round a glowing pool under a starry sky: Mars Lighthouse's aerie, and the Doom
+// Dragon's battle, whose opening (btTransitionRun) sets it.
 extern char ResourceIdSerpentStarsBackdrop;
 #define RESOURCE_SERPENT_STARS_BACKDROP ((Sint32)&ResourceIdSerpentStarsBackdrop)
 // The battle background's star field (btElementGlowInitStarField): its sprites, and its colours,
@@ -845,7 +851,8 @@ extern char ResourceIdBlueRingSheet;
 // The colours of Mars's star field.
 extern char ResourceIdRedPaletteC;
 #define RESOURCE_RED_PALETTE_C ((Sint32)&ResourceIdRedPaletteC)
-// Drawn by Haures; listed in SceneBattleBackgroundRules.
+// A cave of blue rock: Dehkan Plateau's caves, the Yampi Desert's cave and Jupiter Lighthouse's
+// basement. Haures's summon draws it too.
 extern char ResourceIdMossCaveBackdrop;
 #define RESOURCE_MOSS_CAVE_BACKDROP ((Sint32)&ResourceIdMossCaveBackdrop)
 // The lava cave backdrop of the Valukar battle in the Yampi Desert Cave.
@@ -854,480 +861,13 @@ extern char ResourceIdLavaCaveBackdrop;
 // The beast-wall backdrop of the Flame Dragons' battle in the Mars Star room.
 extern char ResourceIdBeastWallBackdrop;
 #define RESOURCE_BEAST_WALL_BACKDROP ((Sint32)&ResourceIdBeastWallBackdrop)
-// Loaded by fdBattleBackgroundSelectForMap.
+// Mars Lighthouse's halls thawed: red brick round a dragon's face. Once the lighthouse thaws
+// (FLAG_MARS_LIGHTHOUSE_THAWED) it takes the frozen one's place.
 extern char ResourceIdDragonHallABackdrop;
 #define RESOURCE_DRAGON_HALL_A_BACKDROP ((Sint32)&ResourceIdDragonHallABackdrop)
-// Loaded by fdBattleBackgroundSelectForMap; listed in SceneBattleBackgroundRules.
+// Mars Lighthouse's halls frozen: the dragon's face in purple brick and blue ice.
 extern char ResourceIdDragonHallBBackdrop;
 #define RESOURCE_DRAGON_HALL_B_BACKDROP ((Sint32)&ResourceIdDragonHallBBackdrop)
-// Loaded by fdBattleBackgroundSelectForEnvironment.
-extern char ResourceIdGrasslandBBackdrop;
-#define RESOURCE_GRASSLAND_B_BACKDROP ((Sint32)&ResourceIdGrasslandBBackdrop)
-extern char ResourceIdRockyBeachBackdrop;
-#define RESOURCE_ROCKY_BEACH_BACKDROP ((Sint32)&ResourceIdRockyBeachBackdrop)
-// Loaded by fdBattleBackgroundSelectForEnvironment; listed in SceneBattleBackgroundRules.
-extern char ResourceIdDenseForestBackdrop;
-#define RESOURCE_DENSE_FOREST_BACKDROP ((Sint32)&ResourceIdDenseForestBackdrop)
-extern char ResourceIdShipDeckBackdrop;
-#define RESOURCE_SHIP_DECK_BACKDROP ((Sint32)&ResourceIdShipDeckBackdrop)
-// Loaded by fdBattleBackgroundSelectForEnvironment.
-extern char ResourceIdSnowfieldBBackdrop;
-#define RESOURCE_SNOWFIELD_B_BACKDROP ((Sint32)&ResourceIdSnowfieldBBackdrop)
-extern char ResourceIdBlizzardBackdrop;
-#define RESOURCE_BLIZZARD_BACKDROP ((Sint32)&ResourceIdBlizzardBackdrop)
-
-// The logos, the intro and the title screen.
-
-// Shown first by mnTitleShowPublisherLogo.
-extern char ResourceIdPublisherLogo;
-#define RESOURCE_PUBLISHER_LOGO ((Sint32)&ResourceIdPublisherLogo)
-// The Camelot logo mnTitleShowCamelotLogo shows after the publisher's.
-extern char ResourceIdCamelotLogo;
-#define RESOURCE_CAMELOT_LOGO ((Sint32)&ResourceIdCamelotLogo)
-// The title's lettering sprites and their colours, which scTitleLoadSprites loads into sprite
-// palette 15.
-extern char ResourceIdIntroTilesB;
-#define RESOURCE_INTRO_TILES_B ((Sint32)&ResourceIdIntroTilesB)
-// Loaded by scClearLoadBackground and scTitleLoadBackground.
-extern char ResourceIdLogoOnBlack;
-#define RESOURCE_LOGO_ON_BLACK ((Sint32)&ResourceIdLogoOnBlack)
-// Loaded by mnTitleIntroLoadPictureTiles.
-extern char ResourceIdIntroClouds;
-#define RESOURCE_INTRO_CLOUDS ((Sint32)&ResourceIdIntroClouds)
-// Loaded by mnTitleIntroUpdateLogo.
-extern char ResourceIdSubtitlePalette;
-#define RESOURCE_SUBTITLE_PALETTE ((Sint32)&ResourceIdSubtitlePalette)
-// Logo tiles mnTitleIntroUpdateLogo loads (LOAD_LOGO_TILES) as the logo assembles.
-extern char ResourceIdSubtitleA;
-#define RESOURCE_SUBTITLE_A ((Sint32)&ResourceIdSubtitleA)
-extern char ResourceIdSubtitleB;
-#define RESOURCE_SUBTITLE_B ((Sint32)&ResourceIdSubtitleB)
-extern char ResourceIdSubtitleC;
-#define RESOURCE_SUBTITLE_C ((Sint32)&ResourceIdSubtitleC)
-extern char ResourceIdSubtitleD;
-#define RESOURCE_SUBTITLE_D ((Sint32)&ResourceIdSubtitleD)
-// Loaded by mnTitleIntroShowLighthouse.
-extern char ResourceIdIntroLighthousePicture;
-#define RESOURCE_INTRO_LIGHTHOUSE_PICTURE ((Sint32)&ResourceIdIntroLighthousePicture)
-extern char ResourceIdIntroGullSprites;
-#define RESOURCE_INTRO_GULL_SPRITES ((Sint32)&ResourceIdIntroGullSprites)
-// Loaded by mnTitleShowTitleScreen.
-extern char ResourceIdTitleScreenPicture;
-#define RESOURCE_TITLE_SCREEN_PICTURE ((Sint32)&ResourceIdTitleScreenPicture)
-
-// Windows, menus and icons.
-
-// The window font and border tiles. syWindowLoadGraphics copies them into BG character block 0, and
-// mnGlyphDraw draws its glyphs from here.
-extern char ResourceIdWindowTiles;
-#define RESOURCE_WINDOW_TILES ((Sint32)&ResourceIdWindowTiles)
-// The command icons; an icon's number is also its name's in MsgCommandName
-// (mnCommandIconLoadIntoSlot).
-extern char ResourceIdCommandIcons;
-#define RESOURCE_COMMAND_ICONS ((Sint32)&ResourceIdCommandIcons)
-// Loaded by fdHeadingShow.
-extern char ResourceIdHeadings;
-#define RESOURCE_HEADINGS ((Sint32)&ResourceIdHeadings)
-// Loaded by mnNameEntryEditMemberName and mnNameCaretLoadIntoSlot.
-extern char ResourceIdNameCaretTiles;
-#define RESOURCE_NAME_CARET_TILES ((Sint32)&ResourceIdNameCaretTiles)
-// Loaded by mnIconCreateHandCursor, mnNameEntryEditMemberName, mnPointingHandLoadIntoSlot,
-// mnPointingHandLoadIntoFreeSlot and mnShopInitState.
-extern char ResourceIdUiIconTiles;
-#define RESOURCE_UI_ICON_TILES ((Sint32)&ResourceIdUiIconTiles)
-// Loaded by mnOpenBackdropScreen and mnShopInitState.
-extern char ResourceIdShopGemTiles;
-#define RESOURCE_SHOP_GEM_TILES ((Sint32)&ResourceIdShopGemTiles)
-// Loaded by mnLoadDjinnArrows.
-extern char ResourceIdItemMenuTilesA;
-#define RESOURCE_ITEM_MENU_TILES_A ((Sint32)&ResourceIdItemMenuTilesA)
-extern char ResourceIdItemMenuTilesB;
-#define RESOURCE_ITEM_MENU_TILES_B ((Sint32)&ResourceIdItemMenuTilesB)
-// The small up arrow beside a stat that equipping raises (mnLoadStatArrows and mnShopInitState).
-extern char ResourceIdMenuArrowTiles;
-#define RESOURCE_MENU_ARROW_TILES ((Sint32)&ResourceIdMenuArrowTiles)
-// The small down arrow beside a stat that equipping lowers.
-extern char ResourceIdMenuSmallDownArrowTiles;
-#define RESOURCE_MENU_SMALL_DOWN_ARROW_TILES ((Sint32)&ResourceIdMenuSmallDownArrowTiles)
-// Loaded by mnCursorCreate and mnShopInitState.
-extern char ResourceIdShopUpArrowTiles;
-#define RESOURCE_SHOP_UP_ARROW_TILES ((Sint32)&ResourceIdShopUpArrowTiles)
-extern char ResourceIdShopDownArrowTiles;
-#define RESOURCE_SHOP_DOWN_ARROW_TILES ((Sint32)&ResourceIdShopDownArrowTiles)
-// Loaded by mnIconLoadWithPalette.
-extern char ResourceIdIcons;
-#define RESOURCE_ICONS ((Sint32)&ResourceIdIcons)
-// Loaded by mnWindowShowFlashFrame and mnWindowStepSwellEffect.
-extern char ResourceIdWindowBorderFlash;
-#define RESOURCE_WINDOW_BORDER_FLASH ((Sint32)&ResourceIdWindowBorderFlash)
-// Loaded by mnSettingsMenuAnimateCursors.
-extern char ResourceIdShopCursorPictures;
-#define RESOURCE_SHOP_CURSOR_PICTURES ((Sint32)&ResourceIdShopCursorPictures)
-// Loaded by mnGlyphDraw.
-extern char ResourceIdSmallFont;
-#define RESOURCE_SMALL_FONT ((Sint32)&ResourceIdSmallFont)
-// Loaded by fdMapScreenUpdateMarkers.
-extern char ResourceIdWorldMapPicture;
-#define RESOURCE_WORLD_MAP_PICTURE ((Sint32)&ResourceIdWorldMapPicture)
-extern char ResourceIdWorldMapPictureLarge;
-#define RESOURCE_WORLD_MAP_PICTURE_LARGE ((Sint32)&ResourceIdWorldMapPictureLarge)
-
-// The World Map: its four graphics sets, its cells and its perspective view.
-
-// The colours of the world map's first graphics set (WorldMapGraphicsResources).
-extern char ResourceIdWorldMapPaletteA;
-#define RESOURCE_WORLD_MAP_PALETTE_A ((Sint32)&ResourceIdWorldMapPaletteA)
-// The world map's cell tiles attributes in its first graphics set (WorldMapGraphicsResources).
-extern char ResourceIdDefaultMetatileTilesAttributes;
-#define RESOURCE_DEFAULT_METATILE_TILES_ATTRIBUTES                                                 \
-    ((Sint32)&ResourceIdDefaultMetatileTilesAttributes)
-// The colours of the world map's third graphics set (WorldMapGraphicsResources).
-extern char ResourceIdWorldMapPaletteB;
-#define RESOURCE_WORLD_MAP_PALETTE_B ((Sint32)&ResourceIdWorldMapPaletteB)
-// The world map's tile offsets and packed tiles, read by fdWorldMapInitPerspective.
-extern char ResourceIdPerspectiveDataA;
-#define RESOURCE_PERSPECTIVE_DATA_A ((Sint32)&ResourceIdPerspectiveDataA)
-// Loaded by fdWorldMapInitPerspective, fdWorldMapLoadAreaGraphics and
-// fdWorldMapLoadDefaultMetatilesAndUpdateBlock.
-extern char ResourceIdDefaultMapMetatiles;
-#define RESOURCE_DEFAULT_MAP_METATILES ((Sint32)&ResourceIdDefaultMapMetatiles)
-// The tile animation of world map set A: a row of WorldMapGraphicsResources.
-extern char ResourceIdDefaultMapAnimation;
-#define RESOURCE_DEFAULT_MAP_ANIMATION ((Sint32)&ResourceIdDefaultMapAnimation)
-// Tiles 1 of 6 of world map set A, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesA1;
-#define RESOURCE_WORLD_MAP_TILES_A1 ((Sint32)&ResourceIdWorldMapTilesA1)
-// Tiles 2 of 6 of world map set A, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesA2;
-#define RESOURCE_WORLD_MAP_TILES_A2 ((Sint32)&ResourceIdWorldMapTilesA2)
-// Tiles 3 of 6 of world map set A, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesA3;
-#define RESOURCE_WORLD_MAP_TILES_A3 ((Sint32)&ResourceIdWorldMapTilesA3)
-// Tiles 4 of 6 of world map set A, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesA4;
-#define RESOURCE_WORLD_MAP_TILES_A4 ((Sint32)&ResourceIdWorldMapTilesA4)
-// Tiles 5 of 6 of world map set A, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesA5;
-#define RESOURCE_WORLD_MAP_TILES_A5 ((Sint32)&ResourceIdWorldMapTilesA5)
-// Tiles 6 of 6 of world map set A, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesA6;
-#define RESOURCE_WORLD_MAP_TILES_A6 ((Sint32)&ResourceIdWorldMapTilesA6)
-// The palette of world map set C, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapPaletteC;
-#define RESOURCE_WORLD_MAP_PALETTE_C ((Sint32)&ResourceIdWorldMapPaletteC)
-// The tile animation of world map set C, in DefaultMapAnimation's format: a row of
-// WorldMapGraphicsResources.
-extern char ResourceIdWorldMapAnimationC;
-#define RESOURCE_WORLD_MAP_ANIMATION_C ((Sint32)&ResourceIdWorldMapAnimationC)
-// The cell tiles attributes of world map set C, in DefaultMetatileTilesAttributes' format: a row of
-// WorldMapGraphicsResources.
-extern char ResourceIdWorldMapMetatileTilesAttributesC;
-#define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_C                                             \
-    ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesC)
-// Tiles 1 of 6 of world map set C, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesC1;
-#define RESOURCE_WORLD_MAP_TILES_C1 ((Sint32)&ResourceIdWorldMapTilesC1)
-// Tiles 2 of 6 of world map set C, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesC2;
-#define RESOURCE_WORLD_MAP_TILES_C2 ((Sint32)&ResourceIdWorldMapTilesC2)
-// Tiles 3 of 6 of world map set C, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesC3;
-#define RESOURCE_WORLD_MAP_TILES_C3 ((Sint32)&ResourceIdWorldMapTilesC3)
-// Tiles 4 of 6 of world map set C, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesC4;
-#define RESOURCE_WORLD_MAP_TILES_C4 ((Sint32)&ResourceIdWorldMapTilesC4)
-// Tiles 5 of 6 of world map set C, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesC5;
-#define RESOURCE_WORLD_MAP_TILES_C5 ((Sint32)&ResourceIdWorldMapTilesC5)
-// Tiles 6 of 6 of world map set C, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesC6;
-#define RESOURCE_WORLD_MAP_TILES_C6 ((Sint32)&ResourceIdWorldMapTilesC6)
-// The tile animation of world map set B, in DefaultMapAnimation's format: a row of
-// WorldMapGraphicsResources.
-extern char ResourceIdWorldMapAnimationB;
-#define RESOURCE_WORLD_MAP_ANIMATION_B ((Sint32)&ResourceIdWorldMapAnimationB)
-// The cell tiles attributes of world map set B, in DefaultMetatileTilesAttributes' format: a row of
-// WorldMapGraphicsResources.
-extern char ResourceIdWorldMapMetatileTilesAttributesB;
-#define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_B                                             \
-    ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesB)
-// Tiles 1 of 6 of world map set B, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesB1;
-#define RESOURCE_WORLD_MAP_TILES_B1 ((Sint32)&ResourceIdWorldMapTilesB1)
-// Tiles 2 of 6 of world map set B, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesB2;
-#define RESOURCE_WORLD_MAP_TILES_B2 ((Sint32)&ResourceIdWorldMapTilesB2)
-// Tiles 3 of 6 of world map set B, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesB3;
-#define RESOURCE_WORLD_MAP_TILES_B3 ((Sint32)&ResourceIdWorldMapTilesB3)
-// Tiles 4 of 6 of world map set B, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesB4;
-#define RESOURCE_WORLD_MAP_TILES_B4 ((Sint32)&ResourceIdWorldMapTilesB4)
-// Tiles 5 of 6 of world map set B, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesB5;
-#define RESOURCE_WORLD_MAP_TILES_B5 ((Sint32)&ResourceIdWorldMapTilesB5)
-// Tiles 6 of 6 of world map set B, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesB6;
-#define RESOURCE_WORLD_MAP_TILES_B6 ((Sint32)&ResourceIdWorldMapTilesB6)
-// The palette of world map set D, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapPaletteD;
-#define RESOURCE_WORLD_MAP_PALETTE_D ((Sint32)&ResourceIdWorldMapPaletteD)
-// The tile animation of world map set D, in DefaultMapAnimation's format: a row of
-// WorldMapGraphicsResources.
-extern char ResourceIdWorldMapAnimationD;
-#define RESOURCE_WORLD_MAP_ANIMATION_D ((Sint32)&ResourceIdWorldMapAnimationD)
-// The cell tiles attributes of world map set D, in DefaultMetatileTilesAttributes' format: a row of
-// WorldMapGraphicsResources.
-extern char ResourceIdWorldMapMetatileTilesAttributesD;
-#define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_D                                             \
-    ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesD)
-// Tiles 1 of 6 of world map set D, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesD1;
-#define RESOURCE_WORLD_MAP_TILES_D1 ((Sint32)&ResourceIdWorldMapTilesD1)
-// Tiles 2 of 6 of world map set D, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesD2;
-#define RESOURCE_WORLD_MAP_TILES_D2 ((Sint32)&ResourceIdWorldMapTilesD2)
-// Tiles 3 of 6 of world map set D, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesD3;
-#define RESOURCE_WORLD_MAP_TILES_D3 ((Sint32)&ResourceIdWorldMapTilesD3)
-// Tiles 4 of 6 of world map set D, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesD4;
-#define RESOURCE_WORLD_MAP_TILES_D4 ((Sint32)&ResourceIdWorldMapTilesD4)
-// Tiles 5 of 6 of world map set D, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesD5;
-#define RESOURCE_WORLD_MAP_TILES_D5 ((Sint32)&ResourceIdWorldMapTilesD5)
-// Tiles 6 of 6 of world map set D, a row of WorldMapGraphicsResources.
-extern char ResourceIdWorldMapTilesD6;
-#define RESOURCE_WORLD_MAP_TILES_D6 ((Sint32)&ResourceIdWorldMapTilesD6)
-// Loaded by fdWorldMapInitPerspective.
-extern char ResourceIdDefaultMapEntrances;
-#define RESOURCE_DEFAULT_MAP_ENTRANCES ((Sint32)&ResourceIdDefaultMapEntrances)
-
-// Field effects: the field Psynergy and the scenes' own effects.
-
-// Loaded by fdParticleBurstStart.
-extern char ResourceIdLeaves;
-#define RESOURCE_LEAVES ((Sint32)&ResourceIdLeaves)
-// Loaded by fdActorAppearInSparks, fdPsynergyEndRing and fdPsynergyLash.
-extern char ResourceIdSparkleFade;
-#define RESOURCE_SPARKLE_FADE ((Sint32)&ResourceIdSparkleFade)
-// Loaded by scGabombaStatueStartClock.
-extern char ResourceIdClockDigits;
-#define RESOURCE_CLOCK_DIGITS ((Sint32)&ResourceIdClockDigits)
-// Loaded by scAirsRockWhirlwindClearsFog, scAirsRockWhirlwindClearsWall and
-// scShamanVillageBlowAwaySand.
-extern char ResourceIdWhirlwindMap;
-#define RESOURCE_WHIRLWIND_MAP ((Sint32)&ResourceIdWhirlwindMap)
-extern char ResourceIdWhirlwindTiles;
-#define RESOURCE_WHIRLWIND_TILES ((Sint32)&ResourceIdWhirlwindTiles)
-// Whirlwind's picture is drawn on BG0, the windows' layer: its tiles, two rows of
-// WHIRLWIND_ROW_TILES (the top halves, then the bottom ones), go over BG tiles WHIRLWIND_TOP_TILE
-// and WHIRLWIND_BOTTOM_TILE of character block 3, and its map, WHIRLWIND_MAP_WIDTH by
-// WHIRLWIND_MAP_HEIGHT cells numbering them from WHIRLWIND_MAP_FIRST_TILE, into the windows' screen
-// block, whose other entries take WHIRLWIND_FILL_TILE.
-#define WHIRLWIND_ROW_TILES      26
-#define WHIRLWIND_TOP_TILE       320
-#define WHIRLWIND_BOTTOM_TILE    352
-#define WHIRLWIND_MAP_FIRST_TILE 512
-#define WHIRLWIND_MAP_WIDTH      16
-#define WHIRLWIND_MAP_HEIGHT     18
-#define WHIRLWIND_FILL_TILE      16
-// Whirlwind's sway (field/field_effect_wave_scroll.c): each line of its picture swings by half its
-// height above WAVE_SCROLL_CALM_LINE, the picture's foot, and a line swung past WAVE_SCROLL_MAX
-// pixels one way or WAVE_SCROLL_MIN the other is pulled back by as much.
-#define WAVE_SCROLL_CALM_LINE    (WHIRLWIND_MAP_HEIGHT * 8)
-#define WAVE_SCROLL_MAX          56
-#define WAVE_SCROLL_MIN          (-64)
-// Loaded by scAirsRockInsideWakeHallStatue, scAirsRockInsideWakeVialChestStatue,
-// scAirsRockWhirlwindOpensTheTop and scJupiterLighthouseFlashSky.
-extern char ResourceIdLightningMap;
-#define RESOURCE_LIGHTNING_MAP ((Sint32)&ResourceIdLightningMap)
-extern char ResourceIdLightningTiles;
-#define RESOURCE_LIGHTNING_TILES ((Sint32)&ResourceIdLightningTiles)
-// Loaded by scChampaCliffCavesStartFlash, fdPsynergyBurst, scLohoFireCannon and
-// scNorthernReachesShatterIceWall.
-extern char ResourceIdFieldEffectExplosion;
-#define RESOURCE_FIELD_EFFECT_EXPLOSION ((Sint32)&ResourceIdFieldEffectExplosion)
-// Loaded by ChampaCliffCavesLoadDisc, fdPsynergyBurst, fdPsynergyParch and fdPsynergyPound.
-extern char ResourceIdGlowDisc;
-#define RESOURCE_GLOW_DISC ((Sint32)&ResourceIdGlowDisc)
-// Loaded by scNorthernReachesShatterIceWall.
-extern char ResourceIdFieldEffectIceShard;
-#define RESOURCE_FIELD_EFFECT_ICE_SHARD ((Sint32)&ResourceIdFieldEffectIceShard)
-// Loaded by scEasternAlhafraStartFallingRocks, scMagmaRockInsideStartFallingRocks,
-// scMagmaRockStartFallingRocks, scProxStartFallingRocks, dbPsynergyTest2StartRocks and
-// scTundariaTowerStartFallingRocks.
-extern char ResourceIdFallingRock;
-#define RESOURCE_FALLING_ROCK ((Sint32)&ResourceIdFallingRock)
-// Loaded by fdPsynergyBlaze, fdPsynergyEndSand, fdPsynergySand, fdPsynergyScoop and
-// scVenusLighthouseEntranceStartDust.
-extern char ResourceIdDustPuffA;
-#define RESOURCE_DUST_PUFF_A ((Sint32)&ResourceIdDustPuffA)
-// Loaded by scJupiterLighthouseStartSparkRing, fdTeleportPlaySparks and fdTeleportPlayWhirl.
-extern char ResourceIdColouredOrbs;
-#define RESOURCE_COLOURED_ORBS ((Sint32)&ResourceIdColouredOrbs)
-// Loaded by fdPsynergyLash, fdPsynergyRing and scJupiterLighthouseStartBeam.
-extern char ResourceIdStarSparkleFade;
-#define RESOURCE_STAR_SPARKLE_FADE ((Sint32)&ResourceIdStarSparkleFade)
-// Loaded by fdPsynergyGrindOnTarget.
-extern char ResourceIdWaterSplash;
-#define RESOURCE_WATER_SPLASH ((Sint32)&ResourceIdWaterSplash)
-// Loaded by fdPsynergyHover.
-extern char ResourceIdRingOrb;
-#define RESOURCE_RING_ORB ((Sint32)&ResourceIdRingOrb)
-// The two 8x8 tiles of the sprites Tremor shakes (FieldEffectShakeTiles), loaded by
-// fdPsynergyTremorOnTarget.
-extern char ResourceIdShakeTiles;
-#define RESOURCE_SHAKE_TILES ((Sint32)&ResourceIdShakeTiles)
-// Loaded by scChampaCliffCavesLoadColumn.
-extern char ResourceIdFireColumn;
-#define RESOURCE_FIRE_COLUMN ((Sint32)&ResourceIdFireColumn)
-// Loaded by scJupiterLighthouseStartBeam.
-extern char ResourceIdGoldenTrident;
-#define RESOURCE_GOLDEN_TRIDENT ((Sint32)&ResourceIdGoldenTrident)
-// Loaded by scShamanVillageLoadLettering.
-extern char ResourceIdLetteringBanner;
-#define RESOURCE_LETTERING_BANNER ((Sint32)&ResourceIdLetteringBanner)
-// Loaded by fdPsynergyBlaze.
-extern char ResourceIdRedFlameBurst;
-#define RESOURCE_RED_FLAME_BURST ((Sint32)&ResourceIdRedFlameBurst)
-extern char ResourceIdVioletFlameBurst;
-#define RESOURCE_VIOLET_FLAME_BURST ((Sint32)&ResourceIdVioletFlameBurst)
-extern char ResourceIdYellowFlameBurst;
-#define RESOURCE_YELLOW_FLAME_BURST ((Sint32)&ResourceIdYellowFlameBurst)
-extern char ResourceIdBlueFlameBurst;
-#define RESOURCE_BLUE_FLAME_BURST ((Sint32)&ResourceIdBlueFlameBurst)
-// Loaded by fdPsynergyParch.
-extern char ResourceIdWhitePuff;
-#define RESOURCE_WHITE_PUFF ((Sint32)&ResourceIdWhitePuff)
-// Loaded by fdPsynergyPound.
-extern char ResourceIdGoldStar;
-#define RESOURCE_GOLD_STAR ((Sint32)&ResourceIdGoldStar)
-// Loaded by fdPsynergyArrow.
-extern char ResourceIdBowDraw;
-#define RESOURCE_BOW_DRAW ((Sint32)&ResourceIdBowDraw)
-extern char ResourceIdFlamingArrow;
-#define RESOURCE_FLAMING_ARROW ((Sint32)&ResourceIdFlamingArrow)
-// Loaded by fdPsynergyScoop.
-extern char ResourceIdDustPuffB;
-#define RESOURCE_DUST_PUFF_B ((Sint32)&ResourceIdDustPuffB)
-extern char ResourceIdWhiteSparkle;
-#define RESOURCE_WHITE_SPARKLE ((Sint32)&ResourceIdWhiteSparkle)
-extern char ResourceIdScoopEarth;
-#define RESOURCE_SCOOP_EARTH ((Sint32)&ResourceIdScoopEarth)
-// Loaded by fdSummonTabletPlayRunes.
-extern char ResourceIdRunes;
-#define RESOURCE_RUNES ((Sint32)&ResourceIdRunes)
-extern char ResourceIdPebbles;
-#define RESOURCE_PEBBLES ((Sint32)&ResourceIdPebbles)
-// Loaded by fdPsynergyRing.
-extern char ResourceIdRingArcs;
-#define RESOURCE_RING_ARCS ((Sint32)&ResourceIdRingArcs)
-extern char ResourceIdRingWaves;
-#define RESOURCE_RING_WAVES ((Sint32)&ResourceIdRingWaves)
-
-// Lucky Dice, Lucky Wheels and Super Lucky Dice.
-
-// The Lucky Dice board, with its colours, on the background (fdLuckyDiceRun).
-extern char ResourceIdLuckyDiceBoard;
-#define RESOURCE_LUCKY_DICE_BOARD ((Sint32)&ResourceIdLuckyDiceBoard)
-// The Lucky Dice sprites and their colours (fdLuckyDiceRun).
-extern char ResourceIdLuckyDiceSprites;
-#define RESOURCE_LUCKY_DICE_SPRITES ((Sint32)&ResourceIdLuckyDiceSprites)
-// Loaded by fdLuckyWheelsRun.
-extern char ResourceIdSlotsMachinePicture;
-#define RESOURCE_SLOTS_MACHINE_PICTURE ((Sint32)&ResourceIdSlotsMachinePicture)
-extern char ResourceIdSlotsIcons;
-#define RESOURCE_SLOTS_ICONS ((Sint32)&ResourceIdSlotsIcons)
-extern char ResourceIdSlotsJackpotBanner;
-#define RESOURCE_SLOTS_JACKPOT_BANNER ((Sint32)&ResourceIdSlotsJackpotBanner)
-// Super Lucky Dice's dome, its dice and its digits and banners (fdSuperLuckyDiceRun).
-extern char ResourceIdSlotsDomePicture;
-#define RESOURCE_SLOTS_DOME_PICTURE ((Sint32)&ResourceIdSlotsDomePicture)
-extern char ResourceIdDiceFaces;
-#define RESOURCE_DICE_FACES ((Sint32)&ResourceIdDiceFaces)
-extern char ResourceIdSlotsSmallDoubleUpBanner;
-#define RESOURCE_SLOTS_SMALL_DOUBLE_UP_BANNER ((Sint32)&ResourceIdSlotsSmallDoubleUpBanner)
-extern char ResourceIdSlotsFinalGameBanner;
-#define RESOURCE_SLOTS_FINAL_GAME_BANNER ((Sint32)&ResourceIdSlotsFinalGameBanner)
-extern char ResourceIdSlotsOrangeDigits;
-#define RESOURCE_SLOTS_ORANGE_DIGITS ((Sint32)&ResourceIdSlotsOrangeDigits)
-extern char ResourceIdSlotsTimesSign;
-#define RESOURCE_SLOTS_TIMES_SIGN ((Sint32)&ResourceIdSlotsTimesSign)
-extern char ResourceIdSlotsPinkDigits;
-#define RESOURCE_SLOTS_PINK_DIGITS ((Sint32)&ResourceIdSlotsPinkDigits)
-extern char ResourceIdSlotsHigherBanner;
-#define RESOURCE_SLOTS_HIGHER_BANNER ((Sint32)&ResourceIdSlotsHigherBanner)
-extern char ResourceIdSlotsLowerBanner;
-#define RESOURCE_SLOTS_LOWER_BANNER ((Sint32)&ResourceIdSlotsLowerBanner)
-extern char ResourceIdSlotsYouLoseBanner;
-#define RESOURCE_SLOTS_YOU_LOSE_BANNER ((Sint32)&ResourceIdSlotsYouLoseBanner)
-extern char ResourceIdSlotsYouWinBanner;
-#define RESOURCE_SLOTS_YOU_WIN_BANNER ((Sint32)&ResourceIdSlotsYouWinBanner)
-extern char ResourceIdSlotsOnePairBanner;
-#define RESOURCE_SLOTS_ONE_PAIR_BANNER ((Sint32)&ResourceIdSlotsOnePairBanner)
-extern char ResourceIdSlotsTwoPairBanner;
-#define RESOURCE_SLOTS_TWO_PAIR_BANNER ((Sint32)&ResourceIdSlotsTwoPairBanner)
-extern char ResourceIdSlotsTripleBanner;
-#define RESOURCE_SLOTS_TRIPLE_BANNER ((Sint32)&ResourceIdSlotsTripleBanner)
-extern char ResourceIdSlotsPerfectBanner;
-#define RESOURCE_SLOTS_PERFECT_BANNER ((Sint32)&ResourceIdSlotsPerfectBanner)
-extern char ResourceIdSlotsGreenDigits;
-#define RESOURCE_SLOTS_GREEN_DIGITS ((Sint32)&ResourceIdSlotsGreenDigits)
-extern char ResourceIdSlotsDoubleUpBanner;
-#define RESOURCE_SLOTS_DOUBLE_UP_BANNER ((Sint32)&ResourceIdSlotsDoubleUpBanner)
-extern char ResourceIdSlotsCashOutBanner;
-#define RESOURCE_SLOTS_CASH_OUT_BANNER ((Sint32)&ResourceIdSlotsCashOutBanner)
-
-// The ending and the credits.
-
-// The green panel inside the epilogue's portrait frame (EpilogueLoadNamePanel).
-extern char ResourceIdGreenPanel;
-#define RESOURCE_GREEN_PANEL ((Sint32)&ResourceIdGreenPanel)
-// The ending's pictures, each 512 pixels wide, which the epilogue pans across under its lines
-// (mnEndingImageShow). The first: three men on a cliff above the plain by day.
-extern char ResourceIdEndingCliffDayPicture;
-#define RESOURCE_ENDING_CLIFF_DAY_PICTURE ((Sint32)&ResourceIdEndingCliffDayPicture)
-// The three on the cliff at sunset.
-extern char ResourceIdEndingCliffSunsetPicture;
-#define RESOURCE_ENDING_CLIFF_SUNSET_PICTURE ((Sint32)&ResourceIdEndingCliffSunsetPicture)
-// The villagers among autumn trees, Dora alone on the right.
-extern char ResourceIdEndingVillagersPictureA;
-#define RESOURCE_ENDING_VILLAGERS_PICTURE_A ((Sint32)&ResourceIdEndingVillagersPictureA)
-// The embrace, held until a button is pressed.
-extern char ResourceIdEndingEmbracePicture;
-#define RESOURCE_ENDING_EMBRACE_PICTURE ((Sint32)&ResourceIdEndingEmbracePicture)
-// The party together, panned along.
-extern char ResourceIdEndingReunionPicture;
-#define RESOURCE_ENDING_REUNION_PICTURE ((Sint32)&ResourceIdEndingReunionPicture)
-// The plain at sunset.
-extern char ResourceIdEndingSunsetPlainPicture;
-#define RESOURCE_ENDING_SUNSET_PLAIN_PICTURE ((Sint32)&ResourceIdEndingSunsetPlainPicture)
-// The plain at sunset, with "The End" in each language.
-extern char ResourceIdEndingTheEndPicture;
-#define RESOURCE_ENDING_THE_END_PICTURE ((Sint32)&ResourceIdEndingTheEndPicture)
-
-// Data that is no picture.
-
-// The build's date and time as text, different in each edition; syCopyBuildStamp copies it into
-// BuildStampWork.
-extern char ResourceIdBuildStamp;
-#define RESOURCE_BUILD_STAMP ((Sint32)&ResourceIdBuildStamp)
-// Stub tables, which the title, the credits and the dice and wheel games hand to
-// syResourceReservedNoOperation, which ignores them.
-extern char ResourceIdTitleStubs;
-#define RESOURCE_TITLE_STUBS ((Sint32)&ResourceIdTitleStubs)
-extern char ResourceIdCreditsStubs;
-#define RESOURCE_CREDITS_STUBS ((Sint32)&ResourceIdCreditsStubs)
-extern char ResourceIdBattleEffectStubs;
-#define RESOURCE_BATTLE_EFFECT_STUBS ((Sint32)&ResourceIdBattleEffectStubs)
-// The sprites' animation data, which the debug sprite viewer passes to a stub (fdSpriteViewerRun).
-extern char ResourceIdSpriteMetadata;
-#define RESOURCE_SPRITE_METADATA ((Sint32)&ResourceIdSpriteMetadata)
-// Loaded by fdTileMapConvertBuffer.
-extern char ResourceIdEmptyMap;
-#define RESOURCE_EMPTY_MAP ((Sint32)&ResourceIdEmptyMap)
-
 // The battle backdrops that SceneBattleBackgroundRules chooses, named by their pictures.
 extern char ResourceIdCanyonMeadowBackdrop;
 #define RESOURCE_CANYON_MEADOW_BACKDROP ((Sint32)&ResourceIdCanyonMeadowBackdrop)
@@ -1387,30 +927,476 @@ extern char ResourceIdGorgePoolBackdrop;
 #define RESOURCE_GORGE_POOL_BACKDROP ((Sint32)&ResourceIdGorgePoolBackdrop)
 extern char ResourceIdSpikeHallBackdrop;
 #define RESOURCE_SPIKE_HALL_BACKDROP ((Sint32)&ResourceIdSpikeHallBackdrop)
+// The World Map's backdrops by the ground the party stands on
+// (fdBattleBackgroundSelectForEnvironment): trees on a green plain below the mountains,
+extern char ResourceIdGrasslandBBackdrop;
+#define RESOURCE_GRASSLAND_B_BACKDROP ((Sint32)&ResourceIdGrasslandBBackdrop)
+// rocks on a sandy shore, for the beaches and the shallows,
+extern char ResourceIdRockyBeachBackdrop;
+#define RESOURCE_ROCKY_BEACH_BACKDROP ((Sint32)&ResourceIdRockyBeachBackdrop)
+// a thick wood of tall trees, for the forests and Venus Lighthouse's entrance,
+extern char ResourceIdDenseForestBackdrop;
+#define RESOURCE_DENSE_FOREST_BACKDROP ((Sint32)&ResourceIdDenseForestBackdrop)
+// a ship's deck under a blue sky, for the sea and any ground not listed, and for Alhafra, the
+// Northern Reaches and the Lemurian ship's main deck,
+extern char ResourceIdShipDeckBackdrop;
+#define RESOURCE_SHIP_DECK_BACKDROP ((Sint32)&ResourceIdShipDeckBackdrop)
+// bare trees on a snowfield, for the snowfields and snowy forests,
+extern char ResourceIdSnowfieldBBackdrop;
+#define RESOURCE_SNOWFIELD_B_BACKDROP ((Sint32)&ResourceIdSnowfieldBBackdrop)
+// and the same snowfield in a blizzard.
+extern char ResourceIdBlizzardBackdrop;
+#define RESOURCE_BLIZZARD_BACKDROP ((Sint32)&ResourceIdBlizzardBackdrop)
+
+// The logos, the intro and the title screen.
+
+// Shown first by mnTitleShowPublisherLogo.
+extern char ResourceIdPublisherLogo;
+#define RESOURCE_PUBLISHER_LOGO ((Sint32)&ResourceIdPublisherLogo)
+// The Camelot logo mnTitleShowCamelotLogo shows after the publisher's.
+extern char ResourceIdCamelotLogo;
+#define RESOURCE_CAMELOT_LOGO ((Sint32)&ResourceIdCamelotLogo)
+// The "To Be Continued" lettering (title/to_be_continued.png) and its colours, which
+// scTitleLoadSprites loads into sprite palette 15.
+extern char ResourceIdToBeContinued;
+#define RESOURCE_TO_BE_CONTINUED ((Sint32)&ResourceIdToBeContinued)
+// The Golden Sun logo and its copyright line on black, on the title scene and the File Screen.
+extern char ResourceIdLogoOnBlack;
+#define RESOURCE_LOGO_ON_BLACK ((Sint32)&ResourceIdLogoOnBlack)
+// The intro's two layers of clouds and the lettering of its opening cards ("Camelot presents",
+// "Golden Sun", "Book Two"), with their colours.
+extern char ResourceIdIntroClouds;
+#define RESOURCE_INTRO_CLOUDS ((Sint32)&ResourceIdIntroClouds)
+// The colours of the "The Lost Age" lettering below, which appears in four steps from a blur.
+extern char ResourceIdSubtitlePalette;
+#define RESOURCE_SUBTITLE_PALETTE ((Sint32)&ResourceIdSubtitlePalette)
+// Logo tiles mnTitleIntroUpdateLogo loads (LOAD_LOGO_TILES) as the logo assembles.
+extern char ResourceIdSubtitleA;
+#define RESOURCE_SUBTITLE_A ((Sint32)&ResourceIdSubtitleA)
+extern char ResourceIdSubtitleB;
+#define RESOURCE_SUBTITLE_B ((Sint32)&ResourceIdSubtitleB)
+extern char ResourceIdSubtitleC;
+#define RESOURCE_SUBTITLE_C ((Sint32)&ResourceIdSubtitleC)
+extern char ResourceIdSubtitleD;
+#define RESOURCE_SUBTITLE_D ((Sint32)&ResourceIdSubtitleD)
+// The intro's mountain valley with a lighthouse rising from it, and the gulls that fly across it.
+extern char ResourceIdIntroLighthousePicture;
+#define RESOURCE_INTRO_LIGHTHOUSE_PICTURE ((Sint32)&ResourceIdIntroLighthousePicture)
+extern char ResourceIdIntroGullSprites;
+#define RESOURCE_INTRO_GULL_SPRITES ((Sint32)&ResourceIdIntroGullSprites)
+// The title screen: the Golden Sun The Lost Age logo over the valley and its lighthouse.
+extern char ResourceIdTitleScreenPicture;
+#define RESOURCE_TITLE_SCREEN_PICTURE ((Sint32)&ResourceIdTitleScreenPicture)
+
+// Windows, menus and icons.
+
+// The window font and border tiles. syWindowLoadGraphics copies them into BG character block 0, and
+// mnGlyphDraw draws its glyphs from here.
+extern char ResourceIdWindowTiles;
+#define RESOURCE_WINDOW_TILES ((Sint32)&ResourceIdWindowTiles)
+// The command icons; an icon's number is also its name's in MsgCommandName
+// (mnCommandIconLoadIntoSlot).
+extern char ResourceIdCommandIcons;
+#define RESOURCE_COMMAND_ICONS ((Sint32)&ResourceIdCommandIcons)
+// Place headings in Japanese lettering on a blue banner ("Gimmick Test", "Mercury Lighthouse"),
+// which only an unused routine (fdHeadingShow) draws.
+extern char ResourceIdHeadings;
+#define RESOURCE_HEADINGS ((Sint32)&ResourceIdHeadings)
+// The red pencil that marks the letter being written on the name and password screens.
+extern char ResourceIdNameCaretTiles;
+#define RESOURCE_NAME_CARET_TILES ((Sint32)&ResourceIdNameCaretTiles)
+// The white pointing hand: the menus' cursor, the name screen's and the shops'.
+extern char ResourceIdUiIconTiles;
+#define RESOURCE_UI_ICON_TILES ((Sint32)&ResourceIdUiIconTiles)
+// The green and gold gem, in the shops and the Djinn menu.
+extern char ResourceIdShopGemTiles;
+#define RESOURCE_SHOP_GEM_TILES ((Sint32)&ResourceIdShopGemTiles)
+// The Djinn menu's up and down arrows, a red one and a blue one.
+extern char ResourceIdDjinnArrowUpTiles;
+#define RESOURCE_DJINN_ARROW_UP_TILES ((Sint32)&ResourceIdDjinnArrowUpTiles)
+extern char ResourceIdDjinnArrowDownTiles;
+#define RESOURCE_DJINN_ARROW_DOWN_TILES ((Sint32)&ResourceIdDjinnArrowDownTiles)
+// The small up arrow beside a stat that equipping raises (mnLoadStatArrows and mnShopInitState).
+extern char ResourceIdMenuArrowTiles;
+#define RESOURCE_MENU_ARROW_TILES ((Sint32)&ResourceIdMenuArrowTiles)
+// The small down arrow beside a stat that equipping lowers.
+extern char ResourceIdMenuSmallDownArrowTiles;
+#define RESOURCE_MENU_SMALL_DOWN_ARROW_TILES ((Sint32)&ResourceIdMenuSmallDownArrowTiles)
+// The big green up and down arrows beside the menus' party row and the shops' lists.
+extern char ResourceIdShopUpArrowTiles;
+#define RESOURCE_SHOP_UP_ARROW_TILES ((Sint32)&ResourceIdShopUpArrowTiles)
+extern char ResourceIdShopDownArrowTiles;
+#define RESOURCE_SHOP_DOWN_ARROW_TILES ((Sint32)&ResourceIdShopDownArrowTiles)
+// The portraits of the message windows, each with its 16 colours (mnIconLoadWithPalette): the
+// party, the people they meet and the Djinn.
+extern char ResourceIdIcons;
+#define RESOURCE_ICONS ((Sint32)&ResourceIdIcons)
+// The frames of the window border's flash, green and silver, as a window swells open
+// (mnWindowShowFlashFrame).
+extern char ResourceIdWindowBorderFlash;
+#define RESOURCE_WINDOW_BORDER_FLASH ((Sint32)&ResourceIdWindowBorderFlash)
+// The eight pictures of the turning diamond that marks the settings menu's sliders
+// (mnSettingsMenuAnimateCursors).
+extern char ResourceIdShopCursorPictures;
+#define RESOURCE_SHOP_CURSOR_PICTURES ((Sint32)&ResourceIdShopCursorPictures)
+// The small 8-pixel font of letters, kana and digits that window sprites are written in
+// (mnGlyphDraw).
+extern char ResourceIdSmallFont;
+#define RESOURCE_SMALL_FONT ((Sint32)&ResourceIdSmallFont)
+// The map screen's pictures of the world (fdMapScreenDraw): the whole world, shown while it is
+// centred, and the larger one it scrolls over.
+extern char ResourceIdWorldMapPicture;
+#define RESOURCE_WORLD_MAP_PICTURE ((Sint32)&ResourceIdWorldMapPicture)
+extern char ResourceIdWorldMapPictureLarge;
+#define RESOURCE_WORLD_MAP_PICTURE_LARGE ((Sint32)&ResourceIdWorldMapPictureLarge)
+
+// The World Map: its four graphics sets, the rows of WorldMapGraphicsResources that the region the
+// party is in chooses (each a palette, a tile animation, its metatiles' tile attributes and six
+// banks of tiles), its metatiles and entrances, and its perspective view.
+
+// The default set's colours and tile attributes, for the green lands, deserts and mountains.
+extern char ResourceIdWorldMapPaletteA;
+#define RESOURCE_WORLD_MAP_PALETTE_A ((Sint32)&ResourceIdWorldMapPaletteA)
+extern char ResourceIdDefaultMetatileTilesAttributes;
+#define RESOURCE_DEFAULT_METATILE_TILES_ATTRIBUTES                                                 \
+    ((Sint32)&ResourceIdDefaultMetatileTilesAttributes)
+// The tropical set's colours, for the palm-covered islands at the world's edges.
+extern char ResourceIdWorldMapPaletteB;
+#define RESOURCE_WORLD_MAP_PALETTE_B ((Sint32)&ResourceIdWorldMapPaletteB)
+// The world map's tile offsets and packed tiles, read by fdWorldMapInitPerspective.
+extern char ResourceIdPerspectiveDataA;
+#define RESOURCE_PERSPECTIVE_DATA_A ((Sint32)&ResourceIdPerspectiveDataA)
+// The World Map's metatiles, decoded into the map grid's buffer as the world map is set up and as
+// its graphics set changes.
+extern char ResourceIdDefaultMapMetatiles;
+#define RESOURCE_DEFAULT_MAP_METATILES ((Sint32)&ResourceIdDefaultMapMetatiles)
+// The default set's tile animation and tiles.
+extern char ResourceIdDefaultMapAnimation;
+#define RESOURCE_DEFAULT_MAP_ANIMATION ((Sint32)&ResourceIdDefaultMapAnimation)
+extern char ResourceIdWorldMapTilesA1;
+#define RESOURCE_WORLD_MAP_TILES_A1 ((Sint32)&ResourceIdWorldMapTilesA1)
+extern char ResourceIdWorldMapTilesA2;
+#define RESOURCE_WORLD_MAP_TILES_A2 ((Sint32)&ResourceIdWorldMapTilesA2)
+extern char ResourceIdWorldMapTilesA3;
+#define RESOURCE_WORLD_MAP_TILES_A3 ((Sint32)&ResourceIdWorldMapTilesA3)
+extern char ResourceIdWorldMapTilesA4;
+#define RESOURCE_WORLD_MAP_TILES_A4 ((Sint32)&ResourceIdWorldMapTilesA4)
+extern char ResourceIdWorldMapTilesA5;
+#define RESOURCE_WORLD_MAP_TILES_A5 ((Sint32)&ResourceIdWorldMapTilesA5)
+extern char ResourceIdWorldMapTilesA6;
+#define RESOURCE_WORLD_MAP_TILES_A6 ((Sint32)&ResourceIdWorldMapTilesA6)
+// The snowfield set, for Kalt Island, the Northern Reaches and Tundaria.
+extern char ResourceIdWorldMapPaletteC;
+#define RESOURCE_WORLD_MAP_PALETTE_C ((Sint32)&ResourceIdWorldMapPaletteC)
+extern char ResourceIdWorldMapAnimationC;
+#define RESOURCE_WORLD_MAP_ANIMATION_C ((Sint32)&ResourceIdWorldMapAnimationC)
+extern char ResourceIdWorldMapMetatileTilesAttributesC;
+#define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_C                                             \
+    ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesC)
+extern char ResourceIdWorldMapTilesC1;
+#define RESOURCE_WORLD_MAP_TILES_C1 ((Sint32)&ResourceIdWorldMapTilesC1)
+extern char ResourceIdWorldMapTilesC2;
+#define RESOURCE_WORLD_MAP_TILES_C2 ((Sint32)&ResourceIdWorldMapTilesC2)
+extern char ResourceIdWorldMapTilesC3;
+#define RESOURCE_WORLD_MAP_TILES_C3 ((Sint32)&ResourceIdWorldMapTilesC3)
+extern char ResourceIdWorldMapTilesC4;
+#define RESOURCE_WORLD_MAP_TILES_C4 ((Sint32)&ResourceIdWorldMapTilesC4)
+extern char ResourceIdWorldMapTilesC5;
+#define RESOURCE_WORLD_MAP_TILES_C5 ((Sint32)&ResourceIdWorldMapTilesC5)
+extern char ResourceIdWorldMapTilesC6;
+#define RESOURCE_WORLD_MAP_TILES_C6 ((Sint32)&ResourceIdWorldMapTilesC6)
+// The tropical set's tile animation, tile attributes and tiles.
+extern char ResourceIdWorldMapAnimationB;
+#define RESOURCE_WORLD_MAP_ANIMATION_B ((Sint32)&ResourceIdWorldMapAnimationB)
+extern char ResourceIdWorldMapMetatileTilesAttributesB;
+#define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_B                                             \
+    ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesB)
+extern char ResourceIdWorldMapTilesB1;
+#define RESOURCE_WORLD_MAP_TILES_B1 ((Sint32)&ResourceIdWorldMapTilesB1)
+extern char ResourceIdWorldMapTilesB2;
+#define RESOURCE_WORLD_MAP_TILES_B2 ((Sint32)&ResourceIdWorldMapTilesB2)
+extern char ResourceIdWorldMapTilesB3;
+#define RESOURCE_WORLD_MAP_TILES_B3 ((Sint32)&ResourceIdWorldMapTilesB3)
+extern char ResourceIdWorldMapTilesB4;
+#define RESOURCE_WORLD_MAP_TILES_B4 ((Sint32)&ResourceIdWorldMapTilesB4)
+extern char ResourceIdWorldMapTilesB5;
+#define RESOURCE_WORLD_MAP_TILES_B5 ((Sint32)&ResourceIdWorldMapTilesB5)
+extern char ResourceIdWorldMapTilesB6;
+#define RESOURCE_WORLD_MAP_TILES_B6 ((Sint32)&ResourceIdWorldMapTilesB6)
+// The blizzard set, for Prox and Mars Lighthouse in falling snow.
+extern char ResourceIdWorldMapPaletteD;
+#define RESOURCE_WORLD_MAP_PALETTE_D ((Sint32)&ResourceIdWorldMapPaletteD)
+extern char ResourceIdWorldMapAnimationD;
+#define RESOURCE_WORLD_MAP_ANIMATION_D ((Sint32)&ResourceIdWorldMapAnimationD)
+extern char ResourceIdWorldMapMetatileTilesAttributesD;
+#define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_D                                             \
+    ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesD)
+extern char ResourceIdWorldMapTilesD1;
+#define RESOURCE_WORLD_MAP_TILES_D1 ((Sint32)&ResourceIdWorldMapTilesD1)
+extern char ResourceIdWorldMapTilesD2;
+#define RESOURCE_WORLD_MAP_TILES_D2 ((Sint32)&ResourceIdWorldMapTilesD2)
+extern char ResourceIdWorldMapTilesD3;
+#define RESOURCE_WORLD_MAP_TILES_D3 ((Sint32)&ResourceIdWorldMapTilesD3)
+extern char ResourceIdWorldMapTilesD4;
+#define RESOURCE_WORLD_MAP_TILES_D4 ((Sint32)&ResourceIdWorldMapTilesD4)
+extern char ResourceIdWorldMapTilesD5;
+#define RESOURCE_WORLD_MAP_TILES_D5 ((Sint32)&ResourceIdWorldMapTilesD5)
+extern char ResourceIdWorldMapTilesD6;
+#define RESOURCE_WORLD_MAP_TILES_D6 ((Sint32)&ResourceIdWorldMapTilesD6)
+// The World Map's entrances, decoded into MapScene as the world map is set up.
+extern char ResourceIdDefaultMapEntrances;
+#define RESOURCE_DEFAULT_MAP_ENTRANCES ((Sint32)&ResourceIdDefaultMapEntrances)
+
+// Field effects: the field Psynergy and the scenes' own effects.
+
+// Six green leaves turning, which fly out in a burst (fdParticleBurstStart).
+extern char ResourceIdLeaves;
+#define RESOURCE_LEAVES ((Sint32)&ResourceIdLeaves)
+// A sparkle shrinking away in four pictures, as an actor appears in sparks and as Lash and Ring
+// end.
+extern char ResourceIdSparkleFade;
+#define RESOURCE_SPARKLE_FADE ((Sint32)&ResourceIdSparkleFade)
+// The digits of Gabomba Statue's one-minute clock.
+extern char ResourceIdClockDigits;
+#define RESOURCE_CLOCK_DIGITS ((Sint32)&ResourceIdClockDigits)
+// Whirlwind's swaying picture of wind, its map and its tiles, as it clears Air's Rock's fog and
+// wall and Shaman Village's sand.
+extern char ResourceIdWhirlwindMap;
+#define RESOURCE_WHIRLWIND_MAP ((Sint32)&ResourceIdWhirlwindMap)
+extern char ResourceIdWhirlwindTiles;
+#define RESOURCE_WHIRLWIND_TILES ((Sint32)&ResourceIdWhirlwindTiles)
+// Whirlwind's picture is drawn on BG0, the windows' layer: its tiles, two rows of
+// WHIRLWIND_ROW_TILES (the top halves, then the bottom ones), go over BG tiles WHIRLWIND_TOP_TILE
+// and WHIRLWIND_BOTTOM_TILE of character block 3, and its map, WHIRLWIND_MAP_WIDTH by
+// WHIRLWIND_MAP_HEIGHT cells numbering them from WHIRLWIND_MAP_FIRST_TILE, into the windows' screen
+// block, whose other entries take WHIRLWIND_FILL_TILE.
+#define WHIRLWIND_ROW_TILES      26
+#define WHIRLWIND_TOP_TILE       320
+#define WHIRLWIND_BOTTOM_TILE    352
+#define WHIRLWIND_MAP_FIRST_TILE 512
+#define WHIRLWIND_MAP_WIDTH      16
+#define WHIRLWIND_MAP_HEIGHT     18
+#define WHIRLWIND_FILL_TILE      16
+// Whirlwind's sway (scene/shared/field_effect_wave_scroll.c): each line of its picture swings by
+// half its height above WAVE_SCROLL_CALM_LINE, the picture's foot, and a line swung past
+// WAVE_SCROLL_MAX pixels one way or WAVE_SCROLL_MIN the other is pulled back by as much.
+#define WAVE_SCROLL_CALM_LINE    (WHIRLWIND_MAP_HEIGHT * 8)
+#define WAVE_SCROLL_MAX          56
+#define WAVE_SCROLL_MIN          (-64)
+// A lightning bolt, its map and its tiles, as Air's Rock's statues wake, its top opens, and the sky
+// over Jupiter Lighthouse flashes.
+extern char ResourceIdLightningMap;
+#define RESOURCE_LIGHTNING_MAP ((Sint32)&ResourceIdLightningMap)
+extern char ResourceIdLightningTiles;
+#define RESOURCE_LIGHTNING_TILES ((Sint32)&ResourceIdLightningTiles)
+// An explosion's burst of fire and smoke, for Burst, Champa's cliff caves, Loho's cannon and the
+// Northern Reaches' ice wall.
+extern char ResourceIdFieldEffectExplosion;
+#define RESOURCE_FIELD_EFFECT_EXPLOSION ((Sint32)&ResourceIdFieldEffectExplosion)
+// A soft round pink glow, for Burst, Parch, Pound and Champa's cliff caves.
+extern char ResourceIdGlowDisc;
+#define RESOURCE_GLOW_DISC ((Sint32)&ResourceIdGlowDisc)
+// Four turning shards of ice, which fly as the Northern Reaches' ice wall shatters.
+extern char ResourceIdFieldEffectIceShard;
+#define RESOURCE_FIELD_EFFECT_ICE_SHARD ((Sint32)&ResourceIdFieldEffectIceShard)
+// A brown rock tumbling in five pictures, growing smaller, for the rocks that fall in Eastern
+// Alhafra, Magma Rock, Prox and Tundaria Tower.
+extern char ResourceIdFallingRock;
+#define RESOURCE_FALLING_ROCK ((Sint32)&ResourceIdFallingRock)
+// A puff of dust thinning away, for Blaze, Sand, Scoop and Venus Lighthouse's entrance.
+extern char ResourceIdDustPuffA;
+#define RESOURCE_DUST_PUFF_A ((Sint32)&ResourceIdDustPuffA)
+// Glowing orbs of many colours, the sparks of Teleport and of Jupiter Lighthouse's ring of sparks.
+extern char ResourceIdColouredOrbs;
+#define RESOURCE_COLOURED_ORBS ((Sint32)&ResourceIdColouredOrbs)
+// A four-pointed star sparkle shrinking away, for Lash, Ring and Jupiter Lighthouse's beam.
+extern char ResourceIdStarSparkleFade;
+#define RESOURCE_STAR_SPARKLE_FADE ((Sint32)&ResourceIdStarSparkleFade)
+// A splash of water rising and falling in four pictures, for Grind.
+extern char ResourceIdWaterSplash;
+#define RESOURCE_WATER_SPLASH ((Sint32)&ResourceIdWaterSplash)
+// A green ringed orb, for Hover.
+extern char ResourceIdRingOrb;
+#define RESOURCE_RING_ORB ((Sint32)&ResourceIdRingOrb)
+// The two 8x8 tiles of the sprites Tremor shakes (FieldEffectShakeTiles), loaded by
+// fdPsynergyTremorOnTarget.
+extern char ResourceIdShakeTiles;
+#define RESOURCE_SHAKE_TILES ((Sint32)&ResourceIdShakeTiles)
+// A column of orange fire, in Champa's cliff caves.
+extern char ResourceIdFireColumn;
+#define RESOURCE_FIRE_COLUMN ((Sint32)&ResourceIdFireColumn)
+// Streaks of gold light, for Jupiter Lighthouse's beam.
+extern char ResourceIdGoldenTrident;
+#define RESOURCE_GOLDEN_TRIDENT ((Sint32)&ResourceIdGoldenTrident)
+// The lettering of Shaman Village's matches: "Lend a Hand!", "The 1st Match" to "3rd", WIN and
+// LOSE, the countdown and GO.
+extern char ResourceIdLetteringBanner;
+#define RESOURCE_LETTERING_BANNER ((Sint32)&ResourceIdLetteringBanner)
+// Blaze's bursts of flame, red, violet, yellow and blue.
+extern char ResourceIdRedFlameBurst;
+#define RESOURCE_RED_FLAME_BURST ((Sint32)&ResourceIdRedFlameBurst)
+extern char ResourceIdVioletFlameBurst;
+#define RESOURCE_VIOLET_FLAME_BURST ((Sint32)&ResourceIdVioletFlameBurst)
+extern char ResourceIdYellowFlameBurst;
+#define RESOURCE_YELLOW_FLAME_BURST ((Sint32)&ResourceIdYellowFlameBurst)
+extern char ResourceIdBlueFlameBurst;
+#define RESOURCE_BLUE_FLAME_BURST ((Sint32)&ResourceIdBlueFlameBurst)
+// A white puff thinning away, for Parch.
+extern char ResourceIdWhitePuff;
+#define RESOURCE_WHITE_PUFF ((Sint32)&ResourceIdWhitePuff)
+// A gold star, for Pound.
+extern char ResourceIdGoldStar;
+#define RESOURCE_GOLD_STAR ((Sint32)&ResourceIdGoldStar)
+// Arrow's bow drawing back in six pictures, and its flaming arrow.
+extern char ResourceIdBowDraw;
+#define RESOURCE_BOW_DRAW ((Sint32)&ResourceIdBowDraw)
+extern char ResourceIdFlamingArrow;
+#define RESOURCE_FLAMING_ARROW ((Sint32)&ResourceIdFlamingArrow)
+// Scoop's dust puff, white sparkle and the earth it digs.
+extern char ResourceIdDustPuffB;
+#define RESOURCE_DUST_PUFF_B ((Sint32)&ResourceIdDustPuffB)
+extern char ResourceIdWhiteSparkle;
+#define RESOURCE_WHITE_SPARKLE ((Sint32)&ResourceIdWhiteSparkle)
+extern char ResourceIdScoopEarth;
+#define RESOURCE_SCOOP_EARTH ((Sint32)&ResourceIdScoopEarth)
+// The runes and the pebbles a summon tablet's play shows (fdSummonTabletPlayRunes).
+extern char ResourceIdRunes;
+#define RESOURCE_RUNES ((Sint32)&ResourceIdRunes)
+extern char ResourceIdPebbles;
+#define RESOURCE_PEBBLES ((Sint32)&ResourceIdPebbles)
+// Ring's arcs of gold light, and its waves.
+extern char ResourceIdRingArcs;
+#define RESOURCE_RING_ARCS ((Sint32)&ResourceIdRingArcs)
+extern char ResourceIdRingWaves;
+#define RESOURCE_RING_WAVES ((Sint32)&ResourceIdRingWaves)
+
+// Lucky Dice, Lucky Wheels and Super Lucky Dice.
+
+// The Lucky Dice board, with its colours, on the background (fdLuckyDiceRun).
+extern char ResourceIdLuckyDiceBoard;
+#define RESOURCE_LUCKY_DICE_BOARD ((Sint32)&ResourceIdLuckyDiceBoard)
+// The Lucky Dice sprites and their colours (fdLuckyDiceRun).
+extern char ResourceIdLuckyDiceSprites;
+#define RESOURCE_LUCKY_DICE_SPRITES ((Sint32)&ResourceIdLuckyDiceSprites)
+// Lucky Wheels: the machine's screen and frame, the wheels' icons and the jackpot banner
+// (fdLuckyWheelsRun).
+extern char ResourceIdSlotsMachinePicture;
+#define RESOURCE_SLOTS_MACHINE_PICTURE ((Sint32)&ResourceIdSlotsMachinePicture)
+extern char ResourceIdSlotsIcons;
+#define RESOURCE_SLOTS_ICONS ((Sint32)&ResourceIdSlotsIcons)
+extern char ResourceIdSlotsJackpotBanner;
+#define RESOURCE_SLOTS_JACKPOT_BANNER ((Sint32)&ResourceIdSlotsJackpotBanner)
+// Super Lucky Dice's dome, its dice and its digits and banners (fdSuperLuckyDiceRun).
+extern char ResourceIdSlotsDomePicture;
+#define RESOURCE_SLOTS_DOME_PICTURE ((Sint32)&ResourceIdSlotsDomePicture)
+extern char ResourceIdDiceFaces;
+#define RESOURCE_DICE_FACES ((Sint32)&ResourceIdDiceFaces)
+extern char ResourceIdSlotsSmallDoubleUpBanner;
+#define RESOURCE_SLOTS_SMALL_DOUBLE_UP_BANNER ((Sint32)&ResourceIdSlotsSmallDoubleUpBanner)
+extern char ResourceIdSlotsFinalGameBanner;
+#define RESOURCE_SLOTS_FINAL_GAME_BANNER ((Sint32)&ResourceIdSlotsFinalGameBanner)
+extern char ResourceIdSlotsOrangeDigits;
+#define RESOURCE_SLOTS_ORANGE_DIGITS ((Sint32)&ResourceIdSlotsOrangeDigits)
+extern char ResourceIdSlotsTimesSign;
+#define RESOURCE_SLOTS_TIMES_SIGN ((Sint32)&ResourceIdSlotsTimesSign)
+extern char ResourceIdSlotsPinkDigits;
+#define RESOURCE_SLOTS_PINK_DIGITS ((Sint32)&ResourceIdSlotsPinkDigits)
+extern char ResourceIdSlotsHigherBanner;
+#define RESOURCE_SLOTS_HIGHER_BANNER ((Sint32)&ResourceIdSlotsHigherBanner)
+extern char ResourceIdSlotsLowerBanner;
+#define RESOURCE_SLOTS_LOWER_BANNER ((Sint32)&ResourceIdSlotsLowerBanner)
+extern char ResourceIdSlotsYouLoseBanner;
+#define RESOURCE_SLOTS_YOU_LOSE_BANNER ((Sint32)&ResourceIdSlotsYouLoseBanner)
+extern char ResourceIdSlotsYouWinBanner;
+#define RESOURCE_SLOTS_YOU_WIN_BANNER ((Sint32)&ResourceIdSlotsYouWinBanner)
+extern char ResourceIdSlotsOnePairBanner;
+#define RESOURCE_SLOTS_ONE_PAIR_BANNER ((Sint32)&ResourceIdSlotsOnePairBanner)
+extern char ResourceIdSlotsTwoPairBanner;
+#define RESOURCE_SLOTS_TWO_PAIR_BANNER ((Sint32)&ResourceIdSlotsTwoPairBanner)
+extern char ResourceIdSlotsTripleBanner;
+#define RESOURCE_SLOTS_TRIPLE_BANNER ((Sint32)&ResourceIdSlotsTripleBanner)
+extern char ResourceIdSlotsPerfectBanner;
+#define RESOURCE_SLOTS_PERFECT_BANNER ((Sint32)&ResourceIdSlotsPerfectBanner)
+extern char ResourceIdSlotsGreenDigits;
+#define RESOURCE_SLOTS_GREEN_DIGITS ((Sint32)&ResourceIdSlotsGreenDigits)
+extern char ResourceIdSlotsDoubleUpBanner;
+#define RESOURCE_SLOTS_DOUBLE_UP_BANNER ((Sint32)&ResourceIdSlotsDoubleUpBanner)
+extern char ResourceIdSlotsCashOutBanner;
+#define RESOURCE_SLOTS_CASH_OUT_BANNER ((Sint32)&ResourceIdSlotsCashOutBanner)
+
+// The ending and the credits.
+
+// The grey and white border round a green panel that frames the epilogue's portraits
+// (scEpilogueLoadPortraitFrame).
+extern char ResourceIdGreenPanel;
+#define RESOURCE_GREEN_PANEL ((Sint32)&ResourceIdGreenPanel)
+// The ending's pictures, each 512 pixels wide, which the epilogue pans across under its lines
+// (mnEndingImageShow). The first: three men on a cliff above the plain by day.
+extern char ResourceIdEndingCliffDayPicture;
+#define RESOURCE_ENDING_CLIFF_DAY_PICTURE ((Sint32)&ResourceIdEndingCliffDayPicture)
+// The three on the cliff at sunset.
+extern char ResourceIdEndingCliffSunsetPicture;
+#define RESOURCE_ENDING_CLIFF_SUNSET_PICTURE ((Sint32)&ResourceIdEndingCliffSunsetPicture)
+// The villagers among autumn trees, Dora alone on the right.
+extern char ResourceIdEndingVillagersPictureA;
+#define RESOURCE_ENDING_VILLAGERS_PICTURE_A ((Sint32)&ResourceIdEndingVillagersPictureA)
+// The embrace, held until a button is pressed.
+extern char ResourceIdEndingEmbracePicture;
+#define RESOURCE_ENDING_EMBRACE_PICTURE ((Sint32)&ResourceIdEndingEmbracePicture)
+// The party together, panned along.
+extern char ResourceIdEndingReunionPicture;
+#define RESOURCE_ENDING_REUNION_PICTURE ((Sint32)&ResourceIdEndingReunionPicture)
+// The plain at sunset.
+extern char ResourceIdEndingSunsetPlainPicture;
+#define RESOURCE_ENDING_SUNSET_PLAIN_PICTURE ((Sint32)&ResourceIdEndingSunsetPlainPicture)
+// The plain at sunset, with "The End" in each language.
+extern char ResourceIdEndingTheEndPicture;
+#define RESOURCE_ENDING_THE_END_PICTURE ((Sint32)&ResourceIdEndingTheEndPicture)
+
+// Data other than pictures.
+
+// The build's date and time as text, different in each edition; syCopyBuildStamp copies it into
+// BuildStampWork.
+extern char ResourceIdBuildStamp;
+#define RESOURCE_BUILD_STAMP ((Sint32)&ResourceIdBuildStamp)
+// Stub tables, which the title, the credits and the dice and wheel games hand to
+// syResourceReservedNoOperation, which ignores them.
+extern char ResourceIdTitleStubs;
+#define RESOURCE_TITLE_STUBS ((Sint32)&ResourceIdTitleStubs)
+extern char ResourceIdCreditsStubs;
+#define RESOURCE_CREDITS_STUBS ((Sint32)&ResourceIdCreditsStubs)
+extern char ResourceIdBattleEffectStubs;
+#define RESOURCE_BATTLE_EFFECT_STUBS ((Sint32)&ResourceIdBattleEffectStubs)
+// The sprites' animation data, which the debug sprite viewer passes to a stub (fdSpriteViewerRun).
+extern char ResourceIdSpriteMetadata;
+#define RESOURCE_SPRITE_METADATA ((Sint32)&ResourceIdSpriteMetadata)
+// The empty map, the layout map/resources.s gives the empty map and the World Map; a map's
+// resources are counted from it (MAPGRID_RESOURCE).
+extern char ResourceIdEmptyMap;
+#define RESOURCE_EMPTY_MAP ((Sint32)&ResourceIdEmptyMap)
 
 // Moapa's recorded runs through the Trial Road's stages, in TrialRoadRivalRecordings' order, which
 // scTrialRoadPlayRivalRecording plays.
-extern char ResourceIdTrialRoadPillarRecording;    // the pillar stage
+extern char ResourceIdTrialRoadPillarRecording;
 #define RESOURCE_TRIAL_ROAD_PILLAR_RECORDING ((Sint32)&ResourceIdTrialRoadPillarRecording)
-extern char ResourceIdTrialRoadTorchRecording;     // the torch stage
+extern char ResourceIdTrialRoadTorchRecording;
 #define RESOURCE_TRIAL_ROAD_TORCH_RECORDING ((Sint32)&ResourceIdTrialRoadTorchRecording)
-extern char ResourceIdTrialRoadWeedsRecording;     // the weeds stage
+extern char ResourceIdTrialRoadWeedsRecording;
 #define RESOURCE_TRIAL_ROAD_WEEDS_RECORDING ((Sint32)&ResourceIdTrialRoadWeedsRecording)
-extern char ResourceIdTrialRoadPoundRecording;     // the Pound stage
+extern char ResourceIdTrialRoadPoundRecording;
 #define RESOURCE_TRIAL_ROAD_POUND_RECORDING ((Sint32)&ResourceIdTrialRoadPoundRecording)
-extern char ResourceIdTrialRoadCrumblingRecording; // the crumbling stage
+extern char ResourceIdTrialRoadCrumblingRecording;
 #define RESOURCE_TRIAL_ROAD_CRUMBLING_RECORDING ((Sint32)&ResourceIdTrialRoadCrumblingRecording)
-extern char ResourceIdTrialRoadLogRecording;       // the log stage
+extern char ResourceIdTrialRoadLogRecording;
 #define RESOURCE_TRIAL_ROAD_LOG_RECORDING ((Sint32)&ResourceIdTrialRoadLogRecording)
-extern char ResourceIdTrialRoadFountainRecording;  // the fountain stage
+extern char ResourceIdTrialRoadFountainRecording;
 #define RESOURCE_TRIAL_ROAD_FOUNTAIN_RECORDING ((Sint32)&ResourceIdTrialRoadFountainRecording)
-extern char ResourceIdTrialRoadSandRecording;      // the sand stage
+extern char ResourceIdTrialRoadSandRecording;
 #define RESOURCE_TRIAL_ROAD_SAND_RECORDING ((Sint32)&ResourceIdTrialRoadSandRecording)
-// the chests, Moapa at the switch first
+// The chests stage has two runs, by who reaches its switch first.
 extern char ResourceIdTrialRoadChestsMoapaFirstRecording;
 #define RESOURCE_TRIAL_ROAD_CHESTS_MOAPA_FIRST_RECORDING                                           \
     ((Sint32)&ResourceIdTrialRoadChestsMoapaFirstRecording)
-// the chests, Felix at the switch first
 extern char ResourceIdTrialRoadChestsFelixFirstRecording;
 #define RESOURCE_TRIAL_ROAD_CHESTS_FELIX_FIRST_RECORDING                                           \
     ((Sint32)&ResourceIdTrialRoadChestsFelixFirstRecording)

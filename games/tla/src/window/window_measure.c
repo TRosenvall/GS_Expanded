@@ -102,7 +102,7 @@ void mnWindowFitOnScreen(Sint32  entryIndex,
     *windowY = y;
 }
 
-// Decodes message and returns its text's width and height in pixels.
+// Decodes message `msg` and returns its text's width and height in pixels, in *x and *y.
 void mnTextMeasureMessage(Sint32 msg, Sint32 *x, Sint32 *y)
 {
     mnTextMeasureDecoded(mnMessageDecode(msg, 0), (Uint32 *)x, (Uint32 *)y, 0);
@@ -115,7 +115,6 @@ void mnTextMeasureMessage(Sint32 msg, Sint32 *x, Sint32 *y)
     {                                                                                              \
         WIN_STATE *state;                                                                          \
         Sint32     entry;                                                                          \
-                                                                                                   \
         state = WINDOW_STATE;                                                                      \
         entry = mnMessageDecode(msg, 0);                                                           \
         if (state->textBuf[entry] == 0)                                                            \
@@ -130,6 +129,63 @@ void mnTextMeasureMessage(Sint32 msg, Sint32 *x, Sint32 *y)
 DEFINE_MESSAGE_SIZE(mnTextGetMessageSize, 0)
 // Sizes a message's window to hold every page.
 DEFINE_MESSAGE_SIZE(mnTextGetMessageSizeAllPages, WINDOW_FIT_ALL_PAGES)
+
+// Measures one code of the text, as mnTextMeasureDecoded and mnTextMeasureAllPages both do: a
+// character adds its width (a pixel more in the outlined and spinning styles) to lineWidth and the
+// loop goes on to the next code; a control code (and outside Japanese the em dash's) is left to the
+// switch after it. count counts the points the line can be stretched at: outside Japanese its
+// spaces, in Japanese every character.
+#if LANGUAGE != LANGUAGE_JAPANESE
+#    define MEASURE_CHARACTER(lineWidth)                                                           \
+        if (code >= TEXT_SPACE && code != TEXT_EM_DASH)                                            \
+        {                                                                                          \
+            if (code == TEXT_SPACE)                                                                \
+            {                                                                                      \
+                lineWidth += WINDOW_SPRITE_SPACE_WIDTH;                                            \
+                count++;                                                                           \
+            }                                                                                      \
+            else                                                                                   \
+            {                                                                                      \
+                glyph = FontGlyphs[code - TEXT_SPACE].width;                                       \
+                style = state->outline;                                                            \
+                if (style == TEXT_STYLE_OUTLINED || style == TEXT_STYLE_SPIN)                      \
+                    glyph++;                                                                       \
+                lineWidth += glyph;                                                                \
+            }                                                                                      \
+            continue;                                                                              \
+        }
+#else
+// The kana marks (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED) sit over the character before them,
+// a pixel on; codes above TEXT_LAST_FONT_CODE are kanji, outside FontGlyphs.
+#    define MEASURE_CHARACTER(lineWidth)                                                           \
+        if (code >= TEXT_SPACE)                                                                    \
+        {                                                                                          \
+            if (code - TEXT_MARK_VOICED <= 1)                                                      \
+            {                                                                                      \
+                lineWidth += 1;                                                                    \
+            }                                                                                      \
+            else if (code == TEXT_JAPANESE_MIDDLE_DOT)                                             \
+            {                                                                                      \
+                lineWidth += 6;                                                                    \
+            }                                                                                      \
+            else if (code == TEXT_SPACE)                                                           \
+            {                                                                                      \
+                lineWidth += WINDOW_SPRITE_SPACE_WIDTH;                                            \
+            }                                                                                      \
+            else                                                                                   \
+            {                                                                                      \
+                glyph = KANJI_WIDTH;                                                               \
+                if (code <= TEXT_LAST_FONT_CODE)                                                   \
+                    glyph = FontGlyphs[code - TEXT_SPACE].width;                                   \
+                style = state->outline;                                                            \
+                if (style == TEXT_STYLE_OUTLINED || style == TEXT_STYLE_SPIN)                      \
+                    glyph++;                                                                       \
+                lineWidth += glyph;                                                                \
+            }                                                                                      \
+            count++;                                                                               \
+            continue;                                                                              \
+        }
+#endif
 
 // Measures decoded text from entryIndex to its first page's end: returns the width of the longest
 // line and the height (TEXT_LINE_HEIGHT a line) in pixels. With spacing set, fills one entry per
@@ -162,56 +218,7 @@ void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight
     {
         code       = state->textBuf[entryIndex];
         entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
-#if LANGUAGE != LANGUAGE_JAPANESE
-        if (code >= TEXT_SPACE && code != TEXT_EM_DASH)
-        {
-            if (code == TEXT_SPACE)
-            {
-                lineWidth += WINDOW_SPRITE_SPACE_WIDTH;
-                count++;
-            }
-            else
-            {
-                glyph = FontGlyphs[code - TEXT_SPACE].width;
-                style = state->outline;
-                if (style == TEXT_STYLE_OUTLINED || style == TEXT_STYLE_SPIN)
-                    glyph++;
-                lineWidth += glyph;
-            }
-            continue;
-        }
-#else
-        // Japanese counts every character as a point the line can be stretched at. The kana marks
-        // (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED) sit over the character before them; codes
-        // above TEXT_LAST_FONT_CODE are kanji, outside FontGlyphs.
-        if (code >= TEXT_SPACE)
-        {
-            if (code - TEXT_MARK_VOICED <= 1)
-            {
-                lineWidth += 1;
-            }
-            else if (code == TEXT_JAPANESE_MIDDLE_DOT)
-            {
-                lineWidth += 6;
-            }
-            else if (code == TEXT_SPACE)
-            {
-                lineWidth += WINDOW_SPRITE_SPACE_WIDTH;
-            }
-            else
-            {
-                glyph = KANJI_WIDTH;
-                if (code <= TEXT_LAST_FONT_CODE)
-                    glyph = FontGlyphs[code - TEXT_SPACE].width;
-                style = state->outline;
-                if (style == TEXT_STYLE_OUTLINED || style == TEXT_STYLE_SPIN)
-                    glyph++;
-                lineWidth += glyph;
-            }
-            count++;
-            continue;
-        }
-#endif
+        MEASURE_CHARACTER(lineWidth);
         switch (code)
         {
             case TEXT_NEWLINE:
@@ -244,7 +251,7 @@ void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight
                 mnTextResetStyle();
                 // Fall through.
             case TEXT_END             : goto done;
-            case 14                   :
+            case TEXT_UNUSED_14       :
             case TEXT_ACTOR_NAME_START: entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
             case TEXT_COLOR           :
             case TEXT_LINE_SPACING    :
@@ -270,25 +277,25 @@ done:
     if (state->mindRead)
         width = width + 2;
 #endif
-    // In textMode a message of three lines or more is squeezed into 32 pixels, and spacing's last
-    // entry tells mnMessageStart so (MESSAGE.compressLines).
+    // While WIN_STATE.textMode is set, a message of three lines or more is squeezed into 32 pixels,
+    // and spacing's last entry tells mnMessageStart so (MESSAGE.compressLines).
     if (state->textMode != 0)
     {
         if (height > 44)
         {
-            spacing[3] = 1;
-            height     = 32;
+            spacing[MESSAGE_LINE_COUNT - 1] = 1;
+            height                          = 32;
         }
         else
         {
-            spacing[3] = 0;
+            spacing[MESSAGE_LINE_COUNT - 1] = 0;
         }
     }
     *outWidth  = width;
     *outHeight = height;
     // Each line's extra gap between characters, in 1/256 pixel, to spread it across the window's
-    // inner width: the window's width in tiles, as mnWindowFitOnScreen makes it, less the tick, in
-    // pixels, and 4 pixels of margin.
+    // inner width: the window's width in tiles, as mnWindowFitOnScreen makes it, in pixels, less
+    // its two border tiles and 4 pixels of margin.
     width      = (width + WINDOW_PAD_X) >> 3;
     width      = (width << 3) - WINDOW_BORDER_WIDTH;
     if (spacing != NULL)
@@ -344,7 +351,7 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
     Uint32     page;
     Uint32     code;
     Uint32     glyph;
-    Uint32     outline;
+    Uint32     style;
     Uint32     pageIndex;
     Uint32     lineIndex;
     Sint32     gap;
@@ -382,56 +389,7 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
     {
         code       = state->textBuf[entryIndex];
         entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
-#if LANGUAGE != LANGUAGE_JAPANESE
-        if (code >= TEXT_SPACE && code != TEXT_EM_DASH)
-        {
-            if (code == TEXT_SPACE)
-            {
-                width += WINDOW_SPRITE_SPACE_WIDTH;
-                count++;
-            }
-            else
-            {
-                glyph   = FontGlyphs[code - TEXT_SPACE].width;
-                outline = state->outline;
-                if (outline == TEXT_STYLE_OUTLINED || outline == TEXT_STYLE_SPIN)
-                    glyph++;
-                width += glyph;
-            }
-            continue;
-        }
-#else
-        // Japanese counts every character as a point the line can be stretched at. The kana marks
-        // (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED) sit over the character before them; codes
-        // above TEXT_LAST_FONT_CODE are kanji, outside FontGlyphs.
-        if (code >= TEXT_SPACE)
-        {
-            if (code - TEXT_MARK_VOICED <= 1)
-            {
-                width += 1;
-            }
-            else if (code == TEXT_JAPANESE_MIDDLE_DOT)
-            {
-                width += 6;
-            }
-            else if (code == TEXT_SPACE)
-            {
-                width += WINDOW_SPRITE_SPACE_WIDTH;
-            }
-            else
-            {
-                glyph = KANJI_WIDTH;
-                if (code <= TEXT_LAST_FONT_CODE)
-                    glyph = FontGlyphs[code - TEXT_SPACE].width;
-                outline = state->outline;
-                if (outline == TEXT_STYLE_OUTLINED || outline == TEXT_STYLE_SPIN)
-                    glyph++;
-                width += glyph;
-            }
-            count++;
-            continue;
-        }
-#endif
+        MEASURE_CHARACTER(width);
         switch (code)
         {
             case TEXT_NEWLINE:
@@ -470,7 +428,7 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
                 page++;
                 mnTextResetStyle();
                 break;
-            case 14:
+            case TEXT_UNUSED_14:
             case TEXT_ACTOR_NAME_START: entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
             case TEXT_COLOR           :
             case TEXT_LINE_SPACING    :
@@ -528,3 +486,4 @@ done:
 }
 
 #undef DEFINE_MESSAGE_SIZE
+#undef MEASURE_CHARACTER

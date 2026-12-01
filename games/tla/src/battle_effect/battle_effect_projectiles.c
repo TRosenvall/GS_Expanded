@@ -1,5 +1,6 @@
-// The opening every Djinn effect shares, Cutting Edge, Heat Wave and Blizzard, and the projectile
-// volleys. Part of battle_effect.c.
+// The Djinni entrance that opens the Djinn effects; the projectile volleys, from Slash and Shuriken
+// to the stings, the wing attacks and the fire and ice volleys of Cutting Edge, Heat Wave and
+// Blizzard; and a battler sent leaping toward another. Part of battle_effect.c.
 
 // The axis each of the Djinni entrance's sparks spins on, by its number.
 typedef enum SPIN_AXIS
@@ -20,8 +21,9 @@ typedef enum SPIN_AXIS
 #define DJINNI_SPARK_DEPTH_FAR       634
 
 // Sparks swirl around a point that travels from the user to the anchor and gather into a Djinni,
-// which sways for 16 ticks and bursts into motes. packed is DJINNI_ENTRANCE's; the anchor's screen
-// point goes to screen and its world point to world.
+// which sways for 16 ticks and bursts into motes. packed is a DJINNI_ENTRANCE() value: the Djinni's
+// element, the side casting and the anchor; the anchor's screen point goes to screen and its world
+// point to world.
 void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
                                Uint32              packed,
                                Sint32             *screen,
@@ -36,12 +38,12 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
     void                *canvas;
     DRAW_RECTANGLE       draw[2];
     Uint8               *sheet;
-    Sint32               frameCount;
+    Sint32               tickCount;
     MOTION_OBJECT       *target;
     MOTION_OBJECT       *actor;
     Uint8               *palette;
     Sint32               resource;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
     Sint32               element;
     Sint32               side;
@@ -55,13 +57,13 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
     anchor  = DJINNI_ENTRANCE_ANCHOR_OF(packed);
     if (anchor == DJINNI_ANCHOR_CENTRE_BRIGHTENING)
     {
-        frameCount = 40;
+        tickCount = 40;
     }
     else if (anchor == DJINNI_ANCHOR_OVER_TARGET_SHORT)
     {
         state->fadeFrame = BACKGROUND_DARKEN_TICKS;
         state->fadeStep  = 0;
-        frameCount       = 54;
+        tickCount        = 54;
     }
     else
     {
@@ -69,12 +71,12 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
         state->fadeStep  = 0;
         if (element > ELEMENT_JUPITER)
         {
-            element    -= DJINNI_ENTRANCE_LONG;
-            frameCount  = 84;
+            element   -= DJINNI_ENTRANCE_LONG;
+            tickCount  = 84;
         }
         else
         {
-            frameCount = 55;
+            tickCount = 55;
         }
     }
 
@@ -200,51 +202,53 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
     step[1] = (goal[1] - center[1]) / DJINNI_ENTRANCE_TRAVEL_TICKS;
     step[2] = (goal[2] - center[2]) / DJINNI_ENTRANCE_TRAVEL_TICKS;
 
-    for (frame = 0; frame != frameCount; frame++)
+    for (tick = 0; tick != tickCount; tick++)
     {
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
-        if (frame > 75)
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS(168 - frame * 2);
-        if (anchor == DJINNI_ANCHOR_CENTRE_BRIGHTENING && frame > 23)
+        // The long entrance fades its canvas out over its last eight ticks; the centre-brightening
+        // one lightens the battle background from tick 24.
+        if (tick > 75)
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS(168 - tick * 2);
+        if (anchor == DJINNI_ANCHOR_CENTRE_BRIGHTENING && tick > 23)
             btPaletteBrightenBattleBg(2, 2, 2);
-        if (frame == 8)
+        if (tick == 8)
             sySoundPlayStub(SE_POWER_UP);
         syInitMatrix();
         syLookAtLoad(camera->eye, camera->focus);
-        if (frame >= 6 && frame <= 45)
+        if (tick >= 6 && tick <= 45)
         {
             center[0] += step[0];
             center[1] += step[1];
             center[2] += step[2];
         }
         syMatrixTranslateVector(center);
-        if (frame == 0)
+        if (tick == 0)
             btEffectTintBattler(args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
-        if (frame == 24)
+        if (tick == 24)
             btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
 
         // The sparks spin about the centre, each on its own axis, and from their 24th tick fall
         // into it; a spark that has arrived stops.
-        if (frame <= 63)
+        if (tick <= 63)
         {
             for (i = 0; i != DJINNI_ENTRANCE_SPARKS; i++)
             {
                 PARTICLE *spark = &state->particles[i];
 
-                if (frame >= i / 8 && spark->variant == 0)
+                if (tick >= i / 8 && spark->variant == 0)
                 {
                     Sint32 size;
 
                     syPushMatrix();
                     switch (i & 3)
                     {
-                        case SPIN_YAW  : syRotY(frame * ((i + 8) * (TRIG_TURN / 2048))); break;
-                        case SPIN_PITCH: syRotX(-frame * ((i + 8) * (TRIG_TURN / 2048))); break;
-                        case SPIN_ROLL : syRotZ(-frame * ((i + 8) * (TRIG_TURN / 2048))); break;
+                        case SPIN_YAW  : syRotY(tick * ((i + 8) * (TRIG_TURN / 2048))); break;
+                        case SPIN_PITCH: syRotX(-tick * ((i + 8) * (TRIG_TURN / 2048))); break;
+                        case SPIN_ROLL : syRotZ(-tick * ((i + 8) * (TRIG_TURN / 2048))); break;
                         case SPIN_PITCH_AND_ROLL:
-                            syRotX(-frame * ((i + 8) * (TRIG_TURN / 2048)));
-                            syRotZ(-frame * ((i + 8) * (TRIG_TURN / 2048)));
+                            syRotX(-tick * ((i + 8) * (TRIG_TURN / 2048)));
+                            syRotZ(-tick * ((i + 8) * (TRIG_TURN / 2048)));
                             break;
                     }
                     btEffectPosProjectPoint(&spark->x, &pos);
@@ -254,7 +258,7 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
                     size = 8 - (pos.depth - DJINNI_SPARK_DEPTH_NEAR) / DJINNI_SPARK_DEPTH_STEP;
                     EFFECT_DRAW_MOTE(draw[1], canvas, sheet, pos.x, pos.y, size);
                     btParticleAdvanceWithGravity3D(spark, 60, 0);
-                    if (frame >= i / 8 + 24)
+                    if (tick >= i / 8 + 24)
                     {
                         Sint32 pullX      = -spark->x >> 7;
                         Sint32 pullY      = -spark->y >> 7;
@@ -274,12 +278,12 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
         }
 
         // The small Djinni sways at the anchor for ticks 54 to 69.
-        if (frame >= 54 && frame <= 69)
+        if (tick >= 54 && tick <= 69)
         {
-            point[0] = sySin(frame * (TRIG_TURN / 64)) * 4;
+            point[0] = sySin(tick * (TRIG_TURN / 64)) * 4;
             point[1] = 0;
             point[2] = 0;
-            world[0] = goal[0] + sySin(frame * (TRIG_TURN / 64)) * 4;
+            world[0] = goal[0] + sySin(tick * (TRIG_TURN / 64)) * 4;
             world[1] = goal[1];
             world[2] = goal[2];
             btEffectPosProjectPoint(point, &pos);
@@ -295,7 +299,7 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
         }
 
         // At tick 64 it bursts into 64 motes that fall away.
-        if (frame == 64)
+        if (tick == 64)
         {
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
@@ -310,7 +314,7 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
                 mote->variant   = (syRandom() & 15) + 8;
             }
         }
-        if (frame > 63)
+        if (tick > 63)
         {
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
@@ -488,7 +492,8 @@ void btEffectRunStunSting(BATTLE_EFFECT_PARM *args)
     btEffectRunProjectileVolley(args, PROJECTILE_VOLLEY_STUN_STING);
 }
 
-// Sixty ice chips stream at each target, one a tick, without knocking it back.
+// Sixty ice chips stream at each target, one a tick, without knocking it back. The Broken Seal
+// plays it for Ice Blessing, whose three ability slots The Lost Age calls Ice Breath.
 //
 // Abilities: Ice Breath, Blue Dragon.
 void btEffectRunIceBlessing(BATTLE_EFFECT_PARM *args)
@@ -507,9 +512,9 @@ void btEffectRunChillBreath(BATTLE_EFFECT_PARM *args)
 // The particle buffer at the map cell buffer: flashes from 0, sparks from 100, the smoke trails
 // from 512, the falling-streak particles from 960.
 #define PROJECTILE_VOLLEY_PARTICLE_COUNT PARTICLE_POOL_COUNT
-#define PROJECTILE_VOLLEY_FIRST_SPARK    100 // the first spark in PARTICLES
-#define PROJECTILE_VOLLEY_FIRST_TRAIL    512 // the first trail in PARTICLES
-#define PROJECTILE_VOLLEY_FIRST_STREAK   960 // the first streak in PARTICLES
+#define PROJECTILE_VOLLEY_FIRST_SPARK    100
+#define PROJECTILE_VOLLEY_FIRST_TRAIL    512
+#define PROJECTILE_VOLLEY_FIRST_STREAK   960
 #define PROJECTILE_VOLLEY_STREAKS                                                                  \
     (PROJECTILE_VOLLEY_PARTICLE_COUNT - PROJECTILE_VOLLEY_FIRST_STREAK)
 // The stings' short streak, then what each draws where it lands: Poison Sting's smoke, Stun Sting's
@@ -531,9 +536,9 @@ void btEffectRunChillBreath(BATTLE_EFFECT_PARM *args)
 // their variant picks.
 typedef enum PROJECTILE_VOLLEY_COMET
 {
-    PROJECTILE_VOLLEY_COMET_A, // CometSheetA
-    PROJECTILE_VOLLEY_COMET_B, // CometSheetB
-    PROJECTILE_VOLLEY_COMET_C  // CometSheetC, also Cutting Edge's
+    PROJECTILE_VOLLEY_COMET_SLASH,      // CometSheetA
+    PROJECTILE_VOLLEY_COMET_WIND_SLASH, // CometSheetB
+    PROJECTILE_VOLLEY_COMET_SONIC_SLASH // CometSheetC, also Cutting Edge's
 } PROJECTILE_VOLLEY_COMET;
 
 // The second blitter, loaded again for each draw that needs its own.
@@ -542,7 +547,7 @@ typedef enum PROJECTILE_VOLLEY_COMET
 #define PROJECTILE_VOLLEY_STREAK_PICTURES 8192  // wind streaks
 #define PROJECTILE_VOLLEY_DJINNI_PICTURE  26048 // the small Mercury Djinni
 
-// comets: the top half of each
+// The comet's picture, its upper half, which is drawn again flipped for the lower.
 #define PROJECTILE_VOLLEY_COMET_PICTURES  4096
 // The hit flashes turned on their side, after the upright ones.
 #define PROJECTILE_VOLLEY_FLASH_TURNED                                                             \
@@ -580,7 +585,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
     void                *canvas;
     Sint32               i;
     Sint32               j;
-    Sint32               frame;
+    Sint32               tick;
     DRAW_RECTANGLE       draw[2];
     BATTLE_CAMERA       *camera;
     Uint8               *sheet;
@@ -637,13 +642,13 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
         || mode == PROJECTILE_VOLLEY_IMPACT_COMETS)
     {
         if (mode == PROJECTILE_VOLLEY_CUTTING_EDGE)
-            comet = PROJECTILE_VOLLEY_COMET_C;
+            comet = PROJECTILE_VOLLEY_COMET_SONIC_SLASH;
         if (mode == PROJECTILE_VOLLEY_IMPACT_COMETS)
-            comet = PROJECTILE_VOLLEY_COMET_A;
-        if (comet == PROJECTILE_VOLLEY_COMET_A)
+            comet = PROJECTILE_VOLLEY_COMET_SLASH;
+        if (comet == PROJECTILE_VOLLEY_COMET_SLASH)
             btResourceLoadAndDecompress(
                 RESOURCE_COMET_SHEET_A, state->sheet + PROJECTILE_VOLLEY_COMET_PICTURES, 1, 1);
-        else if (comet == PROJECTILE_VOLLEY_COMET_B)
+        else if (comet == PROJECTILE_VOLLEY_COMET_WIND_SLASH)
             btResourceLoadAndDecompress(
                 RESOURCE_COMET_SHEET_B, state->sheet + PROJECTILE_VOLLEY_COMET_PICTURES, 1, 1);
         else
@@ -894,7 +899,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         // Each tick: the sounds, the Djinni, the shots and their impacts, then the flashes, sparks,
         // smoke and streaks.
-        for (frame = 0; frame != total; frame++)
+        for (tick = 0; tick != total; tick++)
         {
             Sint32 index;
 
@@ -903,36 +908,36 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (mode == PROJECTILE_VOLLEY_HEAT_WAVE || mode == PROJECTILE_VOLLEY_BLAZE_RUSH
                 || mode == PROJECTILE_VOLLEY_HYDRO_SLASH || mode == PROJECTILE_VOLLEY_DIAMOND_DUST)
             {
-                if (frame == 4)
+                if (tick == 4)
                     sySoundPlayStub(SE_WHOOSH);
-                if (frame == 32)
+                if (tick == 32)
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             }
             else if (mode == PROJECTILE_VOLLEY_CRAZY_VOICE)
             {
-                if (frame == 32)
+                if (tick == 32)
                     EFFECT_SHOW_DAMAGE(SE_IMPACT);
             }
             else if (mode == PROJECTILE_VOLLEY_SLEET)
             {
-                if (frame == 48)
+                if (tick == 48)
                     EFFECT_SHOW_DAMAGE(SE_IMPACT);
             }
             else if (mode != PROJECTILE_VOLLEY_CUTTING_EDGE)
             {
-                if (frame == 16)
+                if (tick == 16)
                     EFFECT_SHOW_DAMAGE(SE_IMPACT);
             }
 
             // The prelude's small Mercury Djinni circles, then from tick 70 flies off upwards.
             if (args->prelude == 1)
             {
-                Sint32 djinnX = FIXEDtoINT(-sySin(frame * (TRIG_TURN / 32)) * 4) + screen.x / 2
-                              - SMALL_DJINNI_WIDTH / 2;
-                Sint32 djinnY = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 2) + screen.y - 24;
+                Sint32 djinniX = FIXEDtoINT(-sySin(tick * (TRIG_TURN / 32)) * 4) + screen.x / 2
+                               - SMALL_DJINNI_WIDTH / 2;
+                Sint32 djinniY = FIXEDtoINT(syCos(tick * (TRIG_TURN / 32)) * 2) + screen.y - 24;
 
-                if (frame > 69)
-                    djinnY = djinnY - frame * 2 + 138;
+                if (tick > 69)
+                    djinniY = djinniY - tick * 2 + 138;
                 if (args->side == EFFECT_SIDE_PARTY)
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
@@ -941,17 +946,18 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     EFFECT_LOAD_BLITTER(
                         HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
                 draw[1] = DRAW_ALTERNATE;
-                if (frame <= 3)
+                // Drawn twice over its first four ticks, it flashes in at twice its brightness.
+                if (tick <= 3)
                     draw[1](canvas,
                             state->sheet + PROJECTILE_VOLLEY_DJINNI_PICTURE,
-                            djinnX,
-                            djinnY,
+                            djinniX,
+                            djinniY,
                             SMALL_DJINNI_WIDTH,
                             SMALL_DJINNI_HEIGHT);
                 draw[1](canvas,
                         state->sheet + PROJECTILE_VOLLEY_DJINNI_PICTURE,
-                        djinnX,
-                        djinnY,
+                        djinniX,
+                        djinniY,
                         SMALL_DJINNI_WIDTH,
                         SMALL_DJINNI_HEIGHT);
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
@@ -970,7 +976,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     PARTICLE *shot;
                     Sint32    targetDelay = i * delay;
 
-                    if (j * stagger + targetDelay >= frame)
+                    if (j * stagger + targetDelay >= tick)
                         continue;
                     shot = &state->particles[i * shots + j];
                     if (mode >= PROJECTILE_VOLLEY_BEAST_NEEDLE
@@ -1057,7 +1063,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             }
                             if (mode == PROJECTILE_VOLLEY_CRAZY_VOICE)
                             {
-                                // The pellet bounces off.
+                                // The note bounces off.
                                 Sint32 kick = ((syRandom() & 31) + 32) << 12;
 
                                 if (syRandom() & 1)
@@ -1095,8 +1101,8 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 // * stored.
                                 Sint32 held;
 
-                                // A once-only loop the ROM keeps, with its counter, its test
-                                // against 1 and its branch back.
+                                // DEAD: a loop that runs once, for the one streak; the ROM keeps
+                                // its counter, its test against 1 and its branch back.
                                 for (n = 0, held = 0; n != 1; n++)
                                 {
                                     // FAKEMATCH(dead): updates of held that
@@ -1176,7 +1182,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         if (ABS(shot->x) <= ABS(target->x))
                             draw[0](canvas,
-                                    state->sheet + frame % 6 * PICTURE_BYTES(SHURIKEN),
+                                    state->sheet + tick % 6 * PICTURE_BYTES(SHURIKEN),
                                     pos.x - SHURIKEN_WIDTH / 2,
                                     pos.y - SHURIKEN_HEIGHT / 2,
                                     SHURIKEN_WIDTH,
@@ -1244,7 +1250,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     else if (mode == PROJECTILE_VOLLEY_DIAMOND_DUST)
                     {
                         // Five crystals, each turning through three pictures.
-                        Sint32 shard = (i * shots + j) % 5 * 3 + frame / 4 % 3;
+                        Sint32 shard = (i * shots + j) % 5 * 3 + tick / 4 % 3;
                         Uint32 width;
                         Uint32 height;
                         Uint8 *picture =
@@ -1422,8 +1428,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     if ((Uint32)p->variant <= 7)
                     {
-                        Sint32 glint  = frame & 3;
-
+                        Sint32 glint  = tick & 3;
                         Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
                         Sint32 radius = (syRandom() & 31) + 4;
                         Sint32 glintX = FIXED_INTEGER_PART(p->x)
@@ -1459,24 +1464,24 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
 }
 
 // Unused: nothing calls it. Sends a unit back to its place (its anchor) with a hop.
-UNUSED void btEffectHopBackToSpot(Sint32 slot)
+UNUSED void btEffectHopBackToSpot(Sint32 id)
 {
-    BATTLE_OBJECT *context = btObjectGetStub(slot);
-    ACTOR         *actor   = context->object;
+    BATTLE_OBJECT *slot  = btObjectGetStub(id);
+    ACTOR         *actor = slot->object;
 
-    actor->acceleration    = toFIXED(2);
-    actor->speedLimit      = toFIXED(8);
-    actor->velocityY       = toFIXED(4);
-    actor->gravity         = BATTLE_UNIT_GRAVITY;
-    actor->bounce          = 0;
-    actor->steeringFlags   = 0;
-    actor->snapToTarget    = 1;
+    actor->acceleration  = toFIXED(2);
+    actor->speedLimit    = toFIXED(8);
+    actor->velocityY     = toFIXED(4);
+    actor->gravity       = BATTLE_UNIT_GRAVITY;
+    actor->bounce        = 0;
+    actor->steeringFlags = 0;
+    actor->snapToTarget  = 1;
     fdActorStartIdleStub(actor);
-    fdActorSetMoveTargetStub(actor, context->anchorX, 0, context->anchorZ);
+    fdActorSetMoveTargetStub(actor, slot->anchorX, 0, slot->anchorZ);
     fdActorSelectAnimationStub(actor, POSE_STANDING);
 }
 
-// Moves the object rate percent of the way to the target's object in the given ticks.
+// Sends a battler leaping rate percent of the way toward another, to arrive in the given ticks.
 void btEffectSetApproachMotion(Sint32 id, Sint32 targetId, Sint32 ticks, Sint32 rate)
 {
     BATTLE_OBJECT *slot        = btObjectGetStub(id);
@@ -1503,7 +1508,7 @@ void btEffectSetApproachMotion(Sint32 id, Sint32 targetId, Sint32 ticks, Sint32 
     object->gravity       = BATTLE_UNIT_GRAVITY;
     object->velocityY     = 0;
     object->bounce        = 0;
-    object->steeringFlags = 1;
+    object->steeringFlags = ACTOR_FACES_MOTION;
     fdActorStartIdleStub(object);
     fdActorSetMoveTargetStub(object, x, 0, z);
     fdActorSelectAnimationStub(object, POSE_LEAP);

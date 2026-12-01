@@ -1,7 +1,14 @@
 // Battle playback: starting it, scheduling its phases, resetting it and waiting until it is ready.
 // Part of battle.c.
 
-#include "window/screens.h"
+// Unused: makes three empty DMA3 transfers after a multiplication whose result it drops.
+void btDMAStopDMA3(void)
+{
+    syMathUnsignedMultiplyHigh(5, 0);
+    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+}
 
 // Starts playback of the action's targets when the effect's blow lands, with sound as the hit's
 // sound (0 keeps the one set); later calls change nothing.
@@ -175,7 +182,7 @@ void btPlaybackRun(void)
                             events->unitId = events->queue.operands[eventIndex];
                             btEnemyRecordDefeat(events->unitId, events->djinnBonus);
                             btUnitClearStatuses(events->unitId);
-                            unit = syUnitGet(events->unitId);
+                            unit = gmUnitGet(events->unitId);
                             for (recordIndex = 0;
                                  (record = btActorGetSprite(btObjectGet(events->unitId)->object,
                                                             recordIndex))
@@ -240,22 +247,21 @@ void btPlaybackRun(void)
         {
             // Show the arrow and wait for the player, as btMessageWaitForAdvance does, but with an
             // opaque arrow.
-            MENU_SPR             *prompt       = &events->arrow;
-            Uint8                *arrowTiles   = BattleMessageAdvanceArrowTiles;
-            Sint32                pictureTiles = (Sint32)arrowTiles + ((TickCount >> 2) & 7) * 128;
-            BATTLE_MESSAGE_STATE *display      = RamHeapSlots->battleMsg;
-            WINDOW               *window       = display->window;
-            MESSAGE              *msg          = display->msg;
-            Sint32                x            = 0;
+            MENU_SPR *prompt     = &events->arrow;
+            Uint8    *arrowTiles = BattleMessageAdvanceArrowTiles;
+            Sint32    pictureTiles =
+                (Sint32)arrowTiles + ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES;
+            BATTLE_MESSAGE_STATE *display = RamHeapSlots->battleMsg;
+            WINDOW               *window  = display->window;
+            MESSAGE              *msg     = display->msg;
+            Sint32                x       = 0;
 
             if (events->arrowResource == -1)
                 events->arrowResource = battle->arrowTiles;
             mnMessageArgumentClearAllStub();
             syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
             syIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
-            prompt->oam.word.attr01 = PLAYBACK_ARROW_ATTR0;
-            prompt->oam.word.attr23 = x;
-            ASM_NOTHING();
+            MENU_SPR_INIT(*prompt, PLAYBACK_ARROW_ATTR0);
             prompt->oam.f.tile = syVRAMCacheReload(events->arrowResource, pictureTiles);
             x                  = window->x * 8 + (msg->x >> 8) + 4;
             prompt->oam.f.x    = x;
@@ -312,7 +318,7 @@ void btPlaybackRun(void)
 
                 if (events->timer == 0 && events->djinnBonus != 0)
                 {
-                    Sint32 kind = btSpriteGetDefeatSound(syUnitGet(events->unitId)->enemyId);
+                    Sint32 kind = btSpriteGetDefeatSound(gmUnitGet(events->unitId)->enemyId);
 
                     if (kind >= 0)
                     {
@@ -327,7 +333,7 @@ void btPlaybackRun(void)
                     events->timer = 0;
                 if (events->timer == 0)
                 {
-                    Sint32 kind = btSpriteGetDefeatSound(syUnitGet(events->unitId)->enemyId);
+                    Sint32 kind = btSpriteGetDefeatSound(gmUnitGet(events->unitId)->enemyId);
 
                     if (kind >= 0)
                         sySoundPlayStub(SE_ENEMY_CRY + kind);

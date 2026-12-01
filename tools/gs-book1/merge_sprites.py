@@ -43,9 +43,9 @@ PATCHED = {
     "mia.tsv": [("9\tpicture\t77\t17\n9\thold\n", "9\tplay\t1\n")],
 }
 
-# Tables that list sprites without drawing them: who has which portrait, and
-# the world map's own people.
-KEYED_TABLES = {"scales.c", "unused_portrait_pairs.c", "world_map_places.s"}
+# Tables that list sprites without drawing them: who has which portrait or
+# voice, and the world map's own people.
+KEYED_TABLES = {"scales.c", "unused_portrait_pairs.c", "world_map_places.s", "speaker_voices.c"}
 # The Lost Age's code outside its scenes: what it names is the engine's.
 ENGINE_SOURCES = [path for path in (ROOT / "games/tla/src").rglob("*")
                   if path.suffix in (".c", ".h", ".s")
@@ -246,7 +246,7 @@ def portraits(order, first):
             " * tools/gs-book1/merge_sprites.py: do not edit. */"]
     missing = []
     for sprite, portrait in re.findall(
-            r"SPRITE_(\w+), SPRITE_MAP_PORTRAIT\(PORTRAIT_(\w+)\)", theirs):
+            r"SPRITE_(\w+),\s*SPRITE_MAP_PORTRAIT\(\s*PORTRAIT_(\w+)\s*\)", theirs):
         if sprite not in order:
             continue
         # The Lost Age's name for Felix without his mask.

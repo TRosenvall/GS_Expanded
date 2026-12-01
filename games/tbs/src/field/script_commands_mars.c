@@ -38,8 +38,8 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
     // Spin up for 80 ticks, then spin and shrink away.
     sySynch(20);
     sySoundPlayStub(SE_SPIN);
-    djinni->update = fdEffectAdvanceAngleWithRamp;
-    djinni->timer  = 0;
+    djinni->update          = fdEffectAdvanceAngleWithRamp;
+    djinni->scriptParameter = 0;
     sySynch(80);
     djinni->update = fdEffectShrinkActorAndDestroySlow;
     fdActorSelectAnimationStub(djinni, 3);
@@ -117,9 +117,9 @@ void fdEffectUpdateDescendingOrbitActor(ACTOR *mote)
     FIXED   y;
 
     leader           = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    timer            = mote->orbitFrame - 1;
-    mote->orbitFrame = timer;
-    ticks            = mote->orbitFrame;
+    timer            = mote->orbitTicks - 1;
+    mote->orbitTicks = timer;
+    ticks            = mote->orbitTicks;
     pos.x            = leader->x.fixed;
     pos.z            = leader->z.fixed;
     syVectorAddPolarOffset(
@@ -181,6 +181,6 @@ void fdEffectUpdateRadialSpread(FIELD_PARTICLE *effect)
     else if (state == VENUS_PARTICLE_LAST_RISE)
     {
         if (fdParticleHasPendingTarget(effect) == 0)
-            fdEffectClearOwnedSlot(effect);
+            fdParticleFree(effect);
     }
 }

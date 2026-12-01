@@ -65,8 +65,8 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script.h"
-#include "field/map_grid_scroll.h"
-#include "field/pushed_actor.h"
+#include "field/map_grid.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "game/system_call.h"
 
@@ -85,13 +85,13 @@ extern CUE            BilibinCaveRapierCues[];
 extern CUE            BilibinCaveIceCues[];
 
 // In Bilibin Cave's ice room, a movable torch has melted the third puddle's ice pillar.
-#define FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED    FLAG_AREA_TEMP_02
+#define FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED    FLAG_AREA_TEMP(0x02)
 // In Bilibin Cave's ice room, the third torch stands beside the third puddle's ice pillar.
-#define FLAG_BILIBIN_CAVE_THIRD_TORCH_BY_PILLAR  FLAG_AREA_TEMP_03
+#define FLAG_BILIBIN_CAVE_THIRD_TORCH_BY_PILLAR  FLAG_AREA_TEMP(0x03)
 // In Bilibin Cave's ice room, the fourth torch stands beside the third puddle's ice pillar.
-#define FLAG_BILIBIN_CAVE_FOURTH_TORCH_BY_PILLAR FLAG_AREA_TEMP_04
+#define FLAG_BILIBIN_CAVE_FOURTH_TORCH_BY_PILLAR FLAG_AREA_TEMP(0x04)
 // At the Bilibin Cave Entrance, Growth has grown the sprout into a vine.
-#define FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN  FLAG_AREA_TEMP_05
+#define FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN  FLAG_AREA_TEMP(0x05)
 
 static void scBilibinCaveRestoreEntrance(void);
 static void scBilibinCaveRestoreRapierRoom(void);
@@ -174,16 +174,13 @@ typedef enum BILIBIN_CAVE_METATILE_BEHAVIOR
 
 // Spare metatiles near the top-left corner of the entrance's and the ice room's maps, whose
 // behaviors are copied where the low mouth, the vine and the puddles change, as (column, row).
-#define LOW_MOUTH_OPEN_METATILE            0, 0 // the low mouth's way into the cave
-// plain ground on the cliff-top path
-#define LOW_MOUTH_CLOSED_METATILE          1, 0
+#define LOW_MOUTH_OPEN_METATILE            0, 0  // the low mouth's way into the cave
+#define LOW_MOUTH_CLOSED_METATILE          1, 0  // plain ground on the cliff-top path
 #define VINE_METATILE                      31, 0 // a vine to climb
 #define FIRST_PILLAR_METATILE              0, 0  // a hop square on the ice pillar's top
-// hop squares beside the puddle
-#define THIRD_PUDDLE_NORTH_HOP_METATILE    0, 1
+#define THIRD_PUDDLE_NORTH_HOP_METATILE    0, 1  // hop squares beside the puddle
 #define THIRD_PUDDLE_SOUTH_HOP_METATILE    0, 2
-// plain ground beside the pillar
-#define THIRD_PUDDLE_NORTH_GROUND_METATILE 1, 1
+#define THIRD_PUDDLE_NORTH_GROUND_METATILE 1, 1  // plain ground beside the pillar
 #define THIRD_PUDDLE_SOUTH_GROUND_METATILE 1, 2
 
 // A script command that draws the puddle it runs on without a shadow.
@@ -643,7 +640,7 @@ static void scBilibinCavePushTorch(void)
 
     fdActorStepFrom(&dest, target, PushedActorDirectionSteps[heading]);
 
-    if (syFieldActorCheckMovementCollision(target, &dest) > 0)
+    if (scFieldActorCheckMovementCollision(target, &dest) > 0)
         return;
 
     fdActorSelectAnimation(leader, ANIM_PUSH);
@@ -652,11 +649,11 @@ static void scBilibinCavePushTorch(void)
 
     target->speedLimit   = toFIXED(1) / 5;
     target->acceleration = toFIXED(1) / 5;
-    syFieldActorSetMoveTargetFX(target, dest.x, dest.y, dest.z);
+    scFieldActorSetMoveTargetFX(target, dest.x, dest.y, dest.z);
 
     leader->speedLimit   = toFIXED(1) / 5;
     leader->acceleration = toFIXED(1) / 5;
-    syFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
+    scFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
 
     fdActorWaitForMove(target);
 
@@ -918,9 +915,12 @@ CUE BilibinCaveEntranceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_CAVE_ENTRANCE_TO_WORLD_MAP },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_CAVE_ENTRANCE_TO_BILIBIN_CAVE_RAPIER_SOUTH },
     { CUE_EXIT, 3, CONDITION_ALWAYS, BILIBIN_CAVE_ENTRANCE_TO_BILIBIN_CAVE_RAPIER_NORTH },
-    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_CAVE_ABOVE_LOW_MOUTH, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveCloseLowerCaveMouth) },
-    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_CAVE_BESIDE_LOW_MOUTH, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveOpenLowerCaveMouth) },
-    { PSYNERGY_ON_ACTOR(ABILITY_GROWTH), ACTOR_SPROUT, FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN, SCRIPT_REF(scBilibinCaveGrowPlant) },
+    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_CAVE_ABOVE_LOW_MOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveCloseLowerCaveMouth) },
+    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_CAVE_BESIDE_LOW_MOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveOpenLowerCaveMouth) },
+    { PSYNERGY_ON_ACTOR(ABILITY_GROWTH), ACTOR_SPROUT, FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN,
+      SCRIPT_REF(scBilibinCaveGrowPlant) },
     { CUE_TABLE_END },
 };
 
@@ -931,10 +931,14 @@ CUE BilibinCaveRapierCues[] = {
     { CUE_EXIT, 4, CONDITION_ALWAYS, BILIBIN_CAVE_RAPIER_TO_TORCHES },
     { CUE_EXIT, 5, CONDITION_ALWAYS, BILIBIN_CAVE_RAPIER_TO_BILIBIN_CAVE_ICE_EAST },
     { CUE_EXIT, 6, CONDITION_ALWAYS, BILIBIN_CAVE_RAPIER_TORCHES_TO_BILIBIN_CAVE_RAPIER },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_BILIBIN_CAVE_ELVEN_RAPIER_CHEST, FLAG_BILIBIN_CAVE_ELVEN_RAPIER, FIND_ITEM(ITEM_ELVEN_RAPIER) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveRevealHiddenPath) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveHideRevealedPath) },
-    { PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_RAPIER_ROOM_FIRE, FLAG_BILIBIN_CAVE_SECOND_FIRE_DOUSED, SCRIPT_REF(scBilibinCaveDouseRapierRoomFire) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_BILIBIN_CAVE_ELVEN_RAPIER_CHEST,
+      FLAG_BILIBIN_CAVE_ELVEN_RAPIER, FIND_ITEM(ITEM_ELVEN_RAPIER) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveRevealHiddenPath) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveHideRevealedPath) },
+    { PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_RAPIER_ROOM_FIRE,
+      FLAG_BILIBIN_CAVE_SECOND_FIRE_DOUSED, SCRIPT_REF(scBilibinCaveDouseRapierRoomFire) },
     { CUE_TABLE_END },
 };
 
@@ -944,19 +948,33 @@ CUE BilibinCaveIceCues[] = {
     { CUE_EXIT, 3, CONDITION_ALWAYS, BILIBIN_CAVE_ICE_TO_WORLD_MAP },
     { CUE_EXIT, 4, CONDITION_ALWAYS, BILIBIN_CAVE_ICE_TO_CHESTS },
     { CUE_EXIT, 5, CONDITION_ALWAYS, BILIBIN_CAVE_ICE_CHESTS_TO_BILIBIN_CAVE_ICE },
-    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_CAVE_SNOW, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveStartFootprints) },
-    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_CAVE_SNOW_EDGE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveStopFootprints) },
-    { PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_ICE_ROOM_FIRE, FLAG_BILIBIN_CAVE_FIRST_FIRE_DOUSED, SCRIPT_REF(scBilibinCaveDouseIceRoomFire) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_PUDDLE, FLAG_BILIBIN_CAVE_FIRST_FIRE_DOUSED, SCRIPT_REF(scBilibinCaveFreezeFirstPuddle) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SECOND_PUDDLE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveFreezeSecondPuddle) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_THIRD_PUDDLE, IF_FLAG_SET(FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED), SCRIPT_REF(scBilibinCaveFreezeThirdPuddle) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_THIRD_TORCH, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveUpdateThirdPuddleFromTorches) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FOURTH_TORCH, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCaveUpdateThirdPuddleFromTorches) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_BILIBIN_CAVE_TORCH_TRACK, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCavePushTorch) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_BILIBIN_CAVE_TORCH_TRACK_END, CONDITION_ALWAYS, SCRIPT_REF(scBilibinCavePushTorch) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_BILIBIN_CAVE_VIAL_CHEST, FLAG_BILIBIN_CAVE_VIAL, FIND_ITEM(ITEM_VIAL) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_BILIBIN_CAVE_PSY_CRYSTAL_CHEST, FLAG_BILIBIN_CAVE_PSY_CRYSTAL, FIND_ITEM(ITEM_PSY_CRYSTAL) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_BILIBIN_CAVE_WATER_OF_LIFE_CHEST, FLAG_BILIBIN_CAVE_WATER_OF_LIFE, FIND_ITEM(ITEM_WATER_OF_LIFE) },
+    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_CAVE_SNOW, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveStartFootprints) },
+    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_CAVE_SNOW_EDGE, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveStopFootprints) },
+    { PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_ICE_ROOM_FIRE, FLAG_BILIBIN_CAVE_FIRST_FIRE_DOUSED,
+      SCRIPT_REF(scBilibinCaveDouseIceRoomFire) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_PUDDLE, FLAG_BILIBIN_CAVE_FIRST_FIRE_DOUSED,
+      SCRIPT_REF(scBilibinCaveFreezeFirstPuddle) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SECOND_PUDDLE, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveFreezeSecondPuddle) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_THIRD_PUDDLE,
+      IF_FLAG_SET(FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED),
+      SCRIPT_REF(scBilibinCaveFreezeThirdPuddle) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_THIRD_TORCH, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveUpdateThirdPuddleFromTorches) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FOURTH_TORCH, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCaveUpdateThirdPuddleFromTorches) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_BILIBIN_CAVE_TORCH_TRACK, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinCavePushTorch) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_BILIBIN_CAVE_TORCH_TRACK_END,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinCavePushTorch) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_BILIBIN_CAVE_VIAL_CHEST, FLAG_BILIBIN_CAVE_VIAL,
+      FIND_ITEM(ITEM_VIAL) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_BILIBIN_CAVE_PSY_CRYSTAL_CHEST,
+      FLAG_BILIBIN_CAVE_PSY_CRYSTAL, FIND_ITEM(ITEM_PSY_CRYSTAL) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_BILIBIN_CAVE_WATER_OF_LIFE_CHEST,
+      FLAG_BILIBIN_CAVE_WATER_OF_LIFE, FIND_ITEM(ITEM_WATER_OF_LIFE) },
     { CUE_TABLE_END },
 };
 // clang-format on

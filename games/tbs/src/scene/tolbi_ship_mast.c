@@ -59,7 +59,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/tolbi_ship.h"
 #include "text/msg_ids.h"
@@ -209,8 +209,8 @@ static void scTolbiShipMastGrowActorScale(ACTOR *actor)
     }
 }
 
-// Which way scTolbiShipMastDriftBird moves a bird along each axis. It is kept in the actor's timer
-// (the drift) and its userValue (the bob).
+// Which way scTolbiShipMastDriftBird moves a bird along each axis. It is kept in the actor's
+// scriptParameter (the drift) and its footprintSide (the bob).
 typedef enum TOLBI_SHIP_MAST_DRIFT
 {
     DRIFT_INCREASING = 0, // the drift speeding up, or the bob rising
@@ -223,16 +223,16 @@ typedef enum TOLBI_SHIP_MAST_DRIFT
 static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
 {
     // The drift: sceneWord is the speed added to x each tick.
-    if (actor->timer == DRIFT_HELD)
+    if (actor->scriptParameter == DRIFT_HELD)
     {
         actor->sceneWord = 0;
     }
-    else if (actor->timer != DRIFT_INCREASING)
+    else if (actor->scriptParameter != DRIFT_INCREASING)
     {
         actor->sceneWord -= syRandomBelow(2048);
         if (actor->sceneWord < -toFIXED(3) / 4)
         {
-            actor->timer = DRIFT_INCREASING;
+            actor->scriptParameter = DRIFT_INCREASING;
         }
     }
     else
@@ -240,7 +240,7 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
         actor->sceneWord += syRandomBelow(2048);
         if (actor->sceneWord > toFIXED(3) / 4)
         {
-            actor->timer = DRIFT_DECREASING;
+            actor->scriptParameter = DRIFT_DECREASING;
         }
     }
     if (actor->x.fixed > toFIXED(40) && actor->x.fixed < toFIXED(320))
@@ -249,16 +249,16 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
     }
 
     // The bob, between the deck and 16 pixels up.
-    if (actor->userValue == DRIFT_HELD)
+    if (actor->footprintSide == DRIFT_HELD)
     {
         actor->y.fixed = 0;
     }
-    else if (actor->userValue != DRIFT_INCREASING)
+    else if (actor->footprintSide != DRIFT_INCREASING)
     {
         actor->y.fixed -= syRandomBelow(toFIXED(3) / 4);
         if (actor->y.fixed < 0)
         {
-            actor->userValue = DRIFT_INCREASING;
+            actor->footprintSide = DRIFT_INCREASING;
         }
     }
     else
@@ -266,7 +266,7 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
         actor->y.fixed += syRandomBelow(toFIXED(3) / 4);
         if (actor->y.fixed > toFIXED(16))
         {
-            actor->userValue = DRIFT_DECREASING;
+            actor->footprintSide = DRIFT_DECREASING;
         }
     }
     return 1;
@@ -620,13 +620,13 @@ static void scTolbiShipMastPlaySecondAttack(void)
     scTolbiShipMastStopBirdDrifting(approachingActor);
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_FIRST_BIRD, 8);
-    syFieldActorSetMoveTarget(approachingActor, 164, 144, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 144, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 204, 124, 321);
+    scFieldActorSetMoveTarget(approachingActor, 204, 124, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
+    scFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
     fdActorStop(ACTOR_LOOKOUT);
     sySynch(1);
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_WEST, 0);
@@ -640,18 +640,18 @@ static void scTolbiShipMastPlaySecondAttack(void)
     scTolbiShipMastStopBirdDrifting(approachingActor);
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_FIRST_BIRD, 8);
-    syFieldActorSetMoveTarget(approachingActor, 164, 144, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 144, 321);
     fdActorWaitForMove(approachingActor);
     fdActorSetSpeed(ACTOR_FIRST_BIRD, 5);
-    syFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 164, 114, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 114, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 204, 124, 321);
+    scFieldActorSetMoveTarget(approachingActor, 204, 124, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
+    scFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
     fdActorStop(ACTOR_LOOKOUT);
     sySynch(1);
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_WEST, 0);
@@ -684,13 +684,13 @@ static void scTolbiShipMastStartBirdDrifting(Sint32 actorId)
 
     actor = fdActorGet(actorId);
     fdActorSetSpritePriority(actorId, 1);
-    actor->motionFlags = 0;
-    actor->timer       = syRandomBelow(2);
-    actor->userValue   = syRandomBelow(2);
-    actor->y.fixed     = toFIXED(syRandomBelow(4)) + toFIXED(6);
-    actor->sceneWord   = syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
-    actor->scaleX      = toFIXED(5) / 4;
-    actor->scaleY      = toFIXED(5) / 4;
+    actor->motionFlags     = 0;
+    actor->scriptParameter = syRandomBelow(2);
+    actor->footprintSide   = syRandomBelow(2);
+    actor->y.fixed         = toFIXED(syRandomBelow(4)) + toFIXED(6);
+    actor->sceneWord       = syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+    actor->scaleX          = toFIXED(5) / 4;
+    actor->scaleY          = toFIXED(5) / 4;
     fdActorSetScript(actorId, TolbiShipMastDriftActions);
 }
 
@@ -988,19 +988,26 @@ Uint32 TolbiShipMastBirdDepartureG[] = {
     SC_MOVE(152, 0, 196),
     SC_CALL(scTolbiShipMastFlyBirdAway),
     SC_END,
-    // Unused: eight words after the script's end, which nothing reads. XXX (no evidence): what they were; as sixteen halfwords they form no table any code here indexes.
+    // Unused: eight words after the script's end, which nothing reads. XXX (no evidence): what they
+    // were; as sixteen halfwords they form no table any code here indexes.
     0x9090000, 0xd70090d, 0xdb315cb, 0x15f5164c,
     0x1f0e1aad, 0x1f6f227a, 0x23f223b1, 0x2bf727f4,
 };
 
 SCENE_ENTRANCE TolbiShipMastEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 165, 0, 235, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS, 184, 56, 352, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { TOLBI_SHIP_MAST_FROM_WORLD_MAP_LAND_HO, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
+    { TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS, 184, 56, 352, FACING_NORTH,
+      0, -1, -1, -1, -1, 0 },
+    { TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR, CONDITION_ALWAYS, 164, 96, 321,
+      FACING_NORTH, 0, -1, -1, -1, -1, 0 },
+    { TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH,
+      0, -1, -1, -1, -1, 0 },
+    { TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH,
+      0, -1, -1, -1, -1, 0 },
+    { TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH,
+      0, -1, -1, -1, -1, 0 },
+    { TOLBI_SHIP_MAST_FROM_WORLD_MAP_LAND_HO, CONDITION_ALWAYS, 164, 96, 321, FACING_NORTH,
+      0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
@@ -1011,13 +1018,20 @@ SCENE_EXIT_REGION TolbiShipMastRegions[] = {
 
 Uint32 TolbiShipMastExits[] = {
     SCENE_EXITS(TolbiShipMast),
-    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK, TolbiShipDeck, TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST),
-    SCENE_EXIT(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_CAST_OFF, ShipRooms, SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF),
-    SCENE_EXIT(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_MONSTERS, ShipRooms, SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS),
-    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_SECOND_ATTACK, TolbiShipDeck, TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_SECOND_ATTACK),
-    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_THIRD_ATTACK, TolbiShipDeck, TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_THIRD_ATTACK),
-    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_LAND_SIGHTED, TolbiShipDeck, TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_LAND_SIGHTED),
-    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_OFF_COURSE, TolbiShipDeck, TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_OFF_COURSE),
+    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK, TolbiShipDeck,
+               TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST),
+    SCENE_EXIT(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_CAST_OFF, ShipRooms,
+               SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF),
+    SCENE_EXIT(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_MONSTERS, ShipRooms,
+               SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS),
+    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_SECOND_ATTACK, TolbiShipDeck,
+               TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_SECOND_ATTACK),
+    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_THIRD_ATTACK, TolbiShipDeck,
+               TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_THIRD_ATTACK),
+    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_LAND_SIGHTED, TolbiShipDeck,
+               TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_LAND_SIGHTED),
+    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_OFF_COURSE, TolbiShipDeck,
+               TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_OFF_COURSE),
     SCENE_EXITS_END,
 };
 
@@ -1068,14 +1082,20 @@ ACTOR_PLACE TolbiShipMastLandingActorPlacements[] = {
 };
 
 CUE TolbiShipMastCues[] = {
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER, CONDITION_ALWAYS, SCRIPT_REF(scTolbiShipMastClimbDownMast) },
-    { CUE_TALK, ACTOR_LOOKOUT, FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF, MSGNO(MsgTolbiShipWatchSeasHelpKaja) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER,
+      CONDITION_ALWAYS, SCRIPT_REF(scTolbiShipMastClimbDownMast) },
+    { CUE_TALK, ACTOR_LOOKOUT, FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF,
+      MSGNO(MsgTolbiShipWatchSeasHelpKaja) },
     { CUE_TALK, ACTOR_LOOKOUT, FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipLookoutCannotRow) },
     { CUE_TALK, ACTOR_LOOKOUT, CONDITION_ALWAYS, MSGNO(MsgTolbiShipMonstersAnywhereAroundHere) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LOOKOUT, FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF, MSGNO(MsgTolbiShipHiddenAnchorDiscovered) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LOOKOUT, FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipSeaTooVast) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LOOKOUT, CONDITION_ALWAYS, MSGNO(MsgTolbiShipIslandTreasures) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_TOLBI_SHIP_MAST_ANCHOR_CHARM, FLAG_TOLBI_SHIP_ANCHOR_CHARM_FOUND, SCRIPT_REF(scTolbiShipMastFindAnchorCharm) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LOOKOUT, FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF,
+      MSGNO(MsgTolbiShipHiddenAnchorDiscovered) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LOOKOUT, FLAG_TOLBI_SHIP_AT_ISLAND,
+      MSGNO(MsgTolbiShipSeaTooVast) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LOOKOUT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiShipIslandTreasures) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_TOLBI_SHIP_MAST_ANCHOR_CHARM,
+      FLAG_TOLBI_SHIP_ANCHOR_CHARM_FOUND, SCRIPT_REF(scTolbiShipMastFindAnchorCharm) },
     { CUE_TABLE_END },
 };
 

@@ -1,9 +1,9 @@
 // The music a battle plays: the bosses, the guards of Crossbone Isle, the Colosso finals and the
 // fights with Saturos have their own, and every other battle plays the usual battle music.
 
-#include "field/battle_music.h"
+#include "field/scene_tables.h"
 #include "sounds.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 // Battle music: which battles have music of their own (fdEncounterSelectBattleMusic).
 const Uint16 EncounterBattleMusic[35] = {

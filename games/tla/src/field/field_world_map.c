@@ -14,10 +14,13 @@
 #define WORLD_MAP_TILE(coordinate) ((coordinate) >> 25)
 #define WORLD_MAP_TILES_ACROSS     32
 #define WORLD_MAP_LAYER_TILES      1024
+// The tile id grid's entry (WORLD_MAP_VIEW.tileIds) for the tile at column x and row y, wrapping.
+#define WORLD_MAP_TILE_INDEX(x, y)                                                                 \
+    ((((y) & (WORLD_MAP_TILES_ACROSS - 1)) << 5) + ((x) & (WORLD_MAP_TILES_ACROSS - 1)))
 
-// MAP_STATE.wideTiles for the world map (WORLD_MAP_VIEW.fadeStep): its tileset animations copy
+// WORLD_MAP_VIEW.wideTiles, MAP_STATE's wideTiles on the world map: its tileset animations copy
 // 64-byte tiles of 256 colours, into char block 2.
-#define WORLD_MAP_WIDE_TILES       128
+#define WORLD_MAP_WIDE_TILES 128
 
 // The world map's four graphics sets, the rows of WorldMapGraphicsResources.
 typedef enum WORLD_MAP_GRAPHICS
@@ -140,10 +143,10 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
 #else
     perspective->tiles   = syResourceGetTableEntry(RESOURCE_PERSPECTIVE_DATA_A);
 #endif
-    syIOWrite16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ
-                    | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
-                &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ
+                   | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
+               &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
     REG_BLDY = 0;
 #if GS_EXPANDED
     syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_METATILES), MapGridMetatileBuffer);
@@ -159,25 +162,25 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
 #else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_ENTRANCES), MapScene);
 #endif
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP
-                    | BGCNT_SIZE(2),
-                &REG_BG3CNT);
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(10) | BGCNT_WRAP
-                    | BGCNT_SIZE(2),
-                &REG_BG2CNT);
-    syIOWrite16(BGCNT_PRIORITY(1) | BGCNT_SCREEN_BASE(5) | BGCNT_SIZE(2), &REG_BG1CNT);
-    syIOWrite16(Q_8_8(1), &REG_BG2PA);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP
+                   | BGCNT_SIZE(2),
+               &REG_BG3CNT);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(10) | BGCNT_WRAP
+                   | BGCNT_SIZE(2),
+               &REG_BG2CNT);
+    IO_WRITE16(BGCNT_PRIORITY(1) | BGCNT_SCREEN_BASE(5) | BGCNT_SIZE(2), &REG_BG1CNT);
+    IO_WRITE16(Q_8_8(1), &REG_BG2PA);
     REG_BG2PB = 0;
     REG_BG2PC = 0;
-    syIOWrite16(Q_8_8(1), &REG_BG2PD);
+    IO_WRITE16(Q_8_8(1), &REG_BG2PD);
     REG_BG2X = 0;
     REG_BG2Y = 0;
-    syIOWrite16(Q_8_8(1), &REG_BG3PA);
+    IO_WRITE16(Q_8_8(1), &REG_BG3PA);
     REG_BG3PB = 0;
     REG_BG3PC = 0;
-    syIOWrite16(Q_8_8(1), &REG_BG3PD);
+    IO_WRITE16(Q_8_8(1), &REG_BG3PD);
     REG_BG3X = 0;
-    syIOWrite16(0, &REG_BG3Y);
+    IO_WRITE16(0, &REG_BG3Y);
 
     camera      = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
     affineState = syHeapSlotAllocate(HEAP_SLOT_WORLD_MAP_AFFINE, sizeof(WORLD_MAP_AFFINE_STATE));
@@ -235,7 +238,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
         }
     }
     REG_MOSAIC = 0;
-    syIOWrite16(DISPCNT_MODE_2 | DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+    IO_WRITE16(DISPCNT_MODE_2 | DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     BgScrollWork[1].x         = 0;
     BgScrollWork[1].y         = 0;
     BgScrollWork[2].x         = 0;
@@ -266,11 +269,14 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
 #endif
 }
 
-// Puts world map tile (x / 16, y / 16) at metatile (metatileX / 16, metatileY /
-// 16) of the tile id grid, and draws it at once when it is next to the view.
-// metatileX and metatileY count 32-pixel world map blocks, so a grid metatile is a 512-pixel tile;
-// it is next to the view when metatileX / 8 and metatileY / 8, in 256-pixel steps, are within one
-// step of the followed point's.
+// Has view's tile id grid show world map tile number tile at column x and row y from now on.
+#define WORLD_MAP_SET_TILE(view, x, y, tile) ((view)->tileIds[WORLD_MAP_TILE_INDEX(x, y)] = (tile))
+
+// Puts world map tile (x / 16, y / 16) at metatile (metatileX / 16, metatileY / 16) of the tile id
+// grid, and draws it at once when it is next to the view. metatileX and metatileY count 32-pixel
+// world map blocks, so a grid metatile is a 512-pixel tile; it is next to the view when
+// metatileX / 8 and metatileY / 8, in 256-pixel steps, are within one step of the followed
+// point's.
 void fdWorldMapSetWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint32 metatileY)
 {
     WORLD_MAP_VIEW *perspective;
@@ -290,15 +296,14 @@ void fdWorldMapSetWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint3
     }
 
     // The followed point and metatileX, metatileY in 256-pixel steps.
-    originX                                                                  >>= 24;
-    originY                                                                  >>= 24;
-    x                                                                        >>= 4;
-    y                                                                        >>= 4;
-    metatileX                                                                >>= 3;
-    metatileY                                                                >>= 3;
-    tile                                                                       = (y << 5) + x;
-    perspective->tileIds[(((metatileY / 2) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)
-                         + ((metatileX / 2) & (WORLD_MAP_TILES_ACROSS - 1))]   = tile;
+    originX   >>= 24;
+    originY   >>= 24;
+    x         >>= 4;
+    y         >>= 4;
+    metatileX >>= 3;
+    metatileY >>= 3;
+    tile        = (y << 5) + x;
+    WORLD_MAP_SET_TILE(perspective, metatileX / 2, metatileY / 2, tile);
 
     if (ABS(originX - metatileX) <= 1 && ABS(originY - metatileY) <= 1)
     {
@@ -321,7 +326,7 @@ void fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
     // LEFTOVER(template): the followed point, taken and scaled exactly as
     // * fdWorldMapSetWindowMetatileTile above (and The Broken Seal's
-    // * WorldMapSetGridTile) take it for their test of the view; this routine
+    // * fdWorldMapSetGridTile) take it for their test of the view; this routine
     // * draws without that test, so nothing reads it; as the routine without
     // * these lines.
     originX     = 0;
@@ -334,15 +339,14 @@ void fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX
     }
 
     // The followed point and metatileX, metatileY in 256-pixel steps.
-    originX                                                                  >>= 24;
-    originY                                                                  >>= 24;
-    x                                                                        >>= 4;
-    y                                                                        >>= 4;
-    metatileX                                                                >>= 3;
-    metatileY                                                                >>= 3;
-    tile                                                                       = (y << 5) + x;
-    perspective->tileIds[(((metatileY / 2) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)
-                         + ((metatileX / 2) & (WORLD_MAP_TILES_ACROSS - 1))]   = tile;
+    originX   >>= 24;
+    originY   >>= 24;
+    x         >>= 4;
+    y         >>= 4;
+    metatileX >>= 3;
+    metatileY >>= 3;
+    tile        = (y << 5) + x;
+    WORLD_MAP_SET_TILE(perspective, metatileX / 2, metatileY / 2, tile);
     fdWorldMapWriteLayerMetatileTile(0, metatileX / 2, metatileY / 2, tile, 1);
     fdWorldMapWriteLayerMetatileTile(
         1, metatileX / 2, metatileY / 2, tile + WORLD_MAP_LAYER_TILES, 1);
@@ -365,7 +369,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
 
     buf         = syHeapAllocate(BG_PLTT_SIZE);
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    block       = &((WORLD_MAP_METATILE *)syRamMapBlocks)
+    block       = &((WORLD_MAP_METATILE *)RamMapBlocks)
                 [((x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                  + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                     * WORLD_MAP_VIEW_METATILES)];
@@ -418,8 +422,8 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
     syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_6]),
                          &WorldMapStateWork);
     // BG1's map (screen block 5) is filled with the window tiles' black tile, and screen block 6
-    // numbers the map screen image's tiles in rows, two a word: the still image's, then on round
-    // the image.
+    // numbers the map screen image's tiles in rows, two a word: the still image's rows, then the
+    // map screen's, then its first four rows again.
     DMA_FILL32(WINDOW_TILE_PAIR(WINDOW_TILE_COMMAND_PANEL),
                BG_SCREEN_BLOCK(5),
                24 * BG_SCREEN_WIDTH * sizeof(Uint16));
@@ -477,8 +481,9 @@ void fdWorldMapApplyAffinePage(void)
     Uint32           windowTop;
     Uint32           nextDisplayControl;
 
-    // Stops the last VBlank's HBlank DMA, then loads line 0's eight words (BG2PA to BG3Y) by hand;
-    // the DMA repeats eight words into the same registers at each HBlank for the lines after it.
+    // Stops the last VBlank's HBlank DMA (dma0[5] is DMA 0's control, DMA0CNT_H), then loads line
+    // 0's eight words (BG2PA to BG3Y) by hand; the DMA repeats eight words into the same registers
+    // at each HBlank for the lines after it.
     dma0[5] &= ~DMA_START_TIMING_DRQ_REPEAT;
     dma0[5] &= ~DMA_ENABLE;
     (void)dma0[5];
@@ -544,7 +549,7 @@ void fdWorldMapDrawMetatileRow(Uint32 tileRow)
     Uint8 *screenTile;
     Uint32 metatilesCopied;
 
-    srcMetatile = syRamMapBlocks
+    srcMetatile = RamMapBlocks
                 + (((Sint32)tileRow / 2) & (WORLD_MAP_VIEW_METATILES - 1))
                       * WORLD_MAP_VIEW_METATILES * sizeof(WORLD_MAP_METATILE);
     screenTile      = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
@@ -582,7 +587,7 @@ void fdWorldMapDrawMetatileColumn(Uint32 tileColumn)
     Uint32 metatilesCopied;
 
     srcMetatile =
-        syRamMapBlocks
+        RamMapBlocks
         + (((Sint32)tileColumn / 2) & (WORLD_MAP_VIEW_METATILES - 1)) * sizeof(WORLD_MAP_METATILE);
     screenTile =
         (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP + (tileColumn & (WORLD_MAP_TILE_MAP_WIDTH - 2)));
@@ -607,8 +612,8 @@ void fdWorldMapUpdateView(void)
     Sint32                 *cameraPos                   = camera->focus;
     Sint32                 *followedPos                 = perspective->origin;
     WORLD_MAP_AFFINE_PAIR(*affinePages)[DISPLAY_HEIGHT] = affineState->pages;
-    Sint32 distance                                     = perspective->farPlane;
-    Sint32 height                                       = perspective->distance;
+    Sint32 farPlane                                     = perspective->farPlane;
+    Sint32 eyeDistance                                  = perspective->distance;
     Sint32 tileRow;
     FIXED  shakeOffsetX;
     FIXED  shakeOffsetY;
@@ -681,14 +686,14 @@ void fdWorldMapUpdateView(void)
     }
     ProjectionWork.centerX = DISPLAY_WIDTH / 2;
     ProjectionWork.centerY = 96;
-    sySetScreenDist(distance, height / 2, height * 2);
+    sySetScreenDist(farPlane, eyeDistance / 2, eyeDistance * 2);
     syInitMatrix();
     syMatrixTranslateVector(cameraPos);
     syRotY(perspective->yaw);
     syRotX(perspective->pitch);
     if (perspective->fixedEye == 0)
     {
-        SET_VECTOR(eyeOffset, 0, 0, height + toFIXED(1));
+        SET_VECTOR(eyeOffset, 0, 0, eyeDistance + toFIXED(1));
         syCalcPoint(eyeOffset, camera->eye);
     }
     syInitMatrix();
@@ -709,9 +714,9 @@ void fdWorldMapUpdateView(void)
 // Loads and draws the 2x2 world map tiles around the player in both layers.
 void fdWorldMapUpdateCurrentTileBlock(void)
 {
-    WORLD_MAP_VIEW *perspective   = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    Sint32          firstQuarterX = 0;
-    Sint32          firstQuarterY = 0;
+    WORLD_MAP_VIEW *perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
+    Sint32          firstTileX  = 0;
+    Sint32          firstTileY  = 0;
     Uint32          layer;
     Uint32          row;
     Uint32          column;
@@ -721,24 +726,23 @@ void fdWorldMapUpdateCurrentTileBlock(void)
     {
         Sint32 *followedPos = perspective->origin;
 
-        firstQuarterX       = *followedPos++;
-        firstQuarterY       = followedPos[1];
+        firstTileX          = *followedPos++;
+        firstTileY          = followedPos[1];
     }
     // The top left of the 2x2 tiles around the point, 256 pixels left of it and 320 above.
-    firstQuarterX = WORLD_MAP_TILE(firstQuarterX - toFIXED(256));
-    firstQuarterY = WORLD_MAP_TILE(firstQuarterY - toFIXED(320));
+    firstTileX = WORLD_MAP_TILE(firstTileX - toFIXED(256));
+    firstTileY = WORLD_MAP_TILE(firstTileY - toFIXED(320));
     for (layer = 0; layer < 2; layer++)
     {
         for (row = 0; row < 2; row++)
         {
             for (column = 0; column < 2; column++)
             {
-                tile = (((firstQuarterY + row) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)
-                     + ((firstQuarterX + column) & (WORLD_MAP_TILES_ACROSS - 1));
+                tile  = WORLD_MAP_TILE_INDEX(firstTileX + column, firstTileY + row);
                 tile  = perspective->tileIds[tile];
                 tile += layer * WORLD_MAP_LAYER_TILES;
                 fdWorldMapWriteLayerMetatileTile(
-                    layer, firstQuarterX + column, firstQuarterY + row, tile, 1);
+                    layer, firstTileX + column, firstTileY + row, tile, 1);
             }
         }
     }

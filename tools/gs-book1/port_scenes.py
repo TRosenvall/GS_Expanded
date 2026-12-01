@@ -94,19 +94,19 @@ IN_FILE = {
         # The scene's own raised cue, whose type name The Lost Age's engine uses.
         (r"\bWORLD_MAP_RAISED_CUE\b", "BOOK1_WORLD_MAP_RAISED_CUE"),
         # A cue's first word, by The Lost Age's name.
-        (r"(WorldCues\[i\])\.kind\b", r"\1.control"),
+        (r"(WorldMapCues\[i\])\.kind\b", r"\1.control"),
     ],
     "kolima_forest_floodgate.c": [
         # A metatile's behavior by The Lost Age's name, and its shape, which
         # The Lost Age keeps in a grid of its own.
         (r"(\(\(MAP_METATILE \*\)MapGridMetatileBuffer\)\[column \+ \(row << MAPGRID_ROW_SHIFT\)\])"
-         r"\s*\.behavior = value;",
-         r"scB1SetMetatileBehavior(&\1, value);"),
+         r"\s*\.behavior = behavior;",
+         r"scB1SetMetatileBehavior(&\1, behavior);"),
         (r"metatile->behavior\b", "scB1GetMetatileBehavior(metatile)"),
         (r"metatile->shape \* 4 \+ MapGridShapes",
          "RamMapShapeGrid[x + z * MAPGRID_SIZE] * 4 + MapGridShapes"),
     ],
-    "shared/mercury_lighthouse_pillar.c": [(r"\b(from|to)->behavior\b", r"scB1GetMetatileBehavior(\1)")],
+    "shared/mercury_lighthouse_column.c": [(r"\b(from|to)->behavior\b", r"scB1GetMetatileBehavior(\1)")],
     "shared/mercury_lighthouse_lights.c": [(r"\bmetatile->behavior\b", "scB1GetMetatileBehavior(metatile)")],
     "sol_sanctum_luna_sol_rooms.c": [
         (r"FIND_ITEM\(ITEM_HERB\)", "FIND_ITEM(BOOK1_SOL_SANCTUM_HERB_CHEST)"),
@@ -121,10 +121,16 @@ IN_FILE = {
         # The Lost Age clears FLAG_IN_BATTLE_ARENA whenever the area changes and
         # its lobby sets it again as it starts; The Broken Seal sets it once on
         # the File Screen. Without it the pause menu offered Save in the arena.
-        (r"(    BattleArenaCallTicks       = 0;\n)",
+        (r"(    BattleArenaAskCalls        = 0;\n)",
          r"    gmFlagSet(FLAG_IN_BATTLE_ARENA);\n\1"),
     ],
     "tolbi_games.c": [
+        # The spring toss's types are The Lost Age's (scene/scene_puzzles.h), whose
+        # counters keep their older names.
+        (r"\blaunchTicks\b", "launchFrame"),
+        (r"\bpullTicks\b", "attractionFrame"),
+        (r"\breactionTicks\b", "reactionFrame"),
+        (r"\bhitCooldownTicks\b", "hitCooldownFrame"),
         (r"typedef struct SPRING_TOSS_MOTION\n\{.*?\} SPRING_TOSS_MOTION;\n", ""),
         (r"typedef struct SPRING_OBSTACLE\n\{.*?\} SPRING_OBSTACLE;\n", ""),
     ],
@@ -140,7 +146,7 @@ IN_FILE = {
     "crossbone_isle_stepping_stones.c": [
         (r"(        Uint8  shape;\n)(    \} bits;)", r"\1        Uint8  terrain; // the shape grid's byte\n\2"),
         (r"STATIC_ASSERT\(sizeof\(CROSSBONE_ISLE_PILLAR_METATILE\) == sizeof\(MAP_METATILE\)\);\n", ""),
-        (r"(syDMAXCopy\(metatile, dest, DMA_COPY_WORDS\(sizeof\(\*metatile\) / sizeof\(Uint32\)\), REG_DMA3\);\n\s+syDMAWait\(REG_DMA3\);\n)",
+        (r"(syDMAXCopy\(metatile, dest, DMA_COPY_WORDS\(sizeof\(\*metatile\) / sizeof\(Uint32\)\), REG_DMA3\);\n\s+syDMAWait\((?:REG_)?DMA3\);\n)",
          r"\1        dest->bits.terrain = RamMapShapeGrid[metatile - (MAP_METATILE *)RamMapMetatileBuffer];\n"),
         # The cell is stepped to as a MAP_METATILE: the copy's struct is a byte longer now.
         (r"        metatile            \+= x \+ \(y << MAPGRID_ROW_SHIFT\);\n",
@@ -210,6 +216,7 @@ IN_FILE["shared/b1_credits.c"] = [
     # Its own functions take Book 1's names; the picture decoder it copies to
     # RAM is the engine's (The Lost Age kept the routine).
     (r"\bmnCredits(?!DecodeBackground)(\w+)", r"scB1Credits\1"),
+    (r"\bmnCreditsDecodeBackground\b", "mnCreditsDecodeBackgroundCode"),
     (r'#include "menu/credits.h"\n', ""),
     (r"\bgmFlag(Get|Set)Stub\b", r"gmFlag\1"),
     # Declared and defined in the flash library's cell (below).
@@ -293,7 +300,7 @@ IN_FILE["shared/b1_title_scene.c"] = [
     (r'#include "debug/debug.h"\n', ""),
     (r'#include "sound/sound_driver_symbols.h"\n', ""),
     # The copy sits beside the shared files it includes.
-    (r'#include "shared/screen_entrances.c"', '#include "screen_entrances.c"'),
+    (r'#include "shared/(\w*entrances\w*\.c)"', r'#include "\1"'),
     (r'#include "scene/title.h"\n', ""),
     (r"\)->flags = DISPCNT_", ")->dispcnt = DISPCNT_"),
 ]

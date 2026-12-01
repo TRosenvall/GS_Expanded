@@ -35,7 +35,7 @@ enum
 #include "shared/pushed_actor.c"
 
 // The river log has tipped into the river and floats there as ground the party can cross.
-#define FLAG_KOLIMA_FOREST_CLIFF_LOG_IN_RIVER FLAG_SCENE_TEMP_01
+#define FLAG_KOLIMA_FOREST_CLIFF_LOG_IN_RIVER FLAG_SCENE_TEMP(0x01)
 
 // The column at the water's edge, where the river log pushed west tips in.
 #define CLIFF_RIVER_EDGE_COLUMN               12
@@ -136,8 +136,10 @@ Sint32 scInit(void)
 
 SCENE_ENTRANCE KolimaForestCliffEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 209, 0, 279, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { KOLIMA_FOREST_CLIFF_FROM_KOLIMA_FOREST_GLADE, CONDITION_ALWAYS, 320, 0, 488, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { KOLIMA_FOREST_CLIFF_FROM_KOLIMA_FOREST_FLOODGATE, CONDITION_ALWAYS, 480, 0, 104, FACING_WEST, 0, -1, -1, -1, -1, 0 },
+    { KOLIMA_FOREST_CLIFF_FROM_KOLIMA_FOREST_GLADE, CONDITION_ALWAYS,
+        320, 0, 488, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
+    { KOLIMA_FOREST_CLIFF_FROM_KOLIMA_FOREST_FLOODGATE, CONDITION_ALWAYS,
+        480, 0, 104, FACING_WEST, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
@@ -146,8 +148,12 @@ SCENE_ENTRANCE KolimaForestCliffEntrances[] = {
 // (SceneIdKolimaForestGlade).
 Uint32 KolimaForestCliffExits[] = {
     SCENE_EXITS(KolimaForestCliff),
-    SCENE_EXIT(KOLIMA_FOREST_CLIFF_TO_KOLIMA_FOREST_FLOODGATE, KolimaForestFloodgate, KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_CLIFF),
-    SCENE_EXIT(KOLIMA_FOREST_CLIFF_TO_KOLIMA_FOREST_GLADE, KolimaForestGlade, KOLIMA_FOREST_GLADE_FROM_KOLIMA_FOREST_CLIFF),
+    SCENE_EXIT(KOLIMA_FOREST_CLIFF_TO_KOLIMA_FOREST_FLOODGATE,
+               KolimaForestFloodgate,
+               KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_CLIFF),
+    SCENE_EXIT(KOLIMA_FOREST_CLIFF_TO_KOLIMA_FOREST_GLADE,
+               KolimaForestGlade,
+               KOLIMA_FOREST_GLADE_FROM_KOLIMA_FOREST_CLIFF),
     SCENE_EXITS_END,
 };
 

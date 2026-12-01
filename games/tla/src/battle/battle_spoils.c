@@ -23,7 +23,7 @@ Uint32 btSpoilsRankItem(Uint32 inventoryEntry)
     if (itemId == 0)
         return 0;
     {
-        Uint8 flags = gmItemGetDirectStub(itemId)->flags;
+        Uint8 flags = gmItemGetDefinitionStub(itemId)->flags;
 
         if (flags & ITEM_INDISPENSABLE)
             priority = 1;
@@ -130,7 +130,7 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
     Sint32                  slot;
     Sint32                  classIndex;
 
-    unit   = syUnitGet(unitId);
+    unit   = gmUnitGet(unitId);
     battle = RamHeapSlots->battleState;
     spoils = &battle->spoils;
     if (unitId >= 0 && unitId <= ALLY_MAX)
@@ -184,20 +184,20 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
         spoils->coins      += enemy->coins;
         spoils->experience += enemy->experience;
     }
-    if (enemy->item == 0 || enemy->itemChance == 0)
+    if (enemy->spoilsItem == 0 || enemy->spoilsChance == 0)
         return 0;
     itemIndex = 0;
-    if (spoils->items[0] != enemy->item)
+    if (spoils->items[0] != enemy->spoilsItem)
     {
         do
         {
             if (++itemIndex > 3)
                 break;
-        } while (spoils->items[itemIndex] != enemy->item);
+        } while (spoils->items[itemIndex] != enemy->spoilsItem);
     }
     if (itemIndex == 4)
     {
-        dropShift = enemy->itemChance;
+        dropShift = enemy->spoilsChance;
         if (djinnBonus != 0)
             dropShift -= 2;
         if (dropShift < 0)
@@ -216,8 +216,8 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
                     lowestSlot         = itemIndex;
                 }
             }
-            if ((Sint32)btSpoilsRankItem(enemy->item) > lowestItemPriority)
-                spoils->items[lowestSlot] = enemy->item;
+            if ((Sint32)btSpoilsRankItem(enemy->spoilsItem) > lowestItemPriority)
+                spoils->items[lowestSlot] = enemy->spoilsItem;
         }
     }
     return 0;
@@ -261,7 +261,7 @@ void btAwardSpoils(void)
     for (i = 0; i < count; i++)
     {
         unitId = list[i];
-        unit   = syUnitGet(unitId);
+        unit   = gmUnitGet(unitId);
         if (i >= living)
             unit->experience += (Uint32)spoils->experience >> 1;
         else

@@ -100,7 +100,7 @@ const Uint32 Book1WorldMapGraphicsResources[4][9] = {
 // The Lost Age's own declarations first: The Broken Seal's zone numbers replace its names after.
 #include "djinn_ids.h"
 #include "field/field.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/map_grid.h"
 #include "field/script_commands.h"
 #include "b1_encounter_zones.h"

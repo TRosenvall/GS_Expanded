@@ -18,26 +18,28 @@ ifneq ($(and $(SHIFT),$(filter compare%,$(MAKECMDGOALS))),)
 $(error SHIFT builds the shift test, which never matches rom.sha1: compare takes no SHIFT)
 endif
 
-CPUS := $(shell sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)
+ifndef EDITION
+CPUS := $(shell sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
 JOBS ?= $(CPUS)
 SHA1 := $(shell { command -v sha1sum || command -v shasum; } 2>/dev/null) -c
+endif
 MAKEFLAGS += --no-print-directory
 .SUFFIXES:
+.DELETE_ON_ERROR:
 # Keep every file the build makes, overlay ELFs and objects included, as pret
 # keeps its intermediates: a debugger or a size report can read them.
 .SECONDARY:
 
 .DEFAULT_GOAL := all
 # Plain make builds and checks all twelve editions, one job a core.
-.PHONY: all
-all:
-	@$(MAKE) -j$(shell getconf _NPROCESSORS_ONLN) compare-editions
 .PHONY: help all compare $(EDITIONS) $(addprefix compare-,$(EDITIONS)) compare-tbs compare-tla compare-editions clean
+all:
+	@$(MAKE) -j$(JOBS) compare-editions
 
 help:
 	@printf '%s\n' \
-	  'make                    build all twelve editions (the compilers first, once) and check each against rom.sha1' \
-	  'make bootstrap          build the pinned compilers and tools into tools/out' \
+	  'make                    build all twelve editions and check each against rom.sha1' \
+	  'make bootstrap          build the tools into tools/out; alchemy-gcc installs the compilers' \
 	  'make tbs-en             build one edition: tbs or tla, then ja en de es fr it' \
 	  'make compare-tbs-en     build one edition and check it against rom.sha1' \
 	  'make compare-tbs        the six ☀️ editions' \
@@ -45,11 +47,12 @@ help:
 	  'make gs-en              the expanded build: both games on The Lost Age'\''s code, 32 MB, matching no original' \
 	  'make modern             all twelve editions'\'' C through GCC 13.2.1 (MODERN_CC)' \
 	  'make test               test the C build tools and the format' \
+	  'make format             format all C in games/ and tools/ with clang-format-20' \
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
 	  'make SHIFT=4 tbs-en     the shift test: everything after the header moves 4 bytes'
 
 # Each edition builds in its own make, so its variables below are set once;
-# the tools and compilers are built first, once. GNU Make 3.81, macOS's make,
+# the tools are built first, once. GNU Make 3.81, macOS's make,
 # busy-waits when a parallel make waits for a job, so there each edition
 # builds serially while the editions still build side by side.
 SERIAL := $(if $(filter 3.%,$(MAKE_VERSION)),-j1)
@@ -102,22 +105,23 @@ ifndef EDITION
 modern-tbs: $(addprefix modern-,$(TBS))
 modern-tla: $(addprefix modern-,$(TLA))
 modern: modern-tbs modern-tla
-modern-%: tools
+modern-%: tools compilers
 	@$(MAKE) $(SERIAL) -f Makefile EDITION=$* modern
 endif
 
 clean:
 	rm -rf out
+	rm -f $(LISTS) $(MAPS)
 	find games -type f \( $(foreach suffix,$(ASSET_SUFFIXES),-name '*.$(suffix)' -o -name '*.$(suffix).d' -o) -false \) -delete
 
 # --- Tools ---------------------------------------------------------------
 
 TOOLS    := tools/out
-COMPILER := tools/out/compilers
+COMPILER := tools/alchemy-gcc
 
 XGCC   := $(COMPILER)/xgcc -B$(COMPILER)/
 CPP    := $(COMPILER)/cpp0
-AGBCC  := $(COMPILER)/agbcc/old_agbcc
+AGBCC  := $(COMPILER)/old_agbcc
 ARMCC  := $(COMPILER)/gcc2952_arm
 CCAS   := $(COMPILER)/as
 CCASFLAGS := -marm7tdmi
@@ -126,7 +130,7 @@ AS      := $(PREFIX)as
 LD      := $(PREFIX)ld
 OBJCOPY := $(PREFIX)objcopy
 NM      := $(PREFIX)nm
-LIBGCC  := tools/out/compiler-runtime/libgcc.a
+LIBGCC  := $(COMPILER)/libgcc.a
 
 AGSGFX  := $(TOOLS)/ags-graphics
 WAV2AGS := $(TOOLS)/ags-audio
@@ -137,56 +141,52 @@ OVLPACK := $(TOOLS)/ags-overlays
 GBAFIX  := $(TOOLS)/ags-header
 ENUMS   := $(TOOLS)/ags-enums
 
-# --- Assets (A1) ---------------------------------------------------------
+# --- Assets --------------------------------------------------------------
 # A picture or table is built beside its source, in every edition the same:
 # games/.../NAME.FORM[.CODEC] from NAME.png, or from NAME.tsv for a table
 # form. ags-graphics reads the form and codec from the file name it writes.
 
 PICTURE_FORMS := 1bpp 4bpp 4bpp16x16 4bpp16x32 4bpp32x8 4bpp32x16 4bpp32x32 4bpp64x64 \
                  8bpp 8bpp8x16 8bpp16x16 8bpp64x64 bitmap font gbapal glyphs icon4 icons pictures strips
-TABLE_FORMS   := blocks delta0 delta1 delta2 icons4 parts plane scene script spriteblocks sprites table
+TABLE_FORMS   := blocks delta0 delta1 delta2 icons4 parts plane script table
 CODECS        := lz plz mtf d7 hlz
 FORMS         := $(PICTURE_FORMS) $(TABLE_FORMS)
 ASSET_SUFFIXES := $(FORMS) $(foreach form,$(FORMS),$(addprefix $(form).,$(CODECS))) \
-                  $(addprefix bitmaps.,$(CODECS)) bin grid.lz tilemap.lz collision.lz
+                  $(addprefix bitmaps.,$(CODECS)) bin grid.lz scene.lz tilemap.lz collision.lz sprites spriteblocks
 
 # Every file an encoder reads is a prerequisite: a compressed asset's packer
 # patch (NAME_patch.tsv, W3) where it has one, and whatever else a recipe
 # reads (a part list's parts, a sprite bank's sprites), which ags-graphics
 # lists in NAME.FORM[.CODEC].d beside what it writes, as a compiler's -MMD.
 .SECONDEXPANSION:
-PATCH := $$$$(wildcard $$$$(basename $$$$(basename $$$$@))_patch.tsv)
+PATCH := $$$$(wildcard $$$$*_patch.tsv)
 
 $(foreach form,$(PICTURE_FORMS),$(eval %.$(form): %.png $$(AGSGFX) ; $$(AGSGFX) $$< $$@))
 $(foreach form,$(PICTURE_FORMS),$(foreach codec,$(CODECS),$(eval %.$(form).$(codec): %.png $(PATCH) $$(AGSGFX) ; $$(AGSGFX) $$< $$@)))
 # A map's grid is three tables, one number a square: picture, behavior, shape.
 %/map.grid.lz: %/grid_picture.tsv %/grid_behavior.tsv %/grid_shape.tsv $$(wildcard $$*/grid_picture_patch.tsv $$*/grid_actors.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
-%/map_ja.grid.lz: %/grid_picture_ja.tsv %/grid_behavior_ja.tsv %/grid_shape_ja.tsv $$(wildcard $$*/grid_picture_ja_patch.tsv $$*/grid_actors_ja.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
-%/map_en.grid.lz: %/grid_picture_en.tsv %/grid_behavior_en.tsv %/grid_shape_en.tsv $$(wildcard $$*/grid_picture_en_patch.tsv $$*/grid_actors_en.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
-%/map_de.grid.lz: %/grid_picture_de.tsv %/grid_behavior_de.tsv %/grid_shape_de.tsv $$(wildcard $$*/grid_picture_de_patch.tsv $$*/grid_actors_de.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
-%/map_es.grid.lz: %/grid_picture_es.tsv %/grid_behavior_es.tsv %/grid_shape_es.tsv $$(wildcard $$*/grid_picture_es_patch.tsv $$*/grid_actors_es.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
-%/map_fr.grid.lz: %/grid_picture_fr.tsv %/grid_behavior_fr.tsv %/grid_shape_fr.tsv $$(wildcard $$*/grid_picture_fr_patch.tsv $$*/grid_actors_fr.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
-%/map_it.grid.lz: %/grid_picture_it.tsv %/grid_behavior_it.tsv %/grid_shape_it.tsv $$(wildcard $$*/grid_picture_it_patch.tsv $$*/grid_actors_it.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
+$(foreach lang,$(LANGS),$(eval %/map_$(lang).grid.lz: %/grid_picture_$(lang).tsv %/grid_behavior_$(lang).tsv %/grid_shape_$(lang).tsv $$$$(wildcard $$$$*/grid_picture_$(lang)_patch.tsv $$$$*/grid_actors_$(lang).tsv) $$(AGSGFX) ; $$(AGSGFX) $$< $$@))
 # A map's scene is three tables: its points, entrances and bounds.
 %/scene.scene.lz: %/points.tsv %/entrances.tsv %/bounds.tsv $(AGSGFX) ; $(AGSGFX) $< $@
 %/scene_ja.scene.lz: %/points_ja.tsv %/entrances_ja.tsv %/bounds_ja.tsv $(AGSGFX) ; $(AGSGFX) $< $@
 $(foreach form,$(TABLE_FORMS),$(eval %.$(form): %.tsv $$(AGSGFX) ; $$(AGSGFX) $$< $$@))
+$(foreach form,$(TABLE_FORMS),$(foreach codec,$(CODECS),$(eval %.$(form).$(codec): %.tsv $(PATCH) $$(AGSGFX) ; $$(AGSGFX) $$< $$@)))
 # A sprite bank is one table for every edition: an edition's bank, sprites_ja,
 # draws NAME_ja.png and reads NAME_ja.tsv wherever a sprite has them.
-$(foreach form,sprites spriteblocks,$(foreach lang,ja en de es fr it,$(eval %/sprites_$(lang).$(form): %/sprites.tsv $$(AGSGFX) ; $$(AGSGFX) $$< $$@)))
-$(foreach form,$(TABLE_FORMS),$(foreach codec,$(CODECS),$(eval %.$(form).$(codec): %.tsv $(PATCH) $$(AGSGFX) ; $$(AGSGFX) $$< $$@)))
+$(foreach form,sprites spriteblocks,$(eval %.$(form): %.tsv $$(AGSGFX) ; $$(AGSGFX) $$< $$@))
+$(foreach form,sprites spriteblocks,$(foreach lang,$(LANGS),$(eval %/sprites_$(lang).$(form): %/sprites.tsv $$(AGSGFX) ; $$(AGSGFX) $$< $$@)))
 
 # An animation whose pictures differ in size, so that no one sheet holds them:
 # NAME.bitmaps.CODEC from NAME_00.png, NAME_01.png and on, each picture's
 # pixels in turn.
-PICTURE_RUN := $$$$(wildcard $$$$(basename $$$$(basename $$$$@))_[0-9][0-9].png)
+PICTURE_RUN := $$$$(wildcard $$$$*_[0-9][0-9].png)
 $(foreach codec,$(CODECS),$(eval %.bitmaps.$(codec): %_00.png $(PICTURE_RUN) $(PATCH) $$(AGSGFX) ; $$(AGSGFX) $$< $$@))
 
 # A background's tile map as the screen shows it, a grid of tile numbers with
 # its flips and palettes in two tables beside it where it has them, and the
 # world map's collision tiles as the game reads them.
 %.tilemap.lz: %.tsv $$(wildcard $$*.flip.tsv $$*.palette.tsv $$*_patch.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
-%.collision.lz: %.tsv $$(wildcard $$(basename $$(basename $$@))_patch.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
+%.collision.lz: %.tsv $$(wildcard $$*_patch.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
 
 # Sound samples: NAME.pcm8.bin from NAME.pcm8.wav.
 %.pcm8.bin: %.pcm8.wav $(WAV2AGS) ; $(WAV2AGS) $< $@
@@ -245,11 +245,18 @@ CPPFLAGS_AGBCC := $(CPPFLAGS_ARM) $(INCLUDES) -D__GNUC__=2 -D__GNUC_MINOR__=9 \
                   -D__GNUC_PATCHLEVEL__=0 -D__THUMBEL__ -Dthumb -D__thumb__ -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD)
 CPPFLAGS_ARMCC := $(CPPFLAGS_ARM) $(INCLUDES) \
                   -D__GNUC__=2 -D__GNUC_MINOR__=95 -D__GNUC_PATCHLEVEL__=2 -Darm -D__arm__ -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD)
-SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c) games/tla/src/sdk/sound/player_work_copy.c
+SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c real_clear_chain.c ply_pend.c \
+             modulation_helpers.c) \
+           games/tla/src/sound/sdk/player_work_copy.c \
+           games/tla/src/sound/sdk/leftover_modulation_helpers.c
 FLASH_C := $(addprefix games/common/sdk/flash/,flash.c sst.c atmel.c program_flash_sector.c)
-ARM_C   := games/tbs/src/window/glyph_arm.c games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
-           games/tla/src/window/window_spans.c games/tla/src/window/glyph_arm.c games/tla/src/field/grid_outline.c \
-           games/tla/src/field/world_map_lines.c
+ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c \
+           games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
+           games/tbs/src/battle_effect/blitter_fragments.c games/tbs/src/battle_effect/blitter_color_fragments.c \
+           games/tla/src/system/rom_start.c games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c \
+           games/tla/src/field/grid_outline.c games/tla/src/field/world_map_lines.c \
+           games/tla/src/battle_effect/blitter_fragments.c games/tla/src/battle_effect/blitter_color_fragments.c \
+           games/tla/src/battle/color_scale_kernel.c
 
 ASFLAGS := -mcpu=arm7tdmi -mthumb-interwork
 EDITION_ASFLAGS := --defsym $(DEFINE)=1 $(GS_DEFSYM) -I$(BUILD) $(ASFLAGS) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))
@@ -266,43 +273,58 @@ BOOK1_OVERLAY_LD := games/book1/src/overlay.ld
 BOOK1_STREAM := games/book1/src/overlays
 OVERLAY_NAMES := $(shell sed -n 's/^\#\(el\)*if defined(OVERLAY_\([A-Za-z0-9]*\))$$/\2/p' $(OVERLAY_LD) $(if $(GS),$(BOOK1_OVERLAY_LD)))
 LD_CPPFLAGS := -P -lang-asm -nostdinc -Igames/$(GAME)/include -D$(DEFINE)=1 $(GS_DEFINE) $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
-LD_HEADERS := $(addprefix games/$(GAME)/include/,edition.h features.h fixes.h)
+LD_HEADERS := $(addprefix games/$(GAME)/include/,config.h edition.h features.h fixes.h)
 LD_SCRIPT := $(BUILD)/ld/main.ld
-LDFLAGS := -T $(LD_SCRIPT)
-OVERLAY_SCRIPT = -T $(BUILD)/ld/overlay_$*.ld
+LD_NO_WARN_RWX := $(shell $(LD) --help 2>/dev/null | grep -q -- --no-warn-rwx-segments && echo --no-warn-rwx-segments)
+LDFLAGS := --no-warn-mismatch $(LD_NO_WARN_RWX) -T $(LD_SCRIPT)
+OVERLAY_SCRIPT = --no-warn-mismatch $(LD_NO_WARN_RWX) -T $(BUILD)/ld/overlay_$*.ld
 # A script is rewritten only when its text changes, so an edit that leaves an
 # image's script as it was relinks nothing; its stamp records when it last ran,
 # and a script that has gone missing runs its stamp's recipe again. Two makes of
 # one edition may run a recipe at once (make compare-editions modern builds the
 # ROM and the modern objects together), so each writes a new file of its own.
 if_missing = $(if $(wildcard $(1)),,FORCE)
+update_if_changed = { cmp -s $(1) $(2) && rm $(1) || mv $(1) $(2); }
 $(BUILD)/ld/main.ld: $(BUILD)/ld/main.stamp ;
 $(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(if $(GS),games/book1/sound/songs.ld) $(call if_missing,$(BUILD)/ld/main.ld)
 	@mkdir -p $(@D)
-	new=$(@:.stamp=.ld).$$$$.new; $(CPP) $(LD_CPPFLAGS) $< $$new && { cmp -s $$new $(@:.stamp=.ld) && rm $$new || mv $$new $(@:.stamp=.ld); }
+	new=$(@:.stamp=.ld).$$$$.new; $(CPP) $(LD_CPPFLAGS) $< $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
 	@touch $@
 $(BUILD)/ld/overlay_%.ld: $(BUILD)/ld/overlay_%.stamp ;
 $(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(if $(GS),$(BOOK1_OVERLAY_LD)) $(LD_HEADERS) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld)
 	@mkdir -p $(@D)
-	new=$(@:.stamp=.ld).$$$$.new; $(CPP) $(LD_CPPFLAGS) -DOVERLAY -DOVERLAY_$* $< $$new && { cmp -s $$new $(@:.stamp=.ld) && rm $$new || mv $$new $(@:.stamp=.ld); }
+	new=$(@:.stamp=.ld).$$$$.new; $(CPP) $(LD_CPPFLAGS) -DOVERLAY -DOVERLAY_$* $< $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
 	@touch $@
 .PHONY: FORCE
 FORCE:
 # The objects each script names, first mention first, as make variables.
-object_list = grep -o '\*/games/[^"( ]*\.o' $(2) | sed 's|^\*/||; s|\.o$$||' | \
-              awk -v name=$(1) '!seen[$$0]++ { list = list " \\\n\t$$(BUILD)/obj/" $$0 ".o" } END { print name " :=" list }'
 $(BUILD)/objects.mk: $(LD_SCRIPT) $(OVERLAY_NAMES:%=$(BUILD)/ld/overlay_%.ld) $(if $(GS),$(BOOK1_OVERLAY_LD)) $(if $(GS),games/book1/sound/songs.ld)
-	@{ echo '# Written by the Makefile from the linker script: do not edit.'; \
-	  $(call object_list,MAIN_OBJS,$(LD_SCRIPT)); \
-	  echo 'OVERLAYS := $(OVERLAY_NAMES)'; \
-	  $(foreach name,$(OVERLAY_NAMES),$(call object_list,OVERLAY_OBJS_$(name),$(BUILD)/ld/overlay_$(name).ld);) \
-	} > $@.new
-	cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+	@new=$@.$$$$.new; awk -v overlays='$(OVERLAY_NAMES)' ' \
+	  BEGIN { print "# Written by the Makefile from the linker script: do not edit." } \
+	  function emit() { \
+	    if (cur == "") return; \
+	    print cur " :=" list; \
+	    if (cur == "MAIN_OBJS") print "OVERLAYS := " overlays; \
+	    split("", seen); list = "" \
+	  } \
+	  FNR == 1 { \
+	    emit(); \
+	    if (FILENAME ~ /\/main\.ld$$/) cur = "MAIN_OBJS"; \
+	    else { cur = FILENAME; sub(/.*\/overlay_/, "OVERLAY_OBJS_", cur); sub(/\.ld$$/, "", cur) } \
+	  } \
+	  { s = $$0; \
+	    while (match(s, /\*\/games\/[^"( ]*\.o/)) { \
+	      obj = substr(s, RSTART + 2, RLENGTH - 4); \
+	      if (!seen[obj]++) list = list " \\\n\t$$(BUILD)/obj/" obj ".o"; \
+	      s = substr(s, RSTART + RLENGTH) \
+	    } \
+	  } \
+	  END { emit() }' $^ > $$new && $(call update_if_changed,$$new,$@)
 OVERLAY_DEPS = $(BUILD)/ld/overlay_$*.ld
 include $(BUILD)/objects.mk
 
-# The source an object is built from: NAME.c, NAME.s, NAME.S or NAME.mid.
-source = $(firstword $(wildcard $(1).c $(1).s $(1).S $(1).mid))
+# The source an object is built from: NAME.c, NAME.s or NAME.mid.
+source = $(firstword $(wildcard $(1).c $(1).s $(1).mid))
 OVERLAY_OBJS := $(foreach name,$(OVERLAYS),$(OVERLAY_OBJS_$(name)))
 OBJS := $(sort $(MAIN_OBJS) $(OVERLAY_OBJS))
 # ⚓️'s overlays are built for size: C linked only into overlays takes -Os.
@@ -324,9 +346,12 @@ LINKED := $(filter-out $(STREAM),$(MAIN_OBJS))
 $(BUILD)/deps.mk: $(BUILD)/objects.mk $(SCANINC) $(SRCS)
 	$(SCANINC) $@ $(BUILD) $(BUILD)/obj $(INCLUDES) -I$(BUILD) -G enums/ -G text/ -G overlays/ -- $(SRCS)
 # Read once the object list is: the scan needs its sources.
+# Skipped for make modern, which generates its own .d files via -MMD -MP.
+ifeq ($(filter modern,$(MAKECMDGOALS)),)
 ifneq ($(wildcard $(BUILD)/objects.mk),)
 include $(BUILD)/deps.mk
 -include $(wildcard $(addsuffix .d,$(filter $(addprefix %.,$(ASSET_SUFFIXES)),$(DEPENDENCIES))))
+endif
 endif
 
 .PHONY: rom elf
@@ -340,11 +365,11 @@ $(ROM): $(ELF) $(GBAFIX)
 # objects.mk is a prerequisite because it holds the link order: an object list
 # change that only moves objects must still relink.
 $(ELF): $(LINKED) $(STREAM) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
-	$(LD) -Map $(BUILD)/$(NAME).map --no-warn-mismatch $(LDFLAGS) -o $@ $(LINKED) $(STREAM) $(LIBGCC)
+	$(LD) -Map $(BUILD)/$(NAME).map $(LDFLAGS) -o $@ $(LINKED) $(STREAM) $(LIBGCC)
 
 # The main image without its overlays: the addresses they link against.
 $(BUILD)/symbols.elf: $(LINKED) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
-	$(LD) --unresolved-symbols=ignore-all --no-warn-mismatch $(LDFLAGS) -o $@ $(LINKED) $(LIBGCC)
+	$(LD) --unresolved-symbols=ignore-all $(LDFLAGS) -o $@ $(LINKED) $(LIBGCC)
 
 # An overlay's import table: a stub for each main-image routine
 # its code calls and does not define, copied from the game's list of them,
@@ -353,17 +378,15 @@ $(BUILD)/symbols.elf: $(LINKED) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
 # change, so an object leaving the overlay takes its calls' stubs with it.
 IMPORT_LIST := games/$(GAME)/src/system/overlay/imports.inc
 # The stub macros the list includes.
-STUB_MACROS_tbs := games/tbs/src/system/stub.inc
-STUB_MACROS_tla := games/tla/src/system/stub.s
+STUB_MACROS := games/$(GAME)/src/system/stub.inc
 OVERLAY_IMPORTS = $(BUILD)/overlays/$*/imports.o
-.SECONDEXPANSION:
 $(BUILD)/overlays/%/imports.s: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_DEPS) $(IMPORT_LIST)
 	@mkdir -p $(@D)
-	{ $(NM) -g --defined-only $(OVERLAY_OBJS_$*) | awk 'NF == 3 { print "own", $$3 }'; \
-	  $(NM) -u $(OVERLAY_OBJS_$*) | awk '{ print "calls", $$NF }'; } | \
-	awk 'NR == FNR { seen[$$1 " " $$2] = 1; next } $$1 == "stub" { name = $$2; sub(/,$$/, "", name); \
-	     if (!(("calls " name) in seen) || ("own " name) in seen) next } { print }' - $(IMPORT_LIST) > $@
-$(BUILD)/overlays/%/imports.o: $(BUILD)/overlays/%/imports.s $(STUB_MACROS_$(GAME))
+	$(NM) -g $(OVERLAY_OBJS_$*) | \
+	awk 'NR == FNR { if ($$1 == "U") calls[$$2] = 1; else if (NF == 3 && $$2 != "U") own[$$3] = 1; next } \
+	     $$1 == "stub" { name = $$2; sub(/,$$/, "", name); if (!(name in calls) || (name in own)) next } \
+	     { print }' - $(IMPORT_LIST) > $@
+$(BUILD)/overlays/%/imports.o: $(BUILD)/overlays/%/imports.s $(STUB_MACROS)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $<
 
 # An overlay links at 0x2008000 against the main image's symbols, less the
@@ -372,22 +395,20 @@ $(BUILD)/overlays/%.elf: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_IMPORTS) $$(OVERLAY_DEP
 	@mkdir -p $(@D)
 	$(NM) -g --defined-only $(OVERLAY_OBJS_$*) $(OVERLAY_IMPORTS) $(LIBGCC) | awk 'NF == 3 { print $$3 }' > $(@:.elf=.own)
 	$(OBJCOPY) --extract-symbol --strip-symbols=$(@:.elf=.own) $(BUILD)/symbols.elf $(@:.elf=.symbols.elf)
-	$(LD) --no-warn-mismatch -n $(OVERLAY_SCRIPT) -Map $(@:.elf=.map) -R $(@:.elf=.symbols.elf) -o $@ $(OVERLAY_OBJS_$*) $(OVERLAY_IMPORTS) $(LIBGCC)
+	$(LD) -n $(OVERLAY_SCRIPT) -Map $(@:.elf=.map) -R $(@:.elf=.symbols.elf) -o $@ $(OVERLAY_OBJS_$*) $(OVERLAY_IMPORTS) $(LIBGCC)
 
 $(BUILD)/overlays/%.lz: $(BUILD)/overlays/%.elf $(OVLPACK)
 	$(OBJCOPY) -O binary $< $(@:.lz=.bin)
 	$(OVLPACK) $(@:.lz=.bin) $@
 
-# The edition's messages (A6). Japanese glyphs follow the editable font map.
-CHARMAP_tbs := games/tbs/src/graphics/font/charmap_ja.tsv
-CHARMAP_tla := games/tla/src/graphics/font/charmap_tla_ja.tsv
-CHARMAP := $(if $(filter ja,$(LANG)),$(CHARMAP_$(GAME)))
+# The edition's messages. Japanese glyphs follow the editable font map.
+CHARMAP := $(if $(filter ja,$(LANG)),games/$(GAME)/src/graphics/font/charmap_ja.tsv)
 # ags-text rewrites a file only when its contents change, so a .po edit
 # recompiles only what it affects; the stamp records when it last ran.
 $(BUILD)/text/messages.inc $(BUILD)/text/msg_ids.h: $(BUILD)/text/stamp ;
 # The expanded build encodes both games' messages (tools/gs-book1/merge_text.py).
 TEXT_PO := $(if $(GS),games/book1/text/$(LANG).po,games/$(GAME)/text/$(LANG).po)
-$(BUILD)/text/stamp: $(TEXT_PO) $(PO2AGS) $(CHARMAP)
+$(BUILD)/text/stamp: $(TEXT_PO) $(PO2AGS) $(CHARMAP) $(call if_missing,$(BUILD)/text/messages.inc) $(call if_missing,$(BUILD)/text/msg_ids.h)
 	@mkdir -p $(@D)
 	$(PO2AGS) $< $(@D)/messages.inc $(if $(CHARMAP),--charmap $(CHARMAP))
 	$(PO2AGS) $< $(@D)/msg_ids.h --header $(if $(filter tbs,$(GAME)),--as-value)
@@ -432,30 +453,24 @@ $(BUILD)/obj/%.o: %.s
 # row again under the name LinkingTest, and an unused resource of that name,
 # which falls before the overlays' rows. Nothing else differs from the
 # edition's build, so an image that links has taken every number from the lists.
-MAP_LIST_tbs := games/tbs/src/map/resources
-MAP_LIST_tla := games/tla/src/field/map_resources
 ifdef LINKING
-$(BUILD)/obj/$(MAP_LIST_$(GAME)).o: $(MAP_LIST_$(GAME)).s
+MAP_LIST := games/$(GAME)/src/map/resources
+$(BUILD)/obj/$(MAP_LIST).o: $(MAP_LIST).s Makefile
 	@mkdir -p $(@D)
 	awk 'NR == FNR { if ($$1 == "map") rows++; next } { print } \
 	     $$1 == "map" && ++row == int(rows / 2) { sub(/map [A-Za-z0-9_]*,/, "map LinkingTest,"); print }' $< $< > $(@:.o=.s)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $(@:.o=.s)
-$(BUILD)/obj/games/$(GAME)/src/field/scenes.o: games/$(GAME)/src/field/scenes.s
+$(BUILD)/obj/games/$(GAME)/src/field/scenes.o: games/$(GAME)/src/field/scenes.s Makefile
 	@mkdir -p $(@D)
 	awk 'NR == FNR { if ($$1 == "scene") rows++; next } { print } \
 	     $$1 == "scene" && ++row == int(rows / 2) { sub(/scene [A-Za-z0-9_]*,/, "scene LinkingTest,"); print }' $< $< > $(@:.o=.s)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $(@:.o=.s)
-$(BUILD)/obj/games/$(GAME)/src/system/resource_directory.o: games/$(GAME)/src/system/resource_directory.s
+$(BUILD)/obj/games/$(GAME)/src/system/resource_directory.o: games/$(GAME)/src/system/resource_directory.s Makefile
 	@mkdir -p $(@D)
 	awk 'NR == FNR { if ($$1 ~ /resource$$/) rows++; next } { print } \
 	     $$1 ~ /resource$$/ && ++row == int(rows / 2) { print "\tresource LinkingTest, 0" }' $< $< > $(@:.o=.s)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $(@:.o=.s)
 endif
-
-$(BUILD)/obj/%.o: %.S
-	@mkdir -p $(@D)
-	$(CPP) -lang-asm -nostdinc -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD) $< $(@:.o=.i)
-	$(AS) $(EDITION_ASFLAGS) -o $@ $(@:.o=.i)
 
 # Book 1's songs play through its own voices (tools/gs-book1/gen_music.py).
 $(BUILD)/obj/games/book1/sound/songs/%.o: games/book1/sound/songs/%.mid $(MID2AGS)
@@ -503,115 +518,50 @@ endif
 
 ifndef EDITION
 # --- Toolchain -------------------------------------------------------------
-# `make bootstrap` builds the pinned compilers from source into
-# tools/out/compilers, as pret installs agbcc: alchemy-gcc's three C generators,
-# GAS 2.10 from the GNU release vendored in alchemy-gcc (it assembles their
-# output), and the eight libgcc members the games link, from alchemy-gcc's
-# own sources.
-
-TOOLCHAIN := tools/out/toolchain
--include alchemy-gcc/config/host.mk
-GAS_CFLAGS := -O2 -std=gnu89 -D_POSIX_C_SOURCE=200809L -DNSIG=32 -Wno-implicit-int \
-              -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -fcommon
+# The compilers, the assembler and libgcc are alchemy-gcc's, built beside this
+# folder and installed into tools/alchemy-gcc, as pret installs agbcc into a
+# decompilation's tools/agbcc (CONTRIBUTING.md, Building):
+#   git clone https://github.com/PascalPixel/alchemy-gcc ../alchemy-gcc
+#   make -C ../alchemy-gcc install
 
 .PHONY: bootstrap compilers tools test
-bootstrap: tools compilers $(CCAS) $(LIBGCC)
-compilers: $(COMPILER)/xgcc
-
-$(COMPILER)/xgcc:
-	@test -f alchemy-gcc/Makefile || { echo 'alchemy-gcc is empty: run git submodule update --init --recursive (see README.md).' >&2; exit 1; }
-	$(MAKE) -C alchemy-gcc
-	$(MAKE) -C alchemy-gcc generated-check
-	$(MAKE) -C alchemy-gcc/arm probe
-	@mkdir -p $(COMPILER)/agbcc
-	cp alchemy-gcc/build/gcc/xgcc alchemy-gcc/build/gcc/cpp0 alchemy-gcc/build/gcc/tradcpp0 alchemy-gcc/build/gcc/cc1 $(COMPILER)/
-	cp alchemy-gcc/arm/build/gcc/cc1 $(COMPILER)/gcc2952_arm
-	cp alchemy-gcc/agbcc/gcc/old_agbcc $(COMPILER)/agbcc/old_agbcc
-
-# tc-arm.c's rotate_left shifts a 32-bit value by 32 when n is 0, which is
-# undefined; Apple clang at -O2 then rejects every ARM immediate. Masking the
-# count gives the rotation the macro means and changes no output.
-# Git keeps no file times, so every file of the copy is given the release's
-# date: with no file newer than another, make regenerates nothing.
-# The arm-elf assembler builds no lexer, but its configure stops unless
-# running lex leaves a lex.yy.c: `touch` is the stand-in its own Makefile uses.
-$(CCAS):
-	$(MAKE) -C alchemy-gcc source-check
-	rm -rf $(TOOLCHAIN)/binutils-2.10 $(TOOLCHAIN)/gas
-	@mkdir -p $(TOOLCHAIN)
-	cp -R alchemy-gcc/binutils-2.10 $(TOOLCHAIN)/
-	find $(TOOLCHAIN)/binutils-2.10 -exec touch -t 200006130000 {} +
-	sed -i.orig 's/v >> (32 - n))/v >> ((32 - n) \& 31))/' $(TOOLCHAIN)/binutils-2.10/gas/config/tc-arm.c
-	grep -q 'v >> ((32 - n) & 31))' $(TOOLCHAIN)/binutils-2.10/gas/config/tc-arm.c
-	mkdir -p $(TOOLCHAIN)/gas
-	cd $(TOOLCHAIN)/gas && LEX='touch lex.yy.c' CC='$(CC) $(HOST_MODEL)' CFLAGS='$(GAS_CFLAGS)' \
-	    ../binutils-2.10/configure --target=arm-elf --build=i686-unknown-linux-gnu \
-	    --host=i686-unknown-linux-gnu --disable-nls --disable-shared
-	env -u MAKEFLAGS -u MFLAGS make -C $(TOOLCHAIN)/gas MAKEINFO=true all-gas
-	@mkdir -p $(@D)
-	cp $(TOOLCHAIN)/gas/gas/as-new $@
-
-# libgcc: Thumb, no interworking, each member from the source and the
-# -DL<member> switch GCC's own library rules (gcc/config/arm/t-arm-elf) give it.
-LIBGCC_WORK := $(TOOLCHAIN)/libgcc
-LIBGCC_MEMBERS := _call_via_rX _addsub_df _si_to_df _df_to_si _pack_df _unpack_df _thenan_df _lshrdi3
-LIBGCC_CFLAGS := -O2 -mthumb -mcpu=arm7tdmi -nostdinc -DCROSS_COMPILE -DIN_GCC -DIN_LIBGCC2 \
-                 -D__GCC_FLOAT_NOT_NEEDED -Dinhibit_libc -fno-inline -isystem $(CURDIR)/alchemy-gcc/gcc/ginclude
-LIBGCC_INCLUDES := -I$(CURDIR)/alchemy-gcc/gcc -I$(CURDIR)/alchemy-gcc/gcc/config -I$(CURDIR)/alchemy-gcc/include
-LIBGCC_CC := $(CURDIR)/$(COMPILER)/xgcc -B$(CURDIR)/$(COMPILER)/ $(LIBGCC_CFLAGS)
-LIBGCC_TOOLS := | $(COMPILER)/xgcc $(CCAS)
-
-$(LIBGCC): $(addprefix $(LIBGCC_WORK)/,$(addsuffix .o,$(LIBGCC_MEMBERS)))
-	@mkdir -p $(@D)
-	rm -f $@
-	cd $(LIBGCC_WORK) && $(PREFIX)ar crsD $(CURDIR)/$@ $(notdir $^)
-
-$(LIBGCC_WORK)/_call_via_rX.o: alchemy-gcc/gcc/config/arm/lib1funcs.asm $(LIBGCC_TOOLS)
-	@mkdir -p $(@D)
-	cp $< $(@D)/lib1funcs.asm
-	cd $(@D) && $(LIBGCC_CC) $(LIBGCC_INCLUDES) -DL_call_via_rX -xassembler-with-cpp lib1funcs.asm -c -o $(@F)
-
-$(LIBGCC_WORK)/dp-bit.c: alchemy-gcc/gcc/config/fp-bit.c
-	@mkdir -p $(@D)
-	printf '#ifndef __ARMEB__\n#define FLOAT_BIT_ORDER_MISMATCH\n#define FLOAT_WORD_ORDER_MISMATCH\n#endif\n' > $@
-	cat $< >> $@
-
-LIBGCC_DPBIT := _addsub_df _si_to_df _df_to_si _pack_df _unpack_df _thenan_df
-$(addprefix $(LIBGCC_WORK)/,$(addsuffix .o,$(LIBGCC_DPBIT))): $(LIBGCC_WORK)/%.o: $(LIBGCC_WORK)/dp-bit.c $(LIBGCC_TOOLS)
-	cd $(@D) && $(LIBGCC_CC) $(LIBGCC_INCLUDES) -DFINE_GRAINED_LIBRARIES -DL$* $(CURDIR)/$< -c -o $(@F)
-
-$(LIBGCC_WORK)/_lshrdi3.o: alchemy-gcc/gcc/libgcc2.c $(LIBGCC_TOOLS)
-	@mkdir -p $(@D)
-	cp alchemy-gcc/config/arm/tconfig.h alchemy-gcc/config/arm/tm.h $(@D)/
-	cd $(@D) && $(LIBGCC_CC) -I. $(LIBGCC_INCLUDES) -DL_lshrdi3 $(CURDIR)/$< -c -o $(@F)
+bootstrap: tools compilers
+compilers: $(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC)
+$(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC):
+	@printf '%s is missing: build alchemy-gcc beside this folder and install it with make -C ../alchemy-gcc install (CONTRIBUTING.md, Building)\n' '$@' >&2; exit 1
 
 # --- Lists -----------------------------------------------------------------
 # Packed files placed in order have a list.tsv or NAME.list.tsv beside them;
 # ags-list writes its .s, in every edition the same, before an edition is
 # built. A table the code reads is never one of these: it is C, or assembler
 # source with its macro above its rows.
-MAPS = games/tbs/src/map/maps.s games/tla/src/map/maps.s
 LISTS := $(patsubst %.tsv,%.s,$(shell find games -name list.tsv -o -name '*.list.tsv'))
+MAPS  := games/tbs/src/map/maps.s games/tla/src/map/maps.s
 .PHONY: lists
 lists: $(LISTS) $(MAPS)
-tools/out/ags-list tools/out/ags-maps: | tools
-$(LISTS): %.s: %.tsv tools/out/ags-list
-	tools/out/ags-list $< $@
+$(TOOLS)/ags-list $(TOOLS)/ags-maps: | tools ;
+$(LISTS): %.s: %.tsv $(TOOLS)/ags-list
+	$(TOOLS)/ags-list $< $@
 # Every map of the field has its tables in its own folder, and maps.tsv
 # beside the folders gives their order;
 # ags-maps writes maps.s from them.
-MAPS := games/tbs/src/map/maps.s games/tla/src/map/maps.s
-$(MAPS) $(BOOK1_MAPS): %/maps.s: %/maps.tsv $$(wildcard $$*/*/header.tsv $$*/*/layers.tsv $$*/*/contents.tsv $$*/*/spots.tsv $$*/*/tilesets.tsv $$*/*/placed.tsv $$*/../graphics/tileset/*/packed.tsv) tools/out/ags-maps
-	tools/out/ags-maps $* $@
+$(MAPS) $(BOOK1_MAPS): %/maps.s: %/maps.tsv $$(wildcard $$*/*/header.tsv $$*/*/layers.tsv $$*/*/contents.tsv $$*/*/spots.tsv $$*/*/tilesets.tsv $$*/*/placed.tsv $$*/../graphics/tileset/*/packed.tsv) $(TOOLS)/ags-maps
+	$(TOOLS)/ags-maps $* $@
 
 # --- Tools and tests -------------------------------------------------------
 
 tools:
 	$(MAKE) -f tools/Makefile
 
+# Markdown is the docs (docs/ and one README.md a folder under games/, which
+# ags-check holds to that name) and, anywhere else, only the root's README.md
+# and CONTRIBUTING.md.
+MARKDOWN_OUTSIDE_DOCS = git ls-files '*.md' ':!docs/' ':!games/' | tr '\n' ' '
+
 test: tools format-check
 	$(MAKE) -f tools/Makefile test
-	git ls-files games tools | tools/out/ags-check
+	git ls-files games tools | $(TOOLS)/ags-check
+	@test "$$($(MARKDOWN_OUTSIDE_DOCS))" = 'CONTRIBUTING.md README.md ' || { printf 'Markdown outside docs/ and games/ is README.md and CONTRIBUTING.md alone: %s\n' "$$($(MARKDOWN_OUTSIDE_DOCS))"; exit 1; }
 
 # make test-linking: the tree links itself. A scene's, a resource's, an
 # overlay's or a map's number is its row in games/<game>/src/field/scenes.s,
@@ -634,10 +584,15 @@ LINKING_NOW := out/linking/$(LINKING_EDITION)/$(LINKING_EDITION)
 # ScenesWork, and "overlay NAME own" for each overlay whose row of the directory
 # holds the address of Overlay and NAME run together. A number no name has reads "?".
 linking_rows = $(NM) -t d $(1).elf > $(1).names && $(OBJCOPY) -O binary $(1).elf $(1).image && \
-	{ od -An -v -t u2 -j $$(awk '$$3 == "ScenesWork" { at = $$1 } $$3 == "RomStart" { rom = $$1 } END { print at - rom }' $(1).names) \
-	     -N $$(awk '$$3 ~ /^SceneId[A-Z0-9]/ && $$1 >= rows { rows = $$1 + 1 } END { print rows * 8 }' $(1).names) $(1).image | sed 's/^/scenes /'; \
-	  od -An -v -t u4 -j $$(awk '$$3 == "syResourceDirectoryTable" { at = $$1 } $$3 == "RomStart" { rom = $$1 } END { print at - rom }' $(1).names) \
-	     -N $$(awk '$$3 ~ /^(Resource|Overlay)Id[A-Z0-9]/ && $$1 >= rows { rows = $$1 + 1 } END { print rows * 4 }' $(1).names) $(1).image | sed 's/^/directory /'; } | \
+	awk '$$3 == "RomStart" { rom = $$1 } \
+	     $$3 == "ScenesWork" { sc = $$1 } \
+	     $$3 == "ResourceDirectoryTable" { dir = $$1 } \
+	     $$3 ~ /^SceneId[A-Z0-9]/ && $$1 >= sc_rows { sc_rows = $$1 + 1 } \
+	     $$3 ~ /^(Resource|Overlay)Id[A-Z0-9]/ && $$1 >= dir_rows { dir_rows = $$1 + 1 } \
+	     END { print sc - rom, sc_rows * 8, dir - rom, dir_rows * 4 }' $(1).names | \
+	{ read sc_off sc_len dir_off dir_len && \
+	  { od -An -v -t u2 -j $$sc_off -N $$sc_len $(1).image | sed 's/^/scenes /'; \
+	    od -An -v -t u4 -j $$dir_off -N $$dir_len $(1).image | sed 's/^/directory /'; }; } | \
 	awk 'NR == FNR { if ($$3 ~ /^SceneId[A-Z0-9]/) scene[$$1 + 0] = substr($$3, 8); \
 	                 else if ($$3 ~ /^OverlayId[A-Z0-9]/) overlay[$$1 + 0] = substr($$3, 10); \
 	                 else if ($$3 ~ /^MapIndex[A-Z0-9]/) map[$$1 + 0] = substr($$3, 9); \
@@ -678,14 +633,18 @@ test-linking: $(LINKING_EDITION)
 	@awk '{ rows[$$1]++ } END { print "test-linking: " rows["scene"] " scenes name the overlay and the map they named, " \
 	      rows["overlay"] " overlays hold their own images: OK" }' $(LINKING_WAS).rows
 
-# Both games' C is as clang-format 20 writes it: earlier versions read a cast
-# such as (Sint32)&x as a bitwise and, whatever .clang-format's TypeNames say.
-# Without clang-format-20 installed the check says so and is skipped.
+# All C in games/ and tools/ is as clang-format 20 writes it: earlier versions
+# read a cast such as (Sint32)&x as a bitwise and, whatever .clang-format's
+# TypeNames say. Without clang-format-20 installed both targets say so and are
+# skipped.
 CLANG_FORMAT ?= clang-format-20
-FORMATTED := $(shell git ls-files 'games/*.c' 'games/*.h')
-.PHONY: format-check
+FORMATTED = $(shell git ls-files 'games/*.c' 'games/*.h' 'tools/*.c' 'tools/*.h')
+run_clang_format = @if command -v $(CLANG_FORMAT) >/dev/null; then \
+  $(CLANG_FORMAT) $(1) $(FORMATTED); \
+else echo "$@: $(CLANG_FORMAT) not found, skipped"; fi
+.PHONY: format format-check
+format:
+	$(call run_clang_format,-i)
 format-check:
-	@if command -v $(CLANG_FORMAT) >/dev/null; then \
-	  $(CLANG_FORMAT) --dry-run -Werror $(FORMATTED); \
-	else echo "format-check: $(CLANG_FORMAT) not found, skipped"; fi
+	$(call run_clang_format,--dry-run -Werror)
 endif

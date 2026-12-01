@@ -5,11 +5,13 @@
 #define NEREID_COLUMNS_TICK     32
 #define NEREID_COLUMNS_END_TICK 80
 
-#define NEREID_OBJECTS          12 // the sprites that draw Nereid on her turtle
+// The sprites that draw Nereid on her turtle.
+#define NEREID_OBJECTS          12
 // Wrapping columns of water.
 #define NEREID_COLUMNS          3
-#define NEREID_DROPS            PARTICLE_POOL_COUNT // drops of spray in PARTICLES
-// the column of water in the sprite sheet
+// Drops of spray in PARTICLES.
+#define NEREID_DROPS            PARTICLE_POOL_COUNT
+// The column of water in the sprite sheet.
 #define NEREID_COLUMN_PICTURE   1764
 // The canvas line below which a falling drop has sunk into the waves.
 #define NEREID_WAVES_Y          104
@@ -41,8 +43,8 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, graphics, 0, 0);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     {
-        POINT2_D  focus;
-        POINT2_D  velocity;
+        VECTOR2   focus;
+        VECTOR2   velocity;
         Sint32    rise;
         Sint32    frame;
         Sint32    k;
@@ -258,4 +260,4 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
 
 // NEREID_TICKS, NEREID_COLUMNS_TICK, NEREID_COLUMNS_END_TICK, NEREID_OBJECTS, NEREID_COLUMNS,
 // NEREID_DROPS, NEREID_COLUMN_PICTURE, NEREID_WAVES_Y, NEREID_UNREAD_FIRST and NEREID_UNREAD_COUNT
-// stay defined: particle_streams.c's copy of Nereid runs by them.
+// stay defined: battle_effect_starfield_fall.c's copy of Nereid runs by them.

@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [GAPS.md](GAPS.md).
 
+## Playtest 63 (2026-11-30)
+
+- Changed: rebuilt on the Alchemy Project's current code (932 upstream commits merged). No change
+  to the game is intended; anything that plays differently from playtest 62 is a fault.
+- Changed: playtest aids are off unless the build is run as `make gs-en GS_PLAYTEST=1`.
+
 ## Playtest 62 (2026-11-30)
 
 - Changed: the build's credits name each role: "Decompilation: Pascal Pixel", "Design and direction,

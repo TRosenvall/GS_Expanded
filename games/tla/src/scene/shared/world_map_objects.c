@@ -12,11 +12,10 @@
 #include "field/world_map.h"
 #include "field/field_sprite.h"
 #include "macros.h"
-#include "field/actor_view.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/map_grid.h"
 #include "field/flag_call.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 extern ACTOR *WorldMapPlacedActors[];
 
@@ -95,12 +94,12 @@ void          scWorldMapUpdatePlacedActors(void)
         top    = actor->z.fixed - toFIXED(450);
         bottom = actor->z.fixed + toFIXED(300);
     }
-    for (i = 0, slot = WorldMapPlacedActors; i < MAP_SCREEN_PLACE_COUNT && placement->flags != 0;
+    for (i = 0, slot = WorldMapPlacedActors; i < MAP_SCREEN_PLACE_COUNT && placement->place != 0;
          i++, slot++, placement++)
     {
         FIXED px, pz;
 
-        if (placement->value == WORLD_MAP_MARKER_SHIP)
+        if (placement->markers == WORLD_MAP_MARKER_SHIP)
             continue;
         actor = *slot;
         px    = toFIXED(placement->x);
@@ -115,7 +114,7 @@ void          scWorldMapUpdatePlacedActors(void)
             else if (flag & CONDITION_FLAG_SET)
                 shown = syGameFlagGet(flag);
             else
-                shown = syFlagIsClear(flag);
+                shown = fdFlagIsClear(flag);
             if (shown)
             {
                 if (actor == NULL)
@@ -203,7 +202,7 @@ Bool scWorldMapRiseFromAnchor(ACTOR *actor)
 
     if (step >= SPARK_RISE_TICKS)
         return FALSE;
-    scale           = syMulFX(syMathSin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)), toFIXED(5) / 4);
+    scale           = syMulFX(sySin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)), toFIXED(5) / 4);
     actor->scaleX   = scale;
     actor->scaleY   = scale;
     actor->x.fixed  = parent->x.fixed;
@@ -215,8 +214,8 @@ Bool scWorldMapRiseFromAnchor(ACTOR *actor)
 extern Sint32 WorldMapSparkScript[];
 extern Uint32 WorldMapParticleScript[];
 
-// Spawns a pair of rising sparks at the actor, as The Broken Seal's MercuryLighthouseSpawnSparkPair
-// does at a spawn point.
+// Spawns a pair of rising sparks at the actor, as The Broken Seal's
+// scMercuryLighthouseSpawnSparkPair does at a spawn point.
 void          scWorldMapSpawnSparkPair(ACTOR *actor)
 {
     ACTOR     *spark;
@@ -270,7 +269,7 @@ void scWorldMapSpawnParticle(ACTOR *actor)
     syMulFX(actor->scaleX, toFIXED(3) / 2);
     SET_VECTOR(pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
     spread = syRandom();
-    syFieldVectorAddPolarOffsetFX(spread * 20, syRandom(), pos);
+    scFieldVectorAddPolarOffsetFX(spread * 20, syRandom(), pos);
     particle = (scFieldActorCreate(SPRITE_GLINT, pos[0], pos[1], pos[2]));
     if (particle != NULL)
     {

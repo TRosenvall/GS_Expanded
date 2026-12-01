@@ -3,7 +3,7 @@
 
 // Book 1's classes: The Broken Seal's class table and the names only it has.
 
-#include "game/class_djinn.h"
+#include "game/character.h"
 
 // The Broken Seal's series for the classes a character holds whatever its Djinn, where The Lost Age
 // has nothing.

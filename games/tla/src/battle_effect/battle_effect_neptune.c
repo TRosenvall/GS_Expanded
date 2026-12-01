@@ -1,4 +1,17 @@
-// The Neptune summon. Part of battle_effect.c.
+// The Neptune summon, and the two line functions that set BG2's horizontal scale. Part of
+// battle_effect.c.
+
+// Sets BG2's horizontal scale back to one texel a pixel above the stretched lines.
+void btEffectResetBg2Pa(void)
+{
+    REG_BG2PA = Q_8_8(1);
+}
+
+// Stretches BG2 to twice its width from the current line down.
+void btEffectSetBg2AffineScaleHalf(void)
+{
+    REG_BG2PA = Q_8_8(0.5);
+}
 
 // Ticks of the first stage, Neptune's leap, which A or B cuts short after its first 16, and of the
 // second, the columns of water.

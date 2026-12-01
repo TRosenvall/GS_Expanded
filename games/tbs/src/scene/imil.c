@@ -11,73 +11,66 @@
 // Afterwards both scenes take their cured actor placements and lines, and the villagers talk of Mia
 // leaving with the party. Some lines also change while she travels with them (FLAG_IN_PARTY(MIA)).
 //
-// - Imil (SceneIdImil), the village, on both banks of a frozen river that
-//   runs down its middle from a frozen waterfall. A young man shivers and
-//   sneezes in the snow by the north-west house, waiting for Mia, and a
-//   strongman counts out his exercises against the cold on the east ledge.
+// - Imil (SceneIdImil), the village, on both banks of a frozen river that runs down its middle from
+//   a frozen waterfall. A young man shivers and sneezes in the snow by the north-west house,
+//   waiting for Mia, and a strongman counts out his exercises against the cold on the east ledge.
 //
-// Six doors, whose metatiles are their exits past
-// EXIT_METATILE_BEHAVIOR_OFFSET,  open into the houses, the shops, the inn
-// and the Sanctum  (SceneIdIceRooms). IMIL_TO_WORLD_MAP_SOUTH and
-// IMIL_TO_WORLD_MAP_NORTH  lead out to the World Map, and the dark opening
-// in the frozen waterfall  (METATILE_BEHAVIOR_IMIL_PATH_TO_FALLS_CAVE) leads
-// into Imil Falls Cave,  where Fever waits. Coming back out of it
-// (IMIL_FROM_IMIL_FALLS_CAVE)  Isaac walks down into the village.
+//   Six doors, whose metatiles are their exits past EXIT_METATILE_BEHAVIOR_OFFSET, open into the
+//   houses, the shops, the inn and the Sanctum (SceneIdIceRooms). IMIL_TO_WORLD_MAP_SOUTH and
+//   IMIL_TO_WORLD_MAP_NORTH lead out to the World Map, and the dark opening in the frozen waterfall
+//   (METATILE_BEHAVIOR_IMIL_PATH_TO_FALLS_CAVE) leads into Imil Falls Cave, where Fever waits.
+//   Coming back out of it (IMIL_FROM_IMIL_FALLS_CAVE) Isaac walks down into the village.
 //
-// Two events run while the party is here. One makes smoke rise from the five houses' chimneys,
-// staggered over each second. The other turns Isaac's footprints in the snow off on the frozen
-// river and on the raised ground under the big tree, and on elsewhere.
+//   Two events run while the party is here. One makes smoke rise from the five houses' chimneys,
+//   staggered over each second. The other turns Isaac's footprints in the snow off on the frozen
+//   river and on the raised ground under the big tree, and on elsewhere.
 //
-// Stepping onto the river's ice (METATILE_BEHAVIOR_IMIL_ICE) slides Isaac
-// the  way the pad points, turning toward it as he goes, until a bank or a
-// block stops him. The snowman on the east bank at the foot of the falls  is
-// the block the walkthrough's route needs: Move, cast from the snow,  pushes
-// it west onto the ice, where it stays for the rest of the visit  and stops
-// the last slide beside the way into the cave.
+//   Stepping onto the river's ice (METATILE_BEHAVIOR_IMIL_ICE) slides Isaac the way the pad points,
+//   turning toward it as he goes, until a bank or a block stops him. The snowman on the east bank
+//   at the foot of the falls is the block the way to the cave needs: Move, cast from the snow,
+//   pushes it west onto the ice, where it stays for the rest of the visit and stops the last slide
+//   beside the way into the cave.
 //
-// Searching finds 9 coins in the jar outside a house on the upper level, a Vial in a chest above
-// the first house, and a Lucky Medal in the upper left grave by the Sanctum.
+//   Searching finds 9 coins in the jar outside a house on the upper level, a Vial in a chest above
+//   the first house, and a Lucky Medal in the upper left grave by the Sanctum.
 //
-// - Ice rooms (SceneIdIceRooms), a rooms map drawn in ice, all of them
-//   Imil's: inside the houses, the shops and the inn, whose area name is
-//   Imil. By ICE_ROOMS_FROM_IMIL_EAST_NORTHEAST the same scene is the Imil
-//   Sanctum.
+// - Ice rooms (SceneIdIceRooms), a rooms map drawn in ice, all of them Imil's: inside the houses,
+//   the shops and the inn, whose area name is Imil. By ICE_ROOMS_FROM_IMIL_EAST_NORTHEAST the same
+//   scene is the Imil Sanctum.
 //
-//   While the epidemic lasts the weapon and armor sellers are sick in bed,
-//   their two counters empty. Searching a counter shows the seller in his
-//   bed, saying the shop is closed. The item seller lies sick too, and her
-//   daughter minds the counter for her.
+//   While the epidemic lasts the weapon and armor sellers are sick in bed, their two counters
+//   empty. Searching a counter shows the seller in his bed, saying the shop is closed. The item
+//   seller lies sick too, and her daughter minds the counter for her.
 //
-//   In the Sanctum Mia's two apprentices keep her place. Justin offers
-//   healing across the counter, the first time saying he can act as the
-//   party's healer (FLAG_IMIL_JUSTIN_OFFERED_HEALING). Megan asks whether
-//   the party has visited the old couple who live near the entrance of
-// town, where Mia went (FLAG_IMIL_HEARD_MIA_WENT_TO_COUPLE).
+//   In the Sanctum Mia's two apprentices keep her place. Justin offers healing across the counter,
+//   the first time saying he can act as the party's healer (FLAG_IMIL_JUSTIN_OFFERED_HEALING).
+//   Megan asks whether the party has visited the old couple who live near the entrance of town,
+//   where Mia went (FLAG_IMIL_HEARD_MIA_WENT_TO_COUPLE).
 //
-// In the old couple's house (ICE_ROOMS_HOUSE_SOUTHWEST) the old man moans for help, and talking to
-// him sends his wife hurrying to fetch Mia. Either sets FLAG_IMIL_MIA_SENT_FOR, which changes the
-// couple's lines and where they stand.
+//   In the old couple's house (ICE_ROOMS_HOUSE_SOUTHWEST) the old man moans for help, and talking
+//   to him sends his wife hurrying to fetch Mia. Either sets FLAG_IMIL_MIA_SENT_FOR, which changes
+//   the couple's lines and where they stand.
 //
-// Mia's healing is this scene's first script. It plays on entering the old couple's house once
-// Megan has told the party where Mia went, before they have met her. The party finds her at the old
-// man's bedside. She heals him with Ply, asks who the party are, and the Mercury Lighthouse
-// flashes. "Was that... the lighthouse?"
+//   Mia's healing is this scene's first script. It plays on entering the old couple's house once
+//   Megan has told the party where Mia went, before they have met her. The party finds her at the
+//   old man's bedside. She heals him with Ply, asks who the party are, and the Mercury Lighthouse
+//   flashes. "Was that... the lighthouse?"
 //
-// She runs out, and the party follows her (FLAG_IMIL_MET_MIA). At the lighthouse she goes on with
-// them. Afterwards the old man lies in bed feeling much better, and talking or Mind Read across the
-// bed (ACTOR_OLD_MANS_BED) reaches him.
+//   She runs out, and the party follows her (FLAG_IMIL_MET_MIA). At the lighthouse she goes on
+//   with them. Afterwards the old man lies in bed feeling much better, and talking or Mind Read
+//   across the bed (ACTOR_OLD_MANS_BED) reaches him.
 //
-// Once Saturos is beaten the sellers are well and open their shops across the counters.
+//   Once Saturos is beaten the sellers are well and open their shops across the counters.
 //
-// The second script is Mia's farewell, the first time the party then enters the Sanctum
-// (FLAG_IMIL_MIA_SAID_FAREWELL). Her apprentices tell her the lighthouse has been lit, and Mia
-// tells them she will join Isaac's quest to protect the world. They promise to protect Imil
-// themselves, as members of the Mercury Clan, and she leaves the village in their hands, Megan and
-// Justin.
+//   The second script is Mia's farewell, the first time the party then enters the Sanctum
+//   (FLAG_IMIL_MIA_SAID_FAREWELL). Her apprentices tell her the lighthouse has been lit, and Mia
+//   tells them she will join Isaac's quest to protect the world. They promise to protect Imil
+//   themselves, as members of the Mercury Clan, and she leaves the village in their hands, Megan
+//   and Justin.
 //
-// Searching finds an Empty Bottle in the chest in the old couple's house, a Sleep Bomb in a barrel
-// in the weapon and armor shop, and Lucky Pepper in the inn's oven. The oven's find always answers
-// first, so the line about the stew in it is unused.
+//   Searching finds an Empty Bottle in the chest in the old couple's house, a Sleep Bomb in a
+//   barrel in the weapon and armor shop, and Lucky Pepper in the inn's oven. The oven's find always
+//   answers first, so the line about the stew in it is unused.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -89,7 +82,7 @@
 #include "field/facing.h"
 #include "field/field_effect.h"
 #include "field/field_psynergy_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
@@ -166,8 +159,8 @@ typedef enum ICE_ROOMS_ACTOR_ID
     // Mia's apprentices, a small boy who keeps the Sanctum and a little girl ("I will be a kind
     // girl", MsgImilIWillBeAKindGirl).
     //
-    // Her farewell names them together without saying which is which, so each takes the English
-    // name of the boy's or the girl's gender.
+    // Her farewell names them together, "Megan, Justin", without saying which is which; the boy is
+    // taken to be Justin and the girl Megan.
     ACTOR_JUSTIN,
     ACTOR_MEGAN,
     // Invisible in the old couple's house.
@@ -186,14 +179,14 @@ typedef enum IMIL_TOWN_FLAG
 {
     // Whether the leader leaves footprints in the snow, from where he stands
     // (scImilUpdateFootprints). The one set says which he last did.
-    FLAG_IMIL_NO_FOOTPRINTS = FLAG_SCENE_TEMP_00,
-    FLAG_IMIL_FOOTPRINTS    = FLAG_SCENE_TEMP_01,
+    FLAG_IMIL_NO_FOOTPRINTS = FLAG_SCENE_TEMP(0x00),
+    FLAG_IMIL_FOOTPRINTS    = FLAG_SCENE_TEMP(0x01),
     // Move has pushed the snowman to its place, for the rest of the visit.
-    FLAG_IMIL_SNOWMAN_MOVED = FLAG_SCENE_TEMP_03
+    FLAG_IMIL_SNOWMAN_MOVED = FLAG_SCENE_TEMP(0x03)
 } IMIL_TOWN_FLAG;
 
-// The map metatile Move leaves the snowman on, the river's ice one west of where it stands (262,
-// 124).
+// The map metatile Move leaves the snowman on, the river's ice one west of where it stands at
+// (262, 124).
 #define SNOWMAN_MOVED_COLUMN 15
 #define SNOWMAN_MOVED_ROW    7
 
@@ -228,9 +221,9 @@ typedef enum ICE_ROOMS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_ICE_ROOMS_ARMOR_COUNTER  = 11
 } ICE_ROOMS_METATILE_BEHAVIOR;
 
-// The leader faces a counter: FACING_IS_NORTH, in the two spellings the sites match with, the
-// shops' from the heading read as Sint16 and the inn's and the Sanctum's from the halfword. UB: the
-// shops' form shifts a negative heading left.
+// The leader faces a counter (FACING_IS_NORTH), tested two ways: the shops read the heading as a
+// Sint16, the inn and the Sanctum as a halfword. UB: the shops' form shifts a negative heading
+// left.
 #if FIX_UNDEFINED_SHIFT
 #    define IMIL_FACES_COUNTER(facing) FACING_IS_NORTH((Uint16)(facing))
 #else
@@ -289,7 +282,7 @@ static void   scLeaderSlideOnIce(void);
 // A sick person trembles: a quick squash, then a pause.
 static Sint32 scImilUpdateTremble(ACTOR *actor)
 {
-    switch (actor->timer)
+    switch (actor->scriptParameter)
     {
         case 6:
             actor->scaleX -= toFIXED(1) / 4;
@@ -306,17 +299,17 @@ static Sint32 scImilUpdateTremble(ACTOR *actor)
         case 0:
             actor->scaleX += toFIXED(1) / 16;
             actor->scaleY -= toFIXED(1) / 32;
-            if (actor->userValue != 0)
+            if (actor->footprintSide != 0)
             {
-                actor->timer = (Uint32)syRandomNext() % 40 + 40;
+                actor->scriptParameter = (Uint32)syRandomNext() % 40 + 40;
             }
             else
             {
-                actor->timer = (Uint32)syRandomNext() % 20 + 20;
+                actor->scriptParameter = (Uint32)syRandomNext() % 20 + 20;
             }
             break;
     }
-    actor->timer--;
+    actor->scriptParameter--;
     return 1;
 }
 
@@ -520,7 +513,7 @@ static void scImilTalkToOldMan(void)
         else
         {
             fdScriptStart();
-            fdActorGet(ACTOR_OLD_MAN)->timer = 10;
+            fdActorGet(ACTOR_OLD_MAN)->scriptParameter = 10;
             fdActorSetScript(ACTOR_OLD_MAN, ImilTrembleScript);
             fdScriptSetMessageId(MsgMercuryOoohHelpMe);
             // "Oooh... Help me..."
@@ -966,7 +959,9 @@ static void scImilTalkToJustin(void)
     }
 }
 
-// Sets up the scene as the party enters.
+// Sets up the village or the room the party enters: in the village, the chimney smoke and the
+// footprints, the snowman if Move has pushed it, and the walk down from Imil Falls Cave; in the
+// rooms, the sick and the cured where the story has them, and Mia's two scripts.
 Sint32 scInit(void)
 {
     ACTOR *leader;
@@ -982,8 +977,8 @@ Sint32 scInit(void)
             gmFlagClear(FLAG_IMIL_NO_FOOTPRINTS);
             gmFlagClear(FLAG_IMIL_FOOTPRINTS);
         }
-        leader->timer     = 0;
-        leader->userValue = 0;
+        leader->scriptParameter = 0;
+        leader->footprintSide   = 0;
         sySetTickEvent(scImilSpawnChimneySmoke, EVENT_PASS_TICK);
         sySetTickEvent(scImilUpdateFootprints, EVENT_PASS_TICK);
         fdActorSetSpritePriority(ACTOR_SNOWMAN, 1);
@@ -1006,6 +1001,9 @@ Sint32 scInit(void)
             fdActorSetSpriteColorById(ACTOR_INVISIBLE_CRATE, SPRITE_COLOR_HIDDEN);
             fdActorGet(ACTOR_INVISIBLE_CRATE)->collisionFlags |= ACTOR_NOT_TARGETED;
             fdActorSetSpritePriority(ACTOR_INVISIBLE_CRATE, 1);
+            // The old man is up and his bed is drawn empty, except from when Mia has been sent for
+            // and Megan has told the party where she went until Saturos is beaten: then he lies in
+            // it, first sick and after her visit recovering.
             if (gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
             {
                 fdMapGridCopyMetatileAttributes(10, 7, 1, 1, 10, 8);
@@ -1038,8 +1036,8 @@ Sint32 scInit(void)
                 if (gmFlagGet(FLAG_IMIL_MIA_SENT_FOR))
                 {
                     fdActorSetPos(ACTOR_OLD_WOMAN, 149, 116);
-                    fdActorGet(ACTOR_OLD_WOMAN)->facing  = FACING_EAST;
-                    fdActorGet(ACTOR_OLD_MAN)->userValue = 0;
+                    fdActorGet(ACTOR_OLD_WOMAN)->facing      = FACING_EAST;
+                    fdActorGet(ACTOR_OLD_MAN)->footprintSide = 0;
                     fdActorSetScript(ACTOR_OLD_MAN, ImilTrembleScript);
                 }
                 else
@@ -1052,12 +1050,14 @@ Sint32 scInit(void)
         {
             if (!gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
             {
-                fdActorGet(ACTOR_SICK_OLD_MAN)->userValue = 1;
+                fdActorGet(ACTOR_SICK_OLD_MAN)->footprintSide = 1;
                 fdActorSetScript(ACTOR_SICK_OLD_MAN, ImilTrembleScript);
             }
         }
         else if (entrance == ICE_ROOMS_HOUSE_NORTHEAST)
         {
+            // Once well, the two sellers stand behind their counters and their beds are drawn
+            // empty.
             if (gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
             {
                 fdActorSetPos(ACTOR_WEAPON_MERCHANT, 364, 578);
@@ -1080,6 +1080,8 @@ Sint32 scInit(void)
         }
         else if (entrance == ICE_ROOMS_HOUSE_WEST)
         {
+            // Once well, the item seller stands behind her counter with her daughter beside it, and
+            // her bed is drawn empty.
             if (gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
             {
                 fdActorSetPos(ACTOR_ITEM_MERCHANT, 460, 258);
@@ -1144,11 +1146,11 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorWalkTo(ACTOR_GARET, 150, 234);
     fdActorWalkToAndWait(ACTOR_IVAN, 134, 234);
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_PARTY_LEADER, ACTOR_WATCH_KEEP_MOTION | ACTOR_MIA, ImilFaceTargetScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_GARET, ACTOR_WATCH_KEEP_MOTION | ACTOR_MIA, ImilFaceTargetScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_IVAN, ACTOR_WATCH_KEEP_MOTION | ACTOR_MIA, ImilFaceTargetScript);
     fdCameraWaitForMove();
     table = ImilBobScript;
@@ -1212,9 +1214,9 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     fdScriptWait(40);
     fdActorSetSpeed(ACTOR_MIA, 1);
-    fdActorGet(ACTOR_MIA)->timer = 0;
+    fdActorGet(ACTOR_MIA)->scriptParameter = 0;
     fdActorSetScript(ACTOR_MIA, ImilMiaCheckRoomScript);
-    while (fdActorGet(ACTOR_MIA)->timer == 0)
+    while (fdActorGet(ACTOR_MIA)->scriptParameter == 0)
     {
         sySynch(1);
     }
@@ -1261,9 +1263,9 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorStop(ACTOR_GARET);
     fdActorStop(ACTOR_IVAN);
     fdActorSetSpeed(ACTOR_MIA, 3);
-    fdActorGet(ACTOR_MIA)->timer = 0;
+    fdActorGet(ACTOR_MIA)->scriptParameter = 0;
     fdActorSetScript(ACTOR_MIA, ImilMiaRunOutScript);
-    while (fdActorGet(ACTOR_MIA)->timer == 0)
+    while (fdActorGet(ACTOR_MIA)->scriptParameter == 0)
     {
         sySynch(1);
     }
@@ -1305,24 +1307,25 @@ UNUSED static void scImilUpdateSpiralIn(ACTOR *actor)
 {
     // XXX (no evidence): what this and scImilSwayAndSpark were for; no actor is given either, so
     // nothing in the game shows them in use.
-    Sint32 buf[3];
-    Sint32 n;
-    Sint32 t;
+    Sint32 point[3];
+    Sint32 countdown;
+    Sint32 ticksLeft;
 
     if (actor != NULL)
     {
-        n            = (Uint16)actor->timer - 1;
-        actor->timer = n;
-        t            = (Sint16)n;
-        if (t != 0)
+        countdown              = (Uint16)actor->scriptParameter - 1;
+        actor->scriptParameter = countdown;
+        ticksLeft              = (Sint16)countdown;
+        if (ticksLeft != 0)
         {
-            buf[0] = ImilEffectCenter[0];
-            buf[1] = ImilEffectCenter[1] + toFIXED(8);
-            buf[2] = ImilEffectCenter[2];
-            syVectorAddPolarOffset(toFIXED(t), t * (TRIG_TURN / 32) + actor->userValue, buf);
-            actor->x.fixed = buf[0];
-            actor->y.fixed = buf[1];
-            actor->z.fixed = buf[2];
+            point[0] = ImilEffectCenter[0];
+            point[1] = ImilEffectCenter[1] + toFIXED(8);
+            point[2] = ImilEffectCenter[2];
+            syVectorAddPolarOffset(
+                toFIXED(ticksLeft), ticksLeft * (TRIG_TURN / 32) + actor->footprintSide, point);
+            actor->x.fixed = point[0];
+            actor->y.fixed = point[1];
+            actor->z.fixed = point[2];
         }
         else
         {
@@ -1340,15 +1343,15 @@ UNUSED static void scImilSwayAndSpark(ACTOR *actor)
     Sint32 radius;
 
     actor->x.fixed =
-        ImilEffectCenter[0] + syMulFX(toFIXED(6), sySin(actor->timer * (TRIG_TURN / 64)));
-    actor->timer++;
-    actor->timer = (actor->timer + 64) % 64;
+        ImilEffectCenter[0] + syMulFX(toFIXED(6), sySin(actor->scriptParameter * (TRIG_TURN / 64)));
+    actor->scriptParameter++;
+    actor->scriptParameter = (actor->scriptParameter + 64) % 64;
     if (TickCount % 3 == 0)
     {
         SET_VECTOR(pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
         radius = syRandomNext();
         syVectorAddPolarOffset(radius * 6, syRandomNext(), pos);
-        spark = syFieldActorCreate(SPRITE_SPARKLE, pos[0], pos[1], pos[2]);
+        spark = scFieldActorCreate(SPRITE_SPARKLE, pos[0], pos[1], pos[2]);
         if (spark != NULL)
         {
             spark->sprite->image.priority = 0;
@@ -1393,7 +1396,7 @@ static void scImilInitSmoke(ACTOR *smoke)
     SPR *sprite;
 
     smoke->motionFlags      = 0;
-    smoke->timer            = 0;
+    smoke->scriptParameter  = 0;
     smoke->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
 
     sprite                  = smoke->sprite;
@@ -1441,28 +1444,28 @@ static void scImilSpawnChimneySmoke(void)
 
     if (TickCount % 60 == 0)
     {
-        actor = (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(463), 0, toFIXED(292));
+        actor = (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(463), 0, toFIXED(292));
         scImilStartSmoke(actor);
     }
     if ((TickCount + 30) % 60 == 0)
     {
         actor =
-            (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(320), toFIXED(32), toFIXED(356));
+            (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(320), toFIXED(32), toFIXED(356));
         scImilStartSmoke(actor);
     }
     if ((TickCount + 10) % 60 == 0)
     {
-        actor = (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(118), 0, toFIXED(70));
+        actor = (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(118), 0, toFIXED(70));
         scImilStartSmoke(actor);
     }
     if ((TickCount + 50) % 60 == 0)
     {
-        actor = (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(342), 0, toFIXED(124));
+        actor = (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(342), 0, toFIXED(124));
         scImilStartSmoke(actor);
     }
     if ((TickCount + 80) % 60 == 0)
     {
-        actor = (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(431), 0, toFIXED(171));
+        actor = (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(431), 0, toFIXED(171));
         scImilStartSmoke(actor);
     }
 }
@@ -1473,8 +1476,8 @@ static void scImilUpdateFootprints(void)
     FIXED                  x;
     Sint32                 column;
     Sint32                 isSet;
-    Sint32                 zoneFlag      = FLAG_IMIL_NO_FOOTPRINTS;
-    Sint32                 otherZoneFlag = FLAG_IMIL_FOOTPRINTS;
+    Sint32                 noFootprintsFlag = FLAG_IMIL_NO_FOOTPRINTS;
+    Sint32                 footprintsFlag   = FLAG_IMIL_FOOTPRINTS;
     MAP_GRID_SCROLL_STATE *grid;
 
     actor  = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1485,12 +1488,12 @@ static void scImilUpdateFootprints(void)
         || ((FIELD_HALF_METATILE(actor->z.fixed) >= 36 && FIELD_HALF_METATILE(actor->z.fixed) <= 45)
             && (column >= 22 && column <= 31)))
     {
-        isSet = gmFlagGet(zoneFlag);
+        isSet = gmFlagGet(noFootprintsFlag);
         if (isSet != 0)
             return;
         ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints = isSet;
-        syImportGameFlagSet(zoneFlag);
-        gmFlagClear(otherZoneFlag);
+        syImportGameFlagSet(noFootprintsFlag);
+        gmFlagClear(footprintsFlag);
         return;
     }
     // On the raised ground under the big tree.
@@ -1498,17 +1501,17 @@ static void scImilUpdateFootprints(void)
     {
         grid             = MapGridState[0];
         grid->footprints = 0;
-        syImportGameFlagSet(zoneFlag);
-        gmFlagClear(otherZoneFlag);
+        syImportGameFlagSet(noFootprintsFlag);
+        gmFlagClear(footprintsFlag);
         return;
     }
-    isSet = gmFlagGet(otherZoneFlag);
+    isSet = gmFlagGet(footprintsFlag);
     if (isSet != 0)
         return;
     grid             = MapGridState[0];
     grid->footprints = 1;
-    syImportGameFlagSet(otherZoneFlag);
-    gmFlagClear(zoneFlag);
+    syImportGameFlagSet(footprintsFlag);
+    gmFlagClear(noFootprintsFlag);
     return;
 }
 
@@ -1591,11 +1594,11 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorSetAttachedEffect(ACTOR_MEGAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
     // "We were worried that you wouldn't come back!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 40);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_SHAKE_HEAD);
     // "I'm so sorry, you two..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MEGAN, ANIM_NOD);
     fdScriptWait(20);
     fdActorSetAttachedEffect(ACTOR_JUSTIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1610,7 +1613,7 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorRunRepeatedMotion(ACTOR_MEGAN, 2);
     fdScriptWait(20);
     // "Mia, you already knew?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     fdScriptWait(60);
@@ -1626,7 +1629,7 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHEAST, 20);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHWEST, 80);
     // "I... How should I tell you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 20);
     fdActorFaceDirection(ACTOR_MEGAN, FACING_EAST_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JUSTIN, FACING_WEST_SOUTHWEST, 40);
     fdActorFaceDirection(ACTOR_JUSTIN, FACING_SOUTH_SOUTHWEST, 0);
@@ -1638,22 +1641,22 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorGet(ACTOR_MEGAN)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(20);
     // "You have something to say? What is it?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MIA, 2);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 10);
     // "Well, I... Uh..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 40);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHEAST, 20);
     // "I... I'll be joining Isaac on his quest."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MIA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MIA, 0, 10);
     fdActorSetAttachedEffect(ACTOR_JUSTIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_MEGAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 20);
     fdActorSetAnimation(ACTOR_MIA, ANIM_SHAKE_HEAD);
     // "It's very hard for me to leave you, but it's the lighthouse."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_JUSTIN, 1);
     // "You said the world would be in danger if the lighthouse was lit, right?"
     fdScriptShowMessageThenWait(ACTOR_JUSTIN, 0, 10);
@@ -1663,13 +1666,13 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_MEGAN, 1);
     // "Is that why you're leaving? To protect the world?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_MIA, 1);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     // "Yes. That's right..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 80);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 80);
     fdActorShowEmote(ACTOR_JUSTIN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_MEGAN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorSetAnimationAndWait(ACTOR_JUSTIN, ANIM_SHAKE_HEAD);
@@ -1677,10 +1680,10 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdScriptShowMessageThenWait(ACTOR_JUSTIN, 0, 10);
     fdActorSetAnimation(ACTOR_MEGAN, ANIM_SHAKE_HEAD);
     // "We won't try to stop you, then. After all, you are trying to protect the Mercury Clan."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     // "Yes. I am..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 40);
     fdActorSetAnimationAndWait(ACTOR_JUSTIN, ANIM_NOD);
     // "As members of the Mercury Clan...we will protect Imil ourselves. So don't worry, OK?"
     fdScriptShowMessageThenWait(ACTOR_JUSTIN, 0, 10);
@@ -1710,8 +1713,7 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorWalkToAndWait(ACTOR_MEGAN, 644, 166);
     fdScriptWait(1);
     fdActorGet(ACTOR_MEGAN)->steeringFlags |= ACTOR_FACES_MOTION;
-    // FAKEMATCH(dead): the transition's store alone in a once-only block; as
-    // * the plain store.
+    // FAKEMATCH(dead): the transition's store alone in a once-only block; as the plain store.
     do
     {
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -1727,10 +1729,13 @@ static void scImilMiaSaysFarewellToApprentices(void)
 // clang-format off
 #include "shared/ice_key_headings.c"
 
-// The way the leader slides on the ice for each combination of held directions (DPAD_INDEX); a diagonal slides east or west.
+// The way the leader slides on the ice for each combination of held directions (DPAD_INDEX); a
+// diagonal slides east or west.
 Sint16 ImilSlideHeadings[] = {
-    KEY_HEADING_NONE, FACING_EAST, FACING_WEST, KEY_HEADING_NONE, FACING_NORTH, FACING_EAST, FACING_WEST, FACING_NORTH,
-    FACING_SOUTH, FACING_EAST, FACING_WEST, FACING_SOUTH, KEY_HEADING_NONE, FACING_EAST, FACING_WEST, KEY_HEADING_NONE,
+    KEY_HEADING_NONE, FACING_EAST, FACING_WEST, KEY_HEADING_NONE,
+    FACING_NORTH, FACING_EAST, FACING_WEST, FACING_NORTH,
+    FACING_SOUTH, FACING_EAST, FACING_WEST, FACING_SOUTH,
+    KEY_HEADING_NONE, FACING_EAST, FACING_WEST, KEY_HEADING_NONE,
 };
 
 #include "shared/tremble_script.c"
@@ -1773,7 +1778,8 @@ Sint32 ImilLeaderStepAsideScript[] = {
     SC_END,
 };
 
-// Stretches an actor three eighths taller and lets it settle back, twice: the old man and the sick sellers bob up as they talk.
+// Stretches an actor three eighths taller and lets it settle back, twice: the old man and the sick
+// sellers bob up as they talk.
 Sint32 ImilBobScript[] = {
     SC_ADD(SW_SCALE_Y, toFIXED(3) / 8),
     SC_WAIT(2),
@@ -1787,7 +1793,8 @@ Sint32 ImilBobScript[] = {
     SC_END,
 };
 
-// A sparkle scImilSwayAndSpark sheds sinks two fifths of a pixel a tick for 72 ticks, then is released.
+// A sparkle scImilSwayAndSpark sheds sinks two fifths of a pixel a tick for 72 ticks, then is
+// released.
 Sint32 ImilSparkScript[] = {
     SC_ADD(SW_Y, -toFIXED(2) / 5),
     SC_WAIT(1),
@@ -1840,28 +1847,38 @@ Sint32 ImilFollowMiaOutScript[] = {
 
 SCENE_ENTRANCE ImilTownEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 380, 0, 433, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { IMIL_FROM_HOUSE_SOUTHWEST, CONDITION_ALWAYS, 288, 0, 488, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
+    { IMIL_FROM_HOUSE_SOUTHWEST, CONDITION_ALWAYS,
+      288, 0, 488, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { IMIL_EAST_UNUSED, CONDITION_ALWAYS, 480, 0, 280, FACING_WEST, 0, -1, -1, -1, -1, 0 },
     { IMIL_FROM_HOUSE_WEST, CONDITION_ALWAYS, 312, 0, 424, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { IMIL_FROM_HOUSE_NORTHEAST, CONDITION_ALWAYS, 424, 0, 392, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { IMIL_FROM_HOUSE_NORTHEAST, CONDITION_ALWAYS,
+      424, 0, 392, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { IMIL_FROM_ICE_ROOMS_EAST, CONDITION_ALWAYS, 456, 0, 248, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { IMIL_FROM_ICE_ROOMS_NORTHEAST, CONDITION_ALWAYS, 376, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { IMIL_FROM_ICE_ROOMS_NORTHEAST, CONDITION_ALWAYS,
+      376, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { IMIL_FROM_ICE_ROOMS_WEST, CONDITION_ALWAYS, 120, 0, 208, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { IMIL_FROM_ICE_ROOMS_SOUTHWEST, CONDITION_ALWAYS, 64, 0, 360, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { IMIL_FROM_ICE_ROOMS_SOUTHWEST, CONDITION_ALWAYS,
+      64, 0, 360, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { IMIL_FROM_IMIL_FALLS_CAVE, CONDITION_ALWAYS, 229, 0, 88, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE ImilRoomEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 136, 0, 248, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { ICE_ROOMS_HOUSE_SOUTHWEST, CONDITION_ALWAYS, 144, 0, 242, FACING_NORTH, 0, 32, 52, 256, 280, 0 },
-    { ICE_ROOMS_FROM_IMIL_WEST_SOUTHWEST, CONDITION_ALWAYS, 143, 0, 596, FACING_NORTH, 0, 42, 424, 256, 631, 0 },
+    { ICE_ROOMS_HOUSE_SOUTHWEST, CONDITION_ALWAYS,
+      144, 0, 242, FACING_NORTH, 0, 32, 52, 256, 280, 0 },
+    { ICE_ROOMS_FROM_IMIL_WEST_SOUTHWEST, CONDITION_ALWAYS,
+      143, 0, 596, FACING_NORTH, 0, 42, 424, 256, 631, 0 },
     { ICE_ROOMS_HOUSE_WEST, CONDITION_ALWAYS, 399, 0, 322, FACING_NORTH, 0, 320, 58, 536, 360, 0 },
-    { ICE_ROOMS_HOUSE_NORTHEAST, CONDITION_ALWAYS, 400, 0, 659, FACING_NORTH, 0, 307, 382, 545, 697, 0 },
+    { ICE_ROOMS_HOUSE_NORTHEAST, CONDITION_ALWAYS,
+      400, 0, 659, FACING_NORTH, 0, 307, 382, 545, 697, 0 },
     { ICE_ROOMS_INN, CONDITION_ALWAYS, 129, 0, 915, FACING_NORTH, 0, 50, 706, 350, 949, 0 },
-    { ICE_ROOMS_INN_UPSTAIRS_FROM_INN, CONDITION_ALWAYS, 446, 0, 825, FACING_SOUTH, 0, 402, 740, 670, 921, 0 },
-    { ICE_ROOMS_FROM_IMIL_EAST_NORTHEAST, CONDITION_ALWAYS, 687, 0, 264, FACING_NORTH, 0, 594, 49, 806, 295, 0 },
-    { ICE_ROOMS_INN_FROM_INN_UPSTAIRS, CONDITION_ALWAYS, 182, 0, 772, FACING_SOUTH, 0, 50, 706, 350, 949, 0 },
+    { ICE_ROOMS_INN_UPSTAIRS_FROM_INN, CONDITION_ALWAYS,
+      446, 0, 825, FACING_SOUTH, 0, 402, 740, 670, 921, 0 },
+    { ICE_ROOMS_FROM_IMIL_EAST_NORTHEAST, CONDITION_ALWAYS,
+      687, 0, 264, FACING_NORTH, 0, 594, 49, 806, 295, 0 },
+    { ICE_ROOMS_INN_FROM_INN_UPSTAIRS, CONDITION_ALWAYS,
+      182, 0, 772, FACING_SOUTH, 0, 50, 706, 350, 949, 0 },
     { SCENE_TABLE_END },
 };
 
@@ -1953,26 +1970,54 @@ ACTOR_PLACE ImilRoomActorPlacements[] = {
 CUE ImilTownCues[] = {
     { CUE_EXIT, 60, CONDITION_ALWAYS, IMIL_TO_WORLD_MAP_SOUTH },
     { CUE_EXIT, 61, CONDITION_ALWAYS, IMIL_TO_WORLD_MAP_NORTH },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SNOWMAN, FLAG_IMIL_NO_FOOTPRINTS, SCRIPT_REF(scImilPlaceMovedSnowman) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_HOUSE_SOUTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scImilOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_INN, CONDITION_ALWAYS, SCRIPT_REF(scImilOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_HOUSE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scImilOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_HOUSE_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scImilOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_ICE_ROOMS_EAST, CONDITION_ALWAYS, SCRIPT_REF(scImilOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_ICE_ROOMS_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scImilOpenDoorAndExit) },
-    { CUE_STEP, METATILE_BEHAVIOR_IMIL_PATH_TO_FALLS_CAVE, CONDITION_ALWAYS, SCRIPT_REF(scImilLeaveNorth) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+      ACTOR_SNOWMAN, FLAG_IMIL_NO_FOOTPRINTS, SCRIPT_REF(scImilPlaceMovedSnowman) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_HOUSE_SOUTHWEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scImilOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_INN, CONDITION_ALWAYS,
+      SCRIPT_REF(scImilOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_HOUSE_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scImilOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_HOUSE_NORTHEAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scImilOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_ICE_ROOMS_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scImilOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      EXIT_METATILE_BEHAVIOR_OFFSET + IMIL_TO_ICE_ROOMS_NORTHEAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scImilOpenDoorAndExit) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_IMIL_PATH_TO_FALLS_CAVE, CONDITION_ALWAYS, SCRIPT_REF(scImilLeaveNorth) },
     { CUE_STEP, METATILE_BEHAVIOR_IMIL_ICE, CONDITION_ALWAYS, SCRIPT_REF(scImilSlideOnIce) },
-    { CUE_TALK, ACTOR_FREEZING_YOUNG_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilTalkToFreezingYoungMan) },
-    { CUE_TALK, ACTOR_FREEZING_YOUNG_MAN, CONDITION_ALWAYS, MSGNO(MsgImilTheMercuryLighthouseIsShiningMia) },
-    { CUE_TALK, ACTOR_GREETING_BOY, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilGreetVisitor) },
+    { CUE_TALK,
+      ACTOR_FREEZING_YOUNG_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      SCRIPT_REF(scImilTalkToFreezingYoungMan) },
+    { CUE_TALK,
+      ACTOR_FREEZING_YOUNG_MAN, CONDITION_ALWAYS, MSGNO(MsgImilTheMercuryLighthouseIsShiningMia) },
+    { CUE_TALK,
+      ACTOR_GREETING_BOY, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilGreetVisitor) },
     { CUE_TALK, ACTOR_GREETING_BOY, CONDITION_ALWAYS, MSGNO(MsgImilImilWillBeFineDiseaseIs) },
-    { CUE_TALK, ACTOR_STRONGMAN_KEEPING_IN_SHAPE, CONDITION_ALWAYS, SCRIPT_REF(scImilTalkToStrongmanKeepingInShape) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FREEZING_YOUNG_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilReadFreezingYoungMansMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FREEZING_YOUNG_MAN, CONDITION_ALWAYS, MSGNO(MsgImilMiaWasOnlyInImilTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GREETING_BOY, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWeveHadALotOfStrangers) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GREETING_BOY, CONDITION_ALWAYS, MSGNO(MsgImilDontWorryAboutUsMiaWell) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_KEEPING_IN_SHAPE, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilPeopleGetSickBecauseTheyStay) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_KEEPING_IN_SHAPE, CONDITION_ALWAYS, MSGNO(MsgImilNowThatIveLetMyGuard) },
+    { CUE_TALK,
+      ACTOR_STRONGMAN_KEEPING_IN_SHAPE, CONDITION_ALWAYS,
+      SCRIPT_REF(scImilTalkToStrongmanKeepingInShape) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_FREEZING_YOUNG_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      SCRIPT_REF(scImilReadFreezingYoungMansMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_FREEZING_YOUNG_MAN, CONDITION_ALWAYS, MSGNO(MsgImilMiaWasOnlyInImilTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_GREETING_BOY, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWeveHadALotOfStrangers) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_GREETING_BOY, CONDITION_ALWAYS, MSGNO(MsgImilDontWorryAboutUsMiaWell) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_STRONGMAN_KEEPING_IN_SHAPE, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      MSGNO(MsgImilPeopleGetSickBecauseTheyStay) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_STRONGMAN_KEEPING_IN_SHAPE, CONDITION_ALWAYS, MSGNO(MsgImilNowThatIveLetMyGuard) },
     { EXAMINE_CUE(EXAMINE_JAR), 100, FLAG_IMIL_COINS, FIND_COINS(9) },
     { EXAMINE_CUE(EXAMINE_CHEST), 101, FLAG_IMIL_VIAL, FIND_ITEM(ITEM_VIAL) },
     { EXAMINE_CUE(EXAMINE_GRAVE), 102, FLAG_IMIL_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
@@ -1980,67 +2025,117 @@ CUE ImilTownCues[] = {
 };
 
 CUE ImilRoomCues[] = {
-    { CUE_TALK, ACTOR_OLD_WOMAN, FLAG_IMIL_MIA_SENT_FOR, MSGNO(MsgImilTheresBeenAnEpidemicGoingAround) },
+    { CUE_TALK,
+      ACTOR_OLD_WOMAN, FLAG_IMIL_MIA_SENT_FOR, MSGNO(MsgImilTheresBeenAnEpidemicGoingAround) },
     { CUE_TALK, ACTOR_OLD_WOMAN, FLAG_IMIL_MET_MIA, MSGNO(MsgImilGetMiaHurry) },
     { CUE_TALK, ACTOR_OLD_WOMAN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilTalkToOldWoman) },
-    { CUE_TALK, ACTOR_OLD_WOMAN, CONDITION_ALWAYS, MSGNO(MsgImilThatFountainWaterReallyMadeGrandpa) },
+    { CUE_TALK,
+      ACTOR_OLD_WOMAN, CONDITION_ALWAYS, MSGNO(MsgImilThatFountainWaterReallyMadeGrandpa) },
     { CUE_TALK, ACTOR_OLD_MAN, FLAG_IMIL_MIA_SENT_FOR, SCRIPT_REF(scImilTalkToOldMan) },
     { CUE_TALK, ACTOR_OLD_MAN, FLAG_IMIL_MET_MIA, MSGNO(MsgImilItHurts) },
     { CUE_TALK, ACTOR_OLD_MAN, CONDITION_ALWAYS, SCRIPT_REF(scImilTalkToOldMan) },
-    { CUE_TALK, ACTOR_OLD_MANS_BED, IF_FLAG_SET(FLAG_IMIL_MET_MIA), SCRIPT_REF(scImilTalkToOldManInBed) },
-    { CUE_TALK, ACTOR_SICK_OLD_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilCoughTheEpidemicHasHitAlmost) },
+    { CUE_TALK,
+      ACTOR_OLD_MANS_BED, IF_FLAG_SET(FLAG_IMIL_MET_MIA), SCRIPT_REF(scImilTalkToOldManInBed) },
+    { CUE_TALK,
+      ACTOR_SICK_OLD_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      MSGNO(MsgImilCoughTheEpidemicHasHitAlmost) },
     { CUE_TALK, ACTOR_SICK_OLD_MAN, CONDITION_ALWAYS, MSGNO(MsgImilItsNiceThatTheFountainCan) },
-    { CUE_TALK, ACTOR_WEAPON_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilAskAboutWeapons) },
+    { CUE_TALK,
+      ACTOR_WEAPON_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilAskAboutWeapons) },
     { CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scImilTalkToWeaponMerchant) },
-    { CUE_TALK, ACTOR_ARMOR_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWereClosedSorryIGetA) },
+    { CUE_TALK,
+      ACTOR_ARMOR_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWereClosedSorryIGetA) },
     { CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scImilTalkToArmorMerchant) },
-    { CUE_TALK, ACTOR_ITEM_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilIfYouWantToBuyAnything) },
+    { CUE_TALK,
+      ACTOR_ITEM_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilIfYouWantToBuyAnything) },
     { CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scImilTalkToItemMerchant) },
-    { CUE_TALK, ACTOR_ITEM_MERCHANTS_DAUGHTER, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilTalkToItemMerchant) },
-    { CUE_TALK, ACTOR_ITEM_MERCHANTS_DAUGHTER, CONDITION_ALWAYS, MSGNO(MsgImilImSoHappyThatMommyIs) },
+    { CUE_TALK,
+      ACTOR_ITEM_MERCHANTS_DAUGHTER, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      SCRIPT_REF(scImilTalkToItemMerchant) },
+    { CUE_TALK,
+      ACTOR_ITEM_MERCHANTS_DAUGHTER, CONDITION_ALWAYS, MSGNO(MsgImilImSoHappyThatMommyIs) },
     { CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scImilTalkToInnkeeper) },
-    { CUE_TALK, ACTOR_INN_ATTENDANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWereTheOnlyInnThatStays) },
+    { CUE_TALK,
+      ACTOR_INN_ATTENDANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWereTheOnlyInnThatStays) },
     { CUE_TALK, ACTOR_INN_ATTENDANT, CONDITION_ALWAYS, MSGNO(MsgImilThankGoodnessTheTownIsBack) },
-    { CUE_TALK, ACTOR_RESTAURANT_OWNER, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilAskAboutRestaurantMenu) },
+    { CUE_TALK,
+      ACTOR_RESTAURANT_OWNER, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      SCRIPT_REF(scImilAskAboutRestaurantMenu) },
     { CUE_TALK, ACTOR_RESTAURANT_OWNER, CONDITION_ALWAYS, MSGNO(MsgImilImGladTheBeaconHasBeen) },
     { CUE_TALK, ACTOR_JUSTIN, CONDITION_ALWAYS, SCRIPT_REF(scImilTalkToJustin) },
     { CUE_TALK, ACTOR_MEGAN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilTalkToMegan) },
     { CUE_TALK, ACTOR_MEGAN, CONDITION_ALWAYS, MSGNO(MsgImilIWillBeAKindGirl) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilReadOldWomanMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN, CONDITION_ALWAYS, MSGNO(MsgImilGrandpasAllBetterNowThanksTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_OLD_MAN, FLAG_IMIL_MIA_SENT_FOR, SCRIPT_REF(scImilTalkToOldMan) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN, FLAG_IMIL_MET_MIA, MSGNO(MsgImilOoohIDontFeelSoGood) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilMiaIsAGoodGirlI) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN, CONDITION_ALWAYS, MSGNO(MsgImilNowMiaCanLeaveTheVillage) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MANS_BED, IF_FLAG_SET(FLAG_IMIL_MET_MIA), SCRIPT_REF(scImilReadOldManInBedMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SICK_OLD_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilHerPalmsShineWithABlue) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SICK_OLD_MAN, CONDITION_ALWAYS, MSGNO(MsgImilThatBlueLightFromHerHands) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEAPON_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWhoAreThesePeopleTheyMust) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgImilCustomersAreHardToComeBy) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ARMOR_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWhyDoTheyAlwaysComeWhen) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgImilTheCustomersAreBackIThought) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilIfOnlyWeHadSomeOf) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgImilMiaSaidItWouldntBeGood) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANTS_DAUGHTER, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilIWonderIfTheyAreHeaded) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANTS_DAUGHTER, CONDITION_ALWAYS, MSGNO(MsgImilMyDaddysStillInKolimaIll) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilSoManyCustomersItJustGoes) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgImilMiaWillBeLeavingWithYou) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_ATTENDANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWintersAreToughHereSoIm) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_ATTENDANT, CONDITION_ALWAYS, MSGNO(MsgImilTheyCameToOurVillageAnd) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_RESTAURANT_OWNER, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWeDontGetToEatMany) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_RESTAURANT_OWNER, CONDITION_ALWAYS, MSGNO(MsgImilINeverToldMiaThatI) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JUSTIN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilReadJustinsMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JUSTIN, CONDITION_ALWAYS, MSGNO(MsgImilMiasGoingToDefendTheHonor) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MEGAN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilReadMegansMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MEGAN, CONDITION_ALWAYS, MSGNO(MsgImilImSorryMiaButICant) },
-    { EXAMINE_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_ICE_ROOMS_WEAPON_COUNTER, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilTalkToWeaponMerchant) },
-    { EXAMINE_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_ICE_ROOMS_ARMOR_COUNTER, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilTalkToArmorMerchant) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_OLD_WOMAN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilReadOldWomanMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_OLD_WOMAN, CONDITION_ALWAYS, MSGNO(MsgImilGrandpasAllBetterNowThanksTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      CUE_SUBJECT_OWN_EFFECT | ACTOR_OLD_MAN, FLAG_IMIL_MIA_SENT_FOR,
+      SCRIPT_REF(scImilTalkToOldMan) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_OLD_MAN, FLAG_IMIL_MET_MIA, MSGNO(MsgImilOoohIDontFeelSoGood) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_OLD_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilMiaIsAGoodGirlI) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_OLD_MAN, CONDITION_ALWAYS, MSGNO(MsgImilNowMiaCanLeaveTheVillage) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_OLD_MANS_BED, IF_FLAG_SET(FLAG_IMIL_MET_MIA), SCRIPT_REF(scImilReadOldManInBedMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_SICK_OLD_MAN, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilHerPalmsShineWithABlue) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_SICK_OLD_MAN, CONDITION_ALWAYS, MSGNO(MsgImilThatBlueLightFromHerHands) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_WEAPON_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      MSGNO(MsgImilWhoAreThesePeopleTheyMust) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgImilCustomersAreHardToComeBy) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_ARMOR_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWhyDoTheyAlwaysComeWhen) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgImilTheCustomersAreBackIThought) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_ITEM_MERCHANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilIfOnlyWeHadSomeOf) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgImilMiaSaidItWouldntBeGood) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_ITEM_MERCHANTS_DAUGHTER, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      MSGNO(MsgImilIWonderIfTheyAreHeaded) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_ITEM_MERCHANTS_DAUGHTER, CONDITION_ALWAYS, MSGNO(MsgImilMyDaddysStillInKolimaIll) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_INNKEEPER, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilSoManyCustomersItJustGoes) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgImilMiaWillBeLeavingWithYou) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_INN_ATTENDANT, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWintersAreToughHereSoIm) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_INN_ATTENDANT, CONDITION_ALWAYS, MSGNO(MsgImilTheyCameToOurVillageAnd) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_RESTAURANT_OWNER, FLAG_SATUROS_BEATEN_AT_MERCURY, MSGNO(MsgImilWeDontGetToEatMany) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_RESTAURANT_OWNER, CONDITION_ALWAYS, MSGNO(MsgImilINeverToldMiaThatI) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_JUSTIN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilReadJustinsMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_JUSTIN, CONDITION_ALWAYS, MSGNO(MsgImilMiasGoingToDefendTheHonor) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_MEGAN, FLAG_SATUROS_BEATEN_AT_MERCURY, SCRIPT_REF(scImilReadMegansMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_MEGAN, CONDITION_ALWAYS, MSGNO(MsgImilImSorryMiaButICant) },
+    { EXAMINE_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_ICE_ROOMS_WEAPON_COUNTER, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      SCRIPT_REF(scImilTalkToWeaponMerchant) },
+    { EXAMINE_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_ICE_ROOMS_ARMOR_COUNTER, FLAG_SATUROS_BEATEN_AT_MERCURY,
+      SCRIPT_REF(scImilTalkToArmorMerchant) },
     { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_IMIL_EMPTY_BOTTLE, FIND_ITEM(ITEM_EMPTY_BOTTLE) },
     { EXAMINE_CUE(EXAMINE_BARREL), 101, FLAG_IMIL_SLEEP_BOMB, FIND_ITEM(ITEM_SLEEP_BOMB) },
     { EXAMINE_CUE(EXAMINE_OVEN), 102, FLAG_IMIL_LUCKY_PEPPER, FIND_ITEM(ITEM_LUCKY_PEPPER) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 200, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgImilItLooksLikePorridgeItIs)) },
-    // Unused: this oven's item row answers first (see the maps README).
-    { EXAMINE_CUE(EXAMINE_OVEN), 102, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgImilItsSomeHotStewItWarms)) },
+    { EXAMINE_CUE(EXAMINE_OVEN),
+      200, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgImilItLooksLikePorridgeItIs)) },
+    // Unused: the oven's item row above, at the same spot, answers first.
+    { EXAMINE_CUE(EXAMINE_OVEN),
+      102, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgImilItsSomeHotStewItWarms)) },
     { CUE_EXIT, 1, CONDITION_ALWAYS, ICE_ROOMS_HOUSE_WEST_TO_IMIL },
     { CUE_EXIT, 2, CONDITION_ALWAYS, ICE_ROOMS_TO_IMIL_WEST_SOUTHWEST },
     { CUE_EXIT, 3, CONDITION_ALWAYS, ICE_ROOMS_TO_IMIL_EAST },
@@ -2054,26 +2149,34 @@ CUE ImilRoomCues[] = {
 
 // Each door's opening, as map grid animations.
 Uint16 ImilSanctumDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(40, 37, 4, 2, 5), MAPGRID_ANIMATION_STEP(40, 39, 4, 2, 5), MAPGRID_ANIMATION_STEPS_END,
-    MAPGRID_ANIMATION_STEP(35, 35, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 35, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(40, 37, 4, 2, 5), MAP_EDIT_STEP_ROW(40, 39, 4, 2, 5),
+    MAP_EDIT_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(33, 35, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilRoomsEastDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 37, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 37, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 37, 2, 2, 5), MAP_EDIT_STEP_ROW(33, 37, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilInnDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 43, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 43, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 43, 2, 2, 5), MAP_EDIT_STEP_ROW(33, 43, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilHouseSouthwestDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 39, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 39, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 39, 2, 2, 5), MAP_EDIT_STEP_ROW(33, 39, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilHouseWestDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(42, 48, 2, 2, 5), MAPGRID_ANIMATION_STEP(40, 48, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(42, 48, 2, 2, 5), MAP_EDIT_STEP_ROW(40, 48, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilHouseNortheastDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(42, 46, 2, 2, 5), MAPGRID_ANIMATION_STEP(40, 46, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(42, 46, 2, 2, 5), MAP_EDIT_STEP_ROW(40, 46, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
-// Each door's opening, in the order of its exit (IMIL_TO_HOUSE_SOUTHWEST first), as scImilOpenDoorAndExit reads it.
+// Each door's opening, in the order of its exit (IMIL_TO_HOUSE_SOUTHWEST first), as
+// scImilOpenDoorAndExit reads it.
 Uint16 *ImilDoorMetatileSteps[] = {
     ImilHouseSouthwestDoorSteps,
     ImilInnDoorSteps,
@@ -2083,7 +2186,7 @@ Uint16 *ImilDoorMetatileSteps[] = {
     ImilSanctumDoorSteps,
 };
 
-// Metatile position (x, y) for each exit.
+// The metatile (x, y) where each door's opening is drawn, in the same order.
 Sint16 ImilDoorMetatilePoints[][2] = {
     { 50, 24 }, { 57, 22 }, { 59, 13 }, { 54, 10 }, { 38, 8 }, { 34, 19 },
 };
@@ -2091,14 +2194,14 @@ Sint16 ImilDoorMetatilePoints[][2] = {
 
 // The old man's bed as he sits up in it, and as he lies back.
 Uint16 ImilOldManSitUpSteps[] = {
-    MAPGRID_ANIMATION_STEP(1, 125, 1, 2, 10),
-    MAPGRID_ANIMATION_STEP(0, 125, 1, 2, 10),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(1, 125, 1, 2, 10),
+    MAP_EDIT_STEP_ROW(0, 125, 1, 2, 10),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilOldManLieBackSteps[] = {
-    MAPGRID_ANIMATION_STEP(1, 125, 1, 2, 10),
-    MAPGRID_ANIMATION_STEP(2, 125, 1, 2, 10),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(1, 125, 1, 2, 10),
+    MAP_EDIT_STEP_ROW(2, 125, 1, 2, 10),
+    MAP_EDIT_STEPS_END,
 };
 
 Sint32 ImilEffectCenter[3];

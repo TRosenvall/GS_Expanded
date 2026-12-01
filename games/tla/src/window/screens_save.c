@@ -1,6 +1,7 @@
 // Save files, the file list and the saving screen's progress bar. Part of screens.c.
 
 #include "game/stubs.h"
+#include "field/stubs.h"
 
 // Whether Battle's file list lets a file with no Djinni be chosen: the expanded build does, and
 // tells the player afterwards why it cannot enter (scene/clear.c).
@@ -15,12 +16,10 @@
 
 // What the save functions return when they fail, after showing the message.
 #define SAVE_ERROR_READ          -2 // a part could not be read
-// Writing failed. "Failed to save." (or "Failed to erase.")
-#define SAVE_ERROR_WRITE         -3
-#define SAVE_ERROR_ERASE         -4 // erasing failed. "Failed to erase."
+#define SAVE_ERROR_WRITE         -3 // writing failed: "Failed to save." (or "Failed to erase.")
+#define SAVE_ERROR_ERASE         -4 // erasing failed: "Failed to erase."
 #define SAVE_ERROR_NO_FILE       -5 // no empty file to copy into
-// No backup memory. "Unable to detect backup memory."
-#define SAVE_ERROR_NO_MEMORY     -9
+#define SAVE_ERROR_NO_MEMORY     -9 // no backup memory: "Unable to detect backup memory."
 
 // The play time shown stops at PLAY_TIME_HOURS_MAX hours and 59 minutes.
 #define PLAY_TIME_HOURS_MAX      999
@@ -48,8 +47,6 @@
 // field sprite and behind the windows' (OAM_DEPTH_WINDOW).
 #define FILE_LIST_SPRITE_LIFT    500
 
-#include "field/stubs.h"
-
 // The progress bar: twelve tiles wide at tile column 9, row 9 of the window map, drawn from tiles
 // 128 on (mnSaveProgressOpen loads them), in seven stages.
 #define PROGRESS_BAR_X           9
@@ -62,8 +59,8 @@
 // frame.
 #define PROGRESS_MUSIC_FADE_STEP 30
 
-// The progress bar's serial callback: advances the stored progress by step and draws row
-// min(progress, 6) of WindowProgressBarRows.
+// The save's progress callback: moves the progress bar on by `step` sectors and draws its row of
+// WindowProgressBarRows, the last (PROGRESS_BAR_LAST_ROW) once the bar is full.
 void mnSaveProgressAdvance(Sint32 step)
 {
     BUP_WORKSPACE *save = RamHeapSlots->bupState;
@@ -78,7 +75,7 @@ void mnSaveProgressAdvance(Sint32 step)
     row = (Sint16)(save->sectorCount += step);
     if (row > PROGRESS_BAR_LAST_ROW)
         row = PROGRESS_BAR_LAST_ROW;
-    dest = (Uint16 *)BG_SCREEN_BLOCK(4) + PROGRESS_BAR_Y * BG_SCREEN_WIDTH + PROGRESS_BAR_X;
+    dest = (Uint16 *)WINDOW_TILEMAP_VRAM + PROGRESS_BAR_Y * BG_SCREEN_WIDTH + PROGRESS_BAR_X;
     src  = WindowProgressBarRows + row * PROGRESS_BAR_WIDTH;
     for (i = 0; i < PROGRESS_BAR_WIDTH; i++)
         *dest++ = *src++ + WINDOW_TILE(PROGRESS_BAR_FIRST_TILE);
@@ -107,7 +104,10 @@ WINDOW *mnSaveProgressOpen(Uint32 kind)
     window = mnWindowCreate(0, 0, 30, 20, 0);
     tiles  = syHeapAllocateEWRAM(256);
     syDecompressTaggedLZ(WindowProgressBarTiles, tiles);
-    syDMAXCopy(tiles, (void *)BG_SCREEN_BLOCK(2), DMA_COPY_WORDS(64), REG_DMA3);
+    syDMAXCopy(tiles,
+               BG_CHAR_BLOCK(0) + PROGRESS_BAR_FIRST_TILE * TILE_SIZE_4BPP,
+               DMA_COPY_WORDS(64),
+               REG_DMA3);
     switch (kind)
     {
         case SAVE_PROGRESS_SAVING:
@@ -161,7 +161,7 @@ Sint32 mnSaveWritePartMasked(Sint32 partId, void *buf)
 
     IRQ_LOCK(ime);
     ie = REG_IE;
-    syIOWrite16(0, &REG_IE);
+    IO_WRITE16(0, &REG_IE);
     DMA_STOP(0);
     DMA_STOP(1);
     DMA_STOP(2);
@@ -187,7 +187,7 @@ Sint32 mnSaveDeletePartMasked(Sint32 partId)
 
     IRQ_LOCK(ime);
     ie = REG_IE;
-    syIOWrite16(0, &REG_IE);
+    IO_WRITE16(0, &REG_IE);
     DMA_STOP(0);
     DMA_STOP(1);
     DMA_STOP(2);
@@ -202,8 +202,8 @@ Sint32 mnSaveDeletePartMasked(Sint32 partId)
     return result;
 }
 
-// Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. Its stub
-// mnStringFormatStopwatchStub is exported, but no overlay imports it and nothing calls it.
+// Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. Its
+// stub is exported (stubs.s), but no overlay imports it and nothing calls it.
 Uint8 *mnStringFormatStopwatch(Uint32 ticks, Uint8 *out)
 {
     Uint8  digits[16];
@@ -406,7 +406,7 @@ Sint32 mnSaveScanFileSummaries(void)
 // Prepares the save buffer for writing: stamps the main routine's state with the time and options,
 // then fills the file summary shown on the file menus (the leader's name, level and class, the play
 // time, area, coins, Djinn of each element, the party, the send flag and how many Djinn it has
-// found) and its checksum, the sum of the 968 words from GameFlagBytes on.
+// found) and its checksum, the sum of the BUP_CHECKSUM_WORDS words from GameFlagBytes on.
 Sint32 mnSaveBuildFileSummary(void)
 {
     Uint16       members[14];
@@ -425,7 +425,7 @@ Sint32 mnSaveBuildFileSummary(void)
     // A second copy of the play time, at the start of SceneLocalState.
     *(Uint32 *)SceneLocalState      = PlayTimeTicks;
     MainRoutineStateWork.idleSleepEnabled = IdleSleepEnabled;
-    leader                                = syUnitGet(MainRoutineStateWork.leaderActorId);
+    leader                                = gmUnitGet(MainRoutineStateWork.leaderActorId);
     dest                                  = summary->name;
     src                                   = leader->name;
     for (i = 0; i < (Sint32)sizeof(summary->name); i++)
@@ -465,7 +465,7 @@ Sint32 mnSaveBuildFileSummary(void)
         n       = BUP_CHECKSUM_WORDS / 4;
         i       = 0;
         n     <<= 2;
-        syIOWrite32(ticks, &summary->buildStamp);
+        IO_WRITE32(ticks, &summary->buildStamp);
         goto test;
         do
         {
@@ -554,14 +554,15 @@ Sint32 mnSaveWriteLinkTallies(void)
     return value;
 }
 
-// Saves the game to slot (at most 2).
-Sint32 mnSaveToFile(Uint32 slot)
+// Saves the game to `file` (the last file for any past it) under "Saving...", then says "Your game
+// was saved." or that it failed.
+Sint32 mnSaveToFile(Uint32 file)
 {
     Sint32 result = 0;
     Sint32 error;
 
-    if (slot > 2)
-        slot = 2;
+    if (file > BUP_FILE_COUNT - 1)
+        file = BUP_FILE_COUNT - 1;
     if (syBupInitState() != 0)
     {
         mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
@@ -570,13 +571,13 @@ Sint32 mnSaveToFile(Uint32 slot)
     else
     {
         syBupLoadFileSummaries();
-        BupSlot = slot;
+        BupSlot = file;
         sySoundPlayStub(MUS_SAVED);
         mnFieldMessageShow((Sint32)&MsgSaving,
                            FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN | FIELD_MESSAGE_LOWER);
         mnSaveBuildFileSummary();
         fdActorTableSnapshotStub();
-        error = mnSaveWritePartMasked(slot, BupBuffer);
+        error = mnSaveWritePartMasked(file, BupBuffer);
         while (mnMessageAllTyped() == 0)
             sySynch(1);
         mnMessageCloseFinishedWindows();
@@ -599,7 +600,7 @@ Sint32 mnSaveToFile(Uint32 slot)
 Sint32 mnSaveToChosenFile(void)
 {
     Sint32         result = 0;
-    Sint32         slot;
+    Sint32         file;
     Sint32         error;
     Sint32         progress;
     BUP_WORKSPACE *state;
@@ -612,15 +613,15 @@ Sint32 mnSaveToChosenFile(void)
     else
     {
         syBupLoadFileSummaries();
-        slot = mnFileListSelectFile(BupSlot, FILE_LIST_SAVE);
-        if (slot == -1)
+        file = mnFileListSelectFile(BupSlot, FILE_LIST_SAVE);
+        if (file == -1)
         {
-            result = slot;
+            result = file;
         }
         else
         {
             state = RamHeapSlots->bupState;
-            if (state->summary[slot].level != 0)
+            if (state->summary[file].level != 0)
             {
                 mnFieldMessageShow((Sint32)&MsgOverwriteConfirm,
                                    FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN
@@ -634,11 +635,11 @@ Sint32 mnSaveToChosenFile(void)
                 }
                 mnMessageCloseFinishedWindows();
             }
-            BupSlot  = slot;
+            BupSlot  = file;
             progress = (Sint32)mnSaveProgressOpen(SAVE_PROGRESS_SAVING);
             mnSaveBuildFileSummary();
             fdActorTableSnapshotStub();
-            error = mnSaveWritePartMasked(slot, BupBuffer);
+            error = mnSaveWritePartMasked(file, BupBuffer);
             mnSaveProgressClose((WINDOW *)progress);
             mnMessageCloseFinishedWindows();
             if (error != 0)
@@ -657,8 +658,10 @@ done:
     return result;
 }
 
-// Selects a file and loads it.
-Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
+// Lets the player choose a file for `purpose` (FILE_LIST_PURPOSE) and loads it, with its play time
+// and Auto-Sleep setting. Returns 0, -1 when cancelled, or a SAVE_ERROR_* after showing its
+// message.
+Sint32 mnSaveChooseAndLoadFile(Sint32 purpose)
 {
     Sint32 result = 0;
     Sint32 file;
@@ -671,7 +674,7 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
     else
     {
         syBupLoadFileSummaries();
-        file = mnFileListSelectFile(BupSlot, mode);
+        file = mnFileListSelectFile(BupSlot, purpose);
         if (file == -1)
         {
             result = file;
@@ -698,7 +701,8 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
 Sint32 mnSaveCopyFile(void)
 {
     Sint32 result = 0;
-    Sint32 value;
+    Sint32 file;   // the file chosen, then the free file it is copied into
+    Sint32 status; // the read's, then the write's
     Sint32 progress;
 
     if (syBupInitState() != 0)
@@ -709,25 +713,25 @@ Sint32 mnSaveCopyFile(void)
     else
     {
         syBupLoadFileSummaries();
-        value = mnFileListSelectFile(0, FILE_LIST_COPY);
-        if (value == -1)
+        file = mnFileListSelectFile(0, FILE_LIST_COPY);
+        if (file == -1)
         {
-            result = value;
+            result = file;
         }
         else
         {
             void *buf = BupBuffer;
 
-            value     = syBupReadPart(value, buf);
-            if (value != 0)
+            status    = syBupReadPart(file, buf);
+            if (status != 0)
             {
                 mnFieldMessageShow((Sint32)&MsgLoadFailed, FIELD_MESSAGE_ZOOM);
                 result = SAVE_ERROR_READ;
             }
             else
             {
-                value = mnSaveFindFreeFile();
-                if (value == SAVE_NO_FREE_FILE)
+                file = mnSaveFindFreeFile();
+                if (file == SAVE_NO_FREE_FILE)
                 {
                     mnFieldMessageShow((Sint32)&MsgEraseFailed, FIELD_MESSAGE_ZOOM);
                     result = SAVE_ERROR_NO_FILE;
@@ -735,9 +739,9 @@ Sint32 mnSaveCopyFile(void)
                 else
                 {
                     progress = (Sint32)mnSaveProgressOpen(SAVE_PROGRESS_COPYING);
-                    value    = mnSaveWritePartMasked(value, buf);
+                    status   = mnSaveWritePartMasked(file, buf);
                     mnSaveProgressClose((WINDOW *)progress);
-                    if (value != 0)
+                    if (status != 0)
                     {
                         mnFieldMessageShow((Sint32)&MsgEraseFailed, FIELD_MESSAGE_ZOOM);
                         result = SAVE_ERROR_WRITE;
@@ -761,11 +765,11 @@ Sint32 mnSaveCopyFile(void)
 #    define ERASE_CONFIRM_X 8
 #endif
 
-// Selects a file and erases it.
+// Lets the player choose a file and, once they answer Yes, erases it.
 Sint32 mnSaveEraseSelectedFile(void)
 {
     Sint32 result = 0;
-    Sint32 value;
+    Sint32 file;
     Sint32 progress;
     Sint32 error;
 
@@ -777,14 +781,15 @@ Sint32 mnSaveEraseSelectedFile(void)
     else
     {
         syBupLoadFileSummaries();
-        value = mnFileListSelectFile(0, FILE_LIST_ERASE);
-        if (value == -1)
+        file = mnFileListSelectFile(0, FILE_LIST_ERASE);
+        if (file == -1)
         {
-            result = value;
+            result = file;
         }
         else
         {
-            mnMessageOpenWindow((Sint32)&MsgEraseConfirm, ERASE_CONFIRM_X, 1, 2);
+            mnMessageOpenWindow(
+                (Sint32)&MsgEraseConfirm, ERASE_CONFIRM_X, 1, MESSAGE_WINDOW_UNREAD);
             while (mnMessageAllTyped() == 0)
                 sySynch(1);
             if (mnYesNoMenuRun(1, 0, 3, NO) != YES)
@@ -795,7 +800,7 @@ Sint32 mnSaveEraseSelectedFile(void)
             {
                 mnMessageCloseFinishedWindows();
                 progress = (Sint32)mnSaveProgressOpen(SAVE_PROGRESS_ERASING);
-                error    = mnSaveDeletePartMasked(value);
+                error    = mnSaveDeletePartMasked(file);
                 mnSaveProgressClose((WINDOW *)progress);
                 if (error != 0)
                 {
@@ -813,8 +818,8 @@ Sint32 mnSaveEraseSelectedFile(void)
     return result;
 }
 
-// An event that makes colours 8-11 of HIGHLIGHT_PALETTE glow: each follows a sine wave of the tick
-// counter, eight ticks behind the one before.
+// An event that makes colours 8-11 of HIGHLIGHT_PALETTE glow: each follows a sine wave of the frame
+// counter, eight frames behind the one before.
 void mnFileListUpdatePulse(void)
 {
     Sint32          *frameCount;
@@ -828,7 +833,7 @@ void mnFileListUpdatePulse(void)
     for (i = 0; i <= 3; i++)
     {
 #if FIX_SIGNED_OVERFLOW
-        // Wrap the tick phase before sySin takes its low sixteen bits.
+        // Wrap the frame phase before sySin takes its low sixteen bits.
         sine = sySin((((Uint32)*frameCount + i * 8U) * (TRIG_TURN * 3 / 256U)) & TRIG_ANGLE_MASK);
 #else
         sine = sySin((*frameCount + i * 8) * (TRIG_TURN * 3 / 256));
@@ -846,7 +851,7 @@ void mnFileListUpdatePulse(void)
             red          += FILE_LIST_GLOW_RED;
             green        += FILE_LIST_GLOW_GREEN;
             colour       += FILE_LIST_GLOW_BLUE;
-            syIOWrite16(RGB(red, green, colour), palette++);
+            IO_WRITE16(RGB(red, green, colour), palette++);
         }
     }
 }
@@ -932,7 +937,7 @@ void mnFileListFillHighlight(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, S
 // (x, y) inside `window`, and starts placing them every tick (mnFileListPlacePartySprites).
 void mnFileListShowPartySprites(WINDOW *window, Sint32 x, Sint32 y, BUP_SUMMARY *summary)
 {
-    FILE_LIST_STATE *menu = RamHeapSlots->menuState;
+    FILE_LIST_STATE *state = RamHeapSlots->menuState;
     Sint32           i;
 
     for (i = 0; i < 4 && summary->party[i] != -1; i++)
@@ -946,10 +951,10 @@ void mnFileListShowPartySprites(WINDOW *window, Sint32 x, Sint32 y, BUP_SUMMARY 
             sprite->priority = 0;
         }
 
-        menu->partyMemberIcons[i] = sprite;
-        menu->partyMemberX[i]     = (x + window->x + i * FILE_LIST_SPRITE_SPACING) * 8 + 16;
-        menu->partyMemberY[i]     = (y + window->y) * 8 + 16;
-        menu->partyMemberScale[i] = toFIXED(1);
+        state->partyMemberIcons[i] = sprite;
+        state->partyMemberX[i]     = (x + window->x + i * FILE_LIST_SPRITE_SPACING) * 8 + 16;
+        state->partyMemberY[i]     = (y + window->y) * 8 + 16;
+        state->partyMemberScale[i] = toFIXED(1);
     }
 
     sySetEvent(mnFileListPlacePartySprites, EVENT_PASS_TICK);
@@ -958,16 +963,16 @@ void mnFileListShowPartySprites(WINDOW *window, Sint32 x, Sint32 y, BUP_SUMMARY 
 // Stops placing the party sprites of the file list and releases them.
 void mnFileListHidePartySprites(void)
 {
-    FILE_LIST_STATE *menu = RamHeapSlots->menuState;
+    FILE_LIST_STATE *state = RamHeapSlots->menuState;
     Sint32           i;
 
     syCloseEvent((Sint32)mnFileListPlacePartySprites);
     for (i = 0; i < 4; i++)
     {
-        if (menu->partyMemberIcons[i] != NULL)
+        if (state->partyMemberIcons[i] != NULL)
         {
-            fdSpriteDestroyStub(menu->partyMemberIcons[i]);
-            menu->partyMemberIcons[i] = NULL;
+            fdSpriteDestroyStub(state->partyMemberIcons[i]);
+            state->partyMemberIcons[i] = NULL;
         }
     }
 }
@@ -979,12 +984,12 @@ void mnFileListPlacePartySprites(void)
     Sint32           scale[2];
     FIXED            pos[4];
     Sint32           index = 0;
-    Sint32           sprite;
+    FIELD_SPR       *sprite;
 
     while (1)
     {
-        sprite = (Sint32)state->partyMemberIcons[index];
-        if (sprite != 0)
+        sprite = state->partyMemberIcons[index];
+        if (sprite != NULL)
         {
             scale[0] = state->partyMemberScale[index];
             scale[1] = state->partyMemberScale[index];
@@ -1002,15 +1007,15 @@ void mnFileListPlacePartySprites(void)
     }
 }
 
-// Draws a saved game's Djinn of each element, four two-digit numbers 24 pixels apart at y = 16,
-// into win; nothing when win is null.
+// Draws a saved game's Djinn of each element into `window`, four two-digit numbers 24 pixels apart
+// at y 16; nothing when `window` is null.
 void mnFileListDrawDjinnCounts(WINDOW *window, BUP_SUMMARY *summary)
 {
     Sint32 i;
 
     if (window != 0)
     {
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < ELEMENT_COUNT; i++)
             mnTextDrawNumberAtOffset(
                 summary->djinn[i], 2, window, i * FILE_LIST_SPRITE_SPACING * 8, 16);
     }
@@ -1092,8 +1097,24 @@ void mnFileListDrawSummary(WINDOW *window, BUP_SUMMARY *summary)
 #define FILE_LIST_LEADER_X BY_LANGUAGE(12, 12, 6, 6, 6, 6)
 #define FILE_LIST_AREA_X   BY_LANGUAGE(72, 72, 62, 62, 62, 62)
 
-// mnFileListSelectFile's result when no file can be chosen in its mode.
+// mnFileListSelectFile's result when no file can be chosen for its purpose.
 #define SAVE_MENU_NO_FILE  -2
+
+// Moves mnFileListSelectFile's cursor round the files, from selectedFile, to the first that is
+// neither empty nor `unusable`; when every file is one or the other, the list never opens and
+// returns SAVE_MENU_NO_FILE.
+#define FILE_LIST_SKIP_FILES(unusable)                                                             \
+    for (i = 0; i < BUP_FILE_COUNT && (save->summary[selectedFile].level == 0 || (unusable)); i++) \
+    {                                                                                              \
+        selectedFile++;                                                                            \
+        if (selectedFile > BUP_FILE_COUNT - 1)                                                     \
+            selectedFile = 0;                                                                      \
+    }                                                                                              \
+    if (i == BUP_FILE_COUNT)                                                                       \
+    {                                                                                              \
+        result = SAVE_MENU_NO_FILE;                                                                \
+        goto done;                                                                                 \
+    }
 
 #if GS_EXPANDED
 // Where a file's book badge starts in its row of the file list, in pixels, after the leader's
@@ -1283,9 +1304,9 @@ void mnCodeViewRun(const Uint8 *text, Sint32 count)
 #endif
 
 // The file list: lists the three files with each one's leader and area (or why it cannot be chosen)
-// and, for the file under the cursor, its summary, its party and its Djinn, with the file's own
-// palette glow. Returns the file chosen in mode `menuMode` (FILE_MENU_MODE), -1 when cancelled.
-Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
+// and, for the file under the cursor, its summary, its party and its Djinn, in that file's window
+// colours. Returns the file chosen for `purpose` (FILE_LIST_PURPOSE), or -1 when cancelled.
+Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 purpose)
 {
     WINDOW        *fileList;
     BUP_WORKSPACE *save;
@@ -1293,15 +1314,15 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     WINDOW        *partyWindow;
     WINDOW        *djinnWindow;
     BUP_SUMMARY   *summary;
-    void          *modePicture;
+    void          *heading;
     Bool           summaryDirty;
     Uint32         buildStamp;
-    void          *spriteState;
+    void          *menuState;
     Sint32         result;
     Sint32         i;
     Sint32         y;
 
-    spriteState   = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    menuState     = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     save          = RamHeapSlots->bupState;
     summaryWindow = NULL;
     partyWindow   = NULL;
@@ -1310,25 +1331,15 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     buildStamp    = gmBuildStampGetTimeStub();
     if (selectedFile < 0)
         selectedFile = 0;
-    if (menuMode == FILE_LIST_CONTINUE)
+    // Move the cursor on to the first file the purpose can take.
+    if (purpose == FILE_LIST_CONTINUE)
     {
-        for (i = 0; i < BUP_FILE_COUNT
-                    && (save->summary[selectedFile].level == 0
-                        || save->summary[selectedFile].sendFlag != 0);
-             i++)
-        {
-            selectedFile++;
-            if (selectedFile > 2)
-                selectedFile = 0;
-        }
-        if (i == BUP_FILE_COUNT)
-        {
-            result = SAVE_MENU_NO_FILE;
-            goto done;
-        }
+        FILE_LIST_SKIP_FILES(save->summary[selectedFile].sendFlag != 0);
     }
-    else if (menuMode == FILE_LIST_BATTLE)
+    else if (purpose == FILE_LIST_BATTLE)
     {
+        // FILE_LIST_SKIP_FILES, written out because this loop alone wraps the cursor when it
+        // reaches BUP_FILE_COUNT rather than when it passes the last file.
         for (i = 0; i < BUP_FILE_COUNT
                     && (save->summary[selectedFile].level == 0
                         || (!GS_ANY_FILE_BATTLES && save->summary[selectedFile].djinnCount == 0));
@@ -1344,56 +1355,20 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
             goto done;
         }
     }
-    else if (menuMode == FILE_LIST_CLEARED)
+    else if (purpose == FILE_LIST_CLEARED)
     {
-        for (i = 0; i < BUP_FILE_COUNT
-                    && (save->summary[selectedFile].level == 0
-                        || save->summary[selectedFile].sendFlag == 0);
-             i++)
-        {
-            selectedFile++;
-            if (selectedFile > 2)
-                selectedFile = 0;
-        }
-        if (i == BUP_FILE_COUNT)
-        {
-            result = SAVE_MENU_NO_FILE;
-            goto done;
-        }
+        FILE_LIST_SKIP_FILES(save->summary[selectedFile].sendFlag == 0);
     }
-    else if (menuMode == FILE_LIST_UPDATE)
+    else if (purpose == FILE_LIST_UPDATE)
     {
-        for (i = 0; i < BUP_FILE_COUNT
-                    && (save->summary[selectedFile].level == 0
-                        || (UPDATE_REFUSES_REUNITED && save->summary[selectedFile].reunited != 0));
-             i++)
-        {
-            selectedFile++;
-            if (selectedFile > 2)
-                selectedFile = 0;
-        }
-        if (i == BUP_FILE_COUNT)
-        {
-            result = SAVE_MENU_NO_FILE;
-            goto done;
-        }
+        FILE_LIST_SKIP_FILES(UPDATE_REFUSES_REUNITED && save->summary[selectedFile].reunited != 0);
     }
-    else if (menuMode != FILE_LIST_SAVE)
+    else if (purpose != FILE_LIST_SAVE)
     {
-        for (i = 0; i < BUP_FILE_COUNT && save->summary[selectedFile].level == 0; i++)
-        {
-            selectedFile++;
-            if (selectedFile > 2)
-                selectedFile = 0;
-        }
-        if (i == BUP_FILE_COUNT)
-        {
-            result = SAVE_MENU_NO_FILE;
-            goto done;
-        }
+        FILE_LIST_SKIP_FILES(FALSE);
     }
 
-    DMA_FILL32(0, spriteState, MENU_STATE_SIZE);
+    DMA_FILL32(0, menuState, MENU_STATE_SIZE);
     mnFileListStartPulse();
     fileList = mnWindowCreate(1, 2, 28, 7, WINDOW_FLAG_INSTANT);
     for (i = 0, summary = save->summary; i < BUP_FILE_COUNT; i++, summary++)
@@ -1410,11 +1385,12 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
         {
             mnTextDrawMessage((Sint32)MsgSaveCorrupted, (Sint32)fileList, 10, i * 16);
         }
-        else if (menuMode == FILE_LIST_CLEARED && save->summary[i].sendFlag == 0)
+        else if (purpose == FILE_LIST_CLEARED && save->summary[i].sendFlag == 0)
         {
             mnTextDrawMessage((Sint32)MsgSaveNotCleared, (Sint32)fileList, 10, i * 16);
         }
-        else if (menuMode == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED && save->summary[i].reunited != 0)
+        else if (purpose == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED
+                 && save->summary[i].reunited != 0)
         {
             mnTextDrawMessage((Sint32)MsgSavePostReunion, (Sint32)fileList, 10, i * 16);
         }
@@ -1453,7 +1429,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
 #endif
         }
     }
-    modePicture = mnTitleCreate(menuMode, (WINDOW *)fileList, 72, -24);
+    heading = mnTitleCreate(purpose, (WINDOW *)fileList, 72, -24);
     mnDjinnFiguresInitTopRowStub();
     for (i = 0, y = 144; i < 4; i++, y += 24)
         mnDjinnFiguresSetSlotPosStub(i, y, 128);
@@ -1514,7 +1490,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
             mnWindowDrawDividerLine(fileList, 0, 4, 27, 4);
             mnFileListFillHighlight(fileList, 0, selectedFile * 2, 26, 1);
         }
-        mnTitleBob(modePicture);
+        mnTitleBob(heading);
         sySynch(1);
         if (PerWork.repeat & KEY_UP)
         {
@@ -1523,14 +1499,15 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
             do
             {
                 selectedFile = (selectedFile + BUP_FILE_COUNT - 1) % BUP_FILE_COUNT;
-                if (menuMode == FILE_LIST_SAVE)
+                if (purpose == FILE_LIST_SAVE)
                     break;
-            } while (
-                save->summary[selectedFile].level == 0
-                || (menuMode == FILE_LIST_CONTINUE && save->summary[selectedFile].sendFlag != 0)
-                || (menuMode == FILE_LIST_BATTLE && !GS_ANY_FILE_BATTLES && save->summary[selectedFile].djinnCount == 0)
-                || (menuMode == FILE_LIST_CLEARED && save->summary[selectedFile].sendFlag == 0)
-                || (menuMode == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED && save->summary[selectedFile].reunited != 0));
+            } while (save->summary[selectedFile].level == 0
+                     || (purpose == FILE_LIST_CONTINUE && save->summary[selectedFile].sendFlag != 0)
+                     || (purpose == FILE_LIST_BATTLE && !GS_ANY_FILE_BATTLES
+                         && save->summary[selectedFile].djinnCount == 0)
+                     || (purpose == FILE_LIST_CLEARED && save->summary[selectedFile].sendFlag == 0)
+                     || (purpose == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED
+                         && save->summary[selectedFile].reunited != 0));
         }
         else if (PerWork.repeat & KEY_DOWN)
         {
@@ -1539,14 +1516,15 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
             do
             {
                 selectedFile = (selectedFile + BUP_FILE_COUNT + 1) % BUP_FILE_COUNT;
-                if (menuMode == FILE_LIST_SAVE)
+                if (purpose == FILE_LIST_SAVE)
                     break;
-            } while (
-                save->summary[selectedFile].level == 0
-                || (menuMode == FILE_LIST_CONTINUE && save->summary[selectedFile].sendFlag != 0)
-                || (menuMode == FILE_LIST_BATTLE && !GS_ANY_FILE_BATTLES && save->summary[selectedFile].djinnCount == 0)
-                || (menuMode == FILE_LIST_CLEARED && save->summary[selectedFile].sendFlag == 0)
-                || (menuMode == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED && save->summary[selectedFile].reunited != 0));
+            } while (save->summary[selectedFile].level == 0
+                     || (purpose == FILE_LIST_CONTINUE && save->summary[selectedFile].sendFlag != 0)
+                     || (purpose == FILE_LIST_BATTLE && !GS_ANY_FILE_BATTLES
+                         && save->summary[selectedFile].djinnCount == 0)
+                     || (purpose == FILE_LIST_CLEARED && save->summary[selectedFile].sendFlag == 0)
+                     || (purpose == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED
+                         && save->summary[selectedFile].reunited != 0));
         }
         else if (PerWork.push & KEY_B)
         {
@@ -1586,6 +1564,7 @@ done:
 #undef FILE_LIST_AREA_X
 #undef SAVE_MENU_NO_FILE
 #undef FILE_LIST_BOOK_X
+#undef FILE_LIST_SKIP_FILES
 #undef FILE_LIST_HIGHLIGHT_TILE
 #undef BUP_CHECKSUM_WORDS
 #undef FILE_LIST_GLOW_RED

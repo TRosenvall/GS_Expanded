@@ -12,9 +12,9 @@
 // The glyph buffer's size: 16 lines of pixels for the Japanese font, 24 for the others.
 #define GLYPH_PIXELS_SIZE       JAPANESE_OR((GLYPH_BUFFER_WIDTH * 16), (GLYPH_BUFFER_WIDTH * 24))
 
-// Draws a character, and a second one when the code carries it in bits 8 to 15, into a 16x16-pixel
-// cell of four 4bpp tiles at out: in the text colour over a shadow, or with an outline when
-// WIN_STATE.outline is 1.
+// Draws a character, and a second one when the code carries it in bits 8 to 23, into a 16x16-pixel
+// cell of four 4bpp tiles at `out`: in the text colour over a shadow, or with an outline when
+// WIN_STATE.outline is TEXT_STYLE_OUTLINED. Returns the width drawn, in pixels.
 Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
 {
     Uint8      pixels[GLYPH_PIXELS_SIZE];
@@ -31,7 +31,7 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
 #endif
     Sint32 width;
     Sint32 colour;
-    Bool   shadowColour;
+    Sint32 shadowColour;
     Uint8 *pixel;
     Sint32 tileRow;
     Sint32 tileColumn;
@@ -75,15 +75,16 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
     syWordsClearEntry(pixels, GLYPH_PIXELS_SIZE);
     glyph = (const Uint8 *)((const GLYPH *)glyph)->rows;
 #endif
-    // While WIN_STATE.mindRead is set, the text is colour 8 with no shadow.
+    // The shadow is colour 1; while Mind Read shows thoughts (WIN_STATE.mindRead), the text is
+    // colour 8 and has none.
     if (state->mindRead != 0)
     {
-        shadowColour = FALSE;
+        shadowColour = 0;
         colour       = 8;
     }
     else
     {
-        shadowColour = TRUE;
+        shadowColour = 1;
         colour       = state->colour;
     }
 #if (LANGUAGE == LANGUAGE_JAPANESE)
@@ -194,24 +195,20 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
     return width;
 }
 
-// German, Spanish, French, and Italian count ten pixels for every character up to
-// TEXT_LAST_FONT_CODE but the space, and nothing for those above it.
-#if WIDE_STRING_FIXED_WIDTH
-#    define WIDE_WIDTH_FIXED 1
-#endif
-
 // Glyph n in the font.
 #define FONT_GLYPH(n) ((const GLYPH *)((n) * sizeof(GLYPH) + (const Uint8 *)FontGlyphs))
 
 // Measures a string of 16-bit character codes in pixels: a space takes four, a character up to
 // TEXT_LAST_FONT_CODE its glyph's width (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED nothing) and a
-// code above it KANJI_WIDTH; see WIDE_WIDTH_FIXED for the four editions that count otherwise.
+// code above it KANJI_WIDTH. German, Spanish, French and Italian (WIDE_STRING_FIXED_WIDTH) count
+// ten pixels for every character up to TEXT_LAST_FONT_CODE but the space, and nothing for those
+// above.
 Sint32 mnTextGetWideStringWidth(Uint16 *text)
 {
     Sint32  width;
     Uint16 *cursor;
     Uint32  code;
-#if !defined(WIDE_WIDTH_FIXED)
+#if !WIDE_STRING_FIXED_WIDTH
     Uint32 glyphIndex;
 #endif
 
@@ -226,7 +223,7 @@ Sint32 mnTextGetWideStringWidth(Uint16 *text)
         }
         else if (code <= TEXT_LAST_FONT_CODE)
         {
-#if defined(WIDE_WIDTH_FIXED)
+#if WIDE_STRING_FIXED_WIDTH
             width += 10;
 #else
             glyphIndex = code - TEXT_MARK_VOICED;
@@ -306,13 +303,13 @@ void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32
                     x  = start;
                     y += TEXT_LINE_HEIGHT;
                     break;
-                case 14:
+                case TEXT_UNUSED_14:
                 case TEXT_WINDOW_ANIMATION:
                 case TEXT_ACTOR_NAME_START:
                     text++;
                     // Skip the second operand too. Fall through.
-                case 11:
-                case 12:
+                case TEXT_UNUSED_11:
+                case TEXT_UNUSED_12:
                 case TEXT_ACTOR_NAME:
 #if (LANGUAGE != LANGUAGE_JAPANESE)
                 case TEXT_ARTICLE_CLASS:
@@ -386,25 +383,26 @@ void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32
 UNUSED void
 mnTextDrawWideStringAsTiles(Uint16 *buf, const WINDOW *window, Sint32 offsetX, Sint32 offsetY)
 {
-    WIN_STATE *canvas = WINDOW_STATE;
+    WIN_STATE *state = WINDOW_STATE;
     Uint32     cell;
 
     if (buf == NULL)
     {
-        buf                                 = canvas->textBuf;
-        canvas->textBuf[canvas->textBufEnd] = 0;
-        canvas->textBufEnd                  = (canvas->textBufEnd + 1) & TEXT_BUFFER_MASK;
+        buf                               = state->textBuf;
+        state->textBuf[state->textBufEnd] = 0;
+        state->textBufEnd                 = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
     }
 
     cell = ((window->y + offsetY + 1) << 5) + (window->x + offsetX) + 1;
+    // Only a start inside the screen's rows is drawn.
     if (cell < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
-    { // inside the tilemap
+    {
         Sint32 src;
         Sint32 dest;
 
         cell *= 2;
         dest  = (Sint32)WINDOW_TILEMAP_VRAM + cell;
-        src   = (Sint32)canvas->tilemap + cell;
+        src   = (Sint32)state->tilemap + cell;
 
         mnTextDrawStringAsTiles(buf, (Uint16 *)src, (Uint16 *)dest, offsetX & 7);
     }
@@ -444,7 +442,7 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
                         x = start;
                         y++;
                         break;
-                    case 14:
+                    case TEXT_UNUSED_14:
                     case TEXT_WINDOW_ANIMATION:
                     case TEXT_ACTOR_NAME_START:
                         text++;
@@ -453,8 +451,8 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
                     case TEXT_COLOR:
                     case TEXT_OUTLINE:
                     case TEXT_LINE_SPACING:
-                    case 11:
-                    case 12:
+                    case TEXT_UNUSED_11:
+                    case TEXT_UNUSED_12:
                     case TEXT_ACTOR_NAME:
 #if (LANGUAGE != LANGUAGE_JAPANESE)
                     case TEXT_ARTICLE_CLASS:
@@ -470,6 +468,7 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
     || (LANGUAGE == LANGUAGE_FRENCH) || (LANGUAGE == LANGUAGE_ITALIAN)
                 x++;
 #else
+                // A voicing mark shares its kana's cell.
                 if ((Uint16)(c - TEXT_MARK_VOICED) > 1)
                     x++;
 #endif
@@ -482,9 +481,9 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
 // The digits mnStringFormatNumber writes, in buffer[1] to [12].
 #define NUMBER_DIGITS 12
 
-// Writes value as decimal text into buffer (NUMBER_DIGITS + 2 bytes) and returns where the text
-// starts. With width 0 the number has no padding and a minus sign when negative; otherwise it is
-// right-aligned in width characters (up to NUMBER_DIGITS) and unsigned.
+// Writes `input` as decimal text into `buf` (NUMBER_DIGITS + 2 bytes) and returns where the text
+// starts. With `width` 0 the number has no padding and a minus sign when negative; otherwise it is
+// right-aligned in `width` characters (up to NUMBER_DIGITS) and unsigned.
 Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width)
 {
     Sint32 offset;
@@ -555,10 +554,8 @@ Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width)
     return buf + NUMBER_DIGITS + 1 - width;
 }
 
-#undef syDecompressBitRuns
 #undef GLYPH_PIXELS_SIZE
 #undef GLYPH_PIXEL
 #undef GLYPH_BUFFER_WIDTH
 #undef GLYPH_PAIR_SECOND
-#undef WIDE_WIDTH_FIXED
 #undef FONT_GLYPH

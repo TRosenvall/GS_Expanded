@@ -1,6 +1,7 @@
 // Map ground: the height curve of each metatile kind and the world map's battle environments.
 
-#include "field/map_grid_data.h"
+#include "field/field.h"
+#include "field/map_grid.h"
 
 // Ground height functions, by TERRAIN_KIND, called with (the remaining samples, x within the
 // metatile, y within the metatile).

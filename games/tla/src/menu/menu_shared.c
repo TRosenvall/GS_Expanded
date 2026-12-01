@@ -43,14 +43,9 @@ void mnInitState(Sint32 unused)
     menu->rowCount     = 1;
 }
 
-void    mnWindowCloseStub();
-WINDOW *mnWindowCreateStub(Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 style);
-// Redraws a window empty, its border and fill, at its current rectangle.
-void    mnWindowSpriteRedrawSavedRectStub(WINDOW *window);
-
 // Creates *handle's window if absent and returns 1. Otherwise returns 0, redrawing its saved
 // rectangle unless flags has WINDOW_KEEP_EXISTING set.
-Sint32  mnWindowUpdateOrCreate(Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags)
+Sint32 mnWindowUpdateOrCreate(Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags)
 {
     WINDOW *window;
     Sint32  style;
@@ -100,7 +95,7 @@ void mnWindowCloseIfOpen(void **handle, Sint32 release)
 // What the status panel shows in its lower part (STATUS_PANEL_KIND_MASK's bits): the experience,
 // the equipment, the Psynergy learned, the class, the stats, or the equipment with the class it
 // would give.
-typedef enum STAT_PANEL_KIND
+typedef enum STATUS_PANEL_KIND
 {
     STATUS_PANEL_EXPERIENCE  = 0,
     STATUS_PANEL_EQUIP       = 2,
@@ -108,7 +103,7 @@ typedef enum STAT_PANEL_KIND
     STATUS_PANEL_CLASS       = 6,
     STATUS_PANEL_STATS       = 8,
     STATUS_PANEL_EQUIP_CLASS = 9
-} STAT_PANEL_KIND;
+} STATUS_PANEL_KIND;
 
 // The status panel's messages, as its functions pass them.
 #define MESSAGE_CLASS_NAME       ((Sint32)&MsgClassName)
@@ -126,16 +121,7 @@ typedef enum STAT_PANEL_KIND
 // The status panel's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
 extern const Uint8 StatusPanelLvString[];
 
-// Clears an area of a window's interior to the window fill: left, top, right and bottom are pixels
-// inside it, and the area covers every tile they touch.
-void               mnWindowClearInteriorTilesStub(
-                  WINDOW *window, Sint32 left, Sint32 top, Sint32 right, Sint32 bottom);
-// Releases every window sprite in a window's list and empties it.
-void mnWindowSpriteClearListStub(WINDOW *window);
-// Creates party member owner's portrait in window at pixel (x, y), with side's palette.
-void *
-mnPortraitCreateStub(Sint32 owner, Sint32 pos, Sint32 side, WINDOW *window, Sint32 x, Sint32 y);
-void gmUnitUpdateClassStub(Sint32 owner);
+void               gmUnitUpdateClassStub(Sint32 owner);
 
 // Draws the status panel of the Item and Psynergy screens for party member owner (window at tile
 // 0,5, 13 by 12): the name, up to two statuses or the level, the party member's portrait, and below
@@ -147,7 +133,7 @@ void gmUnitUpdateClassStub(Sint32 owner);
 // STATUS_PANEL_LOWER_ONLY, the portrait it creates replaces the state's cursor. The equipment panel
 // equips the item on the real unit for a moment and puts the unit back from a heap copy it frees
 // before returning.
-void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
+void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
 {
     Sint32           created;
     ITEM_DEFINITION *definition;
@@ -162,9 +148,9 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
 
     created    = 0;
     state      = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
-    unit       = syUnitGet(owner);
+    unit       = gmUnitGet(owner);
     item       = unit->inventory[slot];
-    definition = gmItemGetDirectStub(item & INVENTORY_ITEM_ID_MASK);
+    definition = gmItemGetDefinitionStub(item & INVENTORY_ITEM_ID_MASK);
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
         created = mnWindowUpdateOrCreate((Sint32 *)&state->statusWindow,
                                          0,
@@ -240,7 +226,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
         classChange:
             value = unit->classId + MESSAGE_CLASS_NAME;
             mnTextDrawMessageAsTilesStub(value, window, 0, 32);
-            if (!gmItemCanUnitEquipDirectStub(owner, item))
+            if (!gmItemCanUnitEquipStub(owner, item))
             {
                 mnTextDrawMessageAsTilesStub(MESSAGE_CANNOT_EQUIP, window, 16, 48);
                 break;
@@ -281,7 +267,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
             break;
         case STATUS_PANEL_EQUIP:
         case STATUS_PANEL_EQUIP + 1:
-            if (!gmItemCanUnitEquipDirectStub(owner, item))
+            if (!gmItemCanUnitEquipStub(owner, item))
             {
                 mnTextDrawMessageAsTilesStub(
                     MESSAGE_CANNOT_EQUIP, window, STATUS_PANEL_CANNOT_EQUIP_X, 48);
@@ -405,7 +391,7 @@ void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
     mnTextDrawNumberRightAligned(value, window, 88, 40);
     value = unit->hp;
     if (value < unit->hpMax >> 2)
-    { // below a quarter of maximum HP
+    {
         mnTextSetColorStub(TEXT_COLOR_YELLOW);
     }
     if (value == 0)
@@ -430,7 +416,7 @@ void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
     mnTextDrawNumberInWindowStub(value, 4, window, 56, 40);
     value = unit->hp;
     if (value < unit->hpMax >> 2)
-    { // below a quarter of maximum HP
+    {
         mnTextSetColorStub(TEXT_COLOR_YELLOW);
     }
     if (value == 0)
@@ -545,25 +531,25 @@ void mnReloadMemberPortrait(Sint32 menu, Sint32 unit)
 // Opens the menu's top-left window (13 by 5 tiles) with a divider, puts the hand cursor in it,
 // hidden, and adds the up and down arrow icons at its right edge when a VRAM entry is free. Returns
 // the window.
-WINDOW *mnCursorCreate(void *src)
+WINDOW *mnCursorCreate(void *state)
 {
-    PSYNERGY_MENU_STATE *menu = src;
-    WINDOW              *window;
-    WINDOW_SPR          *icon;
-    Sint32               slot;
+    ITEM_MENU_STATE *menu = state;
+    WINDOW          *window;
+    WINDOW_SPR      *icon;
+    Sint32           slot;
 
-    menu->auxiliaryWindow = NULL;
-    mnWindowUpdateOrCreate((Sint32 *)&menu->auxiliaryWindow, 0, 0, 13, 5, WINDOW_FLAG_INSTANT);
-    window = menu->auxiliaryWindow;
+    menu->mainWindow = NULL;
+    mnWindowUpdateOrCreate((Sint32 *)&menu->mainWindow, 0, 0, 13, 5, WINDOW_FLAG_INSTANT);
+    window = menu->mainWindow;
     mnWindowDrawDividerLineStub((Sint32)window, 0, 3, 12, 3);
-    icon                     = (WINDOW_SPR *)mnIconCreateHandCursor(window, -8, 11);
-    icon->motion             = ICON_HIDDEN;
-    menu->tabIndex[0]        = -1;
-    menu->sideIcon[0]        = icon;
-    icon->depth              = OAM_DEPTH_FRONT - 1;
-    menu->tabIndex[1]        = 0;
-    menu->sideIcon[1]->depth = OAM_DEPTH_FRONT;
-    slot                     = syVRAMCacheFindFreeEntry();
+    icon                      = (WINDOW_SPR *)mnIconCreateHandCursor(window, -8, 11);
+    icon->motion              = ICON_HIDDEN;
+    menu->sideIndex[0]        = -1;
+    menu->sideIcons[0]        = icon;
+    icon->depth               = OAM_DEPTH_FRONT - 1;
+    menu->sideIndex[1]        = 0;
+    menu->sideIcons[1]->depth = OAM_DEPTH_FRONT;
+    slot                      = syVRAMCacheFindFreeEntry();
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
         mnVRAMBlockLoadResourceStub(slot, ICON_TILE_BYTES, RESOURCE_SHOP_UP_ARROW_TILES);
@@ -586,27 +572,27 @@ WINDOW *mnCursorCreate(void *src)
 // position and scale, through the field's projected placement.
 void mnPlacePartyFigures(void)
 {
-    PSYNERGY_MENU_STATE *menu = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
-    SPR_SCALE            scale;
-    SPR_PLACEMENT        pos;
-    Sint32               i;
-    Sint32               count;
+    ITEM_MENU_STATE *menu = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
+    SPR_SCALE        scale;
+    SPR_PLACEMENT    pos;
+    Sint32           i;
+    Sint32           count;
 
     count = (Uint16)gmPartyCountMembersStub();
     for (i = 0; i < count; i++)
     {
-        SPR  *figure = menu->tabSprites[i];
+        SPR  *figure = menu->memberSprites[i];
         // 114.5 less half the row's screen y, in 16.16.
-        FIXED placeY = toFIXED(229) / 2 - menu->rowPositions[i] * (toFIXED(1) / 2);
+        FIXED placeY = toFIXED(229) / 2 - menu->memberY[i] * (toFIXED(1) / 2);
 
         if (figure != 0)
         {
             figure->image.priority = 0;
             scale.x                = menu->memberScale[i];
             scale.y                = menu->memberScale[i];
-            pos.x                  = toFIXED(menu->tabX[i]);
+            pos.x                  = toFIXED(menu->memberX[i]);
             pos.height             = placeY;
-            pos.y                  = toFIXED(menu->rowPositions[i]) + placeY;
+            pos.y                  = toFIXED(menu->memberY[i]) + placeY;
             pos.groundHeight       = 0;
             fdRenderApplyProjectedPlacementAtDepthStub(
                 figure, &pos, &scale, FACING_SOUTH, MENU_FIGURE_DEPTH);
@@ -625,17 +611,19 @@ extern Uint8 MenuCursorBobY[];
 // Places the hand cursor at (xOffset, yOffset) inside the menu's window, bobbing.
 void mnCursorPos(Sint32 xOffset, Sint32 yOffset)
 {
-    PSYNERGY_MENU_STATE *menu   = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
-    WINDOW_SPR          *cursor = menu->sideIcon[0];
+    ITEM_MENU_STATE *menu   = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
+    WINDOW_SPR      *cursor = menu->sideIcons[0];
 
-    cursor->sprite.oam.x        = cursor->x =
-        MenuCursorBobX[CURSOR_BOB_STEP()] + xOffset + (Uint16)menu->auxiliaryWindow->x * 8 + 8;
+    cursor->sprite.oam.x    = cursor->x =
+        MenuCursorBobX[CURSOR_BOB_STEP()] + xOffset + (Uint16)menu->mainWindow->x * 8 + 8;
     cursor->sprite.oam.y = cursor->y =
-        MenuCursorBobY[CURSOR_BOB_STEP()] + yOffset + (Uint16)menu->auxiliaryWindow->y * 8 + 8;
+        MenuCursorBobY[CURSOR_BOB_STEP()] + yOffset + (Uint16)menu->mainWindow->y * 8 + 8;
 }
 
 // Slides the hand cursor from where it is to (x, y) inside the menu's top-left window over two
-// ticks, in 1/16 pixel steps.
+// ticks, in 1/16 pixel steps. skipSlide is the member ITEM_MENU_STATE calls completionFlag: the
+// item commands and mnItemMenuShowMessage set it, so the cursor stays put once after them. It is
+// read through the Psynergy menu's view, where the member is unsigned.
 void mnCursorSlide(Sint32 x, Sint32 y)
 {
     PSYNERGY_MENU_STATE *menu = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
@@ -654,6 +642,8 @@ void mnCursorSlide(Sint32 x, Sint32 y)
         menu->skipSlide = 0;
         return;
     }
+    // While it slides the cursor's place is kept 64 pixels right and down, so that a start off the
+    // window's left or top edge stays positive; 56 back is that 64 less the window border's 8.
     cursor = menu->sideIcon[0];
     {
         Sint32 spriteX = cursor->sprite.oam.x;
@@ -788,8 +778,6 @@ void mnItemMenuPlaceIcons(Sint32 layout)
     } while (index < INVENTORY_SLOTS);
 }
 
-void mnTextGetMessageSizeStub(Sint32 msg, Sint32 *left, Sint32 *top, Sint32 *width, Sint32 *height);
-
 // Shows message in the item menu, with the hand cursor hidden meanwhile.
 //
 // With y == -1 the message goes into the info window; otherwise a modal window sized to the message
@@ -902,7 +890,7 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
             {
                 if (items[i] == 0)
                     continue;
-                item = gmItemGetDirectStub(items[i]);
+                item = gmItemGetDefinitionStub(items[i]);
                 if ((order[pass] & LIST_ORDER_TYPE_MASK) != item->type)
                     continue;
                 if ((order[pass] & LIST_ORDER_EQUIPPED) && (items[i] & INVENTORY_EQUIPPED) == 0)
@@ -932,7 +920,7 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
 void mnCopyListOrder(Sint32 mode, Uint8 *order)
 {
     Uint8 *src;
-    Sint32 n;
+    Sint32 copied;
 
     src = MenuListOrderItemsFirst;
     switch (mode)
@@ -942,12 +930,12 @@ void mnCopyListOrder(Sint32 mode, Uint8 *order)
         case LIST_SORT_EQUIPMENT_FIRST        : src = MenuListOrderEquipmentFirst; break;
     }
     *order = *src;
-    n      = 0;
+    copied = 0;
     if (*order != LIST_ORDER_END)
     {
         do
         {
-            if (++n >= LIST_ORDER_MAX_LENGTH)
+            if (++copied >= LIST_ORDER_MAX_LENGTH)
                 break;
             src++;
             order++;
@@ -956,13 +944,20 @@ void mnCopyListOrder(Sint32 mode, Uint8 *order)
     }
 }
 
+// What mnPagedListHandleInput did with the keys this tick.
+typedef enum PAGED_LIST_MOVE
+{
+    PAGED_LIST_UNMOVED     = -1, // nothing moved, or the list is empty
+    PAGED_LIST_ROW_MOVED   = 0,  // the cursor moved on the page
+    PAGED_LIST_PAGE_TURNED = 1
+} PAGED_LIST_MOVE;
+
 // Moves a paged list's cursor and page with the d-pad's repeating keys.
 //
 // count entries are shown pageSize at a time; *cursor is the row on the page and *page the page.
 // Vertical lists (horizontal 0) move the cursor with Up and Down and turn pages with Left and
 // Right; horizontal lists the other way round. Moving past either end wraps round; turning to a
-// shorter page pulls the cursor up to its last entry. Returns 1 after a page turn, 0 after a cursor
-// move and -1 when nothing moved or the list is empty.
+// shorter page pulls the cursor up to its last entry. Returns a PAGED_LIST_MOVE.
 Sint32 mnPagedListHandleInput(
     Sint32 horizontal, Sint32 count, Sint32 pageSize, Sint32 *cursor, Sint32 *page)
 {
@@ -972,7 +967,7 @@ Sint32 mnPagedListHandleInput(
     Sint32 pageForward;
     Sint32 result;
 
-    result = -1;
+    result = PAGED_LIST_UNMOVED;
     if (count == 0)
         return result;
     // Animate the page arrows.
@@ -1007,7 +1002,7 @@ Sint32 mnPagedListHandleInput(
                 *cursor = pageSize - 1;
         }
         syInputResetKeyRepeat();
-        result = 1;
+        result = PAGED_LIST_PAGE_TURNED;
         return result;
     }
     if (pageForward)
@@ -1022,7 +1017,7 @@ Sint32 mnPagedListHandleInput(
                 *cursor = pageSize - 1;
         }
         syInputResetKeyRepeat();
-        result = 1;
+        result = PAGED_LIST_PAGE_TURNED;
         return result;
     }
     if (prev)
@@ -1036,9 +1031,9 @@ Sint32 mnPagedListHandleInput(
             if (*cursor > pageSize - 1)
                 *cursor = pageSize - 1;
         }
-        return 0;
+        return PAGED_LIST_ROW_MOVED;
     }
-    result = -1;
+    result = PAGED_LIST_UNMOVED;
     if (next == 0)
         return result;
     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
@@ -1047,7 +1042,7 @@ Sint32 mnPagedListHandleInput(
         *cursor = result;
     if (*cursor > pageSize - 1)
         *cursor = result;
-    return 0;
+    return PAGED_LIST_ROW_MOVED;
 }
 
 // Copies WINDOW_PALETTE into background palette paletteNumber and lightens its
@@ -1185,7 +1180,7 @@ void mnPaletteLoadIconsIntoHighlight(void)
 {
     syDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
-               DMA_COPY_HALFWORDS(16),
+               DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
     syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
@@ -1243,8 +1238,8 @@ void mnWindowSetBounds(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 
     }
 }
 
-// Plays sound sound and returns 1.
-Sint32 mnSoundPlayReturnOne(Sint32 sound)
+// Plays one of the menus' use sounds for mnAbilityPlayUseSound, and returns 1, which nothing reads.
+Sint32 mnUseSoundPlay(Sint32 sound)
 {
     sySoundPlayStub(sound);
     return 1;
@@ -1254,15 +1249,15 @@ Sint32 mnSoundPlayReturnOne(Sint32 sound)
 // and on Start plays the cancel sound, sets FLAG_MENU_START_PRESSED and removes itself.
 void mnWatchStart(void)
 {
-    Uint32       frame;
+    Uint32       tick;
     Uint32      *node;
     INPUT_STATE *input;
     Uint32       mask;
 
-    frame = TickCount;
-    if ((frame & 3) == 0)
+    tick = TickCount;
+    if ((tick & 3) == 0)
     {
-        if (frame & 4)
+        if (tick & 4)
             syWordsCopy(BG_CHAR_BLOCK(0) + CLASS_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
                         MenuClassChangeArrowTile,
                         TILE_SIZE_4BPP);
@@ -1319,6 +1314,3 @@ UNUSED void mnTextSetYellowColor(void)
 {
     mnTextSetColorStub(TEXT_COLOR_YELLOW);
 }
-
-#undef STATUS_PANEL_LEARN_NOTE_Y
-#undef DIGIT_COUNT_LIMIT

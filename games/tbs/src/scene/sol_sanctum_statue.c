@@ -2,9 +2,10 @@
 // Luna and Sol rooms (SceneIdSolSanctumLunaSolRooms) and leading on to a room with a Psynergy Stone
 // (SceneIdSolSanctumPsynergyStone).
 //
-// Eight winged statues stand around a ninth, the center statue, which bears a sun disc. Four can be
-// pushed, or moved with Move, onto seals in the floor. Two others, pushed in front of the center
-// statue, shine a beam at it. The last two never move.
+// The room is two halls. In the west hall the sun-disc statue, the center statue, stands at the
+// north, with four winged statues before it: two that slide on tracks to stand beside it and shine
+// a beam at it, and two that never move. In the east hall four more winged statues can each be
+// pushed, or moved with Move, onto a seal in the floor.
 //
 // Walking into a statue pushes it a metatile (scSolSanctumStatuePushStatue), and Move ends in a
 // check of where it stands.
@@ -14,27 +15,21 @@
 // from those story flags on every entry.
 //
 // The puzzle is a trap, and the room follows the story flags in order:
-// - Until the center statue has moved (FLAG_SOL_SANCTUM_CENTER_STATUE_MOVED),
-//   the first seal opened cuts away to the Luna and Sol rooms, where the
-// trap is sprung
-//       (SOL_SANCTUM_STATUE_TO_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED,
-//       FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN). Kraden then comes here to
-// explain that moving one statue springs the sanctum's trap
-//       (scSolSanctumStatueExplainStatuePuzzle,
-//       FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED). From then on a seal opened
-//       too soon closes again. Its statue slides back and the leader jumps
-// clear.
+// - Until the center statue has moved (FLAG_SOL_SANCTUM_CENTER_STATUE_MOVED), the first seal
+//   opened cuts away to the Luna and Sol rooms, where the trap is sprung
+//   (SOL_SANCTUM_STATUE_TO_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED,
+//   FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN). Kraden then comes here to explain that moving one statue
+//   springs the sanctum's trap (scSolSanctumStatueExplainStatuePuzzle,
+//   FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED). From then on a seal opened too soon closes again.
+//   Its statue slides back and the leader jumps clear.
 // - With both beams shining, the floor before the center statue opens
-//   (scSolSanctumStatueOpenCenterHole), and the center statue, moved south
-//   with Move, drops into it (scSolSanctumStatueCenterStatueMoved).
-// - From then on the seals stay open. The first one opened cuts away to the
-//   Luna and Sol rooms with the trap disarmed
-//   (SOL_SANCTUM_STATUE_TO_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED), and
-//   Kraden comes here to find the hole
-// (scSolSanctumStatueExplainTrapDisarmed,
-//       FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED). Once all four seals are open
-//       (FLAG_SOL_SANCTUM_ALL_SEALS_OPEN), the way on is found in the Luna and
-// Sol rooms.
+//   (scSolSanctumStatueOpenCenterHole), and the center statue, moved south with Move, drops into it
+//   (scSolSanctumStatueCenterStatueMoved).
+// - From then on the seals stay open. The first one opened cuts away to the Luna and Sol rooms with
+//   the trap disarmed (SOL_SANCTUM_STATUE_TO_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED), and Kraden
+//   comes here to find the hole (scSolSanctumStatueExplainTrapDisarmed,
+//   FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED). Once all four seals are open
+//   (FLAG_SOL_SANCTUM_ALL_SEALS_OPEN), the way on is found in the Luna and Sol rooms.
 //
 // Both of Kraden's visits hold Jenna and Garet in place beside the leader, then walk them back into
 // the party. Any other arrival hides them.
@@ -58,7 +53,7 @@
 #include "macros.h"
 #include "debug/debug.h"
 #include "field/script_inline.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "sound/sound_driver_symbols.h"
@@ -72,7 +67,7 @@ extern Sint32         SolSanctumStatueScrollOffset;
 
 // Both beams have opened the hole in the floor before the center statue. Until then, Move on the
 // center statue first walks the leader clear of it.
-#define FLAG_SOL_SANCTUM_CENTER_HOLE_OPEN        FLAG_SCENE_TEMP_07
+#define FLAG_SOL_SANCTUM_CENTER_HOLE_OPEN        FLAG_SCENE_TEMP(0x07)
 
 // The west hall's beams and hole, drawn from spare metatiles the map keeps: on map layer 1 (the
 // map's metatiles from (0, 32)) the beams, from its row 27 on, and on the ground the open hole,
@@ -87,12 +82,11 @@ extern Sint32         SolSanctumStatueScrollOffset;
 // The hole open in the floor before the sun-disc statue: metatiles (17, 8) and (18, 8).
 #define DRAW_CENTER_HOLE()                       fdMapGridCopyMetatilesTo(0, 28, 17, 8, 2, 1)
 
-// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
-// use the numbers for their own. Set once Kraden has found the hole and explained the disarmed
-// trap.
-#define FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED FLAG_AREA_TEMP_0A
+// Set once Kraden has found the hole and explained the disarmed trap. This and the next are area
+// flags, cleared when the party enters another area.
+#define FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED FLAG_AREA_TEMP(0x0a)
 // Set once Kraden has explained the statue puzzle's trap.
-#define FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED FLAG_AREA_TEMP_0B
+#define FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED FLAG_AREA_TEMP(0x0b)
 
 // How far below the other two the front row of clouds, the fastest, is drawn: 8 pixels, and 6 in
 // the French, Spanish and Italian editions.
@@ -123,9 +117,9 @@ typedef enum SOL_SANCTUM_STATUE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_NORTHEAST_STATUE = 6,
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_SOUTHWEST_STATUE = 7,
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_SOUTHEAST_STATUE = 8,
-    // a jump spot, crossed northward
+    // A jump spot, crossed northward.
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_JUMP_NORTH       = 10,
-    // a jump spot, crossed southward
+    // A jump spot, crossed southward.
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_JUMP_SOUTH       = 11,
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_CENTER_STATUE    = 32
 } SOL_SANCTUM_STATUE_METATILE_BEHAVIOR;
@@ -150,15 +144,6 @@ typedef enum SOL_SANCTUM_STATUE_BEAM_TRACK
 } SOL_SANCTUM_STATUE_BEAM_TRACK;
 
 static void scSolSanctumStatueInitScrollingSprites(void);
-// Isaac uses Move to draw the sun-disc statue one metatile south from its place at the north of the
-// west hall (metatiles (17, 7) and (18, 7)). Once both beam statues shine on it, it slides on south
-// into the hole that has opened in the sun on the floor and settles in it with a grinding of stone;
-// the room shakes hard, settles, and "Something clicked!" From then on the seals in the east hall
-// stay open.
-//
-// With the beams not both shining, the statue only moves the one metatile, and if Isaac stood in
-// its way he first steps back south of it. A beam completing the pair runs this too, dropping a
-// statue Move has already brought down.
 static void scSolSanctumStatueCenterStatueMoved(void);
 static void scSolSanctumStatuePushStatue(
     Sint32 statueId, Sint32 statueColumn, Sint32 statueRow, Sint32 leaderColumn, Sint32 leaderRow);
@@ -324,6 +309,7 @@ static void scSolSanctumStatueOpenCenterHole(void)
     DRAW_LEFT_BEAM();
     DRAW_RIGHT_BEAM();
     DRAW_CROSSED_BEAMS();
+    // The open hole is walled off, from the wall metatiles the map keeps at its top left.
     fdMapGridCopyMetatileAttributes(0, 0, 2, 1, 17, 8);
     gmFlagSet(FLAG_SOL_SANCTUM_CENTER_HOLE_OPEN);
     scSolSanctumStatueCenterStatueMoved();
@@ -340,8 +326,9 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(20);
     fdActorSetPos(ACTOR_KRADEN, 576, 232);
     fdScriptWait(1);
-    // Kraden, from the south: "You found it, Isaac!" Jenna: "Kraden!"
+    // Kraden calls from the south.
     fdScriptSetMessageId(MsgSolSanctumKradenYouFoundIt);
+    // "You found it, Isaac!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorSetPos(ACTOR_KRADEN, 576, 280);
     fdCameraSetSpeed(0.8);
@@ -351,6 +338,7 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(20);
     fdActorJump(ACTOR_JENNA, 2, 0);
     fdScriptWait(30);
+    // "Kraden!"
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(6);
@@ -368,16 +356,16 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(10);
-    // Kraden hops up to the party: "Excellent work, Isaac!"
+    // Kraden hops up to the party.
     fdActorJump(ACTOR_KRADEN, 6, 0);
     fdActorSetSpeedAndAcceleration(ACTOR_KRADEN, 3, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 184);
     fdScriptWait(40);
+    // "Excellent work, Isaac!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(40);
-    // The screen closes and opens on Kraden by the hole: "Where did that hole come from?" Then back
-    // to the party.
+    // The screen closes and opens on Kraden by the hole, then goes back to the party.
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     fdScriptFinishScreenTransition();
@@ -390,6 +378,7 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(40);
     fdActorSetPos(ACTOR_KRADEN, 424, 200);
     sySynch(1);
+    // "Where did that hole come from?"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -404,21 +393,23 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdCameraMoveTo(574, CAMERA_KEEP, 157, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
-    // Garet: two beams shot out of the statues Isaac moved, and the hole appeared. Jenna: Isaac
-    // dropped the statue into it.
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
+    // "When Isaac moved those statues, two beams of light shot out from them, and then this hole
+    // appeared in the floor."
     scSolSanctumStatueSayThenWait(ACTOR_GARET, 20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
+    // "And Isaac dropped the statue into it after that."
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(40);
-    // Kraden: "Good work, everyone!" and "So the statue puzzle was the trap..."
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "Hmm... Good work, everyone!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 80);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(30);
+    // "So the statue puzzle was the trap..."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -426,14 +417,15 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(30);
-    // Kraden: the other statue was there to disarm the trap, and now they should be all right.
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "and that other statue was here to... disarm the trap."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 0);
     fdScriptWait(40);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_JENNA, 0);
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+    // "And now that you've disarmed it, we should be all right."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
@@ -444,8 +436,9 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    // Kraden: he will observe from the Luna room. He leaves south.
+    // "I'll observe from the Luna room, where it's safe. You handle the rest!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
+    // He leaves south.
     fdCameraSetSpeed(1.6);
     fdCameraMoveTo(576, CAMERA_KEEP, 215, 1);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
@@ -484,8 +477,9 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptWait(20);
     fdActorSetPos(ACTOR_KRADEN, 576, 296);
     fdScriptWait(1);
-    // Kraden, from the south: "Wait, Isaac!" Jenna: "What's wrong, Kraden?"
+    // Kraden calls from the south.
     fdScriptSetMessageId(MsgSolSanctumWait);
+    // "Wait, Isaac!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(574, CAMERA_KEEP, 180, 1);
@@ -494,6 +488,7 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptWait(20);
     fdActorJump(ACTOR_JENNA, 2, 0);
     fdScriptWait(30);
+    // "What's wrong, Kraden?"
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(6);
@@ -514,25 +509,27 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdActorSetSpeedAndAcceleration(ACTOR_KRADEN, 3, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 184);
     fdScriptWait(40);
-    // Kraden: "This is a most interesting mechanism you've found, Isaac."
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+    // "This is a most interesting mechanism you've found, Isaac."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(40);
-    // Kraden: "But this is clearly... some kind of trap." All three start.
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 3);
+    // "But this is clearly... some kind of trap."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
+    // All three start.
     fdActorJump(ACTOR_PARTY_LEADER, 2, 0);
     fdActorJump(ACTOR_GARET, 2, 0);
     fdActorJump(ACTOR_JENNA, 2, 0);
     fdScriptWait(30);
-    // Garet: "This is...a trap?" Kraden: "Go look in the Luna room".
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
+    // "This is...a trap?"
     scSolSanctumStatueSayThenWait(ACTOR_GARET, 6);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 1);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "Go look in the Luna room, and you'll understand."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_JENNA, 0);
     fdScriptWait(40);
@@ -567,33 +564,35 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdActorSetSpeedAndAcceleration(ACTOR_KRADEN, 3, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 184);
     fdScriptWait(80);
-    // Kraden: they are looking in the right place, but moving one statue springs the trap. Jenna:
-    // why would anyone put a trap here?
+    // "You've done well. Finding this means you're looking in the right place."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "But if you just move one statue, you'll be caught in the sanctum's trap."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 20);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
+    // "But why would anyone put a trap here, anyway?"
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(30);
-    // Kraden: they have hidden something very important, perhaps the key to Alchemy itself.
+    // "I don't know who did it... but they've hidden something very important."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(60);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "Perhaps...they've hidden the key to Alchemy itself."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceEachOther(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(40);
     fdActorFaceEachOther(ACTOR_JENNA, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(40);
-    // Kraden: "Should I tell you more?" Either answer, he thinks they would not understand yet.
+    // "Should I tell you more?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
@@ -606,16 +605,19 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     {
         fdScriptSetMessageId(MsgSolSanctumHmphWellTold);
     }
+    // Yes: "Hmm... Honestly, I doubt you could understand it if I explained now." No: "Hmph. Well,
+    // even if I told you now, you probably wouldn't understand."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
-    // Kraden: "We must try to find a solution to this mystery." Garet: "Sheesh... Another mystery?"
-    // Kraden will keep checking the Luna room.
     fdScriptSetMessageId(MsgSolSanctumTryFindSolution);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
+    // "We must try to find a solution to this mystery."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
+    // "Sheesh... Another mystery?"
     scSolSanctumStatueSayThenWait(ACTOR_GARET, 6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+    // "I'll keep checking the Luna room. You continue exploring the sanctum."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
     fdScriptWait(20);
@@ -629,10 +631,11 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(40);
-    // Kraden, leaving: his intuition says the light is the key to the secret.
+    // "My intuition tells me..."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(30);
+    // "that light must be the key to this secret. ...We should test it."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdCameraMoveTo(576, CAMERA_KEEP, 215, 1);
@@ -644,7 +647,7 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdScriptWait(10);
-    // Jenna: "let's see if we can't figure this out ourselves."
+    // "Isaac, let's see if we can't figure this out ourselves."
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
@@ -659,6 +662,17 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptEnd();
 }
 
+// Which way scSolSanctumStatueUnusedPutOutSeals pans the camera toward the east hall's picture.
+enum
+{
+    PAN_SOUTH = 1,
+    PAN_NORTH = 2
+};
+
+// With all four seals open, the leader steps up to the east hall's picture from the side he is on,
+// and the camera pans 30 pixels toward it. The picture flashes between the moon and the sun, faster
+// and faster, and stays the sun; the statues' beams over it go out, and the camera pans back.
+//
 // Unused: called only from the branch of scSolSanctumStatueOpenSeal that cannot run, since
 // scSolSanctumStatueSelectStoryExit returns only 1 or -1.
 static void scSolSanctumStatueUnusedPutOutSeals(void)
@@ -668,7 +682,7 @@ static void scSolSanctumStatueUnusedPutOutSeals(void)
     Sint32                *savedOrigin;
     FIXED                  cameraPos[3];
     Sint32                 approachSide;
-    Sint32                 frame;
+    Sint32                 i;
 
     grid   = MapGridState[0];
     leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -681,13 +695,13 @@ static void scSolSanctumStatueUnusedPutOutSeals(void)
         savedOrigin = grid->origin;
         SET_VECTOR(cameraPos, leader->x.fixed, leader->y.fixed, leader->z.fixed);
         grid->origin = cameraPos;
-        for (frame = 0; frame != 30; frame++)
+        for (i = 0; i != 30; i++)
         {
             cameraPos[2] += toFIXED(1);
             fdScriptWait(1);
         }
         fdScriptWait(40);
-        approachSide = 1;
+        approachSide = PAN_SOUTH;
     }
     else
     {
@@ -697,29 +711,29 @@ static void scSolSanctumStatueUnusedPutOutSeals(void)
         SET_VECTOR(cameraPos, leader->x.fixed, leader->y.fixed, leader->z.fixed);
         savedOrigin  = grid->origin;
         grid->origin = cameraPos;
-        for (frame = 0; frame != 30; frame++)
+        for (i = 0; i != 30; i++)
         {
             cameraPos[2] -= toFIXED(1);
             fdScriptWait(1);
         }
         fdScriptWait(40);
-        approachSide = 2;
+        approachSide = PAN_NORTH;
     }
-    for (frame = 0; frame != 6; frame++)
+    for (i = 0; i != 6; i++)
     {
         fdMapGridCopyMetatilesTo(2, 28, 34, 10, 4, 2);
         fdScriptWait(8);
         fdMapGridCopyMetatilesTo(2, 30, 34, 10, 4, 2);
         fdScriptWait(8);
     }
-    for (frame = 0; frame != 10; frame++)
+    for (i = 0; i != 10; i++)
     {
         fdMapGridCopyMetatilesTo(2, 28, 34, 10, 4, 2);
         fdScriptWait(4);
         fdMapGridCopyMetatilesTo(2, 30, 34, 10, 4, 2);
         fdScriptWait(4);
     }
-    for (frame = 0; frame != 12; frame++)
+    for (i = 0; i != 12; i++)
     {
         fdMapGridCopyMetatilesTo(2, 28, 34, 10, 4, 2);
         fdScriptWait(2);
@@ -730,17 +744,17 @@ static void scSolSanctumStatueUnusedPutOutSeals(void)
     fdMapGridCopyMetatilesTo(8, 55, 32, 40, 8, 4);
     fdScriptWait(60);
     // Reverse the pan before restoring the caller's camera target.
-    if (approachSide == 1)
+    if (approachSide == PAN_SOUTH)
     {
-        for (frame = 0; frame != 30; frame++)
+        for (i = 0; i != 30; i++)
         {
             cameraPos[2] -= toFIXED(1);
             fdScriptWait(1);
         }
     }
-    else if (approachSide == 2)
+    else if (approachSide == PAN_NORTH)
     {
-        for (frame = 0; frame != 30; frame++)
+        for (i = 0; i != 30; i++)
         {
             cameraPos[2] += toFIXED(1);
             fdScriptWait(1);
@@ -758,8 +772,8 @@ static void scSolSanctumStatueUpdateScrollingSprites(void)
 {
     MAP_GRID_SCROLL_STATE *grid    = MapGridState[0];
     ANIMATION_SPR_PART    *sprite  = ScrollingSprites.parts;
-    Sint32                 cameraX = syMapGridScrollStateView(grid)[0] / toFIXED(1);
-    Sint32                 screenY = 80 - syMapGridScrollStateView(grid)[1] / toFIXED(1);
+    Sint32                 cameraX = fdMapGridScrollStateView(grid)[0] / toFIXED(1);
+    Sint32                 screenY = 80 - fdMapGridScrollStateView(grid)[1] / toFIXED(1);
     Sint32                 scrollX;
     Uint32                 column;
 
@@ -840,18 +854,18 @@ UNUSED static void scSolSanctumStatueUnusedMoveNorthwestStatue(void)
 // Restores the room's statues, beams and seals from their flags and plays Kraden's two visits.
 Sint32 scInit(void)
 {
-    ACTOR *centerEffect;
+    ACTOR *movedStatue;
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     scSolSanctumStatueInitScrollingSprites();
     gmFlagSet(FLAG_RETREAT_BLOCKED);
-    centerEffect                 = fdActorGet(ACTOR_MOVED_CENTER_STATUE);
-    centerEffect->collisionFlags = 0;
+    movedStatue                 = fdActorGet(ACTOR_MOVED_CENTER_STATUE);
+    movedStatue->collisionFlags = 0;
     {
-        Uint8 flags                 = centerEffect->priorityFlags | ACTOR_PRIORITY_UNDERFOOT;
+        Uint8 flags                = movedStatue->priorityFlags | ACTOR_PRIORITY_UNDERFOOT;
 
-        centerEffect->priorityFlags = flags;
+        movedStatue->priorityFlags = flags;
     }
     fdActorSetSpriteFlags(fdActorGet(ACTOR_MOVED_CENTER_STATUE), 0);
     fdActorGet(ACTOR_MOVED_CENTER_STATUE)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
@@ -877,6 +891,7 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_RIGHT_BEAM_STATUE, 344, 120);
         DRAW_RIGHT_BEAM();
         DRAW_CROSSED_BEAMS();
+        // Where the statue stood, metatiles (17, 7) and (18, 7), is open floor.
         fdMapGridCopyMetatileAttributes(0, 1, 2, 1, 17, 7);
     }
     else if (gmFlagGet(FLAG_SOL_SANCTUM_LEFT_BEAM_SHINING) != 0
@@ -890,6 +905,7 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_RIGHT_BEAM_STATUE, 344, 120);
         DRAW_RIGHT_BEAM();
         DRAW_CROSSED_BEAMS();
+        // The open hole is walled off.
         fdMapGridCopyMetatileAttributes(0, 0, 2, 1, 17, 8);
     }
     else
@@ -1138,7 +1154,15 @@ static void scSolSanctumStatuePrepareMoveOnRightBeamStatue(void)
     }
 }
 
-// The sun-disc statue's Move and drop, described at its declaration above.
+// Isaac uses Move to draw the sun-disc statue one metatile south from its place at the north of the
+// west hall (metatiles (17, 7) and (18, 7)). Once both beam statues shine on it, it slides on south
+// into the hole that has opened in the sun on the floor and settles in it with a grinding of stone;
+// the room shakes hard, settles, and "Something clicked!" From then on the seals in the east hall
+// stay open.
+//
+// With the beams not both shining, the statue only moves the one metatile, and if Isaac stood in
+// its way he first steps back south of it. A beam completing the pair runs this too, dropping a
+// statue Move has already brought down.
 static void scSolSanctumStatueCenterStatueMoved(void)
 {
     ACTOR *statue;
@@ -1215,7 +1239,13 @@ static void scSolSanctumStatueCenterStatueMoved(void)
                     gmFlagSet(FLAG_SOL_SANCTUM_ALL_SEALS_OPEN);
                 }
                 fdScriptWait(40);
+                // "Something clicked!"
                 mnFieldMessageShow(MsgSolSanctumSomethingClicked, 1);
+                // The filled hole is open floor again. The statue's old place, (17, 7) and (18, 7),
+                // stops being a wall: it takes the attributes of (17, 9), floor marked for the cue
+                // that pushes the statue back north, which no longer runs now that it has dropped.
+                // Isaac can walk onto the ledge where it stood, between the crossed beams; a return
+                // after this gives the ledge plain floor instead (scInit).
                 fdMapGridCopyMetatileAttributes(0, 1, 2, 1, 17, 8);
                 fdMapGridCopyMetatileAttributes(17, 9, 2, 1, 17, 7);
             }
@@ -1283,8 +1313,8 @@ static void scSolSanctumStatuePushSoutheastStatue(void)
     scSolSanctumStatueOpenSoutheastSeal();
 }
 
-// Walking into the left beam statue from the west slides it east in front of the center, where it
-// shines its beam.
+// Walking into the left beam statue from the west slides it east beside the sun-disc statue, where
+// it shines its beam.
 static void scSolSanctumStatuePushLeftBeamStatueEast(void)
 {
     scSolSanctumStatuePushStatue(ACTOR_LEFT_BEAM_STATUE, 14, 7, 13, 7);
@@ -1317,7 +1347,8 @@ static void scSolSanctumStatuePushLeftBeamStatueNorth(void)
     }
 }
 
-// Walking into the right beam statue from the east does as the left one.
+// Walking into the right beam statue from the east slides it west beside the sun-disc statue, where
+// it shines its beam.
 static void scSolSanctumStatuePushRightBeamStatueWest(void)
 {
     scSolSanctumStatuePushStatue(ACTOR_RIGHT_BEAM_STATUE, 21, 7, 22, 7);
@@ -1624,81 +1655,27 @@ static void scSolSanctumStatueSayThenWait(Sint32 speaker, Sint32 ticks)
     fdScriptWait(ticks);
 }
 
+// clang-format off
 SCENE_ENTRANCE SolSanctumStatueEntrances[] = {
-    {SOL_SANCTUM_STATUE_FROM_VALE_PLAZA,
-     CONDITION_ALWAYS, 287,
-     0, 176,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS,
-     CONDITION_ALWAYS, 646,
-     0, 329,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_PSYNERGY_STONE,
-     CONDITION_ALWAYS, 647,
-     0, 470,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_LIGHTS_SHOWN,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_DEBUG_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {SOL_SANCTUM_STATUE_FROM_VALE_PLAZA, CONDITION_ALWAYS,
+     287, 0, 176, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS, CONDITION_ALWAYS,
+     646, 0, 329, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_PSYNERGY_STONE, CONDITION_ALWAYS,
+     647, 0, 470, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED, CONDITION_ALWAYS,
+     576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED, CONDITION_ALWAYS,
+     576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_LIGHTS_SHOWN, CONDITION_ALWAYS,
+     576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED, CONDITION_ALWAYS,
+     576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_DEBUG_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS, CONDITION_ALWAYS,
+     576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
+// clang-format on
 
 Uint32 SolSanctumStatueExits[] = {
     SCENE_EXITS(SolSanctumStatue),
@@ -1731,19 +1708,23 @@ ACTOR_PLACE SolSanctumStatueActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         488, 0, 152, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        216, 0, 152, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        216, 0, 152, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         664, 0, 152, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        360, 0, 152, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        360, 0, 152, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         488, 0, 200, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        216, 0, 216, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        216, 0, 216, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         664, 0, 200, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        360, 0, 216, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        360, 0, 216, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_SUN_DISC_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         288, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SUN_DISC, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,

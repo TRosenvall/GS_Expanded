@@ -337,7 +337,7 @@ void btActionOrderSort(BATTLE_ACTION *entries, Sint32 count)
 
             // DEAD: the unit, fetched and not used; the ROM keeps the call.
             gmUnitGetStub(entry->unitId);
-            action = gmAbilityGetDirectStub(gmDjinnGetAbilityIdStub(
+            action = gmAbilityGetDefinitionStub(gmDjinnGetAbilityIdStub(
                 DJINN_COMMAND_ELEMENT(entry->param), DJINN_COMMAND_INDEX(entry->param)));
             if (action->effect == ABILITY_EFFECT_DEFEND
                 || action->effect == ABILITY_EFFECT_TOTAL_DEFENSE
@@ -371,20 +371,19 @@ void btActionOrderSort(BATTLE_ACTION *entries, Sint32 count)
 // consoles agree, and the parent's seed for the turn.
 typedef struct BATTLE_LINK_HEADER
 {
-    Sint32 count; // actions that follow the header
-    // the parent's next gmBattleRandomStub; the child checks its own
-    Sint32 check;
-    Sint32 seed; // the parent's RandomSeed, the turn's battle seed
-    // padding; a header packet carries only the first 20 bytes
-    Uint8  unused[28];
+    Sint32 count;      // actions that follow the header
+    Sint32 check;      // the parent's next gmBattleRandomStub; the child checks its own
+    Sint32 seed;       // the parent's RandWork, the turn's battle seed
+    Uint8  unused[28]; // padding; a header packet carries only the first 20 bytes
 } BATTLE_LINK_HEADER;
 
 // The link sends in packets of 20 bytes (the header is one), and a transfer may take 300 ticks.
 #define LINK_PACKET_BYTES     20
 #define LINK_TRANSFER_TIMEOUT 300
-// The bytes of count actions (16 each, a BATTLE_ACTION), in whole packets.
+// The bytes of count actions, in whole packets.
 #define LINK_ACTIONS_BYTES(count)                                                                  \
-    ((Uint32)((count) * 16 + LINK_PACKET_BYTES - 1) / LINK_PACKET_BYTES * LINK_PACKET_BYTES)
+    ((Uint32)((count) * sizeof(BATTLE_ACTION) + LINK_PACKET_BYTES - 1) / LINK_PACKET_BYTES         \
+     * LINK_PACKET_BYTES)
 
 // Link battle: exchanges the turn's actions with the other console and appends the opponent's,
 // their units and targets seen from this side. Returns how many were received, or -1 when the
@@ -517,6 +516,8 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION *actions, Sint32 count)
 
         action->slot          = battle->opponentSlots[action->unitId];
 
+        // Ties in action order fall the same way on both consoles: the parent's priorities are made
+        // even, the child's odd.
         if (battle->linkSide == 0)
         {
             if (action->priority & 1)
@@ -539,7 +540,7 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION *actions, Sint32 count)
             header->count = count;
             header->check = gmBattleRandomStub();
             IRQ_LOCK(saved);
-            SET_RANDOM_SEED(header->seed = RandomSeed);
+            SET_RANDOM_SEED(header->seed = RandWork);
             IRQ_UNLOCK(saved);
             if (btLinkBattleSendActions() < 0 || btLinkBattleReceiveActions() < 0)
                 goto fail;

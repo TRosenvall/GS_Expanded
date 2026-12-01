@@ -12,20 +12,21 @@
 #include "item_ids.h"
 #include "field/script_inline.h"
 #include "field/field.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "field/actor_script.h"
 #include "game/game.h"
 #include "text/msg_ids.h"
 
 // The ropes Lash ties, the tunnel's and the village's, which stay tied until the party leaves.
-#define FLAG_TUNNEL_ROPE_TIED                   FLAG_SCENE_TEMP_00
-#define FLAG_VILLAGE_ROPE_TIED                  FLAG_SCENE_TEMP_01
+#define FLAG_TUNNEL_ROPE_TIED                   FLAG_SCENE_TEMP(0x00)
+#define FLAG_VILLAGE_ROPE_TIED                  FLAG_SCENE_TEMP(0x01)
 // Frost on the village's puddle, which stays a pillar of ice until the party leaves.
-#define FLAG_VILLAGE_PUDDLE_FROZEN              FLAG_SCENE_TEMP_02
+#define FLAG_VILLAGE_PUDDLE_FROZEN              FLAG_SCENE_TEMP(0x02)
 // Set while the bookshelf leans as Tremor shakes it, so that the chest on it is nudged once each
 // time it comes upright.
-#define FLAG_BOOKSHELF_LEANING                  FLAG_SCENE_TEMP_04
+#define FLAG_BOOKSHELF_LEANING                  FLAG_SCENE_TEMP(0x04)
 
 // Set once the pillar Move pushed onto metatile (40, 13) has dropped into the pit in the village's
 // northern ledge and filled it.
@@ -42,7 +43,7 @@
 // Set once Move has left the vine-covered pillar on metatile (35, 17).
 #define FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED 0x9ef
 // Set while Reveal shows the push button by the closed golden door.
-#define FLAG_MADRA_CATACOMBS_BUTTON_REVEALED    FLAG_SCENE_TEMP_03
+#define FLAG_MADRA_CATACOMBS_BUTTON_REVEALED    FLAG_SCENE_TEMP(0x03)
 
 // The deserted village's actors that its scripts move.
 typedef enum MADRA_CATACOMBS_VILLAGE_ACTOR_ID
@@ -73,11 +74,44 @@ typedef enum MADRA_CATACOMBS_TUNNEL_ACTOR_ID
     ACTOR_MAN_ON_THE_CHAMPAS_CAVE
 } MADRA_CATACOMBS_TUNNEL_ACTOR_ID;
 
-// The far end of the Champa tunnel's upper path, metatile (51, 13): the number of both the tunnel's
-// entrance there and its exit back the way the party came.
+// The ways on within a room's own scene that are no doors: each number is both the exit there and
+// the entrance a way from elsewhere arrives at.
 enum
 {
-    CHAMPA_TUNNEL_UPPER_PATH_END = 8
+    // The Champa tunnel: the south end of the long passage in its west; the cave mouth at the
+    // north-west of the chamber below it, and the chamber's south end; and the cave mouth at the
+    // far end of the upper path, on the ledge in the tunnel's east.
+    CHAMPA_TUNNEL_PASSAGE_SOUTH_END   = 2,
+    CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH = 3,
+    CHAMPA_TUNNEL_CHAMBER_SOUTH_END   = 5,
+    CHAMPA_TUNNEL_UPPER_PATH_END      = 8,
+    // The main hall: the south ends of the storeroom of barrels and jars, of the room of the great
+    // chair and of the room of pits; and the dark doorways in the west and east walls of the hall
+    // of the purple carpet.
+    MAIN_HALL_STOREROOM_SOUTH_END     = 2,
+    MAIN_HALL_CHAIR_ROOM_SOUTH_END    = 3,
+    MAIN_HALL_PIT_ROOM_SOUTH_END      = 8,
+    MAIN_HALL_WEST_DOORWAY            = 11,
+    MAIN_HALL_EAST_DOORWAY            = 12,
+    // The broken building's upper floor: the south ends of the bedroom with the bookshelf, in the
+    // west, and of the bedroom with the crate, in the east.
+    BOOKSHELF_WEST_BEDROOM_SOUTH_END  = 3,
+    BOOKSHELF_EAST_BEDROOM_SOUTH_END  = 4,
+    // Beyond the tablet room's door: the south end of the small room of the chest.
+    TABLET_CHEST_ROOM_SOUTH_END       = 2
+};
+
+// The doors that open as Felix walks north into them, each the number of its exit and of its cells'
+// metatile behavior, leading on within the same room.
+enum
+{
+    // The golden stone door at the end of the main hall's purple carpet.
+    MAIN_HALL_STONE_DOOR     = 9,
+    // The west and east doors of the small hall on the broken building's upper floor.
+    BOOKSHELF_ROOM_WEST_DOOR = 5,
+    BOOKSHELF_ROOM_EAST_DOOR = 6,
+    // The door in the north-west corner of the small room over the drop.
+    TABLET_ROOM_DOOR         = 3
 };
 
 // The metatiles whose cues run the catacombs' scripts.
@@ -96,8 +130,9 @@ typedef enum MADRA_CATACOMBS_METATILE_BEHAVIOR
 #define FLARES_PER_SIDE 5
 
 // The tablet hall's actors: the two halves of the red double door, the brazier flames that flare up
-// down each side as it opens, numbered from the tablet down to the door, and an unseen marker that
-// stands on each flame once they burn.
+// down each side as it opens, numbered from the tablet down to the door, and a marker that stands
+// on each flame once they burn. A marker wears SPRITE_EXCLAMATION_BUBBLE's animation 0, its blank
+// picture, so nothing of it is seen: the lit hall looks the same with the ten markers hidden.
 typedef enum MADRA_CATACOMBS_TABLET_ROOM_ACTOR_ID
 {
     ACTOR_LEFT_DOOR = ACTOR_FIRST_PLACED,
@@ -119,44 +154,31 @@ typedef enum MADRA_CATACOMBS_BOOKSHELF_ACTOR_ID
 struct ACTOR;
 
 extern SCENE_ENTRANCE SceneEntrances[];
-extern SCENE_ENTRANCE MadraCatacombsStoneDoorEntrances[];
-
+extern SCENE_ENTRANCE MadraCatacombsMainHallEntrances[];
 extern SCENE_ENTRANCE MadraCatacombsBookshelfEntrances[];
-
 extern SCENE_REGION   MadraCatacombsLadderRoomRegions[];
-
 extern ACTOR_PLACE    MadraCatacombsPlacements[];
-
-extern ACTOR_PLACE    MadraCatacombsEntrancePlacements[];
-
+extern ACTOR_PLACE    MadraCatacombsVillagePlacements[];
 extern ACTOR_PLACE    MadraCatacombsChampaTunnelPlacements[];
-
 extern ACTOR_PLACE    MadraCatacombsBookshelfPlacements[];
 extern ACTOR_PLACE    MadraCatacombsTabletPlacements[];
-extern CUE            MadraCatacombsEntranceCues[];
+extern CUE            MadraCatacombsVillageCues[];
 extern CUE            MadraCatacombsLaddersCues[];
 extern CUE            MadraCatacombsChampaTunnelCues[];
-extern CUE            MadraCatacombsStoneDoorCues[];
+extern CUE            MadraCatacombsMainHallCues[];
 extern CUE            MadraCatacombsBookshelfCues[];
 extern CUE            MadraCatacombsTabletCues[];
 
 void                  scMadraCatacombsSetUpVillage(void);
-
 void                  scMadraCatacombsSetUpChampaTunnel(void);
-
 void                  scMadraCatacombsSetUpBookshelfRoom(void);
-
 void                  scMadraCatacombsSetUpTabletRoom(void);
-
 extern Sint16         MadraCatacombsPushedPillar[];
 extern Sint16         MadraCatacombsPuddles[];
-
 extern Sint32         MadraCatacombsFlameFlaresUp[];
-
 extern Sint32         MadraCatacombsGreatFlameFlaresUp[];
 extern Sint16         MadraCatacombsVinePillar[];
 extern Sint32         LeaderWalkThroughDoorScript[];
-
 void                  scMadraCatacombsRockChestWithBookshelf(void);
 
 // Arriving in the village from the Champa tunnel's west end once that way is blocked off: Felix
@@ -167,20 +189,18 @@ void                  scMadraCatacombsLeaveBlockedVillage(void);
 
 // Raises each listed actor's metatiles: the shape grid and the metatile flags under it, then lifts
 // the leader if the new terrain is above the leader.
-#include "shared/pillar_raise.h"
-
-#include "shared/pillar_lower_held_metatiles.h"
-
-#include "shared/held_actor_raise_metatile.h"
+#include "shared/pillar_raise.c"
+#include "shared/pillar_lower_held_metatiles.c"
+#include "shared/held_actor_raise_metatile.c"
 
 extern CUE            MadraCatacombsCues[];
 
-void                  scMadraCatacombsSetUpStoneDoorRoom(void);
+void                  scMadraCatacombsSetUpMainHall(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
-    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_STONE_DOOR)
-        return MadraCatacombsStoneDoorEntrances;
+    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_MAIN_HALL)
+        return MadraCatacombsMainHallEntrances;
     if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_BOOKSHELF)
         return MadraCatacombsBookshelfEntrances;
     return SceneEntrances;
@@ -202,8 +222,8 @@ const Uint32 *scGetExits(void)
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_ENTRANCE)
-        return MadraCatacombsEntrancePlacements;
+    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_VILLAGE)
+        return MadraCatacombsVillagePlacements;
     if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_CHAMPA_TUNNEL)
         return MadraCatacombsChampaTunnelPlacements;
     if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_BOOKSHELF)
@@ -215,14 +235,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 const CUE *scGetCues(void)
 {
-    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_ENTRANCE)
-        return MadraCatacombsEntranceCues;
+    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_VILLAGE)
+        return MadraCatacombsVillageCues;
     if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_LADDERS)
         return MadraCatacombsLaddersCues;
     if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_CHAMPA_TUNNEL)
         return MadraCatacombsChampaTunnelCues;
-    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_STONE_DOOR)
-        return MadraCatacombsStoneDoorCues;
+    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_MAIN_HALL)
+        return MadraCatacombsMainHallCues;
     if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_BOOKSHELF)
         return MadraCatacombsBookshelfCues;
     if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_TABLET)
@@ -244,7 +264,7 @@ void scMadraCatacombsTryLockedDoor(void)
     fdScriptEnd();
 }
 
-#include "shared/actor_drop_and_wait.h"
+#include "shared/actor_drop_and_wait.c"
 
 // Felix Moves the pillar on the village's northern ledge one metatile east, off the edge (onto
 // metatile (40, 13)): it drops into the pit there and fills it, its top level with the ledge, so
@@ -298,10 +318,10 @@ void scMadraCatacombsFreezePuddle(void)
 
 void scMadraCatacombsLightFlames(void);
 
-// Felix uses the Ruin Key at the red double door down the stairs (metatiles (9,
-// 22) and (10, 22)): the two halves rumble apart, the camera climbs the hall
-// beyond to Moloch's tablet, and the braziers down both sides flare up in pairs from the door
-// upwards, the two great pairs by the tablet last. The key is used up.
+// Felix uses the Ruin Key at the red double door down the stairs (metatiles (9, 22) and (10, 22)):
+// the two halves rumble apart, the camera climbs the hall beyond to Moloch's tablet, and the
+// braziers down both sides flare up in pairs from the door upwards, the two great pairs by the
+// tablet last. The key is used up.
 void scMadraCatacombsUnlockWithRuinKey(void)
 {
     ACTOR *left  = fdActorGetById(ACTOR_LEFT_DOOR);
@@ -396,6 +416,9 @@ void scMadraCatacombsHearEyesOfTruth(void)
         fdMapGridCopyMetatilesTo(72, 63, 36, 38, 1, 2);
         fdScriptWait(40);
         fdScriptPlaySound(SE_THUMP);
+        // The golden door slides open in three pictures, drawn on map layer 1, whose cell (97, 39)
+        // stands over the map's (33, 39); then its cells take those of (33, 37), two rows north, so
+        // the party can walk through.
         fdMapGridCopyMetatilesTo(71, 66, 97, 39, 2, 2);
         sySynch(2);
         fdMapGridCopyMetatilesTo(73, 66, 97, 39, 2, 2);
@@ -546,7 +569,7 @@ void scMadraCatacombsEnterDoor(void)
     FIELD_STATE        *state = RamHeapSlots->fieldState;
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
     ACTOR              *actor;
-    Sint32              metatile;
+    Sint32              pixelX;
 
     actor = fdActorGetById(party->leaderActorId);
     fdScriptStart();
@@ -554,9 +577,9 @@ void scMadraCatacombsEnterDoor(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorSetAnimation(party->leaderActorId, ANIM_WALK);
     fdActorSetSpeed(party->leaderActorId, 0.5);
-    metatile = FIXEDtoINT(actor->x.fixed);
+    pixelX = FIXEDtoINT(actor->x.fixed);
     fdActorSetMoveTarget(actor,
-                         toFIXED(8 - metatile % MAPGRID_METATILE_PIXELS) + actor->x.fixed,
+                         toFIXED(8 - pixelX % MAPGRID_METATILE_PIXELS) + actor->x.fixed,
                          actor->y.fixed,
                          actor->z.fixed);
     scFieldActorWaitForMove(actor);
@@ -577,7 +600,7 @@ void scMadraCatacombsOpenDoorAndEnter(
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor;
-    Sint32       metatile;
+    Sint32       pixelX;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -590,10 +613,10 @@ void scMadraCatacombsOpenDoorAndEnter(
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     if (width == 1)
     {
-        actor    = fdActorGetById(MainRoutineStateWork.leaderActorId);
-        metatile = FIXEDtoINT(actor->x.fixed);
+        actor  = fdActorGetById(MainRoutineStateWork.leaderActorId);
+        pixelX = FIXEDtoINT(actor->x.fixed);
         fdActorSetMoveTarget(actor,
-                             toFIXED(8 - metatile % MAPGRID_METATILE_PIXELS) + actor->x.fixed,
+                             toFIXED(8 - pixelX % MAPGRID_METATILE_PIXELS) + actor->x.fixed,
                              actor->y.fixed,
                              actor->z.fixed);
         scFieldActorWaitForMove(actor);
@@ -655,19 +678,20 @@ void scMadraCatacombsOpenTabletRoomDoor(void)
     }
 
 DEFINE_LEAVE_BLOCKED_WAY(scMadraCatacombsLeaveBlockedVillage,
-                         MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST)
+                         MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST)
 
 DEFINE_LEAVE_BLOCKED_WAY(scMadraCatacombsLeaveBlockedTunnel, CHAMPA_TUNNEL_UPPER_PATH_END)
 
 Sint32 scInit(void)
 {
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 4);
-    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_ENTRANCE)
+    FieldStateWork->transition =
+        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+    if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_VILLAGE)
         scMadraCatacombsSetUpVillage();
     else if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_CHAMPA_TUNNEL)
         scMadraCatacombsSetUpChampaTunnel();
-    else if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_STONE_DOOR)
-        scMadraCatacombsSetUpStoneDoorRoom();
+    else if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_MAIN_HALL)
+        scMadraCatacombsSetUpMainHall();
     else if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_BOOKSHELF)
         scMadraCatacombsSetUpBookshelfRoom();
     else if (MainRoutineStateWork.next == SCENE_MADRA_CATACOMBS_TABLET)
@@ -715,7 +739,7 @@ void scMadraCatacombsSetUpVillage(void)
         fdMapGridCopyMetatilesTo(82, 74, 116, 16, 5, 3);
         fdMapGridCopyMetatileAttributes(52, 11, 5, 1, 52, 18);
         if (MainRoutineStateWork.entrance
-            == MADRA_CATACOMBS_ENTRANCE_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST)
+            == MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST)
             scMadraCatacombsLeaveBlockedVillage();
         else
             sySynch(10);
@@ -744,7 +768,7 @@ void scMadraCatacombsSetUpChampaTunnel(void)
 
 // Sets up the broken building's ground floor, below the bookshelf: the chest with the Ruin Key is
 // there only once Tremor has shaken it down.
-void scMadraCatacombsSetUpStoneDoorRoom(void)
+void scMadraCatacombsSetUpMainHall(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_CATACOMBS_CHEST_FELL) == 0)
         fdActorSetPos(ACTOR_FALLEN_CHEST, 0, 0);
@@ -844,35 +868,41 @@ Sint32 MadraCatacombsGreatFlameFlaresUp[] = {
     SC_END,
 };
 
-// The plain stone pillar Move pushes, ended by -1.
+// The plain stone pillar Move pushes.
 Sint16 MadraCatacombsPushedPillar[] = {
-    ACTOR_PUSHED_PILLAR, -1,
+    ACTOR_PUSHED_PILLAR, ACTOR_LIST_END,
 };
 
 // The puddle Frost freezes into a pillar, with its flag.
 Sint16 MadraCatacombsPuddles[] = {
-    ACTOR_VILLAGE_PUDDLE, FLAG_VILLAGE_PUDDLE_FROZEN, -1,
+    ACTOR_VILLAGE_PUDDLE, FLAG_VILLAGE_PUDDLE_FROZEN, ACTOR_LIST_END,
 };
 
-// The vine-covered pillar Move pushes, ended by -1.
+// The vine-covered pillar Move pushes.
 Sint16 MadraCatacombsVinePillar[] = {
-    ACTOR_VINE_PILLAR, -1, 0,
+    ACTOR_VINE_PILLAR, ACTOR_LIST_END, 0,
 };
 
 #include "shared/scene_entrances_default.c"
 
-// The entrances of the stone door's room.
-SCENE_ENTRANCE MadraCatacombsStoneDoorEntrances[] = {
-    {3, CONDITION_ALWAYS, 512, 0, 224, FACING_NORTH, 0, 392, 40, 632, 280, 0},
+// Through the golden stone door, the party comes out facing north at the south end of the room of
+// the great chair, the camera kept within that room.
+SCENE_ENTRANCE MadraCatacombsMainHallEntrances[] = {
+    {MAIN_HALL_CHAIR_ROOM_SOUTH_END, CONDITION_ALWAYS,
+     512, 0, 224, FACING_NORTH, 0, 392, 40, 632, 280, 0},
     {SCENE_TABLE_END},
 };
 
-// The entrances of the bookshelf room.
+// The ways into the small hall of the broken building's upper floor, the camera kept within the
+// hall: back out of the west and east bedrooms through their doors, up from the main hall, and in
+// from the village.
 SCENE_ENTRANCE MadraCatacombsBookshelfEntrances[] = {
-    {5, CONDITION_ALWAYS, 728, 0, 88, FACING_SOUTH, 0, 680, 32, 920, 192, 0},
-    {6, CONDITION_ALWAYS, 872, 0, 88, FACING_SOUTH, 0, 680, 32, 920, 192, 0},
-    {7, CONDITION_ALWAYS, 872, 0, 120, FACING_EAST, 0, 680, 32, 920, 192, 0},
-    {8, CONDITION_ALWAYS, 792, 0, 152, FACING_NORTH, 0, 680, 32, 920, 192, 0},
+    {BOOKSHELF_ROOM_WEST_DOOR, CONDITION_ALWAYS, 728, 0, 88, FACING_SOUTH, 0, 680, 32, 920, 192, 0},
+    {BOOKSHELF_ROOM_EAST_DOOR, CONDITION_ALWAYS, 872, 0, 88, FACING_SOUTH, 0, 680, 32, 920, 192, 0},
+    {MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_MAIN_HALL_SOUTH, CONDITION_ALWAYS,
+     872, 0, 120, FACING_EAST, 0, 680, 32, 920, 192, 0},
+    {MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_VILLAGE, CONDITION_ALWAYS,
+     792, 0, 152, FACING_NORTH, 0, 680, 32, 920, 192, 0},
     {SCENE_TABLE_END},
 };
 
@@ -884,54 +914,114 @@ SCENE_REGION MadraCatacombsLadderRoomRegions[] = {
 };
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(MadraCatacombsEntrance),
-    SCENE_EXIT(MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_BOOKSHELF, MadraCatacombsBookshelf, MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_ENTRANCE),
-    SCENE_EXIT(MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_STONE_DOOR_NORTH, MadraCatacombsStoneDoor, MADRA_CATACOMBS_STONE_DOOR_FROM_MADRA_CATACOMBS_ENTRANCE_NORTH),
-    SCENE_EXIT(MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST, MadraCatacombsChampaTunnel, MADRA_CATACOMBS_CHAMPA_TUNNEL_FROM_MADRA_CATACOMBS_ENTRANCE_WEST),
-    SCENE_EXIT(MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_STONE_DOOR_SOUTH, MadraCatacombsStoneDoor, MADRA_CATACOMBS_STONE_DOOR_FROM_MADRA_CATACOMBS_ENTRANCE_SOUTH),
-    SCENE_EXIT(MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST, MadraCatacombsChampaTunnel, MADRA_CATACOMBS_CHAMPA_TUNNEL_FROM_MADRA_CATACOMBS_ENTRANCE_EAST),
+    SCENE_EXITS(MadraCatacombsVillage),
+    SCENE_EXIT(MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_BOOKSHELF,
+               MadraCatacombsBookshelf,
+               MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_VILLAGE),
+    SCENE_EXIT(MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_MAIN_HALL_NORTH,
+               MadraCatacombsMainHall,
+               MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_VILLAGE_NORTH),
+    SCENE_EXIT(MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST,
+               MadraCatacombsChampaTunnel,
+               MADRA_CATACOMBS_CHAMPA_TUNNEL_FROM_MADRA_CATACOMBS_VILLAGE_WEST),
+    SCENE_EXIT(MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_MAIN_HALL_SOUTH,
+               MadraCatacombsMainHall,
+               MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_VILLAGE_SOUTH),
+    SCENE_EXIT(MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST,
+               MadraCatacombsChampaTunnel,
+               MADRA_CATACOMBS_CHAMPA_TUNNEL_FROM_MADRA_CATACOMBS_VILLAGE_EAST),
     SCENE_EXITS(MadraCatacombsLadders),
-    SCENE_EXIT(MADRA_CATACOMBS_LADDERS_TO_MADRA_WEST, Madra, MADRA_FROM_MADRA_CATACOMBS_LADDERS_WEST),
-    SCENE_EXIT(MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH, MadraCatacombsChampaTunnel, MADRA_CATACOMBS_CHAMPA_TUNNEL_FROM_MADRA_CATACOMBS_LADDERS_NORTH),
-    SCENE_EXIT(MADRA_CATACOMBS_LADDERS_TO_MADRA_EAST, Madra, MADRA_FROM_MADRA_CATACOMBS_LADDERS_EAST),
-    SCENE_EXIT(MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH, MadraCatacombsChampaTunnel, MADRA_CATACOMBS_CHAMPA_TUNNEL_FROM_MADRA_CATACOMBS_LADDERS_SOUTH),
+    SCENE_EXIT(MADRA_CATACOMBS_LADDERS_TO_MADRA_WEST,
+               Madra,
+               MADRA_FROM_MADRA_CATACOMBS_LADDERS_WEST),
+    SCENE_EXIT(MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH,
+               MadraCatacombsChampaTunnel,
+               MADRA_CATACOMBS_CHAMPA_TUNNEL_FROM_MADRA_CATACOMBS_LADDERS_NORTH),
+    SCENE_EXIT(MADRA_CATACOMBS_LADDERS_TO_MADRA_EAST,
+               Madra,
+               MADRA_FROM_MADRA_CATACOMBS_LADDERS_EAST),
+    SCENE_EXIT(MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH,
+               MadraCatacombsChampaTunnel,
+               MADRA_CATACOMBS_CHAMPA_TUNNEL_FROM_MADRA_CATACOMBS_LADDERS_SOUTH),
     SCENE_EXITS(MadraCatacombsChampaTunnel),
-    SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_ENTRANCE_WEST, MadraCatacombsEntrance, MADRA_CATACOMBS_ENTRANCE_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST),
-    SCENE_EXIT(2, MadraCatacombsChampaTunnel, 3),
-    SCENE_EXIT(3, MadraCatacombsChampaTunnel, 2),
-    SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_SOUTH, MadraCatacombsLadders, MADRA_CATACOMBS_LADDERS_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH),
-    SCENE_EXIT(5, MadraCatacombsChampaTunnel, 8),
-    SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_ENTRANCE_EAST, MadraCatacombsEntrance, MADRA_CATACOMBS_ENTRANCE_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST),
-    SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_NORTH, MadraCatacombsLadders, MADRA_CATACOMBS_LADDERS_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH),
-    SCENE_EXIT(8, MadraCatacombsChampaTunnel, 5),
-    SCENE_EXITS(MadraCatacombsStoneDoor),
-    SCENE_EXIT(MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST, MadraCatacombsBookshelf, MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_STONE_DOOR_NORTHWEST),
-    SCENE_EXIT(2, MadraCatacombsStoneDoor, 11),
-    SCENE_EXIT(3, MadraCatacombsStoneDoor, 9),
-    SCENE_EXIT(MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_EAST, MadraCatacombsBookshelf, MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_STONE_DOOR_EAST),
-    SCENE_EXIT(MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_TABLET_EAST, MadraCatacombsTablet, MADRA_CATACOMBS_TABLET_FROM_MADRA_CATACOMBS_STONE_DOOR_EAST),
-    SCENE_EXIT(MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_TABLET_WEST, MadraCatacombsTablet, MADRA_CATACOMBS_TABLET_FROM_MADRA_CATACOMBS_STONE_DOOR_WEST),
-    SCENE_EXIT(MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_ENTRANCE_NORTH, MadraCatacombsEntrance, MADRA_CATACOMBS_ENTRANCE_FROM_MADRA_CATACOMBS_STONE_DOOR_NORTH),
-    SCENE_EXIT(8, MadraCatacombsStoneDoor, 12),
-    SCENE_EXIT(9, MadraCatacombsStoneDoor, 3),
-    SCENE_EXIT(MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH, MadraCatacombsBookshelf, MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_STONE_DOOR_SOUTH),
-    SCENE_EXIT(11, MadraCatacombsStoneDoor, 2),
-    SCENE_EXIT(12, MadraCatacombsStoneDoor, 8),
-    SCENE_EXIT(MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_ENTRANCE_SOUTH, MadraCatacombsEntrance, MADRA_CATACOMBS_ENTRANCE_FROM_MADRA_CATACOMBS_STONE_DOOR_SOUTH),
+    SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_WEST,
+               MadraCatacombsVillage,
+               MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST),
+    SCENE_EXIT(CHAMPA_TUNNEL_PASSAGE_SOUTH_END, MadraCatacombsChampaTunnel,
+               CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH),
+    SCENE_EXIT(CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH, MadraCatacombsChampaTunnel,
+               CHAMPA_TUNNEL_PASSAGE_SOUTH_END),
+    SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_SOUTH,
+               MadraCatacombsLadders,
+               MADRA_CATACOMBS_LADDERS_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH),
+    SCENE_EXIT(CHAMPA_TUNNEL_CHAMBER_SOUTH_END, MadraCatacombsChampaTunnel,
+               CHAMPA_TUNNEL_UPPER_PATH_END),
+    SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_EAST,
+               MadraCatacombsVillage,
+               MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST),
+    SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_NORTH,
+               MadraCatacombsLadders,
+               MADRA_CATACOMBS_LADDERS_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH),
+    SCENE_EXIT(CHAMPA_TUNNEL_UPPER_PATH_END, MadraCatacombsChampaTunnel,
+               CHAMPA_TUNNEL_CHAMBER_SOUTH_END),
+    SCENE_EXITS(MadraCatacombsMainHall),
+    SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST,
+               MadraCatacombsBookshelf,
+               MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_MAIN_HALL_NORTHWEST),
+    SCENE_EXIT(MAIN_HALL_STOREROOM_SOUTH_END, MadraCatacombsMainHall, MAIN_HALL_WEST_DOORWAY),
+    SCENE_EXIT(MAIN_HALL_CHAIR_ROOM_SOUTH_END, MadraCatacombsMainHall, MAIN_HALL_STONE_DOOR),
+    SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_EAST,
+               MadraCatacombsBookshelf,
+               MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_MAIN_HALL_EAST),
+    SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_TABLET_EAST,
+               MadraCatacombsTablet,
+               MADRA_CATACOMBS_TABLET_FROM_MADRA_CATACOMBS_MAIN_HALL_EAST),
+    SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_TABLET_WEST,
+               MadraCatacombsTablet,
+               MADRA_CATACOMBS_TABLET_FROM_MADRA_CATACOMBS_MAIN_HALL_WEST),
+    SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_NORTH,
+               MadraCatacombsVillage,
+               MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_MAIN_HALL_NORTH),
+    SCENE_EXIT(MAIN_HALL_PIT_ROOM_SOUTH_END, MadraCatacombsMainHall, MAIN_HALL_EAST_DOORWAY),
+    SCENE_EXIT(MAIN_HALL_STONE_DOOR, MadraCatacombsMainHall, MAIN_HALL_CHAIR_ROOM_SOUTH_END),
+    SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH,
+               MadraCatacombsBookshelf,
+               MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_MAIN_HALL_SOUTH),
+    SCENE_EXIT(MAIN_HALL_WEST_DOORWAY, MadraCatacombsMainHall, MAIN_HALL_STOREROOM_SOUTH_END),
+    SCENE_EXIT(MAIN_HALL_EAST_DOORWAY, MadraCatacombsMainHall, MAIN_HALL_PIT_ROOM_SOUTH_END),
+    SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_SOUTH,
+               MadraCatacombsVillage,
+               MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_MAIN_HALL_SOUTH),
     SCENE_EXITS(MadraCatacombsBookshelf),
-    SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_NORTHWEST, MadraCatacombsStoneDoor, MADRA_CATACOMBS_STONE_DOOR_FROM_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST),
-    SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_EAST, MadraCatacombsStoneDoor, MADRA_CATACOMBS_STONE_DOOR_FROM_MADRA_CATACOMBS_BOOKSHELF_EAST),
-    SCENE_EXIT(3, MadraCatacombsBookshelf, 5),
-    SCENE_EXIT(4, MadraCatacombsBookshelf, 6),
-    SCENE_EXIT(5, MadraCatacombsBookshelf, 3),
-    SCENE_EXIT(6, MadraCatacombsBookshelf, 4),
-    SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_SOUTH, MadraCatacombsStoneDoor, MADRA_CATACOMBS_STONE_DOOR_FROM_MADRA_CATACOMBS_BOOKSHELF_SOUTH),
-    SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_ENTRANCE, MadraCatacombsEntrance, MADRA_CATACOMBS_ENTRANCE_FROM_MADRA_CATACOMBS_BOOKSHELF),
+    SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_NORTHWEST,
+               MadraCatacombsMainHall,
+               MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST),
+    SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_EAST,
+               MadraCatacombsMainHall,
+               MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_BOOKSHELF_EAST),
+    SCENE_EXIT(BOOKSHELF_WEST_BEDROOM_SOUTH_END, MadraCatacombsBookshelf,
+               BOOKSHELF_ROOM_WEST_DOOR),
+    SCENE_EXIT(BOOKSHELF_EAST_BEDROOM_SOUTH_END, MadraCatacombsBookshelf,
+               BOOKSHELF_ROOM_EAST_DOOR),
+    SCENE_EXIT(BOOKSHELF_ROOM_WEST_DOOR, MadraCatacombsBookshelf,
+               BOOKSHELF_WEST_BEDROOM_SOUTH_END),
+    SCENE_EXIT(BOOKSHELF_ROOM_EAST_DOOR, MadraCatacombsBookshelf,
+               BOOKSHELF_EAST_BEDROOM_SOUTH_END),
+    SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_SOUTH,
+               MadraCatacombsMainHall,
+               MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_BOOKSHELF_SOUTH),
+    SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_VILLAGE,
+               MadraCatacombsVillage,
+               MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_BOOKSHELF),
     SCENE_EXITS(MadraCatacombsTablet),
-    SCENE_EXIT(MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_STONE_DOOR_WEST, MadraCatacombsStoneDoor, MADRA_CATACOMBS_STONE_DOOR_FROM_MADRA_CATACOMBS_TABLET_WEST),
-    SCENE_EXIT(2, MadraCatacombsTablet, 3),
-    SCENE_EXIT(3, MadraCatacombsTablet, 2),
-    SCENE_EXIT(MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_STONE_DOOR_EAST, MadraCatacombsStoneDoor, MADRA_CATACOMBS_STONE_DOOR_FROM_MADRA_CATACOMBS_TABLET_EAST),
+    SCENE_EXIT(MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_WEST,
+               MadraCatacombsMainHall,
+               MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_TABLET_WEST),
+    SCENE_EXIT(TABLET_CHEST_ROOM_SOUTH_END, MadraCatacombsTablet, TABLET_ROOM_DOOR),
+    SCENE_EXIT(TABLET_ROOM_DOOR, MadraCatacombsTablet, TABLET_CHEST_ROOM_SOUTH_END),
+    SCENE_EXIT(MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_EAST,
+               MadraCatacombsMainHall,
+               MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_TABLET_EAST),
     SCENE_EXITS_END,
 };
 
@@ -940,55 +1030,89 @@ ACTOR_PLACE MadraCatacombsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The actors placed in the catacombs' entrance.
-ACTOR_PLACE MadraCatacombsEntrancePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_VINE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 552, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 584, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 632, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 696, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
+// The deserted village's actors (MADRA_CATACOMBS_VILLAGE_ACTOR_ID).
+ACTOR_PLACE MadraCatacombsVillagePlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_VINE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        552, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        584, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        488, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        632, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        696, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-// The actors placed in the Champa tunnel.
+// The Champa tunnel's actors (MADRA_CATACOMBS_TUNNEL_ACTOR_ID).
 ACTOR_PLACE MadraCatacombsChampaTunnelPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 776, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 696, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 794, 0, 236, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        776, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        696, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        794, 0, 236, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
-// The actors placed in the bookshelf room.
+// The bookshelf Tremor rocks; the chest on top of it is the map's first treasure spot
+// (ACTOR_SHELF_CHEST).
 ACTOR_PLACE MadraCatacombsBookshelfPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_BOOKSHELF, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 202, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BOOKSHELF, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        202, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-// The actors placed in the tablet room.
+// The tablet hall's actors (MADRA_CATACOMBS_TABLET_ROOM_ACTOR_ID): the flames and their markers
+// stand nowhere until the braziers are lit.
 ACTOR_PLACE MadraCatacombsTabletPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_STONE_DOOR_HALF, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 150, 0, 366, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_DOOR_HALF, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 170, 0, 366, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_DOOR_HALF, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        150, 0, 366, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_DOOR_HALF, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        170, 0, 366, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -997,35 +1121,70 @@ CUE MadraCatacombsCues[] = {
     {CUE_TABLE_END},
 };
 
-// The cues of the catacombs' entrance.
-CUE MadraCatacombsEntranceCues[] = {
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_BOOKSHELF, CONDITION_ALWAYS, SCRIPT_REF(scMadraCatacombsEnterDoor)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_STONE_DOOR_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scMadraCatacombsEnterDoor)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST, CONDITION_ALWAYS, SCRIPT_REF(scMadraCatacombsEnterDoor)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_STONE_DOOR_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scMadraCatacombsEnterDoor)},
-    {CUE_EXIT, MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST, CONDITION_ALWAYS, MADRA_CATACOMBS_ENTRANCE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST},
+// The cues of the deserted village.
+CUE MadraCatacombsVillageCues[] = {
+    {STEP_CUE_WALKING_INTO(FACING_NORTH),
+     MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_BOOKSHELF, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraCatacombsEnterDoor)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH),
+     MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_MAIN_HALL_NORTH, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraCatacombsEnterDoor)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH),
+     MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraCatacombsEnterDoor)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH),
+     MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_MAIN_HALL_SOUTH, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraCatacombsEnterDoor)},
+    {CUE_EXIT,
+     MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_VILLAGE_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_VILLAGE_ROPE_LOW_POST, FLAG_VILLAGE_ROPE_TIED, 0},
-    // A pushed cue answers whatever metatile is pushed against
-
-    // (fdFindCue): its 10 is never compared.
-    {CUE_PUSHED, 10, FLAG_MADRA_CATACOMBS_HOLE_FILLED, SCRIPT_REF(scMadraCatacombsDropPillarIntoHole)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_HOLE_PILLAR, FLAG_MADRA_CATACOMBS_HOLE_FILLED, SCRIPT_REF(scMadraCatacombsDropPillarIntoHole)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PUSHED_PILLAR, FLAG_MADRA_CATACOMBS_PILLAR_PLACED, SCRIPT_REF(scMadraCatacombsStartMovingPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PUSHED_PILLAR, FLAG_MADRA_CATACOMBS_PILLAR_PLACED, SCRIPT_REF(scMadraCatacombsFinishMovingPushedPillar)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_MADRA_CATACOMBS_VINE_PILLAR_PUSH, FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED, SCRIPT_REF(scMadraCatacombsPushVinePillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_VINE_PILLAR, FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED, SCRIPT_REF(scMadraCatacombsStartMovingVinePillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VINE_PILLAR, FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED, SCRIPT_REF(scMadraCatacombsFinishMovingVinePillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_VILLAGE_PUDDLE, FLAG_VILLAGE_PUDDLE_FROZEN, SCRIPT_REF(scMadraCatacombsFreezePuddle)},
-    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scMadraCatacombsRevealButton)},
-    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scMadraCatacombsHideButton)},
-    {EXAMINE_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_MADRA_CATACOMBS_BUTTON_WALL, CONDITION_ALWAYS, SCRIPT_REF(scMadraCatacombsHearEyesOfTruth)},
+    // A pushed cue answers whatever metatile is pushed against (fdFindCue): its 10 is never
+    // compared.
+    {CUE_PUSHED,
+     10, FLAG_MADRA_CATACOMBS_HOLE_FILLED,
+     SCRIPT_REF(scMadraCatacombsDropPillarIntoHole)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_HOLE_PILLAR, FLAG_MADRA_CATACOMBS_HOLE_FILLED,
+     SCRIPT_REF(scMadraCatacombsDropPillarIntoHole)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PUSHED_PILLAR, FLAG_MADRA_CATACOMBS_PILLAR_PLACED,
+     SCRIPT_REF(scMadraCatacombsStartMovingPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PUSHED_PILLAR, FLAG_MADRA_CATACOMBS_PILLAR_PLACED,
+     SCRIPT_REF(scMadraCatacombsFinishMovingPushedPillar)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST),
+     METATILE_BEHAVIOR_MADRA_CATACOMBS_VINE_PILLAR_PUSH, FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED,
+     SCRIPT_REF(scMadraCatacombsPushVinePillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_VINE_PILLAR, FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED,
+     SCRIPT_REF(scMadraCatacombsStartMovingVinePillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_VINE_PILLAR, FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED,
+     SCRIPT_REF(scMadraCatacombsFinishMovingVinePillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST),
+     ACTOR_VILLAGE_PUDDLE, FLAG_VILLAGE_PUDDLE_FROZEN,
+     SCRIPT_REF(scMadraCatacombsFreezePuddle)},
+    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS),
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraCatacombsRevealButton)},
+    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES),
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraCatacombsHideButton)},
+    {EXAMINE_CUE_FACING(FACING_NORTH),
+     METATILE_BEHAVIOR_MADRA_CATACOMBS_BUTTON_WALL, CONDITION_ALWAYS,
+     SCRIPT_REF(scMadraCatacombsHearEyesOfTruth)},
     {CUE_TABLE_END},
 };
 
 // The cues of the ladder room.
 CUE MadraCatacombsLaddersCues[] = {
-    {CUE_EXIT, MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH, CONDITION_ALWAYS, MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH},
-    {CUE_EXIT, MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH, CONDITION_ALWAYS, MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH},
+    {CUE_EXIT,
+     MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH},
+    {CUE_EXIT,
+     MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_LADDERS_TO_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH},
     {CUE_TABLE_END},
 };
 // clang-format on
@@ -1033,17 +1192,19 @@ CUE MadraCatacombsLaddersCues[] = {
 // The cues of the Champa tunnel.
 CUE MadraCatacombsChampaTunnelCues[] = {
     {CUE_EXIT,
-     MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_ENTRANCE_WEST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_ENTRANCE_WEST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
+     MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_WEST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_WEST},
+    {CUE_EXIT, CHAMPA_TUNNEL_PASSAGE_SOUTH_END, CONDITION_ALWAYS, CHAMPA_TUNNEL_PASSAGE_SOUTH_END},
+    {CUE_EXIT,
+     CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH, CONDITION_ALWAYS,
+     CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH},
     {CUE_EXIT,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_SOUTH, CONDITION_ALWAYS,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_SOUTH},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
+    {CUE_EXIT, CHAMPA_TUNNEL_CHAMBER_SOUTH_END, CONDITION_ALWAYS, CHAMPA_TUNNEL_CHAMBER_SOUTH_END},
     {CUE_EXIT,
-     MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_ENTRANCE_EAST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_ENTRANCE_EAST},
+     MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_EAST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_EAST},
     {CUE_EXIT,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_NORTH, CONDITION_ALWAYS,
      MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_NORTH},
@@ -1056,62 +1217,66 @@ CUE MadraCatacombsChampaTunnelCues[] = {
     {CUE_TABLE_END},
 };
 
-// The cues of the stone door's room.
-CUE MadraCatacombsStoneDoorCues[] = {
+// The cues of the main hall.
+CUE MadraCatacombsMainHallCues[] = {
     {CUE_EXIT,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST},
+    {CUE_EXIT, MAIN_HALL_STOREROOM_SOUTH_END, CONDITION_ALWAYS, MAIN_HALL_STOREROOM_SOUTH_END},
+    {CUE_EXIT, MAIN_HALL_CHAIR_ROOM_SOUTH_END, CONDITION_ALWAYS, MAIN_HALL_CHAIR_ROOM_SOUTH_END},
     {CUE_EXIT,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_EAST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_EAST},
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_EAST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_EAST},
     {CUE_EXIT,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_TABLET_EAST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_TABLET_EAST},
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_TABLET_EAST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_TABLET_EAST},
     {CUE_EXIT,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_TABLET_WEST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_TABLET_WEST},
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_TABLET_WEST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_TABLET_WEST},
     {CUE_EXIT,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_ENTRANCE_NORTH, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_ENTRANCE_NORTH},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_NORTH, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_NORTH},
+    {CUE_EXIT, MAIN_HALL_PIT_ROOM_SOUTH_END, CONDITION_ALWAYS, MAIN_HALL_PIT_ROOM_SOUTH_END},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     9, CONDITION_ALWAYS,
+     MAIN_HALL_STONE_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraCatacombsOpenStoneDoor)},
     {CUE_EXIT,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH},
+    {CUE_EXIT, MAIN_HALL_WEST_DOORWAY, CONDITION_ALWAYS, MAIN_HALL_WEST_DOORWAY},
+    {CUE_EXIT, MAIN_HALL_EAST_DOORWAY, CONDITION_ALWAYS, MAIN_HALL_EAST_DOORWAY},
     {CUE_EXIT,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_ENTRANCE_SOUTH, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_STONE_DOOR_TO_MADRA_CATACOMBS_ENTRANCE_SOUTH},
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_SOUTH, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_SOUTH},
     {CUE_TABLE_END},
 };
 
 // The cues of the bookshelf room.
 CUE MadraCatacombsBookshelfCues[] = {
     {CUE_EXIT,
-     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_NORTHWEST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_NORTHWEST},
+     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_NORTHWEST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_NORTHWEST},
     {CUE_EXIT,
-     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_EAST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_EAST},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
+     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_EAST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_EAST},
+    {CUE_EXIT,
+     BOOKSHELF_WEST_BEDROOM_SOUTH_END, CONDITION_ALWAYS,
+     BOOKSHELF_WEST_BEDROOM_SOUTH_END},
+    {CUE_EXIT,
+     BOOKSHELF_EAST_BEDROOM_SOUTH_END, CONDITION_ALWAYS,
+     BOOKSHELF_EAST_BEDROOM_SOUTH_END},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     5, CONDITION_ALWAYS,
+     BOOKSHELF_ROOM_WEST_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraCatacombsOpenBookshelfRoomWestDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     6, CONDITION_ALWAYS,
+     BOOKSHELF_ROOM_EAST_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraCatacombsOpenBookshelfRoomEastDoor)},
     {CUE_EXIT,
-     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_SOUTH, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_STONE_DOOR_SOUTH},
+     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_SOUTH, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_SOUTH},
     {CUE_EXIT,
-     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_ENTRANCE, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_ENTRANCE},
+     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_VILLAGE, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_VILLAGE},
     {PSYNERGY_ON_ACTOR(ABILITY_TREMOR),
      ACTOR_BOOKSHELF, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraCatacombsShakeBookshelf)},
@@ -1121,15 +1286,15 @@ CUE MadraCatacombsBookshelfCues[] = {
 // The cues of the tablet room.
 CUE MadraCatacombsTabletCues[] = {
     {CUE_EXIT,
-     MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_STONE_DOOR_WEST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_STONE_DOOR_WEST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
+     MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_WEST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_WEST},
+    {CUE_EXIT, TABLET_CHEST_ROOM_SOUTH_END, CONDITION_ALWAYS, TABLET_CHEST_ROOM_SOUTH_END},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     3, CONDITION_ALWAYS,
+     TABLET_ROOM_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraCatacombsOpenTabletRoomDoor)},
     {CUE_EXIT,
-     MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_STONE_DOOR_EAST, CONDITION_ALWAYS,
-     MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_STONE_DOOR_EAST},
+     MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_EAST, CONDITION_ALWAYS,
+     MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_EAST},
     {USE_ITEM(ITEM_RUIN_KEY),
      METATILE_BEHAVIOR_MADRA_CATACOMBS_TABLET_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraCatacombsUnlockWithRuinKey)},

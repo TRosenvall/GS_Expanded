@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_SCREENS_H
 #define ALCHEMY_SCREENS_H
 
-// The menu object's functions (window/screens.c): window sprites and portraits, the party status
+// The functions of window/screens.c and its parts: window sprites and portraits, the party status
 // window, the file list and saving, name entry, the joined-party messages, the battle menus, the
 // icon menus and the debug menus.
 
@@ -26,10 +26,10 @@ struct BUP_FILE_SUMMARY;
 void  *mnStringFormatPlayTime(Sint32 ticks, Uint8 *out);
 Uint32 mnSaveFindFreeFile(void);
 Uint32 mnSaveBuildFileSummary(void);
-Sint32 mnSaveConfirmAndProcessSelectedFile(void);
-void   mnFileListUpdatePulse(void);
-void   mnFileListStartPulse(void);
-void   mnFileListStopPulse(void);
+Sint32 mnSaveConfirmAndWriteLinkTallies(void);
+void   mnFileListUpdateGlow(void);
+void   mnFileListStartGlow(void);
+void   mnFileListStopGlow(void);
 void   mnWindowFillTilemapRect(
       struct WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
 void mnFileListShowPartySprites(struct WINDOW           *window,
@@ -43,16 +43,15 @@ void mnFileListHideDjinnSprites(void);
 void mnFileListPlaceDjinnSprites(void);
 
 // What the file list is choosing a file for, which decides the files the cursor may stop on.
-typedef enum FILE_MENU_MODE
+typedef enum FILE_LIST_MODE
 {
     FILE_LIST_SAVE,     // saving: any file, empty ones too
     FILE_LIST_CONTINUE, // continuing: files not yet cleared
     FILE_LIST_COPY,     // copying: any file with data
     FILE_LIST_ERASE,    // erasing: any file with data
-    // The title's Battle: files whose party has found a Djinni (BUP_FILE_SUMMARY.djinnCount).
-    FILE_LIST_BATTLE,
-    FILE_LIST_CLEARED // the title's Send: cleared files only
-} FILE_MENU_MODE;
+    FILE_LIST_BATTLE,   // the title's Battle: files with a Djinni (BUP_FILE_SUMMARY.djinnCount)
+    FILE_LIST_CLEARED   // the title's Send: cleared files only
+} FILE_LIST_MODE;
 
 void   mnFileListDrawDjinnCounts(struct WINDOW *window, struct BUP_FILE_SUMMARY *summary);
 void   mnFileListDrawSummary(struct WINDOW *window, struct BUP_FILE_SUMMARY *summary);
@@ -90,7 +89,7 @@ Sint32 mnPortraitLoad(Uint32 member, Sint32 cacheSlot);
 void   mnIconDecompress(ICON_TRANSFER *state);
 struct WINDOW *mnLinkCreateCountdownLabelWindow(void);
 Sint32         mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon);
-void           mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette, Sint32 glyph, Sint32 tile);
+void           mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette, Sint32 icon, Sint32 tile);
 void mnBattleCommandRowLoadIcon(struct BATTLE_COMMAND_ROW_STATE *state, Sint32 index, Uint32 icon);
 void mnCommandRowPutBg1Behind(void);
 void mnCommandRowPutBg1InFront(void);
@@ -142,20 +141,20 @@ typedef enum FIELD_MENU_COMMAND
 // The title menu's choices, as mnFileListSelectAction returns them (FileListActionByPosition).
 typedef enum FILE_ACTION
 {
-    SAVE_ACTION_NEW_GAME = 0,
-    SAVE_ACTION_CONTINUE = 1,
-    SAVE_ACTION_COPY     = 2,
-    SAVE_ACTION_ERASE    = 3,
-    SAVE_ACTION_BATTLE   = 4,
-    SAVE_ACTION_SEND     = 5
+    FILE_ACTION_NEW_GAME = 0,
+    FILE_ACTION_CONTINUE = 1,
+    FILE_ACTION_COPY     = 2,
+    FILE_ACTION_ERASE    = 3,
+    FILE_ACTION_BATTLE   = 4,
+    FILE_ACTION_SEND     = 5
 } FILE_ACTION;
 
 // What mnIconMenuChooseSendOption offers.
-typedef enum RESOURCE_LAYOUT_MODE
+typedef enum SEND_OPTION_MENU
 {
     SEND_OPTION_TRANSFER_METHOD = 0, // Password or Cable
     SEND_OPTION_PASSWORD_LEVEL  = 1  // Gold, Silver or Bronze
-} RESOURCE_LAYOUT_MODE;
+} SEND_OPTION_MENU;
 
 // The places of the transfer method menu (SEND_OPTION_TRANSFER_METHOD).
 typedef enum TRANSFER_METHOD
@@ -199,14 +198,14 @@ void   mnDjinnSetFoundFlagAndAdd(Sint32 member, Sint32 element, Sint32 index);
 extern const Uint8 NameEntryAlternateKeyboardTilemap[];
 // Eight offsets, 0 to 3 and back, that make the name entry screen's caret circle: the x offset
 // leads the y offset by five steps.
-extern Sint8       NameEntryCaretWave[];
+extern const Sint8 NameEntryCaretWave[];
 // The kana that take the voiced mark, as first and last pairs ended by 0.
 extern const Uint8 NameEntryVoicedMarkRanges[];
 // The Delete key's label on the German, Spanish and French name entry screen keyboards ("ENT",
 // "SUP", "EFF").
-extern Uint8       NameEntryDeleteKeyLabel[];
+extern const Uint8 NameEntryDeleteKeyLabel[];
 // The End key's label on the German, Spanish and French keyboards ("ENDE", "FIN", "FIN").
-extern Uint8       NameEntryEndKeyLabel[];
+extern const Uint8 NameEntryEndKeyLabel[];
 // The kana that take the semi-voiced mark, in the same pairs.
 extern const Uint8 NameEntrySemivoicedMarkRanges[];
 // The name entry screen keyboard's compressed tilemap, the Spanish edition's with its own letters.

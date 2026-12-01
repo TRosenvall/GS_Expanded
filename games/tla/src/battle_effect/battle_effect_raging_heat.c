@@ -1,4 +1,5 @@
-// Raging Heat and Juggle. Part of battle_effect.c.
+// Raging Heat and Juggle, then the white band the summons sweep in to white out the battle. Part
+// of battle_effect.c.
 
 // The ring of fire's texture, 128x128, after the quarter of the circle of runes (64x64) that the
 // pillar's picture then replaces.
@@ -211,6 +212,8 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
             model->shade      = shade;
             texture.logWidth  = 7;
             texture.logHeight = 7;
+            // First the circle of runes, swelling from tick 16 and shrinking away from tick 60;
+            // then the ring of fire, eight lines lower, spreading from the fall as it fades.
             for (i = 0; i != 2; i++)
             {
                 Sint32 size    = RagingHeatStyles[args->variant][RAGING_HEAT_RING_SIZE];
@@ -285,16 +288,14 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
 #undef RUNE_CIRCLE_RIGHTED_TICK
 
 #define JUGGLE_TICKS             122
-#define JUGGLE_RING_RISE_TICK    8  // the ring starts to rise over the caster
-#define JUGGLE_RING_SOUND_TICK   16 // the launch is heard
-#define JUGGLE_RING_THROW_TICK   64 // it flies at the targets
-#define JUGGLE_RING_HIT_TICK     88 // it strikes; sparks burst
+#define JUGGLE_RING_RISE_TICK    8   // the ring starts to rise over the caster
+#define JUGGLE_RING_SOUND_TICK   16  // the launch is heard
+#define JUGGLE_RING_THROW_TICK   64  // it flies at the targets
+#define JUGGLE_RING_HIT_TICK     88  // it strikes; sparks burst
 #define JUGGLE_SPARKS_PER_TARGET 128
 #define JUGGLE_SPARK_COUNT       768
-// The ring's tilt toward the viewer, beside its turn.
-#define JUGGLE_TILT              500
-// SmallFlameSheet's four pictures of a flame.
-#define JUGGLE_FLAME_WIDTH       16
+#define JUGGLE_TILT              500 // The ring's tilt toward the viewer, beside its turn
+#define JUGGLE_FLAME_WIDTH       16  // SmallFlameSheet's four pictures of a flame
 #define JUGGLE_FLAME_HEIGHT      64
 
 // JuggleStyles[variant]: seven bytes for each strength.
@@ -346,6 +347,7 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
     lift = 0;
+    // Every spark starts burnt out.
     {
         Sint32 *life = &((PARTICLE *)RamMapMetatileBuffer)->variant;
 

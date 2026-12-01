@@ -6,7 +6,7 @@ The Lost Age kept many of The Broken Seal's tunes, but as its own files
 drum kit and remade samples. A Book 1 file plays The Broken Seal's instead:
 
   games/book1/sound/songs/b1_NAME.mid   its music and jingles, copied
-  games/book1/sound/voices.s            its music voices and drum kit, as
+  games/book1/sound/voices.c            its music voices and drum kit, as
                                         Book1SoundBgmVoices and
                                         Book1SoundDrumVoices, with the samples
                                         and wave patterns they play
@@ -77,7 +77,7 @@ def blocks(path):
 
 
 def main():
-    rows = re.findall(r"^\tsong (\w+), (\d+)", (TBS / "sound/song_table.s").read_text(), re.M)
+    rows = gen_ids.song_rows(TBS / "sound/song_table.s")
     ours = gen_ids.enum_names(TLA / "include/sounds.h", "SND_ID")
     kept = gen_ids.sound_aliases()
 
@@ -141,25 +141,35 @@ def main():
     write(OUT / "sound/songs.ld", "\n".join(ld) + "\n")
 
     # The voices: The Broken Seal's music voices and drum kit, and what they play.
-    text = (TBS / "sound/voice_groups.s").read_text()
-    head = text[:text.index("\t.section .rodata")]
-    start = text.index("@ The music's voices")
+    # The voice tables and the wave patterns are C (voices.c); the samples are
+    # assembly (voice_samples.s).
+    text = (TBS / "sound/voice_groups.c").read_text()
+    start = text.index("// The music's voices")
+    head = text[:start]
     # Up to the key split tables no voice uses: the music's voices, the drum
     # kit and the sound effects' voices.
-    end = text.rindex("\n", 0, text.index("\t.global SoundUnusedKeySplitTables"))
+    end = text.index("// clang-format off\n// Apparent unused key-split tables")
     body = text[start:end]
     wanted = set(re.findall(r"\bSound(?:Wave|Synth|CgbWave)\w+", body))
     samples = blocks(TBS / "sound/direct_sound_samples.s")
-    patterns = blocks(TBS / "sound/programmable_wave_samples.s")
+    patterns = {m.group(1): m.group(0) for m in re.finditer(
+        r"const u8 ALIGNED\(4\) (\w+)\[16\] = \{[^}]*\};",
+        (TBS / "sound/programmable_wave_samples.c").read_text())}
     macros = (TBS / "sound/direct_sound_samples.s").read_text()
     macros = macros[:macros.index("\t.section .rodata")]
     missing = wanted - set(samples) - set(patterns)
     if missing:
         raise SystemExit("no sample for " + " ".join(sorted(missing)))
-    out = ["@ Book 1's music voices, drum kit, samples and wave patterns: The Broken",
-           "@ Seal's, written by tools/gs-book1/gen_music.py: do not edit.",
-           head.rstrip("\n"), macros[macros.index("\t.macro"):].rstrip("\n"),
-           "\t.section .rodata", "\t.balign 4", renamed(body).rstrip("\n")]
+    code = ["// Book 1's music voices, drum kit and wave patterns: The Broken Seal's, written by",
+            "// tools/gs-book1/gen_music.py: do not edit.",
+            '#include "macros.h"', '#include "types.h"',
+            renamed(head).rstrip("\n"), "// clang-format off"]
+    code += [renamed(patterns[label]) for label in sorted(wanted) if label in patterns]
+    code += ["// clang-format on", renamed(body).rstrip("\n"), ""]
+    out = ["@ Book 1's samples: The Broken Seal's, written by",
+           "@ tools/gs-book1/gen_music.py: do not edit.",
+           macros[macros.index("\t.macro"):].rstrip("\n"),
+           "\t.section .rodata", "\t.balign 4"]
     # A sample The Lost Age holds byte for byte is played from its copy.
     ours = {}
     for label, lines in blocks(ROOT / "games/tla/sound/direct_sound_samples.s").items():
@@ -167,17 +177,18 @@ def main():
         if len(files) == 1:
             ours.setdefault((ROOT / files[0]).read_bytes(), label)
     shared = 0
-    for label in sorted(wanted):
-        lines = [line for line in (samples.get(label) or patterns[label]) if line.strip()]
+    for label in sorted(wanted - set(patterns)):
+        lines = [line for line in samples[label] if line.strip()]
         files = re.findall(r'\.incbin "([^"]+)"', "\n".join(lines))
         same = ours.get((ROOT / files[0]).read_bytes()) if len(files) == 1 and len(lines) == 3 else None
         if same:
-            out = [re.sub(r"\b%s\b" % renamed(label), same, line) for line in out]
+            code = [re.sub(r"\b%s\b" % renamed(label), same, line) for line in code]
             shared += 1
             continue
         out += ["\t.balign 4"] + [renamed(line) for line in lines]
     out += ["\t.balign 4", ""]
-    write(OUT / "sound/voices.s", "\n".join(out))
+    write(OUT / "sound/voices.c", "\n".join(code))
+    write(OUT / "sound/voice_samples.s", "\n".join(out))
     print(f"{len(pairs)} songs in Book 1's map, {len(new)} of them only The Broken Seal's, "
           f"{shared} samples shared with The Lost Age")
 

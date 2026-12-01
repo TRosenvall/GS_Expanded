@@ -13,11 +13,11 @@
 #include "macros.h"
 #include "field/actor_script.h"
 #include "field/call.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "scene/ground_effects.h"
 #include "scene/scene.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "window/window.h"
 #include "text/msg_ids.h"
 
@@ -91,60 +91,60 @@ typedef enum TRIAL_ROAD_METATILE
 
 // Set while Felix stands up on the pillar stage's upper ledge or a pillar's top
 // (scTrialRoadCheckLeaderOnPillars).
-#define FLAG_LEADER_ON_PILLARS                FLAG_SCENE_TEMP_08
+#define FLAG_LEADER_ON_PILLARS                FLAG_SCENE_TEMP(0x08)
 // Set once the give-up button has asked; stepping off it clears it.
-#define FLAG_GIVE_UP_ASKED                    FLAG_SCENE_TEMP_81
+#define FLAG_GIVE_UP_ASKED                    FLAG_SCENE_TEMP(0x81)
 // Set once both blue chests hold their items and the leader's door opens.
-#define FLAG_STAGE_DOOR_OPEN                  FLAG_SCENE_TEMP_82
+#define FLAG_STAGE_DOOR_OPEN                  FLAG_SCENE_TEMP(0x82)
 // Set once Felix has stood on the switch at the top of the stage and the blue chests have opened
 // (scTrialRoadOpenChests).
-#define FLAG_STAGE_CHESTS_OPENED              FLAG_SCENE_TEMP_84
+#define FLAG_STAGE_CHESTS_OPENED              FLAG_SCENE_TEMP(0x84)
 // Set while the inner blue chest stands open for an item.
-#define FLAG_INNER_CHEST_OPEN                 FLAG_SCENE_TEMP_85
+#define FLAG_INNER_CHEST_OPEN                 FLAG_SCENE_TEMP(0x85)
 // Set while the outer blue chest stands open for an item: it opens only when Moapa reached the door
 // first.
-#define FLAG_OUTER_CHEST_OPEN                 FLAG_SCENE_TEMP_86
+#define FLAG_OUTER_CHEST_OPEN                 FLAG_SCENE_TEMP(0x86)
 // Set once the doorway Felix came out of at the summit has shut behind him
 // (scTrialRoadShutSummitDoorway).
-#define FLAG_SUMMIT_DOORWAY_SHUT              FLAG_SCENE_TEMP_83
+#define FLAG_SUMMIT_DOORWAY_SHUT              FLAG_SCENE_TEMP(0x83)
 // Set once Lift has raised the rock at the summit cave's mouth.
-#define FLAG_CAVE_ROCK_LIFTED                 FLAG_SCENE_TEMP_89
+#define FLAG_CAVE_ROCK_LIFTED                 FLAG_SCENE_TEMP(0x89)
 // Set once Gasp has stopped mirroring Felix and hopped away to where he can be talked to.
-#define FLAG_GASP_FLED                        FLAG_SCENE_TEMP_88
+#define FLAG_GASP_FLED                        FLAG_SCENE_TEMP(0x88)
 // The link race's flags, which no code in the game sets, as nothing chooses RIVAL_LINKED: the byte
 // of flags from FLAG_LINK_PLAYER holds this player's number in the link, so the rival follows the
 // other player's record; while FLAG_LINKED_RIVAL_HALTS is set, a rival whose record has its top
 // byte set stops 12 pixels beside the course's corner, 16 pixels north of it with the far side's
 // timer if FLAG_LINKED_RIVAL_ON_FAR_SIDE is set and 16 south with the near side's if not.
-#define FLAG_LINK_PLAYER                      FLAG_SCENE_TEMP_F8
-#define FLAG_LINKED_RIVAL_HALTS               FLAG_SCENE_TEMP_11
-#define FLAG_LINKED_RIVAL_ON_FAR_SIDE         FLAG_SCENE_TEMP_12
+#define FLAG_LINK_PLAYER                      FLAG_SCENE_TEMP(0xf8)
+#define FLAG_LINKED_RIVAL_HALTS               FLAG_SCENE_TEMP(0x11)
+#define FLAG_LINKED_RIVAL_ON_FAR_SIDE         FLAG_SCENE_TEMP(0x12)
 // Set once Whirlwind has blown away the weeds on the pillar stage's pillar C, on the Pound stage's
 // pillar B, and on the sand stage's cliff.
-#define FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY    FLAG_AREA_TEMP_07
-#define FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY     FLAG_AREA_TEMP_39
-#define FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY      FLAG_AREA_TEMP_74
+#define FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY    FLAG_AREA_TEMP(0x07)
+#define FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY     FLAG_AREA_TEMP(0x39)
+#define FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY      FLAG_AREA_TEMP(0x74)
 // Set while the Pound stage's inner west stake stands raised and the west one sunk; clear the other
 // way round.
-#define FLAG_INNER_WEST_STAKE_RAISED          FLAG_AREA_TEMP_35
+#define FLAG_INNER_WEST_STAKE_RAISED          FLAG_AREA_TEMP(0x35)
 // Set while the Pound stage's east stake stands raised and the inner east one sunk; clear the other
 // way round.
-#define FLAG_EAST_STAKE_RAISED                FLAG_AREA_TEMP_37
-// The four stages' flags, from FLAG_AREA_TEMP_81: each set once Moapa reached that stage's door
+#define FLAG_EAST_STAKE_RAISED                FLAG_AREA_TEMP(0x37)
+// The four stages' flags, from FLAG_AREA_TEMP(0x81): each set once Moapa reached that stage's door
 // before Felix.
-#define FLAG_RIVAL_FIRST_AT_DOOR_BASE         FLAG_AREA_TEMP_81
+#define FLAG_RIVAL_FIRST_AT_DOOR_BASE         FLAG_AREA_TEMP(0x81)
 // Each cracked pillar of the crumbling stage: set once Felix has first stepped on it and it has
 // flashed, and once it has crumbled away.
-#define FLAG_WEST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP_42
-#define FLAG_WEST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP_43
-#define FLAG_EAST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP_44
-#define FLAG_EAST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP_45
+#define FLAG_WEST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP(0x42)
+#define FLAG_WEST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP(0x43)
+#define FLAG_EAST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP(0x44)
+#define FLAG_EAST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP(0x45)
 // Set once Felix climbs to the summit ahead of Moapa.
-#define FLAG_PARTY_FIRST_AT_PEAK              FLAG_AREA_TEMP_85
+#define FLAG_PARTY_FIRST_AT_PEAK              FLAG_AREA_TEMP(0x85)
 // Set once the stages' order has been dealt from the leader's name.
-#define FLAG_STAGE_ORDER_DEALT                FLAG_AREA_TEMP_80
+#define FLAG_STAGE_ORDER_DEALT                FLAG_AREA_TEMP(0x80)
 
-#include "shared/trial_road.h"
+#include "scene/trial_road.h"
 
 // The actors every stage room places first, numbering the rows of each stage's table: Moapa, the
 // four blue chests (two on the left path, two on the right, inner and outer) and Moapa's two
@@ -191,8 +191,9 @@ typedef enum TRIAL_ROAD_CRUMBLING_STAGE_ACTOR_ID
     ACTOR_EAST_CRUMBLING_PILLAR
 } TRIAL_ROAD_CRUMBLING_STAGE_ACTOR_ID;
 
-// The stone pillars most stages stand from ACTOR_FIRST_STAGE_PIECE: five, or six in the torch and
-// Pound stages; the log and fountain stages have one, the block.
+// The stone pillars most stages stand from ACTOR_FIRST_STAGE_PIECE: five in the pillar and weeds
+// pillar stages, three in the Pound stage, and in the torch stage two followed by its pillars of
+// ice; the log and fountain stages have one, the block.
 typedef enum TRIAL_ROAD_PILLAR_ACTOR_ID
 {
     ACTOR_PILLAR_A = ACTOR_FIRST_STAGE_PIECE,
@@ -241,7 +242,7 @@ enum
 };
 
 // The round boulder on the ledge of the cave beyond the summit, which Lift raises
-// (TrialRoadCaveRockPlacements).
+// (TrialRoadCavePlacements).
 enum
 {
     ACTOR_CAVE_ROCK = ACTOR_FIRST_PLACED
@@ -252,15 +253,15 @@ enum
 // ledge, and the east passage north to Gasp's pool.
 enum
 {
-    TRIAL_ROAD_CAVE_ROCK_TO_EAST_PASSAGE = 1,
-    TRIAL_ROAD_CAVE_ROCK_TO_WEST_CAVE    = 2
+    TRIAL_ROAD_CAVE_TO_EAST_PASSAGE = 1,
+    TRIAL_ROAD_CAVE_TO_WEST_CAVE    = 2
 };
 
 // The entrances, one for each way above.
 enum
 {
-    TRIAL_ROAD_CAVE_ROCK_WEST_CAVE_FROM_EAST_PASSAGE = 1,
-    TRIAL_ROAD_CAVE_ROCK_EAST_PASSAGE_FROM_WEST_CAVE = 2
+    TRIAL_ROAD_CAVE_WEST_CAVE_FROM_EAST_PASSAGE = 1,
+    TRIAL_ROAD_CAVE_EAST_PASSAGE_FROM_WEST_CAVE = 2
 };
 
 // The fountain stage's five vents (TrialRoadFountainStagePlacements): three in a row west to east,
@@ -294,6 +295,9 @@ typedef enum TRIAL_ROAD_ENTRANCE
     TRIAL_ROAD_RULES_COURSE        = 55
 } TRIAL_ROAD_ENTRANCE;
 
+// Whether a stage entrance is on the left path: the left path's are odd, the right path's even.
+#define ENTRANCE_IS_LEFT_PATH(entrance) ((entrance) & 1)
+
 // The sand stage's two tightrope posts (TrialRoadSandStagePlacements).
 enum
 {
@@ -301,19 +305,20 @@ enum
     ACTOR_EAST_POST
 };
 
-// The torch stage's pillars C to F are frozen puddles, pillars of ice; each one's flag,
-// FLAG_SCENE_TEMP_14 to FLAG_SCENE_TEMP_17, is set once a torch has melted it to a puddle.
-#define FLAG_PUDDLE_MELTED_BASE    (FLAG_SCENE_TEMP_14 - ACTOR_PILLAR_C)
-// The weeds pillar stage's two clumps of weeds; each one's flag, FLAG_AREA_TEMP_27 and
-// FLAG_AREA_TEMP_28, is set once Whirlwind has blown it away.
-#define FLAG_WEEDS_BLOWN_AWAY_BASE (FLAG_AREA_TEMP_27 - ACTOR_WEEDS_A)
+// The torch stage's pillars C to F are frozen puddles, pillars of ice, though only C and F stand on
+// the stage (D and E are placed at the origin); each one's flag, FLAG_SCENE_TEMP(0x14) to
+// FLAG_SCENE_TEMP(0x17), is set once a torch has melted it to a puddle.
+#define FLAG_PUDDLE_MELTED_BASE    (FLAG_SCENE_TEMP(0x14) - ACTOR_PILLAR_C)
+// The weeds pillar stage's two clumps of weeds; each one's flag, FLAG_AREA_TEMP(0x27) and
+// FLAG_AREA_TEMP(0x28), is set once Whirlwind has blown it away.
+#define FLAG_WEEDS_BLOWN_AWAY_BASE (FLAG_AREA_TEMP(0x27) - ACTOR_WEEDS_A)
 
-// The log stage's logs' flags, FLAG_SCENE_TEMP_53 to FLAG_SCENE_TEMP_55, set once each has rolled
-// off the edge into the water.
-#define FLAG_LOG_IN_WATER_BASE     (FLAG_SCENE_TEMP_53 - ACTOR_UPPER_LOG)
-// The fountain stage's vents' flags, FLAG_AREA_TEMP_63 to FLAG_AREA_TEMP_65, set once each has been
-// uncovered.
-#define FLAG_VENT_UNCOVERED_BASE   (FLAG_AREA_TEMP_63 - ACTOR_WEST_VENT)
+// The log stage's logs' flags, FLAG_SCENE_TEMP(0x53) to FLAG_SCENE_TEMP(0x55), set once each has
+// rolled off the edge into the water.
+#define FLAG_LOG_IN_WATER_BASE     (FLAG_SCENE_TEMP(0x53) - ACTOR_UPPER_LOG)
+// The fountain stage's vents' flags, FLAG_AREA_TEMP(0x63) to FLAG_AREA_TEMP(0x65), set once each
+// has been uncovered.
+#define FLAG_VENT_UNCOVERED_BASE   (FLAG_AREA_TEMP(0x63) - ACTOR_WEST_VENT)
 
 // A piece Felix cannot push: a pillar weeds hold down, a frozen puddle, a stake, or a log (logs
 // roll by their own scripts). fdLeaderCanPushObjectAhead refuses a target with this byte set.
@@ -353,7 +358,7 @@ const Uint32 *scGetExits(void)
 }
 
 extern ACTOR_PLACE TrialRoadPlacements[];
-extern ACTOR_PLACE TrialRoadCaveRockPlacements[];
+extern ACTOR_PLACE TrialRoadCavePlacements[];
 extern ACTOR_PLACE TrialRoadGaspPlacements[];
 extern ACTOR_PLACE TrialRoadSummitPlacements[];
 extern Sint32      TrialRoadStagesPlacements[];
@@ -378,8 +383,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_STAGES)
         return TrialRoadStagesPlacements[pattern & 7];
-    if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_CAVE_ROCK)
-        return TrialRoadCaveRockPlacements;
+    if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_CAVE)
+        return TrialRoadCavePlacements;
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_GASP)
         return TrialRoadGaspPlacements;
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_SUMMIT)
@@ -462,10 +467,6 @@ void scTrialRoadTakeStairs(Sint32 direction)
     state->pattern = state->order[state->stage[0] * 2 + state->mirrored];
 }
 
-struct ACTOR;
-struct FIELD_SPR;
-union FIELD_OBJECT;
-
 // The sprite's priority bits, read as the byte that holds them.
 typedef struct EFFECT_SPR_BITS
 {
@@ -481,20 +482,19 @@ typedef struct EFFECT_SPR_ATTR
 } EFFECT_SPR_ATTR;
 
 // What the rival does each tick (scTrialRoadMoveRival).
-typedef enum TRIAL_ROAD_RIVAL_MODE
+typedef enum TRIAL_ROAD_RIVAL_ACTIVITY
 {
     RIVAL_REPLAY  = 1, // walks the recorded path
     RIVAL_RECORD  = 2, // records the actor's path
-    // Unused: stands where the linked player's record puts it
-    RIVAL_LINKED  = 3,
+    RIVAL_LINKED  = 3, // Unused: stands where the linked player's record puts it
     RIVAL_MIRROR  = 4, // follows the leader mirrored across the course
     RIVAL_WAITING = 9, // the path is done
-} TRIAL_ROAD_RIVAL_MODE;
+} TRIAL_ROAD_RIVAL_ACTIVITY;
 
 // The rival's state in SceneStateWork.
 typedef struct TRIAL_ROAD_REPLAY
 {
-    Sint16 mode;     // TRIAL_ROAD_RIVAL_MODE
+    Sint16 activity; // TRIAL_ROAD_RIVAL_ACTIVITY
     Sint16 mirrored;
     Sint16 id;       // the rival's actor
     Sint16 point;    // the next x, z pair of the path
@@ -533,166 +533,119 @@ typedef enum TRIAL_ROAD_RACE_MAP_TILE
 // recorded path.
 typedef struct TRIAL_ROAD_LINK_STATE
 {
-    TRIAL_ROAD_SPR sprites[18]; // the display's queued sprites
+    TRIAL_ROAD_SPR sprites[18];             // the display's queued sprites
     Sint16         vramEntry;
-    Sint16         fade;        // 0 hidden to 2 shown, a step a tick
+    Sint16         fade;                    // 0 hidden to 2 shown, a step a tick
     Sint16         scrollX;
     Sint16         scrollY;
-    Sint16         holdFade;    // nonzero holds the fade at 2
-    Sint16         leaderId;    // the actor the first marker follows
-    Sint16         rivalId;     // the second marker's, which the recording replays
-    // The rival's timer in the link race, beside the far and the near side; nothing in the overlay
-    // writes them.
-    Uint16         rivalTimers[2];
+    Sint16         holdFade;                // nonzero holds the fade at 2
+    Sint16         leaderId;                // the actor the first marker follows
+    Sint16         rivalId;                 // the second marker's, which the recording replays
+    Uint16         rivalTimers[2];          // link-race timers (far, near); never written
     Sint16         resource;                // the recorded path's resource, once decoded
     Sint32         originX;                 // the course's corner the markers measure from
     Sint32         originZ;
     Sint16         path[RIVAL_PATH_LENGTH]; // x, z pairs in pixels, 0, 0 ending them
 } TRIAL_ROAD_LINK_STATE;
 
-Sint32              scTrialRoadIsMirrored(void);
+Sint32             scTrialRoadIsMirrored(void);
+void               scTrialRoadSetJumpMetatileUnder(Sint32 id);
+void               scTrialRoadClearJumpMetatileUnder(Sint32 id);
+void               scTrialRoadAddPillarTop(Sint32 id);
+void               scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value);
+void               scTrialRoadOpenVentMetatile(Sint32 id);
+void               scTrialRoadCheckLeaderOnPillars(void);
+void               scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 id);
+void               scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame);
+void               scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side);
+void               scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies);
+void               scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame);
+void               scLeaderCheckCrumblingStep(const Uint16 *table);
+void               scTrialRoadCrumblePillar(const void *data, Sint32 id);
+void               scTrialRoadClearGiveUpAsked(void);
+void               scTrialRoadBlowAwayPillarStageWeeds(void);
+void               scTrialRoadJumpAcrossGap(void);
+void               scTrialRoadJumpMeltedPuddle(void);
+void               scTrialRoadStepOntoWestStake(void);
+void               scTrialRoadStepOntoInnerWestStake(void);
+void               scTrialRoadStepOntoInnerEastStake(void);
+void               scTrialRoadStepOntoEastStake(void);
+void               scTrialRoadLandOnPillar(void);
+void               scTrialRoadCheckCrumblingPillars(void);
+void               scTrialRoadPushUpperLogWest(void);
+void               scTrialRoadPushUpperLogEast(void);
+void               scTrialRoadPushLowerLogWest(void);
+void               scTrialRoadPushLowerLogEast(void);
+void               scTrialRoadPushEastLogNorth(void);
+void               scTrialRoadPushEastLogSouth(void);
+void               scTrialRoadPushEastLogSouthOrClimbDown(void);
+void               scTrialRoadStartSand(void);
+void               scTrialRoadEndSand(void);
+void               scTrialRoadBlowAwaySandStageWeeds(void);
+void               scTrialRoadDriftWithStream(void);
+void               scTrialRoadLiftCaveRock(void);
+void               scTrialRoadScatterWeeds(void);
+void               scTrialRoadScatterWeedsHidingMadPlant(void);
+void               scTrialRoadRevealPoolTiles(void);
+void               scTrialRoadHidePoolTiles(void);
+void               scTrialRoadChallengeMoapa(void);
+extern ACTOR_PLACE TrialRoadPillarStagePlacements[];
+extern ACTOR_PLACE TrialRoadTorchStagePlacements[];
+extern ACTOR_PLACE TrialRoadWeedsPillarStagePlacements[];
+extern ACTOR_PLACE TrialRoadPoundStagePlacements[];
+extern ACTOR_PLACE TrialRoadCrumblingStagePlacements[];
+extern ACTOR_PLACE TrialRoadLogStagePlacements[];
+extern ACTOR_PLACE TrialRoadFountainStagePlacements[];
+extern ACTOR_PLACE TrialRoadSandStagePlacements[];
+extern CUE         TrialRoadPillarStageCues[];
+extern CUE         TrialRoadTorchStageCues[];
+extern CUE         TrialRoadWeedsPillarStageCues[];
+extern CUE         TrialRoadPoundStageCues[];
+extern CUE         TrialRoadCrumblingStageCues[];
+extern CUE         TrialRoadLogStageCues[];
+extern CUE         TrialRoadFountainStageCues[];
+extern CUE         TrialRoadSandStageCues[];
 
-void                scTrialRoadSetJumpMetatileUnder(Sint32 id);
-void                scTrialRoadClearJumpMetatileUnder(Sint32 id);
-void                scTrialRoadAddPillarTop(Sint32 id);
-void                scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value);
-void                scTrialRoadOpenVentMetatile(Sint32 id);
-void                scTrialRoadCheckLeaderOnPillars(void);
-void                scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 id);
-void                scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame);
-void                scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side);
-void                scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 axis);
-void                scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame);
-void                scLeaderCheckCrumblingStep(const Uint16 *table);
-void                scTrialRoadCrumblePillar(const void *data, Sint32 id);
+void               scTrialRoadIdle(void);
+extern Sint16      TrialRoadCrumblingPillars[];
 
-void                scTrialRoadClearGiveUpAsked(void);
+void               scTrialRoadReachPeakFirst(void);
+void               scTrialRoadReachPeakSecond(void);
+void               scTrialRoadLowerStake(Sint32 id);
+void               scTrialRoadRaiseStake(Sint32 id);
+void               scTrialRoadBlockLogs(void);
+void               scTrialRoadStartFountains(Sint32 unused, Sint32 shape);
+extern Uint32      TrialRoadGaspHopScript[];
 
-void                scTrialRoadBlowAwayPillarStageWeeds(void);
-
-void                scTrialRoadJumpAcrossGap(void);
-
-void                scTrialRoadJumpMeltedPuddle(void);
-
-void                scTrialRoadStepOntoWestStake(void);
-
-void                scTrialRoadStepOntoInnerWestStake(void);
-
-void                scTrialRoadStepOntoInnerEastStake(void);
-
-void                scTrialRoadStepOntoEastStake(void);
-
-void                scTrialRoadLandOnPillar(void);
-
-void                scTrialRoadCheckCrumblingPillars(void);
-
-void                scTrialRoadPushUpperLogWest(void);
-
-void                scTrialRoadPushUpperLogEast(void);
-
-void                scTrialRoadPushLowerLogWest(void);
-
-void                scTrialRoadPushLowerLogEast(void);
-
-void                scTrialRoadPushEastLogNorth(void);
-
-void                scTrialRoadPushEastLogSouth(void);
-
-void                scTrialRoadPushEastLogSouthOrClimbDown(void);
-
-void                scTrialRoadStartSand(void);
-
-void                scTrialRoadEndSand(void);
-
-void                scTrialRoadBlowAwaySandStageWeeds(void);
-
-void                scTrialRoadDriftWithStream(void);
-
-void                scTrialRoadLiftCaveRock(void);
-
-void                scTrialRoadScatterWeeds(void);
-
-void                scTrialRoadScatterWeedsHidingMadPlant(void);
-
-void                scTrialRoadRevealPoolTiles(void);
-void                scTrialRoadHidePoolTiles(void);
-
-void                scTrialRoadChallengeMoapa(void);
-
-extern ACTOR_PLACE  TrialRoadPillarStagePlacements[];
-extern ACTOR_PLACE  TrialRoadTorchStagePlacements[];
-extern ACTOR_PLACE  TrialRoadWeedsPillarStagePlacements[];
-extern ACTOR_PLACE  TrialRoadPoundStagePlacements[];
-extern ACTOR_PLACE  TrialRoadCrumblingStagePlacements[];
-extern ACTOR_PLACE  TrialRoadLogStagePlacements[];
-extern ACTOR_PLACE  TrialRoadFountainStagePlacements[];
-extern ACTOR_PLACE  TrialRoadSandStagePlacements[];
-extern CUE          TrialRoadPillarStageCues[];
-extern CUE          TrialRoadTorchStageCues[];
-extern CUE          TrialRoadWeedsPillarStageCues[];
-extern CUE          TrialRoadPoundStageCues[];
-extern CUE          TrialRoadCrumblingStageCues[];
-extern CUE          TrialRoadLogStageCues[];
-extern CUE          TrialRoadFountainStageCues[];
-extern CUE          TrialRoadSandStageCues[];
-
-void                scTrialRoadIdle(void);
-
-Sint32              scTrialRoadRivalIsAhead(Sint32 fallback);
-
-extern Sint16       TrialRoadCrumblingPillars[];
-
-void                scTrialRoadReachPeakFirst(void);
-void                scTrialRoadReachPeakSecond(void);
-
-void                scTrialRoadLowerStake(Sint32 id);
-
-void                scTrialRoadRaiseStake(Sint32 id);
-
-void                scTrialRoadBlockLogs(void);
-
-void                scTrialRoadStartFountains(Sint32 unused, Sint32 shape);
-
-extern Uint32       TrialRoadGaspHopScript[];
-
-// The summit's colours as the cycle loads them (scTrialRoadStartPaletteCycle).
+// The background palette of the summit's purples, and its colours as the cycle loads them
+// (scTrialRoadStartPaletteCycle).
+#define SUMMIT_PURPLE_PALETTE 5
 Uint16              TrialRoadPaletteCycleColors[16] BSS_DATA;
 
 void                scTrialRoadStepPaletteCycle(void);
-void                scTrialRoadShutSummitDoorway();
+void                scTrialRoadShutSummitDoorway(Sint32 sound);
 void                scTrialRoadPlaceMoapaAtPeak(void);
 void                scTrialRoadBeatMoapa(void);
 void                scTrialRoadLoseToMoapa(void);
 void                scTrialRoadShowTraps(void);
-
 void                scTrialRoadSetUpCave(void);
-
 void                scTrialRoadSetUpPoolRoom(void);
-
 extern Uint32       TrialRoadRivalRecordings[];
 Sint32              scTrialRoadRivalIsWaiting(void);
 void                scTrialRoadPlayRivalRecording(Sint32 resource);
 void                scTrialRoadDealStageOrder(Uint32 seed);
-
 void                scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId);
-
-// Opens the door at the top of Felix's stage.
-void                scTrialRoadOpenLeaderDoor(Sint32 side, Sint32 phase);
-
+void                scTrialRoadOpenLeaderDoor(Sint32 side, Sint32 stage);
 extern Uint32       TrialRoadLeftKnightEntersScript[];
-
 extern Uint32       TrialRoadRightKnightEntersScript[];
-
 extern Uint32       TrialRoadLeftKnightToChestScript[];
 extern Uint32       TrialRoadRightKnightToChestsScript[];
-
 extern Uint32       TrialRoadRightKnightLeavesScript[];
 
-void                scDustScatter(Sint32 value);
+void                scDustScatter(Sint32 spread);
 void                fdLeaderSetMetatileShapeAt(Sint32 offset, Sint32 layer);
 void                scMagmaRockInsideSpawnDustRing(void);
 void                fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
-
 void                scTrialRoadDriftDust(FIELD_OBJECT *object);
 
 // The race map's colours.
@@ -706,30 +659,28 @@ void                scTrialRoadSetUpPoundStage(void);
 void                scTrialRoadSetUpCrumblingStage(void);
 void                scTrialRoadSetUpLogStage(void);
 void                scTrialRoadSetUpFountainStage(void);
-
 void                scTrialRoadSetUpSandStage(void);
-
 void                scTrialRoadUpdateFountains(void);
 
 // Defines a function that opens a stage's door at the top: on the left path (side 0) the door at
 // column leftX, on the right the one at rightX, redrawn open from the spare metatiles, with the
 // upper layer's at upperLeftX or upperRightX and the ground of the metatile at column groundLeftX
-// or groundRightX of row 127.
+// or groundRightX of row 127. On the last stage, 3, the door's own picture in row 3 is redrawn too.
 #define DEFINE_TRIAL_ROAD_OPEN_DOOR(                                                               \
     name, leftX, upperLeftX, groundLeftX, rightX, upperRightX, groundRightX)                       \
-    void name(Sint32 side, Sint32 phase)                                                           \
+    void name(Sint32 side, Sint32 stage)                                                           \
     {                                                                                              \
         if (side == 0)                                                                             \
         {                                                                                          \
-            if (phase == 3)                                                                        \
-                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, leftX, phase);               \
+            if (stage == 3)                                                                        \
+                fdMapGridCopyDrawnPicturesRect(0, 120, 1, 2, leftX, stage);                        \
             fdMapGridCopyMetatilesLayered(127, 3, 1, 2, upperLeftX, 3);                            \
             fdMapGridCopyMetatileAttributes(groundLeftX, 127, 1, 1, leftX, 8);                     \
         }                                                                                          \
         else                                                                                       \
         {                                                                                          \
-            if (phase == 3)                                                                        \
-                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, rightX, phase);              \
+            if (stage == 3)                                                                        \
+                fdMapGridCopyDrawnPicturesRect(0, 120, 1, 2, rightX, stage);                       \
             fdMapGridCopyMetatilesLayered(127, 3, 1, 2, upperRightX, 3);                           \
             fdMapGridCopyMetatileAttributes(groundRightX, 127, 1, 1, rightX, 8);                   \
         }                                                                                          \
@@ -989,11 +940,9 @@ void scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value)
     void name(Sint32 unused, Sint32 id)                                                            \
     {                                                                                              \
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;                                         \
-        Uint8               mode;                                                                  \
-                                                                                                   \
-        mode = party->movementMode;                                                                \
-                                                                                                   \
-        if (mode == LEADER_MOVEMENT_WALK)                                                          \
+        Uint8               movement;                                                              \
+        movement = party->movementMode;                                                            \
+        if (movement == LEADER_MOVEMENT_WALK)                                                      \
             onFoot(id);                                                                            \
     }
 
@@ -1059,9 +1008,10 @@ void scTrialRoadClearJumpUnderTorchStagePillar(Sint32 unused, Sint32 id)
         scTrialRoadClearJumpMetatileUnder(id);
 }
 
-// Pushing a torch against one of the torch stage's two pillars of ice, at metatiles (13, 27) and
-// (19, 27), melts it to a puddle Felix can jump across. A stone pillar pushed in the torch stage
-// can be jumped onto where it stops.
+// Pushing a torch up to one of the torch stage's two pillars of ice, pillar C in column 13 of the
+// map or F in column 19, melts it to a puddle Felix can jump across (columns 15 and 17 would be D's
+// and E's, which are not on the stage). A stone pillar pushed in the torch stage can be jumped onto
+// where it stops.
 void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
 {
     Sint32 x;
@@ -1071,6 +1021,7 @@ void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
         scTrialRoadSetJumpMetatileUnder(id);
         return;
     }
+    // FAKEMATCH(temporary): x holds the torch's actor before its column.
     x  = (Sint32)fdActorGetById(id);
     x  = FIELD_METATILE(((ACTOR *)x)->x.fixed);
     id = 0;
@@ -1346,23 +1297,30 @@ void scTrialRoadCheckCrumblingPillars(void)
 }
 
 // Burst on the crumbling stage's west cracked pillar crumbles it away.
-void scTrialRoadCrumbleWestPillar(Sint32 phase)
+void scTrialRoadCrumbleWestPillar(Sint32 stage)
 {
-    if (phase == 3)
+    if (stage == BURST_STAGE_GREAT_BLAST)
         scTrialRoadCrumblePillar(TrialRoadCrumblingPillars, ACTOR_WEST_CRUMBLING_PILLAR);
 }
 
 // Burst on the crumbling stage's east cracked pillar crumbles it away.
-void scTrialRoadCrumbleEastPillar(Sint32 phase)
+void scTrialRoadCrumbleEastPillar(Sint32 stage)
 {
-    if (phase == 3)
+    if (stage == BURST_STAGE_GREAT_BLAST)
         scTrialRoadCrumblePillar(TrialRoadCrumblingPillars, ACTOR_EAST_CRUMBLING_PILLAR);
 }
 
-// Makes a log solid where it lies: its own metatile and the two beside it along its length, north
-// and south of it in mode 0, east and west otherwise (METATILE_BEHAVIOR_WALL on the ground and the
-// upper level).
-void scTrialRoadBlockLogMetatiles(Sint32 id, Sint32 mode)
+// Which way a log lies: the upper and lower logs north to south, rolling east or west, and the east
+// log east to west, rolling north or south.
+enum
+{
+    LOG_LIES_NORTH_SOUTH = 0,
+    LOG_LIES_EAST_WEST   = 1
+};
+
+// Makes a log solid where it lies: its own metatile and the two beside it along its length
+// (METATILE_BEHAVIOR_WALL on the ground and the upper level).
+void scTrialRoadBlockLogMetatiles(Sint32 id, Sint32 lies)
 {
     MAP_STATE    *map   = RamHeapSlots->mapGrid;
     ACTOR        *actor = fdActorGetById(id);
@@ -1375,7 +1333,7 @@ void scTrialRoadBlockLogMetatiles(Sint32 id, Sint32 mode)
     index = (FIELD_METATILE(actor->x.fixed)) + ((FIELD_METATILE(actor->z.fixed)) << 7);
     low   = map->layers[0].metatiles + index;
     high  = map->layers[2].metatiles + index;
-    if (mode == 0)
+    if (lies == LOG_LIES_NORTH_SOUTH)
     {
         low[-MAPGRID_SIZE].collisionCode  = METATILE_BEHAVIOR_WALL;
         low->collisionCode                = METATILE_BEHAVIOR_WALL;
@@ -1401,9 +1359,9 @@ void scTrialRoadBlockLogs(void)
 {
     fdMapGridCopyMetatileAttributes(11, 64, 11, 8, 11, 22);
     fdMapGridCopyMetatileAttributes(79, 64, 11, 8, 79, 22);
-    scTrialRoadBlockLogMetatiles(ACTOR_UPPER_LOG, 0);
-    scTrialRoadBlockLogMetatiles(ACTOR_LOWER_LOG, 0);
-    scTrialRoadBlockLogMetatiles(ACTOR_EAST_LOG, 1);
+    scTrialRoadBlockLogMetatiles(ACTOR_UPPER_LOG, LOG_LIES_NORTH_SOUTH);
+    scTrialRoadBlockLogMetatiles(ACTOR_LOWER_LOG, LOG_LIES_NORTH_SOUTH);
+    scTrialRoadBlockLogMetatiles(ACTOR_EAST_LOG, LOG_LIES_EAST_WEST);
     if (fdScriptGetFlag(FLAG_LOG_IN_WATER_BASE + ACTOR_UPPER_LOG))
         fdMapGridCopyMetatileAttributes(0, 48, 1, 3, 19, 23);
     if (fdScriptGetFlag(FLAG_LOG_IN_WATER_BASE + ACTOR_LOWER_LOG))
@@ -1430,7 +1388,7 @@ Sint32 scTrialRoadIsLogBlocked(Sint32 x, Sint32 z)
 // Felix leans on a log in the log stage and it rolls, up to six metatiles, until the block or a
 // wall stops it. Rolled east past column 17 of the map, it rolls on to the edge and falls into the
 // water, where it stays and Felix can jump across it.
-void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 axis)
+void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
 {
     ACTOR  *actor  = fdActorGetById(id);
     ACTOR  *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1455,7 +1413,7 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 axis)
     {
         x = toX + dx;
         z = toZ + dz;
-        if (axis == 0)
+        if (lies == LOG_LIES_NORTH_SOUTH)
         {
             if (scTrialRoadIsLogBlocked(x, z - 1))
                 break;
@@ -1480,7 +1438,7 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 axis)
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, 8);
+    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_PUSH);
     fdScriptWait(6);
     actor->speedLimit   = toFIXED(1) / 2;
     actor->acceleration = toFIXED(1) / 5;
@@ -1526,37 +1484,37 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 axis)
 // Walking west into the upper log rolls it west.
 void scTrialRoadPushUpperLogWest(void)
 {
-    scTrialRoadPushLog(ACTOR_UPPER_LOG, -1, 0, 0);
+    scTrialRoadPushLog(ACTOR_UPPER_LOG, -1, 0, LOG_LIES_NORTH_SOUTH);
 }
 
 // Walking east into the upper log rolls it east.
 void scTrialRoadPushUpperLogEast(void)
 {
-    scTrialRoadPushLog(ACTOR_UPPER_LOG, 1, 0, 0);
+    scTrialRoadPushLog(ACTOR_UPPER_LOG, 1, 0, LOG_LIES_NORTH_SOUTH);
 }
 
 // Walking west into the lower log rolls it west.
 void scTrialRoadPushLowerLogWest(void)
 {
-    scTrialRoadPushLog(ACTOR_LOWER_LOG, -1, 0, 0);
+    scTrialRoadPushLog(ACTOR_LOWER_LOG, -1, 0, LOG_LIES_NORTH_SOUTH);
 }
 
 // Walking east into the lower log rolls it east.
 void scTrialRoadPushLowerLogEast(void)
 {
-    scTrialRoadPushLog(ACTOR_LOWER_LOG, 1, 0, 0);
+    scTrialRoadPushLog(ACTOR_LOWER_LOG, 1, 0, LOG_LIES_NORTH_SOUTH);
 }
 
 // Walking north into the east log rolls it north.
 void scTrialRoadPushEastLogNorth(void)
 {
-    scTrialRoadPushLog(ACTOR_EAST_LOG, 0, -1, 1);
+    scTrialRoadPushLog(ACTOR_EAST_LOG, 0, -1, LOG_LIES_EAST_WEST);
 }
 
 // Walking south into the east log rolls it south.
 void scTrialRoadPushEastLogSouth(void)
 {
-    scTrialRoadPushLog(ACTOR_EAST_LOG, 0, 1, 1);
+    scTrialRoadPushLog(ACTOR_EAST_LOG, 0, 1, LOG_LIES_EAST_WEST);
 }
 
 // Pressing south at the north end of the east log's track: if Felix is climbing there he climbs
@@ -1568,7 +1526,7 @@ void scTrialRoadPushEastLogSouthOrClimbDown(void)
     if (party->movementMode == LEADER_MOVEMENT_KEYS)
         fdClimbDown();
     else
-        scTrialRoadPushLog(ACTOR_EAST_LOG, 0, 1, 1);
+        scTrialRoadPushLog(ACTOR_EAST_LOG, 0, 1, LOG_LIES_EAST_WEST);
 }
 
 // Scoop over one of the fountain stage's three buried vents, at metatiles (13, 23), (16, 23) and
@@ -1647,8 +1605,7 @@ void scTrialRoadBlowAwaySandStageWeeds(void)
     fdScriptSetFlag(FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY);
 }
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #undef DEFINE_TRIAL_ROAD_OPEN_DOOR
@@ -1658,11 +1615,12 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-#include "../field/field_effect_advance_motion_priority.c"
+#include "shared/field_effect_advance_motion_priority.c"
 
 // Walking in the sand stage's stream carries Felix south a pixel a tick, throwing up spray, unless
 // he is crossing the tightrope above it.
@@ -1679,7 +1637,7 @@ void scTrialRoadDriftWithStream(void)
         return;
     if (leader->velocityZ == 0 && leader->velocityX == 0)
         return;
-    options.update       = fdEffectAdvanceMotionAtLeaderPriority;
+    options.update       = scEffectAdvanceMotionAtLeaderPriority;
     options.startScaleX  = toFIXED(8) / 10;
     options.startScaleY  = toFIXED(8) / 10;
     velocity[1]          = 0;
@@ -1693,7 +1651,7 @@ void scTrialRoadDriftWithStream(void)
                        velocity[0],
                        velocity[1],
                        velocity[2],
-                       EFFECT_USE_UPDATE | 1,
+                       EFFECT_USE_UPDATE | EFFECT_SCRIPT_MEDIUM,
                        &options);
 }
 
@@ -1706,14 +1664,14 @@ void scTrialRoadLiftCaveRock(void)
 // Cyclone on the clumps of weeds around Gasp's pool scatters the ones it touches.
 void scTrialRoadScatterWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
+    scTrialRoadFieldCycloneCopyTouchedMetatiles(68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
 }
 
 // Cyclone on the left-hand weeds by the entrance of Gasp's pool, metatile (4, 9), scatters them,
 // and the Mad Plant hiding there leaps out and attacks.
 void scTrialRoadScatterWeedsHidingMadPlant(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
+    scTrialRoadFieldCycloneCopyTouchedMetatiles(68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
     if (!fdScriptGetFlag(FLAG_MAD_PLANT(MAD_PLANT_TRIAL_ROAD)))
     {
         syImportMadPlantLeapAtLeader(SPRITE_MAD_PLANT, 72, 152);
@@ -1752,9 +1710,9 @@ DEFINE_TRIAL_ROAD_SET_POOL_TILES(scTrialRoadHidePoolTiles, 34, 36)
 
 // Felix comes out of the last stage's doorway at the summit during the race and steps on the
 // metatile in front of it, metatile (13, 19) on the left path or (18, 19) on the right: with the
-// sound of a door, the dark doorway behind him shuts, a closed green door like the other path's.
-// The game also gives metatile (77, 18) (or (82, 18) on the right) the walking rules of the
-// metatile beside it. Coming back to the summit while the race is on, the door is shut again,
+// sound of a door, the dark doorway behind him shuts, a closed green door like the other path's,
+// and on the upper layer its metatile, (77, 18) or (82, 18), takes the walking rules of the one
+// beside it. Coming back to the summit while the race is on, the door is shut again,
 // without the sound.
 void scTrialRoadShutSummitDoorway(Sint32 sound)
 {
@@ -1813,7 +1771,7 @@ void scTrialRoadSetSummitPillar(Sint32 unused, Sint32 id)
 }
 
 extern CUE    TrialRoadCues[];
-extern CUE    TrialRoadCaveRockCues[];
+extern CUE    TrialRoadCaveCues[];
 extern CUE    TrialRoadGaspCues[];
 extern CUE    TrialRoadSummitCues[];
 extern Sint32 TrialRoadStagesCues[];
@@ -1824,8 +1782,8 @@ const CUE    *scGetCues(void)
 
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_STAGES)
         return TrialRoadStagesCues[pattern & 7];
-    if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_CAVE_ROCK)
-        return TrialRoadCaveRockCues;
+    if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_CAVE)
+        return TrialRoadCaveCues;
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_GASP)
         return TrialRoadGaspCues;
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_SUMMIT)
@@ -1930,9 +1888,9 @@ void scTrialRoadSetUpPoundStage(void)
     scTrialRoadAddPillarTop(ACTOR_PILLAR_A);
     scTrialRoadAddPillarTop(ACTOR_PILLAR_B);
     scTrialRoadAddPillarTop(ACTOR_PILLAR_C);
-    scTrialRoadAddPillarTop(ACTOR_PILLAR_D);
-    scTrialRoadAddPillarTop(ACTOR_PILLAR_E);
-    scTrialRoadAddPillarTop(ACTOR_PILLAR_F);
+    scTrialRoadAddPillarTop(ACTOR_WEST_STAKE);
+    scTrialRoadAddPillarTop(ACTOR_INNER_WEST_STAKE);
+    scTrialRoadAddPillarTop(ACTOR_INNER_EAST_STAKE);
     scTrialRoadAddPillarTop(ACTOR_EAST_STAKE);
     scTrialRoadSetJumpMetatileUnder(ACTOR_PILLAR_A);
     scTrialRoadSetJumpMetatileUnder(ACTOR_PILLAR_B);
@@ -1988,23 +1946,19 @@ void scTrialRoadSetUpLogStage(void)
 // rides on top of it.
 typedef struct TRIAL_ROAD_FOUNTAIN
 {
-    Sint16 id;          // its vent; 0 for an empty slot
-    Sint16 phase;       // ticks into its period
-    Sint16 height;      // how far it has risen, in pixels
-    Sint16 periodFrame; // ticks in one rise and fall
-    Sint16 riseFrame;   // the phase it starts to rise at
-    Sint16 fallFrame;   // the phase it starts to fall at
-    Sint16 high;
-    Sint16 low;
-    Sint16
-        // set to 1 as the fountain is added; nothing reads it
-           unusedAfterLow;
-    Sint16 speed; // pixels a tick, 4 rising and -8 falling
-    Sint16
-        // cleared as the fountain is added; nothing reads it
-           unusedAfterSpeed;
-    Sint16 bob; // the top's bob, a sine phase
-    ACTOR *top; // an unseen platform on the water the leader rides
+    Sint16 id;               // its vent; 0 for an empty slot
+    Sint16 phase;            // ticks into its period
+    Sint16 height;           // how far it has risen, in pixels
+    Sint16 period;           // ticks in one rise and fall
+    Sint16 riseAt;           // the phase it starts to rise at
+    Sint16 fallAt;           // the phase it starts to fall at
+    Sint16 high;             // the height it rises to, in pixels
+    Sint16 low;              // the height it falls back to
+    Sint16 unusedAfterLow;   // set to 1 as the fountain is added; nothing reads it
+    Sint16 speed;            // pixels a tick, 4 rising and -8 falling
+    Sint16 unusedAfterSpeed; // cleared as the fountain is added; nothing reads it
+    Sint16 bob;              // the top's bob, a sine phase
+    ACTOR *top;              // an unseen platform on the water the leader rides
 } TRIAL_ROAD_FOUNTAIN;
 
 // The fountains the fountain stage's state has room for.
@@ -2017,17 +1971,17 @@ typedef struct TRIAL_ROAD_FOUNTAIN
 #define FOUNTAIN_DEPTH_OFFSET 58
 
 // The fountain stage's state, kept in the inventory snapshot's spare room.
-typedef struct TRIAL_FOUNTAINS_WORK
+typedef struct TRIAL_ROAD_FOUNTAINS_STATE
 {
     Sint16              vramEntry;
     Sint16              shape; // the first of the shape grid's values for the fountains
     TRIAL_ROAD_FOUNTAIN fountains[FOUNTAIN_COUNT];
     Uint32             *sprites;
-} TRIAL_FOUNTAINS_WORK;
+} TRIAL_ROAD_FOUNTAINS_STATE;
 
 // The fountain stage's fountains, kept in the inventory snapshot's spare bytes.
 #define TRIAL_ROAD_FOUNTAINS                                                                       \
-    ((TRIAL_FOUNTAINS_WORK *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
+    ((TRIAL_ROAD_FOUNTAINS_STATE *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
 
 TRIAL_ROAD_FOUNTAIN *
 scTrialRoadAddFountain(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high);
@@ -2044,26 +1998,26 @@ void scTrialRoadSetUpFountainStage(void)
     TRIAL_ROAD_FOUNTAIN *fountain;
 
     scTrialRoadStartFountains(0, FOUNTAIN_PERIOD);
-    fountain              = scTrialRoadAddFountain(0, ACTOR_WEST_VENT, 0, 0, NORTH_FOUNTAIN_HEIGHT);
-    fountain->periodFrame = FOUNTAIN_PERIOD;
-    fountain->riseFrame   = FOUNTAIN_RISE_AT;
-    fountain->fallFrame   = FOUNTAIN_FALL_AT;
-    fountain = scTrialRoadAddFountain(1, ACTOR_MIDDLE_VENT, 0, 0, NORTH_FOUNTAIN_HEIGHT);
-    fountain->periodFrame = FOUNTAIN_PERIOD;
-    fountain->riseFrame   = FOUNTAIN_RISE_AT;
-    fountain->fallFrame   = FOUNTAIN_FALL_AT;
-    fountain              = scTrialRoadAddFountain(2, ACTOR_EAST_VENT, 0, 0, NORTH_FOUNTAIN_HEIGHT);
-    fountain->periodFrame = FOUNTAIN_PERIOD;
-    fountain->riseFrame   = FOUNTAIN_RISE_AT;
-    fountain->fallFrame   = FOUNTAIN_FALL_AT;
-    fountain = scTrialRoadAddFountain(3, ACTOR_SOUTHWEST_VENT, 0, 0, SOUTH_FOUNTAIN_HEIGHT);
-    fountain->periodFrame = FOUNTAIN_PERIOD;
-    fountain->riseFrame   = FOUNTAIN_RISE_AT;
-    fountain->fallFrame   = FOUNTAIN_FALL_AT;
-    fountain = scTrialRoadAddFountain(4, ACTOR_SOUTHEAST_VENT, 0, 0, SOUTH_FOUNTAIN_HEIGHT);
-    fountain->periodFrame = FOUNTAIN_PERIOD;
-    fountain->riseFrame   = FOUNTAIN_RISE_AT;
-    fountain->fallFrame   = FOUNTAIN_FALL_AT;
+    fountain         = scTrialRoadAddFountain(0, ACTOR_WEST_VENT, 0, 0, NORTH_FOUNTAIN_HEIGHT);
+    fountain->period = FOUNTAIN_PERIOD;
+    fountain->riseAt = FOUNTAIN_RISE_AT;
+    fountain->fallAt = FOUNTAIN_FALL_AT;
+    fountain         = scTrialRoadAddFountain(1, ACTOR_MIDDLE_VENT, 0, 0, NORTH_FOUNTAIN_HEIGHT);
+    fountain->period = FOUNTAIN_PERIOD;
+    fountain->riseAt = FOUNTAIN_RISE_AT;
+    fountain->fallAt = FOUNTAIN_FALL_AT;
+    fountain         = scTrialRoadAddFountain(2, ACTOR_EAST_VENT, 0, 0, NORTH_FOUNTAIN_HEIGHT);
+    fountain->period = FOUNTAIN_PERIOD;
+    fountain->riseAt = FOUNTAIN_RISE_AT;
+    fountain->fallAt = FOUNTAIN_FALL_AT;
+    fountain         = scTrialRoadAddFountain(3, ACTOR_SOUTHWEST_VENT, 0, 0, SOUTH_FOUNTAIN_HEIGHT);
+    fountain->period = FOUNTAIN_PERIOD;
+    fountain->riseAt = FOUNTAIN_RISE_AT;
+    fountain->fallAt = FOUNTAIN_FALL_AT;
+    fountain         = scTrialRoadAddFountain(4, ACTOR_SOUTHEAST_VENT, 0, 0, SOUTH_FOUNTAIN_HEIGHT);
+    fountain->period = FOUNTAIN_PERIOD;
+    fountain->riseAt = FOUNTAIN_RISE_AT;
+    fountain->fallAt = FOUNTAIN_FALL_AT;
     if (!fdScriptGetFlag(FLAG_VENT_UNCOVERED_BASE + ACTOR_WEST_VENT))
         fdActorSetPos(ACTOR_WEST_VENT, 0, 0);
     else
@@ -2137,7 +2091,7 @@ void scTrialRoadGaspFlees(void)
     fdScriptSetFlag(FLAG_GASP_FLED);
 }
 
-// Whether the palette cycle runs; the tick it has reached.
+// Whether the summit's colour cycle runs.
 extern Sint32 TrialRoadPaletteCycleRunning;
 
 // Readies Gasp's pool room, unless Gasp has joined the party: he floats over the water until he
@@ -2173,16 +2127,16 @@ void scTrialRoadSetPaletteCycleRunning(Sint32 value)
 
 extern Sint32      TrialRoadPaletteCycleTick;
 
-// Sets the palette cycle's tick counter: the scPaletteCycleSetTick of the Jupiter and Mars
-// Lighthouse rooms, whose palette cycles this one copies (the name is ours).
+// Sets the colour cycle's tick counter, as the Jupiter and Mars Lighthouse rooms' palette cycles,
+// which this one copies, do.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     TrialRoadPaletteCycleTick = value;
 }
 
 // Each tick: turns the summit's five purples over by one every four ticks and writes the first four
-// of them to BG palette 5's colours 2 to 5; it pauses while a Psynergy other than Hover, Reveal or
-// the menu is up.
+// of them to SUMMIT_PURPLE_PALETTE's colours 2 to 5; it pauses while a Psynergy other than Hover,
+// Reveal or the menu is up.
 void scTrialRoadStepPaletteCycle(void)
 {
     Uint16  colors[16];
@@ -2217,21 +2171,30 @@ void scTrialRoadStepPaletteCycle(void)
         i++;
         offset += 2;
     } while (i <= 4);
-    syDMAXCopy(p, (void *)&BG_PLTT_COLOR(5, 2), DMA_COPY_WORDS(2), REG_DMA3);
+    syDMAXCopy(p, (void *)&BG_PLTT_COLOR(SUMMIT_PURPLE_PALETTE, 2), DMA_COPY_WORDS(2), REG_DMA3);
     TrialRoadPaletteCycleTick++;
 }
 
-// Starts the summit's colour cycle, loading its colours unless mode is 2; mode 1 also starts its
-// event. On the summit the purple stripes along the pale stone channels that run down the cliff
-// face, and the round purple Hover pad at their foot, shimmer: their five shades of purple turn
-// over every four ticks, so the light seems to pulse along the channels and ripple in the pad's
-// rings.
+// How scTrialRoadStartPaletteCycle starts the summit's colour cycle: loading the palette's colours,
+// loading them and starting the cycle's event, or keeping the colours already loaded.
+enum
+{
+    PALETTE_CYCLE_LOAD         = 0,
+    PALETTE_CYCLE_LOAD_AND_RUN = 1,
+    PALETTE_CYCLE_KEEP_COLORS  = 2
+};
+
+// Starts the summit's colour cycle as mode says. On the summit the purple stripes along the pale
+// stone channels that run down the cliff face, and the round purple Hover pad at their foot,
+// shimmer: their five shades of purple turn over every four ticks, so the light seems to pulse
+// along the channels and ripple in the pad's rings.
 void scTrialRoadStartPaletteCycle(Sint32 mode)
 {
     TrialRoadPaletteCycleRunning = 1;
-    if (mode != 2)
-        syWordsCopy(TrialRoadPaletteCycleColors, (void *)&BG_PLTT_COLOR(5, 0), 32);
-    if (mode == 1)
+    if (mode != PALETTE_CYCLE_KEEP_COLORS)
+        syWordsCopy(
+            TrialRoadPaletteCycleColors, (void *)&BG_PLTT_COLOR(SUMMIT_PURPLE_PALETTE, 0), 32);
+    if (mode == PALETTE_CYCLE_LOAD_AND_RUN)
     {
         scPaletteCycleSetTick(0);
         sySetEvent(scTrialRoadStepPaletteCycle, EVENT_PASS_TICK);
@@ -2269,7 +2232,7 @@ void scTrialRoadSetUpPeak(void)
     }
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    scTrialRoadStartPaletteCycle(1);
+    scTrialRoadStartPaletteCycle(PALETTE_CYCLE_LOAD_AND_RUN);
     scTrialRoadAddPillarTop(ACTOR_PEAK_PILLAR);
     if (fdScriptGetFlag(FLAG_TRIAL_ROAD_PEAK_PILLAR_PLACED))
         fdActorSetPos(ACTOR_PEAK_PILLAR, 136, 328);
@@ -2278,6 +2241,8 @@ void scTrialRoadSetUpPeak(void)
 // Each stage pattern's set-up, by the pattern's low three bits.
 extern void (*TrialRoadStageSetUps[])(void);
 
+// Sets up the room being entered: in the race a stage's puzzle by its pattern, while Moapa explains
+// the rules the course he tours, Gasp's pool room, and the summit.
 Sint32      scInit(void)
 {
     Sint32 scene    = MainRoutineStateWork.next;
@@ -2288,6 +2253,7 @@ Sint32      scInit(void)
         return 0;
     if (scene == SCENE_TRIAL_ROAD_STAGES)
     {
+        // At the foot or the top of a stage, rather than watching Moapa's course.
         if (entrance <= 7)
         {
             fdScriptSetFlag(FLAG_RETREAT_BLOCKED);
@@ -2300,7 +2266,7 @@ Sint32      scInit(void)
             scTrialRoadShowTraps();
         }
     }
-    if (scene == SCENE_TRIAL_ROAD_CAVE_ROCK)
+    if (scene == SCENE_TRIAL_ROAD_CAVE)
         scTrialRoadSetUpCave();
     if (scene == SCENE_TRIAL_ROAD_GASP)
         scTrialRoadSetUpPoolRoom();
@@ -2346,12 +2312,31 @@ void scTrialRoadCopyMetatilesBackward(
 
 void scTrialRoadOpenRivalDoor(Sint32 mirrored, Sint32 stage);
 
+// Moapa's ticks at the chests (TRIAL_ROAD_STATE.rivalTimer): with one chest to fill he opens it at
+// RIVAL_ONE_CHEST_OPEN, closes it and opens his door; with two, he opens both at
+// RIVAL_TWO_CHESTS_OPEN, turns north, closes the outer, turns north again, closes the inner and
+// opens his door.
+enum
+{
+    RIVAL_ONE_CHEST_OPEN         = 1,
+    RIVAL_ONE_CHEST_CLOSE        = 50,
+    RIVAL_ONE_CHEST_DOOR         = 70,
+    RIVAL_TWO_CHESTS_OPEN        = 601,
+    RIVAL_TWO_CHESTS_TURN        = 653,
+    RIVAL_TWO_CHESTS_OUTER_CLOSE = 655,
+    RIVAL_TWO_CHESTS_TURN_AGAIN  = 708,
+    RIVAL_TWO_CHESTS_INNER_CLOSE = 710,
+    RIVAL_TWO_CHESTS_DOOR        = 730
+};
+
+// Where Moapa's runs at the blue chests start in TrialRoadRivalRecordings, after the eight stages'.
+#define RIVAL_CHESTS_RECORDINGS 8
+
 // Each tick of the race, moves Moapa's party on by its recording, and opens his door when he
 // reaches it.
 void scTrialRoadUpdateRival(void)
 {
     TRIAL_ROAD_STATE *state = TrialRoadStateWork;
-    TRIAL_ROAD_STATE *road  = TrialRoadStateWork;
     Sint32            side;
 
     if (state->stage[1] > 3)
@@ -2361,16 +2346,16 @@ void scTrialRoadUpdateRival(void)
         if (state->rivalTimer == 0)
         {
             side = scTrialRoadRivalIsAhead(1) ^ 1;
-            scTrialRoadPlayRivalRecording(TrialRoadRivalRecordings[side + 8]);
-            // Moapa's time at the chests counts from 1 when he reached the switch first, with one
-            // chest to fill, and from 601 when Felix did, with two.
-            state->rivalTimer = side * 5 * 120 + 1;
+            scTrialRoadPlayRivalRecording(TrialRoadRivalRecordings[RIVAL_CHESTS_RECORDINGS + side]);
+            // Moapa has one chest to fill when he reached the switch first, two when Felix did.
+            state->rivalTimer =
+                side * (RIVAL_TWO_CHESTS_OPEN - RIVAL_ONE_CHEST_OPEN) + RIVAL_ONE_CHEST_OPEN;
         }
         else
         {
             if (state->stage[1] >= state->rivalBest)
                 state->rivalBest = state->stage[1] + 1;
-            if (++road->stage[1] <= 3)
+            if (++state->stage[1] <= 3)
             {
                 Sint32 pattern = state->order[state->stage[1] * 2 + (Sint16)(state->mirrored ^ 1)];
 
@@ -2389,9 +2374,9 @@ void scTrialRoadUpdateRival(void)
         Uint8 *kind = &fdActorGetById(ACTOR_MOAPA)->spriteStorageKind;
 
         if (state->stage[0] == state->stage[1])
-            *kind = 1;
+            *kind = ACTOR_SPRITE_ONE;
         else
-            *kind = 0;
+            *kind = ACTOR_SPRITE_NONE;
     }
     if (state->rivalTimer == 0)
         return;
@@ -2401,47 +2386,49 @@ void scTrialRoadUpdateRival(void)
     {
         switch (state->rivalTimer)
         {
-            case 1:
-            case 601:
+            case RIVAL_ONE_CHEST_OPEN:
+            case RIVAL_TWO_CHESTS_OPEN:
                 sySoundPlay(SE_CHEST_OPEN);
                 if (state->mirrored != 0)
                 {
                     fdActorSetAnimationById(ACTOR_LEFT_INNER_CHEST, 6);
-                    if (state->rivalTimer > 600)
+                    if (state->rivalTimer >= RIVAL_TWO_CHESTS_OPEN)
                         fdActorSetAnimationById(ACTOR_LEFT_OUTER_CHEST, 6);
                 }
                 else
                 {
                     fdActorSetAnimationById(ACTOR_RIGHT_INNER_CHEST, 6);
-                    if (state->rivalTimer > 600)
+                    if (state->rivalTimer >= RIVAL_TWO_CHESTS_OPEN)
                         fdActorSetAnimationById(ACTOR_RIGHT_OUTER_CHEST, 6);
                 }
                 break;
-            case 655:
+            case RIVAL_TWO_CHESTS_OUTER_CLOSE:
                 sySoundPlay(SE_CHEST_CLOSE);
                 if (state->mirrored != 0)
                     fdActorSetAnimationById(ACTOR_LEFT_OUTER_CHEST, 5);
                 else
                     fdActorSetAnimationById(ACTOR_RIGHT_OUTER_CHEST, 5);
                 break;
-            case 653:
-            case 708: fdActorGetById(ACTOR_MOAPA)->facing = FACING_NORTH; break;
-            case 50:
-            case 710:
+            case RIVAL_TWO_CHESTS_TURN:
+            case RIVAL_TWO_CHESTS_TURN_AGAIN:
+                fdActorGetById(ACTOR_MOAPA)->facing = FACING_NORTH;
+                break;
+            case RIVAL_ONE_CHEST_CLOSE:
+            case RIVAL_TWO_CHESTS_INNER_CLOSE:
                 sySoundPlay(SE_CHEST_CLOSE);
                 if (state->mirrored != 0)
                     fdActorSetAnimationById(ACTOR_LEFT_INNER_CHEST, 5);
                 else
                     fdActorSetAnimationById(ACTOR_RIGHT_INNER_CHEST, 5);
                 break;
-            case 70:
-            case 730:
+            case RIVAL_ONE_CHEST_DOOR:
+            case RIVAL_TWO_CHESTS_DOOR:
                 scTrialRoadOpenRivalDoor(state->mirrored, state->stage[1]);
                 sySoundPlay(SE_ITEM_BREAK);
                 break;
         }
     }
-    road->rivalTimer++;
+    state->rivalTimer++;
 }
 
 extern Sint16 TrialRoadStageMapMetatiles[][2];
@@ -2450,18 +2437,33 @@ extern Sint8  TrialRoadTreasureStages[];
 
 void          scTrialRoadStartRival(Sint32 mirrored);
 
-// Places `layer` `column` metatiles into the map: its offset (column << 20), its metatiles and
-// terrain from that column on, and its position from the view.
-#define SET_LAYER(column, x)                                                                       \
-    words             = (Sint32 *)layer;                                                           \
-    words[2]          = FIELD_METATILE_ORIGIN(column);                                             \
-    words[3]          = row;                                                                       \
-    x                 = (column);                                                                  \
-    layer->metatiles  = (MAP_METATILE *)RamMapMetatileBuffer + x;                                  \
-    layer->terrainIds = MapShapeGrid + x;                                                          \
-    words[0]          = syMulFX(*viewX, words[4]) + words[2];                                      \
-    words[1]          = syMulFX(*viewZ, words[5]) + words[3]
+// Points `layer` at the copy of the room that starts `column` metatiles east in the map, and sets
+// start to that column: its offset, its metatiles and shapes from that column on, and its place for
+// the view.
+#define SET_LAYER(column, start)                                                                   \
+    layer->offsetX    = FIELD_METATILE_ORIGIN(column);                                             \
+    layer->offsetY    = row;                                                                       \
+    start             = (column);                                                                  \
+    layer->metatiles  = (MAP_METATILE *)RamMapMetatileBuffer + start;                              \
+    layer->terrainIds = MapShapeGrid + start;                                                      \
+    layer->x          = syMulFX(*viewX, layer->scaleX) + layer->offsetX;                           \
+    layer->y          = syMulFX(*viewZ, layer->scaleY) + layer->offsetY
 
+// Clears the race's state and deals the stage order from the sum of the leader's name's letters,
+// with scPrepareMap's locals.
+#define DEAL_STAGE_ORDER()                                                                         \
+    unit = gmUnitGet(MainRoutineStateWork.leaderActorId);                                          \
+    syWordsClearEntry(state, sizeof(*state));                                                      \
+    value = 0;                                                                                     \
+    for (n = 0; n < UNIT_NAME_SIZE - 1; n++)                                                       \
+        value += unit[n];                                                                          \
+    scTrialRoadDealStageOrder(value)
+
+// Readies the map before the room is drawn. Coming into the stages from the village or the summit,
+// the stage order is dealt (once) and the race set at the foot or the top of the road; then the
+// stage room is redrawn for the leader's path and its stage's pattern, its doors opened as far as
+// each side has come, and the race map and Moapa's party started. During the race the summit
+// shows the other path's doorway shut.
 Sint32 scPrepareMap(void)
 {
     Sint32 scene    = MainRoutineStateWork.next;
@@ -2482,12 +2484,7 @@ Sint32 scPrepareMap(void)
         {
             if (!syGameFlagGet(FLAG_STAGE_ORDER_DEALT))
             {
-                unit = syUnitGet(MainRoutineStateWork.leaderActorId);
-                syWordsClearEntry(state, sizeof(*state));
-                value = 0;
-                for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
-                    value += unit[n];
-                scTrialRoadDealStageOrder(value);
+                DEAL_STAGE_ORDER();
                 syGameFlagSet(FLAG_STAGE_ORDER_DEALT);
             }
             state->mirrored   = (entrance - 1) & 1;
@@ -2506,12 +2503,7 @@ Sint32 scPrepareMap(void)
         {
             if (!syGameFlagGet(FLAG_STAGE_ORDER_DEALT))
             {
-                unit = syUnitGet(MainRoutineStateWork.leaderActorId);
-                syWordsClearEntry(state, sizeof(*state));
-                value = 0;
-                for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
-                    value += unit[n];
-                scTrialRoadDealStageOrder(value);
+                DEAL_STAGE_ORDER();
                 syGameFlagSet(FLAG_STAGE_ORDER_DEALT);
             }
             {
@@ -2537,12 +2529,7 @@ Sint32 scPrepareMap(void)
         }
         else if (entrance == TRIAL_ROAD_STAGES_FOR_TRIAL_RULES)
         {
-            unit = syUnitGet(MainRoutineStateWork.leaderActorId);
-            syWordsClearEntry(state, sizeof(*state));
-            value = 0;
-            for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
-                value += unit[n];
-            scTrialRoadDealStageOrder(value);
+            DEAL_STAGE_ORDER();
             state->mirrored   = 0;
             state->stage[0]   = 0;
             state->stage[1]   = 0;
@@ -2556,7 +2543,6 @@ Sint32 scPrepareMap(void)
             Sint32    *viewX = map->view;
             Sint32    *viewZ = &map->view[1];
             MAP_LAYER *layer;
-            Sint32    *words;
             Sint32     row;
 
             // The map holds the room three times, for layers 0 to 2, 34 metatiles apart, with the
@@ -2573,10 +2559,11 @@ Sint32 scPrepareMap(void)
                 SET_LAYER(34, x1);
                 layer = &map->layers[2];
                 SET_LAYER(68, x2);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_INNER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_OUTER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_INNER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_OUTER_CHEST), 3);
+                // The four chests of the course Moapa shows are drawn with red and blue swapped.
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_INNER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_OUTER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_INNER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_OUTER_CHEST), SPRITE_COLOR_BGR);
                 // The course Moapa shows: the arena is cleared, each copy of the blank metatile at
                 // its west edge carried across it, and the dealt pattern drawn from column 1.
                 fdMapCopyRawMetatilesRect(0, 12, 1, 21, 0, 13);
@@ -2609,12 +2596,11 @@ Sint32 scPrepareMap(void)
                 SET_LAYER(34, x1);
                 layer = &map->layers[2];
                 SET_LAYER(68, x2);
-                value = 1;
                 // The room is drawn for the leader's path: from the left path the top and the foot
                 // slide 9 metatiles east, and from the right path 10 metatiles west with the four
                 // blue chests following; the strip either leaves is blanked by carrying a blank
                 // metatile across it.
-                if (entrance & value)
+                if (ENTRANCE_IS_LEFT_PATH(entrance))
                 {
                     scTrialRoadCopyMetatilesBackward(0, 0, 102, 13, 9, 0);
                     fdMapCopyRawMetatilesRect(0, 0, 10, 1, 1, 0);
@@ -2642,10 +2628,11 @@ Sint32 scPrepareMap(void)
                     fdActorSetPos(ACTOR_RIGHT_INNER_CHEST, 184, 152);
                     fdActorSetPos(ACTOR_RIGHT_OUTER_CHEST, 200, 152);
                 }
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_INNER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_OUTER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_INNER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_OUTER_CHEST), 3);
+                // The four chests are drawn with red and blue swapped, as on Moapa's course.
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_INNER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_OUTER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_INNER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_OUTER_CHEST), SPRITE_COLOR_BGR);
                 // The stage's own pattern fills the arena from column 10, and the other stages'
                 // treasures are put away.
                 destY = 13;
@@ -2693,7 +2680,7 @@ Sint32 scPrepareMap(void)
             }
         }
     }
-    else if (scene == SCENE_TRIAL_ROAD_CAVE_ROCK)
+    else if (scene == SCENE_TRIAL_ROAD_CAVE)
     {
     }
     else if (scene == SCENE_TRIAL_ROAD_GASP)
@@ -2712,6 +2699,9 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
+#undef SET_LAYER
+#undef DEAL_STAGE_ORDER
+
 extern Sint8 TrialRoadKeyStages[];
 
 // Deals the Trial Road's stage order from a seed: shuffles 0 to 7 into the eight slots at the start
@@ -2720,14 +2710,14 @@ extern Sint8 TrialRoadKeyStages[];
 void         scTrialRoadDealStageOrder(Uint32 seed)
 {
     Sint16 *order = (Sint16 *)TrialRoadStateWork;
-    Uint32  saved = RandomSeed;
+    Uint32  saved = RandWork;
     Sint32  counts[2];
     Sint32  i;
     Sint32  k;
     Sint32  offset;
     Sint8   value;
 
-    RandomSeed = seed;
+    RandWork = seed;
     do
     {
         for (i = 0; i <= 7; i++)
@@ -2752,7 +2742,7 @@ void         scTrialRoadDealStageOrder(Uint32 seed)
             }
         }
     } while (counts[0] == 0 || counts[1] == 0);
-    RandomSeed = saved;
+    RandWork = saved;
 }
 
 // The stage a side of the race has reached: 0 the leader's, 1 Moapa's.
@@ -2853,6 +2843,34 @@ static inline void scTrialRoadGatherAtPeak(void)
     fdCameraWaitForArrival();
 }
 
+// The party nods and charges at Moapa and his knights, who charge back, side by side in pairs a
+// tick apart: the battle at the summit begins.
+#define CHARGE_AT_MOAPA()                                                                          \
+    fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);                                                    \
+    fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);                                                    \
+    fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);                                                    \
+    fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);                                                    \
+    fdScriptWait(15);                                                                              \
+    fdActorSetSpeed(ACTOR_FELIX, 2);                                                               \
+    fdActorSetSpeed(ACTOR_JENNA, 1.9);                                                             \
+    fdActorSetSpeed(ACTOR_SHEBA, 1.7);                                                             \
+    fdActorSetSpeed(ACTOR_PIERS, 1.8);                                                             \
+    fdActorSetSpeed(ACTOR_MOAPA, 2);                                                               \
+    fdActorSetSpeed(ACTOR_LEFT_KNIGHT, 1.9);                                                       \
+    fdActorSetSpeed(ACTOR_RIGHT_KNIGHT, 1.7);                                                      \
+    fdActorWalkBy(ACTOR_FELIX, scTrialRoadMirrorOffset(3), 0);                                     \
+    fdActorWalkBy(ACTOR_MOAPA, scTrialRoadMirrorOffset(-3), 0);                                    \
+    sySynch(1);                                                                                    \
+    fdActorWalkBy(ACTOR_JENNA, scTrialRoadMirrorOffset(3), 0);                                     \
+    fdActorWalkBy(ACTOR_LEFT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);                              \
+    sySynch(1);                                                                                    \
+    fdActorWalkBy(ACTOR_PIERS, scTrialRoadMirrorOffset(3), 0);                                     \
+    fdActorWalkBy(ACTOR_RIGHT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);                             \
+    sySynch(1);                                                                                    \
+    fdActorWalkBy(ACTOR_SHEBA, scTrialRoadMirrorOffset(3), 0);                                     \
+    sySynch(1);                                                                                    \
+    fdScriptWait(6)
+
 // The party gathers at the summit first, and Moapa and his knights arrive after them: "You were
 // quite swift! You may prove a challenge yet!"
 void scTrialRoadReachPeakFirst(void)
@@ -2918,30 +2936,7 @@ void scTrialRoadReachPeakFirst(void)
     fdActorRunRepeatedMotion(ACTOR_MOAPA, 2);
     // "Let the battle begin!"
     fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    fdScriptWait(15);
-    fdActorSetSpeed(ACTOR_FELIX, 2);
-    fdActorSetSpeed(ACTOR_JENNA, 1.9);
-    fdActorSetSpeed(ACTOR_SHEBA, 1.7);
-    fdActorSetSpeed(ACTOR_PIERS, 1.8);
-    fdActorSetSpeed(ACTOR_MOAPA, 2);
-    fdActorSetSpeed(ACTOR_LEFT_KNIGHT, 1.9);
-    fdActorSetSpeed(ACTOR_RIGHT_KNIGHT, 1.7);
-    fdActorWalkBy(ACTOR_FELIX, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_MOAPA, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_JENNA, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_LEFT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_PIERS, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_RIGHT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_SHEBA, scTrialRoadMirrorOffset(3), 0);
-    sySynch(1);
-    fdScriptWait(6);
+    CHARGE_AT_MOAPA();
 }
 
 // Moapa and his knights are already waiting when the party reaches the summit: "You may have been
@@ -2959,33 +2954,10 @@ void scTrialRoadReachPeakSecond(void)
     fdActorRunRepeatedMotion(ACTOR_MOAPA, 2);
     // "Let the battle begin!"
     fdScriptShowMessage(ACTOR_MOAPA, 0);
-    // The same charge as scTrialRoadReachPeakFirst's: written once and shared, it does not compile
-    // to the ROM's code.
-    fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    fdScriptWait(15);
-    fdActorSetSpeed(ACTOR_FELIX, 2);
-    fdActorSetSpeed(ACTOR_JENNA, 1.9);
-    fdActorSetSpeed(ACTOR_SHEBA, 1.7);
-    fdActorSetSpeed(ACTOR_PIERS, 1.8);
-    fdActorSetSpeed(ACTOR_MOAPA, 2);
-    fdActorSetSpeed(ACTOR_LEFT_KNIGHT, 1.9);
-    fdActorSetSpeed(ACTOR_RIGHT_KNIGHT, 1.7);
-    fdActorWalkBy(ACTOR_FELIX, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_MOAPA, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_JENNA, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_LEFT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_PIERS, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_RIGHT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_SHEBA, scTrialRoadMirrorOffset(3), 0);
-    sySynch(1);
-    fdScriptWait(6);
+    CHARGE_AT_MOAPA();
 }
+
+#undef CHARGE_AT_MOAPA
 
 // After the party beats Moapa at the summit, he admits their strength and gives them the Hover Jade
 // for the Shaman's Rod, and the party goes back to the Shaman Village to rest.
@@ -3130,6 +3102,8 @@ void          scTrialRoadShowTraps(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
+    // Felix and Moapa wait off the course, and everything else moves 9 metatiles west with the
+    // course, which scPrepareMap draws from column 1 rather than the race's column 10.
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 1016);
     fdActorSetPos(ACTOR_MOAPA, 1016, 1016);
     for (i = ACTOR_MOAPA + 1; i < FIELD_ACTOR_COUNT; i++)
@@ -3272,18 +3246,18 @@ void          scTrialRoadShowTraps(void)
 // on the water.
 void scTrialRoadUpdateFountains(void)
 {
-    TRIAL_FOUNTAINS_WORK *state     = TRIAL_ROAD_FOUNTAINS;
-    TRIAL_ROAD_FOUNTAIN  *fountain  = state->fountains;
-    MAP_STATE            *map       = RamHeapSlots->mapGrid;
-    Sint32                shape     = state->shape;
-    Uint8                *shapes    = map->layers[0].terrainIds;
-    Uint8                *metatiles = (Uint8 *)map->layers[0].metatiles;
-    Sint32               *collision;
-    ACTOR                *actor;
-    ACTOR                *marker;
-    Sint32                metatile;
-    Uint8                *attributes;
-    Sint32                i;
+    TRIAL_ROAD_FOUNTAINS_STATE *state     = TRIAL_ROAD_FOUNTAINS;
+    TRIAL_ROAD_FOUNTAIN        *fountain  = state->fountains;
+    MAP_STATE                  *map       = RamHeapSlots->mapGrid;
+    Sint32                      shape     = state->shape;
+    Uint8                      *shapes    = map->layers[0].terrainIds;
+    Uint8                      *metatiles = (Uint8 *)map->layers[0].metatiles;
+    Sint32                     *collision;
+    ACTOR                      *actor;
+    ACTOR                      *marker;
+    Sint32                      metatile;
+    Uint8                      *attributes;
+    Sint32                      i;
 
     i = 0;
     for (collision = (Sint32 *)RamMapCollision + shape; i < FOUNTAIN_COUNT;
@@ -3294,12 +3268,12 @@ void scTrialRoadUpdateFountains(void)
         actor = fdActorGetById(fountain->id);
         if (actor->x.fixed == 0 && actor->z.fixed == 0)
             continue;
-        if (fountain->phase == fountain->riseFrame)
+        if (fountain->phase == fountain->riseAt)
         {
             sySoundPlay(SE_CURSE_FALL);
             fountain->speed = 4;
         }
-        if (fountain->phase == fountain->fallFrame)
+        if (fountain->phase == fountain->fallAt)
         {
             sySoundPlay(SOUND_FADE_OUT_EXIT_SE);
             fountain->speed = -8;
@@ -3322,7 +3296,7 @@ void scTrialRoadUpdateFountains(void)
         }
         if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
         {
-            if (++fountain->phase >= fountain->periodFrame)
+            if (++fountain->phase >= fountain->period)
                 fountain->phase = 0;
         }
         metatile = (FIELD_METATILE(actor->x.fixed)) + ((FIELD_METATILE(actor->z.fixed)) << 7);
@@ -3365,41 +3339,39 @@ void scTrialRoadUpdateFountains(void)
     }
 }
 
-#undef SET_LAYER
-
 // Queues the fountains' sprites each tick: each risen fountain's column of water, in 16-pixel
 // segments up from its vent, and its spout bobbing on top.
 void scTrialRoadDrawFountains(void)
 {
-    TRIAL_FOUNTAINS_WORK *base     = TRIAL_ROAD_FOUNTAINS;
-    TRIAL_ROAD_FOUNTAIN  *fountain = base->fountains;
-    Sint32                i;
-    Sint32                tile;
-    Sint32                frame;
-    Sint32                count;
-    Sint32                viewX;
-    Sint32                viewZ;
-    Sint32                viewY;
-    FIXED                 rise;
-    MAP_STATE            *map;
-    ACTOR                *actor;
-    Uint32               *entry;
-    Uint32               *cursor;
-    Sint32                segmentHeight;
-    Sint32                x;
-    Sint32                height;
-    FIXED                 z;
-    Sint32                screenY;
-    Sint32                depth;
-    FIXED                 bob;
+    TRIAL_ROAD_FOUNTAINS_STATE *base     = TRIAL_ROAD_FOUNTAINS;
+    TRIAL_ROAD_FOUNTAIN        *fountain = base->fountains;
+    Sint32                      i;
+    Sint32                      tile;
+    Sint32                      waterTile;
+    Sint32                      count;
+    Sint32                      viewX;
+    Sint32                      viewZ;
+    Sint32                      viewY;
+    FIXED                       rise;
+    MAP_STATE                  *map;
+    ACTOR                      *actor;
+    Uint32                     *entry;
+    Uint32                     *cursor;
+    Sint32                      segmentHeight;
+    Sint32                      x;
+    Sint32                      height;
+    FIXED                       z;
+    Sint32                      screenY;
+    Sint32                      depth;
+    FIXED                       bob;
 
     tile  = VramCacheEntries[base->vramEntry].offset >> 5;
     entry = base->sprites;
     count = 0;
     rise  = -toFIXED(2);
     map   = RamHeapSlots->mapGrid;
-    viewX = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    viewZ = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    viewX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    viewZ = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     viewY = map->origin[1];
 
     for (i = 0; i < FOUNTAIN_COUNT; i++, fountain++)
@@ -3407,7 +3379,8 @@ void scTrialRoadDrawFountains(void)
         if (fountain->id == 0 || fountain->height == 0)
             continue;
         actor         = fdActorGetById(fountain->id);
-        frame         = ((TickCount % 12) / 3) * 8 + 32;
+        // The water runs through four pictures, three ticks each; the spout's follow the column's.
+        waterTile     = ((TickCount % 12) / 3) * 8 + 32;
         segmentHeight = 0;
         if (segmentHeight < fountain->height)
         {
@@ -3429,7 +3402,7 @@ void scTrialRoadDrawFountains(void)
                 cursor     = entry;
                 *cursor++  = 0;
                 *cursor++  = screenY | OBJ_X(x) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
-                *cursor    = (tile + frame) | OBJ_PRIORITY(2);
+                *cursor    = (tile + waterTile) | OBJ_PRIORITY(2);
                 syOAMAddSpriteAtDepth(entry, depth);
                 entry += 3;
                 count++;
@@ -3452,15 +3425,18 @@ void scTrialRoadDrawFountains(void)
         cursor     = entry;
         *cursor++  = 0;
         *cursor++  = screenY | OBJ_X(x) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
-        *cursor    = (tile + frame - 32) | OBJ_PRIORITY(2);
+        *cursor    = (tile + waterTile - 32) | OBJ_PRIORITY(2);
         syOAMAddSpriteAtDepth(entry, depth);
         entry += 3;
         count++;
     }
 }
 
-// Allocates the fountains' working buffer.
-static __inline__ void *scPoolAllocate(Sint32 size)
+// The bytes of the fountains' tiles (FieldGeyserTiles), once decompressed.
+#define FOUNTAIN_TILES_BYTES 2048
+
+// A buffer in EWRAM to decompress the fountains' tiles into.
+static __inline__ void *scTrialRoadAllocateTileBuffer(Sint32 size)
 {
     return syHeapAllocateEWRAM(size);
 }
@@ -3468,15 +3444,15 @@ static __inline__ void *scPoolAllocate(Sint32 size)
 // Starts the fountains' state and their event.
 void scTrialRoadStartFountains(Sint32 unused, Sint32 shape)
 {
-    TRIAL_FOUNTAINS_WORK *state = TRIAL_ROAD_FOUNTAINS;
-    void                 *buf;
+    TRIAL_ROAD_FOUNTAINS_STATE *state = TRIAL_ROAD_FOUNTAINS;
+    void                       *buf;
 
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
         syWordsClear(state, sizeof(*state));
-    buf = scPoolAllocate(2048);
+    buf = scTrialRoadAllocateTileBuffer(FOUNTAIN_TILES_BYTES);
     syDecompressTaggedLZ(FieldGeyserTiles, buf);
     state->vramEntry = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(state->vramEntry, 2048, buf);
+    syVRAMCacheLoad(state->vramEntry, FOUNTAIN_TILES_BYTES, buf);
     syHeapRelease(buf);
     state->sprites = syHeapAllocateEWRAM(FOUNTAIN_SPRITE_COUNT * sizeof(TRIAL_ROAD_SPR));
     state->shape   = shape;
@@ -3489,11 +3465,12 @@ void scTrialRoadStartFountains(Sint32 unused, Sint32 shape)
 TRIAL_ROAD_FOUNTAIN *
 scTrialRoadAddFountain(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high)
 {
-    TRIAL_FOUNTAINS_WORK *state    = TRIAL_ROAD_FOUNTAINS;
-    TRIAL_ROAD_FOUNTAIN  *fountain = &state->fountains[slot];
-    ACTOR                *actor    = fdActorGetById(id);
-    ACTOR                *top;
+    TRIAL_ROAD_FOUNTAINS_STATE *state    = TRIAL_ROAD_FOUNTAINS;
+    TRIAL_ROAD_FOUNTAIN        *fountain = &state->fountains[slot];
+    ACTOR                      *actor    = fdActorGetById(id);
+    ACTOR                      *top;
 
+    // DEAD: the actor looked up again and dropped; the ROM keeps the call.
     fdActorGetById(id);
     fdActorSetSpriteFlags(actor, 0);
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
@@ -3508,10 +3485,10 @@ scTrialRoadAddFountain(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 
         fountain->id                = id;
         fountain->height            = 0;
         fountain->phase             = timer;
-        fountain->periodFrame       = 360;
+        fountain->period            = 360;
         fountain->high              = high;
-        fountain->riseFrame         = 60;
-        fountain->fallFrame         = 240;
+        fountain->riseAt            = 60;
+        fountain->fallAt            = 240;
         fountain->low               = low;
         fountain->unusedAfterLow    = 1;
         actor->motionFlags          = 0;
@@ -3530,9 +3507,8 @@ scTrialRoadAddFountain(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 
     return fountain;
 }
 
-#include "shared/pillar_restore_raised.h"
-
-#include "shared/leader_check_crumbling_step.h"
+#include "shared/pillar_restore_raised.c"
+#include "shared/leader_check_crumbling_step.c"
 
 // A cracked pillar in the crumbling stage shakes, crumbles and falls away, as Magma Rock's do.
 void scTrialRoadCrumblePillar(const void *data, Sint32 id)
@@ -3579,9 +3555,8 @@ void scTrialRoadCrumblePillar(const void *data, Sint32 id)
 
 #include "shared/pillar_take_out_of_play.c"
 
-#include "shared/pillar_restore.h"
-
-#include "shared/actor_take_place_of.h"
+#include "shared/pillar_restore.c"
+#include "shared/actor_take_place_of.c"
 
 // Unused: Magma Rock's trap floor, kept in this overlay: a cracked pillar stepped on flashes the
 // first time and gives way under Felix the second, with Moapa's actor standing in for the trap's
@@ -3623,15 +3598,15 @@ UNUSED void scTrialRoadStepOnTrap(const Uint16 *table)
                 scActorTakePlaceOf(partner, trap);
                 sySynch(1);
                 sySoundPlay(SE_CHEST_CLOSE);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA), 7);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA), SPRITE_COLOR_WHITE);
                 sySynch(2);
                 fdActorSelectAnimation(partner, 0);
                 fdActorCopyGraphics(id, 9);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA), 0);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA), SPRITE_COLOR_NORMAL);
                 sySynch(2);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA), 7);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA), SPRITE_COLOR_WHITE);
                 sySynch(4);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA), 0);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA), SPRITE_COLOR_NORMAL);
                 scDustScatter(0);
                 scActorTakePlaceOf(trap, partner);
                 sySynch(1);
@@ -3659,7 +3634,7 @@ UNUSED void scTrialRoadStepOnTrap(const Uint16 *table)
                     sySynch(4);
                     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
                     sySynch(8);
-                    *motion = 3;
+                    *motion = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
                     sySynch(5);
                     fdActorSetPosAndResetMotion(partner, 0, 0, 0);
                     sySynch(2);
@@ -3675,7 +3650,7 @@ UNUSED void scTrialRoadStepOnTrap(const Uint16 *table)
     }
 }
 
-// The dust's motion each tick, as fdEffectAdvanceMotionAtLeaderPriority's: it drifts, slows, grows
+// The dust's motion each tick, as scEffectAdvanceMotionAtLeaderPriority's: it drifts, slows, grows
 // and spins, drawn at the leader's sprite priority.
 void scTrialRoadDriftDust(FIELD_OBJECT *object)
 {
@@ -3720,7 +3695,7 @@ void          scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        frame = 0;
+    Uint32        sharedSprite = 0;
     Uint32        i;
 
     for (i = 0; i <= 7; i++)
@@ -3737,7 +3712,7 @@ void          scDustScatter(Sint32 spread)
         }
         if (effect != 0)
         {
-            frame                  = fdSpriteShareVRAMCacheEntry(effect->sprite, frame);
+            sharedSprite           = fdSpriteShareVRAMCacheEntry(effect->sprite, sharedSprite);
             effect->motionFlags    = 0;
             effect->collisionFlags = 0;
             fdActorSetSpriteFlags(effect, 0);
@@ -3768,24 +3743,25 @@ extern Uint32 DustBurstScript[];
 // The clouds of dust scMagmaRockInsideSpawnDustRing throws out in a ring.
 #define DUST_RING_PIECES 17
 
-// Clouds of dust burst out in a ring round the leader as something lands with a thump.
+// Clouds of dust burst out in a ring round the leader as something lands with a thump: Magma Rock's
+// routine, kept here under its name for the crumbling pillars' shared code.
 void scMagmaRockInsideSpawnDustRing(void)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        frame;
+    Uint32        sharedSprite;
     Uint32        i;
 
     if (leader == 0)
         return;
-    frame = 0;
+    sharedSprite = 0;
     for (i = 0; i < DUST_RING_PIECES; i++)
     {
         effect = (FIELD_EFFECT *)syImportActorCreate(
             SPRITE_DUST_CLOUD, leader->x.fixed, leader->y.fixed, leader->z.fixed);
         if (effect != 0)
         {
-            frame                  = fdSpriteShareVRAMCacheEntry(effect->sprite, frame);
+            sharedSprite           = fdSpriteShareVRAMCacheEntry(effect->sprite, sharedSprite);
             effect->motionFlags    = 0;
             effect->collisionFlags = 0;
             fdActorSetSpriteFlags(effect, 0);
@@ -3806,9 +3782,8 @@ void scMagmaRockInsideSpawnDustRing(void)
     }
 }
 
-#include "shared/actor_set_metatile_shape.h"
-
-#include "shared/leader_set_metatile_shape.h"
+#include "shared/actor_set_metatile_shape.c"
+#include "shared/leader_set_metatile_shape.c"
 
 extern Uint32 TrialRoadHexDigits[];
 
@@ -3837,7 +3812,7 @@ void scTrialRoadIdle(void)
 // Stops Moapa's party where it stands, as at the end of its recording.
 void scTrialRoadStopRival(void)
 {
-    ((TRIAL_ROAD_REPLAY *)SceneStateWork)->mode = RIVAL_WAITING;
+    ((TRIAL_ROAD_REPLAY *)SceneStateWork)->activity = RIVAL_WAITING;
 }
 
 // Waits until Moapa's party has finished its recording.
@@ -3845,7 +3820,7 @@ void scTrialRoadWaitForRival(void)
 {
     TRIAL_ROAD_REPLAY *state = (TRIAL_ROAD_REPLAY *)SceneStateWork;
 
-    while (state->mode != RIVAL_WAITING)
+    while (state->activity != RIVAL_WAITING)
     {
         sySynch(1);
     }
@@ -3854,9 +3829,17 @@ void scTrialRoadWaitForRival(void)
 // The most the rival turns in a tick: a sixteenth of a turn.
 #define RIVAL_MAX_TURN (TRIG_TURN / 16)
 
-// Updates the Trial Road rival by its mode: RIVAL_MIRROR follows the leader's position mirrored
-// across the course; RIVAL_LINKED places the rival and its partner from the linked player's record;
-// RIVAL_REPLAY replays the recorded path; RIVAL_RECORD records the actor's position.
+// Moves the Trial Road rival as its activity says: RIVAL_MIRROR follows the leader's position
+// mirrored across the course; RIVAL_LINKED places the rival and its partner from the linked
+// player's record; RIVAL_REPLAY replays the recorded path; RIVAL_RECORD records the actor's
+// position. A mirrored or replayed place keeps its x between z 256 and 560; north and south of
+// that, x is turned about the room's middle (528 pixels wide), always when mirroring and on the
+// right path when replaying; then the rival stands 304 pixels (19 metatiles) east of it from the
+// left path, or west from the right.
+// The band is the arena, from below its north wall down the passage to the foot: its pattern is
+// the same way round on either path, so Moapa runs it in a copy of the arena beside the leader's.
+// The top and the foot north and south of it are mirrored between the paths: as the race
+// starts, Moapa stands at the foot's other stairs, beside the leader.
 void scTrialRoadMoveRival(void)
 {
     TRIAL_ROAD_LINK_STATE *trialRoadLinkState =
@@ -3870,13 +3853,13 @@ void scTrialRoadMoveRival(void)
 
     if (rival == 0)
         return;
-    if (state->mode == RIVAL_MIRROR)
+    if (state->activity == RIVAL_MIRROR)
     {
         x = leader->x.fixed;
         z = leader->z.fixed;
         if ((Uint32)(z - toFIXED(256)) > toFIXED(304))
             x = toFIXED(528) - (x & FIELD_PIXEL_MASK);
-        if (MainRoutineStateWork.entrance & 1)
+        if (ENTRANCE_IS_LEFT_PATH(MainRoutineStateWork.entrance))
             x += toFIXED(304);
         else
             x -= toFIXED(304);
@@ -3899,7 +3882,7 @@ void scTrialRoadMoveRival(void)
         else
             fdActorSelectAnimation(rival, 5);
     }
-    else if (state->mode == RIVAL_LINKED)
+    else if (state->activity == RIVAL_LINKED)
     {
         Sint32  player;
         Sint16 *signature;
@@ -3918,7 +3901,7 @@ void scTrialRoadMoveRival(void)
         animation = packed & 0xff;
         if (syGameFlagGet(dz = FLAG_LINKED_RIVAL_HALTS) && link != 0)
         {
-            state->mode = RIVAL_WAITING;
+            state->activity = RIVAL_WAITING;
             fdActorSelectAnimation(rival, 1);
             if (trialRoadLinkState->originX < rival->x.fixed)
                 x = trialRoadLinkState->originX + toFIXED(12);
@@ -3963,7 +3946,7 @@ void scTrialRoadMoveRival(void)
         rival->z.fixed = toFIXED(z);
         fdActorSelectAnimation(rival, animation);
     }
-    else if (state->mode == RIVAL_REPLAY)
+    else if (state->activity == RIVAL_REPLAY)
     {
         if (state->resource != trialRoadLinkState->resource)
         {
@@ -3977,14 +3960,14 @@ void scTrialRoadMoveRival(void)
             state->point += 2;
         if (x == 0 && z == 0)
         {
-            state->mode = RIVAL_WAITING;
+            state->activity = RIVAL_WAITING;
             return;
         }
         x <<= 16;
         z <<= 16;
         if (state->mirrored != 0 && (Uint32)(z - toFIXED(256)) > toFIXED(304))
             x = toFIXED(528) - x;
-        if (MainRoutineStateWork.entrance & 1)
+        if (ENTRANCE_IS_LEFT_PATH(MainRoutineStateWork.entrance))
             x += toFIXED(304);
         else
             x -= toFIXED(304);
@@ -4012,7 +3995,7 @@ void scTrialRoadMoveRival(void)
         else
             fdActorSelectAnimation(rival, 5);
     }
-    else if (state->mode == RIVAL_RECORD)
+    else if (state->activity == RIVAL_RECORD)
     {
         x                                          = FIXEDtoINT(rival->x.fixed);
         z                                          = FIXEDtoINT(rival->z.fixed);
@@ -4028,7 +4011,7 @@ void scTrialRoadMoveRival(void)
             trialRoadLinkState->path[(Sint16)next] = 0;
             state->id                              = trialRoadLinkState->rivalId;
             state->point                           = 0;
-            state->mode                            = RIVAL_REPLAY;
+            state->activity                        = RIVAL_REPLAY;
         }
     }
 }
@@ -4048,7 +4031,7 @@ static inline void *scTrialRoadLinkAllocatePicture(void)
     do                                                                                             \
     {                                                                                              \
         Sint32 lift;                                                                               \
-        Sint32 side = MainRoutineStateWork.entrance & 1;                                           \
+        Sint32 side = ENTRANCE_IS_LEFT_PATH(MainRoutineStateWork.entrance);                        \
         if (side)                                                                                  \
         {                                                                                          \
             x    = (actor->x.fixed - state->originX) / toFIXED(16) left;                           \
@@ -4063,8 +4046,8 @@ static inline void *scTrialRoadLinkAllocatePicture(void)
             y    = (actor->z.fixed - state->originZ) / toFIXED(16) + state->scrollY                \
               - lift * RACE_MAP_STAGE_SPACING + 4;                                                 \
         }                                                                                          \
-        x         &= 511;                                                                          \
-        y         &= 255;                                                                          \
+        x         &= OBJ_X_MASK;                                                                   \
+        y         &= OBJ_Y_MASK;                                                                   \
         *cursor++  = 0;                                                                            \
         y         |= OBJ_X(x);                                                                     \
         y         |= markerSize;                                                                   \
@@ -4165,15 +4148,15 @@ void scTrialRoadDrawRaceMap(void)
     actor = fdActorLookup(state->rivalId);
     if (actor == NULL || actor->x.fixed == 0)
         return;
-    // This side's offset adds scrollX where the first marker's subtracts it. Nothing writes
-    // scrollX, and in a render of the race (the stage room by entrance 31 with
-    // FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT set) both columns stand at the screen's edges with "1P" and
-    // "2P" at their feet: it is 0, so the two agree.
+    // This side's offset adds scrollX where the first marker's subtracts it; nothing writes
+    // scrollX, which stays 0, so the two agree.
     MARKER(+state->fade * 6 + state->scrollX + 189,
            -state->fade * 6 + state->scrollX + 23,
            1,
            RACE_MAP_TILE_2P);
 }
+
+#undef MARKER
 
 // Shows the race map for both sides.
 void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
@@ -4194,6 +4177,7 @@ void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
         state->originX = toFIXED(112);
         state->originZ = toFIXED(-1632);
     }
+    // DEAD: both actors looked up and dropped; the ROM keeps the calls.
     fdActorGetById(leaderId);
     fdActorGetById(rivalId);
     state->fade     = 0;
@@ -4228,16 +4212,16 @@ void scTrialRoadPlayRivalRecording(Sint32 resource)
     state->resource          = resource;
     ((TRIAL_ROAD_LINK_STATE *)RamHeapSlots->trialRoadLink)->resource = 0;
     state->point                                                     = 0;
-    state->mode                                                      = RIVAL_REPLAY;
+    state->activity                                                  = RIVAL_REPLAY;
     scTrialRoadMoveRival();
 }
 
 // Whether Moapa's party is waiting.
 Sint32 scTrialRoadRivalIsWaiting(void)
 {
-    Sint32 mode = ((TRIAL_ROAD_REPLAY *)SceneStateWork)->mode;
+    Sint32 activity = ((TRIAL_ROAD_REPLAY *)SceneStateWork)->activity;
 
-    return mode == RIVAL_WAITING;
+    return activity == RIVAL_WAITING;
 }
 
 // Unused: does nothing.
@@ -4283,7 +4267,9 @@ void (*TrialRoadStageSetUps[])(void) = {
     scTrialRoadSetUpSandStage,
 };
 
-// The recordings Moapa's party runs by, as resource ids: one for each stage pattern, in TrialRoadStageSetUps' order, then his run at the blue chests when he reached the stage's switch first and when Felix did.
+// The recordings Moapa's party runs by, as resource ids: one for each stage pattern, in
+// TrialRoadStageSetUps' order, then his run at the blue chests when he reached the stage's switch
+// first and when Felix did.
 Uint32 TrialRoadRivalRecordings[] = {
     RESOURCE_TRIAL_ROAD_PILLAR_RECORDING,
     RESOURCE_TRIAL_ROAD_TORCH_RECORDING,
@@ -4303,7 +4289,8 @@ Sint16 TrialRoadStageMapMetatiles[][2] = {
     {15, 70}, {29, 70}, {1, 92}, {15, 92},
 };
 
-// The stage pattern each of the ten treasures belongs to: as a stage is laid, the treasures of the others are put aside at (0, 0).
+// The stage pattern each of the ten treasures belongs to: as a stage is laid, the treasures of the
+// others are put aside at (0, 0).
 Sint8 TrialRoadRulesTreasureStages[] = {
     0, 1, 2, 3, 4, 4, 4, 5,
     6, 7,
@@ -4315,7 +4302,8 @@ Sint8 TrialRoadTreasureStages[] = {
     6, 7,
 };
 
-// The stages each path's order must hold at least one of: the pillar, weeds pillar, Pound and sand stages. scTrialRoadDealStageOrder reads only these first four.
+// The stages each path's order must hold at least one of: the pillar, weeds pillar, Pound and sand
+// stages. scTrialRoadDealStageOrder reads only these first four.
 Sint8 TrialRoadKeyStages[] = {
     0, 2, 3, 7, 1, 4, 5, 6,
 };
@@ -4434,11 +4422,8 @@ Uint32 TrialRoadRightKnightLeavesScript[] = {
     SC_END,
 };
 // clang-format on
-#undef MARKER
 
 #undef DEFINE_TRIAL_ROAD_SET_POOL_TILES
-#undef SET_LAYER
-#undef MARKER
 
 // clang-format off
 #define DUST_SCRIPT_SECTION LATE_DATA
@@ -4446,14 +4431,6 @@ Uint32 TrialRoadRightKnightLeavesScript[] = {
 
 #include "shared/dust_burst_script.c"
 // clang-format on
-
-void          scTrialRoadFightGasp(void);
-void          scTrialRoadOpenChests(void);
-void          scTrialRoadJumpForward(void);
-void          scTrialRoadBlowAwayPoundStageWeeds(void);
-void          scTrialRoadStandOnBlock(void);
-void          scTrialRoadShutSummitDoorway(Sint32 sound);
-void          scTrialRoadStepOffSwitch(void);
 
 // Unused: the digits 0 to 9 and A to F, four to a word.
 // clang-format off
@@ -4473,25 +4450,57 @@ LAST_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(METATILE_RIGHT_PATH_STAIRS_DOWN, TrialRoadStages, TRIAL_ROAD_STAGE_TOP_RIGHT),
     SCENE_EXIT(METATILE_LEFT_PATH_DOOR, TrialRoadStages, TRIAL_ROAD_STAGE_FOOT_LEFT),
     SCENE_EXIT(METATILE_RIGHT_PATH_DOOR, TrialRoadStages, TRIAL_ROAD_STAGE_FOOT_RIGHT),
-    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_A, ShamanVillageTrialGrounds, SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_TRIAL_ROAD_STAGES_A),
-    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_B, ShamanVillageTrialGrounds, SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_TRIAL_ROAD_STAGES_B),
-    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_TRIAL_ROAD_SUMMIT_WEST_A, TrialRoadSummit, TRIAL_ROAD_SUMMIT_FROM_TRIAL_ROAD_STAGES_WEST),
-    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_TRIAL_ROAD_SUMMIT_EAST_A, TrialRoadSummit, TRIAL_ROAD_SUMMIT_FROM_TRIAL_ROAD_STAGES_EAST),
-    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_C, ShamanVillageTrialGrounds, SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_TRIAL_ROAD_STAGES_C),
-    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_D, ShamanVillageTrialGrounds, SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_TRIAL_ROAD_STAGES_E),
-    SCENE_EXITS(TrialRoadCaveRock),
-    SCENE_EXIT(TRIAL_ROAD_CAVE_ROCK_TO_EAST_PASSAGE, TrialRoadCaveRock, TRIAL_ROAD_CAVE_ROCK_EAST_PASSAGE_FROM_WEST_CAVE),
-    SCENE_EXIT(TRIAL_ROAD_CAVE_ROCK_TO_WEST_CAVE, TrialRoadCaveRock, TRIAL_ROAD_CAVE_ROCK_WEST_CAVE_FROM_EAST_PASSAGE),
-    SCENE_EXIT(TRIAL_ROAD_CAVE_ROCK_TO_TRIAL_ROAD_SUMMIT, TrialRoadSummit, TRIAL_ROAD_SUMMIT_FROM_TRIAL_ROAD_CAVE_ROCK),
-    SCENE_EXIT(TRIAL_ROAD_CAVE_ROCK_TO_TRIAL_ROAD_GASP, TrialRoadGasp, TRIAL_ROAD_GASP_FROM_TRIAL_ROAD_CAVE_ROCK),
+    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_A,
+               ShamanVillageTrialGrounds,
+               SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_TRIAL_ROAD_STAGES_A),
+    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_B,
+               ShamanVillageTrialGrounds,
+               SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_TRIAL_ROAD_STAGES_B),
+    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_TRIAL_ROAD_SUMMIT_WEST_A,
+               TrialRoadSummit,
+               TRIAL_ROAD_SUMMIT_FROM_TRIAL_ROAD_STAGES_WEST),
+    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_TRIAL_ROAD_SUMMIT_EAST_A,
+               TrialRoadSummit,
+               TRIAL_ROAD_SUMMIT_FROM_TRIAL_ROAD_STAGES_EAST),
+    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_C,
+               ShamanVillageTrialGrounds,
+               SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_TRIAL_ROAD_STAGES_C),
+    SCENE_EXIT(TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_D,
+               ShamanVillageTrialGrounds,
+               SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_TRIAL_ROAD_STAGES_E),
+    SCENE_EXITS(TrialRoadCave),
+    SCENE_EXIT(TRIAL_ROAD_CAVE_TO_EAST_PASSAGE,
+               TrialRoadCave,
+               TRIAL_ROAD_CAVE_EAST_PASSAGE_FROM_WEST_CAVE),
+    SCENE_EXIT(TRIAL_ROAD_CAVE_TO_WEST_CAVE,
+               TrialRoadCave,
+               TRIAL_ROAD_CAVE_WEST_CAVE_FROM_EAST_PASSAGE),
+    SCENE_EXIT(TRIAL_ROAD_CAVE_TO_TRIAL_ROAD_SUMMIT,
+               TrialRoadSummit,
+               TRIAL_ROAD_SUMMIT_FROM_TRIAL_ROAD_CAVE),
+    SCENE_EXIT(TRIAL_ROAD_CAVE_TO_TRIAL_ROAD_GASP,
+               TrialRoadGasp,
+               TRIAL_ROAD_GASP_FROM_TRIAL_ROAD_CAVE),
     SCENE_EXITS(TrialRoadGasp),
-    SCENE_EXIT(TRIAL_ROAD_GASP_TO_TRIAL_ROAD_CAVE_ROCK, TrialRoadCaveRock, TRIAL_ROAD_CAVE_ROCK_FROM_TRIAL_ROAD_GASP),
+    SCENE_EXIT(TRIAL_ROAD_GASP_TO_TRIAL_ROAD_CAVE,
+               TrialRoadCave,
+               TRIAL_ROAD_CAVE_FROM_TRIAL_ROAD_GASP),
     SCENE_EXITS(TrialRoadSummit),
-    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_STAGES_WEST, TrialRoadStages, TRIAL_ROAD_STAGES_FROM_TRIAL_ROAD_SUMMIT_WEST),
-    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_STAGES_EAST, TrialRoadStages, TRIAL_ROAD_STAGES_FROM_TRIAL_ROAD_SUMMIT_EAST),
-    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_CAVE_ROCK, TrialRoadCaveRock, TRIAL_ROAD_CAVE_ROCK_FROM_TRIAL_ROAD_SUMMIT),
-    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_SHAMAN_VILLAGE_HOUSES_EAST_A, ShamanVillageHouses, SHAMAN_VILLAGE_HOUSES_FROM_TRIAL_ROAD_SUMMIT_EAST_A),
-    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_SHAMAN_VILLAGE_HOUSES_EAST_B, ShamanVillageHouses, SHAMAN_VILLAGE_HOUSES_FROM_TRIAL_ROAD_SUMMIT_EAST_B),
+    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_STAGES_WEST,
+               TrialRoadStages,
+               TRIAL_ROAD_STAGES_FROM_TRIAL_ROAD_SUMMIT_WEST),
+    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_STAGES_EAST,
+               TrialRoadStages,
+               TRIAL_ROAD_STAGES_FROM_TRIAL_ROAD_SUMMIT_EAST),
+    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_CAVE,
+               TrialRoadCave,
+               TRIAL_ROAD_CAVE_FROM_TRIAL_ROAD_SUMMIT),
+    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_SHAMAN_VILLAGE_HOUSES_EAST_A,
+               ShamanVillageHouses,
+               SHAMAN_VILLAGE_HOUSES_FROM_TRIAL_ROAD_SUMMIT_EAST_A),
+    SCENE_EXIT(TRIAL_ROAD_SUMMIT_TO_SHAMAN_VILLAGE_HOUSES_EAST_B,
+               ShamanVillageHouses,
+               SHAMAN_VILLAGE_HOUSES_FROM_TRIAL_ROAD_SUMMIT_EAST_B),
     SCENE_EXITS_END,
 };
 
@@ -4499,160 +4508,188 @@ LAST_DATA ACTOR_PLACE TrialRoadPlacements[] = {
     {SCENE_TABLE_END},
 };
 
+// The actors every stage room places first, in TRIAL_ROAD_STAGE_ACTOR_ID's order: Moapa, the four
+// blue chests and Moapa's two knights; Moapa and the knights wait at the origin until the race or
+// the tour of the rules moves them.
+#define TRIAL_ROAD_STAGE_RACERS                                                    \
+    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,           \
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),                                \
+    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,           \
+        344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),                            \
+    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,           \
+        328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),                            \
+    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,           \
+        488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),                            \
+    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,           \
+        504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),                            \
+    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, \
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),                                \
+    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, \
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0)
+
 LAST_DATA ACTOR_PLACE TrialRoadPillarStagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 344, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 392, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 392, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript, 248, 0, 400, FACING_EAST, TALK_FACING_KEEP, 0),
+    TRIAL_ROAD_STAGE_RACERS,
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        264, 0, 344, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        216, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        248, 0, 392, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        280, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 392, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript,
+        248, 0, 400, FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadTorchStagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 424, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BRAZIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 456, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BRAZIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    TRIAL_ROAD_STAGE_RACERS,
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        248, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        280, 0, 424, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        216, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BRAZIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        200, 0, 456, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BRAZIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        328, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadWeedsPillarStagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 424, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 440, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript, 232, 0, 432, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript, 296, 0, 432, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    TRIAL_ROAD_STAGE_RACERS,
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        232, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        296, 0, 424, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        264, 0, 440, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        216, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript,
+        232, 0, 432, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript,
+        296, 0, 432, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadPoundStagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 456, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript, 264, 0, 464, FACING_EAST, TALK_FACING_KEEP, 0),
+    TRIAL_ROAD_STAGE_RACERS,
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        200, 0, 456, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        264, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        328, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        216, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        248, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        280, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript,
+        264, 0, 464, FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadCrumblingStagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
+    TRIAL_ROAD_STAGE_RACERS,
+    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        232, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        296, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadLogStagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 392, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TREE_TRUNK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 392, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TREE_TRUNK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STACKED_LOGS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 456, FACING_EAST, TALK_FACING_KEEP, 0),
+    TRIAL_ROAD_STAGE_RACERS,
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        280, 0, 392, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TREE_TRUNK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        248, 0, 392, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TREE_TRUNK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        248, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STACKED_LOGS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        280, 0, 456, FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadFountainStagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 472, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 376, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 376, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 376, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 440, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 440, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    TRIAL_ROAD_STAGE_RACERS,
+    ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        264, 0, 472, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        216, 0, 376, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        264, 0, 376, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 376, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        232, 0, 440, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        296, 0, 440, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadSandStagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 408, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 408, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript, 312, 0, 336, FACING_EAST, TALK_FACING_KEEP, 0),
+    TRIAL_ROAD_STAGE_RACERS,
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        200, 0, 408, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        328, 0, 408, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_WEEDS, CONDITION_ALWAYS, (Sint32)TrialRoadSettleScript,
+        312, 0, 336, FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadCaveRockPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 280, FACING_NORTH, TALK_FACING_KEEP, 0),
+LAST_DATA ACTOR_PLACE TrialRoadCavePlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        152, 0, 280, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadGaspPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_GASP), MOVEMENT_TYPE_STAND, 344, 0, 264, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_GASP), MOVEMENT_TYPE_STAND,
+        344, 0, 264, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 LAST_DATA ACTOR_PLACE TrialRoadSummitPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_FELIX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 328, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FELIX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        120, 0, 328, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -4668,170 +4705,254 @@ LAST_DATA Sint32 TrialRoadStagesPlacements[] = {
     (Sint32)TrialRoadSandStagePlacements,
 };
 
+// The cues every stage's table opens with: the stairs down and the door up on either path, the
+// give-up buttons and the switches with the ring of metatiles around each, and the four blue
+// chests, searched or given an item.
+#define TRIAL_ROAD_RACE_CUES                                                                       \
+    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS,                                   \
+     SCRIPT_REF(scTrialRoadTakeStairs)},                                                           \
+    {CUE_STEP, METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS,                                  \
+     SCRIPT_REF(scTrialRoadTakeStairs)},                                                           \
+    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS,                                          \
+     SCRIPT_REF(scTrialRoadTakeStairs)},                                                           \
+    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS,                                         \
+     SCRIPT_REF(scTrialRoadTakeStairs)},                                                           \
+    {CUE_STEP, METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),               \
+     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},                                                     \
+    {CUE_STEP, METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,                                   \
+     SCRIPT_REF(scTrialRoadOfferToGiveUp)},                                                        \
+    {CUE_STEP, METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),               \
+     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},                                                     \
+    {CUE_STEP, METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,                                   \
+     SCRIPT_REF(scTrialRoadOfferToGiveUp)},                                                        \
+    {CUE_STEP, METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),                 \
+     SCRIPT_REF(scTrialRoadStepOffSwitch)},                                                        \
+    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED,                                     \
+     SCRIPT_REF(scTrialRoadOpenChests)},                                                           \
+    {CUE_STEP, METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),                 \
+     SCRIPT_REF(scTrialRoadStepOffSwitch)},                                                        \
+    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED,                                     \
+     SCRIPT_REF(scTrialRoadOpenChests)},                                                           \
+    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),                                                         \
+     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),          \
+     SCRIPT_REF(scTrialRoadPutItemInChest)},                                                       \
+    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),                                                         \
+     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),          \
+     SCRIPT_REF(scTrialRoadPutItemInChest)},                                                       \
+    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),                                                         \
+     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),         \
+     SCRIPT_REF(scTrialRoadPutItemInChest)},                                                       \
+    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),                                                         \
+     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),         \
+     SCRIPT_REF(scTrialRoadPutItemInChest)},                                                       \
+    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS,                                           \
+     SCRIPT_REF(scTrialRoadExamineChest)},                                                         \
+    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS,                                           \
+     SCRIPT_REF(scTrialRoadExamineChest)},                                                         \
+    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS,                                          \
+     SCRIPT_REF(scTrialRoadExamineChest)},                                                         \
+    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS,                                          \
+     SCRIPT_REF(scTrialRoadExamineChest)}
+
 LAST_DATA CUE TrialRoadCues[] = {
     {CUE_TABLE_END},
 };
 
 LAST_DATA CUE TrialRoadPillarStageCues[] = {
-    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED), SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP, METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED, SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP, METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED), SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP, METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED, SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP, METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED), SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {CUE_STEP, METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED), SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_PILLAR_STAGE_GAP, IF_FLAG_SET(FLAG_LEADER_ON_PILLARS), SCRIPT_REF(scTrialRoadJumpAcrossGap)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_PILLAR_STAGE_LEDGE, IF_FLAG_SET(FLAG_LEADER_ON_PILLARS), SCRIPT_REF(scTrialRoadJumpForward)},
+    TRIAL_ROAD_RACE_CUES,
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH),
+     METATILE_PILLAR_STAGE_GAP, IF_FLAG_SET(FLAG_LEADER_ON_PILLARS),
+     SCRIPT_REF(scTrialRoadJumpAcrossGap)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH),
+     METATILE_PILLAR_STAGE_LEDGE, IF_FLAG_SET(FLAG_LEADER_ON_PILLARS),
+     SCRIPT_REF(scTrialRoadJumpForward)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_B, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_C, IF_FLAG_SET(FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY), SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_D, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_E, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_A, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_B, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_C, IF_FLAG_SET(FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY),
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_D, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_E, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_B, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_C, IF_FLAG_SET(FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY), SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_D, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_E, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_WEEDS_A, FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY, SCRIPT_REF(scTrialRoadBlowAwayPillarStageWeeds)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_A, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_B, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_C, IF_FLAG_SET(FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY),
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_D, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_E, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+     ACTOR_WEEDS_A, FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY,
+     SCRIPT_REF(scTrialRoadBlowAwayPillarStageWeeds)},
     {CUE_TABLE_END},
 };
 
 LAST_DATA CUE TrialRoadTorchStageCues[] = {
-    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED), SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP, METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED, SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP, METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED), SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP, METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED, SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP, METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED), SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {CUE_STEP, METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED), SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_ICE_PILLAR_SIDE, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadJumpMeltedPuddle)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_ICE_PILLAR_SIDE, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadJumpMeltedPuddle)},
+    TRIAL_ROAD_RACE_CUES,
+    {STEP_CUE_WALKING_INTO(FACING_NORTH),
+     METATILE_ICE_PILLAR_SIDE, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadJumpMeltedPuddle)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH),
+     METATILE_ICE_PILLAR_SIDE, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadJumpMeltedPuddle)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_B, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_WEST_TORCH, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_EAST_TORCH, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_A, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_B, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_WEST_TORCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_EAST_TORCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadClearJumpUnderTorchStagePillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_B, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_TORCH, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_TORCH, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PILLAR_C, IF_FLAG_SET(FLAG_PUDDLE_MELTED_BASE + ACTOR_PILLAR_C), SCRIPT_REF(scTrialRoadFreezePuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PILLAR_D, IF_FLAG_SET(FLAG_PUDDLE_MELTED_BASE + ACTOR_PILLAR_D), SCRIPT_REF(scTrialRoadFreezePuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PILLAR_E, IF_FLAG_SET(FLAG_PUDDLE_MELTED_BASE + ACTOR_PILLAR_E), SCRIPT_REF(scTrialRoadFreezePuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PILLAR_F, IF_FLAG_SET(FLAG_PUDDLE_MELTED_BASE + ACTOR_PILLAR_F), SCRIPT_REF(scTrialRoadFreezePuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_A, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_B, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_WEST_TORCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_EAST_TORCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadMeltIceBesideTorch)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST),
+     ACTOR_PILLAR_C, IF_FLAG_SET(FLAG_PUDDLE_MELTED_BASE + ACTOR_PILLAR_C),
+     SCRIPT_REF(scTrialRoadFreezePuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST),
+     ACTOR_PILLAR_D, IF_FLAG_SET(FLAG_PUDDLE_MELTED_BASE + ACTOR_PILLAR_D),
+     SCRIPT_REF(scTrialRoadFreezePuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST),
+     ACTOR_PILLAR_E, IF_FLAG_SET(FLAG_PUDDLE_MELTED_BASE + ACTOR_PILLAR_E),
+     SCRIPT_REF(scTrialRoadFreezePuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST),
+     ACTOR_PILLAR_F, IF_FLAG_SET(FLAG_PUDDLE_MELTED_BASE + ACTOR_PILLAR_F),
+     SCRIPT_REF(scTrialRoadFreezePuddle)},
     {CUE_TABLE_END},
 };
 
 LAST_DATA CUE TrialRoadWeedsPillarStageCues[] = {
-    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED), SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP, METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED, SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP, METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED), SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP, METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED, SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP, METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED), SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {CUE_STEP, METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED), SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_WEEDS_STAGE_LEDGE, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadJumpForward)},
+    TRIAL_ROAD_RACE_CUES,
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH),
+     METATILE_WEEDS_STAGE_LEDGE, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadJumpForward)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_A, IF_FLAG_SET(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_A), SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_B, IF_FLAG_SET(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_B), SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_C, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_D, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PILLAR_E, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_A, IF_FLAG_SET(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_A),
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_B, IF_FLAG_SET(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_B),
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_C, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_D, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+     ACTOR_PILLAR_E, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_A, IF_FLAG_SET(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_A), SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_B, IF_FLAG_SET(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_B), SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_C, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_D, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_E, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_WEEDS_A, FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_A, SCRIPT_REF(scTrialRoadBlowAwayWeeds)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_WEEDS_B, FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_B, SCRIPT_REF(scTrialRoadBlowAwayWeeds)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_A, IF_FLAG_SET(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_A),
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_B, IF_FLAG_SET(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_B),
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_C, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_D, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_E, CONDITION_ALWAYS,
+     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+     ACTOR_WEEDS_A, FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_A,
+     SCRIPT_REF(scTrialRoadBlowAwayWeeds)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+     ACTOR_WEEDS_B, FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_B,
+     SCRIPT_REF(scTrialRoadBlowAwayWeeds)},
     {CUE_TABLE_END},
 };
 
 LAST_DATA CUE TrialRoadPoundStageCues[] = {
-    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED), SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP, METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED, SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP, METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED), SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP, METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED, SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP, METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED), SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {CUE_STEP, METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED), SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST, IF_FLAG_SET(FLAG_INNER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY), CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST, IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN), SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
+    TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING, METATILE_WEST_STAKE, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadLandOnPillar)},
-    {STEP_CUE_WALKING, METATILE_INNER_WEST_STAKE, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadLandOnPillar)},
-    {STEP_CUE_WALKING, METATILE_INNER_EAST_STAKE, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadLandOnPillar)},
+    {STEP_CUE_WALKING,
+     METATILE_INNER_WEST_STAKE, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadLandOnPillar)},
+    {STEP_CUE_WALKING,
+     METATILE_INNER_EAST_STAKE, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadLandOnPillar)},
     {STEP_CUE_WALKING, METATILE_EAST_STAKE, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadLandOnPillar)},
-    {CUE_STEP, METATILE_WEST_STAKE, FLAG_INNER_WEST_STAKE_RAISED, SCRIPT_REF(scTrialRoadStepOntoWestStake)},
-    {CUE_STEP, METATILE_INNER_WEST_STAKE, IF_FLAG_SET(FLAG_INNER_WEST_STAKE_RAISED), SCRIPT_REF(scTrialRoadStepOntoInnerWestStake)},
-    {CUE_STEP, METATILE_INNER_EAST_STAKE, FLAG_EAST_STAKE_RAISED, SCRIPT_REF(scTrialRoadStepOntoInnerEastStake)},
-    {CUE_STEP, METATILE_EAST_STAKE, IF_FLAG_SET(FLAG_EAST_STAKE_RAISED), SCRIPT_REF(scTrialRoadStepOntoEastStake)},
-    {STEP_CUE_WALKING, METATILE_STAKE_GROUND, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadLandOnPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadCheckStakesCovered)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_B, IF_FLAG_SET(FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY), SCRIPT_REF(scTrialRoadCheckStakesCovered)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR_C, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadCheckStakesCovered)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_POUND_STAGE_WEEDS, FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY, SCRIPT_REF(scTrialRoadBlowAwayPoundStageWeeds)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_WEST_STAKE, FLAG_INNER_WEST_STAKE_RAISED, SCRIPT_REF(scTrialRoadPoundWestStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_INNER_WEST_STAKE, IF_FLAG_SET(FLAG_INNER_WEST_STAKE_RAISED), SCRIPT_REF(scTrialRoadPoundInnerWestStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_INNER_EAST_STAKE, FLAG_EAST_STAKE_RAISED, SCRIPT_REF(scTrialRoadPoundInnerEastStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_EAST_STAKE, IF_FLAG_SET(FLAG_EAST_STAKE_RAISED), SCRIPT_REF(scTrialRoadPoundEastStake)},
+    {CUE_STEP,
+     METATILE_WEST_STAKE, FLAG_INNER_WEST_STAKE_RAISED,
+     SCRIPT_REF(scTrialRoadStepOntoWestStake)},
+    {CUE_STEP,
+     METATILE_INNER_WEST_STAKE, IF_FLAG_SET(FLAG_INNER_WEST_STAKE_RAISED),
+     SCRIPT_REF(scTrialRoadStepOntoInnerWestStake)},
+    {CUE_STEP,
+     METATILE_INNER_EAST_STAKE, FLAG_EAST_STAKE_RAISED,
+     SCRIPT_REF(scTrialRoadStepOntoInnerEastStake)},
+    {CUE_STEP,
+     METATILE_EAST_STAKE, IF_FLAG_SET(FLAG_EAST_STAKE_RAISED),
+     SCRIPT_REF(scTrialRoadStepOntoEastStake)},
+    {STEP_CUE_WALKING,
+     METATILE_STAKE_GROUND, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadLandOnPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_A, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadCheckStakesCovered)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_B, IF_FLAG_SET(FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY),
+     SCRIPT_REF(scTrialRoadCheckStakesCovered)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+     ACTOR_PILLAR_C, CONDITION_ALWAYS,
+     SCRIPT_REF(scTrialRoadCheckStakesCovered)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+     ACTOR_POUND_STAGE_WEEDS, FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY,
+     SCRIPT_REF(scTrialRoadBlowAwayPoundStageWeeds)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
+     ACTOR_WEST_STAKE, FLAG_INNER_WEST_STAKE_RAISED,
+     SCRIPT_REF(scTrialRoadPoundWestStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
+     ACTOR_INNER_WEST_STAKE, IF_FLAG_SET(FLAG_INNER_WEST_STAKE_RAISED),
+     SCRIPT_REF(scTrialRoadPoundInnerWestStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
+     ACTOR_INNER_EAST_STAKE, FLAG_EAST_STAKE_RAISED,
+     SCRIPT_REF(scTrialRoadPoundInnerEastStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
+     ACTOR_EAST_STAKE, IF_FLAG_SET(FLAG_EAST_STAKE_RAISED),
+     SCRIPT_REF(scTrialRoadPoundEastStake)},
     {CUE_TABLE_END},
 };
 
-// The crumbling stage's two cracked pillars, west and east, each with the flag that remembers its first step (scLeaderCheckCrumblingStep), ended by -1.
+// The crumbling stage's two cracked pillars, west and east, each with the flag that remembers its
+// first step (scLeaderCheckCrumblingStep), ended by -1.
 LAST_DATA Sint16 TrialRoadCrumblingPillars[] = {
     ACTOR_WEST_CRUMBLING_PILLAR, FLAG_WEST_CRUMBLING_PILLAR_STEPPED_ON,
     ACTOR_EAST_CRUMBLING_PILLAR, FLAG_EAST_CRUMBLING_PILLAR_STEPPED_ON,
@@ -4840,241 +4961,106 @@ LAST_DATA Sint16 TrialRoadCrumblingPillars[] = {
 // clang-format on
 
 LAST_DATA CUE TrialRoadCrumblingStageCues[] = {
-    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP,
-     METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP,
-     METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),
-     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP,
-     METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,
-     SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP,
-     METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),
-     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP,
-     METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,
-     SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP,
-     METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),
-     SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {CUE_STEP,
-     METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),
-     SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST,
-     IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST,
-     IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST,
-     IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST,
-     IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
+    TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
-     METATILE_CRUMBLING_STAGE_LEDGE, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadJumpForward)},
+      METATILE_CRUMBLING_STAGE_LEDGE, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadJumpForward)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_CRUMBLING_STAGE_LEDGE, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadJumpForward)},
+      METATILE_CRUMBLING_STAGE_LEDGE, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadJumpForward)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_WEST_CRUMBLING_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadJumpForward)},
+      METATILE_WEST_CRUMBLING_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadJumpForward)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_EAST_CRUMBLING_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadJumpForward)},
+      METATILE_EAST_CRUMBLING_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadJumpForward)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
-     METATILE_BESIDE_CRUMBLING_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadCheckCrumblingPillars)},
+      METATILE_BESIDE_CRUMBLING_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadCheckCrumblingPillars)},
     {STEP_CUE_WALKING_INTO(FACING_WEST),
-     METATILE_BESIDE_CRUMBLING_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadCheckCrumblingPillars)},
+      METATILE_BESIDE_CRUMBLING_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadCheckCrumblingPillars)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
-     METATILE_WEST_CRUMBLING_PILLAR, FLAG_WEST_CRUMBLING_PILLAR_CRUMBLED,
-     SCRIPT_REF(scTrialRoadCrumbleWestPillar)},
+      METATILE_WEST_CRUMBLING_PILLAR, FLAG_WEST_CRUMBLING_PILLAR_CRUMBLED,
+      SCRIPT_REF(scTrialRoadCrumbleWestPillar)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
-     METATILE_EAST_CRUMBLING_PILLAR, FLAG_EAST_CRUMBLING_PILLAR_CRUMBLED,
-     SCRIPT_REF(scTrialRoadCrumbleEastPillar)},
+      METATILE_EAST_CRUMBLING_PILLAR, FLAG_EAST_CRUMBLING_PILLAR_CRUMBLED,
+      SCRIPT_REF(scTrialRoadCrumbleEastPillar)},
     {CUE_TABLE_END},
 };
 
 LAST_DATA CUE TrialRoadLogStageCues[] = {
-    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP,
-     METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP,
-     METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),
-     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP,
-     METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,
-     SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP,
-     METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),
-     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP,
-     METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,
-     SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP,
-     METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),
-     SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {CUE_STEP,
-     METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),
-     SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST,
-     IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST,
-     IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST,
-     IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST,
-     IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
+    TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING_INTO(FACING_EAST),
-     METATILE_LOG_STAGE_LEDGE, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadJumpForward)},
+      METATILE_LOG_STAGE_LEDGE, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadJumpForward)},
     {STEP_CUE_WALKING_INTO(FACING_WEST),
-     METATILE_UPPER_LOG_ROWS, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushUpperLogWest)},
+      METATILE_UPPER_LOG_ROWS, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushUpperLogWest)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
-     METATILE_UPPER_LOG_ROWS, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushUpperLogEast)},
+      METATILE_UPPER_LOG_ROWS, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushUpperLogEast)},
     {STEP_CUE_WALKING_INTO(FACING_WEST),
-     METATILE_LOWER_LOG_ROWS, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushLowerLogWest)},
+      METATILE_LOWER_LOG_ROWS, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushLowerLogWest)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
-     METATILE_LOWER_LOG_ROWS, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushLowerLogEast)},
+      METATILE_LOWER_LOG_ROWS, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushLowerLogEast)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_UPPER_LOG_ROWS, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushEastLogNorth)},
+      METATILE_UPPER_LOG_ROWS, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushEastLogNorth)},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
-     METATILE_UPPER_LOG_ROWS, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushEastLogSouth)},
+      METATILE_UPPER_LOG_ROWS, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushEastLogSouth)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_LOWER_LOG_ROWS, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushEastLogNorth)},
+      METATILE_LOWER_LOG_ROWS, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushEastLogNorth)},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
-     METATILE_LOWER_LOG_ROWS, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushEastLogSouth)},
+      METATILE_LOWER_LOG_ROWS, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushEastLogSouth)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_EAST_LOG_NORTH_END, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushEastLogNorth)},
+      METATILE_EAST_LOG_NORTH_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushEastLogNorth)},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
-     METATILE_EAST_LOG_NORTH_END, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushEastLogSouthOrClimbDown)},
+      METATILE_EAST_LOG_NORTH_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushEastLogSouthOrClimbDown)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_EAST_LOG_SOUTH_END, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushEastLogNorth)},
+      METATILE_EAST_LOG_SOUTH_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushEastLogNorth)},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
-     METATILE_EAST_LOG_SOUTH_END, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadPushEastLogSouth)},
+      METATILE_EAST_LOG_SOUTH_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadPushEastLogSouth)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
-     ACTOR_PILLAR_A, CONDITION_ALWAYS,
-     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+      ACTOR_PILLAR_A, CONDITION_ALWAYS,
+      SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_PILLAR_A, CONDITION_ALWAYS,
-     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+      ACTOR_PILLAR_A, CONDITION_ALWAYS,
+      SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
     {CUE_TABLE_END},
 };
 
 LAST_DATA CUE TrialRoadFountainStageCues[] = {
-    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP,
-     METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP,
-     METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),
-     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP,
-     METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,
-     SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP,
-     METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),
-     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP,
-     METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,
-     SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP,
-     METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),
-     SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {CUE_STEP,
-     METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),
-     SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST,
-     IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST,
-     IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST,
-     IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST,
-     IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
+    TRIAL_ROAD_RACE_CUES,
     {CUE_STEP, METATILE_BLOCK_TRACK, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadStandOnBlock)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
-     ACTOR_PILLAR_A, CONDITION_ALWAYS,
-     SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
+      ACTOR_PILLAR_A, CONDITION_ALWAYS,
+      SCRIPT_REF(TrialRoadClearJumpUnderPushedPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_PILLAR_A, CONDITION_ALWAYS,
-     SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
+      ACTOR_PILLAR_A, CONDITION_ALWAYS,
+      SCRIPT_REF(TrialRoadSetJumpUnderPushedPillar)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_ACTS),
-     METATILE_WEST_VENT, FLAG_VENT_UNCOVERED_BASE + ACTOR_WEST_VENT,
-     SCRIPT_REF(scTrialRoadUncoverWestVent)},
+      METATILE_WEST_VENT, FLAG_VENT_UNCOVERED_BASE + ACTOR_WEST_VENT,
+      SCRIPT_REF(scTrialRoadUncoverWestVent)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_ACTS),
-     METATILE_MIDDLE_VENT, FLAG_VENT_UNCOVERED_BASE + ACTOR_MIDDLE_VENT,
-     SCRIPT_REF(scTrialRoadUncoverMiddleVent)},
+      METATILE_MIDDLE_VENT, FLAG_VENT_UNCOVERED_BASE + ACTOR_MIDDLE_VENT,
+      SCRIPT_REF(scTrialRoadUncoverMiddleVent)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_ACTS),
-     METATILE_EAST_VENT, FLAG_VENT_UNCOVERED_BASE + ACTOR_EAST_VENT,
-     SCRIPT_REF(scTrialRoadUncoverEastVent)},
+      METATILE_EAST_VENT, FLAG_VENT_UNCOVERED_BASE + ACTOR_EAST_VENT,
+      SCRIPT_REF(scTrialRoadUncoverEastVent)},
     {CUE_TABLE_END},
 };
 
@@ -5085,78 +5071,29 @@ LAST_DATA const Sint32 *FieldEffectDurationScripts[] = {
 };
 
 LAST_DATA CUE TrialRoadSandStageCues[] = {
-    {CUE_STEP, METATILE_LEFT_PATH_STAIRS_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP,
-     METATILE_RIGHT_PATH_STAIRS_DOWN, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_LEFT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP, METATILE_RIGHT_PATH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadTakeStairs)},
-    {CUE_STEP,
-     METATILE_AROUND_WEST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),
-     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP,
-     METATILE_WEST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,
-     SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP,
-     METATILE_AROUND_EAST_GIVE_UP_BUTTON, IF_FLAG_SET(FLAG_GIVE_UP_ASKED),
-     SCRIPT_REF(scTrialRoadClearGiveUpAsked)},
-    {CUE_STEP,
-     METATILE_EAST_GIVE_UP_BUTTON, FLAG_GIVE_UP_ASKED,
-     SCRIPT_REF(scTrialRoadOfferToGiveUp)},
-    {CUE_STEP,
-     METATILE_AROUND_WEST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),
-     SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_WEST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {CUE_STEP,
-     METATILE_AROUND_EAST_SWITCH, IF_FLAG_SET(FLAG_STAGE_CHESTS_OPENED),
-     SCRIPT_REF(scTrialRoadStepOffSwitch)},
-    {CUE_STEP, METATILE_EAST_SWITCH, FLAG_STAGE_CHESTS_OPENED, SCRIPT_REF(scTrialRoadOpenChests)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_INNER_CHEST,
-     IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_LEFT_OUTER_CHEST,
-     IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_INNER_CHEST,
-     IF_FLAG_SET(FLAG_INNER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {USE_ITEM_ON_ACTOR(ITEM_FILTER_HEAVY),
-     CUE_SUBJECT_OWN_EFFECT | ACTOR_RIGHT_OUTER_CHEST,
-     IF_FLAG_SET(FLAG_OUTER_CHEST_OPEN),
-     SCRIPT_REF(scTrialRoadPutItemInChest)},
-    {CUE_TALK, ACTOR_LEFT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_LEFT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_INNER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
-    {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadExamineChest)},
+    TRIAL_ROAD_RACE_CUES,
     {CUE_STEP, METATILE_STREAM, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadDriftWithStream)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST),
-     0, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadStartSand)},
+      0, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadStartSand)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES),
-     0, CONDITION_ALWAYS,
-     SCRIPT_REF(scTrialRoadEndSand)},
+      0, CONDITION_ALWAYS,
+      SCRIPT_REF(scTrialRoadEndSand)},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
-     ACTOR_SAND_STAGE_WEEDS, FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY,
-     SCRIPT_REF(scTrialRoadBlowAwaySandStageWeeds)},
+      ACTOR_SAND_STAGE_WEEDS, FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY,
+      SCRIPT_REF(scTrialRoadBlowAwaySandStageWeeds)},
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadCaveRockCues[] = {
+LAST_DATA CUE TrialRoadCaveCues[] = {
+    {CUE_EXIT, TRIAL_ROAD_CAVE_TO_EAST_PASSAGE, CONDITION_ALWAYS, TRIAL_ROAD_CAVE_TO_EAST_PASSAGE},
+    {CUE_EXIT, TRIAL_ROAD_CAVE_TO_WEST_CAVE, CONDITION_ALWAYS, TRIAL_ROAD_CAVE_TO_WEST_CAVE},
     {CUE_EXIT,
-     TRIAL_ROAD_CAVE_ROCK_TO_EAST_PASSAGE, CONDITION_ALWAYS,
-     TRIAL_ROAD_CAVE_ROCK_TO_EAST_PASSAGE},
+     TRIAL_ROAD_CAVE_TO_TRIAL_ROAD_SUMMIT, CONDITION_ALWAYS,
+     TRIAL_ROAD_CAVE_TO_TRIAL_ROAD_SUMMIT},
     {CUE_EXIT,
-     TRIAL_ROAD_CAVE_ROCK_TO_WEST_CAVE, CONDITION_ALWAYS,
-     TRIAL_ROAD_CAVE_ROCK_TO_WEST_CAVE},
-    {CUE_EXIT,
-     TRIAL_ROAD_CAVE_ROCK_TO_TRIAL_ROAD_SUMMIT, CONDITION_ALWAYS,
-     TRIAL_ROAD_CAVE_ROCK_TO_TRIAL_ROAD_SUMMIT},
-    {CUE_EXIT,
-     TRIAL_ROAD_CAVE_ROCK_TO_TRIAL_ROAD_GASP, CONDITION_ALWAYS,
-     TRIAL_ROAD_CAVE_ROCK_TO_TRIAL_ROAD_GASP},
+     TRIAL_ROAD_CAVE_TO_TRIAL_ROAD_GASP, CONDITION_ALWAYS,
+     TRIAL_ROAD_CAVE_TO_TRIAL_ROAD_GASP},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_CAVE_ROCK, FLAG_CAVE_ROCK_LIFTED,
      SCRIPT_REF(scTrialRoadLiftCaveRock)},
@@ -5165,8 +5102,8 @@ LAST_DATA CUE TrialRoadCaveRockCues[] = {
 
 LAST_DATA CUE TrialRoadGaspCues[] = {
     {CUE_EXIT,
-     TRIAL_ROAD_GASP_TO_TRIAL_ROAD_CAVE_ROCK, CONDITION_ALWAYS,
-     TRIAL_ROAD_GASP_TO_TRIAL_ROAD_CAVE_ROCK},
+     TRIAL_ROAD_GASP_TO_TRIAL_ROAD_CAVE, CONDITION_ALWAYS,
+     TRIAL_ROAD_GASP_TO_TRIAL_ROAD_CAVE},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
      METATILE_WEEDS, CONDITION_ALWAYS,
      SCRIPT_REF(scTrialRoadScatterWeeds)},
@@ -5200,8 +5137,8 @@ LAST_DATA CUE TrialRoadSummitCues[] = {
      TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_STAGES_EAST, CONDITION_ALWAYS,
      TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_STAGES_EAST},
     {CUE_EXIT,
-     TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_CAVE_ROCK, CONDITION_ALWAYS,
-     TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_CAVE_ROCK},
+     TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_CAVE, CONDITION_ALWAYS,
+     TRIAL_ROAD_SUMMIT_TO_TRIAL_ROAD_CAVE},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_PEAK_PILLAR, FLAG_TRIAL_ROAD_PEAK_PILLAR_PLACED,
      SCRIPT_REF(scTrialRoadSetSummitPillar)},

@@ -172,10 +172,10 @@ void   fdWorldMapUpdateView(void);
 // Puts the default world map metatiles back after the still image and returns to the perspective
 // view, without reloading the area's palette or tiles.
 void   fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void);
-// Plays a map edit (MAP_GRID_METATILE_ANIMATION_STEP entries, ended by a source of
-// MAPGRID_ANIMATION_STEPS_END): copies each entry's rectangle of metatile picture numbers to
+// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of
+// MAP_EDIT_STEPS_END): copies each entry's rectangle of metatile picture numbers to
 // (destX, destY) and waits its delay in ticks.
-void   fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY);
+void   fdMapGridPlayMapEdit(const Uint16 *steps, Sint32 destX, Uint32 destY);
 // Plays every edit of the map whose flag is set, as fdMapApplyFlagEdits does, MAP_EDIT_ATTRIBUTES
 // in an edit's flag word choosing attributes over pictures: the map as the story has left it, as
 // the player enters.
@@ -216,7 +216,7 @@ void fdMapCopyMetatileAttributeRect(
 // above them, and redraws the copied metatiles that are on screen.
 // fdMapGridCopyMetatileTilesIndicesRect's loop with the narrower mask and the size before the
 // destination: the ROM keeps both.
-void fdMapGridCopyMetatileTilesMetatilesRect(
+void fdMapGridCopyDrawnPicturesRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY);
 // Copies a rectangle of map metatiles as they are, with their shape grid bytes, from (srcX, srcY)
 // to (destX, destY), width by height metatiles.
@@ -231,7 +231,7 @@ void fdWorldMapSetWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint3
 // fdWorldMapSetWindowMetatileTile without its view test: puts world map tile (x / 16, y / 16) at
 // metatile (metatileX / 16, metatileY / 16) of the tile grid and draws it in both layers.
 void fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX, Sint32 metatileY);
-// The collision at an actor's probe point (tile_animation.c): 2 for a metatile with no tile, 1 a
+// The collision at an actor's probe point (field_terrain.c): 2 for a metatile with no tile, 1 a
 // rise of more than 8 pixels, -1 a drop of more than 12, else 0.
 Sint32        fdMapGridCheckCollision(struct ACTOR *actor, struct POS *pos);
 // Sets the flags of a one-sprite actor's sprite (SPR_FLAG).
@@ -259,7 +259,7 @@ void          fdActorSetOwnScale(struct ACTOR *actor, Uint32 value);
 Sint32        fdMapGridIsWallAt(Sint32 *pos);
 // Adds a sprite animation of animation id animationId to a one-sprite actor's sprite. A negative
 // animationId does nothing.
-void          fdActorRegisterSpriteMetadata(struct ACTOR *actor, Sint32 animationId);
+void          fdActorAddSpriteAnimation(struct ACTOR *actor, Sint32 animationId);
 // Freezes the world map's perspective view as a still image on BG1: decodes the area's tiles again
 // where a field Psynergy used their buffer, saves BG1's tiles, draws the current affine frame into
 // pixels and hands the window and VBlank to it.
@@ -267,8 +267,8 @@ void          fdWorldMapStartStillImage(void);
 // Reloads the world map area's palette and tiles after the still image, puts the default metatiles
 // back and returns to the perspective view.
 void          fdWorldMapLoadAreaGraphics(void);
-// As field/actor_view.h declares it; that header cannot be included here, since its
-// fdActorStartScript takes the actor field_effect_spawn.c passes as a field effect.
+
+// Sets the colour mode of a one-sprite actor's sprite.
 void          fdActorSetSpriteColorMode(struct ACTOR *actor, Uint32 value);
 // Sets the colour mode of every sprite animation of the sprite that is not hidden
 // (SPRITE_COLOR_HIDDEN) and has it drawn again.

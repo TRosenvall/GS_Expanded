@@ -12,45 +12,37 @@
 // finals day. FLAG_COLOSSO_OVER, set after the third finals match, closes the colosseum until next
 // year.
 //
-// - Colosseum Entrance (SceneIdColosseumEntrance), before the gates,
-//   reached from Tolbi. During the trials the crowd cannot get in. Its
-// people talk of the heats and of the Lucky Guess, a bet on which warrior will win the finals, and
-// Mind Read hears what they hope for. On the finals day
-//       scGetActorPlacements places a second crowd, with Isaac's
-//       companions and four of the colosseum's soldiers, and the cues' flag
-//       conditions give everyone new lines. The scalpers sell seats. The Lucky
-//       Guess man recognizes Isaac and will not let a finalist play, and
-//       FLAG_LUCKY_GUESS_REFUSED_ISAAC remembers that he said so. Stepping
-// toward the gates (scColosseumEntranceCrowdRecognizesIsaac) plays the soldiers' quarrel over the
-// boy Babi picked. They lead the party in. If Isaac will not go, they and his companions talk him
-// round, and Garet leads the way
-//       if he still refuses. The party arrives at the Colosseum's
-//       COLOSSEUM_FROM_COLOSSEUM_ENTRANCE. Once Colosso is over,
-// scColosseumEntranceUpdateEntranceMetatiles changes the layout's metatiles before
-//       the gates, and two people linger to say the colosseum is closed until
-// next year. COLOSSEUM_ENTRANCE_TO_TOLBI leads back to Tolbi.
-// - Colosseum Tunnel (SceneIdColosseumTunnel), the passage from Babi's
-//   Palace (BABI_PALACE_TO_COLOSSEUM_TUNNEL) into the Colosseum. The
-//   Colosseum's end of the tunnel (COLOSSEUM_TUNNEL_FROM_COLOSSEUM and
-//   COLOSSEUM_FROM_COLOSSEUM_TUNNEL) takes the same area name. The tunnel
-// has only its two exits.
-// - Colosseum (SceneIdColosseum), one scene that holds the stands, the trial
-//   grounds, the finals' waiting room and the passages to the finals
-// stages, each an entrance's camera box on it. Every arrival is an entrance of its own, and
-// scColosseumEntranceApplyArrivalState plays the script that
-//       entrance stands for. During the trials the stands' entrances
-//       (COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST,
-//       COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS) alternate with the two trial
-//       scripts (COLOSSEUM_FAILED_TRIAL_FROM_STANDS,
-//       COLOSSEUM_CLEARED_TRIAL_FROM_STANDS), which
-// FLAG_COLOSSO_FAILED_TRIAL_SEEN and FLAG_COLOSSO_CLEARED_TRIAL_SEEN record. On the finals day
-// COLOSSEUM_FROM_COLOSSEUM_ENTRANCE keeps the party's items
-//       (gmInventorySnapshotSave) for Babi's Palace to give back, and the
-// waiting room's line asks whether Isaac is ready (scColosseumEntranceFinalsStart). Each finals
-// stage returns to its own entrance here (COLOSSEUM_FROM_COLOSSEUM_*_MATCH_*).
-// FLAG_COLOSSO_FIRST_MATCH_WON and FLAG_COLOSSO_SECOND_MATCH_WON choose which stage the long
-// passages lead to next. The stages themselves are colosseum_azart_match.c,
-// colosseum_satrage_match.c and colosseum_navampa_match.c.
+// - Colosseum Entrance (SceneIdColosseumEntrance), before the gates, reached from Tolbi. During the
+//   trials the crowd cannot get in. Its people talk of the heats and of the Lucky Guess, a bet on
+//   which warrior will win the finals, and Mind Read hears what they hope for. On the finals day
+//   scGetActorPlacements places a second crowd, with Isaac's companions and four of the
+//   colosseum's soldiers, and the cues' flag conditions give everyone new lines. The scalpers sell
+//   seats. The Lucky Guess man recognizes Isaac and will not let a finalist play, and
+//   FLAG_LUCKY_GUESS_REFUSED_ISAAC remembers that he said so. Stepping toward the gates
+//   (scColosseumEntranceCrowdRecognizesIsaac) plays the soldiers' quarrel over the boy Babi
+//   picked. They lead the party in. If Isaac will not go, they and his companions talk him round,
+//   and Garet leads the way if he still refuses. The party arrives at the Colosseum's
+//   COLOSSEUM_FROM_COLOSSEUM_ENTRANCE. Once Colosso is over, the colosseum's doors are shut
+//   (scColosseumEntranceUpdateEntranceMetatiles), and two people linger to say it is closed until
+//   next year. COLOSSEUM_ENTRANCE_TO_TOLBI leads back to Tolbi.
+// - Colosseum Tunnel (SceneIdColosseumTunnel), the passage from Babi's Palace
+//   (BABI_PALACE_TO_COLOSSEUM_TUNNEL) into the Colosseum. The Colosseum's end of the tunnel
+//   (COLOSSEUM_TUNNEL_FROM_COLOSSEUM and COLOSSEUM_FROM_COLOSSEUM_TUNNEL) takes the same area name.
+//   The tunnel has only its two exits.
+// - Colosseum (SceneIdColosseum), one scene that holds the stands, the trial grounds, the finals'
+//   waiting room and the passages to the finals stages, each an entrance's camera box on it. Every
+//   arrival is an entrance of its own, and scColosseumEntranceApplyArrivalState plays the script
+//   that entrance stands for. During the trials the stands' entrances
+//   (COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST, COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS) alternate with
+//   the two trial scripts (COLOSSEUM_FAILED_TRIAL_FROM_STANDS,
+//   COLOSSEUM_CLEARED_TRIAL_FROM_STANDS), which FLAG_COLOSSO_FAILED_TRIAL_SEEN and
+//   FLAG_COLOSSO_CLEARED_TRIAL_SEEN record. On the finals day COLOSSEUM_FROM_COLOSSEUM_ENTRANCE
+//   keeps the party's items (gmInventorySnapshotSave) for Babi's Palace to give back, and the
+//   waiting room's line asks whether Isaac is ready (scColosseumEntranceFinalsStart). Each finals
+//   stage returns to its own entrance here (COLOSSEUM_FROM_COLOSSEUM_*_MATCH_*).
+//   FLAG_COLOSSO_FIRST_MATCH_WON and FLAG_COLOSSO_SECOND_MATCH_WON choose which stage the long
+//   passages lead to next. The stages themselves are colosseum_azart_match.c,
+//   colosseum_satrage_match.c and colosseum_navampa_match.c.
 //
 // The three scenes share one exit table, a run of exits for each scene. The Colosseum's exits are
 // how its arrivals chain into one another and into the finals stages.
@@ -65,6 +57,17 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
+// Entrances no exit leads to, named for where they stand the party.
+enum
+{
+    // In the Colosseum's stone passage, before its locked door.
+    COLOSSEUM_STONE_PASSAGE_AT_LOCKED_DOOR  = 3,
+    // In the Colosseum's pillared passage south of the waiting room, facing north.
+    COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM = 8,
+    // At the Colosseum Entrance's gates, facing south.
+    COLOSSEUM_ENTRANCE_AT_GATES             = 2
+};
+
 extern Sint32         ColosseumEntranceGatherIntoIsaacScript[];
 extern Sint32         ColosseumEntranceGatherIntoGaretScript[];
 extern Sint32         ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[];
@@ -73,7 +76,7 @@ extern Sint32         ColosseumEntranceApproachFinalsGroupScript[];
 extern Sint32         ColosseumEntranceJoinFinalsFromEastScript[];
 extern Sint32         ColosseumEntranceJoinFinalsFromSouthScript[];
 extern Sint32         ColosseumEntranceEnterFinalsScript[];
-extern Sint32         ColosseumEntrancePulseScaleScript[];
+extern Sint32         ColosseumEntranceQuiverScript[];
 extern SCENE_ENTRANCE ColosseumEntranceEntrancesOther[];
 extern SCENE_ENTRANCE ColosseumEntrances[];
 extern SCENE_ENTRANCE ColosseumEntranceEntrances[];
@@ -274,14 +277,14 @@ typedef enum COLOSSEUM_METATILE_BEHAVIOR
 enum
 {
     // The Lucky Guess man has refused Isaac as a finalist (scColosseumEntranceOfferLuckyGuess).
-    FLAG_LUCKY_GUESS_REFUSED_ISAAC = FLAG_AREA_TEMP_C0,
+    FLAG_LUCKY_GUESS_REFUSED_ISAAC = FLAG_AREA_TEMP(0xc0),
     // Navampa has explained that Dekka will not answer (scColosseumEntranceTalkToDekka).
-    FLAG_NAVAMPA_SPOKE_FOR_DEKKA   = FLAG_AREA_TEMP_C1,
+    FLAG_NAVAMPA_SPOKE_FOR_DEKKA   = FLAG_AREA_TEMP(0xc1),
     // The leader has crossed the metatiles behind the finals line, so stepping onto it asks whether
     // Isaac is ready.
-    FLAG_FINALS_LINE_ARMED         = FLAG_SCENE_TEMP_34,
+    FLAG_FINALS_LINE_ARMED         = FLAG_SCENE_TEMP(0x34),
     // The leader has stepped onto the line since. Its step cue is off.
-    FLAG_FINALS_LINE_REACHED       = FLAG_SCENE_TEMP_35
+    FLAG_FINALS_LINE_REACHED       = FLAG_SCENE_TEMP(0x35)
 };
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -325,11 +328,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             case COLOSSEUM_CLEARED_TRIAL_FROM_STANDS:
                 table = ColosseumTrialGroundsActorPlacements;
                 break;
-            // XXX (no evidence): what entrances 3 and 8 were made for; no exit or code enters by
-            // them, only the debug scene selector can. 3 stands the party before the stone
-            // passage's locked door, 8 in the passage south of the waiting room, and 8 takes the
-            // soldiers' table, as the arrivals of the finals day do.
-            case 8:
+            // XXX (no evidence): what COLOSSEUM_STONE_PASSAGE_AT_LOCKED_DOOR and
+            // COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM were made for; no exit or code enters by
+            // them, only the debug scene selector can. The second takes the soldiers' table, as the
+            // arrivals of the finals day do.
+            case COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM:
             case COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_EAST:
             case COLOSSEUM_FROM_COLOSSEUM_SATRAGE_MATCH_NORTH:
             case COLOSSEUM_FROM_COLOSSEUM_ENTRANCE:
@@ -432,7 +435,8 @@ static void scColosseumEntranceDiscussLuckyGuessSeats(void)
     fdScriptEnd();
 }
 
-// At the Colosseum Entrance, a strongman talks about his bet.
+// At the Colosseum Entrance, a strongman talks about his bet; on the finals day he is a scalper
+// busy with a customer.
 static void scColosseumEntranceDiscussLuckyGuessWinnings(void)
 {
     fdScriptStart();
@@ -444,6 +448,8 @@ static void scColosseumEntranceDiscussLuckyGuessWinnings(void)
         scColosseumEntranceShowMessageAndPause(ACTOR_SCALPER);
         fdActorTurnToFaceEachOther(ACTOR_SCALPER, ACTOR_PARTY_LEADER, 0);
         fdScriptWait(20);
+        // "You want seats?" Yes: "I've got a customer I'm talking to here! Catch me later." No:
+        // "Then, what? You got a problem? I'm busy. I don't need any distractions!"
         fdScriptAskYesNo(ACTOR_SCALPER, 0);
         scColosseumEntranceFaceDirection(ACTOR_SCALPER, FACING_EAST);
     }
@@ -506,12 +512,13 @@ static void scColosseumEntranceOfferLuckyGuess(void)
     fdScriptEnd();
 }
 
-// Azart won't lose to someone who skipped the trials.
+// In the Colosseum's waiting room, Azart, the second-best, won't lose to someone who skipped the
+// trials.
 static void scColosseumEntranceTalkToAzart(void)
 {
-    ACTOR *contestant;
+    ACTOR *azart;
 
-    contestant = fdActorGet(ACTOR_AZART);
+    azart = fdActorGet(ACTOR_AZART);
     fdScriptStart();
     fdActorStop(ACTOR_AZART);
     fdActorTurnToFaceEachOther(ACTOR_AZART, ACTOR_PARTY_LEADER, 20);
@@ -522,8 +529,8 @@ static void scColosseumEntranceTalkToAzart(void)
     // "I'm not going to lose to someone who didn't even clear the trials."
     fdScriptShowMessage(ACTOR_AZART, 0);
     // He wanders about his place again, the home SC_WANDER_HOME keeps.
-    contestant->homeX = 720;
-    contestant->homeZ = 112;
+    azart->homeX = 720;
+    azart->homeZ = 112;
     fdActorSetMovementTypeById(ACTOR_AZART, MOVEMENT_TYPE_WANDER);
     fdScriptEnd();
 }
@@ -793,8 +800,7 @@ static void scColosseumEntranceCrowdRecognizesIsaac(void)
         scColosseumEntranceShowMessageAndPause(ACTOR_FIRST_GATE_SOLDIER);
         fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
         fdScriptWait(20);
-        // "Well, it seems we have no choice—we have to fight in the
-        // finals!"
+        // "Well, it seems we have no choice—we have to fight in the finals!"
         scColosseumEntranceShowMessageAndPause(ACTOR_IVAN);
         fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
         // "Would it cause problems for everyone if we didn't do this?"
@@ -977,10 +983,10 @@ static void scColosseumEntranceFinalsStart(void)
             scColosseumEntranceFaceDirection(ACTOR_FINALS_SOLDIER, FACING_EAST);
             // Azart stops pacing before the procession.
             fdActorStop(ACTOR_AZART);
-            actor            = fdActorGet(ACTOR_AZART);
-            actor->update    = NULL;
-            actor->timer     = 0;
-            actor->userValue = 0;
+            actor                  = fdActorGet(ACTOR_AZART);
+            actor->update          = NULL;
+            actor->scriptParameter = 0;
+            actor->footprintSide   = 0;
             SET_VELOCITY(actor, 0, 0, 0);
             actor->targetX = ACTOR_NO_TARGET;
             actor->targetY = ACTOR_NO_TARGET;
@@ -1027,11 +1033,8 @@ static void scColosseumEntranceStepBackFromFinalsLine(void)
 // The trial attendant in the Colosseum's stands shows the party two warriors' trials.
 static void scColosseumEntranceTalkToTrialAttendant(void)
 {
-    Sint32 clearedTrialSeen;
-
     fdScriptStart();
-    clearedTrialSeen = gmFlagGet(FLAG_COLOSSO_CLEARED_TRIAL_SEEN);
-    if (clearedTrialSeen != 0)
+    if (gmFlagGet(FLAG_COLOSSO_CLEARED_TRIAL_SEEN) != 0)
     {
         fdActorTurnToFaceEachOther(ACTOR_TRIAL_ATTENDANT, ACTOR_PARTY_LEADER, 40);
         fdScriptSetMessageId(MsgColosseumHavePerfectTechniquesLikeThose);
@@ -1045,7 +1048,7 @@ static void scColosseumEntranceTalkToTrialAttendant(void)
         fdScriptSetMessageId(MsgColosseumSilence);
         // "!!!"
         fdScriptShowMessage(ACTOR_TRIAL_ATTENDANT, 0);
-        fdCameraGetActor()->motionFlags = clearedTrialSeen;
+        fdCameraGetActor()->motionFlags = 0;
         sySynch(1);
         fdCameraSetSpeed(6.4);
         fdCameraMoveTo(540, CAMERA_KEEP, 208, 1);
@@ -1117,7 +1120,7 @@ static void scColosseumEntranceShowFailedTrial(void)
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_FAILING_WARRIOR, 3);
     fdScriptWait(40);
-    fdActorSetScript(ACTOR_FAILING_WARRIOR, ColosseumEntrancePulseScaleScript);
+    fdActorSetScript(ACTOR_FAILING_WARRIOR, ColosseumEntranceQuiverScript);
     fdScriptWait(80);
     fdActorSetAttachedEffect(ACTOR_FAILING_WARRIOR,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1215,9 +1218,11 @@ static void scColosseumEntranceExplainTrial(void)
 // In the Colosseum's trial grounds, a warrior clears his trial.
 static void scColosseumEntranceShowClearedTrial(void)
 {
-    Uint32 counter;
-    ACTOR *trialEffect;
+    Uint32 i;
+    ACTOR *pillar;
 
+    // The opening, up to the flash at the pillar, is scColosseumEntranceShowFailedTrial's, with the
+    // failing warrior already gone and the clearing warrior stepping up to the pillar instead.
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     sySoundPlay(SE_COLOSSO_LETTERING);
@@ -1264,7 +1269,7 @@ static void scColosseumEntranceShowClearedTrial(void)
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_CLEARING_WARRIOR, 3);
     fdScriptWait(40);
-    fdActorSetScript(ACTOR_CLEARING_WARRIOR, ColosseumEntrancePulseScaleScript);
+    fdActorSetScript(ACTOR_CLEARING_WARRIOR, ColosseumEntranceQuiverScript);
     fdScriptWait(80);
     fdActorSetAttachedEffect(ACTOR_CLEARING_WARRIOR,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1286,14 +1291,14 @@ static void scColosseumEntranceShowClearedTrial(void)
     scColosseumEntranceFaceDirection(ACTOR_FIRST_TRIAL_WARRIOR + 4, FACING_SOUTH_SOUTHEAST);
     fdActorSetAttachedEffect(ACTOR_CLEARING_WARRIOR,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
-    // The object rises a little with every heave.
-    trialEffect              = fdActorGet(ACTOR_TRIAL_PILLAR);
-    trialEffect->motionFlags = 0;
-    for (counter = 0; counter < TRIAL_PILLAR_HEAVES; counter++)
+    // The pillar rises a little with every heave.
+    pillar              = fdActorGet(ACTOR_TRIAL_PILLAR);
+    pillar->motionFlags = 0;
+    for (i = 0; i < TRIAL_PILLAR_HEAVES; i++)
     {
-        trialEffect->y.fixed += toFIXED(3) / 5;
+        pillar->y.fixed += toFIXED(3) / 5;
         sySynch(4);
-        trialEffect->y.fixed -= toFIXED(3) / 10;
+        pillar->y.fixed -= toFIXED(3) / 10;
         sySynch(4);
     }
     fdActorSetAnimation(ACTOR_FIRST_FLAG_BEARER, FLAG_BEARER_ANIMATION_WHITE_FLAG);
@@ -1304,9 +1309,9 @@ static void scColosseumEntranceShowClearedTrial(void)
     fdActorStop(ACTOR_CLEARING_WARRIOR);
     fdActorSetAnimation(ACTOR_CLEARING_WARRIOR, ANIM_STAND);
     fdActorGet(ACTOR_CLEARING_WARRIOR)->facing = FACING_NORTH_NORTHEAST;
-    trialEffect->motionFlags                   = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    trialEffect->scaleX                        = toFIXED(1);
-    trialEffect->scaleY                        = toFIXED(1);
+    pillar->motionFlags                        = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    pillar->scaleX                             = toFIXED(1);
+    pillar->scaleY                             = toFIXED(1);
     fdScriptWait(10);
     sySoundPlay(SE_TREMOR);
     fdMapGridSetShake(1, 1, 1);
@@ -1428,8 +1433,7 @@ static void scColosseumEntranceFaceDirection(Sint32 actorId, Sint32 facing)
 // Once Colosso is over the colosseum's doors are shut: the doorway, on map layer 1 at
 // (48..49, 5..6), takes the closed doors kept at (64..65, 0..1), and the doorway's floor, (16..17,
 // 8), the walls beside it at (14..15, 8). Before then, once Babi is saved, the tops of the westmost
-// stone posts on the cliff below the gates, (14, 11..12), take the walls kept at (30, 22..23)
-// (render probe ColosseumEntrance with and without FLAG_COLOSSO_OVER, --mark-metatiles).
+// stone posts on the cliff below the gates, (14, 11..12), take the walls kept at (30, 22..23).
 static void scColosseumEntranceUpdateEntranceMetatiles(void)
 {
     Sint32 column, row;
@@ -1453,6 +1457,28 @@ static void scColosseumEntranceUpdateEntranceMetatiles(void)
     }
 }
 
+// In the waiting room, once his companions have gathered into him, Isaac turns east to the
+// escorting soldier and the two nod. The soldier steps round to x 808 and walks south to z 312,
+// and Isaac follows him while the camera pans slowly after them.
+static inline void scColosseumEntranceFollowEscortOut(void)
+{
+    fdScriptWait(20);
+    scColosseumEntranceFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST);
+    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
+    fdActorSetAnimationAndWait(ACTOR_ESCORTING_SOLDIER, ANIM_NOD);
+    fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1);
+    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
+    fdActorSetAnimation(ACTOR_ESCORTING_SOLDIER, ANIM_WALK);
+    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 830, 152);
+    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 808, 164);
+    fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 808, 312);
+    fdScriptWait(20);
+    fdCameraSetSpeed(0.4);
+    fdCameraMoveTo(808, CAMERA_KEEP, 312, 1);
+    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 808, 164);
+    fdActorWalkTo(ACTOR_PARTY_LEADER, 808, 312);
+}
+
 // Places the three companions behind Isaac for the soldiers' briefing.
 static inline void scColosseumEntrancePlaceCompanionsBehindIsaac(void)
 {
@@ -1465,7 +1491,7 @@ static inline void scColosseumEntrancePlaceCompanionsBehindIsaac(void)
 // (COLOSSEUM_FROM_COLOSSEUM_ENTRANCE).
 static void scColosseumEntranceExplainPartySupport(void)
 {
-    Sint32 flag;
+    Sint32 saidNo;
 
     fdScriptStart();
     scColosseumEntrancePlaceCompanionsBehindIsaac();
@@ -1609,12 +1635,12 @@ static void scColosseumEntranceExplainPartySupport(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
-    flag = 0;
+    saidNo = 0;
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 1)
     {
         // "Of course, we won't argue if you don't, but if you can, you should."
         scColosseumEntranceShowMessageAndPause(ACTOR_IVAN);
-        flag = 1;
+        saidNo = 1;
     }
     else
     {
@@ -1624,7 +1650,7 @@ static void scColosseumEntranceExplainPartySupport(void)
         // "Come on, you can make another exception, can't you?"
         scColosseumEntranceShowMessageAndPause(ACTOR_IVAN);
     }
-    if (flag != 0)
+    if (saidNo != 0)
     {
         FieldStateWork->msg++;
     }
@@ -1667,21 +1693,7 @@ static void scColosseumEntranceExplainPartySupport(void)
     fdActorSetScript(ACTOR_GARET, ColosseumEntranceGatherIntoIsaacInWaitingRoomScript);
     fdActorSetScript(ACTOR_IVAN, ColosseumEntranceGatherIntoIsaacInWaitingRoomScript);
     fdActorRunScriptAndWait(ACTOR_MIA, ColosseumEntranceGatherIntoIsaacInWaitingRoomScript);
-    fdScriptWait(20);
-    scColosseumEntranceFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST);
-    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_ESCORTING_SOLDIER, ANIM_NOD);
-    fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorSetAnimation(ACTOR_ESCORTING_SOLDIER, ANIM_WALK);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 830, 152);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 808, 164);
-    fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 808, 312);
-    fdScriptWait(20);
-    fdCameraSetSpeed(0.4);
-    fdCameraMoveTo(808, CAMERA_KEEP, 312, 1);
-    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 808, 164);
-    fdActorWalkTo(ACTOR_PARTY_LEADER, 808, 312);
+    scColosseumEntranceFollowEscortOut();
     fdScriptWait(60);
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 40;
@@ -1691,9 +1703,12 @@ static void scColosseumEntranceExplainPartySupport(void)
 }
 
 // In the Colosseum's east passage, a soldier leads Isaac to the next finals match's tour.
+//
+// Jenna is never with the party at Colosso in normal play; if she is, Mia takes her place and the
+// debug battle keys are switched on (FLAG_DEBUG_BATTLE_KEYS).
 static void scColosseumEntranceEscortToEastExit(void)
 {
-    if (gmFlagGet(JENNA) != 0)
+    if (gmFlagGet(FLAG_IN_PARTY(JENNA)) != 0)
     {
         gmFlagSet(FLAG_DEBUG_BATTLE_KEYS);
         gmPartyRemoveMember(JENNA);
@@ -1731,9 +1746,9 @@ static void scColosseumEntranceEscortToEastExit(void)
 // warriors to prepare.
 static void scColosseumEntranceAnnounceFinals(void)
 {
-    ACTOR *contestant;
+    ACTOR *azart;
 
-    contestant = fdActorGet(ACTOR_AZART);
+    azart = fdActorGet(ACTOR_AZART);
     fdScriptStart();
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1755,8 +1770,8 @@ static void scColosseumEntranceAnnounceFinals(void)
     scColosseumEntranceShowMessageAndPause(ACTOR_FINALS_SOLDIER);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     // Azart wanders about his place again, as in scColosseumEntranceTalkToAzart.
-    contestant->homeX = 720;
-    contestant->homeZ = 112;
+    azart->homeX = 720;
+    azart->homeZ = 112;
     fdActorSetMovementTypeById(ACTOR_AZART, MOVEMENT_TYPE_WANDER);
     fdActorFaceDirection(ACTOR_MORGAN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_GALAHAD, FACING_NORTH_NORTHWEST, 0);
@@ -1824,31 +1839,18 @@ static void scColosseumEntrancePraiseFirstMatchWon(void)
     fdActorSetScript(ACTOR_GARET, actions);
     fdActorSetScript(ACTOR_IVAN, actions);
     fdActorRunScriptAndWait(ACTOR_MIA, actions);
-    fdScriptWait(20);
-    scColosseumEntranceFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST);
-    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_ESCORTING_SOLDIER, ANIM_NOD);
-    fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorSetAnimation(ACTOR_ESCORTING_SOLDIER, ANIM_WALK);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 830, 152);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 808, 164);
-    fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 808, 312);
-    fdScriptWait(20);
-    fdCameraSetSpeed(0.4);
-    fdCameraMoveTo(808, CAMERA_KEEP, 312, 1);
-    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 808, 164);
-    fdActorWalkTo(ACTOR_PARTY_LEADER, 808, 312);
+    scColosseumEntranceFollowEscortOut();
     fdScriptWait(60);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     syImportScriptSetExitRequest(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_WEST);
 }
 
-// In the Colosseum's west passage, a soldier leads Isaac to Colosseum Final 2's tour.
+// In the Colosseum's west passage, a soldier leads Isaac to Colosseum Final 2's tour, Mia taking
+// Jenna's place as in scColosseumEntranceEscortToEastExit.
 static void scColosseumEntranceEscortToWestExit(void)
 {
-    if (gmFlagGet(JENNA) != 0)
+    if (gmFlagGet(FLAG_IN_PARTY(JENNA)) != 0)
     {
         gmFlagSet(FLAG_DEBUG_BATTLE_KEYS);
         gmPartyRemoveMember(JENNA);
@@ -1924,21 +1926,7 @@ static void scColosseumEntrancePraiseBothMatchesWon(void)
     fdActorSetScript(ACTOR_GARET, actions);
     fdActorSetScript(ACTOR_IVAN, actions);
     fdActorRunScriptAndWait(ACTOR_MIA, actions);
-    fdScriptWait(20);
-    scColosseumEntranceFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST);
-    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_ESCORTING_SOLDIER, ANIM_NOD);
-    fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorSetAnimation(ACTOR_ESCORTING_SOLDIER, ANIM_WALK);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 830, 152);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 808, 164);
-    fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 808, 312);
-    fdScriptWait(20);
-    fdCameraSetSpeed(0.4);
-    fdCameraMoveTo(808, CAMERA_KEEP, 312, 1);
-    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 808, 164);
-    fdActorWalkTo(ACTOR_PARTY_LEADER, 808, 312);
+    scColosseumEntranceFollowEscortOut();
     fdScriptWait(60);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1967,54 +1955,54 @@ static void scColosseumEntranceInitContestants(void)
 }
 
 Sint32 ColosseumEntranceGatherIntoIsaacScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(262, 0, 188),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
 Sint32 ColosseumEntranceGatherIntoGaretScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(246, 0, 200),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
 Sint32 ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(808, 0, 120),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
 Sint32 ColosseumEntranceEnterGatesScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(268, 0, 146),
     SC_SYNC,
     SC_MOVE(262, 0, 24),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
 Sint32 ColosseumEntranceApproachFinalsGroupScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 120),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
     SC_WAIT(20),
     SC_END,
 };
 
 Sint32 ColosseumEntranceJoinFinalsFromEastScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(894, 0, 106),
     SC_SYNC,
     SC_MOVE(882, 0, 136),
@@ -2023,19 +2011,19 @@ Sint32 ColosseumEntranceJoinFinalsFromEastScript[] = {
     SC_SYNC,
     SC_MOVE(792, 0, 152),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
     SC_WAIT(20),
     SC_END,
 };
 
 Sint32 ColosseumEntranceJoinFinalsFromSouthScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(840, 0, 136),
     SC_SYNC,
     SC_MOVE(824, 0, 152),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH_NORTHWEST),
     SC_WAIT(20),
     SC_END,
@@ -2044,17 +2032,19 @@ Sint32 ColosseumEntranceJoinFinalsFromSouthScript[] = {
 Sint32 ColosseumEntranceEnterFinalsScript[] = {
     SC_SPEED(0.8),
     SC_ACCELERATION(0.4),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(808, 0, 88),
     SC_SYNC,
     SC_MOVE(808, 0, 58),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
-Sint32 ColosseumEntrancePulseScaleScript[] = {
+// A trial warrior quivering at the pillar before the flash: his sprite jumps an eighth taller and
+// narrower and settles back, every six ticks.
+Sint32 ColosseumEntranceQuiverScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_WAIT(2),
@@ -2074,7 +2064,7 @@ Sint32 ColosseumEntrancePulseScaleScript[] = {
 };
 
 SCENE_ENTRANCE ColosseumEntranceEntrancesOther[] = {
-    {0, CONDITION_ALWAYS, 72, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 72, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {COLOSSEUM_TUNNEL_FROM_BABI_PALACE,
      CONDITION_ALWAYS, 72,
      0, 72,
@@ -2093,7 +2083,7 @@ SCENE_ENTRANCE ColosseumEntranceEntrancesOther[] = {
 };
 
 SCENE_ENTRANCE ColosseumEntrances[] = {
-    {0, CONDITION_ALWAYS, 56, 0, 296, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 56, 0, 296, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {COLOSSEUM_STONE_PASSAGE_FROM_STANDS_NORTH,
      CONDITION_ALWAYS, 184,
      0, 72,
@@ -2108,7 +2098,13 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
      0, 0,
      240, 384,
      0},
-    {3, CONDITION_ALWAYS, 120, 0, 176, FACING_SOUTH, 0, 0, 0, 240, 384, 0},
+    {COLOSSEUM_STONE_PASSAGE_AT_LOCKED_DOOR,
+     CONDITION_ALWAYS, 120,
+     0, 176,
+     FACING_SOUTH, 0,
+     0, 0,
+     240, 384,
+     0},
     {COLOSSEUM_FROM_COLOSSEUM_TUNNEL,
      CONDITION_ALWAYS, 56,
      0, 296,
@@ -2137,7 +2133,13 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
      0, 736,
      368, 1024,
      0},
-    {8, CONDITION_ALWAYS, 808, 0, 296, FACING_NORTH, 0, 656, 0, 960, 320, 0},
+    {COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM,
+     CONDITION_ALWAYS, 808,
+     0, 296,
+     FACING_NORTH, 0,
+     656, 0,
+     960, 320,
+     0},
     {COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_WEST,
      CONDITION_ALWAYS, 784,
      0, 108,
@@ -2219,7 +2221,7 @@ SCENE_ENTRANCE ColosseumEntranceEntrances[] = {
      0, 0,
      512, 320,
      0},
-    {2, CONDITION_ALWAYS, 272, 0, 88, FACING_SOUTH, 0, 0, 0, 512, 320, 0},
+    {COLOSSEUM_ENTRANCE_AT_GATES, CONDITION_ALWAYS, 272, 0, 88, FACING_SOUTH, 0, 0, 0, 512, 320, 0},
     {SCENE_TABLE_END},
 };
 
@@ -2321,7 +2323,8 @@ ACTOR_PLACE ColosseumStandsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         312, 0, 224, FACING_SOUTHEAST, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        376, 0, 184, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        376, 0, 184, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 200, FACING_SOUTHEAST, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2469,15 +2472,18 @@ ACTOR_PLACE ColosseumEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STOUT_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 48, FACING_NORTH_NORTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STOUT_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        264, 0, 88, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        264, 0, 88, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_BALD_MUSCULAR_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 80, FACING_NORTH_NORTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BALD_MUSCULAR_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        264, 0, 56, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        264, 0, 56, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 140, FACING_NORTH_NORTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        280, 0, 64, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        280, 0, 64, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_GIRL_IN_PINK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         264, 0, 72, FACING_NORTH_NORTHEAST, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
@@ -2519,15 +2525,18 @@ ACTOR_PLACE ColosseumEntranceActorPlacementsFinalsDay[] = {
     ACTOR_PLACEMENT(SPRITE_STOUT_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         278, 0, 52, FACING_NORTH_NORTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STOUT_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        278, 0, 70, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        278, 0, 70, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_BALD_MUSCULAR_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         278, 0, 88, FACING_NORTH_NORTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BALD_MUSCULAR_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        278, 0, 106, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        278, 0, 106, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         278, 0, 124, FACING_NORTH_NORTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-        278, 0, 142, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        278, 0, 142, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP,
+        ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_GIRL_IN_PINK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 160, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
@@ -2546,67 +2555,119 @@ CUE ColosseumEntranceCuesOther[] = {
 };
 
 CUE ColosseumTunnelCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_BABI_PALACE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_COLOSSEUM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_TO_BABI_PALACE,
+      CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_BABI_PALACE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_TO_COLOSSEUM,
+      CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_COLOSSEUM },
     { CUE_TABLE_END },
 };
 
 CUE ColosseumCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4, CONDITION_ALWAYS, COLOSSEUM_TO_COLOSSEUM_TUNNEL },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 5, CONDITION_ALWAYS, COLOSSEUM_STANDS_TO_STONE_PASSAGE_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, COLOSSEUM_STANDS_TO_STONE_PASSAGE_NORTH },
-    { CUE_TALK, ACTOR_SPECTATOR_CHEERING, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceGoForItThatsItIm) },
-    { CUE_TALK, ACTOR_SPECTATOR_EXCITED, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWatchingTheTrialsMakesMeReally) },
-    { CUE_TALK, ACTOR_SPECTATOR_ENCHANTED, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWatchingSuchProudSkilledWarriorsIn) },
-    { CUE_TALK, ACTOR_SPECTATOR_WAITED_A_YEAR, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceIveWaitedAWholeYearTo) },
-    { CUE_TALK, ACTOR_TRIAL_ATTENDANT, CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceTalkToTrialAttendant) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SPECTATOR_CHEERING, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceEvenTheSmallerWarriorsCanWin) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SPECTATOR_EXCITED, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceTheseTrialsAreBasedOnPersonal) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SPECTATOR_ENCHANTED, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWhatFantasticPhysiquesWhyIfI) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SPECTATOR_WAITED_A_YEAR, CONDITION_ALWAYS, MSGNO(MsgColossoDidntThinkBattles) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TRIAL_ATTENDANT, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceNoMatterHowGoodAWarrior) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_COLOSSEUM_LOCKED_DOOR, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgXianItIsLocked)) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH,
+      CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST,
+      CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_TO_COLOSSEUM_TUNNEL,
+      CONDITION_ALWAYS, COLOSSEUM_TO_COLOSSEUM_TUNNEL },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_STANDS_TO_STONE_PASSAGE_WEST,
+      CONDITION_ALWAYS, COLOSSEUM_STANDS_TO_STONE_PASSAGE_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_STANDS_TO_STONE_PASSAGE_NORTH,
+      CONDITION_ALWAYS, COLOSSEUM_STANDS_TO_STONE_PASSAGE_NORTH },
+    { CUE_TALK, ACTOR_SPECTATOR_CHEERING,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceGoForItThatsItIm) },
+    { CUE_TALK, ACTOR_SPECTATOR_EXCITED,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWatchingTheTrialsMakesMeReally) },
+    { CUE_TALK, ACTOR_SPECTATOR_ENCHANTED,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWatchingSuchProudSkilledWarriorsIn) },
+    { CUE_TALK, ACTOR_SPECTATOR_WAITED_A_YEAR,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceIveWaitedAWholeYearTo) },
+    { CUE_TALK, ACTOR_TRIAL_ATTENDANT,
+      CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceTalkToTrialAttendant) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SPECTATOR_CHEERING,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceEvenTheSmallerWarriorsCanWin) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SPECTATOR_EXCITED,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceTheseTrialsAreBasedOnPersonal) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SPECTATOR_ENCHANTED,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWhatFantasticPhysiquesWhyIfI) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SPECTATOR_WAITED_A_YEAR,
+      CONDITION_ALWAYS, MSGNO(MsgColossoDidntThinkBattles) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TRIAL_ATTENDANT,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceNoMatterHowGoodAWarrior) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_COLOSSEUM_LOCKED_DOOR,
+      CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgXianItIsLocked)) },
     { CUE_TABLE_END },
 };
 
 CUE ColosseumEntranceCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_TOLBI },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_COLOSSEUM },
-    { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceTheyreHoldingThePreliminaryColossoHeats) },
-    { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS, FLAG_COLOSSO_OVER, MSGNO(MsgColosseumEntranceTheFinalsAreFinallyHereI) },
-    { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceColossoIsOverAndTheColosseum) },
-    { CUE_TALK, ACTOR_WOMAN_CANNOT_GET_IN, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceSighTheColosseumIsPackedWith) },
-    { CUE_TALK, ACTOR_WOMAN_CANNOT_GET_IN, FLAG_COLOSSO_OVER, MSGNO(MsgColosseumEntranceIHeardBabiHasPickedSome) },
-    { CUE_TALK, ACTOR_WOMAN_CANNOT_GET_IN, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceTheColosseumIsClosedUntilNext) },
-    { CUE_TALK, ACTOR_VILLAGER_SEATING, CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceDiscussSeating) },
-    { CUE_TALK, ACTOR_WOMAN_PRETTY_PENNY, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceIfYouHitItBigIn) },
-    { CUE_TALK, ACTOR_WOMAN_PRETTY_PENNY, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceAWarriorNamedIsaacWasSelected) },
-    { CUE_TALK, ACTOR_OLD_MAN_BETTING_FOR_YEARS, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceIveBeenBettingOnTheLucky) },
-    { CUE_TALK, ACTOR_OLD_MAN_BETTING_FOR_YEARS, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceHavingAWarriorWhoWasntIn) },
-    { CUE_TALK, ACTOR_OLD_WOMAN_GOOD_SPOT, CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceDiscussLuckyGuessSeats) },
-    { CUE_TALK, ACTOR_SCALPER, CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceDiscussLuckyGuessWinnings) },
-    { CUE_TALK, ACTOR_LUCKY_GUESS_MAN, CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceOfferLuckyGuess) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_PRELIMINARY_HEATS, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceIWonderWhichWarriorWillBe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_PRELIMINARY_HEATS, FLAG_COLOSSO_OVER, MSGNO(MsgColosseumEntranceTheRealBattlesAreAboutTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_PRELIMINARY_HEATS, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWhenTheColosseumGatesFinallyShut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_CANNOT_GET_IN, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceHavingToArriveSoEarlyJust) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_CANNOT_GET_IN, FLAG_COLOSSO_OVER, MSGNO(MsgColosseumEntranceTheWarriorNamedIsaacIsSure) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_CANNOT_GET_IN, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceTheFightingAtThisYearsColosso) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_SEATING, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceThereAreSoManyPeopleWho) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_SEATING, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceOfCourseItsTheRichWho) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_PRETTY_PENNY, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceImGoingToPickTheBiggest) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_PRETTY_PENNY, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceThereCanBeUpsetsInThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_BETTING_FOR_YEARS, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceImFeelingConfidentThisTimeIm) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_BETTING_FOR_YEARS, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWhatKindOfWarriorIsThat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_GOOD_SPOT, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceEveryoneKeepsRiskingMoreAndMore) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_GOOD_SPOT, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceMaybeIWillBuyASeat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCALPER, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceEveryYearIGoAfterA) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCALPER, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceImGoingToBeInTrouble) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LUCKY_GUESS_MAN, FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceOnceTheTrialsAreOverIts) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LUCKY_GUESS_MAN, CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceAllOfTheProfitsFromThe) },
-    { CUE_STEP, METATILE_BEHAVIOR_COLOSSEUM_ENTRANCE_BEFORE_GATES, FLAG_COLOSSO_OVER, SCRIPT_REF(scColosseumEntranceCrowdRecognizesIsaac) },
+    { CUE_EXIT, COLOSSEUM_ENTRANCE_TO_TOLBI, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_TOLBI },
+    { CUE_EXIT, COLOSSEUM_ENTRANCE_TO_COLOSSEUM,
+      CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_COLOSSEUM },
+    { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceTheyreHoldingThePreliminaryColossoHeats) },
+    { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS,
+      FLAG_COLOSSO_OVER, MSGNO(MsgColosseumEntranceTheFinalsAreFinallyHereI) },
+    { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceColossoIsOverAndTheColosseum) },
+    { CUE_TALK, ACTOR_WOMAN_CANNOT_GET_IN,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceSighTheColosseumIsPackedWith) },
+    { CUE_TALK, ACTOR_WOMAN_CANNOT_GET_IN,
+      FLAG_COLOSSO_OVER, MSGNO(MsgColosseumEntranceIHeardBabiHasPickedSome) },
+    { CUE_TALK, ACTOR_WOMAN_CANNOT_GET_IN,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceTheColosseumIsClosedUntilNext) },
+    { CUE_TALK, ACTOR_VILLAGER_SEATING,
+      CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceDiscussSeating) },
+    { CUE_TALK, ACTOR_WOMAN_PRETTY_PENNY,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceIfYouHitItBigIn) },
+    { CUE_TALK, ACTOR_WOMAN_PRETTY_PENNY,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceAWarriorNamedIsaacWasSelected) },
+    { CUE_TALK, ACTOR_OLD_MAN_BETTING_FOR_YEARS,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceIveBeenBettingOnTheLucky) },
+    { CUE_TALK, ACTOR_OLD_MAN_BETTING_FOR_YEARS,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceHavingAWarriorWhoWasntIn) },
+    { CUE_TALK, ACTOR_OLD_WOMAN_GOOD_SPOT,
+      CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceDiscussLuckyGuessSeats) },
+    { CUE_TALK, ACTOR_SCALPER,
+      CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceDiscussLuckyGuessWinnings) },
+    { CUE_TALK, ACTOR_LUCKY_GUESS_MAN,
+      CONDITION_ALWAYS, SCRIPT_REF(scColosseumEntranceOfferLuckyGuess) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_PRELIMINARY_HEATS,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceIWonderWhichWarriorWillBe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_PRELIMINARY_HEATS,
+      FLAG_COLOSSO_OVER, MSGNO(MsgColosseumEntranceTheRealBattlesAreAboutTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_PRELIMINARY_HEATS,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWhenTheColosseumGatesFinallyShut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_CANNOT_GET_IN,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceHavingToArriveSoEarlyJust) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_CANNOT_GET_IN,
+      FLAG_COLOSSO_OVER, MSGNO(MsgColosseumEntranceTheWarriorNamedIsaacIsSure) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_CANNOT_GET_IN,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceTheFightingAtThisYearsColosso) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_SEATING,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceThereAreSoManyPeopleWho) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_SEATING,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceOfCourseItsTheRichWho) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_PRETTY_PENNY,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceImGoingToPickTheBiggest) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_PRETTY_PENNY,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceThereCanBeUpsetsInThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_BETTING_FOR_YEARS,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceImFeelingConfidentThisTimeIm) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_BETTING_FOR_YEARS,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceWhatKindOfWarriorIsThat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_GOOD_SPOT,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceEveryoneKeepsRiskingMoreAndMore) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_GOOD_SPOT,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceMaybeIWillBuyASeat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCALPER,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceEveryYearIGoAfterA) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCALPER,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceImGoingToBeInTrouble) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LUCKY_GUESS_MAN,
+      FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceOnceTheTrialsAreOverIts) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LUCKY_GUESS_MAN,
+      CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceAllOfTheProfitsFromThe) },
+    { CUE_STEP, METATILE_BEHAVIOR_COLOSSEUM_ENTRANCE_BEFORE_GATES,
+      FLAG_COLOSSO_OVER, SCRIPT_REF(scColosseumEntranceCrowdRecognizesIsaac) },
     { CUE_TABLE_END },
 };
 // clang-format on

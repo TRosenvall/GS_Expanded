@@ -1,6 +1,7 @@
 // The Procne summon. Part of battle_effect.c.
 
-#define PROCNE_TICKS                 400 // ticks of Procne
+// Ticks of Procne.
+#define PROCNE_TICKS                 400
 // Procne appears in the violet sky, and the targets it lifted drop.
 #define PROCNE_ARRIVAL_TICK          160
 #define PROCNE_DROP_TICK             395
@@ -8,7 +9,8 @@
 #define PROCNE_COMET_TICK            330
 #define PROCNE_COMET_INTERVAL        12
 
-#define PROCNE_SPRITES               9 // Procne's sprites, on ProcneGridX, ProcneGridY
+// Procne's sprites, on ProcneGridX, ProcneGridY.
+#define PROCNE_SPRITES               9
 
 // The whirlwind sheet: three whirlwind pictures, shown 4 ticks each, then the dust.
 #define PROCNE_WHIRLWIND_WIDTH       48
@@ -72,8 +74,8 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
     BLITTER_PAIR         draw;
     Sint32               frame;
     Uint8               *motes;
-    POINT2_D             procne;
-    POINT2_D             drift;
+    VECTOR2              procne;
+    VECTOR2              drift;
     ACTOR               *actor;
     BATTLE_OBJECT       *battleObject;
     PARTICLE            *point;
@@ -92,7 +94,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
     Sint32               heading[8];
     Sint32               radius[8];
     Sint32               spin[8];
-    POINT2_D             home[8];
+    VECTOR2              home[8];
     Sint32               homeFacing[8];
     VECTOR3              world;
     SCREEN_POINT         screen;

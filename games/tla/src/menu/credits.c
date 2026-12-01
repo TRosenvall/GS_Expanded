@@ -2,9 +2,8 @@
 // scrolling images with their border strips.
 //
 // One object, as The Broken Seal's credits.c is, with its slides and lines at its end; the
-// background decoders linked before it are assembly (credits_background_decode.s and
-// credits_background_expand.s, then the ending images' ending_image_decode.s and
-// ending_image_expand.s).
+// background decoders linked before it are assembly (credits_background_decode.s, the backdrops'
+// decoder and then the ending images').
 
 #include "field/field.h"
 #include "game/game.h"
@@ -43,8 +42,8 @@ extern const Uint8  CreditsGlyphWidths[];
 extern const Uint8  DisplayScrollFont[];
 
 void                mnEndingImageInitStrips(void);
-// EndingImageDecode, the ARM decoder RAM_CODE_LOAD copies into a heap block to run
-// (ending_image_decode.s).
+// The ARM decoder of the ending's scrolling images, which mnEndingImageShow copies into a heap
+// block with RAM_CODE_LOAD to run there (credits_background_decode.s).
 extern const Uint8  EndingImageDecodeCode[];
 // EndingImageDecodeCode's bytes, as its address.
 extern Uint8        EndingImageDecodeCodeSize[];
@@ -80,7 +79,7 @@ extern Uint8        EndingImageDecodeCodeSize[];
     ((((line) + CREDITS_VISIBLE_ROWS) & (CREDITS_RING_ROWS - 1)) * CREDITS_LINE_TILES)
 // The scene flag that says a credits line was drawn before, so the next one starts from its shadow
 // row.
-#define FLAG_CREDITS_LINE_DRAWN      FLAG_SCENE_TEMP_00
+#define FLAG_CREDITS_LINE_DRAWN      FLAG_SCENE_TEMP(0x00)
 // The text sprites' rows start below the top strip, and their 192 pixels stand in the middle of the
 // screen.
 #define CREDITS_TEXT_TOP             16
@@ -102,8 +101,7 @@ extern Uint8        EndingImageDecodeCodeSize[];
 typedef enum CRAWL_STOP
 {
     CRAWL_SCROLLING      = 0,
-    // "--": the crawl waits for the next slide, which A or B releases.
-    CRAWL_STOP_FOR_SLIDE = 1,
+    CRAWL_STOP_FOR_SLIDE = 1, // "--": the crawl waits for the next slide, which A or B releases
     CRAWL_STOP_END       = 2, // "---", the crawl's last line: the crawl ends
     CRAWL_STOP_LONG      = 3  // "----", which no crawl line has
 } CRAWL_STOP;
@@ -303,20 +301,19 @@ Sint32 mnCreditsRun(Sint32 mode)
     IdleSleepEnabled      = 0;
     syInitEvent();
     sySetEvent(mnCreditsScrollBackgrounds, EVENT_PASS_VBLANK);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
     mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG2_SCREEN_BLOCK));
     mnCreditsClearBuffer(0);
     mnCreditsClearBuffer(1);
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
-                    | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
-                &REG_BG2CNT);
-    syIOWrite16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
-                &REG_BG3CNT);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON,
-                &REG_DISPCNT);
-    syIOWrite16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
-                &REG_BLDCNT);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
+               &REG_BG2CNT);
+    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
+               &REG_BG3CNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON, &REG_DISPCNT);
+    IO_WRITE16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
+               &REG_BLDCNT);
 
     if (mode == CREDITS_MODE_STORY_CRAWL)
     {
@@ -332,9 +329,9 @@ Sint32 mnCreditsRun(Sint32 mode)
                 // Fade the new half in: an even slide went to BG2, the first target (BLDALPHA
                 // bits 4..0), an odd one to BG3, the second (bits 12..8).
                 if (slide & 1)
-                    syIOWrite16((step << 8) | (BLEND_WEIGHT_MAX - step), &REG_BLDALPHA);
+                    IO_WRITE16((step << 8) | (BLEND_WEIGHT_MAX - step), &REG_BLDALPHA);
                 else
-                    syIOWrite16(((BLEND_WEIGHT_MAX - step) << 8) | step, &REG_BLDALPHA);
+                    IO_WRITE16(((BLEND_WEIGHT_MAX - step) << 8) | step, &REG_BLDALPHA);
                 for (frame = 0; frame <= 3; frame++)
                 {
                     if (PerWork.data & KEY_START)
@@ -376,8 +373,8 @@ Sint32 mnCreditsRun(Sint32 mode)
     }
 
 done:
-    syIOWrite16(0, &REG_BLDCNT);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
+    IO_WRITE16(0, &REG_BLDCNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
     syWindowLoadGraphics();
     syPrintClear();
     OamCopyEnabled = 1;
@@ -460,7 +457,7 @@ void mnCreditsDrawEnteringCrawlLine(void)
 
 // Allocates the story crawl's sprites, builds its border and text rows, and adds
 // mnCreditsUpdateCrawlSprites and mnCreditsDrawEnteringCrawlLine, as The Broken Seal's
-// CreditsInitTextSprites starts its credits.
+// mnCreditsInitTextSprites starts its credits.
 void mnCreditsInitCrawlSprites(void)
 {
     volatile Uint32 fill;
@@ -597,8 +594,8 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
     return busy;
 }
 
-// A VBlank event added by CreditsInitTextSprites: maps the visible sixteen rows onto the tile ring
-// and uploads their sprites.
+// A VBlank event added by mnCreditsInitTextSpritesAtPage: maps the visible sixteen rows onto the
+// tile ring and uploads their sprites.
 void mnCreditsUpdateTextSprites(void)
 {
     Uint32  frame = DisplayScrollPosition;
@@ -1107,21 +1104,20 @@ void mnEndingImageStart(void)
     EndingImageSpeed                                          = 1;
     EndingImageBlock                                          = 0;
     sySetEvent(mnEndingImageScroll, EVENT_PASS_TICK);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
     mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG2_SCREEN_BLOCK));
     mnCreditsClearBuffer(0);
     mnCreditsClearBuffer(1);
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
-                    | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
-                &REG_BG2CNT);
-    syIOWrite16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
-                &REG_BG3CNT);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON,
-                &REG_DISPCNT);
-    syIOWrite16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
-                &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(16, 0), &REG_BLDALPHA);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
+               &REG_BG2CNT);
+    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
+               &REG_BG3CNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON, &REG_DISPCNT);
+    IO_WRITE16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
+               &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(16, 0), &REG_BLDALPHA);
     mnEndingImageInitStrips();
 }
 
@@ -1306,7 +1302,7 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,
     RESOURCE_GRASSLAND_BACKDROP,
-    RESOURCE_ROOMS_BACKDROP,
+    RESOURCE_STOREROOM_BACKDROP,
     RESOURCE_FOREST_BACKDROP,
     RESOURCE_KOLIMA_FOREST_BACKDROP,
     RESOURCE_TRET_TREE_ROOMS_BACKDROP,
@@ -1337,11 +1333,12 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
     0
 };
 
-// The backdrops the slideshow fades between, in turn; 0 ends the list, and the table has room for 25.
+// The backdrops the slideshow fades between, in turn; 0 ends the list, and the table has room for
+// 25.
 const Uint32 DisplayScrollSlideResources[25] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,
-    RESOURCE_ROOMS_BACKDROP,
+    RESOURCE_STOREROOM_BACKDROP,
     RESOURCE_KOLIMA_FOREST_BACKDROP,
     RESOURCE_TRET_TREE_BRANCH_BACKDROP,
     RESOURCE_SNOWFIELD_BACKDROP,

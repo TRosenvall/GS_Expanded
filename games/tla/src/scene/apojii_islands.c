@@ -4,9 +4,9 @@
 // the inn and the general store, and beside them the Sea of Time Islet's house; and the islet among
 // the falls where the Jupiter Djinni Haze waits (scApojiiIslandsHazeJoinsParty). The village's sea
 // and the islet's falls cycle their colours.
-#include "scene/script_layer.h"
+
 #include "flags.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/actor_script.h"
 #include "scene/dust.h"
 #include "shop/shop.h"
@@ -22,7 +22,7 @@
 #define FLAG_APOJII_ISLANDS_HERB_TAKEN         0xf9b
 #define FLAG_APOJII_ISLANDS_BRAMBLE_SEED_TAKEN 0xf9e
 // Haze's islet: set once Lash has tied the rope between its posts.
-#define FLAG_HAZE_ROPE_TIED                    FLAG_SCENE_TEMP_00
+#define FLAG_HAZE_ROPE_TIED                    FLAG_SCENE_TEMP(0x00)
 
 // The metatile behaviours the village's and the islet's cue tables answer: the bank of the stream
 // north of the hut by the Aqua Stone's pool, which Felix jumps across walking north; the weeds
@@ -147,6 +147,15 @@ typedef struct METATILE_MARKER
     Uint32 oam[3];
 } METATILE_MARKER;
 
+// A marker's states: none, shown over its metatile, and one nothing here sets, which the drawing
+// keeps above the lowest priority (it is aqua_rock_inside.c's water pillar on an actor).
+enum
+{
+    METATILE_MARKER_NONE,
+    METATILE_MARKER_SHOWN,
+    METATILE_MARKER_ON_ACTOR
+};
+
 // scApojiiIslandsDrawMetatileMarkers's table: the markers' VRAM cache entry and the markers.
 typedef struct METATILE_MARKER_SET
 {
@@ -185,7 +194,6 @@ METATILE_MARKER_SET ApojiiIslandsMetatileMarkers BSS_DATA;
 extern Uint32                                    WadingSplashScript[];
 extern Uint32                                    RippleScript[];
 
-#include "field/call.h"
 #include "field/field_script.h"
 #include "scene/scene.h"
 #include "scene/ground_effects.h"
@@ -207,10 +215,8 @@ enum
     SHORE_PALETTE        = 13, // the village's shore
     FALLS_PALETTE        = 3,  // the islet's falls
     SPRAY_PALETTE        = 4,  // the islet's spray
-    // The village's palette the woken Aqua Stone's colours are loaded from.
-    STONE_PALETTE        = 4,
-    // The sprite palette they turn in, which the spring's markers take.
-    STONE_SPRITE_PALETTE = 14
+    STONE_PALETTE        = 4,  // the village's palette the woken Aqua Stone's colours load from
+    STONE_SPRITE_PALETTE = 14  // the sprite palette they turn in, which the spring's markers take
 };
 
 // The sea's, shore's, falls' and spray's cycles turn their last four colours, a step every eighth
@@ -238,18 +244,15 @@ enum
     ACTOR_BRAMBLE_SEED = FIELD_TREASURE_ACTOR
 };
 
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 extern ACTOR_PLACE ApojiiIslandsPlacements[];
 extern ACTOR_PLACE ApojiiIslandsVillagePlacements[];
@@ -413,14 +416,14 @@ void          scApojiiIslandsCycleSeaColors(void)
 void scApojiiIslandsPauseSeaColors(void)
 {
     sySuspendEvent(scApojiiIslandsCycleSeaColors);
-    syWait(3);
+    sySynch(3);
 }
 
 // The sea's colour cycle runs again as Reveal fades.
 void scApojiiIslandsResumeSeaColors(void)
 {
     syResumeEvent(scApojiiIslandsCycleSeaColors);
-    syWait(3);
+    sySynch(3);
 }
 
 // The woken Aqua Stone's colours turn a step every other tick, in the sprite palette the spring's
@@ -454,7 +457,7 @@ void scApojiiIslandsStopFlashing(ACTOR *actor)
     actor->update = 0;
 }
 
-#include "shared/actor_flash_white.h"
+#include "shared/actor_flash_white.c"
 
 // Douse on the Aqua Stone: it flickers white as Aqua Rock's music starts, sparkles rise round it
 // and the screen flashes four times in random colours; then the sea stops cycling, markers in the
@@ -480,7 +483,7 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
         fdPaletteFadeSetTarget(syRandom() & 0x7fff, 0);
         fdPaletteFadeStartInterpolation(15);
         sySynch(10);
-        Value2((Sint32 (*)())fdPaletteFadeSetTarget, PALETTE_TINT_NONE, 0);
+        fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
         fdPaletteFadeStartInterpolation(10);
         sySynch(10);
     }
@@ -517,9 +520,9 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
 void scApojiiIslandsFatherSeesTheStone(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorGet(ACTOR_AQUA_STONE)->update = (OBJECT_UPDATE)scApojiiIslandsStopFlashing;
-    syFieldScriptSetMessageId((Sint32)&MsgWhatWhatJust);
+    scFieldScriptSetMessageId((Sint32)&MsgWhatWhatJust);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_FATHER, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -548,7 +551,7 @@ void scApojiiIslandsFatherSeesTheStone(void)
 // Cyclone scatters the weeds it touches: their metatiles take those of the scattered weeds, kept
 // below the room in the map from row 38.
 #define SCATTER_WEEDS(column, row, width, height)                                                  \
-    syFieldTileCopiesCopyTouchedMetatiles(column, 38, width, height, column, row, 1)
+    scFieldTileCopiesCopyTouchedMetatiles(column, 38, width, height, column, row, 1)
 
 // Cyclone on the village's weeds scatters them.
 void scApojiiIslandsScatterWeeds(void)
@@ -563,7 +566,6 @@ void scApojiiIslandsScatterWeeds(void)
     void name(void)                                                                                \
     {                                                                                              \
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);                            \
-                                                                                                   \
         SCATTER_WEEDS(column, row, width, height);                                                 \
         if (fdScriptGetFlag(flag) == 0)                                                            \
         {                                                                                          \
@@ -572,7 +574,7 @@ void scApojiiIslandsScatterWeeds(void)
                 && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(spotZ)))              \
             {                                                                                      \
                 fdScriptStart();                                                                   \
-                syFieldScriptEndLastingPsynergy(0);                                                \
+                scFieldScriptEndLastingPsynergy(0);                                                \
                 fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,                       \
                                          ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);         \
                 fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 16, 0);            \
@@ -585,7 +587,7 @@ void scApojiiIslandsScatterWeeds(void)
 
 // Cyclone on the clump of weeds south of the Aqua Stone, at metatile (23, 23), blows it away and
 // uncovers the Herb buried there.
-DEFINE_SCATTER_WEEDS_OVER_TREASURE(ApojiiIslandsScatterWeedsOverHerb,
+DEFINE_SCATTER_WEEDS_OVER_TREASURE(scApojiiIslandsScatterWeedsOverHerb,
                                    68,
                                    4,
                                    38,
@@ -597,7 +599,7 @@ DEFINE_SCATTER_WEEDS_OVER_TREASURE(ApojiiIslandsScatterWeedsOverHerb,
 
 // Cyclone on the clump of weeds in the village's south-east corner, at metatile (37, 25), blows it
 // away and uncovers the Mint buried there.
-DEFINE_SCATTER_WEEDS_OVER_TREASURE(ApojiiIslandsScatterWeedsOverMint,
+DEFINE_SCATTER_WEEDS_OVER_TREASURE(scApojiiIslandsScatterWeedsOverMint,
                                    68,
                                    4,
                                    38,
@@ -635,15 +637,15 @@ void scApojiiIslandsEnterDoor(void)
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -6);
-    syFieldScriptWait(10);
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptWait(10);
+    scFieldScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -657,11 +659,11 @@ Sint32 scApojiiIslandsTalkToSon(void)
 
     facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (facing != FACING_EAST)
     {
         fdActorFaceActor(ACTOR_SON, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptSetMessageId((Sint32)&MsgWhyDoesMy);
+        scFieldScriptSetMessageId((Sint32)&MsgWhyDoesMy);
         // "Why does my father keep staring at that rock every day?"
         fdScriptShowMessage(ACTOR_SON, 0);
         fdActorFaceDirection(ACTOR_SON, FACING_SOUTHEAST, 0);
@@ -678,10 +680,10 @@ Sint32 scApojiiIslandsMindReadSon(void)
 
     facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (facing != FACING_EAST)
     {
-        syFieldScriptSetMessageId((Sint32)&MsgICanTEver);
+        scFieldScriptSetMessageId((Sint32)&MsgICanTEver);
         // "I can't ever tell what kind of mood Mom and Dad are in. At least..."
         fdScriptShowMessage(ACTOR_SON, 0);
     }
@@ -730,37 +732,37 @@ void scApojiiIslandsTalkToInnkeeper(Sint32 actor)
         return;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)&MsgWowYouLook);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)&MsgWowYouLook);
     // "Wow! You look just like the guy who showed up in the fancy boat. He..."
     fdScriptShowMessage(actor, 0);
     fdScriptEnd();
 }
 
-// The inn worker asks whether the party are the warriors who came in the boat, and answers the yes
-// or the no.
+// The old woman at the inn asks whether the party are the warriors who came in the boat, and
+// answers the yes or the no.
 void scApojiiIslandsAskAboutWarriors(Sint32 actor)
 {
     Sint32 msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     msg = (Sint32)&MsgYouGuysAren;
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     // "You guys aren't the warriors who came in that boat, are you?"
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // Yes: "Hmm... A while ago, some others came in a boat much like yours..."
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // No: "It's not nice to tease an old lady! If that's not your boat, then how did you get
         // here?"
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
     fdScriptEnd();
@@ -777,8 +779,8 @@ void scApojiiIslandsTalkToGeneralStorekeeper(Sint32 actor)
         return;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)&MsgItDBe);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)&MsgItDBe);
     // "It'd be nice if we could import some items that our visitors would like."
     fdScriptShowMessage(actor, 0);
     fdScriptEnd();
@@ -799,7 +801,7 @@ void scScrollHBlank(void)
     else
     {
         value = ApojiiIslandsLowerScrollX;
-        syIOWrite16(value, &REG_BG1HOFS);
+        IO_WRITE16(value, &REG_BG1HOFS);
         REG_BLDALPHA = BLEND_ALPHA(12, BLEND_WEIGHT_MAX);
         REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     }
@@ -817,7 +819,7 @@ void scLayerTrackScroll(void)
     ApojiiIslandsLowerScrollX = (Sint16)FIXEDtoINT(layer->x) - (TickCount >> 2);
 }
 
-#include "shared/scroll_start_hblank.h"
+#include "shared/scroll_start_hblank.c"
 
 // Sets the rooms' wading and their window transition, the houses fading from the backdrop instead,
 // then each room's own setup: the islet's, and in the village the sea's cycle and the father's
@@ -837,7 +839,7 @@ Sint32 scInit(void)
     }
     else if (scene == SCENE_APOJII_ISLANDS)
     {
-        syFieldSetTickEvent(scApojiiIslandsCycleSeaColors, EVENT_PASS_TICK);
+        scFieldSetTickEvent(scApojiiIslandsCycleSeaColors, EVENT_PASS_TICK);
         if (fdScriptGetFlag(FLAG_FATHER_SEES_THE_STONE))
             scApojiiIslandsFatherSeesTheStone();
     }
@@ -891,12 +893,11 @@ void scApojiiIslandsJumpForward(void)
     fdTryJumpForward();
 }
 
-#include "shared/actor_spawn_wading_splash.h"
-
-#include "shared/actor_emit_ripples.h"
+#include "shared/actor_spawn_wading_splash.c"
+#include "shared/actor_emit_ripples.c"
 
 // Unused here: Aqua Rock's stream carries the leader south, splashing, and off a ledge he drops
-// with the water (AquaRockFlowWithStream).
+// with the water (scLeaderFlowWithStream).
 UNUSED void scApojiiIslandsFlowWithStream(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -906,7 +907,7 @@ UNUSED void scApojiiIslandsFlowWithStream(void)
     FIXED        pos[3];
     Sint32       result;
 
-    if (MainRoutineStateWork.next != SCENE_AQUA_ROCK_MOAI || leader->groundHeight != 0)
+    if (MainRoutineStateWork.next != SCENE_AQUA_ROCK_ENTRANCE || leader->groundHeight != 0)
     {
         pos[0] = leader->x.fixed;
         pos[1] = leader->y.fixed;
@@ -923,11 +924,11 @@ UNUSED void scApojiiIslandsFlowWithStream(void)
             scFieldActorWaitForMove(leader);
             do
             {
-                syWait(1);
+                sySynch(1);
             } while (leader->y.fixed != leader->groundHeight);
             scActorSpawnWadingSplash(leader);
             fdActorSelectAnimation(leader, ANIM_LEADER_SIT);
-            syWait(3);
+            sySynch(3);
         }
         else
         {
@@ -959,21 +960,18 @@ UNUSED void scApojiiIslandsFlowWithStream(void)
     }
 }
 
-#include "shared/moai_add_water.h"
+#include "shared/moai_add_water.c"
 
 // The Aqua Rock room's actor the copy below splashes at, as aqua_rock_inside.c names it.
 enum
 {
-    ACTOR_VIAL_CHEST_PUDDLE_C = ACTOR_FIRST_PLACED + 7
+    ACTOR_ENTRANCE_PUDDLE_C = ACTOR_FIRST_PLACED + 7
 };
 
-#include "shared/leader_spin_away.h"
-
-#include "shared/actor_emit_mist.h"
-
-#include "shared/leader_sink_away.h"
-
-#include "shared/leader_rise_from_water.h"
+#include "shared/leader_spin_away.c"
+#include "shared/actor_emit_mist.c"
+#include "shared/leader_sink_away.c"
+#include "shared/leader_rise_from_water.c"
 
 // The markers' pictures, three of the map's animated ones: from tile 1408, counted from background
 // character block 1 as the map's tile animation counts, each two tiles wide over two rows of 32
@@ -1000,8 +998,8 @@ enum
 void scApojiiIslandsDrawMetatileMarkers(void)
 {
     MAP_STATE       *map    = RamHeapSlots->mapGrid;
-    Sint32           viewX  = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32           viewZ  = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32           viewX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32           viewZ  = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     // DEAD: viewY, subtracted from both height and z, cancels in dy; the ROM keeps its load and its
     // store to the stack.
     Sint32           viewY  = map->origin[1];
@@ -1018,13 +1016,13 @@ void scApojiiIslandsDrawMetatileMarkers(void)
     record = ApojiiIslandsMetatileMarkers.markers;
     for (i = METATILE_MARKERS - 1; i >= 0; i--, record++)
     {
-        if (record->state != 0)
+        if (record->state != METATILE_MARKER_NONE)
         {
             Sint32  dx      = record->x - viewX;
             Sint32  height  = record->y - viewY;
             Sint32  z       = record->z - viewZ - viewY;
             Sint32  dy      = z - height;
-            Sint32  palette = record->y == record->rest && record->state != 2
+            Sint32  palette = record->y == record->rest && record->state != METATILE_MARKER_ON_ACTOR
                                 ? OBJ_PALETTE(STONE_SPRITE_PALETTE) | OBJ_PRIORITY(3)
                                 : OBJ_PALETTE(STONE_SPRITE_PALETTE) | OBJ_PRIORITY(2);
             Sint32  y       = FIXEDtoINT(dy);
@@ -1035,13 +1033,13 @@ void scApojiiIslandsDrawMetatileMarkers(void)
             Sint32  flip, kind, picture;
             Uint32 *attribute;
 
+            // A marker off the screen is not drawn.
             if ((Uint32)(x + 7) > 334)
                 continue;
             if ((Uint32)(y + 39) > 286)
                 continue;
             left                  &= OBJ_X_MASK;
-            // FAKEMATCH(dead): a self-update of RamHeapSlots->mapGrid after
-            // * left's mask.
+            // FAKEMATCH(dead): a self-update of RamHeapSlots->mapGrid after left's mask.
             RamHeapSlots->mapGrid += 0;
             top                   &= OBJ_Y_MASK;
             attribute              = record->oam;
@@ -1068,7 +1066,7 @@ void scApojiiIslandsStartMetatileMarkers(void)
     mnVRAMLoad(ApojiiIslandsMetatileMarkers.block,
                METATILE_MARKER_KINDS * MARKER_PICTURE_TILES * TILE_SIZE_4BPP,
                0);
-    syFieldSetTickEvent(scApojiiIslandsDrawMetatileMarkers, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scApojiiIslandsDrawMetatileMarkers, EVENT_PASS_TICK);
 }
 
 // Adds a marker over each metatile of layer 1 whose collision code is one of the
@@ -1080,15 +1078,14 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base, Sint32 level, Sint32 restLev
     MAP_METATILE        *metatiles = fdMapGridGetLayer(MAPGRID_LAYER_MIDDLE)->metatiles;
     Sint32               left      = fdMapGridGetLayer(MAPGRID_LAYER_GROUND)->offsetX + map->minX;
     Sint32               top       = fdMapGridGetLayer(MAPGRID_LAYER_GROUND)->offsetY + map->minZ;
-    // FAKEMATCH(temporary): markers, a pointer standing in for
-
-    // ApojiiIslandsMetatileMarkers's address; as the table by name.
+    // FAKEMATCH(temporary): markers, a pointer standing in for ApojiiIslandsMetatileMarkers's
+    // address; as the table by name.
     METATILE_MARKER_SET *markers   = &ApojiiIslandsMetatileMarkers;
     Sint32               width     = FIELD_METATILE(map->maxX - map->minX);
     Sint32               height    = FIELD_METATILE(map->maxZ - map->minZ);
     METATILE_MARKER     *entry     = &markers->markers[markers->count];
-    // FAKEMATCH(temporary): slot, a pointer standing in for the marked shape's
-    // * entry; as the entry written through its cast address.
+    // FAKEMATCH(temporary): slot, a pointer standing in for the marked shape's entry; as the entry
+    // written through its cast address.
     Sint32              *slot      = (Sint32 *)(MapGridShapes + MAP_SHAPE_MARKED * 4);
     Sint32               origin    = (FIELD_METATILE(map->minZ) << 7) + FIELD_METATILE(map->minX);
     MAP_METATILE        *metatile;
@@ -1110,7 +1107,7 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base, Sint32 level, Sint32 restLev
                 entry->rest  = restLevel * toFIXED(8);
                 entry->y     = level * toFIXED(8);
                 entry->kind  = value - base;
-                entry->state = 1;
+                entry->state = METATILE_MARKER_SHOWN;
                 entry++;
                 markers->count++;
                 {
@@ -1126,12 +1123,9 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base, Sint32 level, Sint32 restLev
 
 extern Sint16 GroundParticleFrames[];
 
-#include "shared/ground_particles_draw.h"
-
-#include "shared/ground_particles_start.h"
-
-#include "shared/ground_particles_set_anchor.h"
-
+#include "shared/ground_particles_draw.c"
+#include "shared/ground_particles_start.c"
+#include "shared/ground_particles_set_anchor.c"
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
@@ -1151,7 +1145,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The cautious mother paces her house: a step east and up to the north wall, a pause, then back to her place, a pause.
+// The cautious mother paces her house: a step east and up to the north wall, a pause, then back to
+// her place, a pause.
 Sint32 ApojiiIslandsPaceScript[] = {
     SC_SET(SW_COLLISION, PACER_COLLISION),
     SC_ACCELERATION(0.2),
@@ -1183,29 +1178,89 @@ Sint32 ApojiiIslandsPaceScript[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(ApojiiIslands),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_WORLD_MAP_A, WorldMap, WORLD_MAP_FROM_APOJII_ISLANDS, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_HAZE_NORTH, ApojiiIslandsHaze, APOJII_ISLANDS_HAZE_FROM_APOJII_ISLANDS_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_HAZE_SOUTH, ApojiiIslandsHaze, APOJII_ISLANDS_HAZE_FROM_APOJII_ISLANDS_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_SOUTHEAST, ApojiiIslandsShops, APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_SOUTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_SOUTHWEST, ApojiiIslandsShops, APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_EAST, ApojiiIslandsShops, APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_WEST, ApojiiIslandsShops, APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_NORTHWEST, ApojiiIslandsShops, APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_MIKASALLA_ROOMS_SANCTUM, MikasallaRoomsSanctum, MIKASALLA_ROOMS_SANCTUM_FROM_APOJII_ISLANDS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_WORLD_MAP_A,
+                      WorldMap,
+                      WORLD_MAP_FROM_APOJII_ISLANDS,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_HAZE_NORTH,
+                      ApojiiIslandsHaze,
+                      APOJII_ISLANDS_HAZE_FROM_APOJII_ISLANDS_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_HAZE_SOUTH,
+                      ApojiiIslandsHaze,
+                      APOJII_ISLANDS_HAZE_FROM_APOJII_ISLANDS_SOUTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_SOUTHEAST,
+                      ApojiiIslandsShops,
+                      APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_SOUTHEAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_SOUTHWEST,
+                      ApojiiIslandsShops,
+                      APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_SOUTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_EAST,
+                      ApojiiIslandsShops,
+                      APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_EAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_WEST,
+                      ApojiiIslandsShops,
+                      APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_WEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_NORTHWEST,
+                      ApojiiIslandsShops,
+                      APOJII_ISLANDS_SHOPS_FROM_APOJII_ISLANDS_NORTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_TO_MIKASALLA_ROOMS_SANCTUM,
+                      MikasallaRoomsSanctum,
+                      MIKASALLA_ROOMS_SANCTUM_FROM_APOJII_ISLANDS,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT(APOJII_ISLANDS_TO_WORLD_MAP_AQUA_ROCK, WorldMap, WORLD_MAP_CARRIED_TO_AQUA_ROCK),
     SCENE_EXITS(ApojiiIslandsShops),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_SOUTHEAST, ApojiiIslands, APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_SOUTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_SOUTHWEST, ApojiiIslands, APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_EAST, ApojiiIslands, APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_WEST, ApojiiIslands, APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_NORTHWEST, ApojiiIslands, APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_SEA_OF_TIME_ISLET, SeaOfTimeIslet, SEA_OF_TIME_ISLET_FROM_APOJII_ISLANDS_SHOPS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_SOUTHEAST,
+                      ApojiiIslands,
+                      APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_SOUTHEAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_SOUTHWEST,
+                      ApojiiIslands,
+                      APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_SOUTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_EAST,
+                      ApojiiIslands,
+                      APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_EAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_WEST,
+                      ApojiiIslands,
+                      APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_WEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_APOJII_ISLANDS_NORTHWEST,
+                      ApojiiIslands,
+                      APOJII_ISLANDS_FROM_APOJII_ISLANDS_SHOPS_NORTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_SHOPS_TO_SEA_OF_TIME_ISLET,
+                      SeaOfTimeIslet,
+                      SEA_OF_TIME_ISLET_FROM_APOJII_ISLANDS_SHOPS,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS(ApojiiIslandsHaze),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_NORTH, ApojiiIslands, APOJII_ISLANDS_FROM_APOJII_ISLANDS_HAZE_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_SOUTH, ApojiiIslands, APOJII_ISLANDS_FROM_APOJII_ISLANDS_HAZE_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_SOUTHWEST, ApojiiIslandsCave, APOJII_ISLANDS_CAVE_FROM_APOJII_ISLANDS_HAZE_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_SOUTHEAST, ApojiiIslandsCave, APOJII_ISLANDS_CAVE_FROM_APOJII_ISLANDS_HAZE_SOUTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_NORTH, ApojiiIslandsCave, APOJII_ISLANDS_CAVE_FROM_APOJII_ISLANDS_HAZE_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_NORTH,
+                      ApojiiIslands,
+                      APOJII_ISLANDS_FROM_APOJII_ISLANDS_HAZE_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_SOUTH,
+                      ApojiiIslands,
+                      APOJII_ISLANDS_FROM_APOJII_ISLANDS_HAZE_SOUTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_SOUTHWEST,
+                      ApojiiIslandsCave,
+                      APOJII_ISLANDS_CAVE_FROM_APOJII_ISLANDS_HAZE_SOUTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_SOUTHEAST,
+                      ApojiiIslandsCave,
+                      APOJII_ISLANDS_CAVE_FROM_APOJII_ISLANDS_HAZE_SOUTHEAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_NORTH,
+                      ApojiiIslandsCave,
+                      APOJII_ISLANDS_CAVE_FROM_APOJII_ISLANDS_HAZE_NORTH,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -1216,41 +1271,66 @@ ACTOR_PLACE ApojiiIslandsPlacements[] = {
 
 // The village's actors, in APOJII_ISLANDS_VILLAGE_ACTOR_ID's order.
 ACTOR_PLACE ApojiiIslandsVillagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 56, 0, 168, FACING_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 456, 0, 88, FACING_NORTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 568, 0, 312, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 504, 0, 200, FACING_NORTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 616, 0, 264, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 184, 0, 152, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 216, 0, 376, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 104, 0, 344, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 280, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WATER_DROP_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 352, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    56, 0, 168, FACING_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    456, 0, 88, FACING_NORTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    568, 0, 312, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+                    504, 0, 200, FACING_NORTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    616, 0, 264, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+                    184, 0, 152, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    216, 0, 376, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    104, 0, 344, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    344, 0, 280, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WATER_DROP_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    352, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 // The houses' actors, in APOJII_ISLANDS_HOUSES_ACTOR_ID's order.
 ACTOR_PLACE ApojiiIslandsShopsPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 152, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 104, FACING_SOUTHEAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 104, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, (Sint32)ApojiiIslandsPaceScript, 280, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 104, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 344, 0, 120, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 592, 0, 120, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 552, 0, 136, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 416, 0, 360, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_INNKEEPER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 144, 0, 360, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_INN_WORKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 376, FACING_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 128, 0, 620, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    152, 0, 152, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    120, 0, 104, FACING_SOUTHEAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    264, 0, 104, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, (Sint32)ApojiiIslandsPaceScript,
+                    280, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    408, 0, 104, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+                    344, 0, 120, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    592, 0, 120, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    552, 0, 136, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    416, 0, 360, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_INNKEEPER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    144, 0, 360, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_INN_WORKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    216, 0, 376, FACING_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    128, 0, 620, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 // Haze's islet's actors, in APOJII_ISLANDS_HAZE_ACTOR_ID's order.
 ACTOR_PLACE ApojiiIslandsHazePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 280, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 280, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_HAZE), MOVEMENT_TYPE_STAND, 376, 0, 200, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    264, 0, 280, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    216, 0, 280, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_HAZE), MOVEMENT_TYPE_STAND,
+                    376, 0, 200, FACING_WEST, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
@@ -1275,14 +1355,28 @@ CUE ApojiiIslandsVillageCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, APOJII_ISLANDS_TO_WORLD_MAP_A},
     {CUE_EXIT, 2, CONDITION_ALWAYS, APOJII_ISLANDS_TO_APOJII_ISLANDS_HAZE_NORTH},
     {CUE_EXIT, 3, CONDITION_ALWAYS, APOJII_ISLANDS_TO_APOJII_ISLANDS_HAZE_SOUTH},
-    {CUE_STEP, APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_SOUTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsEnterDoor)},
-    {CUE_STEP, APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_SOUTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsEnterDoor)},
-    {CUE_STEP, APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_EAST, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsEnterDoor)},
-    {CUE_STEP, APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_WEST, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsEnterDoor)},
-    {CUE_STEP, APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsEnterDoor)},
+    {CUE_STEP,
+     APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_SOUTHEAST, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsEnterDoor)},
+    {CUE_STEP,
+     APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_SOUTHWEST, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsEnterDoor)},
+    {CUE_STEP,
+     APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_EAST, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsEnterDoor)},
+    {CUE_STEP,
+     APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_WEST, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsEnterDoor)},
+    {CUE_STEP,
+     APOJII_ISLANDS_TO_APOJII_ISLANDS_SHOPS_NORTHWEST, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsEnterDoor)},
     {CUE_EXIT, 9, CONDITION_ALWAYS, APOJII_ISLANDS_TO_MIKASALLA_ROOMS_SANCTUM},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_STREAM_BANK, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsJumpForward)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsJumpForward)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH),
+     METATILE_BEHAVIOR_STREAM_BANK, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsJumpForward)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH),
+     METATILE_BEHAVIOR_WEEDS, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsJumpForward)},
     {CUE_TALK, ACTOR_WELCOMING_YOUNG_MAN, CONDITION_ALWAYS, MSGNO(MsgThisIsApojii)},
     {CUE_TALK, ACTOR_WOMAN_WARNING_OF_THE_EDGE, CONDITION_ALWAYS, MSGNO(MsgWhateverYouDo)},
     {CUE_TALK, ACTOR_MAN_ABOUT_GAIA_FALLS, CONDITION_ALWAYS, MSGNO(MsgTheHugeWaterfall)},
@@ -1292,23 +1386,55 @@ CUE ApojiiIslandsVillageCues[] = {
     {CUE_TALK, ACTOR_BOY_COMING_OF_AGE, CONDITION_ALWAYS, MSGNO(MsgWhenTheyCome)},
     {CUE_TALK, ACTOR_GIRL_ABOUT_GAIA_FALLS, CONDITION_ALWAYS, MSGNO(MsgDoYouThink)},
     {CUE_TALK, ACTOR_FATHER, CONDITION_ALWAYS, MSGNO(MsgIfThereS)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_YOUNG_MAN, CONDITION_ALWAYS, MSGNO(MsgLookingOverGaia)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_WARNING_OF_THE_EDGE, CONDITION_ALWAYS, MSGNO(MsgTheCurrentsNear)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ABOUT_GAIA_FALLS, CONDITION_ALWAYS, MSGNO(MsgAllOfThe)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ABOUT_THE_MOAI, CONDITION_ALWAYS, MSGNO(MsgWhyWouldAnyone)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_AT_THE_EDGE_OF_THE_WORLD, CONDITION_ALWAYS, MSGNO(MsgWellAtLeast)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSPICIOUS_OLD_WOMAN, CONDITION_ALWAYS, MSGNO(MsgApojiiHasSo)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_COMING_OF_AGE, CONDITION_ALWAYS, MSGNO(MsgAquaIslandIs)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_ABOUT_GAIA_FALLS, CONDITION_ALWAYS, MSGNO(MsgIWonderWhere)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_WELCOMING_YOUNG_MAN, CONDITION_ALWAYS,
+     MSGNO(MsgLookingOverGaia)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_WOMAN_WARNING_OF_THE_EDGE, CONDITION_ALWAYS,
+     MSGNO(MsgTheCurrentsNear)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_MAN_ABOUT_GAIA_FALLS, CONDITION_ALWAYS,
+     MSGNO(MsgAllOfThe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_WOMAN_ABOUT_THE_MOAI, CONDITION_ALWAYS,
+     MSGNO(MsgWhyWouldAnyone)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_OLD_MAN_AT_THE_EDGE_OF_THE_WORLD, CONDITION_ALWAYS,
+     MSGNO(MsgWellAtLeast)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_SUSPICIOUS_OLD_WOMAN, CONDITION_ALWAYS,
+     MSGNO(MsgApojiiHasSo)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_BOY_COMING_OF_AGE, CONDITION_ALWAYS,
+     MSGNO(MsgAquaIslandIs)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_GIRL_ABOUT_GAIA_FALLS, CONDITION_ALWAYS,
+     MSGNO(MsgIWonderWhere)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FATHER, CONDITION_ALWAYS, MSGNO(MsgAquaRockMust)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_AQUA_STONE, FLAG_APOJII_AQUA_STONE_DOUSED, SCRIPT_REF(scApojiiIslandsDouseAquaStone)},
-    {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsSinkIntoSand)},
-    {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsRiseFromSand)},
-    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsPauseSeaColors)},
-    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsResumeSeaColors)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsScatterWeeds)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS_OVER_HERB, CONDITION_ALWAYS, SCRIPT_REF(ApojiiIslandsScatterWeedsOverHerb)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS_OVER_MINT, CONDITION_ALWAYS, SCRIPT_REF(ApojiiIslandsScatterWeedsOverMint)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE),
+     ACTOR_AQUA_STONE, FLAG_APOJII_AQUA_STONE_DOUSED,
+     SCRIPT_REF(scApojiiIslandsDouseAquaStone)},
+    {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST),
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsSinkIntoSand)},
+    {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES),
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsRiseFromSand)},
+    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS),
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsPauseSeaColors)},
+    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES),
+     0, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsResumeSeaColors)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     METATILE_BEHAVIOR_WEEDS, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsScatterWeeds)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     METATILE_BEHAVIOR_WEEDS_OVER_HERB, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsScatterWeedsOverHerb)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     METATILE_BEHAVIOR_WEEDS_OVER_MINT, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsScatterWeedsOverMint)},
     {CUE_TABLE_END},
 };
 
@@ -1328,37 +1454,77 @@ CUE ApojiiIslandsShopsCues[] = {
     {CUE_TALK, ACTOR_GIRL_CALLING_FELIX_A_HERO, CONDITION_ALWAYS, MSGNO(MsgHeyMisterDid)},
     {CUE_TALK, ACTOR_OLD_MAN_ABOUT_THE_AQUA_STONE, CONDITION_ALWAYS, MSGNO(MsgThatOldAqua)},
     {CUE_TALK, ACTOR_OLD_WOMAN_ABOUT_HER_HUSBANDS_DREAM, CONDITION_ALWAYS, MSGNO(MsgHeSToo)},
-    {CUE_TALK, ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsTalkToGeneralStorekeeper)},
+    {CUE_TALK,
+     ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsTalkToGeneralStorekeeper)},
     {CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsTalkToInnkeeper)},
-    {CUE_TALK, ACTOR_OLD_WOMAN_AT_THE_INN, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsAskAboutWarriors)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ABOUT_THE_STARING_MAN, CONDITION_ALWAYS, MSGNO(MsgIJustWish)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SON, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsMindReadSon)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRICT_FATHER, CONDITION_ALWAYS, MSGNO(MsgISinkLike)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_CAUTIOUS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgPoorBoyHis)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_KEPT_FROM_THE_OCEAN, CONDITION_ALWAYS, MSGNO(MsgItSStupid)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_CALLING_FELIX_A_HERO, CONDITION_ALWAYS, MSGNO(MsgWowHeSwam)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ABOUT_THE_AQUA_STONE, CONDITION_ALWAYS, MSGNO(MsgYouUnlockThe)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ABOUT_HER_HUSBANDS_DREAM, CONDITION_ALWAYS, MSGNO(MsgHeAlwaysWanted)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS, MSGNO(MsgNoOneShips)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_AT_THE_INN, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsAskAboutWarriors)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_WOMAN_ABOUT_THE_STARING_MAN, CONDITION_ALWAYS,
+     MSGNO(MsgIJustWish)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_SON, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsMindReadSon)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_STRICT_FATHER, CONDITION_ALWAYS,
+     MSGNO(MsgISinkLike)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_CAUTIOUS_MOTHER, CONDITION_ALWAYS,
+     MSGNO(MsgPoorBoyHis)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_BOY_KEPT_FROM_THE_OCEAN, CONDITION_ALWAYS,
+     MSGNO(MsgItSStupid)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_GIRL_CALLING_FELIX_A_HERO, CONDITION_ALWAYS,
+     MSGNO(MsgWowHeSwam)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_OLD_MAN_ABOUT_THE_AQUA_STONE, CONDITION_ALWAYS,
+     MSGNO(MsgYouUnlockThe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_OLD_WOMAN_ABOUT_HER_HUSBANDS_DREAM, CONDITION_ALWAYS,
+     MSGNO(MsgHeAlwaysWanted)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
+     MSGNO(MsgNoOneShips)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgIMSure)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_AT_THE_INN, CONDITION_ALWAYS, MSGNO(MsgThoseGuysOn)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_OLD_WOMAN_AT_THE_INN, CONDITION_ALWAYS,
+     MSGNO(MsgThoseGuysOn)},
     {CUE_TALK, ACTOR_OLD_MAN_ABOUT_THE_WARMING_SEA, CONDITION_ALWAYS, MSGNO(MsgTheTemperatureOf)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ABOUT_THE_WARMING_SEA, CONDITION_ALWAYS, MSGNO(MsgLongAgoPoseidon)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_OLD_MAN_ABOUT_THE_WARMING_SEA, CONDITION_ALWAYS,
+     MSGNO(MsgLongAgoPoseidon)},
     {CUE_TABLE_END},
 };
 
-// Haze's islet's ways into the water, its ledge, Haze, Lash on the rope and Cyclone on the weeds. Each way down into the water to the cave is the metatile behaviour of the exit it leaves by, which scLeaderSinkAway takes.
+// Haze's islet's ways into the water, its ledge, Haze, Lash on the rope and Cyclone on the weeds.
+// Each way down into the water to the cave is the metatile behaviour of the exit it leaves by,
+// which scLeaderSinkAway takes.
 CUE ApojiiIslandsHazeCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_NORTH},
     {CUE_EXIT, 2, CONDITION_ALWAYS, APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_SOUTH},
-    {CUE_STEP, APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_SOUTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scLeaderSinkAway)},
-    {CUE_STEP, APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_SOUTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scLeaderSinkAway)},
-    {CUE_STEP, APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scLeaderSinkAway)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_HAZE_LEDGE_EDGE, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsJumpDownLedge)},
+    {CUE_STEP,
+     APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_SOUTHWEST, CONDITION_ALWAYS,
+     SCRIPT_REF(scLeaderSinkAway)},
+    {CUE_STEP,
+     APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_SOUTHEAST, CONDITION_ALWAYS,
+     SCRIPT_REF(scLeaderSinkAway)},
+    {CUE_STEP,
+     APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_CAVE_NORTH, CONDITION_ALWAYS,
+     SCRIPT_REF(scLeaderSinkAway)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH),
+     METATILE_BEHAVIOR_HAZE_LEDGE_EDGE, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsJumpDownLedge)},
     {CUE_TALK, ACTOR_HAZE, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsHazeJoinsParty)},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_FALLS_ROPE_POST, FLAG_HAZE_ROPE_TIED, 0},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsScatterHazeWeeds)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS_OVER_BRAMBLE_SEED, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsScatterWeedsOverBrambleSeed)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     METATILE_BEHAVIOR_WEEDS, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsScatterHazeWeeds)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     METATILE_BEHAVIOR_WEEDS_OVER_BRAMBLE_SEED, CONDITION_ALWAYS,
+     SCRIPT_REF(scApojiiIslandsScatterWeedsOverBrambleSeed)},
     {CUE_TABLE_END},
 };
 #undef COPY_PICTURE

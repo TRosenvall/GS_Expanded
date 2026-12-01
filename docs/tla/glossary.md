@@ -1,24 +1,23 @@
 # Glossary
 
-Plain definitions of the technical and game-specific terms used across Golden
-Sun: The Lost Age's documentation and source code.
+This glossary gives plain definitions of the technical and game-specific terms
+used across Golden Sun: The Lost Age's documentation and source code.
 
-Reading a decompiled Game Boy Advance game mixes three vocabularies at once:
-Golden Sun's own English and Japanese game terms, Sega's Saturn Graphics Library
+A reconstructed Game Boy Advance game mixes three vocabularies at once: Golden
+Sun's own English and Japanese game terms, Sega's Saturn Graphics Library
 (**SGL**) naming style used across Japanese studios around 2000, and GBA
 hardware names from **GBATEK**. Several everyday words, such as `event`,
-`trigger`, and `character`, mean something specific in this codebase that
-differs from modern engines.
+`trigger`, and `character`, carry a specific meaning in this codebase that
+differs from their meaning in modern engines.
 
-Whenever a term in the guides or source comments feels unfamiliar, look it up
-here for a short explanation and a link to the division guide that covers it in
-full.
+Each entry gives a short explanation of a term found in the guides or source
+comments, with a link to the division guide that covers it in full.
 
 ## Project & 2000-Era Studio Conventions
 
 ### Matching decompilation
 
-Reconstructed C, assembly, and editable assets (PNG, WAV, MIDI, `.po`, and
+Reconstructed C, assembly, and readable assets (PNG, WAV, MIDI, `.po`, and
 `.tsv`) that compile and link into a ROM **byte-for-byte identical** to the
 original retail cartridge, with shipped bugs and quirks kept intact
 ([Documentation home](../../games/README.md)).
@@ -41,7 +40,7 @@ uses specific words:
 
 | Period word          | Meaning in this codebase                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `mode`               | Top-level gameplay loop run by `gmMainRoutineRun` ([Mode](#mode))                                             |
+| `mode`               | A setting, as in SGL's screen, colour and TV modes and the game's `DebugMode`; never an [engine](#engine)     |
 | `event`              | Per-tick C callback in `EventBuf`, not a cutscene ([Event](#event))                                           |
 | `trigger`            | A gamepad button press, which is why scene interaction rows are called [cues](#cue-script-and-script-command) |
 | `character` / `cell` | An 8×8 hardware tile, which is why a 16×16 map square is called a [metatile](#map-and-metatile)               |
@@ -54,10 +53,10 @@ uses specific words:
 
 ### BUG, BUGFIX, and UBFIX
 
-Source markers that preserve retail behavior beside clean fixes. `/* BUG: */`
+Source markers that preserve retail behaviour beside clean fixes. `/* BUG: */`
 and `BUGFIX` keep a shipped bug (such as Shaman Village allocating 7 of 8 sprite
 pictures and overflowing by 1,024 bytes) beside an opt-in fix. `/* UB: */` and
-`UBFIX` mark C undefined behavior (such as an uninitialized read in battle
+`UBFIX` mark C undefined behaviour (such as an uninitialised read in battle
 background code) beside a clean version.
 
 ### Unused
@@ -80,20 +79,24 @@ call directly. Large translation units (`battle/battle.c`,
 
 ## Engine & Hardware
 
-### Mode
+### Engine
 
-One complete top-level gameplay context run by `gmMainRoutineRun`: field mode
-(one scene), battle mode (`MODE_BATTLE`), Lucky Dice (`MODE_DICE`), Lucky Wheels
-(`MODE_SLOTS`), or **Super Lucky Dice** (`MODE_SUPER_DICE`). Menus, shops, and
-Sunshine's Forge are blocking functions inside field mode, not modes
-([Engine & Runtime](engine.md#1-the-mode-loop-and-cold-starts)).
+One of the five game states `gmMainRoutineRun` runs, one at a time: the field
+engine (one scene), the battle engine (`ENGINE_BATTLE`), the Lucky Dice engine
+(`ENGINE_LUCKY_DICE`), the Lucky Wheels engine (`ENGINE_LUCKY_WHEELS`), or the
+**Super Lucky Dice** engine (`ENGINE_SUPER_LUCKY_DICE`). Each engine is built on
+the system library (`sy…`), which is a library rather than an engine because it
+has no loop of its own. Menus, shops, and Sunshine's Forge are blocking
+functions inside the field engine, not engines
+([The system library](engine.md#1-the-engine-loop-and-cold-starts)). A `mode` is
+only ever a setting, such as a colour mode or `DebugMode`.
 
 ### Wait, tick, frame, VBlank, and slowdown
 
 - **Wait:** Calling `sySynch(n)` (`system_frame.c`), which runs `n` game ticks
   inline on the caller's stack and returns (combining SGL's `slExecuteEvent` and
   `slSynch`). Only foreground C may call `sySynch()`.
-- **Tick:** One logical engine step (`TickCount`) inside `sySynch()`.
+- **Tick:** One logical game-loop step (`TickCount`) inside `sySynch()`.
 - **Frame and VBlank:** One ~60 Hz display refresh (`FrameCount`) ending in the
   vertical blanking interrupt (`syVBlankHandler`), which refreshes DMA sound
   buffers (`SoundDriverVSyncRefresh`), commits finished ticks, polls input, and
@@ -120,11 +123,11 @@ following Sega's SGL conventions.
 ### IWRAM, EWRAM, and heap slots
 
 GBA Work RAM regions (GBATEK): 32 KB fast single-cycle **IWRAM** (stack, IRQs,
-hot ARM math, 3D rasterizers, and audio mixer) and 256 KB slower **EWRAM**
+hot ARM math, 3D rasterisers, and audio mixer) and 256 KB slower **EWRAM**
 (persistent globals, 32 KB unpacked overlay, and current map). Two linear bump
-allocators (`IwramHeap` and `EwramHeap`) wipe between modes, while **62 numbered
-heap slots** are accessed directly at a fixed address via `RamHeapSlots` (for
-example, `RamHeapSlots->fieldState`).
+allocators (`IwramHeap` and `EwramHeap`) wipe between engines, while **62
+numbered heap slots** are accessed directly at a fixed address via
+`RamHeapSlots` (for example, `RamHeapSlots->fieldState`).
 
 ### Resource directory and overlay
 
@@ -133,7 +136,7 @@ pointer table for compressed assets and **114 `-Os` scene overlays**. Entering a
 scene unpacks one overlay into EWRAM (`0x02008000`) and patches its long
 branches, exposing a fixed **7-stub** entry table (`scene/entry.s`, adding
 `scPrepareMap`) and a build-generated import table
-([Engine & Runtime](engine.md#3-compressed-scene-overlays)).
+([The system library](engine.md#3-compressed-scene-overlays)).
 
 ### Flash chip
 
@@ -156,7 +159,7 @@ isolated by entrance camera bounds.
 
 A 128×128 grid of 16×16-pixel **metatiles** drawn across 3 GBA background layers
 (ground, walls, and roofs). Each TLA metatile combines four grids: 2×2 tiles
-(`grid_picture.tsv`), **metatile behavior** (`grid_behavior.tsv`), dedicated
+(`grid_picture.tsv`), **metatile behaviour** (`grid_behavior.tsv`), dedicated
 terrain flags (`grid_shape.tsv`), and ground height shape (`shape_grid.tsv`)
 ([World, Scenes & Maps](world.md#four-grid-maps-and-height-based-collision)).
 
@@ -180,15 +183,15 @@ distinct from an [actor script](#actor-and-actor-script) or an [event](#event).
 
 ### Field request
 
-A prioritized request recorded in `FIELD_STATE` (`RamHeapSlots->fieldState`)
-during a tick and serviced cleanly between ticks by `fdModeRun` (12 kinds, with
-step cues and pushes serviced before random battles in TLA).
+A prioritised request recorded in `FIELD_STATE` (`RamHeapSlots->fieldState`)
+during a tick and serviced between ticks by `fdEngineRun` (12 kinds, with step
+cues and pushes serviced before random battles in TLA).
 
 ### Still image and map screen
 
 Because the tilted World Map consumes the GBA's affine background layer, opening
-a menu or dialogue freezes the view onto a static **still image** first so UI
-windows have a layer to draw on. Pressing `R` on the World Map opens the flat
+a menu or dialogue first freezes the view onto a static **still image**, so that
+UI windows have a layer to draw on. Pressing `R` on the World Map opens the flat
 **map screen**, placing a marker for every visited area (`L` and `R` cycle
 markers, and `Select` zooms out).
 
@@ -228,7 +231,7 @@ Resist scales elemental damage and chooses whether the damage line ends in `!!!`
 
 A **battle effect** (`battle_effect_*.c`) is a blocking C animation painted onto
 a 128×128 6-bit brightness canvas using palette ramps, VBlank decay, blitters,
-motes, and (new in TLA) **3D software-rasterized polygon models**
+motes, and (new in TLA) **3D software-rasterised polygon models**
 (`btRenderDrawModelList` in IWRAM). Calling `btPlaybackStart()` releases the
 **playback queue** (`battle_playback.c`) to resolve targets and animate hit
 shakes, HP drops, and log lines concurrently ([Battle & Effects](battle.md)).
@@ -279,13 +282,13 @@ before typing ([Dialogue, Menus & Shops](ui.md)).
   import a cleared Broken Seal party and story flags into The Lost Age.
 - **Sunshine's Forge:** Sunshine's smithy in Yallam (`shop/shop_forge.c`). It
   rolls weighted recipes from `shop_tables.c` on drop-off, stores the result in
-  `MainRoutineStateWork`, and unlocks purchase as soon as you talk to Yallam's
-  innkeeper.
+  `MainRoutineStateWork`, and unlocks purchase as soon as Yallam's innkeeper is
+  spoken to.
 
 ### Palette number, OAM sprite, tileset, and texture
 
 GBA display primitives: 4 background layers (`BG0–BG3`) built from 8×8 tiles in
 a **tileset**, hardware **sprites** (`OBJ` in **OAM**) showing pictures from
 vertical **sprite sheets**, 4-bit **palette numbers** selecting one of sixteen
-16-color palettes, and **textures** mapped across TLA's 3D summon models
+16-colour palettes, and **textures** mapped across TLA's 3D summon models
 ([Graphics & Sound](assets.md)).

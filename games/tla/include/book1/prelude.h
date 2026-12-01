@@ -11,8 +11,8 @@
 #include "sounds.h"
 #include "sprite_ids.h"
 #include "game/game.h"
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "field/script_inline.h"
 #include "field/actor.h"
 #include "field/actor_script.h"
@@ -22,7 +22,7 @@
 #include "field/scene_tables.h"
 #include "field/sprite.h"
 #include "field/weather.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "graphics/glyph.h"
 #include "graphics/palette_buffers.h"
 #include "scene/scene.h"
@@ -31,6 +31,7 @@
 #include "window/menu_list.h"
 #include "window/window.h"
 #include "field/scene.h" // Book 1's own: the scene region and position types
+#include "field/line_scroll.h" // Book 1's own: the line scroll's state, by The Broken Seal's names
 
 // The party's leader, the first actor (The Broken Seal's name for it).
 enum
@@ -65,8 +66,8 @@ enum
 };
 
 // An exit into a battle: exit kind `exit` fights formation `group` (The Lost Age's exit words and
-// MODE_BATTLE are The Broken Seal's).
-#define EXIT_TO_BATTLE(exit, group) (((Uint32)(exit) << 20) + ((Uint32)(group) << 12) + MODE_BATTLE)
+// ENGINE_BATTLE are The Broken Seal's).
+#define EXIT_TO_BATTLE(exit, group) (((Uint32)(exit) << 20) + ((Uint32)(group) << 12) + ENGINE_BATTLE)
 
 // The movement type whose script clears an actor's sprite and collision flags, by The Broken
 // Seal's name.
@@ -95,7 +96,7 @@ enum
 #define fdScriptAppendActorPlacements(table) fdScriptSpawnActorsAfterLast((Sint32)(table))
 #define fdPsynergyStopCasterUpdate  fdBattleEffectStopMainActor
 #define fdMapGridCopyMetatileAttributeRect fdMapCopyMetatileAttributeRect
-#define syMapGridScrollStateView    syMapStateView
+#define fdMapGridScrollStateView    fdMapStateView
 // The Broken Seal's fdSetMetatileBehaviorAt takes whole pixels; The Lost Age's inline of the same
 // name takes 16.16 pixels, as the function under both does.
 #define fdSetMetatileBehaviorAt(layer, x, z, behavior)                                             \
@@ -168,7 +169,6 @@ static inline Sint32 scB1GetMetatileBehaviorAt(Uint32 layer, FIXED x, FIXED z)
 }
 #define fdMapGridSetMetatileBehaviorAt scB1SetMetatileBehaviorAt
 #define fdMapGridGetMetatileBehaviorAt scB1GetMetatileBehaviorAt
-#define gmUnitGet                   syUnitGet
 // The Broken Seal's item picker chooses an item to drop.
 #define mnItemPickerRun(unit, slot) mnItemPickerRunToDrop(unit, slot)
 // Clears the field's busy flag and ends Reveal. The Lost Age's routine ends its ring of light and
@@ -210,6 +210,38 @@ static inline void fdScriptSkipMessages(Sint32 count)
 #define syFieldMenuArrowCreate      mnArrowCreate
 #define syFieldMenuArrowSetPos      mnArrowSetPos
 
+// The same, by the names The Broken Seal's sources took on 30 November 2026 (its scenes' own
+// inlines are sc..., and its ticks are ticks).
+#define scFieldActorWatchAndStartScript fdActorWatchAndStartScript
+#define scFieldActorCheckMovementCollision(actor, pos) fdMapGridCheckCollision(actor, (struct POS *)(pos))
+#define scFieldGameFlagSetByte      syGameFlagSetByte
+#define scFieldActorJumpDownLedge   fdActorJumpDownLedge
+#define scFieldMenuArrowCreate      mnArrowCreate
+#define scFieldMenuArrowSetPos      mnArrowSetPos
+#define scFieldActorSetDestinationOffset fdActorSetDestinationOffsetById
+#define fdPsynergyCancel            fdPsynergyStopMindReadWave
+#define fdMapGridCopyMetatileTilesRect fdMapGridCopyMetatileTilesIndicesRect
+#define scLineScrollInitWave        fdLineScrollInitWave
+// An actor's script parameter and footprint side, which The Lost Age's ACTOR still names timer and
+// userValue.
+#define scriptParameter             timer
+#define footprintSide               userValue
+// An OAM attribute's matrix number, and a vector's three coordinates, as The Broken Seal's
+// system headers have them.
+#define OBJ_MATRIX(n)               OBJ_AFFINE_MATRIX(n)
+static inline const Sint32 *syVector3Coordinates(const VECTOR3 *vector)
+{
+    return &vector->x;
+}
+// The script word a scene's own code reads (The Broken Seal's field/actor_script.h).
+#define SW_SCENE_WORD               23
+
+// Names The Lost Age's headers declare for routines of its own that The Broken Seal's scenes
+// define differently, each scene its own copy: Book 1's scenes keep theirs under another name.
+#define scSetActorSpritePriority        scB1SetActorSpritePriority
+#define scPlaceTranslucentBlackActorFX  scB1PlaceTranslucentBlackActorFX
+#define scMapGridFillCollisionRectangle scB1MapGridFillCollisionRectangle
+
 // The Broken Seal's names for variables and constants.
 #define PerPush                     PerWork.push
 #define PerRepeat                   PerWork.repeat
@@ -224,12 +256,14 @@ static inline void fdScriptSkipMessages(Sint32 count)
 #define HEAP_SLOT_SOL_SANCTUM_LIGHTS offsetof(HEAP_SLOTS, unusedAfterPaletteFade)
 
 // Writes a value to a 16-bit register, as The Broken Seal's macro does.
+#ifndef IO_WRITE16
 #define IO_WRITE16(v, reg)                                                                         \
     do                                                                                             \
     {                                                                                              \
         Uint32 value_ = (v);                                                                       \
         *(reg)        = value_;                                                                    \
     } while (0)
+#endif
 
 // A facing in the northern quarter, between northwest and northeast.
 #define FACING_IS_NORTH(facing)                                                                    \
@@ -276,6 +310,7 @@ typedef enum WORLD_MAP_LIGHTHOUSE
 // The window state's heap block, which The Broken Seal names as a variable.
 #define WindowStateWork               ((Uint8 **)&RamHeapSlots->windowState)
 #define WINDOW_STATE_MIND_READ_OFFSET offsetof(WIN_STATE, mindRead)
+#define WINDOW_STATE                  ((WIN_STATE *)WindowStateWork[0])
 // A sprite row with no pictures, for which The Broken Seal makes no sprite; here the blank sprite.
 #define SPRITE_NO_IMAGE               SPRITE_BLANK
 // The puddle sprite's animation of the still ice pillar (The Broken Seal's sprite_ids.h).
@@ -294,7 +329,7 @@ extern Uint16         LogRoomsACorneredTicks;
 #define fdScreenTransitionStartHeldWindow fdScreenTransitionStartWindowHeld
 #define RamMapGridMetatileBuffer          RamMapMetatileBuffer
 #define MapGridMetatileBuffer             RamMapMetatileBuffer
-#define RamMetatileTiles                  syRamMapBlocks
+#define RamMetatileTiles                  RamMapBlocks
 #define MAPGRID_METATILE_TILES_ID_MASK    0x00000fff
 #define MAPGRID_ROW_SHIFT                 7
 // The Broken Seal's actor slots: its scenes' loops over the placed actors stop at its own count.
@@ -323,7 +358,6 @@ Sint32 scActorFindNearestFloatingPlatform(void);
 #define HEAP_SLOT_BLOCK(n)                  (*(void **)((Uint8 *)RamHeapSlots + (n)))
 // The Broken Seal's scene slots, in slots no code of The Lost Age's allocates or reads.
 #define HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS offsetof(HEAP_SLOTS, unusedAfterLineScroll)
-#define HEAP_SLOT_GROUND_MASK               HEAP_SLOT_FADE_OVERLAY
 
 // Mogall Forest to Venus Lighthouse.
 #include "window/screens.h"
@@ -516,8 +550,7 @@ Sint32 scInit(void)
 // back to none as the scene fades in; this engine's leaves it, and the whole screen turns white,
 // so the strength is set to none here.
 #include "field/ground_mask.h"
-#define GROUND_MASK_STATE   FADE_OVERLAY_STATE
-#define GroundMaskStateWork ((FADE_OVERLAY_STATE *)RamHeapSlots->fadeOverlay)
+#define GroundMaskStateWork ((GROUND_MASK_STATE *)RamHeapSlots->groundMask)
 static inline void fdEffectStartGroundMask(void *object)
 {
     fdEffectStartFadeOverlay(object);

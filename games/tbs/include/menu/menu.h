@@ -1,35 +1,36 @@
 #ifndef ALCHEMY_MENU_H
 #define ALCHEMY_MENU_H
 
-// The menus' list orders, sign strings and functions.
+// The menus: the field menu's Item, Psynergy, Status and Djinn screens, the title and the credits,
+// with the tables, strings and pictures they share.
 
 #include "fixed_math.h"
 #include "types.h"
 #include "edition.h"
-#include "stubs.h"
 #include "system/globals.h"
 
 // The Status screen highlight's width in tiles on each status row: Down, Poison, Venom, Curse and
 // Haunt.
-extern Uint8 StatusScreenCursorWidths[];
-extern Uint8 MenuListOrderItemsFirst[];
-extern Uint8 MenuListOrderEquippedThenItems[];
-extern Uint8 MenuListOrderEquippedThenEquipment[];
-extern Uint8 MenuListOrderEquipmentFirst[];
+extern Uint8       StatusScreenCursorWidths[];
+// The item menu's four sort orders (LIST_SORT), each a list of LIST_ORDER_ bytes.
+extern Uint8       MenuListOrderItemsFirst[];
+extern Uint8       MenuListOrderEquippedThenItems[];
+extern Uint8       MenuListOrderEquippedThenEquipment[];
+extern Uint8       MenuListOrderEquipmentFirst[];
 // `-`, before a stat change that is not a gain (mnItemMenuDrawStat).
-extern Uint8 MenuMinusSignString;
+extern Uint8       MenuMinusSignString;
 // `+`, before a stat gain.
-extern Uint8 MenuPlusSignString;
+extern Uint8       MenuPlusSignString;
 // The field menu's command by icon position plus one, a row of 6 with the Djinn icon and one
 // without: 1 Psynergy, 2 Djinn, 3 Item, 4 Status (mnFieldMenuSelectCommand).
-extern Sint8 FieldMenuCommandByPosition[];
+extern Sint8       FieldMenuCommandByPosition[];
 // The inverse: each command's icon position plus one, in the same two rows.
-extern Sint8 FieldMenuPositionByCommand[];
+extern Sint8       FieldMenuPositionByCommand[];
 // The price digits 0 to 9, 32 bytes each (digits.4bpp), copied into a price sprite's tiles
 // (mnShopDrawPriceDigit).
-extern Uint8 ShopGlyphBytes[];
+extern Uint8       ShopGlyphBytes[];
 // The level label of a save summary: `L`; `Nv.` in Spanish, `Niv` in French.
-extern Uint8 StatusScreenLevelLetterString[];
+extern const Uint8 StatusScreenLevelLetterString[];
 
 struct SPR;
 struct ACTOR_SYSTEM_STATE;
@@ -58,15 +59,16 @@ extern const Uint8 MenuQuantityTiles[];
 extern const char  DjinnMenuTextLevel[];
 // `/`, between the Djinn menu's numbers.
 extern const char  DjinnMenuTextSlash[];
-// Heap slot 6: the actor system's state (ACTOR_SYSTEM_STATE).
+// HEAP_SLOT_ACTOR_SYSTEM: the actor system's state (ACTOR_SYSTEM_STATE).
 #define ActorSystemStateWork (*(struct ACTOR_SYSTEM_STATE **)&HeapSlots[HEAP_SLOT_ACTOR_SYSTEM])
-// Heap slot 18: the selection screen while it runs.
+// HEAP_SLOT_SELECTION_MENU: the selection screen while it runs.
 #define SelectionMenuStateWork                                                                     \
     (*(struct SELECTION_MENU_STATE **)&HeapSlots[HEAP_SLOT_SELECTION_MENU])
 // Nonzero offers Battle on the File Screen, when a file has any of game flags 48 to 127 set.
 extern Sint16       TitleBattleOptionEnabled;
 // The Japanese item menu's help: `L+A:`, before the arrange help.
 extern Uint8        ItemMenuArrangeKeysString[];
+// The item command cursor's x in pixels, three columns on each of two rows (not in Japanese).
 extern Sint32       ItemMenuCommandColumnXTable[];
 // The Japanese item menu's help: `R:`.
 extern Uint8        ItemMenuEquipmentKeyString[];
@@ -109,11 +111,14 @@ extern const Uint8  MenuShortcutRString[];
 extern const Uint8  MenuSlashString[];
 // `x`, before an item's stat multiplier (not in Japanese).
 extern Uint8        MenuTimesString[];
+// The command icons of the settings menu's choices: sleep's two, the voice's two and the message
+// speed's three.
 extern Sint8        SettingsMenuSleepIcons[];
 extern Sint8        SettingsMenuSpeechIcons[];
 extern Sint8        SettingsMenuSpeedIcons[];
 // The status panel's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
 extern Uint8        StatusPanelLevelString[];
+// Pixels: the menu cursor's bob to the right and up, one step at a time.
 extern Uint8        MenuCursorBobX[];
 extern Uint8        MenuCursorBobY[];
 // A debug window's title: `ENERGY`.
@@ -149,14 +154,16 @@ Sint32 mnPsynergyMenuRun(void);
 Sint32 mnStatusScreenRun(void);
 Sint32 mnPartyMemberChooserOpen(void);
 Sint32 mnIconCreateHandCursor(struct WINDOW *window, Sint32 x, Sint32 y);
-void mnCreatePartyFigures(void *src, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused);
-void mnReleasePartyFigures(void);
-void mnIconShow(struct WINDOW_SPR *object);
+void   mnCreatePartyFigures(
+      void *parent, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused);
+void   mnReleasePartyFigures(void);
+void   mnIconShow(struct WINDOW_SPR *object);
 Sint32 mnDjinnMenuRun(void);
 void   mnItemMenuDrawItemDetails(struct WINDOW *window, Sint32 inventoryEntry);
 
-// The item menu's sort orders (MenuListOrder*): one byte per group, an item type, with
-// LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with LIST_ORDER_END.
+// The item menu's sort orders (MenuListOrderItemsFirst and the three after it): one byte per group,
+// an item type, with LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with
+// LIST_ORDER_END.
 #define LIST_ORDER_TYPE_MASK 0x7f
 #define LIST_ORDER_EQUIPPED  0x80
 #define LIST_ORDER_END       255
@@ -169,11 +176,11 @@ typedef enum LIST_SORT
     LIST_SORT_EQUIPPED_THEN_ITEMS     = 0,
     // The equipped items, the other equipment, then the rest (MenuListOrderEquippedThenEquipment).
     LIST_SORT_EQUIPPED_THEN_EQUIPMENT = 1,
-    LIST_SORT_EQUIPMENT_FIRST =
-        2, // MenuListOrderEquipmentFirst
-           // The items that are not equipment first (MenuListOrderItemsFirst).
-    LIST_SORT_ITEMS_FIRST = 3,
-    LIST_SORT_COUNT       = 4
+    // The equipment first (MenuListOrderEquipmentFirst).
+    LIST_SORT_EQUIPMENT_FIRST         = 2,
+    // The items that are not equipment first (MenuListOrderItemsFirst).
+    LIST_SORT_ITEMS_FIRST             = 3,
+    LIST_SORT_COUNT                   = 4
 } LIST_SORT;
 
 // What the menus share (menu_shared.c): their state, windows, status panel, hand cursor, party
@@ -193,9 +200,9 @@ void mnTextDrawStatComparison(const struct UNIT *after,
 
 Sint32
      mnIconCreateHandCursorUnusedArgument(struct WINDOW *window, Sint32 unused, Sint32 x, Sint32 y);
-void mnReloadMemberPortrait(const void *unused, Sint32 unit);
+void mnReloadMemberPortrait(const void *unused, Sint32 member);
 
-struct WINDOW *mnCursorCreate(void *src);
+struct WINDOW *mnCursorCreate(void *state);
 void           mnPlacePartyFigures(void);
 void           mnCursorPos(Sint32 xOffset, Sint32 yOffset);
 void           mnCursorSlide(Sint32 x, Sint32 y);
@@ -229,7 +236,7 @@ void   mnDrawCoins(struct WINDOW *window);
 void   mnWindowSetBounds(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
 void   mnWindowHoldTilemapUpload(void);
 void   mnWindowReleaseTilemapUpload(void);
-Sint32 mnSoundPlayReturnOne(Sint32 sound);
+Sint32 mnUseSoundPlay(Sint32 sound);
 void   mnWatchStart(void);
 void   mnStartWatchingStart(void);
 void   mnStopWatchingStart(void);
@@ -266,12 +273,12 @@ void   mnItemMenuDrawMessage(Sint32 unused, Sint32 msg);
 void   mnHideEmptyEntryIcons(const Uint16 *items);
 Sint32 mnItemMenuCountItems(Sint32 memberId);
 Sint32 mnItemMenuGetItemQuantity(Sint32 memberId, Sint32 itemId);
-Sint32 mnItemMenuCollectItems(struct UNIT *unit, Uint16 *items, Sint32 mode);
+Sint32 mnItemMenuCollectItems(struct UNIT *unit, Uint16 *items, Sint32 unused);
 void   mnItemMenuDrawIcons(Uint16 *inventoryEntries, Sint32 iconStyle);
 void   mnItemMenuRefreshMember(Sint32 memberId, Sint32 mode);
 void   mnItemMenuNoOperation(void);
 void   mnItemMenuDrawEquipPreview(Sint32 member, Sint32 slot, Sint32 mode, Sint32 target);
-Sint32 mnInventoryRemoveFirstUnflagged(Sint32 memberId);
+Sint32 mnInventoryMakeRoom(Sint32 memberId);
 Sint32 mnItemMenuCommandCursorX(Sint32 column, Sint32 row);
 Sint32 mnItemMenuCommandCursorY(Sint32 column, Sint32 row);
 Sint32 mnItemMenuChooseCommand(void);
@@ -280,7 +287,7 @@ void   mnItemMenuDrawCommands(const Sint8 *commandStates, struct WINDOW *window)
 Sint32 mnItemClassifyUseMode(Sint32 memberId, Sint32 inventoryEntry);
 void   mnItemMenuTryBreak(void);
 Sint32 mnItemMenuOpenDetail(Sint32 itemIndex);
-Sint32 mnItemMenuShowDetails(Sint32 value);
+Sint32 mnItemMenuShowDetails(Sint32 inventoryEntry);
 void   mnItemMenuDrawStat(
       Sint32 statChange, Sint32 unused, struct WINDOW *window, Sint32 x, Sint32 y);
 void   mnItemMenuPlaceItemWindowBelowItemQuestion(void);
@@ -314,7 +321,7 @@ Sint32 mnPsynergyMenuReturnTrue(void);
 void   mnPsynergyMenuNoOperation(void);
 Sint32 mnPsynergyMenuSelectTarget(Sint32 targetMode);
 Sint32 mnPsynergyMenuSetShortcut(Sint32 memberId, Sint32 abilityId, Sint32 shortcutIndex);
-Sint32 mnPsynergyMenuDrawShortcuts(struct WINDOW *window, Sint32 member);
+Sint32 mnPsynergyMenuDrawShortcuts(struct WINDOW *window, Sint32 memberId);
 void   mnPsynergyMenuCreateEntryGrid(void);
 void   mnPsynergyMenuCloseWindows(void);
 void   mnPsynergyMenuDrawPsynergyIcons(Uint16 *psynergies);
@@ -337,7 +344,7 @@ Sint32 mnStatusScreenRunPartyRow(void);
 Sint32 mnPartyMemberChooserChooseMember(void);
 Bool   mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction);
 void   mnStatusScreenInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns);
-void   mnStatusScreenShowMemberStatus(Sint32 member, Sint32 frame);
+void   mnStatusScreenShowMemberStatus(Sint32 member, Sint32 page);
 Sint32 mnStatusScreenRunStatusPage(void);
 void mnStatusScreenDrawSelectionCursor(Sint32 side, Sint32 selected, Uint8 *entries, Sint32 invert);
 void mnStatusScreenDrawSelectionLabels(struct WINDOW *target,
@@ -347,7 +354,7 @@ void mnStatusScreenShowMemberProgressMessage(struct WINDOW *dest, Sint32 row, Si
 void mnStatusScreenDrawStatusPage(struct WINDOW *window, Sint32 memberId, Sint32 mode);
 void mnBusyWait(void);
 void mnStatusScreenDrawTopRows(struct WINDOW *window, Sint32 memberId, Sint32 flags);
-Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId);
+Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 includeDown, Sint32 memberId);
 Sint32 mnPagedListBuild(struct PAGED_LIST *result, Sint32 index);
 
 void   mnBuildPatternTiles(void);
@@ -387,9 +394,10 @@ void   mnItemPrepareUsePalette(void);
 void   mnItemUseNoOperation(void);
 Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId);
 Sint32 mnItemUseReturnTrue(void);
-Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, Sint32 fixedScale);
-void   mnItemPlayUseSound(Uint32 item);
-void   mnAbilityPlayUseSound(Sint32 action);
+Sint32
+     mnAbilityApplyToTargets(Sint32 abilityId, Sint32 casterId, Sint32 targetId, Sint32 fixedPower);
+void mnItemPlayUseSound(Uint32 item);
+void mnAbilityPlayUseSound(Sint32 abilityId);
 Sint32 mnAbilityReturnFalse(void);
 
 // The Djinn menu (menu_djinn.c): its screen, the Djinn lists and their help.
@@ -461,11 +469,10 @@ Sint32 mnIconCreatePsynergyIcon(struct WINDOW *window, Sint32 x, Sint32 y, Sint3
 Sint32 mnIconCreateStatChangeArrow(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 Sint32 mnIconCreateDjinnArrow(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 
-// The Japanese status panel's PP row, "EP    /": label and slash in one
-// string, drawn by the unit summary in menu/menu_shared.c.
+// The Japanese status panel's PP row, "EP    /": label and slash in one string, drawn by the unit
+// summary in menu/menu_shared.c.
 extern const Uint8 StatusPanelPpRowString[];
-// The Japanese status panel's HP row, "HP    /", the slash already in its
-// cell at 48.
+// The Japanese status panel's HP row, "HP    /", the slash already in its cell at 48.
 extern const Uint8 StatusPanelHpRowString[];
 // The HP label outside Japan, in each language's form ("KP" in German, "PV" in Spanish and French,
 // "PS" in Italian).
@@ -474,5 +481,19 @@ extern const Uint8 StatusPanelHpString[];
 extern const Uint8 StatusPanelPpString[];
 // The slash between a current and maximum figure on the status panel, outside Japan.
 extern const Uint8 StatusPanelSlashString[];
+
+// The title module's functions in the order of its stub table (src/menu/title_stubs.s).
+Sint32             mnTitleShowTitleScreen(Sint32 prompt);
+
+// Unused: an empty entry of the title's stub table, after mnTitleShowTitleScreen's.
+void               mnTitleAfterIntroNoOperation(void);
+
+// Unused: an empty entry of the title's stub table, before the logos.
+void               mnTitleBeforeLogosNoOperation(void);
+Sint32             mnTitleShowPublisherLogo(Sint32 fadeOut);
+Sint32             mnTitleShowCamelotLogo(void);
+
+// The credits module's entry point (src/menu/credits_stubs.s).
+Sint32             mnCreditsRun(void);
 
 #endif

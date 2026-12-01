@@ -1,36 +1,39 @@
 #ifndef ALCHEMY_ORBIT_H
 #define ALCHEMY_ORBIT_H
 
-// A floating Nut's actor and sprite, seen through the fields its scenes set (shared/floating_nut.c
-// and kalay.c): the actor's fields where the Nut keeps the spot it sways round and how far through
-// the sway it is.
+// A floating Nut's actor and sprite as scFloatNut (shared/floating_nut.c) sees them: ACTOR and SPR
+// with the actor's fields it borrows to keep the spot the Nut sways round and how far through the
+// sway it is, and the sprite's attribute bits it sets one by one.
 
 #include "fixed_math.h"
 #include "types.h"
 
-// A floating Nut's sprite, seen as the attribute bits, slot and count its scenes set: SPR read a
-// byte at a time.
+// A floating Nut's sprite: SPR a byte at a time, with the attribute bits scFloatNut sets.
 typedef struct ORBITING_MAP_ACTOR_SPR
 {
-    Uint8 link[4]; // Sprite's queue link
-    Uint8 y;       // attribute 0's y
-    // Sprite's attribute 0 high byte. bits: 7..6 shape | 5 full colour | 4 mosaic | 3..2 sprite
-    // mode | 1..0 affine
-    Uint8 affineModeMosaic : 5; // the scenes leave these
-    Uint8 fullColor        : 1; // the Nut's scenes clear it
-    Uint8 shape            : 2; // the scenes leave it
+    // The image part's depth-slot link.
+    Uint8 link[4];
+    // The low byte of OAM attribute 0: the screen y.
+    Uint8 y;
+    // The rest of attribute 0: affine mode, sprite mode and mosaic, left as they are.
+    Uint8 affineModeMosaic : 5;
+    // 256 colours; cleared, so the Nut's icon draws in 16.
+    Uint8 fullColor        : 1;
+    Uint8 shape            : 2;
+    // OAM attribute 1.
     Uint8 attr1[2];
-    Uint8 tileLow;              // attribute 2's low byte
-    // Sprite's attribute 2 high byte. bits: 7..4 palette | 3..2 priority | 1..0 tile bits 9..8
-    Uint8 tileHigh      : 2; // tile number bits 9..8; the scenes leave them
-    Uint8 priority      : 2; // the Nut's scenes set 1
-    Uint8 paletteNumber : 4; // the Nut's scenes set 0
+    // OAM attribute 2: the first tile, its priority (set to 1) and its palette (set to 0).
+    Uint8 tileLow;
+    Uint8 tileHigh      : 2;
+    Uint8 priority      : 2;
+    Uint8 paletteNumber : 4;
     Uint8 attr3[2];
-    Uint8 shadow[12];        // Sprite's shadow part
+    // The shadow part, the scale and the rest as SPR has them.
+    Uint8 shadow[12];
     Uint8 scale[4];
-    // Sprite's slot: the VRAM cache entry the Nut's icon is loaded into.
+    // The VRAM cache entry the Nut's icon is loaded into.
     Uint8 slot;
-    Uint8 cacheFlags; // retainCacheEntry and useOwnScale
+    Uint8 cacheFlags;
     Uint8 rotation[2];
     Uint8 width;
     Uint8 height;
@@ -39,7 +42,8 @@ typedef struct ORBITING_MAP_ACTOR_SPR
     Uint8 lastNo;
     Uint8 dirty;
     Uint8 flags;
-    Uint8 count; // Sprite's count of layers; the Nut's scenes zero it
+    // Animation layers in use; zeroed, so nothing is drawn over the icon loaded into slot.
+    Uint8 count;
 } ORBITING_MAP_ACTOR_SPR;
 
 // A floating Nut's actor: its position, the spot it sways around and how far through the sway it
@@ -49,51 +53,55 @@ typedef struct ORBITING_MAP_ACTOR
     const Sint32           *script;
     Sint16                  scriptCursor;
     Uint16                  facing;
-    FIXED                   x; // 16.16 fixed-point pixels
-    FIXED                   y; // 16.16 fixed-point pixels
-    FIXED                   z; // 16.16 fixed-point pixels
+    // Its position, in 16.16 fixed-point pixels.
+    FIXED                   x;
+    FIXED                   y;
+    FIXED                   z;
     Sint32                  groundHeight;
     Sint32                  scaleX;
     Sint32                  scaleY;
     Uint16                  radius;
     Uint8                   layer;
-    // Actor's priorityFlags; the Nut's scenes clear bit 0, ACTOR_PRIORITY_AUTOMATIC.
+    // scFloatNut clears ACTOR_PRIORITY_AUTOMATIC.
     Uint8                   priorityFlags;
     Sint32                  velocityX;
     Sint32                  velocityY;
     Sint32                  velocityZ;
-    // ACTOR.speedLimit: 1/65536 turns; advanced by TRIG_TURN / 64 plus two random steps each tick.
+    // How far through the sway, in 1/65536 turns (ACTOR's speedLimit); scUpdateFloatingNut moves it
+    // on by TRIG_TURN / 64 and two random steps each tick.
     Sint32                  orbitAngle;
     Sint32                  acceleration;
-    FIXED                   orbitCenterX; // ACTOR.targetX: 16.16 fixed-point pixels
-    FIXED                   orbitCenterY; // ACTOR.targetY: 16.16 fixed-point pixels
-    FIXED                   orbitCenterZ; // ACTOR.targetZ: 16.16 fixed-point pixels
+    // The spot the Nut sways round, in 16.16 fixed-point pixels (ACTOR's targetX to targetZ).
+    FIXED                   orbitCenterX;
+    FIXED                   orbitCenterY;
+    FIXED                   orbitCenterZ;
     Sint32                  bounce;
     Sint32                  gravity;
     Sint32                  sceneWord;
     ORBITING_MAP_ACTOR_SPR *sprite;
     Uint8                   spriteStorageKind;
-    Uint8                   motionFlags; // the Nut's scenes zero it
-    // ACTOR.arrivalAxis, the axis watched for arrival; scFloatNut zeroes it.
+    Uint8                   motionFlags;
+    // The axis watched for arrival; scFloatNut zeroes it.
     Uint8                   arrivalAxis;
     Uint8                   conditionResult;
     Uint8                   snapToTarget;
     Uint8                   collisionFlags;
     Uint8                   steeringFlags;
     Uint8                   paused;
-    // ACTOR.retainSpriteCache: the Nut's scenes keep its sprite's VRAM cache entry.
+    // Set, so the icon's VRAM cache entry is kept while sprites are suspended or the Nut is off
+    // screen.
     Uint8                   retainSpriteCache;
     Uint8                   repeatCount;
     Sint16                  wait;
     Uint8                   refused;
-    // Actor's frozen, which skips steering, terrain, gravity and floating; the Nut's scenes set it.
+    // Set, so steering, terrain, gravity and floating leave the Nut to its callback.
     Uint8                   frozen;
     Uint8                   sceneCount;
     Uint8                   sceneByte;
     Sint16                  timer;
     Sint16                  userValue;
     struct ACTOR           *watchedActor;
-    // Actor's update function; scFloatNut sets scUpdateFloatingNut.
+    // scUpdateFloatingNut, run each tick.
     Uint32                  callback;
 } ORBITING_MAP_ACTOR;
 

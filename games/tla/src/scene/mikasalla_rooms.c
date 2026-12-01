@@ -7,20 +7,20 @@
 // scene holds the old couple's house on the East Tundaria Islet.
 
 #include "game/game.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
 #include "field/actor_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "text/msg_ids.h"
 
 // Set once Galahad has met the party and warned it of Isaac's enemies.
 #define FLAG_MIKASALLA_GALAHAD_MET            0xa39
 // Set if the party told Galahad it knows Isaac.
-#define FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC  FLAG_AREA_TEMP_40
+#define FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC  FLAG_AREA_TEMP(0x40)
 // Set as Galahad meets the party, for this visit: he stays in the inn until the party leaves the
 // area.
-#define FLAG_MIKASALLA_GALAHAD_MET_THIS_VISIT FLAG_AREA_TEMP_41
+#define FLAG_MIKASALLA_GALAHAD_MET_THIS_VISIT FLAG_AREA_TEMP(0x41)
 
 // Mikasalla's houses and inn (MikasallaRoomsHouses), by the rows of MikasallaRoomsHousesPlacements.
 typedef enum MIKASALLA_ROOMS_ACTOR_ID
@@ -108,8 +108,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 Sint32 scMikasallaRoomsReadHealersMind(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIWonderIfThere);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIWonderIfThere);
     // "I wonder if there are werewolves beyond those in Garoh... I also..."
     fdScriptShowMessage(ACTOR_MIKASALLA_HEALER, 0);
     fdScriptEnd();
@@ -121,8 +121,8 @@ Sint32 scMikasallaRoomsReadHealersMind(void)
 Sint32 scMikasallaRoomsReadApojiiHealersMind(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWheneverVisitorsComeOutIslanders);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWheneverVisitorsComeOutIslanders);
     // "Whenever visitors come out, the islanders start to complain about..."
     fdScriptShowMessage(ACTOR_APOJII_HEALER, 0);
     fdScriptEnd();
@@ -142,19 +142,19 @@ const CUE *scGetCues(void)
 void scMikasallaRoomsAskAreYouExplorer(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer);
     // "Hey, mister! Are you an explorer?"
     fdScriptOpenMessage(ACTOR_EXPLORERS_GRANDSON, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 2);
     }
     fdScriptShowMessage(ACTOR_EXPLORERS_GRANDSON, 0);
     fdScriptEnd();
@@ -173,7 +173,7 @@ void scMikasallaRoomsTalkToGeneralStorekeeper(Sint32 speaker)
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWeOnlyHaveSmallShop);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWeOnlyHaveSmallShop);
         // "We only have a small shop here. I used to specialize in items... But..."
         fdScriptShowMessage(speaker, 0);
     }
@@ -193,8 +193,8 @@ void scMikasallaRoomsTalkToInnkeeper(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsYouveComeLongWayFriends);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsYouveComeLongWayFriends);
         // "You've come a long way, friends. Stay a while, and rest your feet."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -215,19 +215,19 @@ void scMikasallaRoomsTalkToHealer(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh);
         // "Have you been to Garoh?"
         fdScriptOpenMessage(speaker, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
-            syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 1);
+            scFieldScriptWait(10);
+            scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 1);
         }
         else
         {
-            syFieldScriptWait(20);
-            syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 2);
+            scFieldScriptWait(20);
+            scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 2);
         }
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -248,8 +248,8 @@ void scMikasallaRoomsTalkToApojiiHealer(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsThisLittleIslandMustSeem);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsThisLittleIslandMustSeem);
         // "This little island must seem quite boring to you sophisticated..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -270,8 +270,8 @@ void scMikasallaRoomsTalkToYallamHealer(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgEvenOutInFarOffShores);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgEvenOutInFarOffShores);
         // "Even out in these far-off shores, people need the services and hope..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -329,7 +329,7 @@ Sint32 scPrepareMap(void)
 }
 
 // Arriving from the East Tundaria Islet, the rooms open around the leader and show no area name.
-#include "shared/scene_fade_in_and_clear_flag.h"
+#include "shared/scene_fade_in_and_clear_flag.c"
 
 void scMikasallaRoomsMeetGalahad(void);
 
@@ -342,7 +342,7 @@ void scMikasallaRoomsTalkToGalahad(void)
     {
         // "I think Isaac must be somewhere in the Eastern Sea right now..." or "Isaac's enemies are
         // gathering now, to destroy him and erase their shame."
-        syFieldScriptSetMessageId(fdScriptGetFlag(FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC)
+        scFieldScriptSetMessageId(fdScriptGetFlag(FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC)
                                       ? (Sint32)MsgMikasallaRoomsIThinkIsaacMust
                                       : (Sint32)MsgMikasallaRoomsIsaacsEnemiesAreGatheringNow);
         fdScriptShowMessage(ACTOR_GALAHAD, 0);
@@ -363,7 +363,7 @@ void scMikasallaRoomsMindReadGalahad(void)
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIFearWhatMightHappen);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIFearWhatMightHappen);
         // "I fear what might happen if the three find Isaac before I can warn..."
         fdScriptShowMessage(ACTOR_GALAHAD, 0);
     }
@@ -374,21 +374,21 @@ void scMikasallaRoomsMindReadGalahad(void)
 void scMikasallaRoomsMeetGalahad(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsForgiveMyManners);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsForgiveMyManners);
     fdActorShowEmote(ACTOR_GALAHAD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     fdActorFaceActor(ACTOR_GALAHAD, MainRoutineStateWork.leaderActorId, 0);
     // "Forgive my manners..."
     fdScriptShowMessage(ACTOR_GALAHAD, 0);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     fdActorSetAnimation(ACTOR_GALAHAD, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "No, please... Do not fear me."
     fdScriptShowMessage(ACTOR_GALAHAD, 0);
     fdActorShowEmote(ACTOR_GALAHAD, EMOTE_IN_FRONT | EMOTE_SMILE, 60);
     // "I am the warrior Galahad. I am looking for someone, and I need your..."
     fdScriptOpenMessage(ACTOR_GALAHAD, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         // "You do? I must warn Sir Isaac that he is in danger most grievous......"
         fdScriptShowMessage(ACTOR_GALAHAD, 0);
@@ -487,29 +487,47 @@ Uint32 SceneExits[] = {
 
 // Mikasalla's houses and inn (MIKASALLA_ROOMS_ACTOR_ID).
 ACTOR_PLACE MikasallaRoomsHousesPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 552, 0, 152, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MikasallaRoomsDaughterInLawPaces, 616, 0, 104, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_IN_BLUE_SHIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 632, 0, 136, FACING_NORTH, TALK_FACING_PARTY_THEN_WATCH, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_COAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 120, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_IN_GREEN_SHAWL, CONDITION_ALWAYS, MikasallaRoomsWorriedWifePaces, 360, 0, 88, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 120, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 392, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 424, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_COAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 584, 0, 408, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_IN_GREEN_SHAWL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 664, 0, 376, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WARRIOR_IN_GOLDEN_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 376, FACING_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        552, 0, 152, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MikasallaRoomsDaughterInLawPaces,
+        616, 0, 104, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_IN_BLUE_SHIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        632, 0, 136, FACING_NORTH, TALK_FACING_PARTY_THEN_WATCH, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_COAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        296, 0, 120, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_IN_GREEN_SHAWL, CONDITION_ALWAYS,
+        MikasallaRoomsWorriedWifePaces, 360, 0, 88, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        120, 0, 120, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        200, 0, 392, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        248, 0, 424, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_COAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        584, 0, 408, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_IN_GREEN_SHAWL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        664, 0, 376, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WARRIOR_IN_GOLDEN_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        120, 0, 376, FACING_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 // The three sanctums (MIKASALLA_ROOMS_SANCTUM_ACTOR_ID).
 ACTOR_PLACE MikasallaRoomsSanctumPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 147, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 448, 0, 466, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 472, 0, 520, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 536, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 472, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 152, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 448, 0, 472, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        176, 0, 147, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        448, 0, 466, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        472, 0, 520, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        424, 0, 536, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        176, 0, 472, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        176, 0, 152, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        448, 0, 472, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on
@@ -517,38 +535,66 @@ ACTOR_PLACE MikasallaRoomsSanctumPlacements[] = {
 // clang-format off
 // The houses' and inn's talk and Mind Read, Galahad, and what is cooking.
 CUE MikasallaRoomsHousesCues[] = {
-    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_NORTHEAST, CONDITION_ALWAYS, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_NORTHEAST},
-    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_NORTHWEST, CONDITION_ALWAYS, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_NORTHWEST},
-    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_EAST, CONDITION_ALWAYS, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_EAST},
-    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_SOUTHWEST, CONDITION_ALWAYS, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_SOUTHWEST},
-    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_EAST_TUNDARIA_ISLET, CONDITION_ALWAYS, MIKASALLA_ROOMS_HOUSES_TO_EAST_TUNDARIA_ISLET},
+    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_NORTHEAST, CONDITION_ALWAYS,
+     MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_NORTHEAST},
+    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_NORTHWEST, CONDITION_ALWAYS,
+     MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_NORTHWEST},
+    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_EAST, CONDITION_ALWAYS,
+     MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_EAST},
+    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_SOUTHWEST, CONDITION_ALWAYS,
+     MIKASALLA_ROOMS_HOUSES_TO_MIKASALLA_SOUTHWEST},
+    {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_TO_EAST_TUNDARIA_ISLET, CONDITION_ALWAYS,
+     MIKASALLA_ROOMS_HOUSES_TO_EAST_TUNDARIA_ISLET},
     {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_TALK, ACTOR_EXPLORERS_SON, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsIHeardSomeoneSayTheres)},
-    {CUE_TALK, ACTOR_EXPLORERS_DAUGHTER_IN_LAW, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsMyFatherInLaw)},
-    {CUE_TALK, ACTOR_EXPLORERS_GRANDSON, CONDITION_ALWAYS, SCRIPT_REF(scMikasallaRoomsAskAreYouExplorer)},
-    {CUE_TALK, ACTOR_OLD_MAN_ON_AIRS_ROCK, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsThoseWhoHaveClimbedAirs)},
+    {CUE_TALK, ACTOR_EXPLORERS_SON, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsIHeardSomeoneSayTheres)},
+    {CUE_TALK, ACTOR_EXPLORERS_DAUGHTER_IN_LAW, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsMyFatherInLaw)},
+    {CUE_TALK, ACTOR_EXPLORERS_GRANDSON, CONDITION_ALWAYS,
+     SCRIPT_REF(scMikasallaRoomsAskAreYouExplorer)},
+    {CUE_TALK, ACTOR_OLD_MAN_ON_AIRS_ROCK, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsThoseWhoHaveClimbedAirs)},
     {CUE_TALK, ACTOR_WORRIED_WIFE, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsMyHusbandHasTried)},
-    {CUE_TALK, ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scMikasallaRoomsTalkToGeneralStorekeeper)},
-    {CUE_TALK, ACTOR_MAN_ON_THE_ROAD_TO_GAROH, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsThereArentAnyTownsBetween)},
+    {CUE_TALK, ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
+     SCRIPT_REF(scMikasallaRoomsTalkToGeneralStorekeeper)},
+    {CUE_TALK, ACTOR_MAN_ON_THE_ROAD_TO_GAROH, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsThereArentAnyTownsBetween)},
     {CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scMikasallaRoomsTalkToInnkeeper)},
-    {CUE_TALK, ACTOR_OLD_MAN_ON_TUNDARIA, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsUsedToBeYouCould)},
-    {CUE_TALK, ACTOR_OLD_WOMAN_BY_THE_FIRE, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsYouMustBeColdDressed)},
+    {CUE_TALK, ACTOR_OLD_MAN_ON_TUNDARIA, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsUsedToBeYouCould)},
+    {CUE_TALK, ACTOR_OLD_WOMAN_BY_THE_FIRE, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsYouMustBeColdDressed)},
     {CUE_TALK, ACTOR_GALAHAD, CONDITION_ALWAYS, SCRIPT_REF(scMikasallaRoomsTalkToGalahad)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EXPLORERS_SON, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsItMustBeNice)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EXPLORERS_DAUGHTER_IN_LAW, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsThatBoySureAdmiresHis)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EXPLORERS_GRANDSON, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsILoveExploringOutBehind)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_AIRS_ROCK, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsWhatDoesUnseeableEvenLook)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_WIFE, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsICantLetHimTry)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsIDontKnowMuchAbout)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_THE_ROAD_TO_GAROH, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsTheresNoReasonToGo)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsWhyAreTravelersAlways)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_TUNDARIA, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsTundariaIsSouthernmostContinent)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_BY_THE_FIRE, CONDITION_ALWAYS, MSGNO(MsgMikasallaRoomsAroundHereItDoesntMatter)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GALAHAD, CONDITION_ALWAYS, SCRIPT_REF(scMikasallaRoomsMindReadGalahad)},
-    {EXAMINE_CUE(EXAMINE_OVEN), 206, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgMikasallaRoomsItsRoastChickenSoBig))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 207, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgMikasallaRoomsFreshEggsOverEasySome))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 208, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgMikasallaRoomsThatCheeseLooksFabulous))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 209, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgMikasallaRoomsTheresFishIveNeverSeen))},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EXPLORERS_SON, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsItMustBeNice)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EXPLORERS_DAUGHTER_IN_LAW, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsThatBoySureAdmiresHis)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EXPLORERS_GRANDSON, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsILoveExploringOutBehind)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_AIRS_ROCK, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsWhatDoesUnseeableEvenLook)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_WIFE, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsICantLetHimTry)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsIDontKnowMuchAbout)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_THE_ROAD_TO_GAROH, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsTheresNoReasonToGo)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsWhyAreTravelersAlways)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_TUNDARIA, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsTundariaIsSouthernmostContinent)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_BY_THE_FIRE, CONDITION_ALWAYS,
+     MSGNO(MsgMikasallaRoomsAroundHereItDoesntMatter)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GALAHAD, CONDITION_ALWAYS,
+     SCRIPT_REF(scMikasallaRoomsMindReadGalahad)},
+    {EXAMINE_CUE(EXAMINE_OVEN), 206, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgMikasallaRoomsItsRoastChickenSoBig))},
+    {EXAMINE_CUE(EXAMINE_OVEN), 207, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgMikasallaRoomsFreshEggsOverEasySome))},
+    {EXAMINE_CUE(EXAMINE_OVEN), 208, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgMikasallaRoomsThatCheeseLooksFabulous))},
+    {EXAMINE_CUE(EXAMINE_OVEN), 209, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgMikasallaRoomsTheresFishIveNeverSeen))},
     {CUE_TABLE_END},
 };
 // clang-format on

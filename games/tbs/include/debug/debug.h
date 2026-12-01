@@ -6,9 +6,8 @@
 
 #include "edition.h"
 #include "types.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
-#include "stubs.h"
 #include "menu/menu.h"
 #include "window/window.h"
 

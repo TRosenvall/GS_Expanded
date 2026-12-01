@@ -1,7 +1,7 @@
 // Drawing sprites: composing their animations' pictures and placing projected sprites on screen.
 // Part of field.c.
 
-#include "field/object.h"
+#include "field/facing.h"
 #include "macros.h"
 
 // SPR_ANIMATION.mode: how a layer's pictures are packed, each with its decoder.
@@ -26,25 +26,25 @@ void fdSpriteSkipToStop(SPR *sprite)
 
     for (i = 0; i < sprite->count; i++)
     {
-        SPR_ANIMATION *animation = sprite->entries[i];
+        SPR_ANIMATION *spriteAnimation = sprite->entries[i];
         Uint8          command;
         Uint8          argument;
 
-        if (animation == 0 || animation->script == 0)
+        if (spriteAnimation == 0 || spriteAnimation->script == 0)
             continue;
         for (;;)
         {
-            command  = animation->script[animation->scriptOffset++];
-            argument = animation->script[animation->scriptOffset++];
+            command  = spriteAnimation->script[spriteAnimation->scriptOffset++];
+            argument = spriteAnimation->script[spriteAnimation->scriptOffset++];
             switch (command)
             {
-                case ANIMCMD_SET_KIND                            : animation->kind = argument; continue;
+                case ANIMCMD_SET_KIND                            : spriteAnimation->kind = argument; continue;
                 case ANIMCMD_OFFSET_X                            : sprite->offsetX = argument; continue;
                 case ANIMCMD_OFFSET_Y                            : sprite->offsetY = argument; continue;
-                case ANIMCMD_BLANK                               : animation->pictureBase = SPRITE_PICTURE_NONE; continue;
+                case ANIMCMD_BLANK                               : spriteAnimation->pictureBase = SPRITE_PICTURE_NONE; continue;
                 case ANIMCMD_UNUSED_FIRST ... ANIMCMD_UNUSED_LAST:
                 case ANIMCMD_SOUND                               : continue;
-                default                                          : animation->pictureBase = command; continue;
+                default                                          : spriteAnimation->pictureBase = command; continue;
                 case ANIMCMD_END                                 :
                 case ANIMCMD_HOLD                                :
                 case ANIMCMD_JUMP                                :
@@ -52,9 +52,9 @@ void fdSpriteSkipToStop(SPR *sprite)
             }
             break;
         }
-        animation->scriptOffset -= 2;
-        sprite->dirty            = 1;
-        animation->timer         = 1;
+        spriteAnimation->scriptOffset -= 2;
+        sprite->dirty                  = 1;
+        spriteAnimation->timer         = 1;
     }
 }
 
@@ -90,7 +90,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
     decodePicture    = RamHeapSlots->frameScratch;
     if (decodePicture == NULL)
     {
-        btRenderLoadDecoder();
+        RENDER_LOAD_DECODER();
         decodePicture    = RamHeapSlots->frameScratch;
         decoderWasLoaded = FALSE;
     }
@@ -265,6 +265,8 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
                 outline(sprite->width, sprite->height, pixels, system->edge, system->fill);
                 syHeapRelease(outline);
             }
+            // A sunk sprite's picture is pushed down sunkRows rows, into the ground, with its
+            // bottom four rows left clear; a shaded one has its bottom sunkRows rows tinted.
             if (sprite->flags & SPRITE_FLAG_SUNK)
             {
                 Sint32  height;
@@ -482,9 +484,8 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
 }
 
 // fdRenderApplyProjectedPlacement into the given draw slot: the sprite and its shadow both go to
-// depth, and mode chooses the picture as facing does there. It also moves a double-size sprite's
-// shadow by twice its half size, and its tick and locals differ, so the two stay separate
-// functions.
+// depth, and mode chooses the picture as facing does there. Unlike it, it also moves a double-size
+// sprite's shadow out by twice its half size.
 void fdRenderApplyProjectedPlacementAtDepth(
     SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode, Sint32 depth)
 {
@@ -689,10 +690,11 @@ void fdRenderPlaceProjectedSprite(
             if (scaleX != 0 && scaleY != 0)
             {
                 offsetX = syMulFX(sprite->offsetX, scaleX);
+                // OBJ_POSITION as shifts: x's 9 bits into attribute 1, y's 8 into attribute 0.
                 ((Uint32 *)&sprite->image)[1] =
                     (((Uint32 *)&sprite->image)[1] & OAM_ATTR01_KEPT_BITS) | (affine << 8)
                     | OBJ_AFFINE_MATRIX(matrix) |
-                    // OBJ_POSITION as shifts: x's 9 bits into attribute 1, y's 8 into attribute 0.
+
                     ((Uint32)(screen[0] - halfWidth + offsetX) << 23 >> 7)
                     | (Uint8)(screen[1] - halfHeight + offsetY);
                 if (depth == 0)

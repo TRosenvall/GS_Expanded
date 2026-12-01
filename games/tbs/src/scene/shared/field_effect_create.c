@@ -1,5 +1,7 @@
-// Twenty-three scenes, most of those that spawn effects (field_effect_spawn.c): two ways to place a
-// still actor of a given sprite, each taking whole pixels, with an FX form for a 16.16 position.
+// Placing a still actor of a given sprite, shared by twenty-three scenes: a black, translucent mask
+// in front of the backgrounds, which the scenes set where something sinks or drops out of sight (a
+// pillar into the floor, Isaac through a hole), and an invisible actor sorted under the others.
+// Each routine takes a 16.16 position, and the macro of the same name without FX whole pixels.
 
 // Sets the actor's sprite priority (0 in front of the backgrounds, 3 behind).
 UNUSED static void scSetActorSpritePriority(ACTOR *actor, Sint32 priority)
@@ -7,11 +9,11 @@ UNUSED static void scSetActorSpritePriority(ACTOR *actor, Sint32 priority)
     actor->sprite->image.priority = priority;
 }
 
-// A still, translucent black actor in front of the backgrounds (sprite priority 0), at a 16.16
-// position.
-UNUSED static void *scActorPrepareFX(FIXED x, FIXED y, FIXED z, Sint32 type)
+// The black, translucent mask, its sprite's shape drawn in front of the backgrounds (sprite
+// priority 0) and never a target.
+UNUSED static void *scPlaceTranslucentBlackActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
-    ACTOR *actor = syFieldActorCreate(type, x, y, z);
+    ACTOR *actor = scFieldActorCreate(type, x, y, z);
 
     if (actor != NULL)
     {
@@ -26,14 +28,15 @@ UNUSED static void *scActorPrepareFX(FIXED x, FIXED y, FIXED z, Sint32 type)
     return NULL;
 }
 
-// scActorPrepareFX at a point in whole pixels: `fdActorPrepare(464, 0, 290, PIT_MASK)`.
-#define fdActorPrepare(x, y, z, type) scActorPrepareFX(toFIXED(x), toFIXED(y), toFIXED(z), type)
+// scPlaceTranslucentBlackActorFX at a point in whole pixels:
+// `scPlaceTranslucentBlackActor(464, 0, 290, PIT_MASK)`.
+#define scPlaceTranslucentBlackActor(x, y, z, type)                                                \
+    scPlaceTranslucentBlackActorFX(toFIXED(x), toFIXED(y), toFIXED(z), type)
 
-// A still, invisible actor at sprite priority 1, sorted under the other actors, at a 16.16
-// position.
-UNUSED static void *scActorCreateConfiguredFX(FIXED x, FIXED y, FIXED z, Sint32 type)
+// The invisible actor, at sprite priority 1, sorted under the other actors and never a target.
+UNUSED static void *scPlaceHiddenActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
-    ACTOR *actor = syFieldActorCreate(type, x, y, z);
+    ACTOR *actor = scFieldActorCreate(type, x, y, z);
 
     if (actor != NULL)
     {
@@ -49,7 +52,6 @@ UNUSED static void *scActorCreateConfiguredFX(FIXED x, FIXED y, FIXED z, Sint32 
     return NULL;
 }
 
-// scActorCreateConfiguredFX at a point in whole pixels: `fdActorCreateConfigured(128, 0, 420,
-// SPRITE_CRATE)`.
-#define fdActorCreateConfigured(x, y, z, type)                                                     \
-    scActorCreateConfiguredFX(toFIXED(x), toFIXED(y), toFIXED(z), type)
+// scPlaceHiddenActorFX at a point in whole pixels: `scPlaceHiddenActor(128, 0, 420, SPRITE_CRATE)`.
+#define scPlaceHiddenActor(x, y, z, type)                                                          \
+    scPlaceHiddenActorFX(toFIXED(x), toFIXED(y), toFIXED(z), type)

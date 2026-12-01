@@ -14,15 +14,13 @@
 #include "types.h"
 #include "field/script_commands.h"
 #include "field/field.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "menu/menu.h"
-#include "scene/lemurian_ship_ripple.h"
 #include "shop/shop.h"
 #include "sound/sound.h"
 #include "system.h"
 #include "game/main_routine_state.h"
-#include "stubs.h"
 #include "window/window.h"
 
 // A scene stores into its own const tables: an overlay's data is in RAM.
@@ -51,23 +49,21 @@ extern Uint8 SceneLocalState[];
 #define SPEAKER_FLAGS          0xf000 // the four bits above
 #define SPEAKER_ACTOR_MASK     0xfff  // the actor id below them
 
-// One step of a metatile animation: copy the width by height metatiles at sourceX, sourceY over the
+// One step of a map edit: copy the width by height metatiles at sourceX, sourceY over the
 // destination, then wait ticks.
-#define MAPGRID_ANIMATION_STEP(sourceX, sourceY, width, height, ticks)                             \
+#define MAP_EDIT_STEP_ROW(sourceX, sourceY, width, height, ticks)                                  \
     (sourceX), (sourceY), (width), (height), (ticks)
 // A source column that ends the steps.
-#define MAPGRID_ANIMATION_STEPS_END 65535
+#define MAP_EDIT_STEPS_END 65535
 
-// A metatile animation, such as a door opening: its steps and the metatile they are copied to
+// A map edit, such as a door opening: its steps and the metatile they are copied to
 // (fdMapGridPlayMapEdit, which blocks until the last).
-typedef struct MAP_GRID_METATILE_ANIMATION
+typedef struct MAP_EDIT
 {
-    // MAPGRID_ANIMATION_STEP entries, ended by MAPGRID_ANIMATION_STEPS_END, for
-    // fdMapGridPlayMapEdit.
-    const Uint16 *steps;
-    Uint16        x; // destination metatile column
-    Uint16        y; // destination metatile row
-} MAP_GRID_METATILE_ANIMATION;
+    const Uint16 *steps; // MAP_EDIT_STEP_ROW entries, ended by MAP_EDIT_STEPS_END
+    Uint16        x;     // destination metatile column
+    Uint16        y;     // destination metatile row
+} MAP_EDIT;
 
 // syImportScriptSetExitRequest, syImportActorSetPos, syImportActorSetAnimation and
 // syImportRandomNext are called with differing argument counts, so they keep old-style
@@ -278,7 +274,7 @@ static inline void fdCameraMoveToFX(FIXED x, FIXED y, FIXED z, Sint32 pan)
 static inline void fdMapGridCopyMetatiles(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(srcX, srcY, width, height, destX, destY);
+    fdMapGridCopyMetatileRect(srcX, srcY, width, height, destX, destY);
 }
 
 // Changes where the party can walk in part of the room, copying only the metatiles' metatile
@@ -353,14 +349,14 @@ static inline Sint32 syMathDivide(Sint32 dividend, Sint32 divisor)
 }
 
 // Sends an actor toward a point in 16.16 fixed point, where it coasts to a stop.
-static inline void syFieldActorSetMoveTargetFX(ACTOR *actor, FIXED x, FIXED y, FIXED z)
+static inline void scFieldActorSetMoveTargetFX(ACTOR *actor, FIXED x, FIXED y, FIXED z)
 {
     fdActorSetMoveTarget(actor, x, y, z);
 }
 
-// Sends an actor toward a point in whole pixels: `syFieldActorSetMoveTarget(star, 308, 32, 164)`.
-#define syFieldActorSetMoveTarget(actor, x, y, z)                                                  \
-    syFieldActorSetMoveTargetFX(actor, toFIXED(x), toFIXED(y), toFIXED(z))
+// Sends an actor toward a point in whole pixels: `scFieldActorSetMoveTarget(star, 308, 32, 164)`.
+#define scFieldActorSetMoveTarget(actor, x, y, z)                                                  \
+    scFieldActorSetMoveTargetFX(actor, toFIXED(x), toFIXED(y), toFIXED(z))
 
 // Sets the colour mode (SPR_COL_MODE) of a one-sprite actor's layers, except those drawn hidden.
 static inline void fdActorSetColorMode(ACTOR *actor, Sint32 mode)
@@ -370,7 +366,7 @@ static inline void fdActorSetColorMode(ACTOR *actor, Sint32 mode)
 
 // Creates an actor in an empty slot of ActorsWork, outside the actor ids, or returns NULL when
 // every slot is taken.
-static inline ACTOR *syFieldActorCreate(Sint32 type, FIXED x, FIXED y, FIXED z)
+static inline ACTOR *scFieldActorCreate(Sint32 type, FIXED x, FIXED y, FIXED z)
 {
     return fdActorCreate(type, x, y, z);
 }
@@ -383,7 +379,7 @@ typedef enum ACTOR_BLEND_MODE
     ACTOR_BLEND_TRANSLUCENT = 1
 } ACTOR_BLEND_MODE;
 
-// Plays a metatile animation, such as a door opening, and holds the script until its last step.
+// Plays a map edit, such as a door opening, and holds the script until its last step.
 static inline void fdMapGridAnimateMetatiles(const Uint16 *steps, Sint32 destX, Sint32 destY)
 {
     fdMapGridPlayMapEdit((Uint16 *)steps, destX, destY);
@@ -408,7 +404,7 @@ static inline void fdActorWalkByAndWait(Sint32 actorId, Sint32 dx, Sint32 dz)
 }
 
 // Shows a line of dialogue, then pauses before the script goes on.
-static inline void syFieldScriptShowMessageThenWait(Sint32 speaker, Sint32 flags, Sint32 ticks)
+static inline void scFieldScriptShowMessageThenWait(Sint32 speaker, Sint32 flags, Sint32 ticks)
 {
     fdScriptShowMessageThenWait(speaker, flags, ticks);
 }
@@ -424,7 +420,7 @@ static inline void fdActorSetSpriteColorById(Sint32 actorId, Sint32 value)
 static inline void fdMapGridCopyMetatilesTo(
     Sint32 srcX, Sint32 srcY, Sint32 destX, Sint32 destY, Sint32 width, Sint32 height)
 {
-    fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, destX, destY, width, height);
+    fdMapGridCopyMetatileTilesRect(srcX, srcY, destX, destY, width, height);
 }
 
 // Changes the pictures of part of the room as fdMapGridCopyMetatilesTo does, through
@@ -460,7 +456,7 @@ static inline void fdActorWalkToAndWait(Sint32 actorId, Sint32 x, Sint32 z)
 }
 
 // Has two actors speak at once, each message and its portrait placed by the script, in tiles.
-static inline void syFieldScriptShowTwoMessagesAndWait(Sint32 speaker,
+static inline void scFieldScriptShowTwoMessagesAndWait(Sint32 speaker,
                                                        Sint32 x,
                                                        Sint32 y,
                                                        Sint32 portraitX,

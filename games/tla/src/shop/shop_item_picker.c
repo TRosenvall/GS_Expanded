@@ -1,5 +1,6 @@
-// The forge's counter, and the item picker it and scripts use to choose one of a party member's
-// items. Part of shop.c.
+// The forge's counter; the item picker scripts use to choose one of a party member's items, to show
+// Naribwe's fortune teller or to drop; and the grid of item icons the shop's windows draw. Part of
+// shop.c.
 
 // Runs the forge: the smith's line, then a party member's materials to forge, until the player
 // leaves. `actorId` is the actor whose portrait the messages show. Called through the stub table;
@@ -57,7 +58,7 @@ Sint32 mnForgeSelectItem(Sint32 unitId)
 Sint32 mnForgeOfferItem(Sint32 unitId, Sint32 slot)
 {
     SHOP_STATE *shop           = RamHeapSlots->menuState;
-    UNIT       *unit           = syUnitGet(unitId);
+    UNIT       *unit           = gmUnitGet(unitId);
     Uint32      inventoryEntry = unit->inventory[slot];
     Sint32      itemId;
     Sint32      condition;
@@ -74,6 +75,8 @@ Sint32 mnForgeOfferItem(Sint32 unitId, Sint32 slot)
         return result;
     }
     mnMessageArgumentPushStub(itemId, MESSAGE_ARGUMENT_ITEM);
+    // The condition is one more than the recipe's: a rare material ("It's OK if I work with your
+    // ...?") or a rusted weapon ("You want it to shine, don't you?").
     mnShopShowKeeperMessageHidingCursor(condition == FORGE_CONDITION_PROCESSED + 1
                                             ? (Sint32)MsgItSOkIfIWork
                                             : (Sint32)MsgYouWantItToShine);
@@ -203,7 +206,7 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot, Sint32 itemMo
     return result;
 }
 
-// The price window and the item details window fit their edition's text.
+// The price window's place and width, in tiles, fitted to its edition's text.
 #define ITEM_PICKER_PRICE_WINDOW_X       BY_LANGUAGE(16, 14, 13, 14, 14, 14)
 #define ITEM_PICKER_PRICE_WINDOW_WIDTH   BY_LANGUAGE(14, 16, 17, 16, 16, 16)
 
@@ -230,7 +233,7 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
     Sint32      row;
 
     shop           = RamHeapSlots->menuState;
-    unit           = syUnitGet(unitId);
+    unit           = gmUnitGet(unitId);
     inventoryCount = 1;
     redraw         = TRUE;
     priceWindow    = mnWindowCreateStub(
@@ -372,7 +375,7 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
 void mnItemPickerDrawItem(WINDOW *window, Sint32 unitId, Sint32 slot)
 {
     SHOP_STATE *shop           = RamHeapSlots->menuState;
-    UNIT       *unit           = syUnitGet(unitId);
+    UNIT       *unit           = gmUnitGet(unitId);
     Sint32      itemId         = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
     Uint32      inventoryEntry = unit->inventory[slot];
     Sint32      quantity       = (inventoryEntry >> INVENTORY_QUANTITY_SHIFT) + 1;
@@ -520,7 +523,7 @@ void mnItemIconGridLoadItems(Uint16 *items, Sint32 count, Sint32 mode)
 // SHOP_INVENTORY_COLUMNS to a row, 16 pixels apart.
 void mnItemIconGridShowInventory(WINDOW *window, Sint32 x, Sint32 y, Sint32 unitId)
 {
-    UNIT  *unit = syUnitGet(unitId);
+    UNIT  *unit = gmUnitGet(unitId);
     Sint32 left = window->x * 8 + x + 8;
     Sint32 top  = window->y * 8 + y + 8;
     Sint32 i;

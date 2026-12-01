@@ -25,13 +25,13 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     index = enemyId - ENEMY_ID_FIRST;
     if (unitId < FIRST_ENEMY_UNIT)
         return FALSE;
-    // BUG: one too many: unit FIRST_ENEMY_UNIT + 6 passes, but syUnitGet has no seventh enemy unit
+    // BUG: one too many: unit FIRST_ENEMY_UNIT + 6 passes, but gmUnitGet has no seventh enemy unit
     // and gives NULL. No caller passes it.
     if (unitId > FIRST_ENEMY_UNIT + 6)
         return FALSE;
     if (index > ENEMY_ID_MAX - ENEMY_ID_FIRST)
         return FALSE;
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     syWordsClear(unit, BATTLE_UNIT_SIZE);
 #if GS_EXPANDED
     // A Book 1 file fights The Broken Seal's enemies where it has them.
@@ -78,14 +78,14 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     unit->name[i]                  = 0;
     unit->name[UNIT_NAME_SIZE - 1] = 0;
     count                          = 0;
-    for (i = 0; i < (Sint32)ARRAY_COUNT(enemy->items); i++)
+    for (i = 0; i < (Sint32)ARRAY_COUNT(enemy->carriedItems); i++)
     {
-        if (enemy->items[i] != 0)
+        if (enemy->carriedItems[i] != 0)
         {
-            for (copy = 0; copy < enemy->counts[i]; copy++)
+            for (copy = 0; copy < enemy->carriedCounts[i]; copy++)
             {
                 if (count < INVENTORY_SLOTS)
-                    unit->inventory[count++] = enemy->items[i];
+                    unit->inventory[count++] = enemy->carriedItems[i];
             }
         }
     }
@@ -202,7 +202,6 @@ Sint32 gmPartyAdjustCoins(Sint32 amount)
     {                                                                                              \
         Sint32              value;                                                                 \
         MAIN_ROUTINE_STATE *progress  = &MainRoutineStateWork;                                     \
-                                                                                                   \
         value                         = progress->field;                                           \
         value                        += amount;                                                    \
         if (value > max)                                                                           \

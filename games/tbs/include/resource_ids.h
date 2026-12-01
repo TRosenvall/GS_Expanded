@@ -1,10 +1,10 @@
 #ifndef ALCHEMY_RESOURCE_IDS_H
 #define ALCHEMY_RESOURCE_IDS_H
 
-// Resource numbers, named where their contents are known.
+// The resource numbers the C code loads by name, each named for what the resource holds.
 //
 // Each ResourceId is an absolute symbol whose value is the resource's row in
-// syResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
+// ResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
 // RESOURCE_WINDOW_TILES for ResourceIdWindowTiles.
 
 // Twelve ASCII digits, yymmddhhmmss, and a newline, different in each edition. syCopyBuildStamp
@@ -12,11 +12,11 @@
 // compare.
 extern char ResourceIdBuildStamp;
 #define RESOURCE_BUILD_STAMP ((Sint32)&ResourceIdBuildStamp)
-// The row of StubsTitle. The Title hands it to syDummyNoOperationHook, which ignores it.
+// The row of StubsTitle. The Title hands it to syResourceReservedNoOperation, which ignores it.
 extern char ResourceIdTitleStubs;
 #define RESOURCE_TITLE_STUBS ((Sint32)&ResourceIdTitleStubs)
-// The row of btStubsBattleEffect. Lucky Dice and Lucky Wheels hand it to syDummyNoOperationHook as
-// they start.
+// The row of btStubsBattleEffect. Lucky Dice and Lucky Wheels hand it to
+// syResourceReservedNoOperation as they start.
 extern char ResourceIdBattleEffectStubs;
 #define RESOURCE_BATTLE_EFFECT_STUBS ((Sint32)&ResourceIdBattleEffectStubs)
 // The row of StubsResource, which the sprite viewer passes to syDummyReturnZero when Select is
@@ -35,14 +35,16 @@ extern char ResourceIdWindowTiles;
 // look it up there and then draw from WindowTiles.
 extern char ResourceIdSmallFont;
 #define RESOURCE_SMALL_FONT ((Sint32)&ResourceIdSmallFont)
-// Shown first by mnTitleShowPublisherLogo.
+// The publisher's logo, the first screen at power-on: its colours, then its packed tiles
+// (mnTitleShowPublisherLogo).
 extern char ResourceIdPublisherLogo;
 #define RESOURCE_PUBLISHER_LOGO ((Sint32)&ResourceIdPublisherLogo)
-// The Camelot logo's four ticks of tiles, which mnTitleShowCamelotLogo cycles.
+// The Camelot logo, packed: its colours, map and tiles, then the four pictures of its waving flag
+// (mnTitleShowCamelotLogo).
 extern char ResourceIdCamelotLogo;
 #define RESOURCE_CAMELOT_LOGO ((Sint32)&ResourceIdCamelotLogo)
-// The title picture on BG2, loaded by scTitleLoadBackground and, for the main menu, by
-// scFileScreenLoadBackground.
+// The Golden Sun logo on BG2: behind the File Screen's menu (scFileScreenLoadBackground), and over
+// "To Be Continued" after the ending (scTitleLoadBackground).
 extern char ResourceIdGoldenSunLogo;
 #define RESOURCE_GOLDEN_SUN_LOGO ((Sint32)&ResourceIdGoldenSunLogo)
 // The still world map fdMapScreenShow shows for a FIELD_RAISED_CUE_MAP_SCREEN script; it loads this
@@ -57,7 +59,7 @@ extern char ResourceIdToBeContinuedLettering;
 // Battle backgrounds. fdBattleBackgroundSelectForMap picks one for the current scene from
 // SceneBattleBackgroundRules (field/battle_background_rules.c), and on the world map
 // fdBattleBackgroundSelectForEnvironment picks one by battle environment; either leaves it in
-// MainRoutineStateWork.battleBg for the battle. The credits (CreditsBackgrounds) shows every one
+// MainRoutineStateWork.battleBg for the battle. The credits (CreditsBackgrounds) show every one
 // but DesertBackdrop and AerialViewBackdrop, and some summons draw one as their sky.
 
 // Suhalla Gate's checkpoint and Dew rooms. The debug battle menu fights on it too.
@@ -91,7 +93,8 @@ extern char ResourceIdBabiLighthouseBackdrop;
 // Lamakan Desert's three scenes.
 extern char ResourceIdLamakanDesertBackdrop;
 #define RESOURCE_LAMAKAN_DESERT_BACKDROP ((Sint32)&ResourceIdLamakanDesertBackdrop)
-extern char ResourceIdMogallForestBackdrop; // Mogall Forest's three scenes.
+// Mogall Forest's three scenes.
+extern char ResourceIdMogallForestBackdrop;
 #define RESOURCE_MOGALL_FOREST_BACKDROP ((Sint32)&ResourceIdMogallForestBackdrop)
 // SceneIdMercuryLighthouseAerie.
 extern char ResourceIdMercuryLighthouseAerieBackdrop;
@@ -103,7 +106,8 @@ extern char ResourceIdTolbiShipRoomsBackdrop;
 // Fuchin Falls Cave, and SceneIdCrossboneIsleFloatingLogs on Crossbone Isle.
 extern char ResourceIdFuchinFallsCaveBackdrop;
 #define RESOURCE_FUCHIN_FALLS_CAVE_BACKDROP ((Sint32)&ResourceIdFuchinFallsCaveBackdrop)
-extern char ResourceIdKolimaForestBackdrop; // Kolima Forest's five scenes.
+// Kolima Forest's five scenes.
+extern char ResourceIdKolimaForestBackdrop;
 #define RESOURCE_KOLIMA_FOREST_BACKDROP ((Sint32)&ResourceIdKolimaForestBackdrop)
 // SceneIdTreeRooms.
 extern char ResourceIdTretTreeRoomsBackdrop;
@@ -112,9 +116,10 @@ extern char ResourceIdTretTreeRoomsBackdrop;
 // since it comes last.
 extern char ResourceIdGomaCaveBackdrop;
 #define RESOURCE_GOMA_CAVE_BACKDROP ((Sint32)&ResourceIdGomaCaveBackdrop)
-// The vault rooms and Lalivero's scenes, Faran's house included.
-extern char ResourceIdRoomsBackdrop;
-#define RESOURCE_ROOMS_BACKDROP ((Sint32)&ResourceIdRoomsBackdrop)
+// A wooden storeroom of crates, a barrel and a red chest: the vault rooms and Lalivero's scenes,
+// Faran's house included.
+extern char ResourceIdStoreroomBackdrop;
+#define RESOURCE_STOREROOM_BACKDROP ((Sint32)&ResourceIdStoreroomBackdrop)
 // Altin Peak's scenes but the Hydros statue.
 extern char ResourceIdAltinPeakBackdrop;
 #define RESOURCE_ALTIN_PEAK_BACKDROP ((Sint32)&ResourceIdAltinPeakBackdrop)
@@ -243,7 +248,7 @@ extern char ResourceIdFlameColumnSheet;
 // Plasma, Ragnarok, Tiamat and Titan Blade.
 extern char ResourceIdFlashBurstSheet;
 #define RESOURCE_FLASH_BURST_SHEET ((Sint32)&ResourceIdFlashBurstSheet)
-extern char ResourceIdThornSheet;
+extern char ResourceIdThornSheet; // Thorn.
 #define RESOURCE_THORN_SHEET ((Sint32)&ResourceIdThornSheet)
 // Slash's comet, which the impact's comets (PROJECTILE_VOLLEY_IMPACT_COMETS) fire too, and the
 // colours of Crazy Voice's pellets.
@@ -279,9 +284,9 @@ extern char ResourceIdSmokeSheet;
 // Colours for one style of the blessings' showers and of the monster strikes.
 extern char ResourceIdPinkPalette;
 #define RESOURCE_PINK_PALETTE ((Sint32)&ResourceIdPinkPalette)
-extern char ResourceIdGreenVineSheet;
+extern char ResourceIdGreenVineSheet; // Vine.
 #define RESOURCE_GREEN_VINE_SHEET ((Sint32)&ResourceIdGreenVineSheet)
-extern char ResourceIdReaperSheet; // Condemn and the casting impact.
+extern char ResourceIdReaperSheet;    // Condemn and the casting impact.
 #define RESOURCE_REAPER_SHEET ((Sint32)&ResourceIdReaperSheet)
 // Condemn and the casting impact, beside ReaperSheet.
 extern char ResourceIdRedCrescentSheetA;
@@ -356,32 +361,32 @@ extern char ResourceIdDefaultMetatileTilesAttributes;
 
 // The world map's two graphics sets (WorldMapGraphicsResources), each a palette and five tilesets:
 // fdWorldMapLoadGraphics decodes the first four into char blocks 2 and 3 and the fifth into
-// MapGridAnimationTiles for the tileset animation. The second set is for
-// WORLD_MAP_ENCOUNTER_REGION_SNOWFIELD.
+// MapGridAnimationTiles for the tileset animation. The second set, F to J, draws the same land
+// under snow, for WORLD_MAP_ENCOUNTER_REGION_SNOWFIELD.
 
 extern char ResourceIdWorldMapPaletteA; // The first set's colours.
 #define RESOURCE_WORLD_MAP_PALETTE_A ((Sint32)&ResourceIdWorldMapPaletteA)
-extern char ResourceIdWorldMapTilesA;   // First set, first tileset.
+extern char ResourceIdWorldMapTilesA;   // Coasts, sandbanks and sea.
 #define RESOURCE_WORLD_MAP_TILES_A ((Sint32)&ResourceIdWorldMapTilesA)
-extern char ResourceIdWorldMapTilesB;   // First set, second tileset.
+extern char ResourceIdWorldMapTilesB;   // Grass, forest and rivers.
 #define RESOURCE_WORLD_MAP_TILES_B ((Sint32)&ResourceIdWorldMapTilesB)
-extern char ResourceIdWorldMapTilesC;   // First set, third tileset.
+extern char ResourceIdWorldMapTilesC;   // Mountains.
 #define RESOURCE_WORLD_MAP_TILES_C ((Sint32)&ResourceIdWorldMapTilesC)
-extern char ResourceIdWorldMapTilesD;   // First set, fourth tileset.
+extern char ResourceIdWorldMapTilesD;   // Paths, bridges, a waterfall.
 #define RESOURCE_WORLD_MAP_TILES_D ((Sint32)&ResourceIdWorldMapTilesD)
-extern char ResourceIdWorldMapTilesE;   // First set, animation pictures.
+extern char ResourceIdWorldMapTilesE;   // The shore's and sea's frames.
 #define RESOURCE_WORLD_MAP_TILES_E ((Sint32)&ResourceIdWorldMapTilesE)
 extern char ResourceIdWorldMapPaletteB; // The snowfield set's colours.
 #define RESOURCE_WORLD_MAP_PALETTE_B ((Sint32)&ResourceIdWorldMapPaletteB)
-extern char ResourceIdWorldMapTilesF;   // Snowfield set, first tileset.
+extern char ResourceIdWorldMapTilesF;   // The coasts under snow.
 #define RESOURCE_WORLD_MAP_TILES_F ((Sint32)&ResourceIdWorldMapTilesF)
-extern char ResourceIdWorldMapTilesG;   // Snowfield set, second tileset.
+extern char ResourceIdWorldMapTilesG;   // The grass and forest under snow.
 #define RESOURCE_WORLD_MAP_TILES_G ((Sint32)&ResourceIdWorldMapTilesG)
-extern char ResourceIdWorldMapTilesH;   // Snowfield set, third tileset.
+extern char ResourceIdWorldMapTilesH;   // The mountains under snow.
 #define RESOURCE_WORLD_MAP_TILES_H ((Sint32)&ResourceIdWorldMapTilesH)
-extern char ResourceIdWorldMapTilesI;   // Snowfield set, fourth tileset.
+extern char ResourceIdWorldMapTilesI;   // The paths and bridges under snow.
 #define RESOURCE_WORLD_MAP_TILES_I ((Sint32)&ResourceIdWorldMapTilesI)
-extern char ResourceIdWorldMapTilesJ;   // Snowfield set, animation pictures.
+extern char ResourceIdWorldMapTilesJ;   // The snowy shore's and sea's frames.
 #define RESOURCE_WORLD_MAP_TILES_J ((Sint32)&ResourceIdWorldMapTilesJ)
 // The Satrage match's opponent path (scColosseumSatrageMatchStartOpponentPath).
 extern char ResourceIdSatrageOpponentPath;
@@ -423,7 +428,6 @@ extern char ResourceIdMagentaTailSheet;
 // the streaks, the status motes and the strikes; Lucky Wheels steps toward it.
 extern char ResourceIdLimePalette;
 #define RESOURCE_LIME_PALETTE ((Sint32)&ResourceIdLimePalette)
-
 // Annihilation, Smoke Bomb, Blast and the casting impact.
 extern char ResourceIdFireStreakSheet;
 #define RESOURCE_FIRE_STREAK_SHEET ((Sint32)&ResourceIdFireStreakSheet)
@@ -514,11 +518,12 @@ extern char ResourceIdVolcanoRedPalette;
 // Colours for Plasma and Volcano.
 extern char ResourceIdVolcanoOrangePalette;
 #define RESOURCE_VOLCANO_ORANGE_PALETTE ((Sint32)&ResourceIdVolcanoOrangePalette)
-extern char ResourceIdFlameballSheet; // Planet Diver and the Djinn attacks.
+// Planet Diver and the Djinn attacks.
+extern char ResourceIdFlameballSheet;
 #define RESOURCE_FLAMEBALL_SHEET ((Sint32)&ResourceIdFlameballSheet)
-extern char ResourceIdBoulderSheet;   // Spire.
+extern char ResourceIdBoulderSheet;  // Spire.
 #define RESOURCE_BOULDER_SHEET ((Sint32)&ResourceIdBoulderSheet)
-extern char ResourceIdRockWallSheet;  // Quake.
+extern char ResourceIdRockWallSheet; // Quake.
 #define RESOURCE_ROCK_WALL_SHEET ((Sint32)&ResourceIdRockWallSheet)
 // The large Jupiter Djinni of Bind and the stat changes; Lucky Wheels takes its colours.
 extern char ResourceIdJupiterDjinnSheet;
@@ -530,7 +535,8 @@ extern char ResourceIdDaggerSheet; // The stat changes.
 // The shards a stat reduction's dagger or shield breaks into (STAT_REDUCTION_SHARD_PICTURES).
 extern char ResourceIdStatReductionShardSheet;
 #define RESOURCE_STAT_REDUCTION_SHARD_SHEET ((Sint32)&ResourceIdStatReductionShardSheet)
-extern char ResourceIdHeartSheet; // Heartrender, among the status motes.
+// Heartrender, among the status motes.
+extern char ResourceIdHeartSheet;
 #define RESOURCE_HEART_SHEET ((Sint32)&ResourceIdHeartSheet)
 // Revive and its family (battle_effect_djinn_beams.c).
 extern char ResourceIdCrescentMoonSheet;
@@ -567,9 +573,10 @@ extern char ResourceIdDeathPlungeRedPalette;    // Colours for Death Plunge.
 #define RESOURCE_DEATH_PLUNGE_RED_PALETTE ((Sint32)&ResourceIdDeathPlungeRedPalette)
 extern char ResourceIdDeathPlungeYellowPalette; // Colours for Death Plunge.
 #define RESOURCE_DEATH_PLUNGE_YELLOW_PALETTE ((Sint32)&ResourceIdDeathPlungeYellowPalette)
-extern char ResourceIdFlameBladeSheet;          // Ragnarok.
+// Ragnarok.
+extern char ResourceIdFlameBladeSheet;
 #define RESOURCE_FLAME_BLADE_SHEET ((Sint32)&ResourceIdFlameBladeSheet)
-extern char ResourceIdIceTileSheet;             // Death Plunge.
+extern char ResourceIdIceTileSheet; // Death Plunge.
 #define RESOURCE_ICE_TILE_SHEET ((Sint32)&ResourceIdIceTileSheet)
 // The streak volleys' images: three colour rows of six 20x40 images.
 extern char ResourceIdFlameArcSheet;
@@ -659,4 +666,5 @@ extern char ResourceIdAtalantaPath;
 // The path of Dragon Cloud's flame.
 extern char ResourceIdDragonCloudFlamePath;
 #define RESOURCE_DRAGON_CLOUD_FLAME_PATH ((Sint32)&ResourceIdDragonCloudFlamePath)
+
 #endif

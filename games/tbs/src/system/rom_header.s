@@ -1,12 +1,6 @@
-@ Why assembly: the cartridge header: the BIOS starts the game at its first word, a branch
-@ to syEntry inside a block of header data, a linkage no procedure-call
-@ standard produces.
-	.include "games/tbs/include/edition.inc"
+@ The cartridge header's 188 bytes after its first word, RomStart (rom_start.c), the branch to
+@ syEntry where the BIOS starts the game.
 	.section .rodata
-	.arm
-	.global RomStart
-RomStart:
-	b	syEntry			@ Entry point
 	.space	156				@ The cartridge logo, written by gbafix
 	.ifdef TBS_EDITION_JA
 	.ascii	"OugonTaiyo_A"			@ Game title

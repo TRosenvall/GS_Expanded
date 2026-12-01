@@ -13,7 +13,7 @@ void sySoundTestUnusedDummyFunction(void)
 }
 
 // The sounds the test's three selectors start on: one each for music, jingles and sound effects.
-static const SND_TEST_SNDS SoundTestSounds = {
+static const SOUND_TEST_SOUNDS SoundTestSounds = {
     {0, SOUND_JINGLE_FIRST, SOUND_SE_FIRST}
 };
 
@@ -23,32 +23,32 @@ static const SND_TEST_SNDS SoundTestSounds = {
 // SOUND_REVERB_LONG, which this game's sySoundLoadReverbCode ignores.
 void sySoundTestRun(void)
 {
-    SND_TEST_SNDS sounds;
-    Sint32        reverbCode;
-    Sint32        row;
-    Sint32        timer;
+    SOUND_TEST_SOUNDS sounds;
+    Sint32            reverbCode;
+    Sint32            selector;
+    Sint32            clipCountdown;
 
     sounds     = SoundTestSounds;
-    row        = 0;
+    selector   = 0;
     reverbCode = SOUND_REVERB_LONG;
     // Clears the build stamp's first word, as The Broken Seal's test does. Nothing in either game
     // reads the stamp once syCopyBuildStamp has written it at power-on, so nothing on screen
     // changes.
-    syIOWrite32(0, &BuildStampWork[0]);
+    IO_WRITE32(0, &BuildStampWork[0]);
     SoundVBlankStateWork.soundTestActive = 1;
-    timer                                = 20;
+    clipCountdown                        = 20;
 
     for (;;)
     {
         // A countdown, restarted whenever the mixer has clipped a sample since the last tick;
         // nothing reads it.
-        if (timer != 0)
-            timer--;
+        if (clipCountdown != 0)
+            clipCountdown--;
 
         if (SoundMixerClipped != 0)
         {
             SoundMixerClipped = 0;
-            timer             = 2;
+            clipCountdown     = 2;
         }
 
         if (PerWork.repeat & KEY_SELECT)
@@ -57,25 +57,25 @@ void sySoundTestRun(void)
             sySoundLoadReverbCode(reverbCode);
         }
         if (PerWork.repeat & KEY_R)
-            sounds.sound[row] += 10;
+            sounds.sound[selector] += 10;
         if (PerWork.repeat & KEY_L)
-            sounds.sound[row] -= 10;
+            sounds.sound[selector] -= 10;
         if (PerWork.repeat & KEY_RIGHT)
-            sounds.sound[row] += 1;
+            sounds.sound[selector] += 1;
         if (PerWork.repeat & KEY_LEFT)
-            sounds.sound[row] -= 1;
+            sounds.sound[selector] -= 1;
         if (PerWork.repeat & KEY_UP)
         {
-            if (row > 0)
-                row--;
+            if (selector > 0)
+                selector--;
         }
         if (PerWork.repeat & KEY_DOWN)
         {
-            if (row <= 1)
-                row++;
+            if (selector <= 1)
+                selector++;
         }
         if (PerWork.repeat & KEY_A)
-            sySoundPlay(sounds.sound[row]);
+            sySoundPlay(sounds.sound[selector]);
         if (PerWork.repeat & KEY_B)
             sySoundPlay(MUS_SILENCE);
         if (PerWork.repeat & KEY_START)
@@ -153,7 +153,7 @@ void sySoundFlagClear(Sint32 sound)
 // The fixed output rate sySoundInit sets for the whole game.
 enum
 {
-    // samples a second: SOUND_MODE_FREQ_GAME's rate
+    // Samples a second: SOUND_MODE_FREQ_GAME's rate.
     SOUND_FIXED_RATE               = 31536,
     // SOUND_FIXED_RATE over the 59.7275 frames a second, rounded.
     SOUND_FIXED_SAMPLES_PER_VBLANK = 528
@@ -179,16 +179,16 @@ void sySoundSetFixedSampleFrequency(Uint32 mode)
     // Half the rate's reciprocal in 24-bit fixed point, as SampleFreqSet's.
     work->rateStep            = SOUND_RATE_STEP_ONE / 2 / SOUND_FIXED_RATE;
     control                   = 0;
-    syIOWrite16(control, &REG_TM0CNT_H);
+    IO_WRITE16(control, &REG_TM0CNT_H);
     // Timer 0 overflows twice a sample: half a frame's cycles over its samples.
-    syIOWrite16(__divsi3(-(SOUND_CYCLES_PER_VBLANK / 2), samples), &REG_TM0CNT_L);
+    IO_WRITE16(__divsi3(-(SOUND_CYCLES_PER_VBLANK / 2), samples), &REG_TM0CNT_L);
     buf = MixerPcmBuffer;
     // Each channel's buffer here is twice the driver's own.
     syWordsClear(buf, 4 * SOUND_PCM_BUFFER_SIZE);
     m4aSoundVSyncOn();
     REG_DMA1SAD  = (Uint32)buf;
     buf         += 2 * SOUND_PCM_BUFFER_SIZE;
-    syIOWrite32((Uint32)buf, &REG_DMA2SAD);
+    IO_WRITE32((Uint32)buf, &REG_DMA2SAD);
     vcount = (volatile Uint8 *)&REG_VCOUNT;
     while (*vcount == DISPLAY_HEIGHT - 1)
         ;

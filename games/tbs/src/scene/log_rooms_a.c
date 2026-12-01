@@ -4,12 +4,10 @@
 //
 // Every room is on one map, each an entrance with a camera box of its own. Vault's doors (vault.c)
 // lead to the entrances named for them:
-// - the gem owner's house, nearest the town's lower gate, where a big pale
-//   blue gem stands on the round table;
-// - the house of a burly grey-haired man and a small boy, in the middle of
-//   town;
-// - the inn, with the guests' room and its two beds upstairs, where the
-//   three strangers stay;
+// - the gem owner's house, nearest the town's lower gate, where a big pale blue gem stands on the
+//   round table;
+// - the house of a burly grey-haired man and a small boy, in the middle of town;
+// - the inn, with the guests' room and its three beds upstairs, where the three strangers stay;
 // - the item shop, which is also the home of Grandpa and his wife;
 // - the weapon and armor shop;
 // - the mayor's house, where Ivan is.
@@ -22,37 +20,30 @@
 // FLAG_VAULT_THIEVES_JAILED chooses the other rooms' tables.
 //
 // The story flags drive the rooms in order:
-// - At the mayor's, talking to Ivan plays scLogRoomsAMeetIvan. He reads
-//   Isaac's mind (FLAG_VAULT_MET_IVAN) and asks for help with the rod. On a
-//   yes he joins the party (scLogRoomsAIvanJoinsRodSearch,
-//   FLAG_VAULT_IVAN_JOINED_ROD_SEARCH).
-// - In the guests' room upstairs at the inn, the two suspects see Ivan with
-//   the party and run from him round the beds
-//   (scLogRoomsAApproachSuspects). Stepping back out of the room, the party
-//   plans to surround one of them (scLogRoomsADiscussSuspiciousGuests).
-//   Going back in starts the chase (scLogRoomsAStartCorneringSuspects):
-// Garet spreads his arms and Ivan follows, and the suspects dodge between spots
-//       round the beds (LogRoomsAStops). Once one of them has been boxed in
-//       for half a second, Ivan reads both minds
-//       (scLogRoomsAReadCorneredSuspectsMinds, FLAG_VAULT_SUSPECTS_MIND_READ).
-//       During the chase the menu only gets Garet's "We don't have time for
-//       that" (scLogRoomsAGaretHasNoTimeForMenu).
-// - In the attic, Move pushes the crate aside (scLogRoomsACheckCrateMoved,
-//   FLAG_VAULT_CRATE_MOVED), and the way behind it leads into the loft
-//   (scLogRoomsAEnterLoft). Cutting free the young man tied up there brings
-//   out the three thieves, who attack
-// (scLogRoomsAFreeVillagerAndFightThieves, FLAG_VAULT_THIEVES_ATTACKED). After a loss the thieves
-// gloat over the fallen party, which comes to in the Vault Sanctum (scLogRoomsALoseToThieves).
-// Coming back up replays the challenge
-//       (scLogRoomsAFightThievesAgain). After a win (scLogRoomsADefeatThieves,
-//       scLogRoomsAReturnStolenGoods) the mayor comes up and has the thieves
-//       taken to jail (FLAG_VAULT_THIEVES_JAILED), the chests give back the
-//       stolen goods and the Shaman's Rod, and Ivan leaves the party to rescue
-//       Hammet from Lunpa.
+// - At the mayor's, talking to Ivan plays scLogRoomsAMeetIvan. He reads Isaac's mind
+//   (FLAG_VAULT_MET_IVAN) and asks for help with the rod. On a yes he joins the party
+//   (scLogRoomsAIvanJoinsRodSearch, FLAG_VAULT_IVAN_JOINED_ROD_SEARCH).
+// - In the guests' room upstairs at the inn, the two suspects see Ivan with the party and run from
+//   him round the beds (scLogRoomsAApproachSuspects). Stepping back out of the room, the party
+//   plans to surround one of them (scLogRoomsADiscussSuspiciousGuests). Going back in starts the
+//   chase (scLogRoomsAStartCorneringSuspects): Garet spreads his arms and Ivan follows, and the
+//   suspects dodge between spots round the beds (LogRoomsAStops). Once one of them has been boxed
+//   in for half a second, Ivan reads both minds (scLogRoomsAReadCorneredSuspectsMinds,
+//   FLAG_VAULT_SUSPECTS_MIND_READ). During the chase the menu only gets Garet's "We don't have
+//   time for that" (scLogRoomsAGaretHasNoTimeForMenu).
+// - In the attic, Move pushes the crate aside (scLogRoomsACheckCrateMoved, FLAG_VAULT_CRATE_MOVED),
+//   and the way behind it leads into the loft (scLogRoomsAEnterLoft). Cutting free the young man
+//   tied up there brings out the three thieves, who attack (scLogRoomsAFreeVillagerAndFightThieves,
+//   FLAG_VAULT_THIEVES_ATTACKED). After a loss the thieves gloat over the fallen party, which comes
+//   to in the Vault Sanctum (scLogRoomsALoseToThieves). Coming back up replays the challenge
+//   (scLogRoomsAFightThievesAgain). After a win (scLogRoomsADefeatThieves,
+//   scLogRoomsAReturnStolenGoods) the mayor comes up and has the thieves taken to jail
+//   (FLAG_VAULT_THIEVES_JAILED), the chests give back the stolen goods and the Shaman's Rod, and
+//   Ivan leaves the party to rescue Hammet from Lunpa.
 // - Once the thieves are jailed, the mayor gives the promised Water of Life
-//   (FLAG_VAULT_WATER_OF_LIFE_RECEIVED) and the girl at the inn offers
-//   Bones (FLAG_VAULT_BONE_RECEIVED), with more on the barrel beside her
-//   (scVaultFindBone) for the dog in town.
+//   (FLAG_VAULT_WATER_OF_LIFE_RECEIVED) and the girl at the inn offers Bones
+//   (FLAG_VAULT_BONE_RECEIVED), with more on the barrel beside her (scVaultFindBone) for the dog in
+//   town.
 //
 // The shops and the inn open across their counters when Isaac faces north. Spoken to from anywhere
 // else, their keepers only talk.
@@ -137,8 +128,8 @@ STATIC_ASSERT(sizeof(LOG_ROOMS_A_STOP) == 16);
 
 extern LOG_ROOMS_A_STOP  LogRoomsAStops[LOG_STOP_COUNT];
 extern Sint32            LogRoomsABeatenThiefGasps[];
-extern Sint32            LogRoomsAFirstThiefEntryScript[];
-extern Sint32            LogRoomsASecondThiefEntryScript[];
+extern Sint32            LogRoomsAFirstThiefComesIn[];
+extern Sint32            LogRoomsASecondThiefComesIn[];
 extern Sint32            LogRoomsAVillagerLeavesLoft[];
 extern Sint32            LogRoomsATiedThiefLeavesLoft[];
 extern Sint32            LogRoomsAToSecondChest[];
@@ -178,9 +169,9 @@ extern Sint32           *LogRoomsAThiefRuns[];
 // where the French, Spanish and Italian editions leave him.
 #define MAYOR_AFTER_THIEVES_Z WHEN(VAULT_MAYOR_STAYS_IN_PLACE_AFTER_THIEVES, 451, 464)
 
-// The spots the suspected leader runs between in the guests' room, kept in his timer: the three
-// beds' heads, west to east, then their feet, east to west (LogRoomsALeaderRunsOn runs him from
-// each to the next, and on round).
+// The spots the suspected leader runs between in the guests' room, as talking to him numbers them
+// in his scriptParameter: the three beds' heads, west to east, then their feet, east to west
+// (LogRoomsALeaderRunsOn runs him from each to the next, and on round).
 typedef enum LOG_ROOMS_A_LEADER_SPOT
 {
     LEADER_SPOT_WEST_BED_HEAD,
@@ -191,9 +182,9 @@ typedef enum LOG_ROOMS_A_LEADER_SPOT
     LEADER_SPOT_WEST_BED_FOOT
 } LOG_ROOMS_A_LEADER_SPOT;
 
-// The spots the suspected thief runs between, kept in his timer: west and east of the beds and the
-// south corners, which LogRoomsAThiefRuns runs him between, and a spot on the south wall, (120,
-// 696), from which he runs to either corner.
+// The spots the suspected thief runs between, as talking to him numbers them in his
+// scriptParameter: west and east of the beds and the south corners, which LogRoomsAThiefRuns runs
+// him between, and a spot on the south wall, (120, 696), from which he runs to either corner.
 typedef enum LOG_ROOMS_A_THIEF_SPOT
 {
     THIEF_SPOT_WEST_OF_BEDS,
@@ -202,6 +193,31 @@ typedef enum LOG_ROOMS_A_THIEF_SPOT
     THIEF_SPOT_SOUTH_WEST_CORNER,
     THIEF_SPOT_SOUTH_WALL
 } LOG_ROOMS_A_THIEF_SPOT;
+
+// The same spots as the party's steps round the beds number them in the suspects' scriptParameter
+// (scLogRoomsASuspectsRunFromParty), from 1 and in an order of their own: the leader's heads and
+// then feet west to east, the thief's beside the beds and then the south corners, west first. The
+// two numberings share the scriptParameter, so a suspect talked to after a step has sent him on, or
+// sent on by a step after a talk, can run as from a spot he is not at.
+typedef enum LOG_ROOMS_A_ROUTE_SPOT
+{
+    LEADER_ROUTE_WEST_BED_HEAD = 1,
+    LEADER_ROUTE_MIDDLE_BED_HEAD,
+    LEADER_ROUTE_EAST_BED_HEAD,
+    LEADER_ROUTE_WEST_BED_FOOT,
+    LEADER_ROUTE_MIDDLE_BED_FOOT,
+    LEADER_ROUTE_EAST_BED_FOOT,
+    THIEF_ROUTE_WEST_OF_BEDS = 1,
+    THIEF_ROUTE_EAST_OF_BEDS,
+    THIEF_ROUTE_SOUTH_WEST_CORNER,
+    THIEF_ROUTE_SOUTH_EAST_CORNER
+} LOG_ROOMS_A_ROUTE_SPOT;
+
+// The thieves' battle, by its slot of ENCOUNTER_ZONE_SCRIPTED_VALE_VAULT: the Bandit and the Thief.
+enum
+{
+    ENCOUNTER_SLOT_THIEVES = 5
+};
 
 // A cornering lasts half a second before the chase raises a script.
 #define LOG_ROOMS_A_CORNERED_TICKS 30
@@ -220,40 +236,40 @@ typedef enum LOG_ROOMS_A_RAISED_CUE
 enum
 {
     // A young man, to whose house a sparkling rock was blown from the volcano.
-    ACTOR_GEM_OWNER                        = 8,
+    ACTOR_GEM_OWNER = ACTOR_FIRST_PLACED,
     // A woman with fair hair.
-    ACTOR_GEM_OWNERS_WIFE                  = 9,
+    ACTOR_GEM_OWNERS_WIFE,
     // A burly grey-haired man who distrusts the man next door. "My neighbor creeps me out."
-    ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR = 10,
+    ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR,
     // A small boy who asks about travel.
-    ACTOR_BOY_ASKING_ABOUT_TRAVEL          = 11,
+    ACTOR_BOY_ASKING_ABOUT_TRAVEL,
     // An old man with a cane who wonders what was stolen.
-    ACTOR_GRANDPA                          = 12,
+    ACTOR_GRANDPA,
     // An old woman, who says Grandpa keeps wondering if anything was stolen.
-    ACTOR_GRANDPAS_WIFE                    = 13,
+    ACTOR_GRANDPAS_WIFE,
     // A small boy. "I could help Ivan if I were just a little older."
-    ACTOR_BOY_WISHING_TO_BE_OLDER          = 14,
+    ACTOR_BOY_WISHING_TO_BE_OLDER,
     // A little girl who tells the party Ivan's secret once it helps him.
-    ACTOR_GIRL_TELLING_A_SECRET            = 15,
+    ACTOR_GIRL_TELLING_A_SECRET,
     // Ivan's host, an old man with white hair.
-    ACTOR_MAYOR                            = 16,
+    ACTOR_MAYOR,
     // A woman in a green dress.
-    ACTOR_MAYORS_WIFE                      = 17,
+    ACTOR_MAYORS_WIFE,
     // The girl at the inn, as the Bone's description calls her, a young woman with fair hair. "I
     // have a lot of leftover bones from dinner."
-    ACTOR_GIRL_AT_THE_INN                  = 18,
-    ACTOR_WEAPON_MERCHANT                  = 19,
-    ACTOR_ARMOR_MERCHANT                   = 20,
-    ACTOR_ITEM_MERCHANT                    = 21,
+    ACTOR_GIRL_AT_THE_INN,
+    ACTOR_WEAPON_MERCHANT,
+    ACTOR_ARMOR_MERCHANT,
+    ACTOR_ITEM_MERCHANT,
     // A burly grey-haired man who works at the inn.
-    ACTOR_INN_STAFF                        = 22,
+    ACTOR_INN_STAFF,
     // A woman in an apron behind the inn's counter.
-    ACTOR_INNKEEPER                        = 23,
+    ACTOR_INNKEEPER,
     // The two guests at the inn the town suspects: the thieves' leader and one of his men.
-    ACTOR_SUSPECTED_LEADER                 = 24,
-    ACTOR_SUSPECTED_THIEF                  = 25,
+    ACTOR_SUSPECTED_LEADER,
+    ACTOR_SUSPECTED_THIEF,
     // Pushed aside to open a passage.
-    ACTOR_CRATE                            = 26
+    ACTOR_CRATE
 };
 
 // Area flags of Vault's area (0x300 to 0x3ff, kept while the party stays in Vault and its
@@ -261,38 +277,38 @@ enum
 enum
 {
     // Set while the two suspects run from the party, until the party steps aside to talk it over.
-    FLAG_SUSPECTS_FLEEING = FLAG_AREA_TEMP_00
+    FLAG_SUSPECTS_FLEEING = FLAG_AREA_TEMP(0x00)
 };
 
 // The scene flag the inn keeps as FLAG_VAULT_LEADER_BESIDE_BONE
 // (shared/vault_leader_beside_bone_flag.c) once the thieves are jailed means something else in the
-// guests' room: The party is cornering the two suspects in the guests' room, so talking to Ivan or
+// guests' room: the party is cornering the two suspects in the guests' room, so talking to Ivan or
 // the suspects does nothing.
-#define FLAG_VAULT_CORNERING_SUSPECTS FLAG_SCENE_TEMP_50
+#define FLAG_VAULT_CORNERING_SUSPECTS FLAG_SCENE_TEMP(0x50)
 
 // The inn's loft (LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM and the two after the battle), where the thieves
 // hid the stolen goods, numbering LogRoomsALoftActorPlacements' rows from ACTOR_FIRST_PLACED.
 enum
 {
     // vault.c's ACTOR_YOUNG_MAN_FIXING_THE_ROOF, tied up while fixing the roof.
-    ACTOR_TIED_UP_VILLAGER             = 8,
-    ACTOR_LOFT_MAYOR                   = 9,
+    ACTOR_TIED_UP_VILLAGER = ACTOR_FIRST_PLACED,
+    ACTOR_LOFT_MAYOR,
     // Speaks first and bargains for all three ("See, we're not so bad. How about it? Will you let
     // us go?").
-    ACTOR_THIEF_LEADER                 = 10,
-    ACTOR_FIRST_THIEF                  = 11,
-    ACTOR_SECOND_THIEF                 = 12,
+    ACTOR_THIEF_LEADER,
+    ACTOR_FIRST_THIEF,
+    ACTOR_SECOND_THIEF,
     // A strongman who comes up with the mayor and helps tie the thieves up.
-    ACTOR_LOFT_ESCORT                  = 13,
+    ACTOR_STRONGMAN_TYING_UP_THIEVES,
     // A strongman who comes up with the mayor and opens the chests.
-    ACTOR_STRONGMAN_OPENING_THE_CHESTS = 14,
-    ACTOR_FIRST_CHEST                  = 15,
-    ACTOR_SECOND_CHEST                 = 16,
-    ACTOR_THIRD_CHEST                  = 17,
+    ACTOR_STRONGMAN_OPENING_THE_CHESTS,
+    ACTOR_FIRST_CHEST,
+    ACTOR_SECOND_CHEST,
+    ACTOR_THIRD_CHEST,
     // Rises from the first chest.
-    ACTOR_FOUND_URN                    = 18,
+    ACTOR_FOUND_URN,
     // Rises from the second chest, stolen from the Sanctum.
-    ACTOR_FOUND_STATUE                 = 19
+    ACTOR_FOUND_STATUE
 };
 
 // Animations of the loft's sprites beyond ACTOR_ANIMATION, as their animation tables and ticks
@@ -300,14 +316,14 @@ enum
 typedef enum LOG_ROOMS_A_ANIMATION
 {
     // Garet seen from behind, his arms spread wide (garet.png).
-    ANIM_GARET_ARMS_SPREAD = 12,
+    ANIM_GARET_ARMS_SPREAD  = 12,
     // A thief standing bound, a rope wound round his arms (man_with_long_dark_hair.png,
     // person_in_purple.png).
-    ANIM_THIEF_TIED_UP     = 5,
-    ANIM_THIEF_TIED_UP_WALK =
-        6, // walking with the rope round his arms
-           // lying on the floor (man_with_long_dark_hair.png, person_in_purple.png)
-    ANIM_THIEF_BEATEN = 9
+    ANIM_THIEF_TIED_UP      = 5,
+    // Walking with the rope round his arms.
+    ANIM_THIEF_TIED_UP_WALK = 6,
+    // Lying on the floor (man_with_long_dark_hair.png, person_in_purple.png).
+    ANIM_THIEF_BEATEN       = 9
 } LOG_ROOMS_A_ANIMATION;
 
 static void scLogRoomsAIvanJoinsRodSearch(void);
@@ -365,7 +381,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 #if !JUMP_LANDS_ON_CELL_CENTER
-// Jumps the leader to the requested destination when nothing blocks it there. Returns 1 when it
+// Jumps the leader to the requested destination when nothing blocks it there. Returns TRUE when it
 // jumped.
 static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
 {
@@ -374,7 +390,7 @@ static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
 
     leader           = fdActorGet(ACTOR_PARTY_LEADER);
     savedMotionFlags = leader->motionFlags;
-    if (syFieldActorCheckMovementCollision(leader, pos) == 0)
+    if (scFieldActorCheckMovementCollision(leader, pos) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -403,15 +419,13 @@ static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
 // In the inn's attic, walking north or south at the dark hole in the floor (metatiles (41, 25) and
 // (41, 27), either side of it), Isaac jumps across.
 //
-// The overhead layer's metatile over the hole's north edge, (42, 25) (the map's row 85, the layer
-// beginning at row 60), then takes the attributes of the one west of it, floor 32 pixels up, as he
-// lands north, or of the one east of it, none, as he lands south (render probe scene LogRoomsA
-// --entrance 13 --metatiles 40,84,44,87). XXX: what the overhead metatile's floor changes for the
-// leader there; a probe of metatile (42, 85) and of his height after each jump would settle it.
+// The jump also decides whether the crate at (43, 25), east of the hole's north side, can be moved.
+// While Move pushes it, the crate goes by the overhead layer's ground (the map's rows from 60 on),
+// where it may go only one metatile west, into (42, 85): every metatile around those two is floor
+// 32 pixels up. As Isaac lands north, (42, 85) takes the high floor of the metatile west of it, and
+// the crate cannot move; as he lands south, it takes the bare floor east of it again.
 static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
 {
-    Sint32 x;
-    Sint32 z;
 #if !JUMP_LANDS_ON_CELL_CENTER
     FIELD_POS target;
 #endif
@@ -428,9 +442,7 @@ static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
                      fdActorGet(ACTOR_PARTY_LEADER)->z.fixed - toFIXED(30));
         scLogRoomsATryJumpTo(&target);
 #endif
-        x = 42;
-        z = 85;
-        fdMapGridCopyMetatileAttributes(41, 85, 1, 1, x, z);
+        fdMapGridCopyMetatileAttributes(41, 85, 1, 1, 42, 85);
     }
     else if (fdActorGet(ACTOR_PARTY_LEADER)->facing >= FACING_SOUTHEAST
              && fdActorGet(ACTOR_PARTY_LEADER)->facing <= FACING_SOUTHWEST)
@@ -444,9 +456,7 @@ static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
                      fdActorGet(ACTOR_PARTY_LEADER)->z.fixed + toFIXED(30));
         scLogRoomsATryJumpTo(&target);
 #endif
-        x = 42;
-        z = 85;
-        fdMapGridCopyMetatileAttributes(43, 85, 1, 1, x, z);
+        fdMapGridCopyMetatileAttributes(43, 85, 1, 1, 42, 85);
     }
 }
 
@@ -760,49 +770,54 @@ static void scLogRoomsASuspectedLeaderDodges(void)
     facing = FACING_SIXTEENTH(suspect->facing);
     if (facing >= FACING_SOUTH_SOUTHWEST && facing <= FACING_NORTH_NORTHWEST)
     {
-        if (suspect->timer <= LEADER_SPOT_EAST_BED_HEAD)
+        if (suspect->scriptParameter <= LEADER_SPOT_EAST_BED_HEAD)
         {
-            fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsALeaderRunsOn[suspect->timer]);
-            suspect->timer++;
+            fdActorSetScript(ACTOR_SUSPECTED_LEADER,
+                             LogRoomsALeaderRunsOn[suspect->scriptParameter]);
+            suspect->scriptParameter++;
         }
         else
         {
-            fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsALeaderRunsBack[suspect->timer]);
-            suspect->timer--;
+            fdActorSetScript(ACTOR_SUSPECTED_LEADER,
+                             LogRoomsALeaderRunsBack[suspect->scriptParameter]);
+            suspect->scriptParameter--;
         }
     }
     else
     {
-        if (suspect->timer > LEADER_SPOT_EAST_BED_HEAD)
+        if (suspect->scriptParameter > LEADER_SPOT_EAST_BED_HEAD)
         {
-            fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsALeaderRunsOn[suspect->timer]);
-            suspect->timer++;
+            fdActorSetScript(ACTOR_SUSPECTED_LEADER,
+                             LogRoomsALeaderRunsOn[suspect->scriptParameter]);
+            suspect->scriptParameter++;
         }
         else
         {
-            fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsALeaderRunsBack[suspect->timer]);
-            suspect->timer--;
+            fdActorSetScript(ACTOR_SUSPECTED_LEADER,
+                             LogRoomsALeaderRunsBack[suspect->scriptParameter]);
+            suspect->scriptParameter--;
         }
     }
-    if (suspect->timer > LEADER_SPOT_WEST_BED_FOOT)
+    if (suspect->scriptParameter > LEADER_SPOT_WEST_BED_FOOT)
     {
-        suspect->timer = LEADER_SPOT_WEST_BED_HEAD;
+        suspect->scriptParameter = LEADER_SPOT_WEST_BED_HEAD;
     }
-    if (suspect->timer < LEADER_SPOT_WEST_BED_HEAD)
+    if (suspect->scriptParameter < LEADER_SPOT_WEST_BED_HEAD)
     {
-        suspect->timer = LEADER_SPOT_WEST_BED_FOOT;
+        suspect->scriptParameter = LEADER_SPOT_WEST_BED_FOOT;
     }
     fdActorWaitForScriptEndById(ACTOR_SUSPECTED_LEADER);
     fdScriptEnd();
 }
 
-// Starts one of the suspected thief's runs (LogRoomsAThiefRuns) and moves his timer on to the spot
-// it ends at.
+// Starts one of the suspected thief's runs (LogRoomsAThiefRuns) and moves his scriptParameter on to
+// the spot it ends at.
 static inline void
 scLogRoomsAStartThiefRun(ACTOR *actor, Sint32 scriptRow, Sint32 routePair, Uint16 routeDelta)
 {
-    fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsAThiefRuns[scriptRow * 4 + actor->timer]);
-    actor->timer = actor->timer - routePair * 2 + routeDelta;
+    fdActorSetScript(ACTOR_SUSPECTED_THIEF,
+                     LogRoomsAThiefRuns[scriptRow * 4 + actor->scriptParameter]);
+    actor->scriptParameter = actor->scriptParameter - routePair * 2 + routeDelta;
 }
 
 // Talking to, or reading the mind of, the suspect in purple in the guests' room at Vault's inn
@@ -816,25 +831,25 @@ static void scLogRoomsASuspectedThiefDodges(void)
 
     actor     = fdActorGet(ACTOR_SUSPECTED_THIEF);
     facing    = FACING_SIXTEENTH(actor->facing);
-    routePair = actor->timer >> 1;
+    routePair = actor->scriptParameter >> 1;
     fdScriptStart();
     fdActorRunRepeatedMotion(ACTOR_SUSPECTED_THIEF, 2);
     fdScriptSetMessageId(MsgVaultNoLeaveAlone);
     // "No! Leave me alone!"
     fdScriptShowMessage(ACTOR_SUSPECTED_THIEF, 0);
     fdActorSetSpeed(ACTOR_SUSPECTED_THIEF, 3.5);
-    switch (actor->timer)
+    switch (actor->scriptParameter)
     {
         case THIEF_SPOT_SOUTH_WALL:
             if (facing > FACING_SOUTHEAST && facing < FACING_NORTHWEST)
             {
                 fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsASuspectAlongToSouthEastCorner);
-                actor->timer = THIEF_SPOT_SOUTH_EAST_CORNER;
+                actor->scriptParameter = THIEF_SPOT_SOUTH_EAST_CORNER;
             }
             else
             {
                 fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsASuspectAlongToSouthWestCorner);
-                actor->timer = THIEF_SPOT_SOUTH_WEST_CORNER;
+                actor->scriptParameter = THIEF_SPOT_SOUTH_WEST_CORNER;
             }
             break;
         case THIEF_SPOT_WEST_OF_BEDS:
@@ -860,7 +875,7 @@ static void scLogRoomsASuspectedThiefDodges(void)
             }
             break;
     }
-    actor->timer &= 3;
+    actor->scriptParameter &= 3;
     fdActorWaitForScriptEndById(ACTOR_SUSPECTED_THIEF);
     fdScriptEnd();
 }
@@ -1213,6 +1228,7 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(50);
+    // "Your names are..."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 30);
     // He reads their names from Isaac's mind; Isaac backs away from him.
     fdActorWalkToAndWait(ACTOR_IVAN, 376, 392);
@@ -1225,6 +1241,7 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     fdScriptWait(1);
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(30);
+    // "Isaac and Garet. I am Ivan. Pleased to meet you."
     fdScriptShowMessage(ACTOR_IVAN, 0);
     // Demonstrate Mind Read and let Garet and Isaac react to Ivan's explanation.
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1237,6 +1254,7 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
     fdScriptWait(10);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "My ability to read people's minds frightens you, doesn't it?"
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(10);
@@ -1259,6 +1277,7 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 10);
     fdActorWalkToAndWait(ACTOR_IVAN, 384, 408);
     fdScriptWait(10);
+    // "Ivan and Isaac clasped their hands together."
     mnFieldMessageShow(MsgVaultThankHelpBelieve + IVAN_JOINING_ISAAC_CLASPS_HANDS, 1);
     fdScriptSetMessageId(MsgVaultThankHelpBelieve + IVAN_JOINING_GARET_FEELS_MIND_READ);
     fdActorFaceEachOther(ACTOR_IVAN, ACTOR_GARET, 0);
@@ -1272,7 +1291,7 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     fdActorGet(ACTOR_GARET)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(10);
     // Garet backs off; Ivan asks whether Isaac could read Garet's mind, and the two read it
-    // together. "Just as I thought."
+    // together.
     fdActorWalkTo(ACTOR_IVAN, 368, 408);
     fdScriptWait(20);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 368, 424);
@@ -1280,17 +1299,21 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     fdActorWaitForMoveById(ACTOR_IVAN);
     scStartMindRead(ACTOR_IVAN, ACTOR_GARET);
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD, 10);
+    // "Ahh! My mind... Stop reading my mind, Ivan!!!"
     fdScriptShowMessage(ACTOR_GARET, 0);
     scEndMindRead();
     scLogRoomsAFaceEachOtherAndWait(ACTOR_IVAN, ACTOR_PARTY_LEADER, 30);
+    // "So, Isaac... Could you read Garet's mind?"
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 1);
     fdScriptWait(30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 10);
+    // "Just as I thought."
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdActorFaceActor(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
+    // "What? You read my mind, too, Isaac?"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_GARET, 0);
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 40);
@@ -1302,17 +1325,21 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     // Sharing their Psynergy let Isaac read minds too; Garet protests that it isn't fair, and Ivan
     // agrees it is one-way.
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "I guessed that I could help you read minds if we shared our Psynergy."
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdScriptWait(60);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_PARTY_LEADER, 10);
+    // "Hey, that's not fair! Why do you get to read my mind?"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdScriptWait(60);
+    // "You're right... It's not fair to read one-way."
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
     // Ivan and Garet clasp hands, and Garet reads Isaac's mind.
+    // "Ivan and Garet clasped their hands together."
     mnFieldMessageShow(MsgVaultThankHelpBelieve + IVAN_JOINING_GARET_CLASPS_HANDS, 1);
     fdScriptSetMessageId(MsgVaultThankHelpBelieve + IVAN_JOINING_GARET_READS_MIND);
     fdActorFaceEachOther(ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
@@ -1321,17 +1348,20 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     fdScriptWait(60);
     scStartMindRead(ACTOR_IVAN, ACTOR_PARTY_LEADER);
     fdPsynergyRestoreMindReadPalette();
+    // "Whoa! I did it! I read your mind, Isaac!"
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 30);
     scEndMindRead();
     fdActorFaceEachOther(ACTOR_IVAN, ACTOR_GARET, 0);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 10);
+    // "Let's use Mind Read to find the thieves!"
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorFaceEachOther(ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdScriptWait(20);
-    // "Let's use Mind Read to find the thieves!" Garet worries people will notice.
+    // Garet worries that people will notice.
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD, 10);
+    // "Wait a second... Won't people know that we're using Mind Read?"
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 30);
     fdActorFaceActor(ACTOR_IVAN, ACTOR_GARET, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -1346,19 +1376,24 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     // not to read their minds again.
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
     fdScriptWait(60);
+    // "Oh, I see... You two can tell when I am using Psynergy?"
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 10);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 20);
+    // "Isaac, both you and Garet are Adepts... Maybe that's why you can tell when I'm reading your
+    // minds."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 10);
+    // "Ordinary people can't see anything. There's nothing to worry about."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 30);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 10);
+    // "Don't worry... I will not read your minds again."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 10);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
@@ -1376,7 +1411,7 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
 // in, tell of Lunpa and Dodonpa, ask to be let go, and attack.
 static void scLogRoomsAFreeVillagerAndFightThieves(void)
 {
-    Sint32 base;
+    Sint32 msg;
 
     fdScriptStart();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
@@ -1385,10 +1420,10 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     // Isaac cuts the tied-up villager free from the ropes; he gets up and nods.
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 3);
     fdScriptWait(20);
-    base = MsgVaultVaultCutFree;
-    mnFieldMessageShow(base, 1);
-    base++;
-    fdScriptSetMessageId(base);
+    msg = MsgVaultVaultCutFree;
+    mnFieldMessageShow(msg, 1);
+    msg++;
+    fdScriptSetMessageId(msg);
     fdScriptWait(30);
     fdActorSetAnimation(ACTOR_TIED_UP_VILLAGER, ANIM_STAND);
     fdScriptWait(60);
@@ -1408,17 +1443,21 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     // up tied.
     fdActorShowEmote(ACTOR_TIED_UP_VILLAGER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
+    // "I came into this loft while I was fixing the roof..."
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 30);
     fdActorRunRepeatedMotion(ACTOR_TIED_UP_VILLAGER, 2);
     fdScriptWait(20);
+    // "But I found I couldn't get all the way to the back of the loft... So I was looking into it
+    // when WHAM!"
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_TIED_UP_VILLAGER, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(10);
+    // "Someone whacked me in the head from behind! When I came to, I was all tied up."
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 30);
     // He looks around at chests he doesn't remember; Ivan guesses the stolen goods are in them.
     fdActorFaceDirection(ACTOR_TIED_UP_VILLAGER, FACING_NORTH_NORTHEAST, 0);
@@ -1431,11 +1470,13 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     fdScriptWait(40);
     scLogRoomsAFaceActorAndWait(ACTOR_TIED_UP_VILLAGER, ACTOR_PARTY_LEADER, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_TIED_UP_VILLAGER, ANIM_SHAKE_HEAD, 30);
+    // "Strange... I don't remember all these crates being up here before!"
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
+    // "Maybe all that stolen stuff is in these crates..."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 40);
-    // The ominous music starts as the thieves' leader appears at the ladder and says "Looks like
-    // we've been found out!"; everyone turns to him.
+    // The ominous music starts as the thieves' leader appears in the way in from the attic and says
+    // "Looks like we've been found out!"; everyone turns to him.
     fdActorSetPos(ACTOR_THIEF_LEADER, 744, 408);
     sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 20);
@@ -1461,9 +1502,9 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     fdActorFaceActor(ACTOR_GARET, ACTOR_THIEF_LEADER, 0);
     fdActorFaceActor(ACTOR_IVAN, ACTOR_THIEF_LEADER, 0);
     fdActorFaceActor(ACTOR_TIED_UP_VILLAGER, ACTOR_THIEF_LEADER, 0);
-    fdActorSetScript(ACTOR_FIRST_THIEF, LogRoomsAFirstThiefEntryScript);
+    fdActorSetScript(ACTOR_FIRST_THIEF, LogRoomsAFirstThiefComesIn);
     fdScriptWait(40);
-    fdActorSetScript(ACTOR_SECOND_THIEF, LogRoomsASecondThiefEntryScript);
+    fdActorSetScript(ACTOR_SECOND_THIEF, LogRoomsASecondThiefComesIn);
     fdActorWaitForScriptEndById(ACTOR_SECOND_THIEF);
     fdActorFaceDirection(ACTOR_FIRST_THIEF, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SECOND_THIEF, FACING_SOUTHEAST, 0);
@@ -1471,16 +1512,20 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     // The three taunt Hammet's whelp and say Hammet was caught by worse thieves after fleeing to
     // Lunpa.
     scLogRoomsAPlayAnimationAndWait(ACTOR_THIEF_LEADER, ANIM_SHAKE_HEAD, 20);
+    // "You're pretty persistent for one of Hammet's whelps, kid!"
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 20);
     fdActorRunRepeatedMotion(ACTOR_FIRST_THIEF, 1);
     fdScriptWait(10);
+    // "Why are you working so hard for Hammet? What's it to you?"
     scLogRoomsAShowMessageAndWait(ACTOR_FIRST_THIEF, 20);
     fdActorRunRepeatedMotion(ACTOR_SECOND_THIEF, 1);
     fdScriptWait(10);
+    // "Anyway, Hammet's already been caught by a worse bunch of thieves than us!"
     scLogRoomsAShowMessageAndWait(ACTOR_SECOND_THIEF, 40);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_THIEF_LEADER, ANIM_SHAKE_HEAD, 20);
+    // "I hear Hammet fled to Lunpa after the eruption."
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -1491,29 +1536,36 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_TIED_UP_VILLAGER, 2);
     fdScriptWait(20);
+    // "Did you say Lunpa!?"
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_TIED_UP_VILLAGER, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_TIED_UP_VILLAGER, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_TIED_UP_VILLAGER, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_TIED_UP_VILLAGER, ANIM_SHAKE_HEAD, 30);
+    // "A man with Master Hammet's money shouldn't go anywhere NEAR Lunpa!"
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     fdScriptWait(20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 30);
+    // "What kind of place is Lunpa?"
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     fdActorShowEmote(ACTOR_TIED_UP_VILLAGER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
+    // "The town was named after its founder, Lunpa, the noble thief..."
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorRunRepeatedMotion(ACTOR_THIEF_LEADER, 1);
     fdScriptWait(10);
+    // "That family of thieves remained noble even when his son, Donpa, took over."
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_THIEF_LEADER, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_THIEF_LEADER, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_THIEF_LEADER, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_FIRST_THIEF, ANIM_NOD, 20);
+    // "But Donpa's son, Dodonpa, is an evil thief."
     scLogRoomsAShowMessageAndWait(ACTOR_FIRST_THIEF, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_SECOND_THIEF, ANIM_SHAKE_HEAD, 20);
+    // "The man has no morals. I've heard he's truly vicious."
     scLogRoomsAShowMessageAndWait(ACTOR_SECOND_THIEF, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -1533,6 +1585,7 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
         fdActorFaceActor(ACTOR_IVAN, ACTOR_THIEF_LEADER, 0);
         fdActorRunRepeatedMotion(ACTOR_THIEF_LEADER, 2);
         fdScriptWait(20);
+        // "Seriously? If we return all the stolen goods and repent, you'll let us go?"
         fdScriptShowMessage(ACTOR_THIEF_LEADER, 0);
     }
     else
@@ -1540,15 +1593,15 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
         fdScriptWait(40);
         fdActorFaceActor(ACTOR_GARET, ACTOR_THIEF_LEADER, 0);
         fdActorFaceActor(ACTOR_IVAN, ACTOR_THIEF_LEADER, 0);
-        base = MsgVaultVaultThievesCaught;
-        fdScriptSetMessageId(base);
+        msg = MsgVaultVaultThievesCaught;
+        fdScriptSetMessageId(msg);
         fdActorRunRepeatedMotion(ACTOR_THIEF_LEADER, 2);
         fdScriptWait(20);
         // "What? You mean, even if we return everything we stole and..."
         fdScriptShowMessage(ACTOR_THIEF_LEADER, 0);
-        // Both answers go on with the same refusal.
-        base -= 3;
-        fdScriptSetMessageId(base);
+        // Both answers go on with the same refusal, three lines back.
+        msg -= 3;
+        fdScriptSetMessageId(msg);
     }
     // "We stole this stuff fair and square!" They agree to keep the party quiet, and the leader
     // cries "Get 'em!!!"
@@ -1556,6 +1609,7 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     fdScriptWait(60);
     scLogRoomsAShowMessageAndWait(ACTOR_FIRST_THIEF, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_SECOND_THIEF, ANIM_SHAKE_HEAD, 20);
+    // "We'll just have to keep you quiet!"
     scLogRoomsAShowMessageAndWait(ACTOR_SECOND_THIEF, 30);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_THIEF_LEADER, ACTOR_FIRST_THIEF, 30);
     fdActorSetAnimation(ACTOR_THIEF_LEADER, ANIM_NOD);
@@ -1568,14 +1622,14 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     fdActorFaceDirection(ACTOR_SECOND_THIEF, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_THIEF_LEADER, ANIM_SHAKE_HEAD, 20);
+    // "And there's only one way to do that! Get 'em!!!"
     fdScriptShowMessage(ACTOR_THIEF_LEADER, 0);
     gmFlagSet(FLAG_VAULT_THIEVES_ATTACKED);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
-    base                       = SCENE_LOG_ROOMS_A;
-    fdScriptSetAfterBattleDestination(base, LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED);
-    fdScriptSetDefeatDestination(base, LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES);
+    fdScriptSetAfterBattleDestination(SCENE_LOG_ROOMS_A, LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED);
+    fdScriptSetDefeatDestination(SCENE_LOG_ROOMS_A, LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_VALE_VAULT, 5);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_VALE_VAULT, ENCOUNTER_SLOT_THIEVES);
     fdScriptEnd();
 }
 
@@ -1629,8 +1683,7 @@ static void scLogRoomsAApproachSuspects(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorSetSpeed(ACTOR_GARET, 0.8);
     fdActorSetSpeed(ACTOR_IVAN, 0.8);
-    // Isaac walks in; the two start and spot Ivan with him: "It looks like that weird kid is with
-    // them!"
+    // Isaac walks in; the two start and spot Ivan with him.
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 232, 696);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 200, 696);
     fdScriptWait(10);
@@ -1641,27 +1694,32 @@ static void scLogRoomsAApproachSuspects(void)
     fdActorRunRepeatedMotion(ACTOR_SUSPECTED_LEADER, 2);
     fdScriptWait(20);
     fdScriptSetMessageId(MsgVaultWant);
+    // "What do you want?"
     scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_LEADER, 20);
     fdActorSetAttachedEffect(ACTOR_SUSPECTED_THIEF,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
+    // "It looks like that weird kid is with them!"
     scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_THIEF, 20);
     fdActorRunRepeatedMotion(ACTOR_SUSPECTED_LEADER, 1);
+    // "I can't stand him. Don't let him near me!"
     scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_LEADER, 30);
-    // "Don't let him near me!" They run off to their routes' first spots.
+    // They run off to their routes' first spots.
     fdActorSetSpeed(ACTOR_SUSPECTED_LEADER, 4);
     fdActorSetSpeed(ACTOR_SUSPECTED_THIEF, 3.5);
     fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsASuspectToSouthWestCorner);
     fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsASuspectRoundToWestBedHead);
     fdActorWaitForScriptEndById(ACTOR_SUSPECTED_LEADER);
+    // Stepping back out through the doorway now has the party talk it over.
     fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
     gmFlagSet(FLAG_VAULT_SUSPECTS_APPROACHED);
     gmFlagSet(FLAG_SUSPECTS_FLEEING);
     sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
-    // The leader stands at the west bed's head but takes up his route as from the middle one's: his
-    // first run on goes straight to the east bed's head.
-    suspectedLeader->timer = LEADER_SPOT_MIDDLE_BED_HEAD;
-    suspectedThief->timer  = THIEF_SPOT_SOUTH_WEST_CORNER;
+    // Each scriptParameter names the spot he stands at as the party's steps number them. Talking to
+    // the leader reads his 1 as the middle bed's head instead, so a first dodge on runs him
+    // straight to the east bed's.
+    suspectedLeader->scriptParameter = LEADER_ROUTE_WEST_BED_HEAD;
+    suspectedThief->scriptParameter  = THIEF_ROUTE_SOUTH_WEST_CORNER;
     fdScriptEnd();
 }
 
@@ -1672,14 +1730,14 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
 {
     ACTOR *suspectedLeader;
     ACTOR *suspectedThief;
-    Sint32 base;
+    Sint32 msg;
 
     suspectedLeader = fdActorGet(ACTOR_SUSPECTED_LEADER);
     suspectedThief  = fdActorGet(ACTOR_SUSPECTED_THIEF);
     fdScriptStart();
     syCloseEvent(scLogRoomsAFaceSuspectsTowardLeader);
     gmFlagClear(FLAG_SUSPECTS_FLEEING);
-    if (suspectedLeader->timer <= 3)
+    if (suspectedLeader->scriptParameter <= LEADER_ROUTE_EAST_BED_HEAD)
     {
         fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsASuspectRoundToWestBedFoot);
     }
@@ -1687,7 +1745,7 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     {
         fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsASuspectToWestBedFoot);
     }
-    if (suspectedThief->timer <= 2)
+    if (suspectedThief->scriptParameter <= THIEF_ROUTE_EAST_OF_BEDS)
     {
         fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsASuspectAcrossToWestOfBeds);
     }
@@ -1710,8 +1768,8 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_PARTY_LEADER, 30);
     // Ivan: they're acting suspicious.
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
-    base = MsgVaultTheyreActingSuspiciousSomethingsNot;
-    fdScriptSetMessageId(base);
+    msg = MsgVaultTheyreActingSuspiciousSomethingsNot;
+    fdScriptSetMessageId(msg);
     // "They're acting suspicious. Something's not right..."
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
@@ -1719,16 +1777,17 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 20);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 10);
-    // Garet: "But you can't use Mind Read if they keep running away, can you?" Yes: Ivan asks how
-    // he can catch them; no: there must be a way.
+    // Garet: "But you can't use Mind Read if they keep running away, can you?" Then, after a yes,
+    // "Isn't there any way I can catch them?"; after a no, "There should be a way to read them, but
+    // how?"
     fdScriptOpenMessage(ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) != 0)
     {
         FieldStateWork->msg++;
     }
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 30);
-    // Garet's plan: the three of them surround one of the two.
-    fdScriptSetMessageId(base + 4);
+    // Ivan's plan: the three of them surround one of the two.
+    fdScriptSetMessageId(msg + 4);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 50);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -1737,14 +1796,15 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 10);
+    // "Maybe the three of us can surround one of them."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "Don't worry! This is going to work!"
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 30);
-    // "Isaac, you take the lead." The two walk back into him, and the suspects are put back at
-    // their table.
+    // The two walk back into Isaac, and the suspects are put back at their table.
     fdScriptSetMessageId(MsgVaultIsaacTakeLead);
     // "Isaac, you take the lead."
     fdScriptShowMessage(ACTOR_GARET, 0);
@@ -1761,6 +1821,7 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     fdActorSetPos(ACTOR_SUSPECTED_THIEF, 120, 696);
     fdActorFaceDirection(ACTOR_SUSPECTED_LEADER, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SUSPECTED_THIEF, FACING_WEST, 0);
+    // Coming back in through the doorway now starts the chase.
     fdMapGridCopyMetatileAttributes(14, 50, 3, 1, 14, 44);
     fdScriptEnd();
 }
@@ -1782,14 +1843,17 @@ static void scLogRoomsAResetSuspectRoutes(void)
     fdActorRunRepeatedMotion(ACTOR_SUSPECTED_LEADER, 1);
     fdScriptWait(20);
     fdScriptSetMessageId(MsgVaultTheyreBack);
+    // "Hey, they're back!"
     scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_LEADER, 20);
     fdActorFaceDirection(ACTOR_SUSPECTED_THIEF, FACING_EAST, 20);
     fdActorSetAttachedEffect(ACTOR_SUSPECTED_THIEF,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorRunRepeatedMotion(ACTOR_SUSPECTED_THIEF, 2);
+    // "Uh-oh! They're comin' for us one-on-one!"
     scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_THIEF, 20);
     fdActorSetAnimationAndWait(ACTOR_SUSPECTED_LEADER, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
+    // "Do whatever it takes... Just keep away from them, like before!"
     scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_LEADER, 20);
     fdActorSetSpeed(ACTOR_SUSPECTED_LEADER, 4);
     fdActorSetSpeed(ACTOR_SUSPECTED_THIEF, 3.5);
@@ -1797,8 +1861,9 @@ static void scLogRoomsAResetSuspectRoutes(void)
     fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsASuspectRoundToWestBedHead);
     fdActorWaitForScriptEndById(ACTOR_SUSPECTED_LEADER);
     // As scLogRoomsAApproachSuspects leaves them.
-    fdActorGet(ACTOR_SUSPECTED_LEADER)->timer = LEADER_SPOT_MIDDLE_BED_HEAD;
-    fdActorGet(ACTOR_SUSPECTED_THIEF)->timer  = THIEF_SPOT_SOUTH_WEST_CORNER;
+    fdActorGet(ACTOR_SUSPECTED_LEADER)->scriptParameter = LEADER_ROUTE_WEST_BED_HEAD;
+    fdActorGet(ACTOR_SUSPECTED_THIEF)->scriptParameter  = THIEF_ROUTE_SOUTH_WEST_CORNER;
+    // The doorway is walled off until the chase ends.
     fdMapGridCopyMetatileAttributes(14, 48, 4, 1, 14, 44);
 }
 
@@ -1852,19 +1917,22 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
             fdActorSetAttachedEffect(ACTOR_SUSPECTED_THIEF,
                                      ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdActorRunRepeatedMotion(ACTOR_SUSPECTED_THIEF, 2);
+            // "Uh-oh! I'm surrounded!"
             scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_THIEF, 20);
             if (state->raisedCue == LOG_ROOMS_A_THIEF_CORNERED)
             {
                 actorId = ACTOR_SUSPECTED_THIEF;
                 break;
             }
-            // When both are cornered, the leader's reaction follows the thief's. fall through
+            // When both are cornered, the leader cries out after the thief.
+            // Fall through.
         case LOG_ROOMS_A_LEADER_CORNERED:
             fdScriptSetMessageId(MsgVaultTheresNowhereRun);
             fdActorSetAttachedEffect(ACTOR_SUSPECTED_LEADER,
                                      ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdActorRunRepeatedMotion(ACTOR_SUSPECTED_LEADER, 2);
             actorId = ACTOR_SUSPECTED_LEADER;
+            // "There's nowhere to run!"
             scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_LEADER, 20);
             break;
     }
@@ -1884,8 +1952,10 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
     fdPsynergyRestoreMindReadPalette();
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_SUSPECTED_LEADER, 2);
+    // "Wha-What is this? What is he doing?!"
     scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_LEADER, 20);
     fdActorRunRepeatedMotion(ACTOR_SUSPECTED_THIEF, 2);
+    // "He shut his eyes... What's he doin'?"
     scLogRoomsAShowMessageAndWait(ACTOR_SUSPECTED_THIEF, 20);
     // "Are you done, Ivan?" He nods, and the window closes.
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
@@ -1904,11 +1974,12 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scLogRoomsADiscussMindReading();
+    // The doorway opens again, and with the suspects no longer fleeing its metatiles play nothing.
     // The suspects stay at their table, turned toward the leader from now on.
     fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
     gmFlagSet(FLAG_VAULT_SUSPECTS_MIND_READ);
-    fdActorGet(ACTOR_SUSPECTED_LEADER)->timer = LEADER_SPOT_WEST_BED_FOOT;
-    fdActorGet(ACTOR_SUSPECTED_THIEF)->timer  = THIEF_SPOT_SOUTH_WALL;
+    fdActorGet(ACTOR_SUSPECTED_LEADER)->scriptParameter = LEADER_SPOT_WEST_BED_FOOT;
+    fdActorGet(ACTOR_SUSPECTED_THIEF)->scriptParameter  = THIEF_SPOT_SOUTH_WALL;
     sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptEnd();
@@ -1920,7 +1991,7 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
 // Isaac's sense of duty.
 static void scLogRoomsADiscussMindReading(void)
 {
-    Sint32 persistedWithQuestions;
+    Sint32 garetVouchedForIsaac;
 
     gmPlayMusic();
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
@@ -1962,16 +2033,19 @@ static void scLogRoomsADiscussMindReading(void)
     fdScriptSetMessageId(MsgVaultLearn);
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "It's them, all right. I think they took a lot of other things, too."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 50);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 20);
+    // "It looks like they're hiding it all somewhere in this inn..."
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "But they won't let me near them again."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 30);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdScriptWait(20);
@@ -1979,14 +2053,15 @@ static void scLogRoomsADiscussMindReading(void)
     // Garet: they have to search the inn. Each no leads to another plea, from Garet and then Ivan;
     // three noes and Garet vouches for Isaac's sense of duty, while any yes gets "Leave it to us!"
     fdScriptOpenMessage(ACTOR_GARET, 0);
-    persistedWithQuestions = 0;
+    garetVouchedForIsaac = 0;
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) != 0)
     {
         fdScriptWait(20);
         fdActorStartRepeatedMotion(ACTOR_IVAN, 2);
         scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD, 30);
+        // "It's a lot to cover, but we're the only ones who can do it, right?"
         fdScriptOpenMessage(ACTOR_GARET, 0);
-        persistedWithQuestions = 0;
+        garetVouchedForIsaac = 0;
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) != 0)
         {
             fdScriptWait(20);
@@ -1994,45 +2069,55 @@ static void scLogRoomsADiscussMindReading(void)
             fdScriptWait(60);
             fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
             scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_IVAN, 20);
+            // "Please, Isaac... I beg you..."
             fdScriptOpenMessage(ACTOR_IVAN, 0);
-            persistedWithQuestions = 0;
+            garetVouchedForIsaac = 0;
             if (fdScriptAskYesNoWithActorAnimation(ACTOR_IVAN, 0) != 0)
             {
                 fdScriptWait(20);
                 fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
                 fdScriptWait(60);
+                // "It cannot be done...?"
                 scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
                 scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 10);
                 fdActorRunRepeatedMotion(ACTOR_GARET, 1);
                 fdScriptWait(10);
+                // "Don't worry, Ivan."
                 scLogRoomsAShowMessageAndWait(ACTOR_GARET, 10);
                 scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_GARET, 20);
                 fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
                 fdScriptWait(60);
                 scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 20);
+                // "He's just saying no because he doesn't feel confident..."
                 scLogRoomsAShowMessageAndWait(ACTOR_GARET, 10);
                 scLogRoomsAFaceEachOtherAndWait(ACTOR_GARET, ACTOR_PARTY_LEADER, 20);
                 scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 20);
-                persistedWithQuestions = 1;
+                garetVouchedForIsaac = 1;
+                // "But when it really comes down to it, he'll help. It's just the way he is."
                 scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
             }
         }
     }
-    if (persistedWithQuestions == 0)
+    if (garetVouchedForIsaac == 0)
     {
         fdScriptSetMessageId(MsgVaultLeave);
+        // "Leave it to us!"
         scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
         scLogRoomsAFaceEachOtherAndWait(ACTOR_GARET, ACTOR_PARTY_LEADER, 20);
+        // "Isaac always comes through!"
         scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     }
     // "Let's go, Ivan." Garet and Ivan walk back into the leader.
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
+    // "I trust your sense of duty!"
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 10);
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 10);
     fdActorFaceEachOther(ACTOR_GARET, ACTOR_IVAN, 0);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_IVAN, 10);
+    // "Well, it's decided. Let's go, Ivan.", or once Garet has vouched for Isaac, "Well, if that's
+    // the case, then let's go, Ivan."
     fdScriptShowMessage(ACTOR_GARET, 0);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 10);
     fdActorWalkTo(ACTOR_IVAN, 248, 728);
@@ -2049,60 +2134,100 @@ static void scLogRoomsASuspectsRunFromParty(void)
     switch (FieldStateWork->stepCue)
     {
         case METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE:
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 1, 2, LogRoomsASuspectToMiddleBedHead);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_THIEF, 3, 4, LogRoomsASuspectAlongToSouthEastCorner);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_WEST_BED_HEAD,
+                                           LEADER_ROUTE_MIDDLE_BED_HEAD,
+                                           LogRoomsASuspectToMiddleBedHead);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_THIEF,
+                                           THIEF_ROUTE_SOUTH_WEST_CORNER,
+                                           THIEF_ROUTE_SOUTH_EAST_CORNER,
+                                           LogRoomsASuspectAlongToSouthEastCorner);
             break;
         case METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 1:
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 1, 4, LogRoomsASuspectRoundToWestBedFoot);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 2, 3, LogRoomsASuspectToEastBedHead);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_THIEF, 1, 3, LogRoomsASuspectToSouthWestCorner);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_WEST_BED_HEAD,
+                                           LEADER_ROUTE_WEST_BED_FOOT,
+                                           LogRoomsASuspectRoundToWestBedFoot);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_MIDDLE_BED_HEAD,
+                                           LEADER_ROUTE_EAST_BED_HEAD,
+                                           LogRoomsASuspectToEastBedHead);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_THIEF,
+                                           THIEF_ROUTE_WEST_OF_BEDS,
+                                           THIEF_ROUTE_SOUTH_WEST_CORNER,
+                                           LogRoomsASuspectToSouthWestCorner);
             break;
         case METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 2:
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 2, 1, LogRoomsASuspectToWestBedHead);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 3, 6, LogRoomsASuspectRoundToEastBedFoot);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_THIEF, 2, 4, LogRoomsASuspectToSouthEastCorner);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_MIDDLE_BED_HEAD,
+                                           LEADER_ROUTE_WEST_BED_HEAD,
+                                           LogRoomsASuspectToWestBedHead);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_EAST_BED_HEAD,
+                                           LEADER_ROUTE_EAST_BED_FOOT,
+                                           LogRoomsASuspectRoundToEastBedFoot);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_THIEF,
+                                           THIEF_ROUTE_EAST_OF_BEDS,
+                                           THIEF_ROUTE_SOUTH_EAST_CORNER,
+                                           LogRoomsASuspectToSouthEastCorner);
             break;
         case METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 3:
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 3, 2, LogRoomsASuspectToMiddleBedHead);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_THIEF, 4, 3, LogRoomsASuspectAlongToSouthWestCorner);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_EAST_BED_HEAD,
+                                           LEADER_ROUTE_MIDDLE_BED_HEAD,
+                                           LogRoomsASuspectToMiddleBedHead);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_THIEF,
+                                           THIEF_ROUTE_SOUTH_EAST_CORNER,
+                                           THIEF_ROUTE_SOUTH_WEST_CORNER,
+                                           LogRoomsASuspectAlongToSouthWestCorner);
             break;
         case METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 4:
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 4, 5, LogRoomsASuspectToMiddleBedFoot);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_THIEF, 1, 2, LogRoomsASuspectAcrossToEastOfBeds);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_WEST_BED_FOOT,
+                                           LEADER_ROUTE_MIDDLE_BED_FOOT,
+                                           LogRoomsASuspectToMiddleBedFoot);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_THIEF,
+                                           THIEF_ROUTE_WEST_OF_BEDS,
+                                           THIEF_ROUTE_EAST_OF_BEDS,
+                                           LogRoomsASuspectAcrossToEastOfBeds);
             break;
         case METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 5:
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 4, 1, LogRoomsASuspectRoundToWestBedHead);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 5, 6, LogRoomsASuspectToEastBedFoot);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_THIEF, 3, 1, LogRoomsASuspectToWestOfBeds);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_WEST_BED_FOOT,
+                                           LEADER_ROUTE_WEST_BED_HEAD,
+                                           LogRoomsASuspectRoundToWestBedHead);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_MIDDLE_BED_FOOT,
+                                           LEADER_ROUTE_EAST_BED_FOOT,
+                                           LogRoomsASuspectToEastBedFoot);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_THIEF,
+                                           THIEF_ROUTE_SOUTH_WEST_CORNER,
+                                           THIEF_ROUTE_WEST_OF_BEDS,
+                                           LogRoomsASuspectToWestOfBeds);
             break;
         case METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 6:
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 5, 4, LogRoomsASuspectToWestBedFoot);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 6, 3, LogRoomsASuspectRoundToEastBedHead);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_THIEF, 4, 2, LogRoomsASuspectToEastOfBeds);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_MIDDLE_BED_FOOT,
+                                           LEADER_ROUTE_WEST_BED_FOOT,
+                                           LogRoomsASuspectToWestBedFoot);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_EAST_BED_FOOT,
+                                           LEADER_ROUTE_EAST_BED_HEAD,
+                                           LogRoomsASuspectRoundToEastBedHead);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_THIEF,
+                                           THIEF_ROUTE_SOUTH_EAST_CORNER,
+                                           THIEF_ROUTE_EAST_OF_BEDS,
+                                           LogRoomsASuspectToEastOfBeds);
             break;
         case METATILE_BEHAVIOR_LOG_ROOMS_A_LAST_SUSPECT_ROUTE:
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_LEADER, 6, 5, LogRoomsASuspectToMiddleBedFoot);
-            scLogRoomsAAdvanceSuspectRoute(
-                ACTOR_SUSPECTED_THIEF, 2, 1, LogRoomsASuspectAcrossToWestOfBeds);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_LEADER,
+                                           LEADER_ROUTE_EAST_BED_FOOT,
+                                           LEADER_ROUTE_MIDDLE_BED_FOOT,
+                                           LogRoomsASuspectToMiddleBedFoot);
+            scLogRoomsAAdvanceSuspectRoute(ACTOR_SUSPECTED_THIEF,
+                                           THIEF_ROUTE_EAST_OF_BEDS,
+                                           THIEF_ROUTE_WEST_OF_BEDS,
+                                           LogRoomsASuspectAcrossToWestOfBeds);
             break;
     }
 }
@@ -2113,10 +2238,10 @@ scLogRoomsAAdvanceSuspectRoute(Sint32 actorId, Sint32 expected, Sint32 next, con
 {
     ACTOR *suspect = fdActorGet(actorId);
 
-    if (suspect->timer == expected)
+    if (suspect->scriptParameter == expected)
     {
         fdActorSetScript(actorId, actions);
-        suspect->timer = next;
+        suspect->scriptParameter = next;
     }
 }
 
@@ -2181,6 +2306,7 @@ Sint32 scInit(void)
                 && gmFlagGet(FLAG_VAULT_SUSPECTS_MIND_READ) == 0
                 && gmFlagGet(FLAG_SUSPECTS_FLEEING) != 0)
             {
+                // Stepping out through the doorway still has the party talk it over.
                 fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
                 sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
                 break;
@@ -2190,8 +2316,9 @@ Sint32 scInit(void)
                 fdActorSetPos(ACTOR_SUSPECTED_THIEF, 120, 696);
                 fdActorFaceDirection(ACTOR_SUSPECTED_THIEF, FACING_WEST, 0);
             }
-            // Once approached, the room's doorway metatile behavior changes; after the mind reading
-            // the suspects sit turned toward the leader.
+            // Once the suspects have been approached, coming in through the doorway starts the
+            // chase until their minds are read; after that it plays nothing, and the suspects sit
+            // turned toward the leader.
             if (gmFlagGet(FLAG_VAULT_SUSPECTS_APPROACHED) != 0)
             {
                 fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
@@ -2200,8 +2327,8 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatileAttributes(14, 50, 3, 1, 14, 44);
                     break;
                 }
-                fdActorGet(ACTOR_SUSPECTED_LEADER)->timer = LEADER_SPOT_WEST_BED_FOOT;
-                fdActorGet(ACTOR_SUSPECTED_THIEF)->timer  = THIEF_SPOT_SOUTH_WALL;
+                fdActorGet(ACTOR_SUSPECTED_LEADER)->scriptParameter = LEADER_SPOT_WEST_BED_FOOT;
+                fdActorGet(ACTOR_SUSPECTED_THIEF)->scriptParameter  = THIEF_SPOT_SOUTH_WALL;
                 sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
             }
             break;
@@ -2211,8 +2338,7 @@ Sint32 scInit(void)
             // it stays open. Metatile (54, 2)'s blank picture covers what its camera box takes in
             // of the rooms beside it, (35, 20) to (36, 29) on the west and (46, 21) to (49, 28) on
             // the east, the loft's side, on the layers that draw them (the middle one from column
-            // 60, the overhead one from row 60): they show black (render probe scene LogRoomsA
-            // --entrance 13 --map).
+            // 60, the overhead one from row 60): they show black.
             fdScriptWait(2);
             fdMapGridCopyMetatilesTo(54, 2, 35, 20, 2, 10);
             fdMapGridCopyMetatilesTo(54, 2, 95, 20, 2, 10);
@@ -2258,6 +2384,7 @@ Sint32 scInit(void)
             scLogRoomsAOpenWindowTransition();
             sySoundPlay(SOUND_FADE_OUT_BGM);
             fdScriptSetMessageId(MsgVaultUhnnUhnn);
+            // "Uhnn... Uhnn..."
             scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 10);
             fdScriptEnd();
             break;
@@ -2342,6 +2469,7 @@ static void scLogRoomsALoseToThieves(void)
     scLogRoomsAPlayAnimationAndWait(ACTOR_THIEF_LEADER, ANIM_NOD, 20);
     fdScriptSetMessageId(MsgVaultTheseKidsNothingWorryAbout);
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 30);
+    // "Uhnn... Ohh..."
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 30);
     // The two men step to the tied-up villager: he stays as their hostage.
     fdActorWalkTo(ACTOR_FIRST_THIEF, 808, 456);
@@ -2352,8 +2480,10 @@ static void scLogRoomsALoseToThieves(void)
     fdActorFaceDirection(ACTOR_FIRST_THIEF, FACING_EAST, 0);
     fdScriptWait(30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_FIRST_THIEF, ANIM_NOD, 20);
+    // "You'll stay here as our hostages!"
     scLogRoomsAShowMessageAndWait(ACTOR_FIRST_THIEF, 20);
     scLogRoomsAFaceActorAndWait(ACTOR_SECOND_THIEF, ACTOR_PARTY_LEADER, 30);
+    // "Keep your mouth shut if you want to help him!"
     scLogRoomsAShowMessageAndWait(ACTOR_SECOND_THIEF, 60);
     fdScriptEnd();
 }
@@ -2387,9 +2517,11 @@ static void scLogRoomsAFightThievesAgain(void)
     fdScriptSetMessageId(MsgVaultWontGoAway);
     fdActorRunRepeatedMotion(ACTOR_FIRST_THIEF, 1);
     fdScriptWait(20);
+    // "They won't go away, will they? They're back!"
     scLogRoomsAShowMessageAndWait(ACTOR_FIRST_THIEF, 30);
     fdActorRunRepeatedMotion(ACTOR_SECOND_THIEF, 1);
     fdScriptWait(20);
+    // "We'll just have to punish them again!"
     fdScriptShowMessage(ACTOR_SECOND_THIEF, 0);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_THIEF_LEADER, ACTOR_FIRST_THIEF, 30);
     fdActorSetAnimation(ACTOR_THIEF_LEADER, ANIM_NOD);
@@ -2408,7 +2540,7 @@ static void scLogRoomsAFightThievesAgain(void)
     fdScriptSetAfterBattleDestination(SCENE_LOG_ROOMS_A, LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED);
     fdScriptSetDefeatDestination(SCENE_LOG_ROOMS_A, LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_VALE_VAULT, 5);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_VALE_VAULT, ENCOUNTER_SLOT_THIEVES);
 }
 
 // Counts the Venus Djinn Ivan holds, which he gives back before he leaves the party.
@@ -2466,6 +2598,7 @@ static void scLogRoomsADefeatThieves(void)
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 20);
     fdActorShowEmote(ACTOR_TIED_UP_VILLAGER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
+    // "Actually, for a second there, I thought we were goners..."
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorWalkToAndWait(ACTOR_TIED_UP_VILLAGER, 808, 456);
     fdActorSetSpeed(ACTOR_GARET, 0.8);
@@ -2477,6 +2610,7 @@ static void scLogRoomsADefeatThieves(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdScriptWait(20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_TIED_UP_VILLAGER, ANIM_NOD, 20);
+    // "Wow! We won!"
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorWalkToAndWait(ACTOR_TIED_UP_VILLAGER, 768, 408);
     fdScriptWait(20);
@@ -2484,6 +2618,7 @@ static void scLogRoomsADefeatThieves(void)
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_TIED_UP_VILLAGER, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_TIED_UP_VILLAGER, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_TIED_UP_VILLAGER, 40);
+    // "I... I'll get the mayor!"
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 30);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
@@ -2492,6 +2627,7 @@ static void scLogRoomsADefeatThieves(void)
     fdScriptWait(50);
     // The thieves grumble; Garet: stealing is wrong, evil never prevails.
     fdActorRunRepeatedMotion(ACTOR_FIRST_THIEF, 2);
+    // "After all the trouble we went to, stealing all this stuff..."
     scLogRoomsAShowMessageAndWait(ACTOR_FIRST_THIEF, 20);
     fdActorSetScript(ACTOR_FIRST_THIEF, actions);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
@@ -2499,32 +2635,37 @@ static void scLogRoomsADefeatThieves(void)
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_FIRST_THIEF, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_FIRST_THIEF, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_FIRST_THIEF, 20);
+    // "Haven't you heard? Stealing from others is wrong!"
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     fdActorRunRepeatedMotion(ACTOR_SECOND_THIEF, 2);
+    // "Sheesh! I told you... I told you we should have skipped town..."
     scLogRoomsAShowMessageAndWait(ACTOR_SECOND_THIEF, 30);
     fdActorSetScript(ACTOR_SECOND_THIEF, actions);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdScriptWait(60);
+    // "Evil never prevails!"
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 30);
     // Ivan will take the rod to Hammet in Lunpa, and asks what the two will do: go after Saturos
     // and the others.
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_PARTY_LEADER, 30);
     scLogRoomsAFaceActorAndWait(ACTOR_PARTY_LEADER, ACTOR_IVAN, 30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "If you'll give me Master Hammet's rod, I'll head to Lunpa now."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 30);
+    // "What will you two be doing, Isaac?"
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdScriptWait(60);
+    // "I suppose we have to go after Saturos and the others..."
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 30);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(60);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 20);
-    // Ivan reads Isaac's mind. Garet: "Shouldn't we stop him?" Yes: too late, he's done. No: "If
-    // you say so."
+    // Ivan reads Isaac's mind. Garet: "He's reading our minds again! Shouldn't we stop him?"
     scStartMindRead(ACTOR_IVAN, ACTOR_PARTY_LEADER);
     fdPsynergyRestoreMindReadPalette();
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
@@ -2545,6 +2686,7 @@ static void scLogRoomsADefeatThieves(void)
         fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 1);
         fdActorRunRepeatedMotion(ACTOR_GARET, 1);
         fdScriptWait(20);
+        // "It's too late, Isaac. He's already done."
         scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     }
     else
@@ -2552,6 +2694,7 @@ static void scLogRoomsADefeatThieves(void)
         FieldStateWork->msg++;
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdScriptWait(60);
+        // "If you say so, Isaac..."
         scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
         scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 20);
@@ -2577,57 +2720,66 @@ static void scLogRoomsADefeatThieves(void)
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_TIED_UP_VILLAGER, 20);
     fdActorRunRepeatedMotion(ACTOR_TIED_UP_VILLAGER, 1);
     fdScriptWait(20);
+    // "These are the thieves, Mayor..."
     scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 20);
     fdActorSetSpeed(ACTOR_LOFT_MAYOR, 0.8);
-    fdActorSetSpeed(ACTOR_LOFT_ESCORT, 0.8);
+    fdActorSetSpeed(ACTOR_STRONGMAN_TYING_UP_THIEVES, 0.8);
     fdActorSetSpeed(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 0.8);
     fdActorSetPos(ACTOR_LOFT_MAYOR, 744, 408);
     fdActorWalkToAndWait(ACTOR_LOFT_MAYOR, 768, 408);
     scLogRoomsAFaceActorAndWait(ACTOR_LOFT_MAYOR, ACTOR_THIEF_LEADER, 30);
-    fdActorSetPos(ACTOR_LOFT_ESCORT, 744, 408);
-    fdActorWalkToAndWait(ACTOR_LOFT_ESCORT, 768, 408);
+    fdActorSetPos(ACTOR_STRONGMAN_TYING_UP_THIEVES, 744, 408);
+    fdActorWalkToAndWait(ACTOR_STRONGMAN_TYING_UP_THIEVES, 768, 408);
     fdActorSetPos(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 744, 408);
     fdActorWalkTo(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 784, 400);
-    fdActorWalkToAndWait(ACTOR_LOFT_ESCORT, 776, 424);
+    fdActorWalkToAndWait(ACTOR_STRONGMAN_TYING_UP_THIEVES, 776, 424);
     fdActorWaitForMoveById(ACTOR_STRONGMAN_OPENING_THE_CHESTS);
-    fdActorFaceActor(ACTOR_LOFT_ESCORT, ACTOR_THIEF_LEADER, 0);
+    fdActorFaceActor(ACTOR_STRONGMAN_TYING_UP_THIEVES, ACTOR_THIEF_LEADER, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ACTOR_THIEF_LEADER, 20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_LOFT_MAYOR, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_LOFT_MAYOR, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_LOFT_MAYOR, 20);
     // The mayor scolds them for stealing in a disaster; the thieves talk back.
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_SHAKE_HEAD, 20);
+    // "What you did was horrid. Stealing? In the middle of a disaster!?!"
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
+    // "Hey, you're the ones who left all your doors open! You were practically begging us to—OUCH!"
     scLogRoomsAShowMessageAndWait(ACTOR_FIRST_THIEF, 20);
+    // "Sorry... I couldn't help myself..."
     scLogRoomsAShowMessageAndWait(ACTOR_SECOND_THIEF, 30);
     // "What should we do with them?" Locked up for a long, long time; the two strongmen rouse the
     // thieves to tie them up.
-    scLogRoomsAFaceEachOtherAndWait(ACTOR_LOFT_MAYOR, ACTOR_LOFT_ESCORT, 20);
-    fdActorRunRepeatedMotion(ACTOR_LOFT_ESCORT, 1);
+    scLogRoomsAFaceEachOtherAndWait(ACTOR_LOFT_MAYOR, ACTOR_STRONGMAN_TYING_UP_THIEVES, 20);
+    fdActorRunRepeatedMotion(ACTOR_STRONGMAN_TYING_UP_THIEVES, 1);
     fdScriptWait(20);
-    scLogRoomsAShowMessageAndWait(ACTOR_LOFT_ESCORT, 20);
+    scLogRoomsAShowMessageAndWait(ACTOR_STRONGMAN_TYING_UP_THIEVES, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_NOD, 30);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_LOFT_MAYOR, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_NOD, 30);
     scLogRoomsAFaceActorAndWait(ACTOR_LOFT_MAYOR, ACTOR_THIEF_LEADER, 20);
+    // "We're going to lock them up for a long, long time."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
-    fdActorSetAnimation(ACTOR_LOFT_ESCORT, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_STRONGMAN_TYING_UP_THIEVES, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ANIM_NOD, 20);
-    scLogRoomsAFaceEachOtherAndWait(ACTOR_LOFT_ESCORT, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 20);
-    fdActorSetAnimation(ACTOR_LOFT_ESCORT, ANIM_NOD);
+    scLogRoomsAFaceEachOtherAndWait(
+        ACTOR_STRONGMAN_TYING_UP_THIEVES, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 20);
+    fdActorSetAnimation(ACTOR_STRONGMAN_TYING_UP_THIEVES, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ANIM_NOD, 20);
     fdActorWalkTo(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 792, 392);
-    fdActorWalkToAndWait(ACTOR_LOFT_ESCORT, 784, 400);
-    fdActorFaceActor(ACTOR_LOFT_ESCORT, ACTOR_SECOND_THIEF, 0);
+    fdActorWalkToAndWait(ACTOR_STRONGMAN_TYING_UP_THIEVES, 784, 400);
+    fdActorFaceActor(ACTOR_STRONGMAN_TYING_UP_THIEVES, ACTOR_SECOND_THIEF, 0);
     fdActorWaitForMoveById(ACTOR_STRONGMAN_OPENING_THE_CHESTS);
     scLogRoomsAFaceActorAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ACTOR_FIRST_THIEF, 20);
-    fdActorRunRepeatedMotion(ACTOR_LOFT_ESCORT, 1);
+    fdActorRunRepeatedMotion(ACTOR_STRONGMAN_TYING_UP_THIEVES, 1);
     fdScriptWait(20);
-    scLogRoomsAShowMessageAndWait(ACTOR_LOFT_ESCORT, 20);
+    // "Hey, wake up!"
+    scLogRoomsAShowMessageAndWait(ACTOR_STRONGMAN_TYING_UP_THIEVES, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ANIM_SHAKE_HEAD, 20);
+    // "Let's go—get up! Get up!"
     scLogRoomsAShowMessageAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 30);
-    scLogRoomsAFaceEachOtherAndWait(ACTOR_LOFT_ESCORT, ACTOR_PARTY_LEADER, 20);
-    scLogRoomsAShowMessageAndWait(ACTOR_LOFT_ESCORT, 20);
+    scLogRoomsAFaceEachOtherAndWait(ACTOR_STRONGMAN_TYING_UP_THIEVES, ACTOR_PARTY_LEADER, 20);
+    // "Hey, can you help me tie them up?"
+    scLogRoomsAShowMessageAndWait(ACTOR_STRONGMAN_TYING_UP_THIEVES, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 50);
@@ -2647,10 +2799,13 @@ static void scLogRoomsADefeatThieves(void)
 // to rescue him.
 static void scLogRoomsAReturnStolenGoods(void)
 {
-    ACTOR       *temporaryActor;
+    // FAKEMATCH(temporary): one local for the strongman and then the rod; as two locals.
+    ACTOR       *strongmanThenRod;
     ACTOR       *actor;
-    Sint32       aftermath;
-    Sint32       rod;
+    // The first of the lines of the jailing and the goods found, and the line saying Ivan got the
+    // Shaman's Rod, which his farewell follows.
+    Sint32       jailingMsg;
+    Sint32       gotRodMsg;
     FIELD_STATE *state;
 
     state = FieldStateWork;
@@ -2678,11 +2833,11 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_THIEF_LEADER), SPRITE_FLAG_SHADOW);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_THIEF), SPRITE_FLAG_SHADOW);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SECOND_THIEF), SPRITE_FLAG_SHADOW);
-    fdActorSetPos(ACTOR_LOFT_ESCORT, 768, 408);
+    fdActorSetPos(ACTOR_STRONGMAN_TYING_UP_THIEVES, 768, 408);
     fdActorSetPos(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 768, 424);
     fdActorMoveToAndWait(ACTOR_LOFT_MAYOR, 784, 424);
     fdActorSetPos(ACTOR_TIED_UP_VILLAGER, 808, 408);
-    fdActorFaceActor(ACTOR_LOFT_ESCORT, ACTOR_LOFT_MAYOR, 0);
+    fdActorFaceActor(ACTOR_STRONGMAN_TYING_UP_THIEVES, ACTOR_LOFT_MAYOR, 0);
     fdActorFaceActor(ACTOR_TIED_UP_VILLAGER, ACTOR_LOFT_MAYOR, 0);
     fdActorFaceActor(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ACTOR_THIEF_LEADER, 0);
     fdActorFaceActor(ACTOR_LOFT_MAYOR, ACTOR_THIEF_LEADER, 0);
@@ -2699,21 +2854,21 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdScriptWait(40);
     // "Isaac, right? I won't forget this!" "Take them away!"
     fdActorRunRepeatedMotion(ACTOR_THIEF_LEADER, 2);
-    aftermath = MsgVaultYouIsaacRightWontForget;
-    fdScriptSetMessageId(aftermath);
+    jailingMsg = MsgVaultYouIsaacRightWontForget;
+    fdScriptSetMessageId(jailingMsg);
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 20);
     fdActorRunRepeatedMotion(ACTOR_LOFT_MAYOR, 1);
     fdScriptWait(20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_SHAKE_HEAD, 20);
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
-    fdActorSetAnimation(ACTOR_LOFT_ESCORT, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_STRONGMAN_TYING_UP_THIEVES, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_TIED_UP_VILLAGER, ANIM_NOD, 20);
     fdActorStartRepeatedMotion(ACTOR_FIRST_THIEF, 2);
     fdActorStartRepeatedMotion(ACTOR_SECOND_THIEF, 2);
     fdScriptWait(60);
-    // The escort leads the three thieves down the ladder, the tied-up villager after them.
-    fdActorSetSpeed(ACTOR_LOFT_ESCORT, 0.8);
-    fdActorWalkTo(ACTOR_LOFT_ESCORT, 746, 408);
+    // That strongman leads the three thieves down the ladder, the tied-up villager after them.
+    fdActorSetSpeed(ACTOR_STRONGMAN_TYING_UP_THIEVES, 0.8);
+    fdActorWalkTo(ACTOR_STRONGMAN_TYING_UP_THIEVES, 746, 408);
     fdActorFaceDirection(ACTOR_LOFT_MAYOR, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_STRONGMAN_OPENING_THE_CHESTS, FACING_NORTH_NORTHWEST, 0);
     fdActorSetScript(ACTOR_FIRST_THIEF, LogRoomsATiedThiefLeavesLoft);
@@ -2724,8 +2879,8 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdScriptWait(35);
     fdActorSetScript(ACTOR_TIED_UP_VILLAGER, LogRoomsAVillagerLeavesLoft);
     fdScriptWait(20);
-    fdActorWaitForMoveById(ACTOR_LOFT_ESCORT);
-    fdActorSetPos(ACTOR_LOFT_ESCORT, 0, 0);
+    fdActorWaitForMoveById(ACTOR_STRONGMAN_TYING_UP_THIEVES);
+    fdActorSetPos(ACTOR_STRONGMAN_TYING_UP_THIEVES, 0, 0);
     fdScriptWait(40);
     // The mayor and the strongman thank the party.
     fdActorSetSpeed(ACTOR_LOFT_MAYOR, 0.8);
@@ -2735,9 +2890,11 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorWalkToAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 768, 408);
     scLogRoomsAFaceActorAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ACTOR_PARTY_LEADER, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_NOD, 20);
+    // "Thank you for catching the thieves! You have our sincerest gratitude."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ANIM_NOD, 20);
     fdActorFaceDirection(ACTOR_STRONGMAN_OPENING_THE_CHESTS, FACING_SOUTHEAST, 10);
+    // "Really, you were a big help!"
     scLogRoomsAShowMessageAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 20);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 50);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_IVAN, 50);
@@ -2781,15 +2938,17 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorRunRepeatedMotion(ACTOR_FOUND_URN, 2);
     fdScriptWait(60);
     // "Found the mayor's precious urn."
-    mnFieldMessageShow((aftermath + 5), 1);
+    mnFieldMessageShow((jailingMsg + 5), 1);
     fdActorSetAnimation(ACTOR_FIRST_CHEST, CHEST_ANIMATION_OPEN_EMPTY);
     fdActorSetPos(ACTOR_FOUND_URN, 0, 0);
     FieldStateWork->msg++;
     fdActorRunRepeatedMotion(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 1);
+    // "Mayor... Isn't that your family's urn?"
     scLogRoomsAShowMessageAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 20);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 40);
     scLogRoomsAFaceActorAndWait(ACTOR_LOFT_MAYOR, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_NOD, 20);
+    // "My precious urn has been returned."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 30);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 40);
@@ -2808,12 +2967,13 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorRunRepeatedMotion(ACTOR_FOUND_STATUE, 2);
     fdScriptWait(60);
     // "Found a gold statue."
-    mnFieldMessageShow((aftermath + 8), 1);
+    mnFieldMessageShow((jailingMsg + 8), 1);
     fdActorSetAnimation(ACTOR_SECOND_CHEST, CHEST_ANIMATION_OPEN_EMPTY);
     fdActorSetPos(ACTOR_FOUND_STATUE, 0, 0);
     FieldStateWork->msg++;
     fdActorShowEmote(ACTOR_LOFT_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
+    // "Hey, that belongs in the... They stole from our Sanctum? Those monsters!"
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
@@ -2821,6 +2981,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdScriptWait(20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ANIM_NOD, 50);
     scLogRoomsAFaceActorAndWait(ACTOR_LOFT_MAYOR, ACTOR_PARTY_LEADER, 20);
+    // "The town's treasures... They're back at last."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 30);
     // The strongman finds another chest; the mayor asks whether it is what Ivan was looking for,
     // and he can return to Master Hammet.
@@ -2831,6 +2992,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorWalkToAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 856, 376);
     fdScriptWait(20);
     scLogRoomsAFaceActorAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ACTOR_LOFT_MAYOR, 20);
+    // "Mayor, we found another chest over here, you see?"
     scLogRoomsAShowMessageAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 20);
     fdActorFaceActor(ACTOR_LOFT_MAYOR, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -2838,11 +3000,13 @@ static void scLogRoomsAReturnStolenGoods(void)
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 30);
     scLogRoomsAFaceActorAndWait(ACTOR_LOFT_MAYOR, ACTOR_IVAN, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_NOD, 20);
+    // "Ivan, isn't this what you were looking for?"
     fdScriptShowMessage(ACTOR_LOFT_MAYOR, 0);
     fdActorFaceDirection(ACTOR_STRONGMAN_OPENING_THE_CHESTS, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(30);
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_LOFT_MAYOR, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "Now, you can return to Master Hammet!"
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 20);
@@ -2853,6 +3017,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorRunRepeatedMotion(ACTOR_LOFT_MAYOR, 1);
     fdScriptWait(20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_SHAKE_HEAD, 20);
+    // "That's right! I heard that Master Hammet was seen heading toward Lunpa!"
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_LOFT_MAYOR, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_LOFT_MAYOR, 0);
@@ -2861,6 +3026,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorStartRepeatedMotion(ACTOR_GARET, 1);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
+    // "Oh no... Dodonpa wouldn't miss an opportunity like that..."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 40);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_NOD, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_SHAKE_HEAD);
@@ -2868,6 +3034,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorRunRepeatedMotion(ACTOR_IVAN, 3);
     fdScriptWait(30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_SHAKE_HEAD, 20);
+    // "I'm certain that your master has been kidnapped."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 20);
     // Ivan rushes forward: what will happen to Hammet? The mayor calms him: Dodonpa wants a ransom,
@@ -2877,30 +3044,37 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorSetSpeed(ACTOR_IVAN, 1.5);
     fdActorWalkToAndWait(ACTOR_IVAN, 800, 408);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
+    // "How can I rescue Master Hammet?"
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_LOFT_MAYOR, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_LOFT_MAYOR, 30);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_SHAKE_HEAD, 20);
+    // "No one can enter once the gates are closed."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_IVAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
+    // "What will happen to Master Hammet?"
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorRunRepeatedMotion(ACTOR_LOFT_MAYOR, 1);
     fdScriptWait(20);
+    // "Calm down, Ivan. Master Hammet is probably still alive and unharmed."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_SHAKE_HEAD, 20);
+    // "Dodonpa knows that he can use Hammet to extort a ransom from Kalay."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 1);
     fdActorStartRepeatedMotion(ACTOR_GARET, 1);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
     fdScriptWait(20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_NOD, 20);
+    // "We can't do much until Dodonpa makes his move, but at least we know Hammet's safe...for
+    // now."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 40);
     // The mayor asks the two their names, thanks them, and asks them to come see him before they
     // leave town.
@@ -2908,17 +3082,22 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdScriptWait(60);
     fdActorWalkToAndWait(ACTOR_LOFT_MAYOR, 840, 424);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_LOFT_MAYOR, ACTOR_PARTY_LEADER, 20);
+    // "Your name is Isaac, right?"
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 20);
     fdActorFaceDirection(ACTOR_LOFT_MAYOR, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(20);
+    // "And you are..."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdScriptWait(20);
+    // "It's Garet."
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_LOFT_MAYOR, ANIM_NOD, 20);
+    // "Thank you both. You have my deepest gratitude."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 30);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_LOFT_MAYOR, ACTOR_STRONGMAN_OPENING_THE_CHESTS, 20);
+    // "Well. Let's go then."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     // The mayor and the strongman leave down the ladder.
     fdActorWalkToAndWait(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 856, 408);
@@ -2933,16 +3112,17 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH_NORTHEAST, 0);
     fdActorWaitForScriptEndById(ACTOR_LOFT_MAYOR);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_LOFT_MAYOR, 0);
-    temporaryActor = fdActorGet(ACTOR_STRONGMAN_OPENING_THE_CHESTS);
+    // The mayor turns back with a start, and the strongman stops where he is.
+    strongmanThenRod = fdActorGet(ACTOR_STRONGMAN_OPENING_THE_CHESTS);
     {
-        Uint8 *pauseFlag = &temporaryActor->paused;
+        Uint8 *pauseFlag = &strongmanThenRod->paused;
         Uint8  paused    = 1;
 
         *pauseFlag       = paused;
     }
-    temporaryActor->targetX = ACTOR_NO_TARGET;
-    temporaryActor->targetY = ACTOR_NO_TARGET;
-    temporaryActor->targetZ = ACTOR_NO_TARGET;
+    strongmanThenRod->targetX = ACTOR_NO_TARGET;
+    strongmanThenRod->targetY = ACTOR_NO_TARGET;
+    strongmanThenRod->targetZ = ACTOR_NO_TARGET;
     fdActorShowEmote(ACTOR_LOFT_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorSetAnimation(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ANIM_STAND);
     fdScriptWait(50);
@@ -2950,6 +3130,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorWalkToAndWait(ACTOR_GARET, 808, 440);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHWEST, 0);
     fdScriptWait(20);
+    // "Before you leave town, please come see me. I have something for you."
     scLogRoomsAShowMessageAndWait(ACTOR_LOFT_MAYOR, 20);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 50);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_LOFT_MAYOR, 0);
@@ -2970,6 +3151,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdScriptWait(20);
+    // "What a mess... We finally get the rod back, and now this."
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 40);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 30);
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 40);
@@ -2979,30 +3161,37 @@ static void scLogRoomsAReturnStolenGoods(void)
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdScriptWait(20);
+    // "I wish I could cheer you up... You look so depressed..."
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 40);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     fdScriptWait(20);
+    // "I just want to rescue Master Hammet... That's all..."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 20);
+    // "But I couldn't ask you two to help me."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "You have a very... important mission, right?"
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
+    // "That's right. I saw it in your minds."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 20);
+    // "I had no idea that the volcano's eruption held such a secret!"
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 20);
+    // "Yes, we have to find Saturos and his gang, or we'll all be in trouble."
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 30);
     // "Then, I suppose this is good-bye." A no has Garet say Isaac would help, and Ivan decline.
     fdScriptOpenMessage(ACTOR_IVAN, 0);
@@ -3011,8 +3200,10 @@ static void scLogRoomsAReturnStolenGoods(void)
         fdScriptWait(20);
         fdActorRunRepeatedMotion(ACTOR_GARET, 1);
         fdScriptWait(20);
+        // "Isaac said he would help you, Ivan..."
         scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
         scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 20);
+        // "No, you've already done so much for me. I couldn't impose on you any further."
         scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     }
     // Ivan walks round to the third chest and takes the Shaman's Rod from it.
@@ -3029,12 +3220,13 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_EAST, 0);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
-    temporaryActor =
+    strongmanThenRod =
         (ACTOR *)fdChestOpenAndShowItem(ACTOR_IVAN, ACTOR_THIRD_CHEST, ITEM_SHAMANS_ROD);
     fdScriptWait(60);
-    rod = MsgVaultIvanGotShamansRod;
-    mnFieldMessageShow(rod, 1);
-    fdActorRelease(temporaryActor);
+    gotRodMsg = MsgVaultIvanGotShamansRod;
+    // "Ivan got the Shaman's Rod."
+    mnFieldMessageShow(gotRodMsg, 1);
+    fdActorRelease(strongmanThenRod);
     fdActorSetAnimation(ACTOR_THIRD_CHEST, CHEST_ANIMATION_OPEN_EMPTY);
     fdScriptWait(20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
@@ -3049,7 +3241,8 @@ static void scLogRoomsAReturnStolenGoods(void)
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 30);
     // He thanks the town, hands back any Venus Djinni and leaves the party.
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
-    fdScriptSetMessageId(rod + 1);
+    fdScriptSetMessageId(gotRodMsg + 1);
+    // "I shall never forget this town's hospitality... I wish you all the best."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     {
@@ -3075,6 +3268,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_GARET, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdScriptWait(20);
+    // "Well, I guess we'd better get moving, too."
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 20);
     fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
@@ -3088,7 +3282,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdScriptWait(30);
     fdActorSetPos(ACTOR_TIED_UP_VILLAGER, 0, 0);
     fdActorSetPos(ACTOR_LOFT_MAYOR, 0, 0);
-    fdActorSetPos(ACTOR_LOFT_ESCORT, 0, 0);
+    fdActorSetPos(ACTOR_STRONGMAN_TYING_UP_THIEVES, 0, 0);
     fdActorSetPos(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 0, 0);
     fdActorSetPos(ACTOR_THIEF_LEADER, 0, 0);
     fdActorSetPos(ACTOR_FIRST_THIEF, 0, 0);
@@ -3166,7 +3360,7 @@ static LOG_ROOMS_A_STOP *scLogRoomsAFindStopAtPos(Sint32 *pos)
 
 // The stop linked to this one in the direction nearest requestedFacing, which is turned to that
 // link's heading; NULL when it has no link.
-static LOG_ROOMS_A_STOP *scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *node,
+static LOG_ROOMS_A_STOP *scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *stop,
                                                            Sint16           *requestedFacing)
 {
     LOG_ROOMS_A_STOP_CONNECTION *connection;
@@ -3179,7 +3373,7 @@ static LOG_ROOMS_A_STOP *scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *nod
 
     stopIndex         = -1;
     chosenFacing      = *requestedFacing;
-    connection        = node->connections;
+    connection        = stop->connections;
     nearestDifference = DEGtoANG(180);
     for (connectionIndex = 0; connectionIndex <= 2; connectionIndex++, connection++)
     {
@@ -3202,14 +3396,14 @@ static LOG_ROOMS_A_STOP *scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *nod
         }
     }
     if (stopIndex == -1)
-        return 0;
+        return NULL;
     *requestedFacing = chosenFacing;
     return &LogRoomsAStops[stopIndex];
 }
 
 // Whether the actor's destination, or where it stands when it has none, is within half a metatile
 // (8 pixels) of the stop at (x, z).
-static Sint32 scLogRoomsAIsWithinHalfMetatileOfStop(Sint32 x, Sint32 z, Sint32 id)
+static Bool scLogRoomsAIsWithinHalfMetatileOfStop(Sint32 x, Sint32 z, Sint32 id)
 {
     ACTOR *actor   = fdActorLookup(id);
     Sint32 targetX = actor->targetX;
@@ -3229,8 +3423,8 @@ static Sint32 scLogRoomsAIsWithinHalfMetatileOfStop(Sint32 x, Sint32 z, Sint32 i
     targetZ = FIXEDtoINT(targetZ - z);
     if (targetX * targetX + targetZ * targetZ
         <= (MAPGRID_METATILE_PIXELS / 2) * (MAPGRID_METATILE_PIXELS / 2))
-        return 1;
-    return 0;
+        return TRUE;
+    return FALSE;
 }
 
 // Whether the actor's destination, or where it stands when it has none, is within a metatile (16
@@ -3238,18 +3432,18 @@ static Sint32 scLogRoomsAIsWithinHalfMetatileOfStop(Sint32 x, Sint32 z, Sint32 i
 static Bool scLogRoomsAIsWithinMetatileOfStop(Sint32 x, Sint32 z, Sint32 id)
 {
     ACTOR *actor = fdActorLookup(id);
-    Sint32 ax;
-    Sint32 az;
+    Sint32 targetX;
+    Sint32 targetZ;
 
-    ax = actor->targetX;
-    if (ax == ACTOR_NO_TARGET)
-        ax = actor->x.fixed;
-    az = actor->targetZ;
-    if (az == ACTOR_NO_TARGET)
-        az = actor->z.fixed;
-    ax = FIXEDtoINT(ax - x);
-    az = FIXEDtoINT(az - z);
-    if (ax * ax + az * az <= MAPGRID_METATILE_PIXELS * MAPGRID_METATILE_PIXELS)
+    targetX = actor->targetX;
+    if (targetX == ACTOR_NO_TARGET)
+        targetX = actor->x.fixed;
+    targetZ = actor->targetZ;
+    if (targetZ == ACTOR_NO_TARGET)
+        targetZ = actor->z.fixed;
+    targetX = FIXEDtoINT(targetX - x);
+    targetZ = FIXEDtoINT(targetZ - z);
+    if (targetX * targetX + targetZ * targetZ <= MAPGRID_METATILE_PIXELS * MAPGRID_METATILE_PIXELS)
         return TRUE;
     return FALSE;
 }
@@ -3280,7 +3474,7 @@ static Sint32 scLogRoomsACheckStopBlocked(LOG_ROOMS_A_STOP *stop)
 // Sends the actor walking to the middle of the stop.
 static void scLogRoomsAMoveActorToStop(ACTOR *actor, LOG_ROOMS_A_STOP *stop)
 {
-    syFieldActorSetMoveTargetFX(actor, LOG_STOP_X(stop), 0, LOG_STOP_Z(stop));
+    scFieldActorSetMoveTargetFX(actor, LOG_STOP_X(stop), 0, LOG_STOP_Z(stop));
 }
 
 // Every tick of the chase in the guests' room, moves Ivan and the two suspects on from stop to stop
@@ -3291,8 +3485,8 @@ static void scLogRoomsAUpdateCorneringChase(void)
     ACTOR            *leader;
     ACTOR            *actor;
     FIELD_STATE      *state;
-    LOG_ROOMS_A_STOP *entry;
-    LOG_ROOMS_A_STOP *dest;
+    LOG_ROOMS_A_STOP *currentStop;
+    LOG_ROOMS_A_STOP *nextStop;
     Sint32            dx;
     Sint32            dz;
     Sint32            blocked;
@@ -3300,15 +3494,15 @@ static void scLogRoomsAUpdateCorneringChase(void)
     Sint16            facing;
     Sint16            facingDifference;
 
-    leader  = fdActorLookup(ACTOR_PARTY_LEADER);
-    blocked = 0;
-    state   = FieldStateWork;
+    leader      = fdActorLookup(ACTOR_PARTY_LEADER);
+    blocked     = 0;
+    state       = FieldStateWork;
 
     // Ivan runs ahead of the leader when the leader pushes toward him from close by, and otherwise
     // walks on the way he faces.
-    actor   = fdActorLookup(ACTOR_IVAN);
-    entry   = scLogRoomsAFindStopAtPos(&actor->x.fixed);
-    if (entry != NULL && actor->targetX == ACTOR_NO_TARGET)
+    actor       = fdActorLookup(ACTOR_IVAN);
+    currentStop = scLogRoomsAFindStopAtPos(&actor->x.fixed);
+    if (currentStop != NULL && actor->targetX == ACTOR_NO_TARGET)
     {
         dx     = actor->x.fixed - leader->x.fixed;
         dz     = actor->z.fixed - leader->z.fixed;
@@ -3333,10 +3527,10 @@ static void scLogRoomsAUpdateCorneringChase(void)
 #endif
             facing = actor->facing;
         }
-        dest = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-        if (scLogRoomsACheckStopBlocked(dest) == 0)
+        nextStop = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+        if (scLogRoomsACheckStopBlocked(nextStop) == 0)
         {
-            scLogRoomsAMoveActorToStop(actor, dest);
+            scLogRoomsAMoveActorToStop(actor, nextStop);
             fdActorSelectAnimation(actor, ANIM_WALK);
         }
         else
@@ -3348,9 +3542,9 @@ static void scLogRoomsAUpdateCorneringChase(void)
     // Each suspect tries a random turn of three sixteenths, the leader to either side and the thief
     // to either side or straight on, reckoned in 16.16 so that it wraps round. Where someone stands
     // he turns back, and with both ways taken he shakes his head.
-    actor = fdActorLookup(ACTOR_SUSPECTED_LEADER);
-    entry = scLogRoomsAFindStopAtPos(&actor->x.fixed);
-    if (entry != NULL && actor->targetX == ACTOR_NO_TARGET)
+    actor       = fdActorLookup(ACTOR_SUSPECTED_LEADER);
+    currentStop = scLogRoomsAFindStopAtPos(&actor->x.fixed);
+    if (currentStop != NULL && actor->targetX == ACTOR_NO_TARGET)
     {
         Uint32 turn = syRandomBelow(2);
         Sint32 currentFacing;
@@ -3358,12 +3552,12 @@ static void scLogRoomsAUpdateCorneringChase(void)
         turn          *= toFIXED(FACING_STEP * 6);
         currentFacing  = actor->facing;
         facing         = FIXEDtoINT(turn - toFIXED(FACING_STEP * 3)) + currentFacing;
-        dest           = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-        if (scLogRoomsACheckStopBlocked(dest) != 0)
+        nextStop       = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+        if (scLogRoomsACheckStopBlocked(nextStop) != 0)
         {
-            facing = actor->facing + DEGtoANG(180);
-            dest   = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-            if (scLogRoomsACheckStopBlocked(dest) == 0)
+            facing   = actor->facing + DEGtoANG(180);
+            nextStop = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+            if (scLogRoomsACheckStopBlocked(nextStop) == 0)
             {
                 fdActorSetAttachedEffect(ACTOR_SUSPECTED_LEADER, ATTACHED_EFFECT_ONCE);
                 goto leaderMoves;
@@ -3374,13 +3568,13 @@ static void scLogRoomsAUpdateCorneringChase(void)
         else
         {
         leaderMoves:
-            scLogRoomsAMoveActorToStop(actor, dest);
+            scLogRoomsAMoveActorToStop(actor, nextStop);
             fdActorSelectAnimation(actor, ANIM_WALK);
         }
     }
-    actor = fdActorLookup(ACTOR_SUSPECTED_THIEF);
-    entry = scLogRoomsAFindStopAtPos(&actor->x.fixed);
-    if (entry != NULL && actor->targetX == ACTOR_NO_TARGET)
+    actor       = fdActorLookup(ACTOR_SUSPECTED_THIEF);
+    currentStop = scLogRoomsAFindStopAtPos(&actor->x.fixed);
+    if (currentStop != NULL && actor->targetX == ACTOR_NO_TARGET)
     {
         Uint32 turn = syRandomBelow(3);
         Sint32 currentFacing;
@@ -3388,12 +3582,12 @@ static void scLogRoomsAUpdateCorneringChase(void)
         turn          *= toFIXED(FACING_STEP * 3);
         currentFacing  = actor->facing;
         facing         = FIXEDtoINT(turn - toFIXED(FACING_STEP * 3)) + currentFacing;
-        dest           = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-        if (scLogRoomsACheckStopBlocked(dest) != 0)
+        nextStop       = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+        if (scLogRoomsACheckStopBlocked(nextStop) != 0)
         {
-            facing = actor->facing + DEGtoANG(180);
-            dest   = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-            if (scLogRoomsACheckStopBlocked(dest) == 0)
+            facing   = actor->facing + DEGtoANG(180);
+            nextStop = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+            if (scLogRoomsACheckStopBlocked(nextStop) == 0)
             {
                 fdActorSetAttachedEffect(ACTOR_SUSPECTED_THIEF, ATTACHED_EFFECT_ONCE);
                 goto thiefMoves;
@@ -3404,7 +3598,7 @@ static void scLogRoomsAUpdateCorneringChase(void)
         else
         {
         thiefMoves:
-            scLogRoomsAMoveActorToStop(actor, dest);
+            scLogRoomsAMoveActorToStop(actor, nextStop);
             fdActorSelectAnimation(actor, ANIM_WALK);
         }
     }
@@ -3457,9 +3651,20 @@ static void scLogRoomsASpreadOutToCornerSuspects(void)
 }
 
 // clang-format off
-// A link: the stop it leads to and the heading toward it, kept as the facing's high byte. An unused link is LOG_STOP_NONE with heading 255.
-#define NO_CONNECTION {LOG_STOP_NONE, 255, {0, 0}}
-#define CONNECTION(stop, direction) {stop, (direction) >> 8, {0, 0}}
+// A link: the stop it leads to and the heading toward it, kept as the facing's high byte. An unused
+// link is LOG_STOP_NONE with heading 255.
+#define NO_CONNECTION  \
+    {                  \
+        LOG_STOP_NONE, \
+        255,           \
+        {0, 0}         \
+    }
+#define CONNECTION(stop, direction) \
+    {                               \
+        stop,                       \
+        (direction) >> 8,           \
+        {0, 0}                      \
+    }
 // The route network's stops, each with its links to the others.
 LOG_ROOMS_A_STOP LogRoomsAStops[LOG_STOP_COUNT] = {
     {4, 0, {0},
@@ -3541,7 +3746,8 @@ LOG_ROOMS_A_STOP LogRoomsAStops[LOG_STOP_COUNT] = {
 #undef CONNECTION
 #undef NO_CONNECTION
 
-// A beaten thief lying on the floor gasps twice, his sprite squashed and let go, then lies still for three seconds, over and over.
+// A beaten thief lying on the floor gasps twice, his sprite squashed and let go, then lies still
+// for three seconds, over and over.
 Sint32 LogRoomsABeatenThiefGasps[] = {
     SC_ADD(SW_SCALE_Y, (-toFIXED(1) / 16)),
     SC_ADD(SW_SCALE_X, (-toFIXED(1) / 256)),
@@ -3564,7 +3770,8 @@ Sint32 LogRoomsABeatenThiefGasps[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 LogRoomsAFirstThiefEntryScript[] = {
+// The leader's two men come in from the attic behind him and take their places beside him.
+Sint32 LogRoomsAFirstThiefComesIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 408),
     SC_SYNC,
@@ -3578,7 +3785,7 @@ Sint32 LogRoomsAFirstThiefEntryScript[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASecondThiefEntryScript[] = {
+Sint32 LogRoomsASecondThiefComesIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 408),
     SC_SYNC,
@@ -3590,7 +3797,9 @@ Sint32 LogRoomsASecondThiefEntryScript[] = {
     SC_END,
 };
 
-// The loft's walks once the thieves are beaten: the freed villager, and the thieves bound, go down the way to the room with the crate and are gone; the strongman and the mayor go round to the second and the first chest and come back from them.
+// The loft's walks once the thieves are beaten: the freed villager, and the thieves bound, go down
+// the way to the room with the crate and are gone; the strongman and the mayor go round to the
+// second and the first chest and come back from them.
 Sint32 LogRoomsAVillagerLeavesLoft[] = {
     SC_SPEED(0.8),
     SC_ANIMATION(ANIM_WALK),
@@ -3666,7 +3875,10 @@ Sint32 LogRoomsABackFromChests[] = {
     SC_END,
 };
 
-// The suspects' runs about the guests' room, named by the spot each ends at among the room's three beds: the head of each bed (z 632), its foot (z 696), beside the outer beds (x 72 and 264, z 648) and the room's two south corners. A Round run goes about the end of the outer bed, an Across run over the beds' row, an Along run past the feet of the beds. The suspects' timers number the spots (scLogRoomsASuspectsRunFromParty): the leader's 1 to 3 the heads and 4 to 6 the feet, west to east; the thief's 1 and 2 beside the west and east beds, 3 and 4 the south-west and south-east corners.
+// The suspects' runs about the guests' room, named by the spot each ends at among the room's three
+// beds: the head of each bed (z 632), its foot (z 696), beside the outer beds (x 72 and 264, z 648)
+// and the room's two south corners. A Round run goes about the end of the outer bed, an Across run
+// over the beds' row, an Along run past the feet of the beds.
 Sint32 LogRoomsASuspectToWestBedHead[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(104, 0, 632),
@@ -3837,19 +4049,32 @@ Sint32 LogRoomsASuspectAlongToSouthEastCorner[] = {
 
 SCENE_ENTRANCE LogRoomsAEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { LOG_ROOMS_A_FROM_VAULT_EAST_SOUTHEAST, CONDITION_ALWAYS, 192, 0, 220, FACING_NORTH, 0, 32, 0, 272, 240, 0 },
-    { LOG_ROOMS_A_FROM_VAULT_SOUTHEAST, CONDITION_ALWAYS, 432, 0, 254, FACING_NORTH, 0, 288, 0, 528, 272, 0 },
-    { LOG_ROOMS_A_FROM_VAULT_SOUTHWEST, CONDITION_ALWAYS, 720, 0, 782, FACING_NORTH, 0, 432, 576, 800, 800, 0 },
-    { LOG_ROOMS_A_FROM_VAULT_EAST, CONDITION_ALWAYS, 624, 0, 236, FACING_NORTH, 0, 560, 32, 848, 256, 0 },
-    { LOG_ROOMS_A_FROM_VAULT_NORTH_NORTHEAST, CONDITION_ALWAYS, 144, 0, 492, FACING_NORTH, 0, 16, 288, 256, 512, 0 },
-    { LOG_ROOMS_A_FROM_VAULT_NORTHWEST, CONDITION_ALWAYS, 416, 0, 526, FACING_NORTH, 0, 320, 288, 592, 544, 0 },
-    { LOG_ROOMS_A_INN_FROM_INN_UPSTAIRS, CONDITION_ALWAYS, 744, 0, 640, FACING_SOUTH, 0, 432, 576, 800, 800, 0 },
-    { LOG_ROOMS_A_INN_UPSTAIRS_FROM_INN, CONDITION_ALWAYS, 358, 0, 632, FACING_SOUTH, 0, 32, 576, 400, 776, 0 },
-    { LOG_ROOMS_A_FROM_VAULT_WEST, CONDITION_ALWAYS, 648, 0, 424, FACING_SOUTH, 0, 560, 320, 800, 480, 0 },
-    { LOG_ROOMS_A_CRATE_ROOM_FROM_LOFT, CONDITION_ALWAYS, 704, 0, 408, FACING_WEST, 0, 560, 320, 800, 480, 0 },
-    { LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM, CONDITION_ALWAYS, 768, 0, 408, FACING_EAST, 0, 712, 288, 952, 496, 0 },
-    { LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES, CONDITION_ALWAYS, 792, 0, 432, FACING_NORTH, 0, 712, 288, 952, 496, 0 },
-    { LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED, CONDITION_ALWAYS, 792, 0, 432, FACING_NORTH, 0, 712, 288, 952, 496, 0 },
+    { LOG_ROOMS_A_FROM_VAULT_EAST_SOUTHEAST, CONDITION_ALWAYS,
+      192, 0, 220, FACING_NORTH, 0, 32, 0, 272, 240, 0 },
+    { LOG_ROOMS_A_FROM_VAULT_SOUTHEAST, CONDITION_ALWAYS,
+      432, 0, 254, FACING_NORTH, 0, 288, 0, 528, 272, 0 },
+    { LOG_ROOMS_A_FROM_VAULT_SOUTHWEST, CONDITION_ALWAYS,
+      720, 0, 782, FACING_NORTH, 0, 432, 576, 800, 800, 0 },
+    { LOG_ROOMS_A_FROM_VAULT_EAST, CONDITION_ALWAYS,
+      624, 0, 236, FACING_NORTH, 0, 560, 32, 848, 256, 0 },
+    { LOG_ROOMS_A_FROM_VAULT_NORTH_NORTHEAST, CONDITION_ALWAYS,
+      144, 0, 492, FACING_NORTH, 0, 16, 288, 256, 512, 0 },
+    { LOG_ROOMS_A_FROM_VAULT_NORTHWEST, CONDITION_ALWAYS,
+      416, 0, 526, FACING_NORTH, 0, 320, 288, 592, 544, 0 },
+    { LOG_ROOMS_A_INN_FROM_INN_UPSTAIRS, CONDITION_ALWAYS,
+      744, 0, 640, FACING_SOUTH, 0, 432, 576, 800, 800, 0 },
+    { LOG_ROOMS_A_INN_UPSTAIRS_FROM_INN, CONDITION_ALWAYS,
+      358, 0, 632, FACING_SOUTH, 0, 32, 576, 400, 776, 0 },
+    { LOG_ROOMS_A_FROM_VAULT_WEST, CONDITION_ALWAYS,
+      648, 0, 424, FACING_SOUTH, 0, 560, 320, 800, 480, 0 },
+    { LOG_ROOMS_A_CRATE_ROOM_FROM_LOFT, CONDITION_ALWAYS,
+      704, 0, 408, FACING_WEST, 0, 560, 320, 800, 480, 0 },
+    { LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM, CONDITION_ALWAYS,
+      768, 0, 408, FACING_EAST, 0, 712, 288, 952, 496, 0 },
+    { LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES, CONDITION_ALWAYS,
+      792, 0, 432, FACING_NORTH, 0, 712, 288, 952, 496, 0 },
+    { LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED, CONDITION_ALWAYS,
+      792, 0, 432, FACING_NORTH, 0, 712, 288, 952, 496, 0 },
     { SCENE_TABLE_END },
 };
 
@@ -3912,7 +4137,8 @@ ACTOR_PLACE LogRoomsAActorPlacements[] = {
         664, 0, 632, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         696, 0, 696, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_LONG_DARK_HAIR, FLAG_VAULT_THIEVES_ATTACKED, MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_LONG_DARK_HAIR, FLAG_VAULT_THIEVES_ATTACKED,
+        MOVEMENT_TYPE_STAND,
         104, 0, 696, FACING_EAST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_PERSON_IN_PURPLE, FLAG_VAULT_THIEVES_ATTACKED, MOVEMENT_TYPE_STAND,
         200, 0, 680, FACING_SOUTH, TALK_FACING_PARTY, 0),
@@ -3960,95 +4186,161 @@ CUE LogRoomsACues[] = {
     { CUE_EXIT, 4, CONDITION_ALWAYS, LOG_ROOMS_A_TO_VAULT_EAST },
     { CUE_EXIT, 5, CONDITION_ALWAYS, LOG_ROOMS_A_TO_VAULT_NORTH_NORTHEAST },
     { CUE_EXIT, 6, CONDITION_ALWAYS, LOG_ROOMS_A_TO_VAULT_NORTHWEST },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_GUESTS_ROOM_STAIRS, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsALeaveGuestsRoom) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_GUESTS_ROOM_STAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsALeaveGuestsRoom) },
     { CUE_EXIT, 8, CONDITION_ALWAYS, LOG_ROOMS_A_INN_TO_INN_UPSTAIRS },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_GUESTS_ROOM, IF_FLAG_SET(FLAG_VAULT_IVAN_JOINED_ROD_SEARCH), SCRIPT_REF(scLogRoomsAApproachSuspects) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 1, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 2, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 3, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 4, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 5, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 6, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LAST_SUSPECT_ROUTE, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_GUESTS_ROOM_DOOR, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsADiscussSuspiciousGuests) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_CORNERING_START, IF_FLAG_SET(FLAG_VAULT_SUSPECTS_APPROACHED), SCRIPT_REF(scLogRoomsAStartCorneringSuspects) },
-    { CUE_RAISED, LOG_ROOMS_A_LEADER_CORNERED, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadCorneredSuspectsMinds) },
-    { CUE_RAISED, LOG_ROOMS_A_THIEF_CORNERED, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadCorneredSuspectsMinds) },
-    { CUE_RAISED, LOG_ROOMS_A_BOTH_CORNERED, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadCorneredSuspectsMinds) },
-    { CUE_RAISED, FIELD_RAISED_CUE_MENUS, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAGaretHasNoTimeForMenu) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_IN, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAEnterLoft) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_LOG_ROOMS_A_ATTIC_FLOOR_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAJumpAcrossHoleInAtticFloor) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_GUESTS_ROOM,
+      IF_FLAG_SET(FLAG_VAULT_IVAN_JOINED_ROD_SEARCH), SCRIPT_REF(scLogRoomsAApproachSuspects) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE,
+      IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 1,
+      IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 2,
+      IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 3,
+      IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 4,
+      IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 5,
+      IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_SUSPECT_ROUTE + 6,
+      IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LAST_SUSPECT_ROUTE,
+      IF_FLAG_SET(FLAG_SUSPECTS_FLEEING), SCRIPT_REF(scLogRoomsASuspectsRunFromParty) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_GUESTS_ROOM_DOOR, IF_FLAG_SET(FLAG_SUSPECTS_FLEEING),
+      SCRIPT_REF(scLogRoomsADiscussSuspiciousGuests) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_CORNERING_START,
+      IF_FLAG_SET(FLAG_VAULT_SUSPECTS_APPROACHED), SCRIPT_REF(scLogRoomsAStartCorneringSuspects) },
+    { CUE_RAISED, LOG_ROOMS_A_LEADER_CORNERED, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadCorneredSuspectsMinds) },
+    { CUE_RAISED, LOG_ROOMS_A_THIEF_CORNERED, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadCorneredSuspectsMinds) },
+    { CUE_RAISED, LOG_ROOMS_A_BOTH_CORNERED, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadCorneredSuspectsMinds) },
+    { CUE_RAISED, FIELD_RAISED_CUE_MENUS, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAGaretHasNoTimeForMenu) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_IN, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAEnterLoft) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_LOG_ROOMS_A_ATTIC_FLOOR_HOLE, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAJumpAcrossHoleInAtticFloor) },
     { CUE_TALK, ACTOR_IVAN, IF_FLAG_SET(FLAG_VAULT_CORNERING_SUSPECTS), 0 },
     { CUE_TALK, ACTOR_IVAN, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAMeetIvan) },
     { CUE_TALK, ACTOR_GEM_OWNER, CONDITION_ALWAYS, MSGNO(MsgVaultThisRockWasBlownHereAll) },
     { CUE_TALK, ACTOR_GEM_OWNERS_WIFE, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkAboutRocks) },
-    { CUE_TALK, ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR, CONDITION_ALWAYS, MSGNO(MsgVaultMyNeighborCreepsMeOutHe) },
-    { CUE_TALK, ACTOR_BOY_ASKING_ABOUT_TRAVEL, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsABoyAsksAboutTravel) },
+    { CUE_TALK, ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR, CONDITION_ALWAYS,
+      MSGNO(MsgVaultMyNeighborCreepsMeOutHe) },
+    { CUE_TALK, ACTOR_BOY_ASKING_ABOUT_TRAVEL, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsABoyAsksAboutTravel) },
     { CUE_TALK, ACTOR_GRANDPA, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkAboutMissingThings) },
-    { CUE_TALK, ACTOR_GRANDPAS_WIFE, CONDITION_ALWAYS, MSGNO(MsgVaultEverSinceTheEruptionGrandpaKeeps) },
-    { CUE_TALK, ACTOR_BOY_WISHING_TO_BE_OLDER, FLAG_VAULT_IVAN_JOINED_ROD_SEARCH, MSGNO(MsgVaultICouldHelpIvanIfI) },
-    { CUE_TALK, ACTOR_BOY_WISHING_TO_BE_OLDER, CONDITION_ALWAYS, MSGNO(MsgVaultYoureHelpingIvanYouDontLook) },
-    { CUE_TALK, ACTOR_GIRL_TELLING_A_SECRET, FLAG_VAULT_IVAN_JOINED_ROD_SEARCH, SCRIPT_REF(scLogRoomsAOfferIvansSecret) },
-    { CUE_TALK, ACTOR_GIRL_TELLING_A_SECRET, CONDITION_ALWAYS, MSGNO(MsgVaultSinceYoureHelpingIvanIllTell) },
+    { CUE_TALK, ACTOR_GRANDPAS_WIFE, CONDITION_ALWAYS,
+      MSGNO(MsgVaultEverSinceTheEruptionGrandpaKeeps) },
+    { CUE_TALK, ACTOR_BOY_WISHING_TO_BE_OLDER, FLAG_VAULT_IVAN_JOINED_ROD_SEARCH,
+      MSGNO(MsgVaultICouldHelpIvanIfI) },
+    { CUE_TALK, ACTOR_BOY_WISHING_TO_BE_OLDER, CONDITION_ALWAYS,
+      MSGNO(MsgVaultYoureHelpingIvanYouDontLook) },
+    { CUE_TALK, ACTOR_GIRL_TELLING_A_SECRET, FLAG_VAULT_IVAN_JOINED_ROD_SEARCH,
+      SCRIPT_REF(scLogRoomsAOfferIvansSecret) },
+    { CUE_TALK, ACTOR_GIRL_TELLING_A_SECRET, CONDITION_ALWAYS,
+      MSGNO(MsgVaultSinceYoureHelpingIvanIllTell) },
     { CUE_TALK, ACTOR_MAYOR, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAMayorAsksHelpForIvan) },
-    { CUE_TALK, ACTOR_MAYORS_WIFE, FLAG_VAULT_IVAN_JOINED_ROD_SEARCH, MSGNO(MsgVaultMyHusbandTheMayorCantBelieve) },
+    { CUE_TALK, ACTOR_MAYORS_WIFE, FLAG_VAULT_IVAN_JOINED_ROD_SEARCH,
+      MSGNO(MsgVaultMyHusbandTheMayorCantBelieve) },
     { CUE_TALK, ACTOR_MAYORS_WIFE, CONDITION_ALWAYS, MSGNO(MsgVaultReallyYoureGoingToHelpIvan) },
-    { CUE_TALK, ACTOR_GIRL_AT_THE_INN, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAWarnAboutThreeStrangers) },
-    { CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkToWeaponMerchant) },
-    { CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkToArmorMerchant) },
+    { CUE_TALK, ACTOR_GIRL_AT_THE_INN, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAWarnAboutThreeStrangers) },
+    { CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsATalkToWeaponMerchant) },
+    { CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsATalkToArmorMerchant) },
     { CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkToItemMerchant) },
     { CUE_TALK, ACTOR_INN_STAFF, CONDITION_ALWAYS, MSGNO(MsgVaultTheGuestsUpstairsWerentInTheir) },
     { CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkToInnkeeper) },
     { CUE_TALK, ACTOR_SUSPECTED_LEADER, IF_FLAG_SET(FLAG_VAULT_CORNERING_SUSPECTS), 0 },
     { CUE_TALK, ACTOR_SUSPECTED_THIEF, IF_FLAG_SET(FLAG_VAULT_CORNERING_SUSPECTS), 0 },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSPECTED_LEADER, IF_FLAG_SET(FLAG_VAULT_CORNERING_SUSPECTS), 0 },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSPECTED_THIEF, IF_FLAG_SET(FLAG_VAULT_CORNERING_SUSPECTS), 0 },
-    { CUE_TALK, ACTOR_SUSPECTED_LEADER, FLAG_VAULT_SUSPECTS_MIND_READ, MSGNO(MsgVaultThatKidIvanHeCreepsMe) },
-    { CUE_TALK, ACTOR_SUSPECTED_THIEF, FLAG_VAULT_SUSPECTS_MIND_READ, MSGNO(MsgVaultWeHaventDoneAnythingYoureA) },
-    { CUE_TALK, ACTOR_SUSPECTED_LEADER, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASuspectedLeaderDodges) },
-    { CUE_TALK, ACTOR_SUSPECTED_THIEF, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASuspectedThiefDodges) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GEM_OWNER, CONDITION_ALWAYS, MSGNO(MsgVaultTheOtherSparklingRocksAllCrumbled) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GEM_OWNERS_WIFE, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadGemOwnersWifesMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR, CONDITION_ALWAYS, MSGNO(MsgVaultHeyMaybeMyNeighborIsThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_ASKING_ABOUT_TRAVEL, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadBoysMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GRANDPA, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadGrandpasMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GRANDPAS_WIFE, CONDITION_ALWAYS, MSGNO(MsgVaultYouNeverBoughtMeAnythingWorth) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_WISHING_TO_BE_OLDER, CONDITION_ALWAYS, MSGNO(MsgVaultTheseGuysLookReliableIGuess) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_TELLING_A_SECRET, CONDITION_ALWAYS, MSGNO(MsgVaultIWonderWhatSortOfThing) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAYOR, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadMayorMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAYORS_WIFE, CONDITION_ALWAYS, MSGNO(MsgVaultMaybeTheyllFindOurStolenFamily) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_AT_THE_INN, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadInnGirlsMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgVaultAllOurBestWeaponsWereStolen) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgVaultIWonderIfTheyLeftUs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgVaultHahhWereSureToSeeA) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_STAFF, CONDITION_ALWAYS, MSGNO(MsgVaultItWouldBeAwfulIfOur) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgVaultThatVolcanoCostUsALot) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_SUSPECTED_LEADER, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASuspectedLeaderDodges) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_SUSPECTED_THIEF, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASuspectedThiefDodges) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CRATE, FLAG_VAULT_CRATE_MOVED, SCRIPT_REF(scLogRoomsACheckCrateMoved) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LOG_ROOMS_A_INN_BARREL, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASearchEmptyBarrel) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_LOG_ROOMS_A_JAR, FLAG_LOG_ROOMS_A_JAR_COINS, FIND_COINS(7) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_BARREL, FLAG_LOG_ROOMS_A_BARREL_COINS, FIND_COINS(4) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LOG_ROOMS_A_SECOND_BARREL, FLAG_LOG_ROOMS_A_BARREL_SLEEP_BOMB, FIND_ITEM(ITEM_SLEEP_BOMB) },
-    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_LOG_ROOMS_A_WOODEN_BOX, FLAG_LOG_ROOMS_A_BOX_MINT, FIND_ITEM(ITEM_MINT) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_LOG_ROOMS_A_HISTORY_BOOKCASE, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgVaultTheresABookEntitledHistoryOf)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_LOG_ROOMS_A_GEMS_BOOKCASE, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgVaultTheresABookEntitledGemsOf)) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSPECTED_LEADER,
+      IF_FLAG_SET(FLAG_VAULT_CORNERING_SUSPECTS), 0 },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSPECTED_THIEF,
+      IF_FLAG_SET(FLAG_VAULT_CORNERING_SUSPECTS), 0 },
+    { CUE_TALK, ACTOR_SUSPECTED_LEADER, FLAG_VAULT_SUSPECTS_MIND_READ,
+      MSGNO(MsgVaultThatKidIvanHeCreepsMe) },
+    { CUE_TALK, ACTOR_SUSPECTED_THIEF, FLAG_VAULT_SUSPECTS_MIND_READ,
+      MSGNO(MsgVaultWeHaventDoneAnythingYoureA) },
+    { CUE_TALK, ACTOR_SUSPECTED_LEADER, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsASuspectedLeaderDodges) },
+    { CUE_TALK, ACTOR_SUSPECTED_THIEF, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsASuspectedThiefDodges) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GEM_OWNER, CONDITION_ALWAYS,
+      MSGNO(MsgVaultTheOtherSparklingRocksAllCrumbled) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GEM_OWNERS_WIFE, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadGemOwnersWifesMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR,
+      CONDITION_ALWAYS, MSGNO(MsgVaultHeyMaybeMyNeighborIsThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_ASKING_ABOUT_TRAVEL, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadBoysMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GRANDPA, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadGrandpasMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GRANDPAS_WIFE, CONDITION_ALWAYS,
+      MSGNO(MsgVaultYouNeverBoughtMeAnythingWorth) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_WISHING_TO_BE_OLDER, CONDITION_ALWAYS,
+      MSGNO(MsgVaultTheseGuysLookReliableIGuess) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_TELLING_A_SECRET, CONDITION_ALWAYS,
+      MSGNO(MsgVaultIWonderWhatSortOfThing) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAYOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadMayorMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAYORS_WIFE, CONDITION_ALWAYS,
+      MSGNO(MsgVaultMaybeTheyllFindOurStolenFamily) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_AT_THE_INN, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadInnGirlsMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgVaultAllOurBestWeaponsWereStolen) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgVaultIWonderIfTheyLeftUs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgVaultHahhWereSureToSeeA) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_STAFF, CONDITION_ALWAYS,
+      MSGNO(MsgVaultItWouldBeAwfulIfOur) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS,
+      MSGNO(MsgVaultThatVolcanoCostUsALot) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_SUSPECTED_LEADER,
+      CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASuspectedLeaderDodges) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_SUSPECTED_THIEF,
+      CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASuspectedThiefDodges) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CRATE, FLAG_VAULT_CRATE_MOVED,
+      SCRIPT_REF(scLogRoomsACheckCrateMoved) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LOG_ROOMS_A_INN_BARREL, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsASearchEmptyBarrel) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_LOG_ROOMS_A_JAR, FLAG_LOG_ROOMS_A_JAR_COINS,
+      FIND_COINS(7) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_BARREL,
+      FLAG_LOG_ROOMS_A_BARREL_COINS, FIND_COINS(4) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LOG_ROOMS_A_SECOND_BARREL,
+      FLAG_LOG_ROOMS_A_BARREL_SLEEP_BOMB, FIND_ITEM(ITEM_SLEEP_BOMB) },
+    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_LOG_ROOMS_A_WOODEN_BOX,
+      FLAG_LOG_ROOMS_A_BOX_MINT, FIND_ITEM(ITEM_MINT) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_LOG_ROOMS_A_HISTORY_BOOKCASE, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgVaultTheresABookEntitledHistoryOf)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_LOG_ROOMS_A_GEMS_BOOKCASE, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgVaultTheresABookEntitledGemsOf)) },
     { CUE_TABLE_END },
 };
 
 CUE LogRoomsALoftCues[] = {
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_OUT, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsALeaveLoft) },
-    { CUE_TALK, ACTOR_TIED_UP_VILLAGER, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAFreeVillagerAndFightThieves) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_OUT, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsALeaveLoft) },
+    { CUE_TALK, ACTOR_TIED_UP_VILLAGER, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAFreeVillagerAndFightThieves) },
     { CUE_TALK, ACTOR_FIRST_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASearchEmptyChest) },
     { CUE_TALK, ACTOR_SECOND_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASearchEmptyChest) },
     { CUE_TALK, ACTOR_THIRD_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsASearchEmptyChest) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TIED_UP_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgVaultAhhHelpMe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TIED_UP_VILLAGER, CONDITION_ALWAYS,
+      MSGNO(MsgVaultAhhHelpMe) },
     { CUE_TABLE_END },
 };
 
 CUE LogRoomsACuesAfterThieves[] = {
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LOG_ROOMS_A_INN_BARREL, CONDITION_ALWAYS, SCRIPT_REF(scVaultFindBone) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LOG_ROOMS_A_INN_BARREL, CONDITION_ALWAYS,
+      SCRIPT_REF(scVaultFindBone) },
     { CUE_EXIT, 1, CONDITION_ALWAYS, LOG_ROOMS_A_TO_VAULT_EAST_SOUTHEAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LOG_ROOMS_A_TO_VAULT_SOUTHEAST },
     { CUE_EXIT, 3, CONDITION_ALWAYS, LOG_ROOMS_A_TO_VAULT_SOUTHWEST },
@@ -4057,52 +4349,84 @@ CUE LogRoomsACuesAfterThieves[] = {
     { CUE_EXIT, 6, CONDITION_ALWAYS, LOG_ROOMS_A_TO_VAULT_NORTHWEST },
     { CUE_EXIT, 7, CONDITION_ALWAYS, LOG_ROOMS_A_INN_UPSTAIRS_TO_INN },
     { CUE_EXIT, 8, CONDITION_ALWAYS, LOG_ROOMS_A_INN_TO_INN_UPSTAIRS },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_IN, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAEnterLoft) },
-    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_OUT, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsALeaveLoft) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_IN, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAEnterLoft) },
+    { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_OUT, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsALeaveLoft) },
     { CUE_TALK, ACTOR_GEM_OWNER, CONDITION_ALWAYS, MSGNO(MsgVaultICanSleepWellNowThat) },
     { CUE_TALK, ACTOR_GEM_OWNERS_WIFE, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkAboutRocks) },
-    { CUE_TALK, ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAAskWhetherThievesCameFromLunpa) },
-    { CUE_TALK, ACTOR_BOY_ASKING_ABOUT_TRAVEL, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsABoyWorriesAboutFather) },
+    { CUE_TALK, ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAAskWhetherThievesCameFromLunpa) },
+    { CUE_TALK, ACTOR_BOY_ASKING_ABOUT_TRAVEL, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsABoyWorriesAboutFather) },
     { CUE_TALK, ACTOR_GRANDPA, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkAboutMissingThings) },
     { CUE_TALK, ACTOR_GRANDPAS_WIFE, CONDITION_ALWAYS, MSGNO(MsgVaultJustAsIThoughtNothingWas) },
-    { CUE_TALK, ACTOR_BOY_WISHING_TO_BE_OLDER, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAAskAboutDefeatingThieves) },
-    { CUE_TALK, ACTOR_GIRL_TELLING_A_SECRET, CONDITION_ALWAYS, MSGNO(MsgVaultIvanLearnedALotByTalking) },
+    { CUE_TALK, ACTOR_BOY_WISHING_TO_BE_OLDER, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAAskAboutDefeatingThieves) },
+    { CUE_TALK, ACTOR_GIRL_TELLING_A_SECRET, CONDITION_ALWAYS,
+      MSGNO(MsgVaultIvanLearnedALotByTalking) },
     { CUE_TALK, ACTOR_MAYOR, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAMayorGivesWaterOfLife) },
     { CUE_TALK, ACTOR_MAYORS_WIFE, CONDITION_ALWAYS, MSGNO(MsgVaultYoureThePersonWhoGotOur) },
-    { CUE_TALK, ACTOR_GIRL_AT_THE_INN, FLAG_VAULT_LEADER_BESIDE_BONE, SCRIPT_REF(scLogRoomsAOfferBones) },
-    { CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkToWeaponMerchant) },
-    { CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkToArmorMerchant) },
+    { CUE_TALK, ACTOR_GIRL_AT_THE_INN, FLAG_VAULT_LEADER_BESIDE_BONE,
+      SCRIPT_REF(scLogRoomsAOfferBones) },
+    { CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsATalkToWeaponMerchant) },
+    { CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsATalkToArmorMerchant) },
     { CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkToItemMerchant) },
     { CUE_TALK, ACTOR_INN_STAFF, CONDITION_ALWAYS, MSGNO(MsgVaultImShockedThoseGuestsOfOurs) },
     { CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsATalkToInnkeeper) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GEM_OWNER, CONDITION_ALWAYS, MSGNO(MsgVaultEverybodysAfterMyRockTheyWant) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GEM_OWNERS_WIFE, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadGemOwnersWifesMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR, CONDITION_ALWAYS, MSGNO(MsgVaultTheReasonLunpaTurnedBadIs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_ASKING_ABOUT_TRAVEL, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadBoysMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GRANDPA, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadGrandpasMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GRANDPAS_WIFE, CONDITION_ALWAYS, MSGNO(MsgVaultIWishIHadSomethingWorth) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_WISHING_TO_BE_OLDER, CONDITION_ALWAYS, MSGNO(MsgVaultWhenIGrowUpIWant) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_TELLING_A_SECRET, CONDITION_ALWAYS, MSGNO(MsgVaultIWishIHadWingsLike) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAYOR, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadMayorMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAYORS_WIFE, CONDITION_ALWAYS, MSGNO(MsgVaultImSoRelievedNowThatWe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_AT_THE_INN, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsAReadInnGirlsMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgVaultMyWeaponsWereFoundInThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgVaultItMustBeSnowingUpIn) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgVaultWhyAreThesePeopleSoAnxious) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_STAFF, CONDITION_ALWAYS, MSGNO(MsgVaultWhoCouldHaveKnownTheyWere) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgVaultOfCourseIAlwaysSuspectedThey) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_LOG_ROOMS_A_JAR, FLAG_LOG_ROOMS_A_JAR_COINS, FIND_COINS(7) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_BARREL, FLAG_LOG_ROOMS_A_BARREL_COINS, FIND_COINS(4) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LOG_ROOMS_A_SECOND_BARREL, FLAG_LOG_ROOMS_A_BARREL_SLEEP_BOMB, FIND_ITEM(ITEM_SLEEP_BOMB) },
-    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_LOG_ROOMS_A_WOODEN_BOX, FLAG_LOG_ROOMS_A_BOX_MINT, FIND_ITEM(ITEM_MINT) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_LOG_ROOMS_A_HISTORY_BOOKCASE, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgVaultTheresABookEntitledHistoryOf)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_LOG_ROOMS_A_GEMS_BOOKCASE, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgVaultTheresABookEntitledGemsOf)) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GEM_OWNER, CONDITION_ALWAYS,
+      MSGNO(MsgVaultEverybodysAfterMyRockTheyWant) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GEM_OWNERS_WIFE, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadGemOwnersWifesMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_SUSPECTING_THE_NEIGHBOR,
+      CONDITION_ALWAYS, MSGNO(MsgVaultTheReasonLunpaTurnedBadIs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_ASKING_ABOUT_TRAVEL, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadBoysMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GRANDPA, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadGrandpasMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GRANDPAS_WIFE, CONDITION_ALWAYS,
+      MSGNO(MsgVaultIWishIHadSomethingWorth) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_WISHING_TO_BE_OLDER, CONDITION_ALWAYS,
+      MSGNO(MsgVaultWhenIGrowUpIWant) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_TELLING_A_SECRET, CONDITION_ALWAYS,
+      MSGNO(MsgVaultIWishIHadWingsLike) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAYOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadMayorMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAYORS_WIFE, CONDITION_ALWAYS,
+      MSGNO(MsgVaultImSoRelievedNowThatWe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_AT_THE_INN, CONDITION_ALWAYS,
+      SCRIPT_REF(scLogRoomsAReadInnGirlsMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgVaultMyWeaponsWereFoundInThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgVaultItMustBeSnowingUpIn) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgVaultWhyAreThesePeopleSoAnxious) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_STAFF, CONDITION_ALWAYS,
+      MSGNO(MsgVaultWhoCouldHaveKnownTheyWere) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS,
+      MSGNO(MsgVaultOfCourseIAlwaysSuspectedThey) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_LOG_ROOMS_A_JAR, FLAG_LOG_ROOMS_A_JAR_COINS,
+      FIND_COINS(7) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LOG_ROOMS_A_FIRST_BARREL,
+      FLAG_LOG_ROOMS_A_BARREL_COINS, FIND_COINS(4) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LOG_ROOMS_A_SECOND_BARREL,
+      FLAG_LOG_ROOMS_A_BARREL_SLEEP_BOMB, FIND_ITEM(ITEM_SLEEP_BOMB) },
+    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_LOG_ROOMS_A_WOODEN_BOX,
+      FLAG_LOG_ROOMS_A_BOX_MINT, FIND_ITEM(ITEM_MINT) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_LOG_ROOMS_A_HISTORY_BOOKCASE, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgVaultTheresABookEntitledHistoryOf)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_LOG_ROOMS_A_GEMS_BOOKCASE, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgVaultTheresABookEntitledGemsOf)) },
     { CUE_TABLE_END },
 };
 // clang-format on
 
-// The suspected leader's runs when the party talks to him, by his timer: on round the beds, from
-// the heads' row eastward, or back the other way.
+// The suspected leader's runs when the party talks to him, by his scriptParameter: on round the
+// beds, from the heads' row eastward, or back the other way.
 Sint32 *LogRoomsALeaderRunsOn[] = {
     LogRoomsASuspectToMiddleBedHead,
     LogRoomsASuspectToEastBedHead,
@@ -4121,7 +4445,8 @@ Sint32 *LogRoomsALeaderRunsBack[] = {
 };
 
 // The suspected thief's runs when the party talks to him, four to a row:
-// scLogRoomsASuspectedThiefDodges picks the row by which way he is pushed and the run by his timer.
+// scLogRoomsASuspectedThiefDodges picks the row by which way he is pushed and the run by his
+// scriptParameter.
 Sint32 *LogRoomsAThiefRuns[] = {
     LogRoomsASuspectAcrossToEastOfBeds,
     LogRoomsASuspectToSouthEastCorner,

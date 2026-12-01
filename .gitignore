@@ -2,6 +2,7 @@
 *.gba
 out/
 tools/out/
+/tools/alchemy-gcc/
 /tools/compile_flags.txt
 /roms
 # Book 1's converted maps (tools/gs-book1/convert_maps.py)

@@ -101,7 +101,7 @@ typedef void (*TILEMAP_CONVERT_FN)(void *dest, const void *src, const void *save
 
 // Unused: gives each map metatile whose metatile tiles are number 0xfff (a placeholder) a number of
 // its own, counting up from 0 in map order.
-UNUSED void  fdTileMapNumDummyMetatileTiles(void)
+UNUSED void  fdTileMapNumberPlaceholderMetatileTiles(void)
 {
     Uint32 *metatile        = (Uint32 *)MapGridMetatileBuffer;
     Uint32  remaining       = MAPGRID_SIZE * MAPGRID_SIZE;
@@ -110,15 +110,15 @@ UNUSED void  fdTileMapNumDummyMetatileTiles(void)
 
     for (; remaining != 0; remaining--)
     {
-        Uint32 value           = *metatile++;
-        Uint32 metatileTilesId = value & mask;
+        Uint32 word            = *metatile++;
+        Uint32 metatileTilesId = word & mask;
 
         if (metatileTilesId == mask)
         {
             if (nextPlaceholder != metatileTilesId)
                 nextPlaceholder++;
-            value        = value + nextPlaceholder - metatileTilesId;
-            metatile[-1] = value;
+            word         = word + nextPlaceholder - metatileTilesId;
+            metatile[-1] = word;
         }
     }
 }
@@ -195,24 +195,22 @@ typedef struct MAP_LAYER
 } MAP_LAYER;
 
 // A layout's header: the camera's bounds, the layers' priorities, tile bases and setup, and the
-// offsets of its packed tiles, shapes, tilemap, tileset animation, blend script and treasure spots.
+// offsets from the header's start of its packed tiles, shapes, tilemap, tileset animation, blend
+// script and treasure spots (packed for syDecompressTaggedLZ, except markers which are read in
+// place).
 typedef struct MAP_HEADER
 {
-    // The camera's bounds in 8-pixel tiles: left, top, right and bottom.
-    Uint8     cameraBounds[4];
-    // Each layer's BG priority, 1 to 3; 0 leaves the layer off.
-    Uint8     priority[3];
-    Uint8     charBase[3]; // each layer's BG char block
-    Uint16    reserved;    // 0 in every layout of both games; nothing reads it
+    Uint8     cameraBounds[4]; // camera bounds in 8-pixel tiles: left, top, right, bottom
+    Uint8     priority[3];     // each layer's BG priority, 1 to 3; 0 leaves the layer off
+    Uint8     charBase[3];     // each layer's BG char block
+    Uint16    reserved;        // 0 in every layout of both games; nothing reads it
     MAP_LAYER layers[3];
-    // Offsets from the header's start, of data packed for syDecompressTaggedLZ but for the treasure
-    // spots, which are read in place. the metatile tiles, staged and unpacked into MetatileTiles
-    Sint32    metatileTiles;
-    Sint32    shapes;    // the shapes, into RamMapGridShapes
-    Sint32    metatiles; // the metatiles, into RamMapGridMetatileBuffer
-    Sint32    animation; // the tileset animation script, or 0 for none
-    Sint32    blend;     // the blend script, or 0 for none
-    Sint32    markers;   // the chests and Psynergy stones (fdPlaceTreasureSpots)
+    Sint32    metatileTiles;   // metatile tiles, staged and unpacked into MetatileTiles
+    Sint32    shapes;          // the shapes, into RamMapGridShapes
+    Sint32    metatiles;       // the metatiles, into RamMapGridMetatileBuffer
+    Sint32    animation;       // the tileset animation script, or 0 for none
+    Sint32    blend;           // the blend script, or 0 for none
+    Sint32    markers;         // the chests and Psynergy stones (fdPlaceTreasureSpots)
 } MAP_HEADER;
 
 // One of a layout's resources, from its row of MapsWork.
@@ -221,7 +219,7 @@ typedef struct MAP_HEADER
 // Loads layout index from MapsWork: its metatile tiles, shapes, metatiles, tileset animations,
 // blend script and treasure spots; sets up the three background layers' origins, parallax and wrap
 // from the layout header; loads the palette and tile graphics unless FLAG_KEEP_LAYER_GRAPHICS says
-// they are loaded; and starts the layer scrolling.
+// they are loaded; and starts the layer scrolling. It returns 2, which its caller does not read.
 Sint32 fdMapGridLoadMap(Sint32 index)
 {
     MAP_RESOURCES         *mapResources;
@@ -627,9 +625,9 @@ typedef struct MAP_GRID_TILE_POS
 // copied: the first layer whose visible area (16 by 12 metatiles from its scroll position) holds
 // it, and that one only, has the metatile's top two tile entries and its bottom two (a tile row, 64
 // bytes, further on) written to its BG map. The layers' BG maps follow each other, 2,048 bytes
-// apart, from screen block 5, and in each a row of metatiles is 128 bytes and a metatile
-// 4. It uses the copy's own locals: row and column (the metatile's place in the
-// BG map), metatileTilesId, visibleLayers and the scratch place, offset, bytes, i and visibleLayer.
+// apart, from screen block 5, and in each a row of metatiles is 128 bytes and a metatile 4. It uses
+// the copy's own locals: row and column (the metatile's place in the BG map), metatileTilesId,
+// visibleLayers and the scratch place, offset, bytes, i and visibleLayer.
 #define MAPGRID_REDRAW_COPIED_METATILE(metatileX, metatileY)                                       \
     visibleLayer  = visibleLayers;                                                                 \
     place         = row << 5;                                                                      \
@@ -643,7 +641,6 @@ typedef struct MAP_GRID_TILE_POS
             && visibleLayer->y + MAPGRID_VISIBLE_HEIGHT > (metatileY))                             \
         {                                                                                          \
             Uint8 *screen, *metatileTiles;                                                         \
-                                                                                                   \
             screen             = BG_SCREEN_BLOCK(5);                                               \
             screen            += offset;                                                           \
             bytes              = metatileTilesId * 8;                                              \
@@ -663,10 +660,10 @@ typedef struct MAP_GRID_TILE_POS
         i++;                                                                                       \
     } while (i < 3)
 
-// Copies the metatile tiles numbers of a rectangle of metatiles from (srcX, srcY) to (destX,
+// Copies what a rectangle of metatiles shows (each one's tiles id) from (srcX, srcY) to (destX,
 // destY), width by height metatiles, keeping each destination's attributes, and redraws the copied
 // metatiles that are on screen.
-void fdMapGridCopyMetatileTilesIndicesRect(
+void fdMapGridCopyMetatileTilesRect(
     Sint32 srcX, Sint32 srcY, Uint32 destX, Uint32 destY, Uint32 width, Uint32 height)
 {
     Uint32                 y;
@@ -705,42 +702,41 @@ void fdMapGridCopyMetatileTilesIndicesRect(
     }
 }
 
-// One step of a map edit: the rectangle of metatiles to copy from and the wait after it.
-typedef struct MAP_GRID_METATILE_ANIMATION_STEP
+// One step of a map edit, such as a door drawn opening a frame at a time: the rectangle of
+// metatiles to copy from, in metatiles, and the ticks to wait after the copy. A source x of
+// MAP_EDIT_STEPS_END ends the edit.
+typedef struct MAP_EDIT_STEP
 {
-    // the source rectangle's x in metatiles, or MAPGRID_ANIMATION_STEPS_END
-    Uint16 src;
-    // The source rectangle's y, width and height in metatiles, and the ticks to wait after the
-    // copy.
-    Sint16 y, width, height, delay;
-} __attribute__((packed, aligned(2))) MAP_GRID_METATILE_ANIMATION_STEP;
+    Uint16 srcX;
+    Sint16 srcY, width, height, delay;
+} __attribute__((packed, aligned(2))) MAP_EDIT_STEP;
 
-STATIC_ASSERT(sizeof(MAP_GRID_METATILE_ANIMATION_STEP) == 10);
+STATIC_ASSERT(sizeof(MAP_EDIT_STEP) == 10);
 
-// Plays a map edit (MAP_GRID_METATILE_ANIMATION_STEP entries, ended by a source of
-// MAPGRID_ANIMATION_STEPS_END): copies each entry's rectangle of metatile tiles numbers to (destX,
-// destY) and waits its delay in ticks.
+// Plays a map edit (MAP_EDIT_STEP entries, ended by a source x of MAP_EDIT_STEPS_END):
+// copies what each entry's rectangle of metatiles shows to (destX, destY) and waits its delay in
+// ticks.
 void fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY)
 {
-    // Each entry is read in turn: its source, then its signed y, width, height and delay
-    // (MAP_GRID_METATILE_ANIMATION_STEP).
-    while (*steps != MAPGRID_ANIMATION_STEPS_END)
+    // Each entry is read in turn: its source x, then its signed source y, width, height and delay
+    // (MAP_EDIT_STEP).
+    while (*steps != MAP_EDIT_STEPS_END)
     {
-        Uint16 src    = *steps++;
+        Uint16 srcX   = *steps++;
         Sint32 srcY   = (Sint16)*steps++;
         Sint32 width  = (Sint16)*steps++;
         Sint32 height = (Sint16)*steps++;
         Sint32 delay  = (Sint16)*steps++;
 
-        fdMapGridCopyMetatileTilesIndicesRect(
-            src, (Uint16)srcY, destX, destY, (Uint16)width, (Uint16)height);
+        fdMapGridCopyMetatileTilesRect(
+            srcX, (Uint16)srcY, destX, destY, (Uint16)width, (Uint16)height);
         sySynch((Uint16)delay);
     }
 }
 
 // Copies a rectangle of metatiles (16x16 pixels each) as they are, from (srcX, srcY) to (destX,
 // destY), width by height metatiles.
-void fdMapGridCopyMetatileTilesMetatilesRect(
+void fdMapGridCopyMetatileRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
 {
     Sint32                 y;
@@ -811,7 +807,7 @@ void fdMapGridCopyMetatileAttributeRect(
 // destY), width by height metatiles, keeping each destination metatile's attributes; metatiles in a
 // visible area update the BG maps too.
 //
-// The same copy as fdMapGridCopyMetatileTilesIndicesRect with the size before the destination and
+// The same copy as fdMapGridCopyMetatileTilesRect with the size before the destination and
 // signed metatiles: the game has both, and scripts call each.
 void fdMapGridCopyMetatileIndexRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)

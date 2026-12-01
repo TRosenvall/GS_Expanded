@@ -5,15 +5,15 @@
 // (scClearApplyImportedData), and two secret button codes on the screen (scClearCheckButtonCodes)
 // name more of the party.
 
-// This unit declares its own form of mnPointingHandLoadIntoSlot, below.
+// The password screen declares mnPointingHandLoadIntoSlot and mnNameCaretLoadIntoSlot itself,
+// below, so window.h leaves them out.
 #define OWN_mnPointingHandLoadIntoSlot
-// This unit declares its own form of mnNameCaretLoadIntoSlot, below.
 #define OWN_mnNameCaretLoadIntoSlot
 
 #include "game/game.h"
 #include "menu/menu.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "scene/title.h"
 #include "window/screens.h"
@@ -22,32 +22,29 @@
 #include "field/call.h"
 #include "macros.h"
 #include "item_ids.h"
-#include "field/field_mode.h"
-#include "graphics/text_font.h"
+#include "field/field_engine.h"
+#include "window/text_font.h"
 #include "shop/shop.h"
 #if GS_EXPANDED
 #include "book1/scene_ids.h"
 #endif
 
-// The two secret button codes: unlocked, held and progress of each.
-extern Sint16 ClearCodeUnlocked;
+// The two secret button codes, each ended by 0, and for each whether it is unlocked, how many of
+// its keys have been pressed in order, and whether a key is still held.
+extern Uint16      ClearButtonCode[];
+extern Uint16      ClearExtraButtonCode[];
+extern Sint16      ClearCodeUnlocked;
+extern Sint16      ClearExtraCodeUnlocked;
+extern Sint16      ClearCodeProgress;
+extern Sint16      ClearExtraCodeProgress;
+extern Sint16      ClearCodeHeld;
+extern Sint16      ClearExtraCodeHeld;
 
-extern Uint16 ClearPasswordStackItems[];
+// The step of the logo's fade in (scClearFadeInBlend).
+extern Uint16      ClearBlendTick[];
 
-// The step of the logo's fade in (scClearFadeInBlend), then the second code's unlock and both
-// codes' progress and held keys.
-extern Uint16 ClearBlendTick[];
-extern Sint16 ClearExtraCodeUnlocked;
-extern Sint16 ClearCodeProgress;
-extern Sint16 ClearExtraCodeProgress;
-extern Sint16 ClearCodeHeld;
-extern Sint16 ClearExtraCodeHeld;
-extern Uint16 ClearButtonCode[];
-extern Uint16 ClearExtraButtonCode[];
-
-Sint32        scClearReceiveByLink(void);
-
-Sint32        scClearEnterPassword(void);
+Sint32             scClearReceiveByLink(void);
+Sint32             scClearEnterPassword(void);
 #if GS_EXPANDED
 // The expanded build's Code, in Update's place: a file's Golden Sun password is kept in its save
 // when its data arrives (Book 1 finished, or a password entered) and shown on request.
@@ -62,23 +59,23 @@ extern Uint8  ClearDecodedPassword[];
 // The level of the password scClearEnterPassword last took (enum PASSWORD_LEVEL).
 Sint32        ClearEnteredPasswordLevel BSS_DATA;
 #endif
-
-extern Sint8  ClearCursorBob[];
-void          scClearApplyImportedData(Sint32 mode, Uint8 *data);
+void               scClearApplyImportedData(Sint32 level, Uint8 *in);
 // Decodes length symbols of an entered password (src) into dest, undoing The Broken Seal's
-// FileScreenEncodePassword: each symbol less its place, the checksum symbols skipped, six bits a
+// scFileScreenEncodePassword: each symbol less its place, the checksum symbols skipped, six bits a
 // symbol, then every byte but the last XORed with the last. Returns the bytes written.
-Sint32        scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest);
-extern Uint16 ClearImportedFlags[];
+Sint32             scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest);
+
+// The password screen's tables: the caret's bob, the rows of symbols as drawn, the symbol each key
+// of the grid enters, a row at a time, 99 on a key with none, and the story flags a password brings
+// in.
+extern Sint8       ClearCursorBob[];
+extern Uint8       ClearFirstPasswordRow[];
+extern Uint8       ClearSecondPasswordRow[];
+extern Uint8       ClearThirdPasswordRow[];
+extern const Uint8 ClearPasswordGrid[];
+extern Uint16      ClearImportedFlags[];
 
 struct WINDOW;
-
-extern Uint8          ClearFirstPasswordRow[];
-extern Uint8          ClearSecondPasswordRow[];
-extern Uint8          ClearThirdPasswordRow[];
-
-// The password screen's grid of kana, a 24 by 13 window tilemap (tilemap.s).
-extern Uint8          ClearPasswordGrid[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -126,7 +123,7 @@ void scClearLoadBackground(void)
     resource          = syResourceGetTableEntry(resourceId);
     syDMAXCopy(resource, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2), REG_DMA3);
     resource += LOGO_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ(resource, RamMapMetatileBuffer);
+    scFieldDecompressTaggedLZ(resource, RamMapMetatileBuffer);
     // A screen's worth of 8-bit tiles.
     syDMAXCopy((void *)RamMapMetatileBuffer,
                LOGO_TILES,
@@ -171,7 +168,7 @@ void scClearFadeInBlend(void)
                         (BLEND_WEIGHT_MAX - (Uint16)level) << 8 | (Uint16)level,
                         IO_WRITE_HALFWORD);
     if (level >= BLEND_WEIGHT_MAX)
-        syFieldCloseEvent(scClearFadeInBlend);
+        scFieldCloseEvent(scClearFadeInBlend);
 }
 
 // Follows the two secret button codes: each held key that matches the next key of a code advances
@@ -230,9 +227,9 @@ void scClearCheckButtonCodes(void)
     }
 }
 
-// Nonzero (-1) when the save was made where Retreat is blocked, unless in a town or on the world
-// map: such a save cannot restart at the Sanctum, by L and Start held as it loads or as a corrupted
-// save is recovered.
+// Whether a save cannot be sent back to its Sanctum: it was made where Retreat is blocked, outside
+// a town and off the world map. Holding L and Start as a file loads, or recovering a corrupted one,
+// restarts the party at the Sanctum unless this returns -1.
 Sint32 scClearIsRetreatBlocked(void)
 {
     MAIN_ROUTINE_STATE *party;
@@ -250,7 +247,7 @@ Sint32 scClearIsRetreatBlocked(void)
 
 #include "text/msg_ids.h"
 
-// The play time the save kept in the scene's own state, which a sound save matches.
+// The play time the save kept in the scene's own state, which an intact save's matches.
 #define SAVED_PLAY_TIME           (*(Uint32 *)SceneLocalState)
 
 // The game's state as a file holds it, from BupBuffer (system/definitions.h's save image): a save
@@ -273,13 +270,15 @@ Sint32 scClearIsRetreatBlocked(void)
 #define COPY_SAVE_IMAGE(to, from) syWordsCopy(to, from, BUP_IMAGE_BYTES)
 #define KEEP_SAVE_IMAGE()                                                                          \
     Uint8 *image = BupBuffer;                                                                      \
-                                                                                                   \
     COPY_SAVE_IMAGE(RamMapMetatileBuffer, image)
 #define RESTORE_SAVE_IMAGE()                                                                       \
     {                                                                                              \
         COPY_SAVE_IMAGE(TRANSFERRED_SAVE, image);                                                  \
         COPY_SAVE_IMAGE(image, RamMapMetatileBuffer);                                              \
     }
+
+// The Battle Arena lobby's entrance from the file menu.
+#define LOBBY_FROM_FILE_MENU 1
 
 // Goes back to the saved scene and entrance.
 #define RETURN_TO_SAVED(party)                                                                     \
@@ -298,7 +297,7 @@ Sint32 scInit(void)
 
     scClearLoadBackground();
     sySetEvent(scClearCheckButtonCodes, EVENT_PASS_TICK);
-    FieldStateWork->transition = started;
+    FieldStateWork->transition = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
 #if GS_EXPANDED
@@ -378,7 +377,7 @@ Sint32 scInit(void)
             msg = (Sint32)MsgSaveYourAdventure;
             // "Save your adventure?"
             mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
-            i = fdYesNoAsk(1);
+            i = fdYesNoAsk(TRUE);
             mnMessageCloseFinishedWindows();
             if (i != YES)
             {
@@ -386,7 +385,7 @@ Sint32 scInit(void)
             }
             // "You cannot resume your adventure with this data."
             mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
-            // Marks the file cleared (BupFileSummary's sendFlag).
+            // Marks the file cleared (BUP_SUMMARY's sendFlag).
             MainRoutineStateWork.sendFlag = 1;
             gmPartyAddMember(JENNA);
             gmPartyAddMember(SHEBA);
@@ -403,7 +402,7 @@ Sint32 scInit(void)
         fdScriptSetDestination(SCENE_TITLE, TITLE_START);
         return 0;
     }
-    SleepDisabled = started;
+    SleepDisabled = 0;
 top:
     result = mnSaveScanFileSummaries();
     if (result < 0 && DebugMode)
@@ -411,7 +410,7 @@ top:
         MainRoutineStateWork.idleSleepEnabled = 1;
         IdleSleepEnabled                      = 1;
         // "Unable to detect backup memory."
-        mnFieldMessageShowCentered((Sint32)MsgNoBackupMemory, 1, 8);
+        mnFieldMessageShowCentered((Sint32)MsgNoBackupMemory, CENTERED_MESSAGE_WINDOW, 8);
     }
     if (result == 0 && !started)
     {
@@ -426,7 +425,7 @@ top:
         result = mnFileListSelectAction();
     else
         result = 0;
-    if (result == SAVE_ACTION_CREDITS)
+    if (result == FILE_ACTION_CREDITS)
     {
         result = mnBookMenuChoose(BOOK_MENU_FOR_CREDITS);
         if (result == BOOK_MENU_CREDITS_BOOK_1)
@@ -459,7 +458,7 @@ top:
     else
         result = 0;
 #endif
-    if (result == SAVE_ACTION_NEW_GAME)
+    if (result == FILE_ACTION_NEW_GAME)
     {
         // Felix is named, and with either code Jenna, Sheba and Piers too.
         gmMainRoutineStateInitDefaults();
@@ -526,7 +525,7 @@ top:
     ask:
         // "Transfer data from Golden Sun?"
         mnFieldMessageShow((Sint32)MsgTransferDataFromGoldenSun, QUESTION_MESSAGE);
-        result = mnYesNoMenuRun(1, 0, 0, 0);
+        result = mnYesNoMenuRun(TRUE, 0, 0, 0);
         mnMessageCloseFinishedWindows();
         if (result == YES)
         {
@@ -545,11 +544,13 @@ top:
                     {
                         mnStatusScreenRun();
                     }
-                    RESTORE_SAVE_IMAGE()
+                    RESTORE_SAVE_IMAGE();
                     if (status == -1)
                     {
                         continue;
                     }
+                    // Applied by cable (0) or by password (1); the last argument, 1 from Update,
+                    // is one gmDataTransferApply does not take.
                     Call3((void (*)())gmDataTransferApply, (Sint32)TRANSFERRED_SAVE, 0, 0);
                 }
                 else if (result == TRANSFER_METHOD_PASSWORD)
@@ -558,14 +559,14 @@ top:
                     gmMainRoutineStateInitDefaults();
 #if !NEW_GAME_IGNORES_PASSWORD_CANCEL
                     status = scClearEnterPassword();
-                    RESTORE_SAVE_IMAGE()
+                    RESTORE_SAVE_IMAGE();
                     if (status == -1)
                     {
                         continue;
                     }
 #else
                     scClearEnterPassword();
-                    RESTORE_SAVE_IMAGE()
+                    RESTORE_SAVE_IMAGE();
 #endif
                     Call3((void (*)())gmDataTransferApply, (Sint32)TRANSFERRED_SAVE, 1, 0);
 #if GS_EXPANDED
@@ -616,7 +617,7 @@ top:
             msg = (Sint32)MsgPlayOnEasyLevel;
             // "Play on EASY level? (Characters start at Lost Age Clear Data levels)"
             mnFieldMessageShow(msg, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i == YES)
             {
@@ -635,7 +636,7 @@ top:
                         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
                         mnWindowColorApply(party->windowHue, party->windowBrightness);
-                        RESTORE_SAVE_IMAGE()
+                        RESTORE_SAVE_IMAGE();
                         gmClearDataApply(TRANSFERRED_SAVE);
                         party->difficulty = DIFFICULTY_EASY;
                     }
@@ -644,7 +645,7 @@ top:
             }
             // "Play on HARD level? (Monsters are stronger)"
             mnFieldMessageShow((Sint32)MsgPlayOnHardLevel, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i == YES)
             {
@@ -654,7 +655,7 @@ top:
             }
             // "Play on Normal level? (Default difficulty)"
             mnFieldMessageShow((Sint32)MsgPlayOnNormalLevel, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i != YES)
                 goto save;
@@ -723,7 +724,7 @@ top:
         fdScriptSetDestination(SCENE_TITLE, TITLE_STORY_CRAWL);
         goto finish;
     }
-    if (result == SAVE_ACTION_CONTINUE)
+    if (result == FILE_ACTION_CONTINUE)
     {
         result = mnSaveChooseAndLoadFile(FILE_LIST_CONTINUE);
         if (result == -1)
@@ -735,7 +736,7 @@ top:
             mnWindowColorApply(party->windowHue, party->windowBrightness);
             if (party->buildStamp != gmBuildStampGetTime())
             {
-                RETURN_TO_SAVED(party)
+                RETURN_TO_SAVED(party);
             }
             else if (mask = KEY_L | KEY_START, (PerWork.data & mask) == mask)
             {
@@ -746,7 +747,7 @@ top:
                                        FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_LOWER);
                     goto top;
                 }
-                RETURN_TO_SAVED(party)
+                RETURN_TO_SAVED(party);
                 fdScriptSetFlag(FLAG_SAVE_RESTARTED_AT_SANCTUM);
             }
             else if (party->playTime != SAVED_PLAY_TIME)
@@ -756,7 +757,7 @@ top:
                 mnFieldMessageShow(recovery, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_LOWER);
                 // "Do you want to try to recover from a Sanctum?"
                 mnFieldMessageShow(recovery + 1, QUESTION_MESSAGE);
-                if (mnYesNoMenuRun(1, 0, 0, 0) != YES)
+                if (mnYesNoMenuRun(TRUE, 0, 0, 0) != YES)
                 {
                     mnMessageCloseFinishedWindows();
                     goto top;
@@ -768,24 +769,24 @@ top:
                     mnFieldMessageShow(recovery + 2, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_LOWER);
                     goto top;
                 }
-                RETURN_TO_SAVED(party)
+                RETURN_TO_SAVED(party);
                 fdScriptSetFlag(FLAG_SAVE_RECOVERED_AT_SANCTUM);
             }
         }
         fdScriptClearFlag(FLAG_MENU_OPEN);
         goto finish;
     }
-    if (result == SAVE_ACTION_COPY)
+    if (result == FILE_ACTION_COPY)
     {
         mnSaveCopyFile();
         goto top;
     }
-    if (result == SAVE_ACTION_ERASE)
+    if (result == FILE_ACTION_ERASE)
     {
         mnSaveEraseSelectedFile();
         goto top;
     }
-    if (result == SAVE_ACTION_BATTLE)
+    if (result == FILE_ACTION_BATTLE)
     {
         result = mnSaveChooseAndLoadFile(FILE_LIST_BATTLE);
         if (result == -1)
@@ -899,11 +900,11 @@ top:
             fdScriptClearFlag(FLAG_MENU_OPEN);
             party->ownerOverride = 0;
             SleepDisabled        = 1;
-            fdScriptSetDestination(SCENE_LOBBY, 1);
+            fdScriptSetDestination(SCENE_LOBBY, LOBBY_FROM_FILE_MENU);
         }
         goto finish;
     }
-    if (result != SAVE_ACTION_UPDATE)
+    if (result != FILE_ACTION_UPDATE)
         goto top;
 link:
     result = mnSaveChooseAndLoadFile(FILE_LIST_UPDATE);
@@ -954,7 +955,8 @@ link:
 #endif
     for (;;)
     {
-        // The menu reads only its mode's lowest bit: the transfer method.
+        // The menu keeps only the lowest bit of what it is asked to offer, so 2 offers the transfer
+        // method as SEND_OPTION_TRANSFER_METHOD does.
         result = mnIconMenuChooseSendOption(2);
         if (result == -1)
         {
@@ -968,7 +970,7 @@ link:
             {
                 mnStatusScreenRun();
             }
-            RESTORE_SAVE_IMAGE()
+            RESTORE_SAVE_IMAGE();
             if (status == -1)
             {
                 continue;
@@ -980,7 +982,7 @@ link:
             KEEP_SAVE_IMAGE();
             gmMainRoutineStateInitDefaults();
             status = scClearEnterPassword();
-            RESTORE_SAVE_IMAGE()
+            RESTORE_SAVE_IMAGE();
             if (status == -1)
             {
                 continue;
@@ -1044,7 +1046,7 @@ Sint32 scPrepareMap(void)
 }
 
 // The symbols of each level's password: The Broken Seal packs 173, 39 or 9 bytes
-// (FileScreenPackPasswordData), then two of its checksum, six bits a symbol and a tenth symbol
+// (scFileScreenPackPasswordData), then two of its checksum, six bits a symbol and a tenth symbol
 // after every nine.
 #define PASSWORD_GOLD_LENGTH      260
 #define PASSWORD_SILVER_LENGTH    61
@@ -1053,16 +1055,19 @@ Sint32 scPrepareMap(void)
 #define PASSWORD_GOLD_BYTES       175
 #define PASSWORD_SILVER_BYTES     41
 #define PASSWORD_BRONZE_BYTES     11
-#define PASSWORD_SYMBOLS_PER_PAGE 50   // five rows of ten
+// Five rows of ten.
+#define PASSWORD_SYMBOLS_PER_PAGE 50
 #define PASSWORD_SYMBOLS_PER_ROW  10
-#define PASSWORD_SYMBOL_MASK      0x3f // six bits: 64 symbols
+// Six bits: 64 symbols.
+#define PASSWORD_SYMBOL_MASK      0x3f
 // A place of the entered password that holds no symbol yet.
 #define PASSWORD_SYMBOL_EMPTY     99
 // The checksum's two bytes at the end of each level's (scClearCalculatePasswordCrc16).
 #define PASSWORD_CRC_BYTES        2
 #define PASSWORD_CRC_SEED         0xffff
 #define PASSWORD_CRC_POLYNOMIAL   0x1021
-#define PASSWORD_CRC_TOP_BIT      0x8000 // of its 16 bits
+// Top bit of its 16 bits.
+#define PASSWORD_CRC_TOP_BIT      0x8000
 // Where a password's parts start among its bytes: the four levels and the Djinn from the first, the
 // story flags, then Silver's and Bronze's Psynergy items, which Gold has not; the stats rows after
 // those, two party members to a row; and Gold's alone, the party's items, 15 a member in nine bits
@@ -1085,9 +1090,12 @@ Sint32 scPrepareMap(void)
 #define PASSWORD_DEFENSE_SHIFT    22
 #define PASSWORD_AGILITY_SHIFT    12
 #define PASSWORD_LUCK_SHIFT       4
-#define PASSWORD_PP_MASK          0x7ff // eleven bits
-#define PASSWORD_STAT_MASK        0x1ff // nine bits: Attack, Defense and Agility
-#define PASSWORD_LUCK_MASK        0x7f  // seven bits
+// Eleven bits.
+#define PASSWORD_PP_MASK          0x7ff
+// Nine bits: Attack, Defense and Agility.
+#define PASSWORD_STAT_MASK        0x1ff
+// Seven bits.
+#define PASSWORD_LUCK_MASK        0x7f
 // A level in the password's first bytes: seven bits each.
 #define PASSWORD_LEVEL_MASK       0x7f
 // A password glyph's sprite: four tiles, 16 pixels square.
@@ -1112,14 +1120,16 @@ Uint8 ClearPasswordSpare[60] BSS_DATA;
 // The password grid's glyph sprites, one for each place of a page.
 typedef struct PASSWORD_STATE
 {
-    void *glyphs[PASSWORD_SYMBOLS_PER_PAGE];
-    void *metatiles[PASSWORD_SYMBOLS_PER_PAGE];
+    // Never written: each is handed to mnGlyphAddBlankSprite as the character of a place's sprite,
+    // which that routine does not read, since the sprite starts blank.
+    void *unusedCharacters[PASSWORD_SYMBOLS_PER_PAGE];
+    void *tiles[PASSWORD_SYMBOLS_PER_PAGE]; // the tiles of each place's glyph sprite
     Uint8 shown[PASSWORD_SYMBOLS_PER_PAGE]; // the symbol each place shows
     Uint8 unused[26];                       // cleared on entry, read by nothing
 } PASSWORD_STATE;
 
 // The password's symbols in the font: in the Japanese edition kana in their
-// order (charmap_tla_ja.tsv's codes), あ to そ, た to ん and を, then with
+// order (charmap_ja.tsv's codes), あ to そ, た to ん and を, then with
 // the voiced mark が to ぞ, だ, で, ど and ば to ぼ; in the others
 // capitals without I and O, the digits 2 to 9, small letters without l and o, then ! ? # & $ % +
 // and =.
@@ -1130,6 +1140,7 @@ typedef struct PASSWORD_STATE
 #    define SYMBOL_GA    46
 #    define SYMBOL_DA    56
 #    define SYMBOL_BA    59
+
 // The character codes of kana that start runs in the font's order, as The Broken Seal's
 // window/text_font.h names them.
 #    define KANA_WO      134 // を
@@ -1140,6 +1151,7 @@ typedef struct PASSWORD_STATE
 #    define KANA_TO      228 // と
 #    define KANA_HA      234 // は, then ひ to ほ
 #    define KANA_N       253 // ん
+
 // A kana's code with the voiced mark, FontMarkGlyphCodes's second.
 #    define VOICED(code) ((code) | 1 << TEXT_MARK_SHIFT)
 #else
@@ -1150,60 +1162,60 @@ typedef struct PASSWORD_STATE
 
 // The character a password symbol stands for, in the font's codes, a kana's voiced mark in its top
 // bits.
-void scClearGetPasswordCharacter(Sint32 metatile, Uint16 *text)
+void scClearGetPasswordCharacter(Sint32 symbol, Uint16 *text)
 {
     text[1] = 0;
     text[2] = 0;
 #if LANGUAGE != LANGUAGE_JAPANESE
-    if (metatile <= 'H' - 'A')
-        text[0] = metatile + 'A';
-    else if (metatile <= 'N' - 'A' - 1)
-        text[0] = metatile + 'A' + 1;
-    else if (metatile <= 'Z' - 'A' - 2)
-        text[0] = metatile + 'A' + 2;
-    else if (metatile < SYMBOL_SMALL_LETTERS)
-        text[0] = metatile - SYMBOL_DIGITS + '2';
-    else if (metatile <= SYMBOL_SMALL_LETTERS + 'k' - 'a')
-        text[0] = metatile - SYMBOL_SMALL_LETTERS + 'a';
-    else if (metatile <= SYMBOL_SMALL_LETTERS + 'n' - 'a' - 1)
-        text[0] = metatile - SYMBOL_SMALL_LETTERS + 'a' + 1;
-    else if (metatile <= SYMBOL_SMALL_LETTERS + 'z' - 'a' - 2)
-        text[0] = metatile - SYMBOL_SMALL_LETTERS + 'a' + 2;
-    else if (metatile == SYMBOL_SIGNS)
+    if (symbol <= 'H' - 'A')
+        text[0] = symbol + 'A';
+    else if (symbol <= 'N' - 'A' - 1)
+        text[0] = symbol + 'A' + 1;
+    else if (symbol <= 'Z' - 'A' - 2)
+        text[0] = symbol + 'A' + 2;
+    else if (symbol < SYMBOL_SMALL_LETTERS)
+        text[0] = symbol - SYMBOL_DIGITS + '2';
+    else if (symbol <= SYMBOL_SMALL_LETTERS + 'k' - 'a')
+        text[0] = symbol - SYMBOL_SMALL_LETTERS + 'a';
+    else if (symbol <= SYMBOL_SMALL_LETTERS + 'n' - 'a' - 1)
+        text[0] = symbol - SYMBOL_SMALL_LETTERS + 'a' + 1;
+    else if (symbol <= SYMBOL_SMALL_LETTERS + 'z' - 'a' - 2)
+        text[0] = symbol - SYMBOL_SMALL_LETTERS + 'a' + 2;
+    else if (symbol == SYMBOL_SIGNS)
         text[0] = '!';
-    else if (metatile == SYMBOL_SIGNS + 1)
+    else if (symbol == SYMBOL_SIGNS + 1)
         text[0] = '?';
-    else if (metatile == SYMBOL_SIGNS + 2)
+    else if (symbol == SYMBOL_SIGNS + 2)
         text[0] = '#';
-    else if (metatile == SYMBOL_SIGNS + 3)
+    else if (symbol == SYMBOL_SIGNS + 3)
         text[0] = '&';
-    else if (metatile == SYMBOL_SIGNS + 4)
+    else if (symbol == SYMBOL_SIGNS + 4)
         text[0] = '$';
-    else if (metatile == SYMBOL_SIGNS + 5)
+    else if (symbol == SYMBOL_SIGNS + 5)
         text[0] = '%';
-    else if (metatile == SYMBOL_SIGNS + 6)
+    else if (symbol == SYMBOL_SIGNS + 6)
         text[0] = '+';
     else
         text[0] = '=';
 #else
-    if (metatile < SYMBOL_TA)
-        text[0] = metatile + KANA_A;
-    else if (metatile < SYMBOL_N)
-        text[0] = metatile - SYMBOL_TA + KANA_TA;
-    else if (metatile == SYMBOL_WO)
+    if (symbol < SYMBOL_TA)
+        text[0] = symbol + KANA_A;
+    else if (symbol < SYMBOL_N)
+        text[0] = symbol - SYMBOL_TA + KANA_TA;
+    else if (symbol == SYMBOL_WO)
         text[0] = KANA_WO;
-    else if (metatile == SYMBOL_N)
+    else if (symbol == SYMBOL_N)
         text[0] = KANA_N;
-    else if (metatile < SYMBOL_DA)
-        text[0] = VOICED(metatile - SYMBOL_GA + KANA_KA);
-    else if (metatile == SYMBOL_DA)
+    else if (symbol < SYMBOL_DA)
+        text[0] = VOICED(symbol - SYMBOL_GA + KANA_KA);
+    else if (symbol == SYMBOL_DA)
         text[0] = VOICED(KANA_TA);
-    else if (metatile == SYMBOL_DA + 1)
+    else if (symbol == SYMBOL_DA + 1)
         text[0] = VOICED(KANA_TE);
-    else if (metatile == SYMBOL_DA + 2)
+    else if (symbol == SYMBOL_DA + 2)
         text[0] = VOICED(KANA_TO);
     else
-        text[0] = VOICED(metatile - SYMBOL_BA + KANA_HA);
+        text[0] = VOICED(symbol - SYMBOL_BA + KANA_HA);
 #endif
 }
 
@@ -1248,7 +1260,7 @@ Sint32 scClearReceiveByLink(void)
     mnTextDrawMessage(msg + 1, window, 0, 16);
     mnTextDrawMessage(msg + 3, window, 0, 36);
     sySerialInit();
-    syWait(10);
+    sySynch(10);
 restart:
     mask = LINK_STATUS_HEARD_BOTH;
     goto poll;
@@ -1269,16 +1281,16 @@ scan:
             goto receive;
         }
     }
-    syWait(1);
+    sySynch(1);
 poll:
     if (!(PerWork.push & KEY_B))
         goto scan;
     fdScriptPlaySound(SE_MENU_CANCEL);
     goto close;
 receive:
-    syWait(10);
+    sySynch(10);
     sySerialStartReceive(TRANSFERRED_SAVE);
-    syWait(10);
+    sySynch(10);
     linkMask = LINK_STATUS_HEARD_BOTH;
     idle     = 0;
     ok       = 1;
@@ -1300,9 +1312,9 @@ transfer:
         request[2] = 0;
         request[3] = 0;
         sySerialRemoveIRQHandlers();
-        syWait(10);
+        sySynch(10);
         sySerialInit();
-        syWait(10);
+        sySynch(10);
         goto restart;
     }
     idle++;
@@ -1315,7 +1327,7 @@ transfer:
     }
     if (SerialReceiveDestination != 0)
     {
-        syWait(1);
+        sySynch(1);
         i++;
         if (i < LINK_RECEIVE_TICKS)
             goto transfer;
@@ -1327,15 +1339,15 @@ done:
         mnTextDrawMessage((Sint32)MsgFieldDataTransferWasInterrupted, window, 0, 4);
         do
         {
-            syWait(1);
+            sySynch(1);
         } while (!(PerWork.push & KEY_A));
     close:
         mnWindowClose(window, 2);
         return -1;
     }
-    syWait(10);
+    sySynch(10);
     sySerialRemoveIRQHandlers();
-    syWait(10);
+    sySynch(10);
     mnWindowClose(window, 2);
     // The flags and the fields before the Djinn recovery list come over in place, as both games
     // keep them; then The Broken Seal's main routine's state and units, moved on by as much as this
@@ -1355,7 +1367,7 @@ done:
     gmUnitCalculate(2);
     gmUnitCalculate(3);
     syWordsCopy(TRANSFERRED_FLAGS, flags, BUP_IMAGE_STATE_BYTES);
-    syFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    scFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     return 1;
 }
 
@@ -1366,11 +1378,9 @@ extern Uint8       ClearFourthPasswordRow[];
 extern Uint8       MsgFieldPasswordKana[];
 
 Uint16             scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p);
-// The ROM's caller here is compiled against this form, which takes no argument where the definition
-// takes the slot.
+// The password screen calls these without the VRAM cache entry their definitions take
+// (window/screens_name_entry.c).
 void               mnPointingHandLoadIntoSlot(void);
-// The ROM's caller here is compiled against this form, which takes no argument where the definition
-// takes the slot.
 void               mnNameCaretLoadIntoSlot(void);
 
 // Gives a cursor its sprite.
@@ -1475,20 +1485,22 @@ typedef enum PASSWORD_ACTION
 // tick before the password is checked; and checking.
 typedef enum PASSWORD_STAGE
 {
-    PASSWORD_STATE_ENTERING,
-    PASSWORD_STATE_CHECK,
-    PASSWORD_STATE_LAST_ENTERED
+    PASSWORD_STAGE_ENTERING,
+    PASSWORD_STAGE_CHECK,
+    PASSWORD_STAGE_LAST_ENTERED
 } PASSWORD_STAGE;
 
 // The password screen: chooses the password's level, then lets the player enter it on the grid of
 // symbols, checks it and applies it; returns -1 when cancelled.
 Sint32 scClearEnterPassword(void)
 {
-    MENU_CURSOR     cursorStore;
-    MENU_CURSOR     gridStore;
-    Uint16          glyph[12];
-    Sint32          mode;
-    Sint32          cursor;
+    MENU_CURSOR     handCursor;
+    MENU_CURSOR     caretCursor;
+    // A symbol's character as scClearGetPasswordCharacter writes it: its code and two zero
+    // halfwords, of which only the code is drawn. The rest of the twelve are never written.
+    Uint16          symbolText[12];
+    Sint32          level;
+    Sint32          place;
     WINDOW         *grid;
     Sint32          column;
     Sint32          row;
@@ -1497,10 +1509,10 @@ Sint32 scClearEnterPassword(void)
     PASSWORD_STATE *passwordState;
     Sint32          drawColumn;
     Sint32          drawRow;
-    Sint32          drawMode;
+    Sint32          highlightWidth;
     Sint32          cursorX;
     Sint32          cursorY;
-    Sint32          state;
+    Sint32          stage;
     Sint32          advance;
     WINDOW         *window;
     Sint32          action;
@@ -1522,32 +1534,32 @@ Sint32 scClearEnterPassword(void)
     syDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
     palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
-    mode                             = mnIconMenuChooseSendOption(SEND_OPTION_PASSWORD_LEVEL);
-    if (mode == -1)
+    level                            = mnIconMenuChooseSendOption(SEND_OPTION_PASSWORD_LEVEL);
+    if (level == -1)
         return -1;
 #if GS_EXPANDED
-    ClearEnteredPasswordLevel = mode;
+    ClearEnteredPasswordLevel = level;
 #endif
     sySoundPlay(MUS_PASSWORD_ENTRY);
-    cursor        = 0;
+    place         = 0;
     column        = 0;
     row           = 0;
     passwordState = syHeapAllocateEWRAM(sizeof(PASSWORD_STATE));
     advance       = 0;
     mnGraphicsExpandVRAMTilesByColorTable(BG_CHAR_BLOCK(0) + PAGE_DIGITS_TILE * TILE_SIZE_4BPP);
-    if (mode == PASSWORD_LEVEL_GOLD)
+    if (level == PASSWORD_LEVEL_GOLD)
     {
         length = PASSWORD_GOLD_LENGTH;
     }
     else
     {
         length = PASSWORD_SILVER_LENGTH;
-        if (mode != PASSWORD_LEVEL_SILVER)
+        if (level != PASSWORD_LEVEL_SILVER)
             length = PASSWORD_BRONZE_LENGTH;
     }
     pages  = length / PASSWORD_SYMBOLS_PER_PAGE + 1;
     window = mnWindowCreate(1, 13, 29, 6, WINDOW_FLAG_INSTANT);
-    DRAW_KEYS(window)
+    DRAW_KEYS(window);
     grid = mnWindowCreate(5, 1, 20, 12, WINDOW_FLAG_INSTANT);
     for (i = 0; i != ARRAY_COUNT(passwordState->unused); i++)
         passwordState->unused[i] = 0;
@@ -1564,42 +1576,44 @@ Sint32 scClearEnterPassword(void)
         y = i / PASSWORD_SYMBOLS_PER_ROW * 16 + 2;
         if (symbolColumn > 4)
             x = symbolColumn * 12 + 18;
-        passwordState->metatiles[i] = mnGlyphAddBlankSprite(grid, passwordState->glyphs[i], x, y);
-        passwordState->shown[i]     = PASSWORD_SYMBOL_EMPTY;
-        syWordsClearEntry(passwordState->metatiles[i], GLYPH_SPRITE_BYTES);
+        passwordState->tiles[i] =
+            mnGlyphAddBlankSprite(grid, passwordState->unusedCharacters[i], x, y);
+        passwordState->shown[i] = PASSWORD_SYMBOL_EMPTY;
+        syWordsClearEntry(passwordState->tiles[i], GLYPH_SPRITE_BYTES);
     }
     entry = syVRAMCacheFindFreeEntry();
     if (entry < VRAM_CACHE_ENTRY_COUNT)
     {
         mnPointingHandLoadIntoSlot();
         sprite = mnWindowSpriteCreate(entry, WINDOW_SPRITE_SIZE_16X16, (WINDOW *)window, 0, 0);
-        scCursorAttach(&cursorStore, sprite);
-        scCursorPlace(&cursorStore, window->x * 8 - 2, window->y * 8 + 12);
+        scCursorAttach(&handCursor, sprite);
+        scCursorPlace(&handCursor, window->x * 8 - 2, window->y * 8 + 12);
     }
     entry = syVRAMCacheFindFreeEntry();
     if (entry < VRAM_CACHE_ENTRY_COUNT)
     {
         mnNameCaretLoadIntoSlot();
         sprite = mnWindowSpriteCreate(entry, WINDOW_SPRITE_SIZE_16X16, (WINDOW *)window, 0, 0);
-        scCursorAttach(&gridStore, sprite);
+        scCursorAttach(&caretCursor, sprite);
         sprite->depth               = OAM_DEPTH_FRONT;
         sprite->sprite.oam.priority = 0;
-        scCursorPlace(&gridStore, grid->x * 8 - 4, grid->y * 8 + 12);
+        scCursorPlace(&caretCursor, grid->x * 8 - 4, grid->y * 8 + 12);
     }
-    height     = 1;
-    drawColumn = 0;
-    drawRow    = 0;
-    drawMode   = 1;
-    cursorX    = window->x * 8 - 8;
-    cursorY    = window->y * 8 + 11;
-    state      = PASSWORD_STATE_ENTERING;
+    height         = 1;
+    drawColumn     = 0;
+    drawRow        = 0;
+    highlightWidth = 1;
+    cursorX        = window->x * 8 - 8;
+    cursorY        = window->y * 8 + 11;
+    stage          = PASSWORD_STAGE_ENTERING;
     for (;;)
     {
         action = PASSWORD_ACTION_NONE;
-        if (state == PASSWORD_STATE_LAST_ENTERED)
-            state = PASSWORD_STATE_CHECK;
-        mnWindowSetTextTileRect(window, drawColumn, drawRow, drawMode, height, WINDOW_PALETTE);
-        if (state == PASSWORD_STATE_ENTERING)
+        if (stage == PASSWORD_STAGE_LAST_ENTERED)
+            stage = PASSWORD_STAGE_CHECK;
+        mnWindowSetTextTileRect(
+            window, drawColumn, drawRow, highlightWidth, height, WINDOW_PALETTE);
+        if (stage == PASSWORD_STAGE_ENTERING)
         {
             if (PerWork.repeat & KEY_RIGHT)
             {
@@ -1637,9 +1651,9 @@ Sint32 scClearEnterPassword(void)
             }
         }
         if (column == SIDE_COLUMN)
-            drawMode = SIDE_HIGHLIGHT_WIDTH;
+            highlightWidth = SIDE_HIGHLIGHT_WIDTH;
         else
-            drawMode = 1;
+            highlightWidth = 1;
         drawColumn = column;
         drawRow    = row;
         // The keys stand in groups of five, a blank tile between groups and before the side column.
@@ -1651,7 +1665,7 @@ Sint32 scClearEnterPassword(void)
             drawColumn++;
         if (column > SIDE_COLUMN - 1)
             drawColumn++;
-        mnWindowSetTextTileRect(window, drawColumn, row, drawMode, height, HIGHLIGHT_PALETTE);
+        mnWindowSetTextTileRect(window, drawColumn, row, highlightWidth, height, HIGHLIGHT_PALETTE);
         {
             Sint32 x = (window->x + column) * 8 - 8;
             Sint32 y = (window->y + row) * 8 + 11;
@@ -1667,27 +1681,27 @@ Sint32 scClearEnterPassword(void)
             cursorX += (x - cursorX) / 2;
             cursorY += (y - cursorY) / 2;
         }
-        scCursorShow(&cursorStore, cursorX, cursorY);
+        scCursorShow(&handCursor, cursorX, cursorY);
         {
-            Sint32 metatile = cursor % PASSWORD_SYMBOLS_PER_PAGE;
-            Sint32 y        = (metatile / PASSWORD_SYMBOLS_PER_ROW * 2 + grid->y) * 8 - 2;
+            Sint32 placeOnPage = place % PASSWORD_SYMBOLS_PER_PAGE;
+            Sint32 y           = (placeOnPage / PASSWORD_SYMBOLS_PER_ROW * 2 + grid->y) * 8 - 2;
             Sint32 symbolColumn;
             Sint32 x;
 
             frame        = (FrameCount >> 1) & 7;
-            symbolColumn = metatile % PASSWORD_SYMBOLS_PER_ROW;
+            symbolColumn = placeOnPage % PASSWORD_SYMBOLS_PER_ROW;
             x            = symbolColumn * 12 + grid->x * 8 + 16;
 
             if (symbolColumn > 4)
                 x += 10;
             x += ClearCursorBob[frame];
             y += ClearCursorBob[(frame + 5) & 7];
-            scCursorShow(&gridStore, x, y);
+            scCursorShow(&caretCursor, x, y);
         }
         if (advance > 0 && ++advance == 8)
         {
             advance = 0;
-            cursor++;
+            place++;
         }
         if (advance == 0)
         {
@@ -1701,7 +1715,7 @@ Sint32 scClearEnterPassword(void)
                 raw = input->repeat;
             else
                 raw = input->push;
-            if ((raw & KEY_A) && state == PASSWORD_STATE_ENTERING)
+            if ((raw & KEY_A) && stage == PASSWORD_STAGE_ENTERING)
             {
                 action = PASSWORD_ACTION_SYMBOL;
                 if (column == SIDE_COLUMN)
@@ -1713,34 +1727,34 @@ Sint32 scClearEnterPassword(void)
                     else if (row == KEY_ROW_FINISH)
                         action = PASSWORD_ACTION_FINISH;
                 }
-                else if (cursor < length)
+                else if (place < length)
                 {
                     Sint32 code = ClearPasswordGrid[column + row * SIDE_COLUMN];
 
                     if (code <= PASSWORD_SYMBOL_MASK)
                     {
                         sySoundPlay(SE_MENU_CONFIRM);
-                        ClearPasswordText[cursor] = code;
+                        ClearPasswordText[place] = code;
                         // DEAD: a remainder nothing reads; the ROM keeps the call.
-                        __modsi3(cursor, PASSWORD_SYMBOLS_PER_ROW);
-                        if (cursor < length - 1)
+                        __modsi3(place, PASSWORD_SYMBOLS_PER_ROW);
+                        if (place < length - 1)
                         {
-                            if (cursor % PASSWORD_SYMBOLS_PER_PAGE == PASSWORD_SYMBOLS_PER_PAGE - 1)
+                            if (place % PASSWORD_SYMBOLS_PER_PAGE == PASSWORD_SYMBOLS_PER_PAGE - 1)
                                 advance = 1;
                             else
-                                cursor++;
+                                place++;
                         }
                         else
                         {
-                            state = PASSWORD_STATE_LAST_ENTERED;
+                            stage = PASSWORD_STAGE_LAST_ENTERED;
                         }
                     }
                 }
             }
-            if (action != PASSWORD_ACTION_SYMBOL || state == PASSWORD_STATE_CHECK)
+            if (action != PASSWORD_ACTION_SYMBOL || stage == PASSWORD_STAGE_CHECK)
             {
                 if (PerWork.push & KEY_START || action == PASSWORD_ACTION_FINISH
-                    || state == PASSWORD_STATE_CHECK)
+                    || stage == PASSWORD_STAGE_CHECK)
                 {
                     Uint16              check;
                     WINDOW             *box;
@@ -1753,7 +1767,7 @@ Sint32 scClearEnterPassword(void)
                     crcLength = decodedLength - PASSWORD_CRC_BYTES;
                     check     = scClearCalculatePasswordCrc16(crcLength, ClearDecodedPassword);
 
-                    state     = PASSWORD_STATE_ENTERING;
+                    stage     = PASSWORD_STAGE_ENTERING;
                     box       = mnWindowCreate(
                         CHECK_WINDOW_X, 12, CHECK_WINDOW_WIDTH, 3, WINDOW_FLAG_INSTANT);
                     crc = check;
@@ -1764,7 +1778,7 @@ Sint32 scClearEnterPassword(void)
                         sySoundPlay(SE_MENU_CONFIRM);
                         do
                         {
-                            syWait(1);
+                            sySynch(1);
                         } while (!(PerWork.push & KEY_A));
                         sySoundPlay(SE_MENU_CONFIRM);
                         gmMainRoutineStateInitDefaults();
@@ -1778,17 +1792,17 @@ Sint32 scClearEnterPassword(void)
                         gmPartyAddMember(GARET);
                         gmPartyAddMember(IVAN);
                         gmPartyAddMember(MIA);
-                        scClearApplyImportedData(mode, ClearDecodedPassword);
+                        scClearApplyImportedData(level, ClearDecodedPassword);
                         mnWindowClose(box, 2);
                         mnWindowClose(grid, 2);
                         mnWindowClose(window, 2);
                         mnWindowColorApply(party->windowHue, party->windowBrightness);
                         sySoundPlay(MUS_THE_ADVENTURE_RESUMES);
-                        syWait(6);
+                        sySynch(6);
                         mnNameEntryEditMemberName(0);
                         mnStatusScreenRun();
                         // DEAD: the flags and party copied where RESTORE_SAVE_IMAGE copies the
-                        // whole state next; the ROM keeps the copy.
+                        // whole stage next; the ROM keeps the copy.
                         syWordsCopy(TRANSFERRED_FLAGS, GameFlagBytes, BUP_IMAGE_STATE_BYTES);
                         return 0;
                     }
@@ -1796,34 +1810,34 @@ Sint32 scClearEnterPassword(void)
                     mnTextDrawMessageAsTiles((Sint32)MsgFieldInvalidPassword, box, 0, 0);
                     do
                     {
-                        syWait(1);
+                        sySynch(1);
                     } while (!(PerWork.push & KEY_A) && !(PerWork.push & KEY_B));
                     mnWindowClose(box, 2);
                     mnWindowSpriteRedrawSavedRect(window);
-                    DRAW_KEYS(window)
+                    DRAW_KEYS(window);
                 }
                 else if (PerWork.repeat & KEY_L || action == PASSWORD_ACTION_RETURN)
                 {
-                    if (cursor > 0)
+                    if (place > 0)
                     {
                         sySoundPlay(SE_MENU_CURSOR_MOVE);
-                        cursor--;
+                        place--;
                     }
                 }
                 else if (PerWork.repeat & KEY_R || action == PASSWORD_ACTION_SPACE)
                 {
-                    if (cursor < length - 1)
+                    if (place < length - 1)
                     {
                         sySoundPlay(SE_MENU_CURSOR_MOVE);
-                        cursor++;
+                        place++;
                     }
                 }
                 else if (PerWork.push & KEY_B)
                 {
-                    if (cursor > 0)
+                    if (place > 0)
                     {
                         sySoundPlay(SE_MENU_CURSOR_MOVE);
-                        cursor--;
+                        place--;
                     }
                     else
                     {
@@ -1836,7 +1850,7 @@ Sint32 scClearEnterPassword(void)
                 }
             }
         }
-        page = cursor / PASSWORD_SYMBOLS_PER_PAGE;
+        page = place / PASSWORD_SYMBOLS_PER_PAGE;
         mnWindowSpriteRedrawSavedRect(grid);
         {
             Sint32 y;
@@ -1870,12 +1884,12 @@ Sint32 scClearEnterPassword(void)
                 passwordState->shown[i] = raw;
                 if (code == PASSWORD_SYMBOL_EMPTY)
                 {
-                    syWordsClearEntry(passwordState->metatiles[i], GLYPH_SPRITE_BYTES);
+                    syWordsClearEntry(passwordState->tiles[i], GLYPH_SPRITE_BYTES);
                 }
                 else
                 {
-                    scClearGetPasswordCharacter(entered[index], glyph);
-                    mnGlyphDrawToTiles(glyph[0], passwordState->metatiles[i]);
+                    scClearGetPasswordCharacter(entered[index], symbolText);
+                    mnGlyphDrawToTiles(symbolText[0], passwordState->tiles[i]);
                 }
             }
         }
@@ -1884,22 +1898,22 @@ Sint32 scClearEnterPassword(void)
             if (passwordState->shown[i] != PASSWORD_SYMBOL_EMPTY)
             {
                 passwordState->shown[i] = PASSWORD_SYMBOL_EMPTY;
-                syWordsClearEntry(passwordState->metatiles[i], GLYPH_SPRITE_BYTES);
+                syWordsClearEntry(passwordState->tiles[i], GLYPH_SPRITE_BYTES);
             }
         }
-        syWait(1);
+        sySynch(1);
     }
 }
 
-// The grid of the window tilemap the two unused functions below fill: 16 by 8 entries; the second's
-// tiles start at TILE_GRID_FIRST_TILE.
+// The block of a window's tilemap the two unused functions below fill: 16 by 8 entries, and the
+// second's tiles from TILE_GRID_FIRST_TILE on.
 #define TILE_GRID_COLUMNS    16
 #define TILE_GRID_ROWS       8
 #define TILE_GRID_FIRST_TILE 32
 
-// Unused: unpacks the tiles into a scratch buffer, then fills a grid of the window tilemap, in VRAM
-// and in its shadow, at the window's metatile: each metatile's tile the row times the window's
-// width plus the column.
+// Unused: unpacks compressedTiles into a scratch buffer and fills the block at the window's top
+// left corner, in VRAM and in the window state's copy, with the window's tiles row by row, a row
+// the window's width apart. The unpacked tiles go nowhere.
 UNUSED void scClearFillTileGrid(WINDOW *window, const void *compressedTiles)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
@@ -1908,13 +1922,13 @@ UNUSED void scClearFillTileGrid(WINDOW *window, const void *compressedTiles)
     void      *decodedTiles;
     Sint32     row;
     Sint32     column;
-    Sint32     metatile;
+    Sint32     corner;
 
     decodedTiles = syHeapAllocateEWRAM(768);
     syDecompressTaggedLZ(compressedTiles, decodedTiles);
-    metatile = window->y * BG_SCREEN_WIDTH + window->x;
-    vram     = (Uint16 *)WINDOW_TILEMAP_VRAM + metatile;
-    shadow   = &state->tilemap[0][metatile];
+    corner = window->y * BG_SCREEN_WIDTH + window->x;
+    vram   = (Uint16 *)WINDOW_TILEMAP_VRAM + corner;
+    shadow = &state->tilemap[0][corner];
     for (row = 0; row < TILE_GRID_ROWS; row++)
     {
         for (column = 0; column < TILE_GRID_COLUMNS; column++)
@@ -1930,7 +1944,8 @@ UNUSED void scClearFillTileGrid(WINDOW *window, const void *compressedTiles)
     syHeapRelease(decodedTiles);
 }
 
-// Unused: fills a grid of the window tilemap with the tiles from TILE_GRID_FIRST_TILE on.
+// Unused: fills the block at the window's top left corner with the tiles from TILE_GRID_FIRST_TILE
+// on, in order; the scratch buffer it takes goes unused.
 UNUSED void scClearFillTileGridInOrder(WINDOW *window)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
@@ -1939,12 +1954,12 @@ UNUSED void scClearFillTileGridInOrder(WINDOW *window)
     void      *buf;
     Sint32     row;
     Sint32     column;
-    Sint32     metatile;
+    Sint32     corner;
 
-    buf      = syHeapAllocateEWRAM(768);
-    metatile = window->y * BG_SCREEN_WIDTH + window->x;
-    vram     = (Uint16 *)WINDOW_TILEMAP_VRAM + metatile;
-    shadow   = &state->tilemap[0][metatile];
+    buf    = syHeapAllocateEWRAM(768);
+    corner = window->y * BG_SCREEN_WIDTH + window->x;
+    vram   = (Uint16 *)WINDOW_TILEMAP_VRAM + corner;
+    shadow = &state->tilemap[0][corner];
     for (row = 0; row < TILE_GRID_ROWS; row++)
     {
         for (column = 0; column < TILE_GRID_COLUMNS; column++)
@@ -1964,9 +1979,9 @@ extern Sint32 ClearImportedMembers[];
 extern Uint16 ClearImportedKeyItems[];
 extern Uint16 ClearImportedStackItems[];
 
-// Applies a decoded password of level mode (PASSWORD_LEVEL) to Isaac's party: the unpacking of The
-// Broken Seal's FileScreenPackPasswordData.
-void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
+// Applies a decoded password of the given level (PASSWORD_LEVEL) to Isaac's party: the unpacking of
+// The Broken Seal's scFileScreenPackPasswordData.
+void          scClearApplyImportedData(Sint32 level, Uint8 *in)
 {
     Uint32 levelBits;
     Uint32 djinnBits;
@@ -1974,9 +1989,9 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
     Uint8  keyItemBits;
     Uint32 packedStats[8];
     Sint32 i;
-    Sint32 j;
+    Sint32 quantity;
     Sint32 n;
-    Sint32 m;
+    Sint32 stackItem;
     Sint32 pos;
     Sint32 bit;
 
@@ -1990,9 +2005,9 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
     // Silver and Gold carry the stats rows. Each packs two party members in
     // PASSWORD_STATS_ROW_BYTES: each one's first word and the top 28 bits of its second, whose low
     // four bits are always 0.
-    if (mode != PASSWORD_LEVEL_BRONZE)
+    if (level != PASSWORD_LEVEL_BRONZE)
     {
-        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (mode != PASSWORD_LEVEL_GOLD);
+        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (level != PASSWORD_LEVEL_GOLD);
 
         for (i = 0; i != 2; i++)
         {
@@ -2010,7 +2025,7 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
         for (i = 0; i != 4; i++)
         {
             BATTLE_BASE_STATS *stats =
-                (BATTLE_BASE_STATS *)&syUnitGet(ClearImportedMembers[i])->baseHp;
+                (BATTLE_BASE_STATS *)&gmUnitGet(ClearImportedMembers[i])->baseHp;
             Sint32 at = i * 8;
 
 // The word of the packed stats at byte at.
@@ -2036,7 +2051,7 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
 
     for (i = 0; i != 4; i++)
     {
-        UNIT *unit             = syUnitGet(ClearImportedMembers[i]);
+        UNIT *unit             = gmUnitGet(ClearImportedMembers[i]);
 
         *(Uint8 *)&unit->level = levelBits >> (i * 7) & PASSWORD_LEVEL_MASK;
 #if PASSWORD_LEVEL_SETS_EXPERIENCE
@@ -2047,7 +2062,7 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
     gmDjinnGetRecoveryTable(0)->list.count = 0;
     for (i = 0; i != 4; i++)
     {
-        UNIT *unit = syUnitGet(ClearImportedMembers[i]);
+        UNIT *unit = gmUnitGet(ClearImportedMembers[i]);
 
         // DEAD: the three clears after the first; the ROM keeps the loop.
         for (n = 0; n != 4; n++)
@@ -2069,9 +2084,9 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
                                i % TRANSFERRED_DJINN_PER_ELEMENT);
     }
 
-    if (mode != PASSWORD_LEVEL_GOLD)
+    if (level != PASSWORD_LEVEL_GOLD)
     {
-        syUnitGet(ClearImportedMembers[0]);
+        gmUnitGet(ClearImportedMembers[0]);
         for (i = 0; i != 8; i++)
         {
             if ((keyItemBits >> i) & 1)
@@ -2079,13 +2094,13 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
         }
     }
 
-    if (mode == PASSWORD_LEVEL_GOLD)
+    if (level == PASSWORD_LEVEL_GOLD)
     {
         pos = PASSWORD_ITEMS_BYTE;
         bit = 0;
         for (i = 0; i != 4; i++)
         {
-            UNIT *unit = syUnitGet(ClearImportedMembers[i]);
+            UNIT *unit = gmUnitGet(ClearImportedMembers[i]);
 
             for (n = 0; n != INVENTORY_SLOTS; n++)
             {
@@ -2105,29 +2120,30 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
         bit = -1;
         for (i = 0; i != 4; i++)
         {
-            UNIT *unit = syUnitGet(ClearImportedMembers[i]);
+            UNIT *unit = gmUnitGet(ClearImportedMembers[i]);
 
-            for (m = 0; m != PASSWORD_STACK_ITEMS; m++)
+            for (stackItem = 0; stackItem != PASSWORD_STACK_ITEMS; stackItem++)
             {
-                j = 0;
+                quantity = 0;
                 if (bit < 0)
                 {
-                    j = in[pos] << -bit & PASSWORD_QUANTITY_MASK;
+                    quantity = in[pos] << -bit & PASSWORD_QUANTITY_MASK;
                     pos++;
                     bit += 8;
                 }
-                j   += in[pos] >> bit & PASSWORD_QUANTITY_MASK;
-                bit -= 5;
+                quantity += in[pos] >> bit & PASSWORD_QUANTITY_MASK;
+                bit      -= 5;
                 if (bit == -5)
                 {
                     pos++;
                     bit = 3;
                 }
-                j &= PASSWORD_QUANTITY_MASK;
+                quantity &= PASSWORD_QUANTITY_MASK;
                 for (n = 0; n != INVENTORY_SLOTS; n++)
                 {
-                    if ((unit->inventory[n] & INVENTORY_ITEM_ID_MASK) == ClearImportedStackItems[m])
-                        unit->inventory[n] |= j << INVENTORY_QUANTITY_SHIFT;
+                    if ((unit->inventory[n] & INVENTORY_ITEM_ID_MASK)
+                        == ClearImportedStackItems[stackItem])
+                        unit->inventory[n] |= quantity << INVENTORY_QUANTITY_SHIFT;
                 }
             }
         }
@@ -2146,11 +2162,11 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
 extern Uint16 ClearPasswordFlags[];
 extern Sint32 ClearPasswordMembers[];
 extern Uint16 ClearPasswordKeyItems[];
+extern Uint16 ClearPasswordStackItems[];
 
-// Unused: packs the four heroes' data for a password of level mode (enum PASSWORD_LEVEL) as The
-// Broken Seal's file screen does (FileScreenPackPasswordData), and returns the byte count. Nothing
-// in this game calls it.
-UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
+// Unused: packs Isaac's party for a password of the given level (PASSWORD_LEVEL) as The Broken
+// Seal's scFileScreenPackPasswordData does, and returns the byte count.
+UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
 {
     Sint32 length;
     Uint32 levelBits;
@@ -2167,7 +2183,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
     Sint32 m;
 
     length = PASSWORD_BRONZE_BYTES;
-    switch (mode)
+    switch (level)
     {
         case PASSWORD_LEVEL_GOLD  : length = PASSWORD_GOLD_BYTES - PASSWORD_CRC_BYTES; break;
         case PASSWORD_LEVEL_SILVER: length = PASSWORD_SILVER_BYTES - PASSWORD_CRC_BYTES; break;
@@ -2190,7 +2206,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
     outputIndex = 4;
     for (; i != 4; i++)
     {
-        UNIT              *unit = syUnitGet(ClearPasswordMembers[i]);
+        UNIT              *unit = gmUnitGet(ClearPasswordMembers[i]);
         BATTLE_BASE_STATS *base = (BATTLE_BASE_STATS *)&unit->baseHp;
         Sint32             value;
 
@@ -2255,13 +2271,13 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
         outputIndex += 8;
     }
     // The largest password also carries inventories, stack counts and coins.
-    if (mode == PASSWORD_LEVEL_GOLD)
+    if (level == PASSWORD_LEVEL_GOLD)
     {
         outputIndex = PASSWORD_ITEMS_BYTE;
         bitOffset   = 0;
         for (i = 0; i != 4; i++)
         {
-            UNIT *unit = syUnitGet(ClearPasswordMembers[i]);
+            UNIT *unit = gmUnitGet(ClearPasswordMembers[i]);
 
             for (n = 0; n != INVENTORY_SLOTS; n++)
             {
@@ -2282,7 +2298,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
         bitOffset   = -1;
         for (i = 0; i != 4; i++)
         {
-            UNIT *unit = syUnitGet(ClearPasswordMembers[i]);
+            UNIT *unit = gmUnitGet(ClearPasswordMembers[i]);
 
             for (m = 0; m != PASSWORD_STACK_ITEMS; m++)
             {
@@ -2318,9 +2334,9 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
     // Silver and Gold carry the stats rows. Each packs two party members in
     // PASSWORD_STATS_ROW_BYTES: each one's first word and the top 28 bits of its second, whose low
     // four bits are always 0.
-    if (mode != PASSWORD_LEVEL_BRONZE)
+    if (level != PASSWORD_LEVEL_BRONZE)
     {
-        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (mode != PASSWORD_LEVEL_GOLD);
+        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (level != PASSWORD_LEVEL_GOLD);
 
         for (i = 0; i != 2; i++)
         {
@@ -2352,7 +2368,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
     out[5]                   = djinnBits >> 12;
     out[6]                   = djinnBits >> 20;
     out[PASSWORD_FLAGS_BYTE] = flagBits;
-    if (mode != PASSWORD_LEVEL_GOLD)
+    if (level != PASSWORD_LEVEL_GOLD)
         out[PASSWORD_KEY_ITEMS_BYTE] = keyItemBits;
     return length;
 }
@@ -2361,12 +2377,12 @@ Sint32 scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest)
 {
     Uint8  saved[PASSWORD_GOLD_LENGTH];
     Sint32 i;
-    Sint32 shift = 2;
-    Sint32 k     = 0;
-    Sint32 n     = 0;
-    Sint32 size  = PASSWORD_BRONZE_BYTES;
+    Sint32 shift   = 2;
+    Sint32 k       = 0;
+    Sint32 written = 0;
+    Sint32 size    = PASSWORD_BRONZE_BYTES;
     Uint8  last;
-    Uint8  c;
+    Uint8  symbol;
 
     if (length != PASSWORD_BRONZE_LENGTH)
     {
@@ -2387,34 +2403,34 @@ Sint32 scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest)
         // Every tenth symbol is the checksum of the nine before it.
         if (i % PASSWORD_SYMBOLS_PER_ROW > 8)
             continue;
-        c = src[k];
+        symbol = src[k];
         if (shift < 0)
         {
-            dest[n] += c >> -shift;
-            n++;
-            if (n == size)
+            dest[written] += symbol >> -shift;
+            written++;
+            if (written == size)
                 break;
             shift += 8;
         }
-        dest[n] += c << shift;
-        shift   -= 6;
+        dest[written] += symbol << shift;
+        shift         -= 6;
         if (shift == -6)
         {
             shift = 2;
-            n++;
-            if (n == size)
+            written++;
+            if (written == size)
                 break;
         }
     }
-    last = dest[n - 1];
-    for (i = 0; i != n - 1; i++)
+    last = dest[written - 1];
+    for (i = 0; i != written - 1; i++)
         dest[i] ^= last;
     for (i = 0; i != length; i++)
         src[i] = saved[i];
-    return n;
+    return written;
 }
 
-// The password's checksum, as The Broken Seal's FileScreenCalculatePasswordCrc16 makes it: over
+// The password's checksum, as The Broken Seal's scFileScreenCalculatePasswordCrc16 makes it: over
 // length bytes at p, shifted a bit at a time from PASSWORD_CRC_SEED, PASSWORD_CRC_POLYNOMIAL
 // subtracted when the top bit falls out, and the result complemented. The password screen checks it
 // against a decoded password's last PASSWORD_CRC_BYTES.
@@ -2450,14 +2466,13 @@ Uint16 scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p)
 }
 
 // clang-format off
-// The first secret code, as The Broken Seal's, ended by 0: Select three times. With it a new game names Jenna, Sheba and Piers as well as Felix (scInit).
+// The first secret code, as The Broken Seal's: Select three times. With it a new game names
+// Jenna, Sheba and Piers as well as Felix (scInit).
 Uint16 ClearButtonCode[] = {
     KEY_SELECT, KEY_SELECT, KEY_SELECT, 0,
 };
 
-// The second, longer code. With it a new game also names Garet, Ivan and
-
-// Mia.
+// The second, longer code. With it a new game also names Garet, Ivan and Mia.
 Uint16 ClearExtraButtonCode[] = {
     KEY_UP, KEY_DOWN, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT, KEY_RIGHT,
     KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_UP, KEY_SELECT, 0,
@@ -2466,22 +2481,23 @@ Uint16 ClearExtraButtonCode[] = {
 #endif
 };
 
-// The grid cursor's bobbing offsets in pixels, which scClearEnterPassword adds to its x at step (FrameCount >> 1) & 7 and to its y five steps on, so that it circles.
+// The caret's bob in pixels: scClearEnterPassword adds the step (FrameCount >> 1) & 7 to its x
+// and the step five on to its y, so that it circles over the place being entered.
 Sint8 ClearCursorBob[] = {
     0, 1, 2, 3, 3, 2, 1, 0,
 };
 
 #if (LANGUAGE != LANGUAGE_JAPANESE)
-// The password grid's four rows of symbols as DRAW_KEYS writes them, five to a group (the Japanese grid is kana, MsgFieldPasswordKana).
+// The password grid's four rows of symbols as DRAW_KEYS writes them, five to a group (the
+// Japanese grid is kana, MsgFieldPasswordKana).
 Uint8 ClearFirstPasswordRow[] = "ABCDE FGHJK LMNPQ R";
 Uint8 ClearSecondPasswordRow[] = "STUVW XYZ23 45678 9";
 Uint8 ClearThirdPasswordRow[] = "abcde fghij kmnpq r";
 Uint8 ClearFourthPasswordRow[] = "stuvw xyz!? #&$%+ =";
 #endif
 
-// The six story flags of a password's PASSWORD_FLAGS_BYTE, by The Broken
-
-// Seal's numbers, which gmDataTransferApply reads them by.
+// The six story flags of a password's PASSWORD_FLAGS_BYTE, by The Broken Seal's numbers, which
+// gmDataTransferApply reads them by.
 Uint16 ClearImportedFlags[] = {
     FLAG_BROKEN_SEAL_DODONPA_LOCKED_UP,
     FLAG_BROKEN_SEAL_WON_COLOSSO,
@@ -2528,6 +2544,7 @@ Sint16 ClearExtraCodeHeld     = 0;
 #undef KEEP_SAVE_IMAGE
 #undef RESTORE_SAVE_IMAGE
 #undef RETURN_TO_SAVED
+#undef LOBBY_FROM_FILE_MENU
 #undef TRANSFERRED_FLAGS
 #undef TRANSFERRED_MAIN_ROUTINE_STATE
 #undef TRANSFERRED_SAVE
@@ -2545,7 +2562,20 @@ Sint16 ClearExtraCodeHeld     = 0;
 #undef TILE_GRID_COLUMNS
 #undef TILE_GRID_ROWS
 #undef TILE_GRID_FIRST_TILE
-#undef WORD
+// The symbol each key of the password grid enters, a row of SIDE_COLUMN keys at a time, and 99
+// (PASSWORD_SYMBOL_EMPTY) on a key with none.
+const Uint8 ClearPasswordGrid[] = {
+#if LANGUAGE == LANGUAGE_JAPANESE
+    0,  1,  2,  3,  4,  20, 21, 22, 23, 24, 38, 39, 40, 41, 42, 56, 99, 99, 57, 58,
+    5,  6,  7,  8,  9,  25, 26, 27, 28, 29, 43, 99, 45, 99, 44, 59, 60, 61, 62, 63,
+    10, 11, 12, 13, 14, 30, 31, 32, 33, 34, 46, 47, 48, 49, 50, 99, 99, 99, 99, 99,
+    15, 16, 17, 18, 19, 35, 99, 36, 99, 37, 51, 52, 53, 54, 55, 99, 99, 99, 99, 99,
+#else
+    0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+    22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
+    44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
+#endif
+};
 
 // The four whose data a Broken Seal password brings in, in its order.
 // clang-format off
@@ -2569,12 +2599,12 @@ LATE_DATA Uint16 ClearImportedStackItems[] = {
     ITEM_CRYSTAL_POWDER, ITEM_NONE,
 };
 
-// The same list as ClearImportedMembers, under another name.
+// The unused scClearPackPasswordData's copy of ClearImportedMembers.
 LATE_DATA Sint32 ClearPasswordMembers[] = {
     ISAAC, GARET, IVAN, MIA,
 };
 
-// The same flags, as the unused scClearPackPasswordData reads them.
+// Its copy of ClearImportedFlags.
 LATE_DATA Uint16 ClearPasswordFlags[] = {
     FLAG_BROKEN_SEAL_DODONPA_LOCKED_UP,
     FLAG_BROKEN_SEAL_WON_COLOSSO,
@@ -2584,13 +2614,13 @@ LATE_DATA Uint16 ClearPasswordFlags[] = {
     FLAG_BROKEN_SEAL_VAULT_WARNED_OF_ESCAPED_THIEVES,
 };
 
-// The same list as ClearImportedKeyItems, under another name.
+// Its copy of ClearImportedKeyItems.
 LATE_DATA Uint16 ClearPasswordKeyItems[] = {
     ITEM_ORB_OF_FORCE, ITEM_DOUSE_DROP, ITEM_FROST_JEWEL, ITEM_LIFTING_GEM,
     ITEM_HALT_GEM, ITEM_CLOAK_BALL, ITEM_CARRY_STONE, ITEM_CATCH_BEADS,
 };
 
-// The same list as ClearImportedStackItems, under another name.
+// Its copy of ClearImportedStackItems, without the end mark.
 LATE_DATA Uint16 ClearPasswordStackItems[] = {
     ITEM_HERB, ITEM_NUT, ITEM_VIAL, ITEM_POTION, ITEM_PSY_CRYSTAL,
     ITEM_ANTIDOTE, ITEM_ELIXIR, ITEM_WATER_OF_LIFE, ITEM_POWER_BREAD,

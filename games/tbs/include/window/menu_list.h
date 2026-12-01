@@ -1,14 +1,14 @@
 #ifndef ALCHEMY_MENU_LIST_H
 #define ALCHEMY_MENU_LIST_H
 
-// Menu lists: sprites, cursors, the party status window and paged selections.
+// The menus' sprites and cursors, the party status window's layout, and the battle command menus'
+// state, with its remembered page and row.
 
 #include "edition.h"
 #include "static_assert.h"
-#include "tbs_edition.h"
+#include "edition_values.h"
 #include "types.h"
-#include "stubs.h"
-#include "graphics/battle_sprite_id.h"
+#include "field/sprite.h"
 #include "system/globals.h"
 #include "window/screens.h"
 #include "window/window.h"
@@ -52,8 +52,8 @@ typedef struct MENU_SPR
     } oam;
 } MENU_SPR;
 
-// A cursor or prompt sprite: MENU_SPR's layout with its OAM fields named directly, for code that
-// never writes the attributes as words.
+// Unused: MENU_SPR's layout with its OAM fields named directly, for a sprite whose attributes are
+// never written as words; nothing in the game declares one.
 typedef struct CURSOR_SPR
 {
     struct CURSOR_SPR *next;
@@ -118,17 +118,21 @@ typedef struct BATTLE_MENU_STATE
     // The sprites mnBattleMenuUpdate draws each tick: the chosen command's icon, the chosen
     // ability's icon and the party member's portrait.
     MENU_SPR icons[BATTLE_MENU_ICON_COUNT];
-    // whether each of icons is drawn
+    // Whether each of icons is drawn.
     Uint8    iconShown[BATTLE_MENU_ICON_COUNT];
-    Uint8    padding; // up to the word targetViewOffset starts on
+    // Up to the word targetViewOffset starts on.
+    Uint8    padding;
     // Where the battle view slides to (btCameraSetCommandView's vertical offset): -2 or 16 by the
     // target menu's mode, 0 otherwise.
     Sint32   targetViewOffset;
-    // where the slide has reached; a third of the way a tick
+    // Where the slide has reached; a third of the way a tick.
     Sint32   viewOffset;
-    Sint32   row;          // the list row chosen last
-    Sint32   page;         // the list page chosen last
-    Sint32   preferredRow; // the row to return to
+    // The list row chosen last.
+    Sint32   row;
+    // The list page chosen last.
+    Sint32   page;
+    // The row to return to.
+    Sint32   preferredRow;
     // The command row's choice: [0] for the party's row (fight, flee, status), [1] for a party
     // member's commands.
     Sint32   commandSelection[2];
@@ -139,16 +143,20 @@ typedef struct BATTLE_MENU_STATE
     // Ticks left to choose commands in a link battle; -1 outside link battles. At 0 a menu ends as
     // if cancelled, or takes the first command.
     Sint32   timer;
-    Sint32   linkTimer; // 1 while the link battle's timer runs
+    // 1 while the link battle's timer runs.
+    Sint32   linkTimer;
     // The party's standby Djinn by element before each command: what the summons chosen by the
     // earlier commands leave.
     Uint8    standbyDjinn[8][4];
-    Uint8    listSlots[34];     // the Psynergy list's action slots, ended by 0
-    Uint16   listAbilities[33]; // the Psynergy list's ability ids, ended by 0
+    // The Psynergy list's action slots, ended by 0.
+    Uint8    listSlots[34];
+    // The Psynergy list's ability ids, ended by 0.
+    Uint16   listAbilities[33];
     // The Djinn tutorial's step: 0 off, 1 from the start of each turn while FLAG_DJINN_LESSON is
     // set, then one more for each hint shown.
     Sint32   tutorialStep;
-    Sint32   tutorialDelay; // ticks until the tutorial's next key press
+    // Ticks until the tutorial's next key press.
+    Sint32   tutorialDelay;
     // The party member whose commands are being chosen; -1 between members.
     Sint32   commandActor;
     // The Djinni each command has chosen, element << 8 | index, or BATTLE_MENU_NO_DJINNI.
@@ -188,7 +196,8 @@ STATIC_ASSERT(offsetof(BATTLE_MENU_STATE, chosenDjinn) == 228);
     } while (0)
 
 #define BattleMenuStateWork (*(BATTLE_MENU_STATE **)&HeapSlots[HEAP_SLOT_BATTLE_MENU])
-// The animated cursor's ticks, 16 by 16 at a byte a pixel (graphics/ui/sprite_cursors/spin).
+// The animated cursor's pictures, a spinning pink gem, each 16 by 16 at a byte a pixel
+// (graphics/ui/sprite_cursors/spin).
 extern const Uint8 MenuAnimatedCursorTiles[];
 
 #endif

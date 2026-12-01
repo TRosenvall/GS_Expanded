@@ -6,54 +6,54 @@
 #include "edition.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
 #include "scene/scene.h"
 #include "text/msg_ids.h"
 
-#include "shared/tables.h"
+#include "scene/pushed_actor.h"
 
-// Set once Burst has broken the pillar in the Water of Life chest's room.
-#define FLAG_YAMPI_DESERT_CAVE_CHEST_ROOM_PILLAR_BURST   FLAG_AREA_TEMP_00
+// Set once Burst has broken the pillar in the entrance.
+#define FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST     FLAG_AREA_TEMP(0x00)
 // Set once Burst has broken the pillar in Crystal's room.
-#define FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST FLAG_AREA_TEMP_01
+#define FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST FLAG_AREA_TEMP(0x01)
 // Set once Scoop has dug up the Mythril Silver in Valukar's room.
-#define FLAG_YAMPI_DESERT_CAVE_MYTHRIL_SILVER_DUG_UP     FLAG_AREA_TEMP_02
+#define FLAG_YAMPI_DESERT_CAVE_MYTHRIL_SILVER_DUG_UP     FLAG_AREA_TEMP(0x02)
 // Set as Move leaves each pillar where it opens the way: Valukar's room's, and Crystal's room's
 // west and east pillars.
-#define FLAG_YAMPI_DESERT_CAVE_GUARDIAN_PILLAR_MOVED     FLAG_AREA_TEMP_03
-#define FLAG_YAMPI_DESERT_CAVE_WEST_PILLAR_MOVED         FLAG_AREA_TEMP_04
-#define FLAG_YAMPI_DESERT_CAVE_EAST_PILLAR_MOVED         FLAG_AREA_TEMP_05
+#define FLAG_YAMPI_DESERT_CAVE_GUARDIAN_PILLAR_MOVED     FLAG_AREA_TEMP(0x03)
+#define FLAG_YAMPI_DESERT_CAVE_WEST_PILLAR_MOVED         FLAG_AREA_TEMP(0x04)
+#define FLAG_YAMPI_DESERT_CAVE_EAST_PILLAR_MOVED         FLAG_AREA_TEMP(0x05)
 // Set once Pound has sunk the stake in Crystal's room.
-#define FLAG_YAMPI_DESERT_CAVE_STAKE_POUNDED             FLAG_SCENE_TEMP_06
+#define FLAG_YAMPI_DESERT_CAVE_STAKE_POUNDED             FLAG_SCENE_TEMP(0x06)
 // Set while the sand ripple runs, the Djinni Crystal racing under it.
-#define FLAG_YAMPI_DESERT_CAVE_RIPPLE_RUNNING            FLAG_SCENE_TEMP_70
+#define FLAG_YAMPI_DESERT_CAVE_RIPPLE_RUNNING            FLAG_SCENE_TEMP(0x70)
 // Set once Scoop has dug Crystal out of the sand.
-#define FLAG_YAMPI_DESERT_CAVE_CRYSTAL_DUG_UP            FLAG_SCENE_TEMP_71
-// The ripple's step count, the byte of flags from FLAG_SCENE_TEMP_78: each RIPPLE_STEPS_PER_POINT
-// steps it moves on one point of YampiDesertCaveRipplePath.
-#define FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP          FLAG_SCENE_TEMP_78
+#define FLAG_YAMPI_DESERT_CAVE_CRYSTAL_DUG_UP            FLAG_SCENE_TEMP(0x71)
+// The ripple's step count, the byte of flags from FLAG_SCENE_TEMP(0x78): each
+// RIPPLE_STEPS_PER_POINT steps it moves on one point of YampiDesertCaveRipplePath.
+#define FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP          FLAG_SCENE_TEMP(0x78)
 // The steps the ripple takes at each point of its path.
 #define RIPPLE_STEPS_PER_POINT                           32
 
 // Set once Valukar, the guardian of fire, has been beaten; he is gone.
 #define FLAG_VALUKAR_BEATEN                              0x9cd
 
-// The Water of Life chest's room's actors (SceneIdYampiDesertCaveWaterOfLifeChest), the rows of
+// The entrance's actors (SceneIdYampiDesertCaveEntrance), the rows of
 // YampiDesertCavePlacements.
-typedef enum YAMPI_DESERT_CAVE_CHEST_ROOM_ACTOR_ID
+typedef enum YAMPI_DESERT_CAVE_ENTRANCE_ACTOR_ID
 {
     // The three fallen columns pushed as logs (PushKinds).
-    ACTOR_CHEST_ROOM_FIRST_LOG = ACTOR_FIRST_PLACED,
-    ACTOR_CHEST_ROOM_SECOND_LOG,
-    ACTOR_CHEST_ROOM_THIRD_LOG,
+    ACTOR_ENTRANCE_FIRST_LOG = ACTOR_FIRST_PLACED,
+    ACTOR_ENTRANCE_SECOND_LOG,
+    ACTOR_ENTRANCE_THIRD_LOG,
     // The pillar Burst breaks (SPRITE_BURST_PILLAR).
-    ACTOR_CHEST_ROOM_BURST_PILLAR
-} YAMPI_DESERT_CAVE_CHEST_ROOM_ACTOR_ID;
+    ACTOR_ENTRANCE_BURST_PILLAR
+} YAMPI_DESERT_CAVE_ENTRANCE_ACTOR_ID;
 
-// The chest room's two Teleport circles, the north one where the party comes in from the desert and
+// The entrance's two Teleport circles, the north one where the party comes in from the desert and
 // the south one: the collision code of each circle's metatiles, and the entrance on it. Each circle
 // sends the party to the other.
 typedef enum YAMPI_DESERT_CAVE_TELEPORT_CIRCLE
@@ -67,12 +67,12 @@ typedef enum YAMPI_DESERT_CAVE_TELEPORT_CIRCLE
 // The ways between two parts of one room: each leads to its partner's entrance and back.
 typedef enum YAMPI_DESERT_CAVE_WAY
 {
-    // The Water of Life chest's room: the middle and west passages north out of its south part, to
-    // the south-east and south-west feet of its north part.
-    CHEST_ROOM_MIDDLE_PASSAGE            = 3,
-    CHEST_ROOM_WEST_PASSAGE              = 4,
-    CHEST_ROOM_NORTH_PART_WEST_FOOT      = 5,
-    CHEST_ROOM_NORTH_PART_EAST_FOOT      = 6,
+    // The entrance: the middle and west passages north out of its south part, to the south-east and
+    // south-west feet of its north part.
+    ENTRANCE_MIDDLE_PASSAGE              = 3,
+    ENTRANCE_WEST_PASSAGE                = 4,
+    ENTRANCE_NORTH_PART_WEST_FOOT        = 5,
+    ENTRANCE_NORTH_PART_EAST_FOOT        = 6,
     // Valukar's rooms: the stairs down in the north wall of the south cave, to the stairs up at the
     // north-east of the room with the ladder.
     GUARDIAN_SOUTH_CAVE_STAIRS           = 2,
@@ -92,9 +92,9 @@ typedef enum YAMPI_DESERT_CAVE_WAY
 } YAMPI_DESERT_CAVE_WAY;
 
 // The metatiles the rooms' cue tables answer, by the behaviour the maps give them: round the logs,
-// the Water of Life chest room's pillar Burst breaks, the stretch of sand in Crystal's room the
-// ripple races over (metatiles (46, 14) on, which Burst and Scoop both answer on), before Valukar,
-// and over the buried Mythril Silver.
+// the entrance's pillar Burst breaks, the stretch of sand in Crystal's room the ripple races over
+// (metatiles (46, 14) on, which Burst and Scoop both answer on), before Valukar, and over the
+// buried Mythril Silver.
 typedef enum YAMPI_DESERT_CAVE_METATILE
 {
     METATILE_AROUND_LOG     = 42,
@@ -142,13 +142,9 @@ enum
 extern Uint16                     PushKinds[];
 
 void                              scYampiDesertCaveStopLeaderAtLog(ACTOR *actor);
-
 void                              scTeleportArriveWhirling(void);
-
 extern Uint16                     TeleportCircleShimmerSlots[];
-
 void                              scYampiDesertCaveFightCrystal(void);
-
 void                              scYampiDesertCaveWonderAtRipple(void);
 
 // Walking against one of the logs lying in the inner cave or in Crystal's room pushes it, and it
@@ -156,9 +152,7 @@ void                              scYampiDesertCaveWonderAtRipple(void);
 void                              scYampiDesertCaveTryPushLog(void);
 
 void                              scYampiDesertCaveTeleportFromNorthCircle(void);
-
 void                              scYampiDesertCaveTeleportFromSouthCircle(void);
-
 void                              scYampiDesertCaveCastSand(void);
 void                              scYampiDesertCaveEndSand(void);
 
@@ -184,47 +178,39 @@ Bool                              scYampiDesertCaveSetLogMetatiles(Sint32 id)
     MAP_STATE *map    = RamHeapSlots->mapGrid;
     ACTOR     *actor  = fdActorGetById(id);
     Sint16     sprite = ((SPR *)actor->sprite)->entries[0]->animationId;
-    Sint16     i;
+    Uint16     i;
     Uint32     kind;
     Sint32     w, h, x, z;
+    Sint32     top;
     Sint32     az;
     Sint32     bx, bz;
 
-    i = 0;
-    if ((Uint16)sprite != PushKinds[i])
+    for (i = 0; i < PUSH_KINDS; i++)
     {
-        do
-        {
-            // FAKEMATCH(dead): the counter's halfword step written out by hand;
-            // * as a Uint16 counter in for (i = 0; i < PUSH_KINDS; i++) with the
-            // * rectangle's top and the middle layer's x in an Sint16 of their
-            // * own, 22 lines off.
-            kind = (Uint16)NEXT_HALFWORD(i);
-            i    = kind;
-        } while (kind < PUSH_KINDS && (Uint16)sprite != PushKinds[kind]);
+        if ((Uint16)sprite == PushKinds[i])
+            break;
     }
-    kind = (Uint16)i;
+    kind = i;
     if (kind == PUSH_KINDS)
         return FALSE;
-    w  = (ABS(PushRectangles[kind][0]) + ABS(PushRectangles[kind][2])) >> 4;
-    // i is reused: the rectangle's top here, the middle layer's x offset in metatiles below.
-    i  = PushRectangles[kind][1];
-    h  = (ABS(i) + ABS(PushRectangles[kind][3])) >> 4;
-    x  = FIELD_METATILE(actor->x.fixed + toFIXED(PushRectangles[kind][0]));
-    z  = FIELD_METATILE(actor->z.fixed + toFIXED(i));
-    i  = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetX);
-    az = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetY);
-    bx = map->layers[MAPGRID_LAYER_OVERHEAD].offsetX;
-    bz = map->layers[MAPGRID_LAYER_OVERHEAD].offsetY;
-    fdMapGridCopyMetatileAttributes(x, z, w, h, (Uint16)i + x, (Uint16)az + z);
+    w   = (ABS(PushRectangles[kind][0]) + ABS(PushRectangles[kind][2])) >> 4;
+    top = PushRectangles[kind][1];
+    h   = (ABS(top) + ABS(PushRectangles[kind][3])) >> 4;
+    x   = FIELD_METATILE(actor->x.fixed + toFIXED(PushRectangles[kind][0]));
+    z   = FIELD_METATILE(actor->z.fixed + toFIXED(top));
+    i   = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetX);
+    az  = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetY);
+    bx  = map->layers[MAPGRID_LAYER_OVERHEAD].offsetX;
+    bz  = map->layers[MAPGRID_LAYER_OVERHEAD].offsetY;
+    fdMapGridCopyMetatileAttributes(x, z, w, h, i + x, (Uint16)az + z);
     fdMapGridCopyMetatileAttributes(
         (Uint16)FIELD_METATILE(bx) + x, (Uint16)FIELD_METATILE(bz) + z, w, h, x + 64, z + 64);
-    fdMapGridFillCollisionRectangle(MAPGRID_LAYER_GROUND, x, z, w, h, METATILE_BEHAVIOR_WALL);
-    fdMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD, x, z, w, h, METATILE_BEHAVIOR_WALL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_GROUND, x, z, w, h, METATILE_BEHAVIOR_WALL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD, x, z, w, h, METATILE_BEHAVIOR_WALL);
     return TRUE;
 }
 
-#include "../field/map_metatile_fill.c"
+#include "shared/map_metatile_fill.c"
 
 extern Sint32 PushLeaderSteps[];
 
@@ -240,8 +226,8 @@ typedef struct LOG_ROLL
 // Finds the log the leader faces and can push: its kind, its actor slot and the direction, or NULL.
 ACTOR               *scYampiDesertCaveFindPushedLog(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 
-// What fdMapGridCheckCollision says of a step to a position: the system call layer's inline, as The
-// Broken Seal's system_call.h has it, which this game's does not yet.
+// What fdMapGridCheckCollision says of a step to a position, under the name The Broken Seal's
+// system_call.h gives it.
 static inline Sint32 scFieldActorCheckMovementCollision(ACTOR *actor, Sint32 *pos)
 {
     return fdMapGridCheckCollision(actor, pos);
@@ -374,7 +360,7 @@ Bool               scYampiDesertCaveFindLogRoll(LOG_ROLL *roll);
 void               scYampiDesertCavePushLog(LOG_ROLL roll);
 void               scTeleportStartShimmer(void);
 void               scTeleportStopShimmer(void);
-Sint32             syListCountEntries(Uint16 *list);
+Sint32             scListCountEntries(Uint16 *list);
 void               fdPaletteCycleFade(void);
 void               fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void               fdTeleportPlaySparks(void);
@@ -407,7 +393,7 @@ void               scYampiDesertCavePushLog(LOG_ROLL roll)
     metatile[2] = FIELD_METATILE(actor->z.fixed + toFIXED(PushRectangles[kind][1]));
     w           = (ABS(PushRectangles[kind][0]) + ABS(PushRectangles[kind][2])) >> 4;
     h           = (ABS(PushRectangles[kind][1]) + ABS(PushRectangles[kind][3])) >> 4;
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, metatile[0], metatile[2], w, h, METATILE_BEHAVIOR_NORMAL);
     fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 0.5, 0.1);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_PUSH);
@@ -463,9 +449,9 @@ void               scYampiDesertCavePushLog(LOG_ROLL roll)
     bz     = FIELD_METATILE(map->layers[MAPGRID_LAYER_OVERHEAD].offsetY);
     fdMapGridCopyMetatileAttributes(roll.x, roll.z, w, h, ax + roll.x, az + roll.z);
     fdMapGridCopyMetatileAttributes(roll.x + bx, roll.z + bz, w, h, roll.x + 64, roll.z + 64);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, roll.x, roll.z, w, h, METATILE_BEHAVIOR_WALL);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_OVERHEAD, roll.x, roll.z, w, h, METATILE_BEHAVIOR_WALL);
     metatile[0] = FIELD_METATILE(from[0] + toFIXED(PushRectangles[kind][0]));
     metatile[2] = FIELD_METATILE(from[2] + toFIXED(PushRectangles[kind][1]));
@@ -512,19 +498,17 @@ void scYampiDesertCaveStopLeaderAtLog(ACTOR *actor)
 
 void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
-#include "shared/pillar_place.h"
+#include "shared/pillar_place.c"
 
 // Finds the current target's table row and shrinks it.
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
 
 // Talking to Crystal, the Venus Djinni Scoop has dug out of the sand, starts its battle.
 void scYampiDesertCaveFightCrystal(void)
 {
     fdScriptSetFlag(FLAG_YAMPI_DESERT_CAVE_CRYSTAL_DUG_UP);
     fdScriptRequestDjinnBattle(ACTOR_CRYSTAL, DJINNI_CRYSTAL);
-    return;
 }
 
 // Talking to the ripple racing through the sand of Crystal's room only puts a question mark over
@@ -535,7 +519,6 @@ void scYampiDesertCaveWonderAtRipple(void)
     fdScriptEndLastingPsynergy(0);
     scFieldActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 32);
     fdScriptEnd();
-    return;
 }
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -570,7 +553,7 @@ void scYampiDesertCaveTryPushLog(void)
         scYampiDesertCavePushLog(roll);
 }
 
-// Teleport on one of the chest room's circles: the circle shimmers and the party arrives on the
+// Teleport on one of the entrance's circles: the circle shimmers and the party arrives on the
 // other, by its entrance.
 #define DEFINE_TELEPORT_FROM_CIRCLE(name, entrance)                                                \
     void name(void)                                                                                \
@@ -578,7 +561,7 @@ void scYampiDesertCaveTryPushLog(void)
         scTeleportStartShimmer();                                                                  \
         fdTeleportPlaySparks();                                                                    \
         MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;                                    \
-        fdScriptSetDestination(SCENE_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST, entrance);             \
+        fdScriptSetDestination(SCENE_YAMPI_DESERT_CAVE_ENTRANCE, entrance);                        \
         fdScriptWait(40);                                                                          \
         scTeleportStopShimmer();                                                                   \
     }
@@ -593,26 +576,26 @@ DEFINE_TELEPORT_FROM_CIRCLE(scYampiDesertCaveTeleportFromNorthCircle, SOUTH_CIRC
 // near the Water of Life's chest.
 DEFINE_TELEPORT_FROM_CIRCLE(scYampiDesertCaveTeleportFromSouthCircle, NORTH_CIRCLE_ENTRANCE)
 
-// Burst breaks a pillar for good (flag) as it acts (phase 3).
+// Burst breaks a pillar for good (flag) with its last and largest blast.
 #define DEFINE_BURST_PILLAR(name, flag, actorId)                                                   \
-    void name(Sint32 phase)                                                                        \
+    void name(Sint32 stage)                                                                        \
     {                                                                                              \
-        if (!fdScriptGetFlag(flag) && phase == 3)                                                  \
+        if (!fdScriptGetFlag(flag) && stage == BURST_STAGE_GREAT_BLAST)                            \
         {                                                                                          \
             fdActorSetPos(actorId, 0, 0);                                                          \
             syGameFlagSet(flag);                                                                   \
         }                                                                                          \
     }
 
-// Burst on the chest room's pillar breaks it for good. The pillar is taken away and
-// `FLAG_YAMPI_DESERT_CAVE_CHEST_ROOM_PILLAR_BURST` is set.
-DEFINE_BURST_PILLAR(YampiDesertCaveBurstChestRoomPillar,
-                    FLAG_YAMPI_DESERT_CAVE_CHEST_ROOM_PILLAR_BURST,
-                    ACTOR_CHEST_ROOM_BURST_PILLAR)
+// Burst on the entrance's pillar breaks it for good. The pillar is taken away and
+// `FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST` is set.
+DEFINE_BURST_PILLAR(scYampiDesertCaveBurstEntrancePillar,
+                    FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST,
+                    ACTOR_ENTRANCE_BURST_PILLAR)
 
 // Burst on the pillar in Crystal's room breaks it for good. The pillar is taken away and
 // `FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST` is set.
-DEFINE_BURST_PILLAR(YampiDesertCaveBurstCrystalRoomPillar,
+DEFINE_BURST_PILLAR(scYampiDesertCaveBurstCrystalRoomPillar,
                     FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST,
                     ACTOR_CRYSTAL_ROOM_BURST_PILLAR)
 
@@ -697,12 +680,12 @@ void scYampiDesertCaveFinishMovingPillar(Sint32 unused, Sint32 id)
     }
 }
 
-// As Sand melts Felix into the sand, the ways only a sunk Felix can take open in the Water of Life
-// chest's room and in Crystal's room.
+// As Sand melts Felix into the sand, the ways only a sunk Felix can take open in the entrance and
+// in Crystal's room.
 void scYampiDesertCaveCastSand(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer = MAPGRID_LAYER_OVERHEAD;
-    if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST)
+    if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_CAVE_ENTRANCE)
     {
         fdMapGridCopyMetatileAttributes(55, 71, 4, 1, 43, 70);
         fdMapGridCopyMetatileAttributes(43, 71, 4, 1, 55, 71);
@@ -722,7 +705,7 @@ void scYampiDesertCaveCastSand(void)
 void scYampiDesertCaveEndSand(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer = MAPGRID_LAYER_GROUND;
-    if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST)
+    if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_CAVE_ENTRANCE)
         fdMapGridCopyMetatileAttributes(43, 70, 4, 1, 55, 71);
     if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_CAVE_CRYSTAL)
     {
@@ -829,7 +812,7 @@ void scYampiDesertCaveMeetGuardianOfFire(void)
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(60);
     // "I am the guardian of fire. If you want my power, prove yourself in my crucible of flame."
-    syScriptMessageShowCentered((Sint32)MsgIAmThe, 0, 6);
+    scScriptMessageShowCentered((Sint32)MsgIAmThe, 0, 6);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(60);
@@ -871,43 +854,40 @@ Sint32        scInit(void)
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     fdEffectStartBlankOverlay(0);
-    if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST)
+    if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_CAVE_ENTRANCE)
     {
         scPaletteSetColorsFade(TeleportCirclePaletteSlots,
                                TeleportCircleColors,
                                TeleportCircleShimmerColors,
                                TeleportCircleShimmerSlots);
-        fdActorDisableById(ACTOR_CHEST_ROOM_FIRST_LOG);
-        fdActorDisableById(ACTOR_CHEST_ROOM_SECOND_LOG);
-        fdActorDisableById(ACTOR_CHEST_ROOM_THIRD_LOG);
-        scYampiDesertCaveSetLogMetatiles(ACTOR_CHEST_ROOM_FIRST_LOG);
-        scYampiDesertCaveSetLogMetatiles(ACTOR_CHEST_ROOM_SECOND_LOG);
-        scYampiDesertCaveSetLogMetatiles(ACTOR_CHEST_ROOM_THIRD_LOG);
-        if (fdScriptGetFlag(FLAG_YAMPI_DESERT_CAVE_CHEST_ROOM_PILLAR_BURST))
+        fdActorDisableById(ACTOR_ENTRANCE_FIRST_LOG);
+        fdActorDisableById(ACTOR_ENTRANCE_SECOND_LOG);
+        fdActorDisableById(ACTOR_ENTRANCE_THIRD_LOG);
+        scYampiDesertCaveSetLogMetatiles(ACTOR_ENTRANCE_FIRST_LOG);
+        scYampiDesertCaveSetLogMetatiles(ACTOR_ENTRANCE_SECOND_LOG);
+        scYampiDesertCaveSetLogMetatiles(ACTOR_ENTRANCE_THIRD_LOG);
+        if (fdScriptGetFlag(FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST))
         {
-            fdActorSetPos(ACTOR_CHEST_ROOM_BURST_PILLAR, 0, 0);
+            fdActorSetPos(ACTOR_ENTRANCE_BURST_PILLAR, 0, 0);
             fdMapGridCopyMetatileAttributes(32, 13, 1, 1, 34, 13);
         }
         if (MainRoutineStateWork.entrance
-            == YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_FROM_YAMPI_DESERT_TRAINERS_WHIP_CHEST)
+            == YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_SAND_SLIDES)
         {
-            if (fdScriptGetFlag(FLAG_YAMPI_DESERT_ENTERED_BY_GUARDIAN_RING_CHEST))
+            if (fdScriptGetFlag(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE))
             {
-                MainRoutineStateWork.retreatScene = SCENE_YAMPI_DESERT_GUARDIAN_RING_CHEST;
-                MainRoutineStateWork.retreatEntrance =
-                    YAMPI_DESERT_GUARDIAN_RING_CHEST_FROM_WORLD_MAP;
+                MainRoutineStateWork.retreatScene    = SCENE_YAMPI_DESERT_ENTRANCE;
+                MainRoutineStateWork.retreatEntrance = YAMPI_DESERT_ENTRANCE_FROM_WORLD_MAP;
             }
-            else if (fdScriptGetFlag(FLAG_YAMPI_DESERT_ENTERED_BY_TRAINERS_WHIP_CHEST))
+            else if (fdScriptGetFlag(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES))
             {
-                MainRoutineStateWork.retreatScene = SCENE_YAMPI_DESERT_TRAINERS_WHIP_CHEST;
-                MainRoutineStateWork.retreatEntrance =
-                    YAMPI_DESERT_TRAINERS_WHIP_CHEST_FROM_WORLD_MAP;
+                MainRoutineStateWork.retreatScene    = SCENE_YAMPI_DESERT_SAND_SLIDES;
+                MainRoutineStateWork.retreatEntrance = YAMPI_DESERT_SAND_SLIDES_FROM_WORLD_MAP;
             }
-            else if (fdScriptGetFlag(FLAG_YAMPI_DESERT_ENTERED_BY_HIDDEN_PSYNERGY_STONE))
+            else if (fdScriptGetFlag(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT))
             {
-                MainRoutineStateWork.retreatScene = SCENE_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE;
-                MainRoutineStateWork.retreatEntrance =
-                    YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_FROM_WORLD_MAP;
+                MainRoutineStateWork.retreatScene    = SCENE_YAMPI_DESERT_SOUTH_EXIT;
+                MainRoutineStateWork.retreatEntrance = YAMPI_DESERT_SOUTH_EXIT_FROM_WORLD_MAP;
             }
         }
     }
@@ -1022,7 +1002,9 @@ void        scYampiDesertCaveMeetGuardianOfFire(void);
 
 #include "shared/push_leader_steps.c"
 
-// The ripple's path, a column and a row in half metatiles (8 pixels) for each thirty-two steps: it shows at four places in turn, and between them lies at the origin, out of sight.
+// The ripple's path, a column and a row in half metatiles (8 pixels) for each
+// RIPPLE_STEPS_PER_POINT steps: it shows at four places in turn, and between them lies at the
+// origin, out of sight.
 Sint16 YampiDesertCaveRipplePath[] = {
     101, 39, 0, 0, 97, 35, 0, 0,
     99, 37, 0, 0, 95, 33, 0, 0,
@@ -1034,36 +1016,74 @@ Sint16 YampiDesertCaveRipplePath[] = {
 #include "shared/scene_entrances_default.c"
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(YampiDesertCaveWaterOfLifeChest),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST, YampiDesertTrainersWhipChest, YAMPI_DESERT_TRAINERS_WHIP_CHEST_FROM_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_SOUTH),
-    SCENE_EXIT(CHEST_ROOM_MIDDLE_PASSAGE, YampiDesertCaveWaterOfLifeChest, CHEST_ROOM_NORTH_PART_EAST_FOOT),
-    SCENE_EXIT(CHEST_ROOM_WEST_PASSAGE, YampiDesertCaveWaterOfLifeChest, CHEST_ROOM_NORTH_PART_WEST_FOOT),
-    SCENE_EXIT(CHEST_ROOM_NORTH_PART_WEST_FOOT, YampiDesertCaveWaterOfLifeChest, CHEST_ROOM_WEST_PASSAGE),
-    SCENE_EXIT(CHEST_ROOM_NORTH_PART_EAST_FOOT, YampiDesertCaveWaterOfLifeChest, CHEST_ROOM_MIDDLE_PASSAGE),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTH, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_NORTH),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_GUARDIAN, YampiDesertCaveGuardian, YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST),
+    SCENE_EXITS(YampiDesertCaveEntrance),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_SAND_SLIDES,
+               YampiDesertSandSlides,
+               YAMPI_DESERT_SAND_SLIDES_FROM_YAMPI_DESERT_CAVE_ENTRANCE),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH),
+    SCENE_EXIT(ENTRANCE_MIDDLE_PASSAGE, YampiDesertCaveEntrance, ENTRANCE_NORTH_PART_EAST_FOOT),
+    SCENE_EXIT(ENTRANCE_WEST_PASSAGE, YampiDesertCaveEntrance, ENTRANCE_NORTH_PART_WEST_FOOT),
+    SCENE_EXIT(ENTRANCE_NORTH_PART_WEST_FOOT, YampiDesertCaveEntrance, ENTRANCE_WEST_PASSAGE),
+    SCENE_EXIT(ENTRANCE_NORTH_PART_EAST_FOOT, YampiDesertCaveEntrance, ENTRANCE_MIDDLE_PASSAGE),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTH,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_ENTRANCE_NORTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_GUARDIAN,
+               YampiDesertCaveGuardian,
+               YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_ENTRANCE),
     SCENE_EXITS(YampiDesertCaveGuardian),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST, YampiDesertCaveWaterOfLifeChest, YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_FROM_YAMPI_DESERT_CAVE_GUARDIAN),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_ENTRANCE,
+               YampiDesertCaveEntrance,
+               YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_GUARDIAN),
     SCENE_EXIT(GUARDIAN_SOUTH_CAVE_STAIRS, YampiDesertCaveGuardian, GUARDIAN_LADDER_ROOM_STAIRS),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTHWEST, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_NORTHWEST),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_SOUTH),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTHEAST, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_SOUTHEAST),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTHWEST,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_NORTHWEST),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_SOUTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTHEAST,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_SOUTHEAST),
     SCENE_EXIT(GUARDIAN_LADDER_ROOM_STAIRS, YampiDesertCaveGuardian, GUARDIAN_SOUTH_CAVE_STAIRS),
     SCENE_EXITS(YampiDesertCaveCrystal),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_SOUTH, YampiDesertCaveWaterOfLifeChest, YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH,
+               YampiDesertCaveEntrance,
+               YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH),
     SCENE_EXIT(CRYSTAL_LADDER_ROOM_WEST_DOORWAY, YampiDesertCaveCrystal, CRYSTAL_LOG_ROOM_FOOT),
     SCENE_EXIT(CRYSTAL_LOG_ROOM_FOOT, YampiDesertCaveCrystal, CRYSTAL_LADDER_ROOM_WEST_DOORWAY),
-    SCENE_EXIT(CRYSTAL_LOG_ROOM_NORTH_DOORWAY, YampiDesertCaveCrystal, CRYSTAL_NORTHWEST_ROOM_EAST_FOOT),
-    SCENE_EXIT(CRYSTAL_LOG_ROOM_LEDGE_DOORWAY, YampiDesertCaveCrystal, CRYSTAL_NORTHEAST_ROOM_EAST_END),
-    SCENE_EXIT(CRYSTAL_NORTHEAST_ROOM_EAST_END, YampiDesertCaveCrystal, CRYSTAL_LOG_ROOM_LEDGE_DOORWAY),
-    SCENE_EXIT(CRYSTAL_NORTHWEST_ROOM_EAST_FOOT, YampiDesertCaveCrystal, CRYSTAL_LOG_ROOM_NORTH_DOORWAY),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_NORTH, YampiDesertCaveWaterOfLifeChest, YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_FROM_YAMPI_DESERT_CAVE_CRYSTAL_NORTH),
-    SCENE_EXIT(CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY, YampiDesertCaveCrystal, CRYSTAL_NORTHWEST_ROOM_WEST_FOOT),
-    SCENE_EXIT(CRYSTAL_NORTHWEST_ROOM_WEST_FOOT, YampiDesertCaveCrystal, CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_SOUTHEAST, YampiDesertCaveGuardian, YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTHEAST),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_SOUTH, YampiDesertCaveGuardian, YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_NORTHWEST, YampiDesertCaveGuardian, YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_NORTHWEST),
+    SCENE_EXIT(CRYSTAL_LOG_ROOM_NORTH_DOORWAY,
+               YampiDesertCaveCrystal,
+               CRYSTAL_NORTHWEST_ROOM_EAST_FOOT),
+    SCENE_EXIT(CRYSTAL_LOG_ROOM_LEDGE_DOORWAY,
+               YampiDesertCaveCrystal,
+               CRYSTAL_NORTHEAST_ROOM_EAST_END),
+    SCENE_EXIT(CRYSTAL_NORTHEAST_ROOM_EAST_END,
+               YampiDesertCaveCrystal,
+               CRYSTAL_LOG_ROOM_LEDGE_DOORWAY),
+    SCENE_EXIT(CRYSTAL_NORTHWEST_ROOM_EAST_FOOT,
+               YampiDesertCaveCrystal,
+               CRYSTAL_LOG_ROOM_NORTH_DOORWAY),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_NORTH,
+               YampiDesertCaveEntrance,
+               YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_CRYSTAL_NORTH),
+    SCENE_EXIT(CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY,
+               YampiDesertCaveCrystal,
+               CRYSTAL_NORTHWEST_ROOM_WEST_FOOT),
+    SCENE_EXIT(CRYSTAL_NORTHWEST_ROOM_WEST_FOOT,
+               YampiDesertCaveCrystal,
+               CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_SOUTHEAST,
+               YampiDesertCaveGuardian,
+               YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTHEAST),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_SOUTH,
+               YampiDesertCaveGuardian,
+               YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_NORTHWEST,
+               YampiDesertCaveGuardian,
+               YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_NORTHWEST),
     SCENE_EXITS_END,
 };
 
@@ -1073,12 +1093,18 @@ Uint32 YampiDesertCaveSettle[] = {
     SC_END,
 };
 
-// The Water of Life chest's room: three logs and the pillar Burst breaks.
+// The entrance: three logs and the pillar Burst breaks.
 ACTOR_PLACE YampiDesertCavePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 888, 0, 336, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 832, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 912, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 712, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH,
+                    CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    888, 0, 336, FACING_SOUTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    832, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    912, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    120, 0, 712, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on
@@ -1210,31 +1236,30 @@ Uint16 YampiDesertCaveCrystalStakes[] ALIGNED(4) = {
     ACTOR_LIST_END,
 };
 
-// The Water of Life chest's room: its exits, the logs, the pillar, the two Teleport circles and
-// Sand.
+// The entrance: its exits, the logs, the pillar, the two Teleport circles and Sand.
 CUE YampiDesertCaveCues[] = {
     {CUE_EXIT,
-     YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST, CONDITION_ALWAYS,
-     YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST},
+     YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_SAND_SLIDES, CONDITION_ALWAYS,
+     YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_SAND_SLIDES},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
-     YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH, CONDITION_ALWAYS,
-     YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH},
-    {CUE_EXIT, CHEST_ROOM_MIDDLE_PASSAGE, CONDITION_ALWAYS, CHEST_ROOM_MIDDLE_PASSAGE},
-    {CUE_EXIT, CHEST_ROOM_WEST_PASSAGE, CONDITION_ALWAYS, CHEST_ROOM_WEST_PASSAGE},
-    {CUE_EXIT, CHEST_ROOM_NORTH_PART_WEST_FOOT, CONDITION_ALWAYS, CHEST_ROOM_NORTH_PART_WEST_FOOT},
-    {CUE_EXIT, CHEST_ROOM_NORTH_PART_EAST_FOOT, CONDITION_ALWAYS, CHEST_ROOM_NORTH_PART_EAST_FOOT},
+     YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH, CONDITION_ALWAYS,
+     YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH},
+    {CUE_EXIT, ENTRANCE_MIDDLE_PASSAGE, CONDITION_ALWAYS, ENTRANCE_MIDDLE_PASSAGE},
+    {CUE_EXIT, ENTRANCE_WEST_PASSAGE, CONDITION_ALWAYS, ENTRANCE_WEST_PASSAGE},
+    {CUE_EXIT, ENTRANCE_NORTH_PART_WEST_FOOT, CONDITION_ALWAYS, ENTRANCE_NORTH_PART_WEST_FOOT},
+    {CUE_EXIT, ENTRANCE_NORTH_PART_EAST_FOOT, CONDITION_ALWAYS, ENTRANCE_NORTH_PART_EAST_FOOT},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
-     YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTH, CONDITION_ALWAYS,
-     YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTH},
+     YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTH, CONDITION_ALWAYS,
+     YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTH},
     {CUE_EXIT,
-     YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_GUARDIAN, CONDITION_ALWAYS,
-     YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_TO_YAMPI_DESERT_CAVE_GUARDIAN},
+     YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_GUARDIAN, CONDITION_ALWAYS,
+     YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_GUARDIAN},
     {STEP_CUE_WALKING,
      METATILE_AROUND_LOG, CONDITION_ALWAYS,
      SCRIPT_REF(scYampiDesertCaveTryPushLog)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
-     METATILE_BURST_PILLAR, FLAG_YAMPI_DESERT_CAVE_CHEST_ROOM_PILLAR_BURST,
-     SCRIPT_REF(YampiDesertCaveBurstChestRoomPillar)},
+     METATILE_BURST_PILLAR, FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST,
+     SCRIPT_REF(scYampiDesertCaveBurstEntrancePillar)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_TELEPORT, PSYNERGY_PHASE_AFTER_CAST),
      NORTH_CIRCLE_METATILES, CONDITION_ALWAYS,
      SCRIPT_REF(scYampiDesertCaveTeleportFromNorthCircle)},
@@ -1254,8 +1279,8 @@ CUE YampiDesertCaveCues[] = {
 // Silver.
 CUE YampiDesertCaveGuardianCues[] = {
     {CUE_EXIT,
-     YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST, CONDITION_ALWAYS,
-     YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST},
+     YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_ENTRANCE, CONDITION_ALWAYS,
+     YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_ENTRANCE},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      GUARDIAN_SOUTH_CAVE_STAIRS, CONDITION_ALWAYS,
      GUARDIAN_SOUTH_CAVE_STAIRS},
@@ -1296,8 +1321,8 @@ CUE YampiDesertCaveGuardianCues[] = {
 // Scoop on the ripple.
 CUE YampiDesertCaveCrystalCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
-     YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_SOUTH, CONDITION_ALWAYS,
-     YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_SOUTH},
+     YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH, CONDITION_ALWAYS,
+     YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH},
     {CUE_EXIT,
      CRYSTAL_LADDER_ROOM_WEST_DOORWAY, CONDITION_ALWAYS,
      CRYSTAL_LADDER_ROOM_WEST_DOORWAY},
@@ -1309,8 +1334,8 @@ CUE YampiDesertCaveCrystalCues[] = {
      CRYSTAL_NORTHWEST_ROOM_EAST_FOOT, CONDITION_ALWAYS,
      CRYSTAL_NORTHWEST_ROOM_EAST_FOOT},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
-     YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_NORTH, CONDITION_ALWAYS,
-     YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_NORTH},
+     YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_NORTH, CONDITION_ALWAYS,
+     YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_NORTH},
     {CUE_EXIT,
      CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY, CONDITION_ALWAYS,
      CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY},
@@ -1333,7 +1358,7 @@ CUE YampiDesertCaveCrystalCues[] = {
      SCRIPT_REF(scYampiDesertCaveTryPushLog)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
      METATILE_RIPPLE_SAND, FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST,
-     SCRIPT_REF(YampiDesertCaveBurstCrystalRoomPillar)},
+     SCRIPT_REF(scYampiDesertCaveBurstCrystalRoomPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_EAST_PILLAR, FLAG_YAMPI_DESERT_CAVE_EAST_PILLAR_MOVED,
      SCRIPT_REF(scYampiDesertCaveStartMovingPillar)},

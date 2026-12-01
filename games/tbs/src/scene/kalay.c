@@ -21,7 +21,7 @@
 // talk. Walking into the door opens it into the palace (hammet_palace.c).
 //
 // The Kalay Tunnel Entrance (SceneIdKalayTunnelEntrance), out of town and reached from the World
-// Map, where a soldier bars `the cave up ahead` by Hammet and Layana's command and a Nut floats
+// Map, where a soldier bars "the cave up ahead" by Hammet and Layana's command and a Nut floats
 // until Catch takes it. Arriving with Hammet in Bunza's covered wagon after Lunpa plays his
 // homecoming: the guard opens the way, Hammet goes in, and the party rides off. Once the tunnel is
 // open (FLAG_KALAY_TUNNEL_OPEN) the guard stands aside, turned east.
@@ -37,10 +37,10 @@
 // the party stays in the tunnel (FLAG_TUNNEL_FIRST_PASSAGE_OPEN and FLAG_TUNNEL_SECOND_PASSAGE_OPEN
 // are area temp flags); while a pool is full, sparkles stream from its statue as it nears the
 // waterfall. Five chests hold Spirit Gloves, a Sleep Bomb, a Lucky Medal, 200 coins and a Potion.
-// Once the tunnel is open a man waits here, thinking `The things beyond these doors belong to you
-// all.` In the narrow corridors, raised ground in front of Isaac hides his legs, and in the halls
-// it lets go of him (the ground mask, field/field_mode_ground_mask.c). Stairs lead up into Hammet's
-// palace, and a way up into the town under the statue.
+// Once the tunnel is open a man waits here, thinking "The things beyond these doors belong to you
+// all." In the narrow corridors a faint green glow on the floor drifts after Isaac, and in the
+// halls it stays behind (the ground mask, field/field_engine_ground_mask.c). Stairs lead up into
+// Hammet's palace, and a way up into the town under the statue.
 //
 // Every scene sets FLAG_KALAY_REACHED on entry.
 //
@@ -61,7 +61,7 @@
 #include "field/script.h"
 #include "field/ground_mask.h"
 #include "field/map_grid.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "scene/floating_nut.h"
 #include "scene/catch_nut.h"
@@ -76,62 +76,84 @@ Uint8 KalayUnusedBeforePacingStep[12] BSS_DATA ALIGNED(8);
 // Which of the two guides' turns scKalayUpdatePacingGuides is at, 0 to 4.
 Sint32 KalayPacingStep                         BSS_DATA;
 
-extern Sint32                                  KalayTourGroupWalkScript[];
-extern Sint32                                  KalayTourGroupLeaveScript[];
-extern Sint32                                  KalayWaitingTouristScript[];
-extern Sint32                                  KalayGuideCountScript[];
-extern Sint32                                  KalayGuidePaceScript[];
-extern Sint32                                  KalayHeadGuideStopScript[];
-extern Sint32                                  KalaySecondGuideStopScript[];
-extern Sint32                                  KalayHeadGuideReturnScript[];
-extern Sint32                                  KalaySecondGuideReturnScript[];
-extern Sint32                                  KalayPartyLookAboutScript[];
-extern Sint32                                  KalayPartyGatherScript[];
-extern Sint32                                  KalayPuddleGrowScript[];
-extern SCENE_ENTRANCE                          KalayTownEntrances[];
-extern SCENE_ENTRANCE                          KalayHammetPalaceEntrances[];
-extern SCENE_ENTRANCE                          KalayTunnelEntranceEntrances[];
-extern SCENE_ENTRANCE                          KalayTunnelCaveEntrances[];
-extern SCENE_ENTRANCE                          KalayTunnelPassageEntrances[];
-extern SCENE_ENTRANCE                          KalayTunnelEntrances[];
-extern Uint32                                  KalayExits[];
-extern ACTOR_PLACE                             KalayNoActorPlacements[];
-extern ACTOR_PLACE                             KalayTownActorPlacements[];
-extern ACTOR_PLACE                             KalayTourGroupActorPlacements[];
-extern ACTOR_PLACE                             KalayHammetPalaceActorPlacements[];
-extern ACTOR_PLACE                             KalayTunnelEntranceActorPlacements[];
-extern ACTOR_PLACE                             KalayTunnelActorPlacements[];
-extern CUE                                     KalayNoCues[];
-extern CUE                                     KalayTownCues[];
-extern CUE                                     KalayHammetPalaceCues[];
-extern CUE                                     KalayTunnelEntranceCues[];
-extern CUE                                     KalayTunnelCaveCues[];
-extern CUE                                     KalayTunnelPassageCues[];
-extern CUE                                     KalayTunnelCues[];
-extern MAP_GRID_METATILE_ANIMATION             KalayDoorMetatiles[];
-extern Sint32                                  KalayTunnelParticleScript[];
-
 // The metatiles of the Kalay Tunnel's treasure rooms the scene gives a meaning of its own.
 typedef enum KALAY_TUNNEL_METATILE_BEHAVIOR
 {
     // The floor of the halls with the statues, where the ground mask lets go of Isaac and walking
     // into a statue pushes it.
-    METATILE_BEHAVIOR_KALAY_TUNNEL_HALL               = 10,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_HALL                = 10,
     // The edge of a hall where it meets a corridor, where the ground mask follows Isaac again and
     // walking into a statue still pushes it.
-    METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE          = 11,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE           = 11,
     // Metatiles (26, 45) to (26, 47), and (25, 45), in the west hall, where walking west (or south,
     // on (25, 45)) pushes a statue standing ahead.
-    METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_WEST   = 14,
-    METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER = 15,
-    // Metatiles (14, 51), (14, 52), (43, 51) and (43, 52), and the metatiles east of them:
-    // scKalayFixLeaderPriority and scKalayFreeLeaderPriority.
-    METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN         = 18,
-    METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE     = 19
+    METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_WEST    = 14,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER  = 15,
+    // The ends of the two narrow ledges where Isaac hops a water channel: metatiles (14, 51),
+    // (14, 52), (43, 51) and (43, 52), where he stays drawn as he is while he hops, and the
+    // metatiles east of them, where he is drawn by where he stands again.
+    METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN          = 18,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE      = 19,
+    // The treasure rooms' chests.
+    METATILE_BEHAVIOR_KALAY_TUNNEL_SPIRIT_GLOVES_CHEST = 100,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_SLEEP_BOMB_CHEST    = 102,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_LUCKY_MEDAL_CHEST   = 103,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_COINS_CHEST         = 104,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_POTION_CHEST        = 105,
+    // The chest in the cave below the Kalay Tunnel Entrance.
+    METATILE_BEHAVIOR_KALAY_TUNNEL_CAVE_APPLE_CHEST    = 100
 } KALAY_TUNNEL_METATILE_BEHAVIOR;
 
-// Kalay's actors (Kalay), numbering the rows of KalayTownActorPlacements from ACTOR_FIRST_PLACED,
-// then the tour group, which scKalayWatchTourGroupDeparture places after them
+// The metatiles of the town the searches answer.
+typedef enum KALAY_METATILE_BEHAVIOR
+{
+    METATILE_BEHAVIOR_KALAY_WELL           = 90,
+    METATILE_BEHAVIOR_KALAY_SLEEP_BOMB_JAR = 100,
+    METATILE_BEHAVIOR_KALAY_VIAL_JAR       = 101
+} KALAY_METATILE_BEHAVIOR;
+
+extern Sint32         KalayTourGroupWalkScript[];
+extern Sint32         KalayTourGroupLeaveScript[];
+extern Sint32         KalayWaitingTouristScript[];
+extern Sint32         KalayGuideCountScript[];
+extern Sint32         KalayGuidePaceScript[];
+extern Sint32         KalayHeadGuideStopScript[];
+extern Sint32         KalaySecondGuideStopScript[];
+extern Sint32         KalayHeadGuideReturnScript[];
+extern Sint32         KalaySecondGuideReturnScript[];
+extern Sint32         KalayPartyLookAboutScript[];
+extern Sint32         KalayPartyGatherScript[];
+extern Sint32         KalayPuddleGrowScript[];
+extern SCENE_ENTRANCE KalayTownEntrances[];
+extern SCENE_ENTRANCE KalayHammetPalaceEntrances[];
+extern SCENE_ENTRANCE KalayTunnelEntranceEntrances[];
+extern SCENE_ENTRANCE KalayTunnelCaveEntrances[];
+extern SCENE_ENTRANCE KalayTunnelPassageEntrances[];
+extern SCENE_ENTRANCE KalayTunnelEntrances[];
+extern Uint32         KalayExits[];
+extern ACTOR_PLACE    KalayNoActorPlacements[];
+extern ACTOR_PLACE    KalayTownActorPlacements[];
+extern ACTOR_PLACE    KalayTourGroupActorPlacements[];
+extern ACTOR_PLACE    KalayHammetPalaceActorPlacements[];
+extern ACTOR_PLACE    KalayTunnelEntranceActorPlacements[];
+extern ACTOR_PLACE    KalayTunnelActorPlacements[];
+extern CUE            KalayNoCues[];
+extern CUE            KalayTownCues[];
+extern CUE            KalayHammetPalaceCues[];
+extern CUE            KalayTunnelEntranceCues[];
+extern CUE            KalayTunnelCaveCues[];
+extern CUE            KalayTunnelPassageCues[];
+extern CUE            KalayTunnelCues[];
+extern MAP_EDIT       KalayDoorMetatiles[];
+extern Sint32         KalayTunnelParticleScript[];
+
+// SPRITE_DUST_PUFF's quick billow: its eight pictures once, then blank.
+#define DUST_PUFF_ANIMATION_QUICK   1
+// SPRITE_LARGE_WAGON standing still, its wheels at rest.
+#define LARGE_WAGON_ANIMATION_STILL 0
+
+// Kalay's actors (SceneIdKalay), numbering the rows of KalayTownActorPlacements from
+// ACTOR_FIRST_PLACED, then the tour group, which scKalayWatchTourGroupDeparture places after them
 // (KalayTourGroupActorPlacements).
 typedef enum KALAY_TOWN_ACTOR_ID
 {
@@ -169,22 +191,27 @@ typedef enum KALAY_TOWN_ACTOR_ID
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
     ACTOR_ITEM_MERCHANT,
-    // The statue (with the Kalay Tunnel's sprite) that Move pushes aside from the way down into the
-    // Kalay Tunnel.
+    // The stone statue on the rooftop in the north-east corner, which Move pushes aside from the
+    // way down into the Kalay Tunnel.
     ACTOR_TOWN_STATUE,
     // Circles in the air until Catch pulls it in.
     ACTOR_TOWN_NUT,
-    // The tour group, ACTOR_FIRST_TOURIST and the six after it, then ACTOR_OURANOS. In row order
-    // they are a chef (SPRITE_CHEF), a young woman in green, a young man with brown hair, a woman
-    // with fair hair, a woman with a sword, a bald, muscular man, a young man with blue hair, and
-    // Ouranos, a young man with red hair.
-    ACTOR_FIRST_TOURIST,
-    // The tourist the one beside him calls Ouranos.
-    ACTOR_OURANOS = ACTOR_FIRST_TOURIST + 7
+    // The tour group, in KalayTourGroupActorPlacements' order: a chef, a young woman in green, a
+    // young man with brown hair, a woman with fair hair, a woman with a sword, a bald, muscular
+    // man, a young man with blue hair, and Ouranos, a young man with red hair, whom the one beside
+    // him calls so.
+    ACTOR_CHEF_TOURIST,
+    ACTOR_TOURIST_IN_GREEN,
+    ACTOR_BROWN_HAIRED_TOURIST,
+    ACTOR_FAIR_HAIRED_TOURIST,
+    ACTOR_TOURIST_WITH_SWORD,
+    ACTOR_BALD_TOURIST,
+    ACTOR_BLUE_HAIRED_TOURIST,
+    ACTOR_OURANOS
 } KALAY_TOWN_ACTOR_ID;
 
-// Hammet Palace's front (HammetPalaceGrounds), numbering KalayHammetPalaceActorPlacements, whose
-// first row places the party's Ivan.
+// Hammet Palace's front (SceneIdHammetPalaceGrounds), numbering KalayHammetPalaceActorPlacements,
+// whose first row places the party's Ivan.
 typedef enum KALAY_PALACE_ACTOR_ID
 {
     // The soldiers of Kalay before the palace door. "This is Lord Hammet's palace. The lord is
@@ -193,8 +220,8 @@ typedef enum KALAY_PALACE_ACTOR_ID
     ACTOR_SECOND_PALACE_GUARD
 } KALAY_PALACE_ACTOR_ID;
 
-// The Kalay Tunnel Entrance (KalayTunnelEntrance), numbering KalayTunnelEntranceActorPlacements
-// after its rows for Garet, Ivan and Mia.
+// The Kalay Tunnel Entrance (SceneIdKalayTunnelEntrance), numbering
+// KalayTunnelEntranceActorPlacements after its rows for Garet, Ivan and Mia.
 typedef enum KALAY_TUNNEL_ENTRANCE_ACTOR_ID
 {
     // A soldier of Kalay who keeps the passage closed by Hammet and Layana's command.
@@ -207,18 +234,19 @@ typedef enum KALAY_TUNNEL_ENTRANCE_ACTOR_ID
     ACTOR_TUNNEL_ENTRANCE_NUT
 } KALAY_TUNNEL_ENTRANCE_ACTOR_ID;
 
-// The Kalay Tunnel's treasure room (KalayTunnelTreasureRoom), numbering KalayTunnelActorPlacements.
+// The Kalay Tunnel's treasure rooms (SceneIdKalayTunnelTreasureRoom), numbering
+// KalayTunnelActorPlacements.
 typedef enum KALAY_TUNNEL_ACTOR_ID
 {
     // The statues that open the two passages.
     ACTOR_FIRST_STATUE = ACTOR_FIRST_PLACED,
     ACTOR_SECOND_STATUE,
-    // XXX (no evidence): whether he is Bunza; he has the sprite of the man Kalay's arrival calls
-    // Bunza ("Well then, Bunza, ..."), but none of his three lines names him, and no line spoken
-    // while he stands here does. A man drawn with SPRITE_BUNZA who waits here once
-    // FLAG_KALAY_TUNNEL_OPEN is set.
+    // A man drawn with SPRITE_BUNZA who waits here once FLAG_KALAY_TUNNEL_OPEN is set. XXX (no
+    // evidence): whether he is Bunza; he has the sprite of the man Kalay's arrival calls Bunza
+    // ("Well then, Bunza, ..."), but none of his three lines names him, and no line spoken while
+    // he stands here does.
     ACTOR_WAITING_MAN,
-    // The sprite of the puddle that Frost freezes into an ice pillar in bilibin_cave.c.
+    // The puddle left in the drained bed of the west hall's pool, which Frost freezes and sinks.
     ACTOR_PUDDLE,
     // A Mars Djinni.
     ACTOR_SCORCH
@@ -229,13 +257,13 @@ typedef enum KALAY_TUNNEL_ACTOR_ID
 typedef enum KALAY_TUNNEL_FLAG
 {
     // The ground mask follows the leader.
-    FLAG_TUNNEL_MASK_FOLLOWS_LEADER      = FLAG_SCENE_TEMP_00,
-    FLAG_TUNNEL_PUDDLE_FROZEN            = FLAG_SCENE_TEMP_01,
+    FLAG_TUNNEL_MASK_FOLLOWS_LEADER      = FLAG_SCENE_TEMP(0x00),
+    FLAG_TUNNEL_PUDDLE_FROZEN            = FLAG_SCENE_TEMP(0x01),
     // Each statue's particles have started their sound.
-    FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED  = FLAG_SCENE_TEMP_02,
-    FLAG_TUNNEL_SECOND_PARTICLES_SOUNDED = FLAG_SCENE_TEMP_03,
-    FLAG_TUNNEL_FIRST_PASSAGE_OPEN       = FLAG_AREA_TEMP_02,
-    FLAG_TUNNEL_SECOND_PASSAGE_OPEN      = FLAG_AREA_TEMP_03
+    FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED  = FLAG_SCENE_TEMP(0x02),
+    FLAG_TUNNEL_SECOND_PARTICLES_SOUNDED = FLAG_SCENE_TEMP(0x03),
+    FLAG_TUNNEL_FIRST_PASSAGE_OPEN       = FLAG_AREA_TEMP(0x02),
+    FLAG_TUNNEL_SECOND_PASSAGE_OPEN      = FLAG_AREA_TEMP(0x03)
 } KALAY_TUNNEL_FLAG;
 
 // The stock rows the three counters of Kalay's shops open (mnShopRun).
@@ -265,7 +293,7 @@ static void        scKalayUpdateNutOrbit(void);
 // Clears the flag a guide's script sets when it is done.
 static inline void scKalayClearScriptDone(ACTOR *actor)
 {
-    actor->timer = 0;
+    actor->scriptParameter = 0;
 }
 
 // Talking to Scorch, a Mars Djinni on the ledge beyond the east hall's pool in the Kalay Tunnel,
@@ -276,13 +304,14 @@ static void scKalayScorchJoins(void)
 }
 
 // An actor script call, each tick: in Kalay, while the tour waits, a tourist now and then nods,
-// shakes his head or turns up to half a turn, and then waits a random 0 to 79 ticks.
+// shakes his head or turns up to half a turn, and then waits a random 0 to 79 ticks, counted down
+// in footprintSide.
 static Sint32 scKalayUpdateWaitingTourist(ACTOR *actor)
 {
     Uint32 action;
     Uint32 nextTimer;
 
-    if (actor->userValue == 0)
+    if (actor->footprintSide == 0)
     {
         action = syRandomBelow(8);
         switch (action)
@@ -292,12 +321,12 @@ static Sint32 scKalayUpdateWaitingTourist(ACTOR *actor)
             case 3:
             case 4: actor->facing += syRandomBelow(32768); break;
         }
-        nextTimer        = syRandomBelow(80);
-        actor->userValue = nextTimer;
+        nextTimer            = syRandomBelow(80);
+        actor->footprintSide = nextTimer;
     }
-    if (actor->userValue != 0)
+    if (actor->footprintSide != 0)
     {
-        actor->userValue--;
+        actor->footprintSide--;
     }
     return 1;
 }
@@ -432,14 +461,14 @@ static void scKalayTalkAboutLeavingHome(void)
     fdScriptEnd();
 }
 
-// The soldier at the Kalay Tunnel Entrance asks `Do you want to go to the cave up ahead?`, and
+// The soldier at the Kalay Tunnel Entrance asks "Do you want to go to the cave up ahead?", and
 // turns the party away whatever it answers. Spoken to from the north, behind him, he only stands in
 // the way.
 static void scKalayAskAboutGoingToCave(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
 
-    // From the north he only stands in the way.
+    // Unless the leader faces south, speaking from the guard's north.
     if (leader->facing < FACING_EAST_SOUTHEAST || leader->facing > FACING_WEST_SOUTHWEST)
     {
         fdScriptStart();
@@ -580,7 +609,7 @@ static void scKalayOpenDoorAndExit(void)
     fdScriptEnd();
 }
 
-// The palace door opens in two ticks.
+// The palace door swings open in two pictures, five ticks apart, with a thump.
 static inline void scKalayAnimatePalaceDoor(void)
 {
     sySoundPlay(SE_THUMP);
@@ -612,6 +641,9 @@ static void scKalayEnterPalace(void)
 // old man with the cane comes out too late and hurries after it. Once.
 static void scKalayWatchTourGroupDeparture(void)
 {
+    // FAKEMATCH(temporary): msg, the fair-haired and brown-haired tourists' messages counted on
+    // from the head guide's (+ 6, then + 5), and Ouranos's from the swordsman's (+ 3); as each
+    // message by its own name.
     Sint32       msg;
     ACTOR       *closing;
     ACTOR       *last;
@@ -624,13 +656,13 @@ static void scKalayWatchTourGroupDeparture(void)
     {
         fdScriptAppendActorPlacements(KalayTourGroupActorPlacements);
         fdActorSetPos(ACTOR_HEAD_GUIDE, 252, 272);
-        fdActorSetPos(ACTOR_FIRST_TOURIST, 284, 264);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 1, 284, 280);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 2, 300, 264);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 3, 300, 280);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 5, 316, 264);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 4, 316, 280);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 6, 332, 264);
+        fdActorSetPos(ACTOR_CHEF_TOURIST, 284, 264);
+        fdActorSetPos(ACTOR_TOURIST_IN_GREEN, 284, 280);
+        fdActorSetPos(ACTOR_BROWN_HAIRED_TOURIST, 300, 264);
+        fdActorSetPos(ACTOR_FAIR_HAIRED_TOURIST, 300, 280);
+        fdActorSetPos(ACTOR_BALD_TOURIST, 316, 264);
+        fdActorSetPos(ACTOR_TOURIST_WITH_SWORD, 316, 280);
+        fdActorSetPos(ACTOR_BLUE_HAIRED_TOURIST, 332, 264);
         fdActorSetPos(ACTOR_OURANOS, 332, 280);
         fdActorSetPos(ACTOR_SECOND_GUIDE, 364, 272);
         sySoundPlay(SOUND_FADE_OUT_BGM);
@@ -640,7 +672,7 @@ static void scKalayWatchTourGroupDeparture(void)
         sySoundPlay(MUS_TRY_YOUR_LUCK);
         fdScriptWait(10);
         fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
-        if (state->stepCue == 9)
+        if (state->stepCue == KALAY_TO_WORLD_MAP)
         {
             fdCameraSetSpeed(2.4);
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 20);
@@ -652,26 +684,26 @@ static void scKalayWatchTourGroupDeparture(void)
         }
         // Stagger the speeds so the group arrives in rows.
         fdActorSetSpeed(ACTOR_HEAD_GUIDE, 1.1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST, 1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 1, 1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 2, 0.9);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 3, 0.9);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 5, 0.8);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 4, 0.8);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 6, 0.7);
+        fdActorSetSpeed(ACTOR_CHEF_TOURIST, 1);
+        fdActorSetSpeed(ACTOR_TOURIST_IN_GREEN, 1);
+        fdActorSetSpeed(ACTOR_BROWN_HAIRED_TOURIST, 0.9);
+        fdActorSetSpeed(ACTOR_FAIR_HAIRED_TOURIST, 0.9);
+        fdActorSetSpeed(ACTOR_BALD_TOURIST, 0.8);
+        fdActorSetSpeed(ACTOR_TOURIST_WITH_SWORD, 0.8);
+        fdActorSetSpeed(ACTOR_BLUE_HAIRED_TOURIST, 0.7);
         fdActorSetSpeed(ACTOR_OURANOS, 0.7);
         fdActorSetSpeed(ACTOR_SECOND_GUIDE, 0.6);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 1, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 2, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 3, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 5, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 4, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 6, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_CHEF_TOURIST, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_TOURIST_IN_GREEN, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_BROWN_HAIRED_TOURIST, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_FAIR_HAIRED_TOURIST, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_BALD_TOURIST, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_TOURIST_WITH_SWORD, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_BLUE_HAIRED_TOURIST, KalayTourGroupWalkScript);
         fdActorSetScript(ACTOR_OURANOS, KalayTourGroupWalkScript);
-        last        = fdActorGet(ACTOR_SECOND_GUIDE);
-        last->timer = 0;
+        last                  = fdActorGet(ACTOR_SECOND_GUIDE);
+        last->scriptParameter = 0;
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalayTourGroupWalkScript);
         fdCameraMoveTo(186, CAMERA_KEEP, 272, 1);
         fdActorWaitForScriptEndById(ACTOR_HEAD_GUIDE);
@@ -679,36 +711,36 @@ static void scKalayWatchTourGroupDeparture(void)
         do
         {
             sySynch(1);
-        } while (last->timer == 0);
+        } while (last->scriptParameter == 0);
         fdScriptWait(40);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST, 2);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_SOUTH_SOUTHWEST, 20);
+        fdActorRunRepeatedMotion(ACTOR_CHEF_TOURIST, 2);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_SOUTH_SOUTHWEST, 20);
         fdScriptSetMessageId(MsgKalayWhyWeStoppingAtPlace);
         // "Why are we stopping at a place like this?"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST, 0, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 1, 2);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_NORTH_NORTHWEST, 10);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 1, ANIM_NOD);
+        fdScriptShowMessageThenWait(ACTOR_CHEF_TOURIST, 0, 10);
+        fdActorRunRepeatedMotion(ACTOR_TOURIST_IN_GREEN, 2);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_NORTH_NORTHWEST, 10);
+        fdActorSetAnimation(ACTOR_TOURIST_IN_GREEN, ANIM_NOD);
         // "Yeah! We have to hurry, or we'll be late for Colosso!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 1, 0, 10);
-        fdActorSetAttachedEffect(ACTOR_FIRST_TOURIST + 5,
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_IN_GREEN, 0, 10);
+        fdActorSetAttachedEffect(ACTOR_BALD_TOURIST,
                                  ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         // "Late for Colosso? We can't have that!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 5, 0, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST + 4, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_NORTH_NORTHWEST, 10);
+        fdScriptShowMessageThenWait(ACTOR_BALD_TOURIST, 0, 10);
+        fdActorShowEmote(ACTOR_TOURIST_WITH_SWORD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_NORTH_NORTHWEST, 10);
         // "That won't do at all!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 4, 0, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_WEST, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 4, 2);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 4, ANIM_SHAKE_HEAD);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_WITH_SWORD, 0, 10);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_WEST, 10);
+        fdActorRunRepeatedMotion(ACTOR_TOURIST_WITH_SWORD, 2);
+        fdActorSetAnimation(ACTOR_TOURIST_WITH_SWORD, ANIM_SHAKE_HEAD);
         // "We paid good money to see Colosso! We can't be late!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 4, 0, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_NORTH_NORTHWEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_SOUTH_SOUTHWEST, 20);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 4, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 5, ANIM_NOD);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_WITH_SWORD, 0, 10);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_NORTH_NORTHWEST, 0);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_SOUTH_SOUTHWEST, 20);
+        fdActorSetAnimation(ACTOR_TOURIST_WITH_SWORD, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_BALD_TOURIST, ANIM_NOD);
         fdActorRunRepeatedMotion(ACTOR_HEAD_GUIDE, 2);
         fdActorSetAttachedEffect(ACTOR_HEAD_GUIDE, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
@@ -719,10 +751,10 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorWalkToAndWait(ACTOR_HEAD_GUIDE, 172, 264);
         fdScriptWait(1);
         fdActorGet(ACTOR_HEAD_GUIDE)->steeringFlags |= ACTOR_FACES_MOTION;
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_WEST, 20);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_WEST, 20);
         fdActorSetAnimationAndWait(ACTOR_HEAD_GUIDE, ANIM_NOD);
         fdScriptWait(20);
         fdActorGet(ACTOR_HEAD_GUIDE)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -738,12 +770,12 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetAnimationAndWait(ACTOR_OURANOS, ANIM_NOD);
         // "Well, I guess that's OK..."
         fdScriptShowMessageThenWait(ACTOR_OURANOS, 0, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 6, 1);
+        fdActorRunRepeatedMotion(ACTOR_BLUE_HAIRED_TOURIST, 1);
         // "But if anyone is missing, we're the one's who'll miss out."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 6, 0, 10);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 6, ANIM_SHAKE_HEAD);
+        fdScriptShowMessageThenWait(ACTOR_BLUE_HAIRED_TOURIST, 0, 10);
+        fdActorSetAnimation(ACTOR_BLUE_HAIRED_TOURIST, ANIM_SHAKE_HEAD);
         // "Forget about them! Let's just get a move on!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 6, 0, 10);
+        fdScriptShowMessageThenWait(ACTOR_BLUE_HAIRED_TOURIST, 0, 10);
         fdActorRunRepeatedMotion(ACTOR_SECOND_GUIDE, 2);
         fdActorShowEmote(ACTOR_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         // "Oh, dear..."
@@ -809,123 +841,123 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorWalkToAndWait(ACTOR_HEAD_GUIDE, 178, 272);
         fdActorFaceDirection(ACTOR_HEAD_GUIDE, FACING_EAST, 0);
         fdScriptWait(240);
-        fdActorStop(ACTOR_FIRST_TOURIST);
+        fdActorStop(ACTOR_CHEF_TOURIST);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_WEST, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 10);
+        fdActorShowEmote(ACTOR_CHEF_TOURIST, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         // "What's going on? Why aren't we leaving for Tolbi yet?"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST, 0, 10);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST);
+        fdScriptShowMessageThenWait(ACTOR_CHEF_TOURIST, 0, 10);
+        scKalayStartTouristWaiting(ACTOR_CHEF_TOURIST);
         fdScriptWait(80);
-        fdActorStop(ACTOR_FIRST_TOURIST + 1);
+        fdActorStop(ACTOR_TOURIST_IN_GREEN);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_NORTH_NORTHEAST, 20);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 1, 2);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_NORTH_NORTHEAST, 20);
+        fdActorRunRepeatedMotion(ACTOR_TOURIST_IN_GREEN, 2);
         // "There are a lot of people waiting to see Colosso, here!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 1, 0, 10);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 1);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_IN_GREEN, 0, 10);
+        scKalayStartTouristWaiting(ACTOR_TOURIST_IN_GREEN);
         fdScriptWait(160);
-        fdActorStop(ACTOR_FIRST_TOURIST + 5);
+        fdActorStop(ACTOR_BALD_TOURIST);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_SOUTH_SOUTHWEST, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST + 5, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
+        fdActorShowEmote(ACTOR_BALD_TOURIST, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         // "Hey? What's up? Why are the guides pacing back and forth?"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 5, 0, 10);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 5);
+        fdScriptShowMessageThenWait(ACTOR_BALD_TOURIST, 0, 10);
+        scKalayStartTouristWaiting(ACTOR_BALD_TOURIST);
         fdScriptWait(80);
-        fdActorStop(ACTOR_FIRST_TOURIST + 3);
+        fdActorStop(ACTOR_FAIR_HAIRED_TOURIST);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 3, FACING_NORTH_NORTHWEST, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 3, 1);
+        fdActorFaceDirection(ACTOR_FAIR_HAIRED_TOURIST, FACING_NORTH_NORTHWEST, 10);
+        fdActorRunRepeatedMotion(ACTOR_FAIR_HAIRED_TOURIST, 1);
         fdScriptSetMessageId(msg + 6);
         // "Come on! Why aren't we leaving yet?"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 3, 0, 10);
+        fdScriptShowMessageThenWait(ACTOR_FAIR_HAIRED_TOURIST, 0, 10);
         syCloseEvent(scKalayUpdatePacingGuides);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
         sySynch(1);
-        fdActorGet(ACTOR_HEAD_GUIDE)->timer   = 0;
-        fdActorGet(ACTOR_SECOND_GUIDE)->timer = 0;
+        fdActorGet(ACTOR_HEAD_GUIDE)->scriptParameter   = 0;
+        fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter = 0;
         fdActorSetSpeed(ACTOR_HEAD_GUIDE, 0.8);
         fdActorSetSpeed(ACTOR_SECOND_GUIDE, 0.8);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayHeadGuideStopScript);
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalaySecondGuideStopScript);
-        fdActorStop(ACTOR_FIRST_TOURIST + 2);
+        fdActorStop(ACTOR_BROWN_HAIRED_TOURIST);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 2, FACING_SOUTH_SOUTHWEST, 10);
+        fdActorFaceDirection(ACTOR_BROWN_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
         msg += 5;
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 2, 2);
+        fdActorRunRepeatedMotion(ACTOR_BROWN_HAIRED_TOURIST, 2);
         fdScriptSetMessageId(msg);
         // "I hear there was a landslide on the road to Tolbi. We paid..."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 2, 0, 20);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 2);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 3);
+        fdScriptShowMessageThenWait(ACTOR_BROWN_HAIRED_TOURIST, 0, 20);
+        scKalayStartTouristWaiting(ACTOR_BROWN_HAIRED_TOURIST);
+        scKalayStartTouristWaiting(ACTOR_FAIR_HAIRED_TOURIST);
         do
         {
             sySynch(1);
-        } while (fdActorGet(ACTOR_HEAD_GUIDE)->timer == 0
-                 || fdActorGet(ACTOR_SECOND_GUIDE)->timer != 1);
+        } while (fdActorGet(ACTOR_HEAD_GUIDE)->scriptParameter == 0
+                 || fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter != 1);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayHeadGuideReturnScript);
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalaySecondGuideReturnScript);
-        fdActorStop(ACTOR_FIRST_TOURIST + 4);
+        fdActorStop(ACTOR_TOURIST_WITH_SWORD);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_SOUTH_SOUTHWEST, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 4, 1);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 4, ANIM_SHAKE_HEAD);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_SOUTH_SOUTHWEST, 10);
+        fdActorRunRepeatedMotion(ACTOR_TOURIST_WITH_SWORD, 1);
+        fdActorSetAnimationAndWait(ACTOR_TOURIST_WITH_SWORD, ANIM_SHAKE_HEAD);
         msg = MsgKalayDecideEnteringColosso;
         fdScriptSetMessageId(msg);
         // "We have to decide if we're entering Colosso once we reach Tolbi."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 4, 0, 10);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 4);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_WITH_SWORD, 0, 10);
+        scKalayStartTouristWaiting(ACTOR_TOURIST_WITH_SWORD);
         fdActorStop(ACTOR_OURANOS);
-        fdActorStop(ACTOR_FIRST_TOURIST + 6);
+        fdActorStop(ACTOR_BLUE_HAIRED_TOURIST);
         sySynch(1);
         fdActorShowEmote(ACTOR_OURANOS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST + 6, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+        fdActorShowEmote(ACTOR_BLUE_HAIRED_TOURIST, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
         fdActorFaceDirection(ACTOR_OURANOS, FACING_NORTH_NORTHWEST, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 6, FACING_SOUTH_SOUTHWEST, 10);
+        fdActorFaceDirection(ACTOR_BLUE_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
         msg += 3;
         fdActorSetAnimationAndWait(ACTOR_OURANOS, ANIM_SHAKE_HEAD);
         fdScriptSetMessageId(msg);
         // "Right when we're leaving, they tell us we have to ride a boat?..."
         fdScriptShowMessageThenWait(ACTOR_OURANOS, 0, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 6, 1);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 6, ANIM_SHAKE_HEAD);
+        fdActorRunRepeatedMotion(ACTOR_BLUE_HAIRED_TOURIST, 1);
+        fdActorSetAnimation(ACTOR_BLUE_HAIRED_TOURIST, ANIM_SHAKE_HEAD);
         // "It's just a shame a man like you can't ride on a boat, Ouranos."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 6, 0, 10);
+        fdScriptShowMessageThenWait(ACTOR_BLUE_HAIRED_TOURIST, 0, 10);
         fdActorShowEmote(ACTOR_OURANOS, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         fdActorShowEmote(ACTOR_HEAD_GUIDE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
         fdActorRunRepeatedMotion(ACTOR_HEAD_GUIDE, 2);
         fdScriptSetMessageId(MsgKalayThatsWeCantWaitAny);
         // "That's it... We can't wait any longer!"
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 10);
-        fdActorStop(ACTOR_FIRST_TOURIST);
-        fdActorStop(ACTOR_FIRST_TOURIST + 1);
-        fdActorStop(ACTOR_FIRST_TOURIST + 2);
-        fdActorStop(ACTOR_FIRST_TOURIST + 3);
-        fdActorStop(ACTOR_FIRST_TOURIST + 5);
-        fdActorStop(ACTOR_FIRST_TOURIST + 4);
-        fdActorStop(ACTOR_FIRST_TOURIST + 6);
+        fdActorStop(ACTOR_CHEF_TOURIST);
+        fdActorStop(ACTOR_TOURIST_IN_GREEN);
+        fdActorStop(ACTOR_BROWN_HAIRED_TOURIST);
+        fdActorStop(ACTOR_FAIR_HAIRED_TOURIST);
+        fdActorStop(ACTOR_BALD_TOURIST);
+        fdActorStop(ACTOR_TOURIST_WITH_SWORD);
+        fdActorStop(ACTOR_BLUE_HAIRED_TOURIST);
         fdActorStop(ACTOR_OURANOS);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
         sySynch(1);
-        fdActorJump(ACTOR_FIRST_TOURIST, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 1, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 2, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 3, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 5, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 4, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 6, 2, 0);
+        fdActorJump(ACTOR_CHEF_TOURIST, 2, 0);
+        fdActorJump(ACTOR_TOURIST_IN_GREEN, 2, 0);
+        fdActorJump(ACTOR_BROWN_HAIRED_TOURIST, 2, 0);
+        fdActorJump(ACTOR_FAIR_HAIRED_TOURIST, 2, 0);
+        fdActorJump(ACTOR_BALD_TOURIST, 2, 0);
+        fdActorJump(ACTOR_TOURIST_WITH_SWORD, 2, 0);
+        fdActorJump(ACTOR_BLUE_HAIRED_TOURIST, 2, 0);
         fdActorJump(ACTOR_OURANOS, 2, 0);
         fdActorJump(ACTOR_SECOND_GUIDE, 2, 40);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 2, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 3, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 6, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_BROWN_HAIRED_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_FAIR_HAIRED_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_BLUE_HAIRED_TOURIST, FACING_WEST, 0);
         fdActorFaceDirection(ACTOR_OURANOS, FACING_WEST, 40);
         fdActorJump(ACTOR_SECOND_GUIDE, 4, 40);
         // "Can't wait? What do you mean?"
@@ -939,13 +971,13 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetAnimationAndWait(ACTOR_HEAD_GUIDE, ANIM_NOD);
         // "Then what's the problem? We'll miss the boat if we wait any..."
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
-        fdActorStartRepeatedMotion(ACTOR_FIRST_TOURIST, 1);
+        fdActorShowEmote(ACTOR_CHEF_TOURIST, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
+        fdActorStartRepeatedMotion(ACTOR_CHEF_TOURIST, 1);
         // "Miss the boat? We can't let that happen!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST, 0, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST + 1, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
+        fdScriptShowMessageThenWait(ACTOR_CHEF_TOURIST, 0, 10);
+        fdActorShowEmote(ACTOR_TOURIST_IN_GREEN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
         // "We paid a lot of money... We have to arrive before the..."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 1, 0, 10);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_IN_GREEN, 0, 10);
         fdActorSetAnimationAndWait(ACTOR_SECOND_GUIDE, ANIM_SHAKE_HEAD);
         fdScriptWait(40);
         fdActorSetAnimationAndWait(ACTOR_SECOND_GUIDE, ANIM_NOD);
@@ -954,80 +986,80 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetAnimationAndWait(ACTOR_HEAD_GUIDE, ANIM_NOD);
         // "Yeah! Let's go!"
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_NORTH_NORTHWEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 2, FACING_SOUTH_SOUTHWEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 3, FACING_NORTH_NORTHWEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_SOUTH_SOUTHWEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_NORTH_NORTHWEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 6, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_NORTH_NORTHWEST, 4);
+        fdActorFaceDirection(ACTOR_BROWN_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(ACTOR_FAIR_HAIRED_TOURIST, FACING_NORTH_NORTHWEST, 4);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_NORTH_NORTHWEST, 4);
+        fdActorFaceDirection(ACTOR_BLUE_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
         fdActorFaceDirection(ACTOR_OURANOS, FACING_NORTH_NORTHWEST, 4);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 1, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 2, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 3, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 5, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 4, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 6, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_CHEF_TOURIST, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_TOURIST_IN_GREEN, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_BROWN_HAIRED_TOURIST, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_FAIR_HAIRED_TOURIST, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_BALD_TOURIST, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_TOURIST_WITH_SWORD, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_BLUE_HAIRED_TOURIST, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_OURANOS, ANIM_NOD);
         fdActorJump(ACTOR_HEAD_GUIDE, 2, 40);
         // "OK... Follow me, and stay in line!"
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_WEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 2, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 3, FACING_WEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_WEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 6, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_WEST, 4);
+        fdActorFaceDirection(ACTOR_BROWN_HAIRED_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_FAIR_HAIRED_TOURIST, FACING_WEST, 4);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_WEST, 4);
+        fdActorFaceDirection(ACTOR_BLUE_HAIRED_TOURIST, FACING_WEST, 0);
         fdActorFaceDirection(ACTOR_OURANOS, FACING_WEST, 4);
         fdActorSetSpeed(ACTOR_HEAD_GUIDE, 1.1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST, 1.05);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 1, 1.05);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 2, 1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 3, 1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 5, 0.95);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 4, 0.95);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 6, 0.9);
+        fdActorSetSpeed(ACTOR_CHEF_TOURIST, 1.05);
+        fdActorSetSpeed(ACTOR_TOURIST_IN_GREEN, 1.05);
+        fdActorSetSpeed(ACTOR_BROWN_HAIRED_TOURIST, 1);
+        fdActorSetSpeed(ACTOR_FAIR_HAIRED_TOURIST, 1);
+        fdActorSetSpeed(ACTOR_BALD_TOURIST, 0.95);
+        fdActorSetSpeed(ACTOR_TOURIST_WITH_SWORD, 0.95);
+        fdActorSetSpeed(ACTOR_BLUE_HAIRED_TOURIST, 0.9);
         fdActorSetSpeed(ACTOR_OURANOS, 0.9);
         fdActorSetSpeed(ACTOR_SECOND_GUIDE, 0.85);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 1, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 2, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 3, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 5, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 4, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 6, 1);
+        fdActorSetSpritePriority(ACTOR_CHEF_TOURIST, 1);
+        fdActorSetSpritePriority(ACTOR_TOURIST_IN_GREEN, 1);
+        fdActorSetSpritePriority(ACTOR_BROWN_HAIRED_TOURIST, 1);
+        fdActorSetSpritePriority(ACTOR_FAIR_HAIRED_TOURIST, 1);
+        fdActorSetSpritePriority(ACTOR_BALD_TOURIST, 1);
+        fdActorSetSpritePriority(ACTOR_TOURIST_WITH_SWORD, 1);
+        fdActorSetSpritePriority(ACTOR_BLUE_HAIRED_TOURIST, 1);
         fdActorSetSpritePriority(ACTOR_OURANOS, 1);
         fdActorSetSpritePriority(ACTOR_HEAD_GUIDE, 1);
         fdActorSetSpritePriority(ACTOR_SECOND_GUIDE, 1);
-        fdActorStop(ACTOR_FIRST_TOURIST);
-        fdActorStop(ACTOR_FIRST_TOURIST + 1);
-        fdActorStop(ACTOR_FIRST_TOURIST + 2);
-        fdActorStop(ACTOR_FIRST_TOURIST + 3);
-        fdActorStop(ACTOR_FIRST_TOURIST + 5);
-        fdActorStop(ACTOR_FIRST_TOURIST + 4);
-        fdActorStop(ACTOR_FIRST_TOURIST + 6);
+        fdActorStop(ACTOR_CHEF_TOURIST);
+        fdActorStop(ACTOR_TOURIST_IN_GREEN);
+        fdActorStop(ACTOR_BROWN_HAIRED_TOURIST);
+        fdActorStop(ACTOR_FAIR_HAIRED_TOURIST);
+        fdActorStop(ACTOR_BALD_TOURIST);
+        fdActorStop(ACTOR_TOURIST_WITH_SWORD);
+        fdActorStop(ACTOR_BLUE_HAIRED_TOURIST);
         fdActorStop(ACTOR_OURANOS);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
         sySynch(1);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 1, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 2, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 3, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 5, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 4, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 6, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_CHEF_TOURIST, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_TOURIST_IN_GREEN, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_BROWN_HAIRED_TOURIST, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_FAIR_HAIRED_TOURIST, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_BALD_TOURIST, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_TOURIST_WITH_SWORD, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_BLUE_HAIRED_TOURIST, KalayTourGroupLeaveScript);
         fdActorSetScript(ACTOR_OURANOS, KalayTourGroupLeaveScript);
-        closing        = fdActorGet(ACTOR_SECOND_GUIDE);
-        closing->timer = 0;
+        closing                  = fdActorGet(ACTOR_SECOND_GUIDE);
+        closing->scriptParameter = 0;
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalayTourGroupLeaveScript);
         do
         {
             sySynch(1);
-        } while (fdActorGet(ACTOR_SECOND_GUIDE)->timer != 1);
+        } while (fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter != 1);
         fdScriptWait(80);
         // The late tourist finds that the rest of the group has already left.
         fdActorSetPos(ACTOR_LATE_TOURIST, 340, 274);
@@ -1054,29 +1086,29 @@ static void scKalayWatchTourGroupDeparture(void)
         fdScriptShowMessageThenWait(ACTOR_LATE_TOURIST, 0, 10);
         fdActorJump(ACTOR_LATE_TOURIST, 4, 40);
         fdActorSetSpeed(ACTOR_LATE_TOURIST, 1.2);
-        closing        = fdActorGet(ACTOR_LATE_TOURIST);
-        closing->timer = 0;
+        closing                  = fdActorGet(ACTOR_LATE_TOURIST);
+        closing->scriptParameter = 0;
         fdActorSetScript(ACTOR_LATE_TOURIST, KalayTourGroupLeaveScript);
         do
         {
             sySynch(1);
-        } while (fdActorGet(ACTOR_LATE_TOURIST)->timer != 1);
+        } while (fdActorGet(ACTOR_LATE_TOURIST)->scriptParameter != 1);
         fdActorSetPos(ACTOR_LATE_TOURIST, 359, 314);
         fdActorGet(ACTOR_LATE_TOURIST)->facing = FACING_NORTH_NORTHEAST;
         fdActorSetPos(ACTOR_HEAD_GUIDE, 455, 434);
         fdActorGet(ACTOR_HEAD_GUIDE)->facing = FACING_NORTH_NORTHEAST;
         fdActorSetPos(ACTOR_SECOND_GUIDE, 464, 416);
         fdActorGet(ACTOR_SECOND_GUIDE)->facing = FACING_SOUTH_SOUTHWEST;
-        fdActorReleaseById(ACTOR_FIRST_TOURIST);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 1);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 2);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 3);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 4);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 5);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 6);
+        fdActorReleaseById(ACTOR_CHEF_TOURIST);
+        fdActorReleaseById(ACTOR_TOURIST_IN_GREEN);
+        fdActorReleaseById(ACTOR_BROWN_HAIRED_TOURIST);
+        fdActorReleaseById(ACTOR_FAIR_HAIRED_TOURIST);
+        fdActorReleaseById(ACTOR_TOURIST_WITH_SWORD);
+        fdActorReleaseById(ACTOR_BALD_TOURIST);
+        fdActorReleaseById(ACTOR_BLUE_HAIRED_TOURIST);
         fdActorReleaseById(ACTOR_OURANOS);
         sySoundPlay(SOUND_FADE_OUT_BGM);
-        if (state->stepCue == 9)
+        if (state->stepCue == KALAY_TO_WORLD_MAP)
         {
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 224, 458);
             fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_NORTH;
@@ -1099,9 +1131,9 @@ static void scKalayWatchTourGroupDeparture(void)
     fdScriptEnd();
 }
 
-// Walking out of the Kalay Tunnel's narrow corridors into a hall with a statue, Isaac is let go by
-// the ground mask: raised ground in front of him no longer hides his legs.
-static void scKalayStopTrackingLeader(void)
+// Walking out of the Kalay Tunnel's narrow corridors into a hall with a statue, Isaac leaves the
+// faint green glow of the ground mask behind on the floor.
+static void scKalayGroundMaskLetsGoOfLeader(void)
 {
     if (fdScriptGetFlag(FLAG_TUNNEL_MASK_FOLLOWS_LEADER) != 0)
     {
@@ -1111,8 +1143,8 @@ static void scKalayStopTrackingLeader(void)
 }
 
 // Stepping from a hall of the Kalay Tunnel back into its narrow corridors, Isaac is followed by the
-// ground mask again: raised ground in front of him hides his legs.
-static void scKalayStartTrackingLeader(void)
+// faint green glow of the ground mask again.
+static void scKalayGroundMaskFollowsLeader(void)
 {
     GROUND_MASK_STATE *state;
 
@@ -1200,7 +1232,8 @@ static inline void scKalayCatchUpWithLunpa(void)
     }
 }
 
-// Sets up Kalay.
+// Sets up Kalay: the rooftop statue already moved aside when the party comes up from the tunnel,
+// the second guide's colours, and the Nut circling until it is caught.
 static void scKalayPrepareTown(void)
 {
     ORBITING_MAP_ACTOR     *nut;
@@ -1243,7 +1276,8 @@ static void scKalayPrepareTown(void)
     }
 }
 
-// Sets up Hammet Palace's front (HammetPalaceGrounds).
+// Sets up Hammet Palace's front: the first time the party walks up from town, before Ivan has
+// reported to Layana, the guards meet him.
 static void scKalayPrepareHammetPalace(void)
 {
     scKalayCatchUpWithLunpa();
@@ -1256,7 +1290,8 @@ static void scKalayPrepareHammetPalace(void)
     }
 }
 
-// Sets up the Kalay Tunnel Entrance (KalayTunnelEntrance).
+// Sets up the Kalay Tunnel Entrance: its Nut until caught, the guard turned aside once the tunnel
+// is open, and Hammet's homecoming when the party arrives in Bunza's wagon.
 static void scKalayPrepareTunnelEntrance(void)
 {
     if (gmFlagGet(FLAG_KALAY_TUNNEL_ENTRANCE_NUT_CAUGHT) == 0)
@@ -1273,7 +1308,8 @@ static void scKalayPrepareTunnelEntrance(void)
     }
 }
 
-// Sets up the Kalay Tunnel's passage (KalayTunnelPassage).
+// Sets up the Kalay Tunnel's passage: the barred gate stands open once the tunnel is, and running
+// water sounds everywhere but in the north-east room.
 static void scKalayPrepareTunnelPassage(void)
 {
     FieldStateWork->transition =
@@ -1293,7 +1329,8 @@ static void scKalayPrepareTunnelPassage(void)
     }
 }
 
-// Sets up the Kalay Tunnel's treasure room (KalayTunnelTreasureRoom).
+// Sets up the Kalay Tunnel's treasure rooms: the ground mask, the statues, the waiting man and the
+// open gate once the tunnel is open, and each pool drained if it already was on this visit.
 static void scKalayPrepareTunnelTreasureRoom(void)
 {
     Sint32             following;
@@ -1307,7 +1344,7 @@ static void scKalayPrepareTunnelTreasureRoom(void)
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
     {
         state     = GroundMaskStateWork;
-        // The flag's own 0 is the ground mask's want of an actor.
+        // Unset, the flag's 0 serves as no one to follow.
         following = gmFlagGet(FLAG_TUNNEL_MASK_FOLLOWS_LEADER);
         if (following != 0)
             following = (Sint32)fdActorGet(ACTOR_PARTY_LEADER);
@@ -1327,7 +1364,7 @@ static void scKalayPrepareTunnelTreasureRoom(void)
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
     {
         state     = GroundMaskStateWork;
-        // The flag's own 0 is the ground mask's want of an actor.
+        // Unset, the flag's 0 serves as no one to follow.
         following = gmFlagGet(FLAG_TUNNEL_MASK_FOLLOWS_LEADER);
         if (following != 0)
             following = (Sint32)fdActorGet(ACTOR_PARTY_LEADER);
@@ -1457,26 +1494,27 @@ static void scKalayPrepareTunnelTreasureRoom(void)
 // All eight tourists in Kalay start waiting.
 static void scKalayStartTouristsWaiting(void)
 {
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 1);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 2);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 3);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 5);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 4);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 6);
+    scKalayStartTouristWaiting(ACTOR_CHEF_TOURIST);
+    scKalayStartTouristWaiting(ACTOR_TOURIST_IN_GREEN);
+    scKalayStartTouristWaiting(ACTOR_BROWN_HAIRED_TOURIST);
+    scKalayStartTouristWaiting(ACTOR_FAIR_HAIRED_TOURIST);
+    scKalayStartTouristWaiting(ACTOR_BALD_TOURIST);
+    scKalayStartTouristWaiting(ACTOR_TOURIST_WITH_SWORD);
+    scKalayStartTouristWaiting(ACTOR_BLUE_HAIRED_TOURIST);
     scKalayStartTouristWaiting(ACTOR_OURANOS);
 }
 
-// A tourist starts waiting (scKalayUpdateWaitingTourist) after a random pause.
+// A tourist starts waiting (scKalayUpdateWaitingTourist), the first time after a random 0 to 79
+// ticks.
 static void scKalayStartTouristWaiting(Sint32 actorId)
 {
     ACTOR *actor;
     Uint32 random;
 
-    actor            = fdActorGet(actorId);
-    actor->timer     = actorId;
-    random           = syRandomNext();
-    actor->userValue = (random * 5) >> 12;
+    actor                  = fdActorGet(actorId);
+    actor->scriptParameter = actorId;
+    random                 = syRandomNext();
+    actor->footprintSide   = (random * 5) >> 12;
     fdActorStartScript(actor, KalayWaitingTouristScript);
 }
 
@@ -1501,7 +1539,7 @@ static void scKalayUpdatePacingGuides(void)
             KalayPacingStep++;
             break;
         case 1:
-            if (fdActorGet(ACTOR_SECOND_GUIDE)->timer != 0)
+            if (fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter != 0)
             {
                 scKalayClearScriptDone(fdActorGet(ACTOR_HEAD_GUIDE));
                 fdActorSetScript(ACTOR_HEAD_GUIDE, KalayGuidePaceScript);
@@ -1509,7 +1547,7 @@ static void scKalayUpdatePacingGuides(void)
             }
             break;
         case 2:
-            if (fdActorGet(ACTOR_HEAD_GUIDE)->timer != 0)
+            if (fdActorGet(ACTOR_HEAD_GUIDE)->scriptParameter != 0)
             {
                 scKalayClearScriptDone(fdActorGet(ACTOR_HEAD_GUIDE));
                 fdActorSetScript(ACTOR_HEAD_GUIDE, KalayGuideCountScript);
@@ -1517,7 +1555,7 @@ static void scKalayUpdatePacingGuides(void)
             }
             break;
         case 3:
-            if (fdActorGet(ACTOR_HEAD_GUIDE)->timer != 0)
+            if (fdActorGet(ACTOR_HEAD_GUIDE)->scriptParameter != 0)
             {
                 scKalayClearScriptDone(fdActorGet(ACTOR_SECOND_GUIDE));
                 fdActorSetScript(ACTOR_SECOND_GUIDE, KalayGuidePaceScript);
@@ -1525,7 +1563,7 @@ static void scKalayUpdatePacingGuides(void)
             }
             break;
         case 4:
-            if (fdActorGet(ACTOR_SECOND_GUIDE)->timer != 0)
+            if (fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter != 0)
             {
                 KalayPacingStep = 0;
             }
@@ -1584,7 +1622,7 @@ static void scKalayIvanMeetsPalaceGuards(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 20);
     // "Leave this to me."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorWalkToAndWait(ACTOR_IVAN, 202, 254);
     fdScriptWait(20);
@@ -1654,7 +1692,7 @@ static void scKalayIvanMeetsPalaceGuards(void)
         FieldStateWork->msg++;
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
         // "My companions and I have overcome many hardships together!"
-        syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
     }
     fdActorRunRepeatedMotion(ACTOR_SECOND_PALACE_GUARD, 2);
     // "Very well, then... Why were you not with Lord Hammet?"
@@ -1765,7 +1803,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdCameraMoveTo(440, CAMERA_KEEP, 300, 1);
     fdActorSetSpeed(ACTOR_WAGON, 0.8);
     fdActorWalkToAndWait(ACTOR_WAGON, 440, 300);
-    fdActorSetAnimation(ACTOR_WAGON, 0);
+    fdActorSetAnimation(ACTOR_WAGON, LARGE_WAGON_ANIMATION_STILL);
     sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(40);
     fdActorSetSpeed(ACTOR_BUNZA, 0.8);
@@ -1791,8 +1829,9 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 416, 312);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 388, 300);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 40);
-    // Seed the party idle phases for the arrival conversation.
-    fdActorGet(ACTOR_PARTY_LEADER)->userValue = syRandomBelow(80);
+    // Each of the party looks about on its own while they talk, the first time after a random 0 to
+    // 79 ticks.
+    fdActorGet(ACTOR_PARTY_LEADER)->footprintSide = syRandomBelow(80);
     fdActorSetScript(ACTOR_PARTY_LEADER, KalayPartyLookAboutScript);
     fdActorJump(ACTOR_BUNZA, 2, 20);
     fdActorSetAnimationAndWait(ACTOR_BUNZA, ANIM_NOD);
@@ -1826,15 +1865,15 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 40);
-    fdActorGet(ACTOR_GARET)->userValue = syRandomBelow(80);
-    fdActorGet(ACTOR_IVAN)->userValue  = syRandomBelow(80);
-    fdActorGet(ACTOR_MIA)->userValue   = syRandomBelow(80);
+    fdActorGet(ACTOR_GARET)->footprintSide = syRandomBelow(80);
+    fdActorGet(ACTOR_IVAN)->footprintSide  = syRandomBelow(80);
+    fdActorGet(ACTOR_MIA)->footprintSide   = syRandomBelow(80);
     fdActorSetScript(ACTOR_GARET, KalayPartyLookAboutScript);
     fdActorSetScript(ACTOR_IVAN, KalayPartyLookAboutScript);
     fdActorSetScript(ACTOR_MIA, KalayPartyLookAboutScript);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Arrived where?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorShowEmote(ACTOR_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHEAST, 20);
     // "Oh, didn't I tell you about this entrance, Ivan?"
@@ -1854,7 +1893,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdScriptShowMessageThenWait(ACTOR_HAMMET, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "An underground passage? What for?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_HAMMET, ANIM_NOD);
     // "Just to be safe."
     fdScriptShowMessageThenWait(ACTOR_HAMMET, 0, 10);
@@ -1894,7 +1933,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdScriptShowMessageThenWait(ACTOR_BUNZA, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "I'm confused..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHEAST, 10);
     fdActorShowEmote(ACTOR_HAMMET, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
     // "You have no reason to hide, now, do you?"
@@ -2059,17 +2098,17 @@ static void scKalayPushTunnelStatue(void)
     {
         statue->layer = MAPGRID_LAYER_OVERHEAD;
         fdActorStepFrom(&dest, statue, PushedActorDirectionSteps[direction]);
-        if (syFieldActorCheckMovementCollision(statue, &dest) <= 0)
+        if (scFieldActorCheckMovementCollision(statue, &dest) <= 0)
         {
             fdActorSelectAnimation(leader, ANIM_PUSH);
             sySynch(15);
             sySoundPlay(SE_PUSH);
             statue->speedLimit   = toFIXED(1) / 5;
             statue->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(statue, dest.x, dest.y, dest.z);
+            scFieldActorSetMoveTargetFX(statue, dest.x, dest.y, dest.z);
             leader->speedLimit   = toFIXED(1) / 5;
             leader->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
+            scFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
             fdActorWaitForMove(statue);
             fdPlayQueuedMusic();
             statue->x.fixed   = dest.x;
@@ -2115,12 +2154,12 @@ static void scKalayUpdateTunnelPassages(void)
     {
         puddle = fdActorGet(ACTOR_PUDDLE);
         fdScriptStart();
-        // Metatile (0, 1), outside every camera box of the map, takes the metatile behavior of the
-        // Spirit Gloves chest's metatile (7, 44): render probe scene KalayTunnelTreasureRoom
-        // --metatiles 0,0,1,1 reads 100 there once the pool has drained, 0 before. Nothing on
-        // screen changes, and no function reads a metatile by that number. XXX: whether anything
-        // answers it there; a probe that searches metatile (0, 1) after the draining, which the
-        // recorder cannot stage outside every camera box, would settle it.
+        // Metatile (0, 1) keeps the Spirit Gloves chest's metatile (7, 44), which lies in the
+        // pool's bed, while the drained floor's ground is copied over the bed, and gives it back
+        // once the pool has drained; the copy stays at (0, 1) too. That corner of the map lies in
+        // the dark outside every room, where no walk from the rooms leads. Only ENTRANCE_DEFAULT,
+        // the debug scene selector's way in, stands Isaac out there: walking to (0, 2) and
+        // searching north then opens the Spirit Gloves chest from there.
         fdMapGridCopyMetatileAttributes(7, 44, 1, 1, 0, 1);
         for (i = WATERFALL_FIRST_FRAME_COLUMN; i <= WATERFALL_LAST_FRAME_COLUMN; i++)
         {
@@ -2169,7 +2208,7 @@ static void scKalayUpdateTunnelPassages(void)
         fdMapGridCopyMetatilesTo(71, 12, 71, 43, 10, 13);
         fdMapGridCopyMetatileAttributes(6, 13, 12, 12, 6, 44);
         fdScriptWait(40);
-        scKalayStartTrackingLeader();
+        scKalayGroundMaskFollowsLeader();
         fdMapGridCopyMetatileAttributes(0, 1, 1, 1, 7, 44);
         fdScriptEnd();
     }
@@ -2211,7 +2250,7 @@ static void scKalayUpdateTunnelPassages(void)
         fdMapGridCopyMetatilesTo(102, 14, 102, 44, 8, 12);
         fdMapGridCopyMetatileAttributes(37, 13, 10, 12, 37, 43);
         fdScriptWait(40);
-        scKalayStartTrackingLeader();
+        scKalayGroundMaskFollowsLeader();
         fdScriptEnd();
     }
 }
@@ -2235,11 +2274,11 @@ static void scKalayUpdateTunnelParticle(ACTOR *particle)
     Sint32 velocityX;
     Sint32 velocityY;
 
-    if (particle->timer == 0)
+    if (particle->scriptParameter == 0)
     {
         fdActorRelease(particle);
     }
-    else if (particle->timer == 1)
+    else if (particle->scriptParameter == 1)
     {
         particle->velocityX = 0;
         particle->velocityY = 0;
@@ -2257,7 +2296,7 @@ static void scKalayUpdateTunnelParticle(ACTOR *particle)
     velocityY            = particle->velocityY;
     particle->velocityX  = velocityX - velocityX / TUNNEL_PARTICLE_DRAG_X;
     particle->velocityY  = velocityY - velocityY / TUNNEL_PARTICLE_DRAG_Y;
-    particle->timer--;
+    particle->scriptParameter--;
 #if FIX_FUNCTION_SIGNATURES
     return 1;
 #endif
@@ -2265,8 +2304,7 @@ static void scKalayUpdateTunnelParticle(ACTOR *particle)
 
 // Where the first statue stands once pushed a metatile east of where it starts, below the barred
 // gate, in pixels: there it is drawn at the leader's priority, and the gate hides its top as it
-// would his (render script --scene KalayTunnelTreasureRoom --at-px 360,826 --face east --hold
-// right:90).
+// would his.
 #define FIRST_STATUE_BY_GATE_WEST_X  381
 #define FIRST_STATUE_BY_GATE_EAST_X  393
 #define FIRST_STATUE_BY_GATE_NORTH_Z 777
@@ -2298,6 +2336,7 @@ static void scKalayUpdateTunnelStatues(void)
     {
         if (!fdScriptGetFlag(FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED))
         {
+            // The running water fades out, and the draining sounds.
             fdQueueMusic(-1);
             sySoundPlay(SE_WATER_DRAIN);
             gmFlagSet(FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED);
@@ -2319,14 +2358,14 @@ static void scKalayUpdateTunnelStatues(void)
     }
 }
 
-// Creates a short-lived particle with random position and velocity offsets. It is a puff of dust
-// (SPRITE_DUST_PUFF) with its blue raised to full.
+// One of the sparkles that stream from a statue as it nears its waterfall: a puff of dust tinted
+// blue, 8 pixels west of the statue, drifting for 20 ticks.
 static void scKalaySpawnTunnelParticle(Sint32 x, Sint32 height, Sint32 z)
 {
     ACTOR *particle;
 
     // It starts up to 7 pixels above 16 over the height.
-    particle = syFieldActorCreate(
+    particle = scFieldActorCreate(
         SPRITE_DUST_PUFF, x - toFIXED(8), toFIXED(syRandomBelow(8)) + height + toFIXED(16), z);
     if (particle != NULL)
     {
@@ -2335,11 +2374,11 @@ static void scKalaySpawnTunnelParticle(Sint32 x, Sint32 height, Sint32 z)
         fdActorSetSpriteColor(particle, SPRITE_COLOR_BLUE_TINT);
         fdActorSetSpriteFlags(particle, 0);
         // It drifts up to a pixel left and up to three up or down each tick.
-        particle->velocityX = toFIXED((syRandomBelow(2)) - 1);
-        particle->velocityY = toFIXED((syRandomBelow(6)) - 3);
-        particle->timer     = 20;
-        particle->frozen    = 1;
-        fdActorSelectAnimation(particle, 1);
+        particle->velocityX       = toFIXED((syRandomBelow(2)) - 1);
+        particle->velocityY       = toFIXED((syRandomBelow(6)) - 3);
+        particle->scriptParameter = 20;
+        particle->frozen          = 1;
+        fdActorSelectAnimation(particle, DUST_PUFF_ANIMATION_QUICK);
         fdActorStartScript(particle, KalayTunnelParticleScript);
     }
 }
@@ -2383,29 +2422,31 @@ static void scKalayFreezePuddle(void)
 #include "shared/pushed_actor_direction_steps.c"
 
 Sint32 KalayTourGroupWalkScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-80, 0, 0),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_TIMER, 1),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KalayTourGroupLeaveScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-72, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(-100, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(-100, 0, 0),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_TIMER, 1),
     SC_POSITION(0, 0, 0),
     SC_WAIT(1),
     SC_END,
-    SC_ANIMATION(2),
+    // Unused: past the end, a walk up to the palace door, at (192, 222) on Hammet Palace's front,
+    // that nothing reaches.
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(192, 0, 222),
     SC_SYNC,
     SC_POSITION(0, 0, 0),
@@ -2419,36 +2460,36 @@ Sint32 KalayWaitingTouristScript[] = {
 };
 
 Sint32 KalayGuideCountScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(228, 0, 296),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(40),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(212, 0, 296),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(40),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(192, 0, 296),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(40),
     SC_SET(SW_TIMER, 1),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(178, 0, 272),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KalayGuidePaceScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(164, 0, 278),
     SC_SYNC,
     SC_MOVE(182, 0, 304),
@@ -2457,7 +2498,7 @@ Sint32 KalayGuidePaceScript[] = {
     SC_SYNC,
     SC_MOVE(246, 0, 296),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
     SC_WAIT(40),
     SC_SET(SW_TIMER, 1),
@@ -2472,10 +2513,10 @@ Sint32 KalayHeadGuideStopScript[] = {
     SC_SET(SW_VELOCITY_Y, 0),
     SC_SET(SW_VELOCITY_Z, 0),
     SC_WAIT(1),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(184, 0, 294),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_SET(SW_TIMER, 1),
     SC_WAIT(1),
@@ -2490,10 +2531,10 @@ Sint32 KalaySecondGuideStopScript[] = {
     SC_SET(SW_VELOCITY_Y, 0),
     SC_SET(SW_VELOCITY_Z, 0),
     SC_WAIT(1),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(198, 0, 300),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_SET(SW_TIMER, 1),
     SC_WAIT(1),
@@ -2501,10 +2542,10 @@ Sint32 KalaySecondGuideStopScript[] = {
 };
 
 Sint32 KalayHeadGuideReturnScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(178, 0, 272),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_SET(SW_TIMER, 0),
     SC_WAIT(1),
@@ -2512,14 +2553,14 @@ Sint32 KalayHeadGuideReturnScript[] = {
 };
 
 Sint32 KalaySecondGuideReturnScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(255, 0, 289),
     SC_SYNC,
     SC_MOVE(265, 0, 280),
     SC_SYNC,
     SC_MOVE(284, 0, 272),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_WEST),
     SC_SET(SW_TIMER, 0),
     SC_WAIT(1),
@@ -2532,245 +2573,108 @@ Sint32 KalayPartyLookAboutScript[] = {
 };
 
 Sint32 KalayPartyGatherScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(388, 0, 300),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
+// The puddle grows out of the drained bed, from a tenth of its size to nearly full, over
+// PUDDLE_GROW_TICKS.
+#define PUDDLE_GROW_TICKS 108
 Sint32 KalayPuddleGrowScript[] = {
-    SC_ADD(SW_SCALE_X, 546),
-    SC_ADD(SW_SCALE_Y, 546),
+    SC_ADD(SW_SCALE_X, toFIXED(9) / 10 / PUDDLE_GROW_TICKS),
+    SC_ADD(SW_SCALE_Y, toFIXED(9) / 10 / PUDDLE_GROW_TICKS),
     SC_WAIT(1),
-    SC_LOOP(108, SC_TOP),
+    SC_LOOP(PUDDLE_GROW_TICKS, SC_TOP),
     SC_END,
 };
 
 #include "shared/kalay_fallback_entrances.c"
 
+// clang-format off
 SCENE_ENTRANCE KalayTownEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 224, 0, 280, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_HOUSE_NORTHWEST, CONDITION_ALWAYS, 72, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_FROM_HOUSE_NORTHEAST_UPPER,
-     CONDITION_ALWAYS, 408,
-     0, 184,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_HOUSE_NORTHEAST_LOWER,
-     CONDITION_ALWAYS, 408,
-     0, 216,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KALAY_FROM_HOUSE_NORTHEAST_UPPER, CONDITION_ALWAYS,
+     408, 0, 184, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_HOUSE_NORTHEAST_LOWER, CONDITION_ALWAYS,
+     408, 0, 216, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_HOUSE_SOUTHEAST, CONDITION_ALWAYS, 408, 0, 408, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_WEAPON_SHOP, CONDITION_ALWAYS, 328, 0, 440, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_ARMOR_SHOP, CONDITION_ALWAYS, 120, 0, 264, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_INN, CONDITION_ALWAYS, 312, 0, 264, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_KALAY_SANCTUM, CONDITION_ALWAYS, 152, 0, 440, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_WORLD_MAP, CONDITION_ALWAYS, 224, 0, 464, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_FROM_WORLD_MAP_WEST_UNUSED,
-     CONDITION_ALWAYS, 56,
-     0, 272,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_HAMMET_PALACE_GROUNDS,
-     CONDITION_ALWAYS, 224,
-     0, 88,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_WEAPON_SHOP_COUNTER,
-     CONDITION_ALWAYS, 296,
-     0, 408,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_ARMOR_SHOP_COUNTER,
-     CONDITION_ALWAYS, 152,
-     0, 232,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_KALAY_TUNNEL_TREASURE_ROOM,
-     CONDITION_ALWAYS, 440,
-     0, 88,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KALAY_FROM_WORLD_MAP_WEST_UNUSED, CONDITION_ALWAYS,
+     56, 0, 272, FACING_EAST, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_HAMMET_PALACE_GROUNDS, CONDITION_ALWAYS,
+     224, 0, 88, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_WEAPON_SHOP_COUNTER, CONDITION_ALWAYS,
+     296, 0, 408, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_ARMOR_SHOP_COUNTER, CONDITION_ALWAYS,
+     152, 0, 232, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_KALAY_TUNNEL_TREASURE_ROOM, CONDITION_ALWAYS,
+     440, 0, 88, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayHammetPalaceEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {HAMMET_PALACE_GROUNDS_FROM_KALAY,
-     CONDITION_ALWAYS, 192,
-     0, 280,
-     FACING_NORTH, 0,
-     0, 0,
-     400, 352,
-     0},
-    {HAMMET_PALACE_GROUNDS_FROM_HAMMET_PALACE,
-     CONDITION_ALWAYS, 192,
-     0, 232,
-     FACING_SOUTH, 0,
-     0, 0,
-     400, 352,
-     0},
+    {HAMMET_PALACE_GROUNDS_FROM_KALAY, CONDITION_ALWAYS,
+     192, 0, 280, FACING_NORTH, 0, 0, 0, 400, 352, 0},
+    {HAMMET_PALACE_GROUNDS_FROM_HAMMET_PALACE, CONDITION_ALWAYS,
+     192, 0, 232, FACING_SOUTH, 0, 0, 0, 400, 352, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayTunnelEntranceEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_TUNNEL_ENTRANCE_FROM_KALAY_TUNNEL_CAVE,
-     CONDITION_ALWAYS, 248,
-     0, 152,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_NORTH,
-     CONDITION_ALWAYS, 424,
-     0, 520,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_SOUTH,
-     CONDITION_ALWAYS, 440,
-     0, 540,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KALAY_TUNNEL_ENTRANCE_FROM_KALAY_TUNNEL_CAVE, CONDITION_ALWAYS,
+     248, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_NORTH, CONDITION_ALWAYS,
+     424, 0, 520, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
+     440, 0, 540, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayTunnelCaveEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_PASSAGE,
-     CONDITION_ALWAYS, 296,
-     0, 104,
-     FACING_SOUTH, 0,
-     100, 50,
-     440, 445,
-     0},
-    {KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_ENTRANCE,
-     CONDITION_ALWAYS, 280,
-     0, 392,
-     FACING_NORTH, 0,
-     100, 50,
-     440, 445,
-     0},
+    {KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_PASSAGE, CONDITION_ALWAYS,
+     296, 0, 104, FACING_SOUTH, 0, 100, 50, 440, 445, 0},
+    {KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_ENTRANCE, CONDITION_ALWAYS,
+     280, 0, 392, FACING_NORTH, 0, 100, 50, 440, 445, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayTunnelPassageEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_WEST,
-     CONDITION_ALWAYS, 296,
-     0, 456,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_EAST,
-     CONDITION_ALWAYS, 632,
-     0, 456,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_PASSAGE_LONG_PATH_FROM_NORTHEAST_ROOM,
-     CONDITION_ALWAYS, 152,
-     0, 72,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_FROM_LONG_PATH,
-     CONDITION_ALWAYS, 568,
-     0, 152,
-     FACING_SOUTH, 0,
-     390, 0,
-     630, 220,
-     0},
-    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_CAVE,
-     CONDITION_ALWAYS, 472,
-     0, 72,
-     FACING_SOUTH, 0,
-     390, 0,
-     630, 220,
-     0},
+    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_WEST, CONDITION_ALWAYS,
+     296, 0, 456, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_EAST, CONDITION_ALWAYS,
+     632, 0, 456, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_PASSAGE_LONG_PATH_FROM_NORTHEAST_ROOM, CONDITION_ALWAYS,
+     152, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_FROM_LONG_PATH, CONDITION_ALWAYS,
+     568, 0, 152, FACING_SOUTH, 0, 390, 0, 630, 220, 0},
+    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_CAVE, CONDITION_ALWAYS,
+     472, 0, 72, FACING_SOUTH, 0, 390, 0, 630, 220, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayTunnelEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_TUNNEL_TREASURE_ROOM_FROM_HAMMET_PALACE,
-     CONDITION_ALWAYS, 408,
-     0, 632,
-     FACING_SOUTH, 0,
-     85, 400,
-     465, 880,
-     0},
-    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_WEST,
-     CONDITION_ALWAYS, 296,
-     0, 488,
-     FACING_SOUTH, 0,
-     85, 400,
-     465, 880,
-     0},
-    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_EAST,
-     CONDITION_ALWAYS, 744,
-     0, 488,
-     FACING_SOUTH, 0,
-     595, 400,
-     930, 880,
-     0},
-    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY,
-     CONDITION_ALWAYS, 856,
-     0, 856,
-     FACING_NORTH, 0,
-     595, 400,
-     930, 880,
-     0},
+    {KALAY_TUNNEL_TREASURE_ROOM_FROM_HAMMET_PALACE, CONDITION_ALWAYS,
+     408, 0, 632, FACING_SOUTH, 0, 85, 400, 465, 880, 0},
+    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_WEST, CONDITION_ALWAYS,
+     296, 0, 488, FACING_SOUTH, 0, 85, 400, 465, 880, 0},
+    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_EAST, CONDITION_ALWAYS,
+     744, 0, 488, FACING_SOUTH, 0, 595, 400, 930, 880, 0},
+    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY, CONDITION_ALWAYS,
+     856, 0, 856, FACING_NORTH, 0, 595, 400, 930, 880, 0},
     {SCENE_TABLE_END},
 };
 
@@ -2786,8 +2690,9 @@ Uint32 KalayExits[] = {
     SCENE_EXIT(KALAY_TO_KALAY_SANCTUM, KalaySanctum, KALAY_SANCTUM_FROM_KALAY),
     SCENE_EXIT(KALAY_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KALAY_EAST),
     SCENE_EXIT(KALAY_TO_WORLD_MAP_WEST, WorldMap, WORLD_MAP_FROM_KALAY_WEST),
-    SCENE_EXIT(
-        KALAY_TO_HAMMET_PALACE_GROUNDS, HammetPalaceGrounds, HAMMET_PALACE_GROUNDS_FROM_KALAY),
+    SCENE_EXIT(KALAY_TO_HAMMET_PALACE_GROUNDS,
+               HammetPalaceGrounds,
+               HAMMET_PALACE_GROUNDS_FROM_KALAY),
     SCENE_EXIT(KALAY_TO_WEAPON_SHOP_COUNTER, StuccoRoomsA, STUCCO_ROOMS_A_WEAPON_SHOP_COUNTER),
     SCENE_EXIT(KALAY_TO_ARMOR_SHOP_COUNTER, StuccoRoomsA, STUCCO_ROOMS_A_ARMOR_SHOP_COUNTER),
     SCENE_EXIT(KALAY_TO_KALAY_TUNNEL_TREASURE_ROOM,
@@ -2852,7 +2757,6 @@ ACTOR_PLACE KalayNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// clang-format off
 ACTOR_PLACE KalayTownActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         188, 0, 476, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
@@ -2964,70 +2868,112 @@ CUE KalayNoCues[] = {
 };
 
 CUE KalayTownCues[] = {
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_HOUSE_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_HOUSE_NORTHEAST_UPPER, CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_HOUSE_NORTHEAST_LOWER, CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_HOUSE_SOUTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_WEAPON_SHOP, CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_ARMOR_SHOP, CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_INN, CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_KALAY_SANCTUM, CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_HOUSE_NORTHWEST,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_HOUSE_NORTHEAST_UPPER,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_HOUSE_NORTHEAST_LOWER,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_HOUSE_SOUTHEAST,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_WEAPON_SHOP,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_ARMOR_SHOP,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_INN,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_TO_KALAY_SANCTUM,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
     { CUE_EXIT, KALAY_TO_HAMMET_PALACE_GROUNDS, CONDITION_ALWAYS, KALAY_TO_HAMMET_PALACE_GROUNDS },
     { CUE_EXIT, KALAY_TO_WEAPON_SHOP_COUNTER, CONDITION_ALWAYS, KALAY_TO_WEAPON_SHOP_COUNTER },
     { CUE_EXIT, KALAY_TO_ARMOR_SHOP_COUNTER, CONDITION_ALWAYS, KALAY_TO_ARMOR_SHOP_COUNTER },
-    { CUE_EXIT, KALAY_TO_KALAY_TUNNEL_TREASURE_ROOM, CONDITION_ALWAYS, KALAY_TO_KALAY_TUNNEL_TREASURE_ROOM },
+    { CUE_EXIT, KALAY_TO_KALAY_TUNNEL_TREASURE_ROOM,
+      CONDITION_ALWAYS, KALAY_TO_KALAY_TUNNEL_TREASURE_ROOM },
     { CUE_STEP, KALAY_TO_WORLD_MAP, CONDITION_ALWAYS, SCRIPT_REF(scKalayWatchTourGroupDeparture) },
-    { CUE_STEP, KALAY_TO_WORLD_MAP_WEST, CONDITION_ALWAYS, SCRIPT_REF(scKalayWatchTourGroupDeparture) },
+    { CUE_STEP, KALAY_TO_WORLD_MAP_WEST,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayWatchTourGroupDeparture) },
     { CUE_TALK, ACTOR_WELCOMING_SOLDIER, CONDITION_ALWAYS, MSGNO(MsgKalayWelcomeInPeace) },
-    { CUE_TALK, ACTOR_SOLDIER_PROTECTING_THE_PEACE, CONDITION_ALWAYS, MSGNO(MsgKalaySoldiersProtectPeace) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_ON_HAMMET_THE_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgKalayHammetGenerousMerchant) },
+    { CUE_TALK, ACTOR_SOLDIER_PROTECTING_THE_PEACE,
+      CONDITION_ALWAYS, MSGNO(MsgKalaySoldiersProtectPeace) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_ON_HAMMET_THE_MERCHANT,
+      CONDITION_ALWAYS, MSGNO(MsgKalayHammetGenerousMerchant) },
     { CUE_TALK, ACTOR_WOMAN_ON_HAMMETS_CARAVANS, CONDITION_ALWAYS, MSGNO(MsgKalayHammetOnJourney) },
-    { CUE_TALK, ACTOR_MAN_ON_THE_REBUILT_BRIDGE, CONDITION_ALWAYS, MSGNO(MsgKalayNorthernBridgeRebuilt) },
+    { CUE_TALK, ACTOR_MAN_ON_THE_REBUILT_BRIDGE,
+      CONDITION_ALWAYS, MSGNO(MsgKalayNorthernBridgeRebuilt) },
     { CUE_TALK, ACTOR_WOMAN_ON_LAMAKAN_DESERT, CONDITION_ALWAYS, MSGNO(MsgKalayLamakanTrouble) },
     { CUE_TALK, ACTOR_LATE_TOURIST, CONDITION_ALWAYS, MSGNO(MsgKalayElderTownNews) },
-    { CUE_TALK, ACTOR_WOULD_BE_TOURIST, FLAG_KALAY_COLOSSO_TOUR_LEFT, MSGNO(MsgKalayInnFestivalTourists) },
-    { CUE_TALK, ACTOR_WOULD_BE_TOURIST, CONDITION_ALWAYS, MSGNO(MsgKalayFormerInnFestivalTourists) },
-    { CUE_TALK, ACTOR_BOY_DREAMING_OF_COLOSSO, CONDITION_ALWAYS, MSGNO(MsgKalayChildWantsFestival) },
+    { CUE_TALK, ACTOR_WOULD_BE_TOURIST,
+      FLAG_KALAY_COLOSSO_TOUR_LEFT, MSGNO(MsgKalayInnFestivalTourists) },
+    { CUE_TALK, ACTOR_WOULD_BE_TOURIST,
+      CONDITION_ALWAYS, MSGNO(MsgKalayFormerInnFestivalTourists) },
+    { CUE_TALK, ACTOR_BOY_DREAMING_OF_COLOSSO,
+      CONDITION_ALWAYS, MSGNO(MsgKalayChildWantsFestival) },
     { CUE_TALK, ACTOR_GIRL_ON_MT_ALEPH, CONDITION_ALWAYS, MSGNO(MsgKalayTraderTownNews) },
-    { CUE_TALK, ACTOR_STRONGMAN_ON_HAMMETS_KNACK, CONDITION_ALWAYS, MSGNO(MsgKalayHammetBusinessSkill) },
-    { CUE_TALK, ACTOR_MAN_WHO_LEFT_TOLBI, CONDITION_ALWAYS, SCRIPT_REF(scKalayTalkAboutLeavingHome) },
+    { CUE_TALK, ACTOR_STRONGMAN_ON_HAMMETS_KNACK,
+      CONDITION_ALWAYS, MSGNO(MsgKalayHammetBusinessSkill) },
+    { CUE_TALK, ACTOR_MAN_WHO_LEFT_TOLBI,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayTalkAboutLeavingHome) },
     { CUE_TALK, ACTOR_HEAD_GUIDE, CONDITION_ALWAYS, MSGNO(MsgKalayHammetCapturedRumor) },
     { CUE_TALK, ACTOR_SECOND_GUIDE, CONDITION_ALWAYS, MSGNO(MsgKalayHammetWentNorth) },
     { CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scKalayTalkToWeaponMerchant) },
     { CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scKalayTalkToArmorMerchant) },
     { CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scKalayTalkToItemMerchant) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_SOLDIER, CONDITION_ALWAYS, MSGNO(MsgKalayWarriorHonestEyes) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_PROTECTING_THE_PEACE, CONDITION_ALWAYS, MSGNO(MsgKalayGuardsJudgeVisitors) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_ON_HAMMET_THE_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgKalayHammetPeaceAndLiberty) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_HAMMETS_CARAVANS, CONDITION_ALWAYS, MSGNO(MsgKalayHammetCanBeRash) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_THE_REBUILT_BRIDGE, CONDITION_ALWAYS, MSGNO(MsgKalaySoldiersWentToVault) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_LAMAKAN_DESERT, CONDITION_ALWAYS, MSGNO(MsgKalayStrangeEvents) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LATE_TOURIST, CONDITION_ALWAYS, MSGNO(MsgKalayElderThoughts) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOULD_BE_TOURIST, CONDITION_ALWAYS, MSGNO(MsgKalayWishSavedForFestival) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_DREAMING_OF_COLOSSO, CONDITION_ALWAYS, MSGNO(MsgKalayChildFestivalDream) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_ON_MT_ALEPH, CONDITION_ALWAYS, MSGNO(MsgKalayTraderThoughts) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_ON_HAMMETS_KNACK, CONDITION_ALWAYS, MSGNO(MsgKalayHammetValuesTrust) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_WHO_LEFT_TOLBI, CONDITION_ALWAYS, MSGNO(MsgKalayTrustAgainstForce) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEAD_GUIDE, CONDITION_ALWAYS, MSGNO(MsgKalayLunpaNorthOfVault) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SECOND_GUIDE, CONDITION_ALWAYS, MSGNO(MsgKalayRumorsHideTruth) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgKalayWishBetterWeapons) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgKalayWeaponsHaveSoul) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgKalayPalaceWaterSupply) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_SOLDIER,
+      CONDITION_ALWAYS, MSGNO(MsgKalayWarriorHonestEyes) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_PROTECTING_THE_PEACE,
+      CONDITION_ALWAYS, MSGNO(MsgKalayGuardsJudgeVisitors) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_ON_HAMMET_THE_MERCHANT,
+      CONDITION_ALWAYS, MSGNO(MsgKalayHammetPeaceAndLiberty) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_HAMMETS_CARAVANS,
+      CONDITION_ALWAYS, MSGNO(MsgKalayHammetCanBeRash) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_THE_REBUILT_BRIDGE,
+      CONDITION_ALWAYS, MSGNO(MsgKalaySoldiersWentToVault) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_LAMAKAN_DESERT,
+      CONDITION_ALWAYS, MSGNO(MsgKalayStrangeEvents) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LATE_TOURIST,
+      CONDITION_ALWAYS, MSGNO(MsgKalayElderThoughts) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOULD_BE_TOURIST,
+      CONDITION_ALWAYS, MSGNO(MsgKalayWishSavedForFestival) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_DREAMING_OF_COLOSSO,
+      CONDITION_ALWAYS, MSGNO(MsgKalayChildFestivalDream) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_ON_MT_ALEPH,
+      CONDITION_ALWAYS, MSGNO(MsgKalayTraderThoughts) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_ON_HAMMETS_KNACK,
+      CONDITION_ALWAYS, MSGNO(MsgKalayHammetValuesTrust) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_WHO_LEFT_TOLBI,
+      CONDITION_ALWAYS, MSGNO(MsgKalayTrustAgainstForce) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEAD_GUIDE,
+      CONDITION_ALWAYS, MSGNO(MsgKalayLunpaNorthOfVault) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SECOND_GUIDE,
+      CONDITION_ALWAYS, MSGNO(MsgKalayRumorsHideTruth) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEAPON_MERCHANT,
+      CONDITION_ALWAYS, MSGNO(MsgKalayWishBetterWeapons) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ARMOR_MERCHANT,
+      CONDITION_ALWAYS, MSGNO(MsgKalayWeaponsHaveSoul) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT,
+      CONDITION_ALWAYS, MSGNO(MsgKalayPalaceWaterSupply) },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TOWN_STATUE, CONDITION_ALWAYS, 0 },
-    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_TOWN_NUT, FLAG_KALAY_TOWN_NUT_CAUGHT, SCRIPT_REF(scKalayCatchTownNut) },
-    { EXAMINE_CUE(EXAMINE_JAR), 100, FLAG_KALAY_SLEEP_BOMB_JAR, FIND_ITEM(ITEM_SLEEP_BOMB) },
-    { EXAMINE_CUE(EXAMINE_JAR), 101, FLAG_KALAY_VIAL_JAR, FIND_ITEM(ITEM_VIAL) },
-    { EXAMINE_CUE(EXAMINE_SILENT), 90, CONDITION_ALWAYS, SCRIPT_REF(scKalaySearchWell) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_TOWN_NUT,
+      FLAG_KALAY_TOWN_NUT_CAUGHT, SCRIPT_REF(scKalayCatchTownNut) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_KALAY_SLEEP_BOMB_JAR,
+      FLAG_KALAY_SLEEP_BOMB_JAR, FIND_ITEM(ITEM_SLEEP_BOMB) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_KALAY_VIAL_JAR,
+      FLAG_KALAY_VIAL_JAR, FIND_ITEM(ITEM_VIAL) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_KALAY_WELL,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalaySearchWell) },
     { CUE_TABLE_END },
 };
 
 CUE KalayHammetPalaceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, HAMMET_PALACE_GROUNDS_TO_KALAY },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_GROUNDS_TO_HAMMET_PALACE, CONDITION_ALWAYS, SCRIPT_REF(scKalayEnterPalace) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_GROUNDS_TO_HAMMET_PALACE,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayEnterPalace) },
     { CUE_TALK, ACTOR_PALACE_GUARD, CONDITION_ALWAYS, MSGNO(MsgKalaySoldiersHandleAffairs) },
     { CUE_TALK, ACTOR_SECOND_PALACE_GUARD, CONDITION_ALWAYS, MSGNO(MsgKalaySoldiersRescueHammet) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PALACE_GUARD, CONDITION_ALWAYS, MSGNO(MsgKalayPrayForHammetSafety) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SECOND_PALACE_GUARD, CONDITION_ALWAYS, MSGNO(MsgKalayWarriorsWillSaveHammet) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PALACE_GUARD,
+      CONDITION_ALWAYS, MSGNO(MsgKalayPrayForHammetSafety) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SECOND_PALACE_GUARD,
+      CONDITION_ALWAYS, MSGNO(MsgKalayWarriorsWillSaveHammet) },
     { CUE_TABLE_END },
 };
 
@@ -3035,63 +2981,94 @@ CUE KalayTunnelEntranceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, KALAY_TUNNEL_ENTRANCE_TO_KALAY_TUNNEL_CAVE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KALAY_TUNNEL_ENTRANCE_TO_WORLD_MAP_NORTH },
     { CUE_TALK, ACTOR_TUNNEL_GUARD, CONDITION_ALWAYS, SCRIPT_REF(scKalayAskAboutGoingToCave) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TUNNEL_GUARD, CONDITION_ALWAYS, MSGNO(MsgKalayPassageClosedByOrders) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_TUNNEL_ENTRANCE_NUT, FLAG_KALAY_TUNNEL_ENTRANCE_NUT_CAUGHT, SCRIPT_REF(scKalayCatchTunnelEntranceNut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TUNNEL_GUARD,
+      CONDITION_ALWAYS, MSGNO(MsgKalayPassageClosedByOrders) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_TUNNEL_ENTRANCE_NUT,
+      FLAG_KALAY_TUNNEL_ENTRANCE_NUT_CAUGHT, SCRIPT_REF(scKalayCatchTunnelEntranceNut) },
     { CUE_TABLE_END },
 };
 
 CUE KalayTunnelCaveCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_PASSAGE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1,
+      CONDITION_ALWAYS, KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_PASSAGE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_ENTRANCE },
-    { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_KALAY_TUNNEL_APPLE_CHEST, FIND_ITEM(ITEM_APPLE) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_CAVE_APPLE_CHEST,
+      FLAG_KALAY_TUNNEL_APPLE_CHEST, FIND_ITEM(ITEM_APPLE) },
     { CUE_TABLE_END },
 };
 
 CUE KalayTunnelPassageCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_TREASURE_ROOM_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_TREASURE_ROOM_EAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_LONG_PATH_TO_NORTHEAST_ROOM },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4, CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_TO_LONG_PATH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5, CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_CAVE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1,
+      CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_TREASURE_ROOM_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2,
+      CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_TREASURE_ROOM_EAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3,
+      CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_LONG_PATH_TO_NORTHEAST_ROOM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4,
+      CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_TO_LONG_PATH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5,
+      CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_CAVE },
     { CUE_TABLE_END },
 };
 
 CUE KalayTunnelCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, KALAY_TUNNEL_TREASURE_ROOM_TO_HAMMET_PALACE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY_TUNNEL_PASSAGE_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY_TUNNEL_PASSAGE_EAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1,
+      CONDITION_ALWAYS, KALAY_TUNNEL_TREASURE_ROOM_TO_HAMMET_PALACE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2,
+      CONDITION_ALWAYS, KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY_TUNNEL_PASSAGE_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3,
+      CONDITION_ALWAYS, KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY_TUNNEL_PASSAGE_EAST },
     { CUE_EXIT, 4, CONDITION_ALWAYS, KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY },
     { CUE_TALK, ACTOR_WAITING_MAN, CONDITION_ALWAYS, SCRIPT_REF(scKalayTalkAboutLayana) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WAITING_MAN, CONDITION_ALWAYS, MSGNO(MsgKalayTreasureBeyondDoors) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_STATUE, FLAG_TUNNEL_FIRST_PASSAGE_OPEN, SCRIPT_REF(scKalayUpdateTunnelPassages) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_STATUE, FLAG_TUNNEL_SECOND_PASSAGE_OPEN, SCRIPT_REF(scKalayUpdateTunnelPassages) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL, CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE, CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_WEST, CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER, CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER, CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE, FLAG_TUNNEL_PUDDLE_FROZEN, SCRIPT_REF(scKalayFreezePuddle) },
-    { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL, CONDITION_ALWAYS, SCRIPT_REF(scKalayStopTrackingLeader) },
-    { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE, CONDITION_ALWAYS, SCRIPT_REF(scKalayStartTrackingLeader) },
-    { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN, CONDITION_ALWAYS, SCRIPT_REF(scKalayFixLeaderPriority) },
-    { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE, CONDITION_ALWAYS, SCRIPT_REF(scKalayFreeLeaderPriority) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_KALAY_TUNNEL_SPIRIT_GLOVES_CHEST, FIND_ITEM(ITEM_SPIRIT_GLOVES) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WAITING_MAN,
+      CONDITION_ALWAYS, MSGNO(MsgKalayTreasureBeyondDoors) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_STATUE,
+      FLAG_TUNNEL_FIRST_PASSAGE_OPEN, SCRIPT_REF(scKalayUpdateTunnelPassages) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_STATUE,
+      FLAG_TUNNEL_SECOND_PASSAGE_OPEN, SCRIPT_REF(scKalayUpdateTunnelPassages) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_WEST,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayPushTunnelStatue) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE,
+      FLAG_TUNNEL_PUDDLE_FROZEN, SCRIPT_REF(scKalayFreezePuddle) },
+    { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayGroundMaskLetsGoOfLeader) },
+    { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayGroundMaskFollowsLeader) },
+    { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayFixLeaderPriority) },
+    { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE,
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayFreeLeaderPriority) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_SPIRIT_GLOVES_CHEST,
+      FLAG_KALAY_TUNNEL_SPIRIT_GLOVES_CHEST, FIND_ITEM(ITEM_SPIRIT_GLOVES) },
     { CUE_TALK, ACTOR_SCORCH, CONDITION_ALWAYS, SCRIPT_REF(scKalayScorchJoins) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 102, FLAG_KALAY_TUNNEL_SLEEP_BOMB_CHEST, FIND_ITEM(ITEM_SLEEP_BOMB) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 103, FLAG_KALAY_TUNNEL_LUCKY_MEDAL_CHEST, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 104, FLAG_KALAY_TUNNEL_COINS_CHEST, FIND_COINS(200) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 105, FLAG_KALAY_TUNNEL_POTION_CHEST, FIND_ITEM(ITEM_POTION) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_SLEEP_BOMB_CHEST,
+      FLAG_KALAY_TUNNEL_SLEEP_BOMB_CHEST, FIND_ITEM(ITEM_SLEEP_BOMB) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_LUCKY_MEDAL_CHEST,
+      FLAG_KALAY_TUNNEL_LUCKY_MEDAL_CHEST, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_COINS_CHEST,
+      FLAG_KALAY_TUNNEL_COINS_CHEST, FIND_COINS(200) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_POTION_CHEST,
+      FLAG_KALAY_TUNNEL_POTION_CHEST, FIND_ITEM(ITEM_POTION) },
     { CUE_TABLE_END },
 };
 // clang-format on
 
-// A door of the town opening, and where each door is.
+// A door of the town opening, and where each of the eight doors is, in the order of their exits
+// from KALAY_TO_HOUSE_NORTHWEST.
 Uint16 KalayDoorMetatileSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 33, 1, 2, 5),
-    MAPGRID_ANIMATION_STEP(37, 33, 1, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 33, 1, 2, 5),
+    MAP_EDIT_STEP_ROW(37, 33, 1, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
-MAP_GRID_METATILE_ANIMATION KalayDoorMetatiles[] = {
+MAP_EDIT KalayDoorMetatiles[] = {
     {KalayDoorMetatileSteps, 36, 10},
     {KalayDoorMetatileSteps, 57, 7 },
     {KalayDoorMetatileSteps, 57, 11},

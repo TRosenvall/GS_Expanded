@@ -14,9 +14,8 @@
 // Plant, and where the Great Gabomba, speaking through the idol at the top, gives the party the
 // Tomegathericon (scGabombaCatacombsGabombaBestowsPower).
 
-#include "scene/script_layer.h"
-#include "field/field_mode_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine_script.h"
+#include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
@@ -28,14 +27,13 @@
 // (scGabombaCatacombsGabombaBestowsPower).
 #define FLAG_GABOMBA_BESTOWED_POWER 0x9ce
 
-extern Uint32          GabombaCatacombsSplashScript[];
-
 // A Mad Plant of the given sprite leaps out at Felix from (x, z) and attacks.
 static __inline__ void scGabombaCatacombsMadPlantLeaps(Sint32 sprite, Sint32 x, Sint32 z)
 {
     fdMadPlantLeapAtLeader(sprite, x, z);
 }
 
+extern Uint32       GabombaCatacombsSplashScript[];
 extern Uint32       FieldEffectMediumScript[];
 extern SCENE_REGION GabombaCatacombsTeleportersExitRegions[];
 extern ACTOR_PLACE  GabombaCatacombsPlacements[];
@@ -44,6 +42,7 @@ extern ACTOR_PLACE  GabombaCatacombsMudActorPlacements[];
 extern ACTOR_PLACE  GabombaCatacombsHiddenWallActorPlacements[];
 extern ACTOR_PLACE  GabombaCatacombsTomegathericonActorPlacements[];
 extern ACTOR_PLACE  GabombaCatacombsStreamActorPlacements[];
+extern CUE          GabombaCatacombsCues[];
 extern CUE          GabombaCatacombsTeleportersCues[];
 extern CUE          GabombaCatacombsMudCues[];
 extern CUE          GabombaCatacombsHiddenWallCues[];
@@ -57,12 +56,20 @@ extern CUE          GabombaCatacombsStreamCues[];
     (FIELD_METATILE((leader)->x.fixed) == (metatileX)                                              \
      && FIELD_METATILE((leader)->z.fixed) == (metatileZ))
 
-// Takes control from the player and starts Felix's hop off a square.
-#define LEADER_HOP()                                                                               \
-    (fdScriptStart(),                                                                              \
-     fdScriptEndLastingPsynergy(0),                                                                \
-     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,                                       \
-                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE))
+// Felix, standing where a puddle or the Mint has just been uncovered, hops a square off it, dx and
+// dz pixels away, the player waiting until he lands.
+#define LEADER_HOP_OFF(leader, dx, dz)                                                             \
+    do                                                                                             \
+    {                                                                                              \
+        fdScriptStart();                                                                           \
+        fdScriptEndLastingPsynergy(0);                                                             \
+        fdEffectSetAttached(MainRoutineStateWork.leaderActorId,                                    \
+                            ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);                      \
+        fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, dx, dz);                   \
+        (leader)->velocityY = toFIXED(6);                                                          \
+        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);                                \
+        fdScriptEnd();                                                                             \
+    } while (0)
 
 // Mud, the Djinni waiting in the cave below the teleport stones.
 enum
@@ -70,10 +77,9 @@ enum
     ACTOR_MUD = ACTOR_FIRST_PLACED
 };
 
-// The hidden wall's cave's seven puddles under the weeds Cyclone scatters (the first under the
+// The hidden wall's cave's seven puddles under the weeds Cyclone scatters: the first under the
 // cross of five weeds in the west, the rest in the ring of six at the dead end below the hidden
-// wall), the stream cave's puddle, and the last cave's seated idol the Great Gabomba speaks
-// through, and Kraden.
+// wall.
 enum
 {
     ACTOR_FIRST_PUDDLE = ACTOR_FIRST_PLACED,
@@ -107,14 +113,14 @@ enum
 };
 
 // Each puddle Frost has frozen into a pillar, by the puddles above.
-#define FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN   FLAG_SCENE_TEMP_00
-#define FLAG_GABOMBA_CATACOMBS_SECOND_PUDDLE_FROZEN  FLAG_SCENE_TEMP_01
-#define FLAG_GABOMBA_CATACOMBS_THIRD_PUDDLE_FROZEN   FLAG_SCENE_TEMP_02
-#define FLAG_GABOMBA_CATACOMBS_FOURTH_PUDDLE_FROZEN  FLAG_SCENE_TEMP_03
-#define FLAG_GABOMBA_CATACOMBS_FIFTH_PUDDLE_FROZEN   FLAG_SCENE_TEMP_04
-#define FLAG_GABOMBA_CATACOMBS_SIXTH_PUDDLE_FROZEN   FLAG_SCENE_TEMP_05
-#define FLAG_GABOMBA_CATACOMBS_SEVENTH_PUDDLE_FROZEN FLAG_SCENE_TEMP_06
-#define FLAG_GABOMBA_CATACOMBS_STREAM_PUDDLE_FROZEN  FLAG_SCENE_TEMP_00
+#define FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x00)
+#define FLAG_GABOMBA_CATACOMBS_SECOND_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x01)
+#define FLAG_GABOMBA_CATACOMBS_THIRD_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x02)
+#define FLAG_GABOMBA_CATACOMBS_FOURTH_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x03)
+#define FLAG_GABOMBA_CATACOMBS_FIFTH_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x04)
+#define FLAG_GABOMBA_CATACOMBS_SIXTH_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x05)
+#define FLAG_GABOMBA_CATACOMBS_SEVENTH_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x06)
+#define FLAG_GABOMBA_CATACOMBS_STREAM_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x00)
 
 // The map metatiles the caves' cue rows answer, by what lies on them.
 typedef enum GABOMBA_CATACOMBS_METATILE_BEHAVIOR
@@ -162,40 +168,40 @@ void scGabombaCatacombsFightMud(void)
 // Cyclone scatters the weeds of the first cave, below the ladder.
 void scGabombaCatacombsScatterTeleportersWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(7, 63, 1, 16, 16, 57, 63);
+    scFieldCycloneCopyTouchedMetatiles(7, 63, 1, 16, 16, 57, 63);
 }
 
 // Cyclone scatters the big patch of weeds in the east of the hidden wall's cave, around metatile
 // (24, 17).
 void scGabombaCatacombsScatterHiddenWallWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
+    scFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
 }
 
 // Cyclone scatters the cross of five weeds in the west of the hidden wall's cave, around metatile
 // (8, 23).
 void scGabombaCatacombsScatterHiddenWallSmallWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
+    scFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
 }
 
 // Cyclone scatters the weeds by the stairs up from the stream cave, around metatile (46, 26).
 void scGabombaCatacombsScatterStreamWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(44, 25, 0, 4, 3, 66, 57);
+    scFieldCycloneCopyTouchedMetatiles(44, 25, 0, 4, 3, 66, 57);
 }
 
 // Cyclone scatters the column of weeds over the puddle in the west of the stream cave, metatiles
 // (16, 14) to (19, 20).
 void scGabombaCatacombsScatterStreamWideWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
+    scFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
 }
 
 // Cyclone scatters the weeds in the north of the stream cave, at metatile (22, 10).
 void scGabombaCatacombsScatterStreamSmallWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(21, 9, 0, 2, 2, 57, 52);
+    scFieldCycloneCopyTouchedMetatiles(21, 9, 0, 2, 2, 57, 52);
 }
 
 // Cyclone on the big patch of weeds in the east of the hidden wall's cave uncovers the Mint hidden
@@ -205,18 +211,12 @@ void scGabombaCatacombsUncoverMint(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
+    scFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
     if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_MINT_TAKEN) == 0)
     {
         fdActorSetPos(FIELD_TREASURE_ACTOR, 392, 344);
         if (LEADER_ON_METATILE(leader, 24, 21))
-        {
-            LEADER_HOP();
-            fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-            leader->velocityY = toFIXED(6);
-            fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-            fdScriptEnd();
-        }
+            LEADER_HOP_OFF(leader, 16, 0);
     }
 }
 
@@ -253,16 +253,10 @@ void scGabombaCatacombsUncoverFirstPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
+    scFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
     fdActorSetPos(ACTOR_FIRST_PUDDLE, 136, 376);
     if (LEADER_ON_METATILE(leader, 8, 23))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the north-east of the ring of six weeds at the dead end below the hidden
@@ -272,16 +266,10 @@ void scGabombaCatacombsUncoverSecondPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SECOND_PUDDLE, 136, 248);
     if (LEADER_ON_METATILE(leader, 8, 15))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the east of the ring of six weeds at the dead end below the hidden wall,
@@ -291,16 +279,10 @@ void scGabombaCatacombsUncoverThirdPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_THIRD_PUDDLE, 152, 264);
     if (LEADER_ON_METATILE(leader, 9, 16))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, -16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, -16, 0);
 }
 
 // Cyclone on the weeds in the south-east of the ring of six weeds at the dead end below the hidden
@@ -310,16 +292,10 @@ void scGabombaCatacombsUncoverFourthPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_FOURTH_PUDDLE, 136, 280);
     if (LEADER_ON_METATILE(leader, 8, 17))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the south-west of the ring of six weeds at the dead end below the hidden
@@ -329,16 +305,10 @@ void scGabombaCatacombsUncoverFifthPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_FIFTH_PUDDLE, 104, 280);
     if (LEADER_ON_METATILE(leader, 6, 17))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the west of the ring of six weeds at the dead end below the hidden wall,
@@ -348,16 +318,10 @@ void scGabombaCatacombsUncoverSixthPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SIXTH_PUDDLE, 88, 264);
     if (LEADER_ON_METATILE(leader, 5, 16))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the north-west of the ring of six weeds at the dead end below the hidden
@@ -367,16 +331,10 @@ void scGabombaCatacombsUncoverSeventhPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SEVENTH_PUDDLE, 104, 248);
     if (LEADER_ON_METATILE(leader, 6, 15))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the column of weeds in the west of the stream cave shows the puddle under them at
@@ -385,22 +343,16 @@ void scGabombaCatacombsUncoverStreamPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
+    scFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
     fdActorSetPos(ACTOR_STREAM_PUDDLE, 280, 296);
     if (LEADER_ON_METATILE(leader, 17, 18))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -16);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 0, -16);
 }
 
 // Cyclone scatters the clump of weeds in the south-west of the last cave.
 void scGabombaCatacombsScatterTomegathericonWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
+    scFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
 }
 
 // Cyclone on the clump of weeds in the south-west of the last cave, at metatile (10, 26), wakes the
@@ -408,7 +360,7 @@ void scGabombaCatacombsScatterTomegathericonWeeds(void)
 // does not come back.
 void scGabombaCatacombsUncoverMadPlant(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
+    scFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
     if (syGameFlagGet(FLAG_MAD_PLANT(0)) == 0)
     {
         scGabombaCatacombsMadPlantLeaps(SPRITE_MAD_PLANT, 168, 424);
@@ -422,14 +374,14 @@ void scGabombaCatacombsUncoverMadPlant(void)
 // of weeds, metatiles (7, 11) to (7, 14), on to the stairs down to the stream cave.
 void scGabombaCatacombsRevealWall(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(0, 0, 1, 2, 7, 11);
+    fdMapGridCopyDrawnPicturesRect(0, 0, 1, 2, 7, 11);
     fdMapCopyMetatileAttributeRect(2, 4, 1, 1, 7, 14);
 }
 
 // As Reveal wears off, the wall north of the ring of weeds closes again.
 void scGabombaCatacombsHideWall(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(1, 0, 1, 2, 7, 11);
+    fdMapGridCopyDrawnPicturesRect(1, 0, 1, 2, 7, 11);
     fdMapCopyMetatileAttributeRect(2, 5, 1, 1, 7, 14);
 }
 
@@ -601,7 +553,7 @@ Sint32 scGabombaCatacombsShrinkGlow(ACTOR *actor)
 }
 
 // Shows the conversation's next line, centred.
-#define TALK() syScriptMessageShowCentered((Sint16)((SCRIPT_LINE *)&state->msg)->line++, 0, -3)
+#define TALK() scScriptMessageShowCentered((Sint16)((SCRIPT_LINE *)&state->msg)->line++, 0, -3)
 
 // When Felix steps in front of the idol at the top of the last cave, between the two candlesticks,
 // the cave darkens and the Great Gabomba speaks through the idol: "By reaching this place, you have
@@ -636,7 +588,7 @@ void scGabombaCatacombsGabombaBestowsPower(void)
     sySoundPlay(SE_SHIMMER);
     glow = ((ACTOR *)syImportActorCreate(SPRITE_FIREBALL, 0, 0, 0));
     fdActorStartScript(glow, FieldEffectMediumScript);
-    fdActorSetSpriteColorMode(glow, 1);
+    fdActorSetSpriteColorMode(glow, SPRITE_COLOR_GRB);
     glow->motionFlags  = 0;
     glow->x.fixed      = treasure->x.fixed;
     glow->y.fixed      = treasure->y.fixed + toFIXED(8);
@@ -745,8 +697,6 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern CUE         GabombaCatacombsCues[];
-
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_TELEPORTERS)
@@ -786,7 +736,7 @@ const CUE *scGetCues(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE)
 #endif
 
-extern char SceneIdGabombaStatuePinion, SceneIdGabombaStatueChamberIdol;
+extern char SceneIdGabombaStatueEntrance, SceneIdGabombaStatueChamberIdol;
 
 // Sets up the room the party comes into: coming down the ladder into the first cave, where a
 // retreat leads back to in the statue above; landing from a teleport stone beside Mud, in a ring of
@@ -803,9 +753,9 @@ Sint32      scInit(void)
         && (entrance = MainRoutineStateWork.entrance)
                == GABOMBA_CATACOMBS_TELEPORTERS_FROM_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR)
     {
-        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_PINION))
+        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_ENTRANCE))
         {
-            MainRoutineStateWork.retreatScene    = SCENE_GABOMBA_STATUE_PINION;
+            MainRoutineStateWork.retreatScene    = SCENE_GABOMBA_STATUE_ENTRANCE;
             MainRoutineStateWork.retreatEntrance = entrance;
         }
         else if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_IDOL))
@@ -818,7 +768,7 @@ Sint32      scInit(void)
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_MUD
         && MainRoutineStateWork.entrance > GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_HIDDEN_WALL)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_HIDDEN_WALL)
     {
         if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN))
@@ -857,6 +807,7 @@ Sint32 scPrepareMap(void)
 }
 
 // clang-format off
+// A splash about Felix's feet as he wades: shown 15 ticks, then put away and freed.
 Uint32 GabombaCatacombsSplashScript[] = {
     SC_WAIT(15),
     SC_POSITION_ORIGIN,
@@ -864,6 +815,7 @@ Uint32 GabombaCatacombsSplashScript[] = {
     SC_RELEASE,
 };
 
+// The flash about the Tomegathericon: held 45 ticks, then put away and freed.
 Uint32 FieldEffectMediumScript[] = {
     SC_WAIT(1), SC_LOOP(44, SC_TOP),
     SC_WAIT(1), SC_POSITION(0, 0, 0),
@@ -873,29 +825,55 @@ Uint32 FieldEffectMediumScript[] = {
 
 #include "shared/scene_entrances_default.c"
 
+// The top of the ladder in the first cave, back up into the statue.
 SCENE_REGION GabombaCatacombsTeleportersExitRegions[] = {
-    {388, 46, 276, 396, 54, 284, CONDITION_ALWAYS, 1},
+    {388, 46, 276, 396, 54, 284, CONDITION_ALWAYS,
+     GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR},
     {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(GabombaCatacombsTeleporters),
-    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR, GabombaStatueChamberWitchDoctor, GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_FROM_GABOMBA_CATACOMBS_TELEPORTERS),
-    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_NORTHEAST, GabombaCatacombsMud, GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_TELEPORTERS_NORTHEAST),
-    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_WEST, GabombaCatacombsMud, GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_TELEPORTERS_WEST),
-    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_EAST, GabombaCatacombsMud, GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_TELEPORTERS_EAST),
-    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_SOUTH, GabombaCatacombsMud, GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_TELEPORTERS_SOUTH),
+    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR,
+               GabombaStatueChamberWitchDoctor,
+               GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_FROM_GABOMBA_CATACOMBS_TELEPORTERS),
+    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_NORTHEAST,
+               GabombaCatacombsMud,
+               GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_TELEPORTERS_NORTHEAST),
+    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_WEST,
+               GabombaCatacombsMud,
+               GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_TELEPORTERS_WEST),
+    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_EAST,
+               GabombaCatacombsMud,
+               GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_TELEPORTERS_EAST),
+    SCENE_EXIT(GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_SOUTH,
+               GabombaCatacombsMud,
+               GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_TELEPORTERS_SOUTH),
     SCENE_EXITS(GabombaCatacombsMud),
-    SCENE_EXIT(GABOMBA_CATACOMBS_MUD_TO_GABOMBA_CATACOMBS_TELEPORTERS_NORTHEAST, GabombaCatacombsTeleporters, GABOMBA_CATACOMBS_TELEPORTERS_FROM_GABOMBA_CATACOMBS_MUD_NORTHEAST),
-    SCENE_EXIT(GABOMBA_CATACOMBS_MUD_TO_GABOMBA_CATACOMBS_HIDDEN_WALL, GabombaCatacombsHiddenWall, GABOMBA_CATACOMBS_HIDDEN_WALL_FROM_GABOMBA_CATACOMBS_MUD),
+    SCENE_EXIT(GABOMBA_CATACOMBS_MUD_TO_GABOMBA_CATACOMBS_TELEPORTERS_NORTHEAST,
+               GabombaCatacombsTeleporters,
+               GABOMBA_CATACOMBS_TELEPORTERS_FROM_GABOMBA_CATACOMBS_MUD_NORTHEAST),
+    SCENE_EXIT(GABOMBA_CATACOMBS_MUD_TO_GABOMBA_CATACOMBS_HIDDEN_WALL,
+               GabombaCatacombsHiddenWall,
+               GABOMBA_CATACOMBS_HIDDEN_WALL_FROM_GABOMBA_CATACOMBS_MUD),
     SCENE_EXITS(GabombaCatacombsHiddenWall),
-    SCENE_EXIT(GABOMBA_CATACOMBS_HIDDEN_WALL_TO_GABOMBA_CATACOMBS_MUD, GabombaCatacombsMud, GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_HIDDEN_WALL),
-    SCENE_EXIT(GABOMBA_CATACOMBS_HIDDEN_WALL_TO_GABOMBA_CATACOMBS_STREAM, GabombaCatacombsStream, GABOMBA_CATACOMBS_STREAM_FROM_GABOMBA_CATACOMBS_HIDDEN_WALL),
+    SCENE_EXIT(GABOMBA_CATACOMBS_HIDDEN_WALL_TO_GABOMBA_CATACOMBS_MUD,
+               GabombaCatacombsMud,
+               GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_HIDDEN_WALL),
+    SCENE_EXIT(GABOMBA_CATACOMBS_HIDDEN_WALL_TO_GABOMBA_CATACOMBS_STREAM,
+               GabombaCatacombsStream,
+               GABOMBA_CATACOMBS_STREAM_FROM_GABOMBA_CATACOMBS_HIDDEN_WALL),
     SCENE_EXITS(GabombaCatacombsTomegathericon),
-    SCENE_EXIT(GABOMBA_CATACOMBS_TOMEGATHERICON_TO_GABOMBA_CATACOMBS_STREAM, GabombaCatacombsStream, GABOMBA_CATACOMBS_STREAM_FROM_GABOMBA_CATACOMBS_TOMEGATHERICON),
+    SCENE_EXIT(GABOMBA_CATACOMBS_TOMEGATHERICON_TO_GABOMBA_CATACOMBS_STREAM,
+               GabombaCatacombsStream,
+               GABOMBA_CATACOMBS_STREAM_FROM_GABOMBA_CATACOMBS_TOMEGATHERICON),
     SCENE_EXITS(GabombaCatacombsStream),
-    SCENE_EXIT(GABOMBA_CATACOMBS_STREAM_TO_GABOMBA_CATACOMBS_HIDDEN_WALL, GabombaCatacombsHiddenWall, GABOMBA_CATACOMBS_HIDDEN_WALL_FROM_GABOMBA_CATACOMBS_STREAM),
-    SCENE_EXIT(GABOMBA_CATACOMBS_STREAM_TO_GABOMBA_CATACOMBS_TOMEGATHERICON, GabombaCatacombsTomegathericon, GABOMBA_CATACOMBS_TOMEGATHERICON_FROM_GABOMBA_CATACOMBS_STREAM),
+    SCENE_EXIT(GABOMBA_CATACOMBS_STREAM_TO_GABOMBA_CATACOMBS_HIDDEN_WALL,
+               GabombaCatacombsHiddenWall,
+               GABOMBA_CATACOMBS_HIDDEN_WALL_FROM_GABOMBA_CATACOMBS_STREAM),
+    SCENE_EXIT(GABOMBA_CATACOMBS_STREAM_TO_GABOMBA_CATACOMBS_TOMEGATHERICON,
+               GabombaCatacombsTomegathericon,
+               GABOMBA_CATACOMBS_TOMEGATHERICON_FROM_GABOMBA_CATACOMBS_STREAM),
     SCENE_EXITS_END,
 };
 
@@ -908,31 +886,44 @@ ACTOR_PLACE GabombaCatacombsTeleportersActorPlacements[] = {
 };
 
 ACTOR_PLACE GabombaCatacombsMudActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_MUD), MOVEMENT_TYPE_STAND, 728, 0, 312, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_MUD), MOVEMENT_TYPE_STAND,
+                    728, 0, 312, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE GabombaCatacombsHiddenWallActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE GabombaCatacombsTomegathericonActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_SEATED_IDOL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 168, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SEATED_IDOL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    168, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    200, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    136, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE GabombaCatacombsStreamActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on

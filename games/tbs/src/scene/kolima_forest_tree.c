@@ -11,7 +11,7 @@
 // Mind Read hears Laurel think that the healing waters of Mercury Lighthouse might save Tret,
 // though its fountain has dried up. It hears Tret ask Kolima's forgiveness.
 //
-// Using Hermes' Water on Tret now, the wrathful side throws the leader back.
+// Hermes' Water used on Tret now is thrown back by his wrathful side, and the leader with it.
 //
 // The way on is into Tret himself. The region at his foot is KOLIMA_FOREST_TREE_TO_TREE_ROOMS, into
 // the Tret Tree (SceneIdTreeRooms). There the party defeats the evil within him
@@ -70,7 +70,7 @@ extern Sint32            KolimaForestTreeRepelRingScript[];
 // The actors, numbering KolimaForestTreeActorPlacements' rows from ACTOR_FIRST_PLACED.
 enum
 {
-    // Tret's face, drawn in SPRITE_TRET_RAISED. Its animations are the changes of his face
+    // Tret's face, drawn in SPRITE_TRET_GENTLE. Its animations are the changes of his face
     // (scKolimaForestTreeChangeFace).
     ACTOR_TRET = ACTOR_FIRST_PLACED,
     ACTOR_LAUREL,
@@ -95,6 +95,9 @@ static void scKolimaForestTreeRejectHermesWater(void);
 static void scKolimaForestTreeRestoreTret(void);
 static void scKolimaForestTreeSpawnRepelSpark(void);
 static void scKolimaForestTreeUpdateHealingPalette(void);
+
+// SPRITE_SPARKLE's endless twinkle, its first four pictures in turn.
+#define SPARKLE_ANIMATION_TWINKLE 1
 
 // The face changes scKolimaForestTreeChangeFace plays, each from the face with its eyes open.
 // Laurel has only the first six, and the wrathful ones, on Tret's wrathful face, are never asked
@@ -260,7 +263,7 @@ static void scKolimaForestTreeTalkToTret(void)
             fdPaletteFadeStartInterpolation(20);
             sySynch(40);
             // "Hroooom! He will not speak to you, child!"
-            syFieldScriptShowMessageThenWait(
+            scFieldScriptShowMessageThenWait(
                 SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0, 10);
             fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
             // "I control all in Tret's realm!"
@@ -367,16 +370,13 @@ static void scKolimaForestTreeRejectHermesWater(void)
     fdScriptWait(120);
     syCloseEvent(scKolimaForestTreeSpawnRepelSpark);
     sySynch(40);
-    leader->bounce = toFIXED(1) / 4;
-    {
-        ACTOR *leader         = fdActorGet(ACTOR_PARTY_LEADER);
-        leader->steeringFlags = ACTOR_FACES_MOTION | leader->steeringFlags;
-    }
+    leader->bounce                                 = toFIXED(1) / 4;
+    fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(80);
     // Hear the wrathful side's refusal, then restore the leader's motion.
     fdScriptSetMessageId(MsgKolimaControlTretsHeartShallNot);
     // "I control Tret's heart! I shall not let you do anything to him!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdScriptWait(20);
     // "Tret, the forest, and the village of Kolima all shall wither..."
@@ -520,7 +520,7 @@ static void scKolimaForestTreeRestoreTret(void)
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(20);
     // "Tret..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 0);
@@ -533,7 +533,7 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
     // "As you have recovered, so has our forest..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(20);
     // "I am sorry to have worried you so, Laurel."
@@ -555,6 +555,7 @@ static void scKolimaForestTreeRestoreTret(void)
     }
     else
     {
+        // No: past Laurel's and Tret's answers to Yes.
         FieldStateWork->msg += 2;
         fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
@@ -650,16 +651,16 @@ static void scKolimaForestTreeRestoreTret(void)
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "Then all of a sudden... my fury overwhelmed me, and I was lost..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_CLOSE_EYES);
     // "The gem reached me when I was filled with sorrow..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(40);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_OPEN_EYES);
     fdScriptWait(20);
     // "Our actions spoke our hearts' desires, but we had no idea..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(20);
     // "Those gems twisted my anger into a force beyond my control."
@@ -673,7 +674,7 @@ static void scKolimaForestTreeRestoreTret(void)
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
     fdScriptWait(20);
     // "Have any of the saplings been transformed by those stones, Tret?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_HALF_CLOSE_EYES);
     fdScriptWait(40);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_LOOK_LEFT);
@@ -690,14 +691,14 @@ static void scKolimaForestTreeRestoreTret(void)
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "You must have fought many monsters on your way here."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 10);
     // "Those monsters... Maybe they were just animals that were..."
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_OPEN_EYES);
     // "Once, they were pure of heart... Hroom... Those gems have..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 10);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
@@ -722,7 +723,7 @@ static void scKolimaForestTreeRestoreTret(void)
     fdActorStartRepeatedMotion(ACTOR_IVAN, 1);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     // "Oh! Laurel, you were given powers, too?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_IVAN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
@@ -738,7 +739,7 @@ static void scKolimaForestTreeRestoreTret(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 20);
     // "Wait. You will soon see."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 10);
     scNodTogether();
     fdScriptWait(10);
     scKolimaForestTreeFaceParty(FACING_SOUTHWEST, 120);
@@ -749,7 +750,7 @@ static void scKolimaForestTreeRestoreTret(void)
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_LOOK_LEFT);
     fdScriptWait(20);
     // "What did you see, Laurel?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 20);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_LOOK_RIGHT);
     // "It's true... even the animals have become monsters. And..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0);
@@ -758,7 +759,7 @@ static void scKolimaForestTreeRestoreTret(void)
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_LAUREL, FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "Yes... An evil forest has risen up to the south of the river."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -783,7 +784,7 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(20);
     // Yes: "That area will only grow more dangerous as time passes..." No: "That's good... It would
     // be foolish to risk your lives further."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_TRET, 0, 10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
@@ -879,19 +880,19 @@ static void scKolimaForestTreeSpawnRepelSpark(void)
         return;
     if (KolimaForestTreePlaySparkSound != 0)
         sySoundPlay(SE_SPARKLE_FALL);
-    effect = syFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(326), toFIXED(32), toFIXED(192));
+    effect = scFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(326), toFIXED(32), toFIXED(192));
     if (effect == NULL)
         return;
     sprite                  = effect->sprite;
-    sprite->flags           = phase;
+    sprite->flags           = 0;
     effect->priorityFlags  &= ~ACTOR_PRIORITY_AUTOMATIC;
     sprite->image.priority  = 1;
     effect->scaleX          = toFIXED(1) / 10;
     effect->speedLimit      = toFIXED(4);
     effect->acceleration    = toFIXED(4);
-    effect->motionFlags     = phase;
-    fdActorSelectAnimation(effect, 2);
-    syFieldActorSetMoveTargetFX(effect, toFIXED(326), 0, toFIXED(240));
+    effect->motionFlags     = 0;
+    fdActorSelectAnimation(effect, GOLDEN_RINGS_ANIMATION_FRONT_ARC);
+    scFieldActorSetMoveTargetFX(effect, toFIXED(326), 0, toFIXED(240));
     fdActorStartScript(effect, KolimaForestTreeRepelRingScript);
 }
 
@@ -1036,20 +1037,20 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
 static void scKolimaForestTreeUpdateOrbitSpark(ACTOR *spark)
 {
     Sint32 pos[3];
-    Sint32 age = spark->timer;
+    Sint32 age = spark->scriptParameter;
     Sint32 heading;
 
     if (age < ORBIT_SPARK_TICKS)
     {
         SET_VECTOR(pos, spark->targetX, spark->targetY, spark->targetZ);
-        heading = spark->userValue;
+        heading = spark->footprintSide;
         syVectorAddPolarOffset(toFIXED(age), age * ORBIT_SPARK_TURN + heading, pos);
         spark->x.fixed  = pos[0];
         spark->y.fixed  = pos[1];
         spark->z.fixed  = pos[2];
         spark->scaleX  += toFIXED(1) / 200;
         spark->scaleY  += toFIXED(1) / 200;
-        spark->timer++;
+        spark->scriptParameter++;
     }
     else
     {
@@ -1077,7 +1078,7 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
             sySoundPlay(SE_SHIMMER);
             for (sparkIndex = 0; sparkIndex <= 5; sparkIndex++)
             {
-                spark = syFieldActorCreate(SPRITE_SPARKLE,
+                spark = scFieldActorCreate(SPRITE_SPARKLE,
                                            KolimaForestTreeSparkOrigin[0],
                                            KolimaForestTreeSparkOrigin[1],
                                            KolimaForestTreeSparkOrigin[2]);
@@ -1087,14 +1088,14 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
                     spark->motionFlags = 0;
                     spark->sprite->image.priority = 1;
                     fdActorSetSpriteFlags(spark, 0);
-                    fdActorSelectAnimation(spark, 1);
-                    spark->timer      = 0;
-                    spark->userValue  = DEGtoANG(sparkIndex * 60);
-                    spark->targetX    = KolimaForestTreeSparkOrigin[0];
-                    spark->targetY    = KolimaForestTreeSparkOrigin[1];
-                    spark->targetZ    = KolimaForestTreeSparkOrigin[2];
-                    spark->speedLimit = toFIXED(8) / 5;
-                    spark->update     = scKolimaForestTreeUpdateOrbitSpark;
+                    fdActorSelectAnimation(spark, SPARKLE_ANIMATION_TWINKLE);
+                    spark->scriptParameter = 0;
+                    spark->footprintSide   = DEGtoANG(sparkIndex * 60);
+                    spark->targetX         = KolimaForestTreeSparkOrigin[0];
+                    spark->targetY         = KolimaForestTreeSparkOrigin[1];
+                    spark->targetZ         = KolimaForestTreeSparkOrigin[2];
+                    spark->speedLimit      = toFIXED(8) / 5;
+                    spark->update          = scKolimaForestTreeUpdateOrbitSpark;
                 }
             }
             break;
@@ -1109,38 +1110,40 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
 
 #include "shared/kolima_palette.c"
 
+// Garet, Ivan and Mia step out from the leader to stand round him before Tret
+// (scKolimaForestTreeRestoreTret), and at the end walk back into him.
 Sint32 KolimaForestTreeGaretApproachActions[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(312, 0, 230),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KolimaForestTreeIvanApproachActions[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(346, 0, 224),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KolimaForestTreeMiaApproachActions[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(333, 0, 240),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KolimaForestTreeReturnToPartyActions[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(328, 0, 212),
     SC_SYNC,
     SC_POSITION(0, 0, 0),
@@ -1148,26 +1151,16 @@ Sint32 KolimaForestTreeReturnToPartyActions[] = {
     SC_END,
 };
 
+// clang-format off
 SCENE_ENTRANCE KolimaForestTreeEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 209, 0, 279, FACING_SOUTH, 0, 0, 0, 512, 448, 0},
-    {KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE,
-     CONDITION_ALWAYS, 136,
-     0, 424,
-     FACING_NORTH, 0,
-     0, 0,
-     512, 448,
-     0},
-    {KOLIMA_FOREST_TREE_FROM_TREE_ROOMS,
-     CONDITION_ALWAYS, 328,
-     16, 200,
-     FACING_SOUTH, 0,
-     0, 0,
-     512, 448,
-     0},
+    {KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE, CONDITION_ALWAYS,
+     136, 0, 424, FACING_NORTH, 0, 0, 0, 512, 448, 0},
+    {KOLIMA_FOREST_TREE_FROM_TREE_ROOMS, CONDITION_ALWAYS,
+     328, 16, 200, FACING_SOUTH, 0, 0, 0, 512, 448, 0},
     {SCENE_TABLE_END},
 };
 
-// clang-format off
 SCENE_EXIT_REGION KolimaForestTreeRegions[] = {
     {320, 88, 176, 336, 104, 192, -1, KOLIMA_FOREST_TREE_TO_TREE_ROOMS},
     {-1, 0, 0, 0, 0, 0, 0, 0},
@@ -1175,13 +1168,14 @@ SCENE_EXIT_REGION KolimaForestTreeRegions[] = {
 
 Uint32 KolimaForestTreeExits[] = {
     SCENE_EXITS(KolimaForestTree),
-    SCENE_EXIT(KOLIMA_FOREST_TREE_TO_KOLIMA_FOREST_FLOODGATE, KolimaForestFloodgate, KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_TREE),
+    SCENE_EXIT(KOLIMA_FOREST_TREE_TO_KOLIMA_FOREST_FLOODGATE, KolimaForestFloodgate,
+               KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_TREE),
     SCENE_EXIT(KOLIMA_FOREST_TREE_TO_TREE_ROOMS, TreeRooms, TREE_ROOMS_FROM_KOLIMA_FOREST_TREE),
     SCENE_EXITS_END,
 };
 
 ACTOR_PLACE KolimaForestTreeActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TRET_RAISED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_TRET_GENTLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         327, 0, 192, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LAUREL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         136, 0, 270, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -1206,12 +1200,17 @@ ACTOR_PLACE KolimaForestTreeActorPlacements[] = {
 
 CUE KolimaForestTreeCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_FOREST_TREE_TO_KOLIMA_FOREST_FLOODGATE },
-    { USE_ITEM_ON_ACTOR(ITEM_HERMES_WATER), ACTOR_TRET_STAND_IN, FLAG_KOLIMA_CURSE_LIFTED, SCRIPT_REF(scKolimaForestTreeUseHermesWater) },
-    { CUE_TALK, ACTOR_LAUREL_STAND_IN, CONDITION_ALWAYS, SCRIPT_REF(scKolimaForestTreeTalkToLaurel) },
+    { USE_ITEM_ON_ACTOR(ITEM_HERMES_WATER), ACTOR_TRET_STAND_IN, FLAG_KOLIMA_CURSE_LIFTED,
+      SCRIPT_REF(scKolimaForestTreeUseHermesWater) },
+    { CUE_TALK, ACTOR_LAUREL_STAND_IN, CONDITION_ALWAYS,
+      SCRIPT_REF(scKolimaForestTreeTalkToLaurel) },
     { CUE_TALK, ACTOR_TRET_STAND_IN, CONDITION_ALWAYS, SCRIPT_REF(scKolimaForestTreeTalkToTret) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LAUREL_STAND_IN, CONDITION_ALWAYS, SCRIPT_REF(scKolimaForestTreeReadLaurelThoughts) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_TRET_STAND_IN, FLAG_TRET_DEFEATED, SCRIPT_REF(scKolimaForestTreeTalkToTret) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TRET_STAND_IN, CONDITION_ALWAYS, SCRIPT_REF(scKolimaForestTreeReadTretThoughts) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LAUREL_STAND_IN, CONDITION_ALWAYS,
+      SCRIPT_REF(scKolimaForestTreeReadLaurelThoughts) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_TRET_STAND_IN,
+      FLAG_TRET_DEFEATED, SCRIPT_REF(scKolimaForestTreeTalkToTret) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TRET_STAND_IN, CONDITION_ALWAYS,
+      SCRIPT_REF(scKolimaForestTreeReadTretThoughts) },
     { CUE_TABLE_END },
 };
 // clang-format on

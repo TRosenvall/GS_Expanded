@@ -9,16 +9,16 @@
 #include "field/field.h"
 #include "game/game.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "text/msg_ids.h"
 
 // The guards have let the permitted party over the bridge.
 #define FLAG_DRAWBRIDGE_GUARDS_LET_PARTY_THROUGH 0x916
 
 // Set once the guards have closed ranks on this visit.
-#define FLAG_GUARDS_BLOCKED_BRIDGE               FLAG_SCENE_TEMP_00
+#define FLAG_GUARDS_BLOCKED_BRIDGE               FLAG_SCENE_TEMP(0x00)
 // Set once the guards have told the party to fetch the elder's permission.
-#define FLAG_GUARDS_ASKED_FOR_PERMISSION         FLAG_AREA_TEMP_01
+#define FLAG_GUARDS_ASKED_FOR_PERMISSION         FLAG_AREA_TEMP(0x01)
 
 // The metatiles at the foot of the bridge, whose step cue brings the guards across it.
 enum

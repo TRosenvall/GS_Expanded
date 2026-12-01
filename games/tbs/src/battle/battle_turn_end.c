@@ -66,7 +66,6 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
     Sint32 name(Sint32 unitId)                                                                     \
     {                                                                                              \
         UNIT *unit = gmUnitGetStub(unitId);                                                        \
-                                                                                                   \
         if (unit->counter != 0)                                                                    \
         {                                                                                          \
             unit->counter--;                                                                       \
@@ -245,7 +244,7 @@ Sint32 btDjinnRecoveryCountDown(void)
 
 // Runs btDjinnRecoveryCountDown twenty times, which sets every recovering Djinni of a party member
 // with HP; those on standby stay so. Returns 0.
-Sint32 btDjinnRecoveryCountDownTwenty(void)
+Sint32 btDjinnRecoverAll(void)
 {
     Sint32 turn;
 

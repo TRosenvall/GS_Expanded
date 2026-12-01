@@ -1,4 +1,4 @@
-// The Lemurian ship, in two scenes: the East Indra Shore, where the ship lies moored below the
+// The Lemurian Ship, in two scenes: the East Indra Shore, where the ship lies moored below the
 // cliffs (SceneIdLemurianShipMainDeck), and its deck at the tiller once it sails
 // (SceneIdLemurianShipTiller).
 //
@@ -13,11 +13,11 @@
 
 #include "graphics/palette_buffers.h"
 #include "item_ids.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "graphics/glyph.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "edition.h"
 #include "macros.h"
@@ -26,8 +26,10 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-Sint32 LemurianShipDeckBobPhase   BSS_DATA; // angle, TRIG_TURN / 128 a tick
-Sint32 LemurianShipDeckWaveScroll BSS_DATA; // 16.16 pixels, to 32
+// How far the deck's bob has come round, an angle that turns TRIG_TURN / 128 a tick.
+Sint32 LemurianShipDeckBobPhase   BSS_DATA;
+// How far the waves have scrolled, in 16.16 pixels, back to 0 at 32.
+Sint32 LemurianShipDeckWaveScroll BSS_DATA;
 
 const SCENE_ENTRANCE             *scGetEntrances(void)
 {
@@ -44,41 +46,43 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-// The deck's actors, by the rows of both of its actor placement tables; Jenna's, Sheba's and Piers'
-// rows go to their party slots.
+// The deck's actors, by the rows of both of its actor placement tables; Jenna's, Sheba's and
+// Piers's rows go to their party slots.
 enum
 {
-    // SPRITE_PUDDLE, on the path west of the ship
+    // The puddle on the path west of the ship.
     ACTOR_PUDDLE = ACTOR_FIRST_PLACED,
     ACTOR_KRADEN
 };
 
-// The shore's metatiles, as map.txt has them; the cabin door's step metatiles are the exit to the
-// cabins and leave by it.
+// The shore's metatile behaviors that run its scripts; the cabin door's step metatiles take the
+// number of the exit to the cabins and leave by it.
 typedef enum LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR
 {
-    // The head of the sandy path down to the shore, metatiles (14, 4) to (19, 4).
+    // The head of the sandy path down to the shore, metatiles (14, 5) to (19, 5).
     METATILE_BEHAVIOR_HEAD_OF_PATH = 10,
-    // The row below it, metatiles (12, 5) to (21, 5).
+    // The row below it, metatiles (12, 6) to (21, 6).
     METATILE_BEHAVIOR_TOP_OF_SHORE,
-    // The shallows at the foot of the rope ladder on the ship's side, metatile (27, 27).
+    // The shallows at the foot of the rope ladder on the ship's side, metatile (27, 28).
     METATILE_BEHAVIOR_FOOT_OF_LADDER,
-    // The cabin door's face, metatile (22, 24), which Felix checks.
+    // The cabin door's face, metatile (22, 25), which Felix checks.
     METATILE_BEHAVIOR_CABIN_DOOR = 14,
-    // The deck east of the cabin door, metatiles (72, 25) and (72, 26).
+    // The deck two metatiles east of the cabin door, by the rail: metatiles (24, 26) and (24, 27)
+    // of the deck's map layer, the door's step metatiles being (22, 26) and (22, 27).
     METATILE_BEHAVIOR_EAST_OF_DOOR,
-    // The metatiles either side of those, (71, 25), (73, 25), (71, 26) and (73, 26).
+    // The metatiles either side of those, (23, 26), (25, 26), (23, 27) and (25, 27).
     METATILE_BEHAVIOR_BESIDE_EAST_OF_DOOR
 } LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR;
 
-#define FLAG_PUDDLE_FROZEN                    FLAG_SCENE_TEMP_00 // Frost froze the path's puddle
-// Piers opened it this visit
-#define FLAG_CABIN_DOOR_OPEN                  FLAG_SCENE_TEMP_01
+// Frost froze the path's puddle.
+#define FLAG_PUDDLE_FROZEN                    FLAG_SCENE_TEMP(0x00)
+// Piers opened the cabin door on this visit.
+#define FLAG_CABIN_DOOR_OPEN                  FLAG_SCENE_TEMP(0x01)
 // Felix's first and second steps east of the cabin door, while Kraden waits.
-#define FLAG_FIRST_STEP_EAST_OF_DOOR          FLAG_SCENE_TEMP_10
-#define FLAG_SECOND_STEP_EAST_OF_DOOR         FLAG_SCENE_TEMP_11
+#define FLAG_FIRST_STEP_EAST_OF_DOOR          FLAG_SCENE_TEMP(0x10)
+#define FLAG_SECOND_STEP_EAST_OF_DOOR         FLAG_SCENE_TEMP(0x11)
 // Felix stands east of the cabin door; stepping beside it clears this.
-#define FLAG_STANDING_EAST_OF_DOOR            FLAG_SCENE_TEMP_12
+#define FLAG_STANDING_EAST_OF_DOOR            FLAG_SCENE_TEMP(0x12)
 
 // Draws the cabin door open, from spare metatiles of the map at (51, 38).
 #define scLemurianShipDeckDrawCabinDoorOpen() fdMapGridCopyMetatilesTo(51, 38, 70, 22, 1, 2)
@@ -104,7 +108,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // opened it: he steps into the doorway and the screen closes on the cabins below. Before then
 // nothing happens.
 //
-// If the door is not yet open on this visit (`FLAG_CABIN_DOOR_OPEN`), it swings open first. Every
+// If the door is not yet open on this visit (FLAG_CABIN_DOOR_OPEN), it swings open first. Every
 // placed actor stops where it is.
 void scLemurianShipDeckEnterCabin(void)
 {
@@ -114,7 +118,7 @@ void scLemurianShipDeckEnterCabin(void)
         Uint32       i;
 
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
         {
             ACTOR *actor = fdActorGet(i);
@@ -133,9 +137,9 @@ void scLemurianShipDeckEnterCabin(void)
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
         fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -4);
-        syFieldScriptWait(8);
+        scFieldScriptWait(8);
         fdScriptPlaySound(SE_MAP_EXIT);
-        syFieldScriptSetExitRequest(state->stepCue);
+        scFieldScriptSetExitRequest(state->stepCue);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptEnd();
@@ -154,12 +158,12 @@ const CUE *scGetCues(void)
     return LemurianShipDeckCues;
 }
 
-// Felix checks the cabin door on the ship's deck, metatile (22, 24), before Piers has come aboard:
+// Felix checks the cabin door on the ship's deck, metatile (22, 25), before Piers has come aboard:
 // "The door is held closed by a powerful force."
 void scLemurianShipDeckTryHeldDoor(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     mnMessageShowCentered(MsgLemurianShipDeckDoorIsHeldClosed, 1);
     fdScriptEnd();
 }
@@ -173,7 +177,6 @@ void scLemurianShipDeckTryHeldDoor(void)
         {                                                                                          \
             Sint16 saved = BG_PLTT_COLOR(LEMURIAN_SHIP_PALETTE, last);                             \
             Sint32 i;                                                                              \
-                                                                                                   \
             for (i = last; i != first; i--)                                                        \
                 BG_PLTT_COLOR(LEMURIAN_SHIP_PALETTE, i) =                                          \
                     BG_PLTT_COLOR(LEMURIAN_SHIP_PALETTE, i - 1);                                   \
@@ -182,10 +185,10 @@ void scLemurianShipDeckTryHeldDoor(void)
     }
 
 // An event: turns the surf's colours round by one.
-DEFINE_ROTATE_PALETTE_COLORS(LemurianShipDeckRotateSurfColors, SURF_LAST_COLOR, SURF_FIRST_COLOR)
+DEFINE_ROTATE_PALETTE_COLORS(scLemurianShipDeckRotateSurfColors, SURF_LAST_COLOR, SURF_FIRST_COLOR)
 
 // An event: turns the blues of the band along the hull round by one.
-DEFINE_ROTATE_PALETTE_COLORS(LemurianShipDeckRotateHullBandColors,
+DEFINE_ROTATE_PALETTE_COLORS(scLemurianShipDeckRotateHullBandColors,
                              HULL_BAND_LAST_COLOR,
                              HULL_BAND_FIRST_COLOR)
 
@@ -208,14 +211,14 @@ enum
 void scLemurianShipDeckShowArrival(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
-    syFieldSetTickEvent(LemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scLemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdTilesetAnimationResume(HULL_BAND_FIRST_ANIMATION);
-    syFieldScriptWait(60);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdTilesetAnimationResume(HULL_BAND_SECOND_ANIMATION);
     fdScriptEnd();
 }
@@ -238,8 +241,8 @@ void scLemurianShipDeckScrollWaves(void)
 void scLemurianShipDeckBobDeck(void)
 {
     MAP_LAYER *layer          = fdMapGridGetLayer(0);
-    ACTOR     *actor          = syScriptCameraGetActor();
-    Sint32     offset         = syMathSin(LemurianShipDeckBobPhase) >> 2;
+    ACTOR     *actor          = scScriptCameraGetActor();
+    Sint32     offset         = sySin(LemurianShipDeckBobPhase) >> 2;
 
     actor->y.fixed           += offset;
     layer->offsetY           += offset;
@@ -247,16 +250,11 @@ void scLemurianShipDeckBobDeck(void)
 }
 
 extern Sint32      LemurianShipDeckJennaLooksAround[];
-
 extern Sint32      LemurianShipDeckShebaLooksAround[];
-
 extern Sint32      LemurianShipDeckKradenLooksAround[];
-
 extern Sint16      LemurianShipDeckPuddles[];
-
 extern Uint32      LemurianShipDeckSparkleFades[];
 extern Sint32      LemurianShipDeckReturnToShipScript[];
-
 extern Sint32      LemurianShipDeckReachPiersShipScript[];
 extern Uint32      LemurianShipDeckSplashFades[];
 
@@ -278,11 +276,11 @@ void scLemurianShipDeckTakeTheTiller(void)
     Sint32 turn;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(342, 48, 408, 0);
-    syWait(1);
+    sySynch(1);
     scLemurianShipDeckHideWing();
     scLemurianShipDeckPlaceFacing(
         MainRoutineStateWork.leaderActorId, toFIXED(552), toFIXED(376), FACING_EAST);
@@ -292,7 +290,7 @@ void scLemurianShipDeckTakeTheTiller(void)
     scLemurianShipDeckPlaceFacing(ACTOR_SHEBA, toFIXED(568), toFIXED(408), turn);
     scLemurianShipDeckPlaceFacing(ACTOR_JENNA, toFIXED(546), toFIXED(440), FACING_SOUTH);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     fdActorSetScript(ACTOR_JENNA, LemurianShipDeckJennaLooksAround);
     fdActorSetScript(ACTOR_SHEBA, LemurianShipDeckShebaLooksAround);
     fdActorSetScript(ACTOR_KRADEN, LemurianShipDeckKradenLooksAround);
@@ -304,9 +302,9 @@ void scLemurianShipDeckTakeTheTiller(void)
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(542, 44, 396, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(80);
+    scFieldScriptWait(80);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTHEAST);
-    syFieldScriptSetMessageId((Sint32)MsgTakeTheTiller);
+    scFieldScriptSetMessageId((Sint32)MsgTakeTheTiller);
     // "Take the tiller, Felix!"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -317,7 +315,7 @@ void scLemurianShipDeckTakeTheTiller(void)
     scFieldActorStop(ACTOR_JENNA);
     scFieldActorStop(ACTOR_KRADEN);
     scFieldActorStop(ACTOR_SHEBA);
-    syWait(1);
+    sySynch(1);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
@@ -332,7 +330,7 @@ void scLemurianShipDeckTakeTheTiller(void)
     fdScriptShowMessage(ACTOR_JENNA, 0);
     // "I'd love to see your hometown, Jenna! Shall we? Let's do it! To Vale..."
     fdScriptOpenMessage(ACTOR_PIERS, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
@@ -405,7 +403,7 @@ void scLemurianShipDeckTakeTheTiller(void)
     MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_SHIP;
     MainRoutineStateWork.ownerOverride = 1;
     fdScriptSetFlag(FLAG_SHIP_CAN_SAIL);
-    syFieldScriptSetExitRequest(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_C);
+    scFieldScriptSetExitRequest(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK);
 }
 
 // Sends actor id at a run to where Felix stands, and off the deck.
@@ -436,11 +434,11 @@ void scLemurianShipDeckHoldOnToTiller(void)
         sySetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
 #endif
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(458, 48, 408, 0);
-    syFieldScriptSetMessageId(MsgLemurianShipDeckHoldOnToThatTiller);
+    scFieldScriptSetMessageId(MsgLemurianShipDeckHoldOnToThatTiller);
     fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(470), toFIXED(392), FACING_EAST);
     scFieldActorLaunchFromLeader(ACTOR_SHEBA, 0, -24, FACING_SOUTH);
     scFieldActorLaunchFromLeader(ACTOR_JENNA, -16, -16, FACING_SOUTHEAST);
@@ -448,7 +446,7 @@ void scLemurianShipDeckHoldOnToTiller(void)
     scFieldActorLaunchFromLeader(ACTOR_PIERS, -4, 24, FACING_NORTHEAST);
     scLemurianShipDeckHideWing();
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     LemurianShipDeckWaveScroll = 0;
@@ -457,102 +455,102 @@ void scLemurianShipDeckHoldOnToTiller(void)
     sySetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Hold on to that tiller! Do you want us to get swallowed by the waves!?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     // "I know you're worried, Sheba, but he's doing the best he can..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "That was an incredibly strong whirlpool, but I doubt it could sink..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_SOUTHEAST);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "See, Sheba? There's nothing to worry about. Even if we hit a..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTHWEST);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTH);
     // "But still... Piers, can't you show Felix how to get past the..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Er, yes, well..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTHEAST);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What's wrong, Piers? Lemuria's just beyond these whirlpools, isn't it?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTHWEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Yeah, I...think so..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
     fdActorFaceEachOther(ACTOR_SHEBA, ACTOR_JENNA, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_SOUTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "You..."think so"!?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Aren't you...from Lemuria? Shouldn't you know exactly where it is?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTHWEST);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Yes, I'm from Lemuria... I've never had to get back into it before!..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
     // "Oh, I see. So that must mean... You don't actually know which..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Don't be silly! I mean... I just need to get my bearings."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Hm... That doesn't sound good."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If Lemuria really is beyond those currents, then we'll need to find..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "And until we do..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "We won't be getting into Lemuria."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceEachOther(ACTOR_KRADEN, ACTOR_PIERS, 0);
     fdActorFaceEachOther(ACTOR_SHEBA, ACTOR_JENNA, 0);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scLemurianShipDeckRunToFelix(ACTOR_PIERS);
     scLemurianShipDeckRunToFelix(ACTOR_JENNA);
     scLemurianShipDeckRunToFelix(ACTOR_SHEBA);
     scLemurianShipDeckRunToFelix(ACTOR_KRADEN);
-    syFieldScriptSetExitRequest(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_A);
+    scFieldScriptSetExitRequest(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_A);
 }
 
 // The deck by the tiller (SCENE_LEMURIAN_SHIP_TILLER): the surf and the band along the hull
@@ -560,9 +558,9 @@ void scLemurianShipDeckHoldOnToTiller(void)
 void scLemurianShipDeckSetUpTillerDeck(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    syFieldSetTickEvent(LemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
-    syFieldSetTickEvent(LemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
-    if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_FROM_WORLD_MAP_C)
+    scFieldSetTickEvent(scLemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scLemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
+    if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_TALK)
         scLemurianShipDeckTakeTheTiller();
     if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS)
         scLemurianShipDeckHoldOnToTiller();
@@ -584,17 +582,17 @@ Sint32 scInit(void)
             ACTOR_PRIORITY_IGNORES_RISES;
         fdActorSetAnimation(ACTOR_PUDDLE, PUDDLE_ANIMATION_PUDDLE);
         fdFlagBlockPlaceAll(LemurianShipDeckPuddles);
-        syFieldSetTickEvent(LemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
+        scFieldSetTickEvent(scLemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
         if (MainRoutineStateWork.entrance == MAIN_DECK_ARRIVAL_ENTRANCE)
             scLemurianShipDeckShowArrival();
         else
-            syFieldSetTickEvent(LemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
+            scFieldSetTickEvent(scLemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
     }
     return 0;
 }
 
 // At sea, by the tiller, the ship lies at no pier: open water is drawn over the pier and the
-// gangplank the map shares with Lemuria's dock, on its ground and overhead layers. Returns 0.
+// gangplank the map shares with Lemuria's dock, on its ground and overhead layers.
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_TILLER)
@@ -606,13 +604,13 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// The first time Felix comes down the sandy path to the East Indra Shore, metatiles (14, 4) to (19,
-// 4), before the ceremony at the Gabomba Statue: the party gathers, Kraden cries "Look... It's
-// Menardi's ship!", and the view pans over the moored ship to its dragon prow and back. Felix
-// answers whether it could have drifted here; either way they agree they cannot sail it without the
-// orb Saturos had.
+// The first time Felix comes down the sandy path to the East Indra Shore, metatiles (14, 5) to
+// (19, 5), before the ceremony at the Gabomba Statue: the party gathers, Kraden cries "Look...
+// It's Menardi's ship!", and the view pans over the moored ship to its dragon prow and back. Felix
+// answers whether it could have drifted here; either way they agree they cannot sail it without
+// the orb Saturos had.
 //
-// Coming later, after the ceremony, only marks the ship seen (`FLAG_MENARDIS_SHIP_SEEN`).
+// Coming later, after the ceremony, only marks the ship seen (FLAG_MENARDIS_SHIP_SEEN).
 void scLemurianShipDeckSightMenardisShip(void)
 {
     Sint32 answer;
@@ -624,18 +622,18 @@ void scLemurianShipDeckSightMenardisShip(void)
         return;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpeed(ACTOR_FELIX, 0.8);
     fdActorWalkToAndWait(ACTOR_FELIX, 264, 136);
-    syFieldScriptSetMessageId(MsgLemurianShipDeckLookItsMenardisShip);
+    scFieldScriptSetMessageId(MsgLemurianShipDeckLookItsMenardisShip);
     scFieldActorLaunchFromLeader(ACTOR_JENNA, 16, -16, FACING_SOUTH);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 32, -16, FACING_SOUTH);
     scFieldActorLaunchFromLeader(ACTOR_SHEBA, -16, -16, FACING_SOUTH);
-    syFieldScriptWait(80);
+    scFieldScriptWait(80);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     fdActorSetSpeed(ACTOR_KRADEN, 1.6);
     fdActorWalkToAndWait(ACTOR_KRADEN, 300, 152);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
@@ -644,11 +642,11 @@ void scLemurianShipDeckSightMenardisShip(void)
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(200, CAMERA_KEEP, 344, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraSetSpeed(1.2);
     fdCameraMoveTo(600, CAMERA_KEEP, 344, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdCameraSetSpeed(6.4);
     fdCameraMoveTo(264, CAMERA_KEEP, 128, 1);
     fdCameraWaitForArrival();
@@ -665,7 +663,7 @@ void scLemurianShipDeckSightMenardisShip(void)
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
-    answer = syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
     leader = MainRoutineStateWork.leaderActorId;
     if (answer == 0)
     {
@@ -678,7 +676,7 @@ void scLemurianShipDeckSightMenardisShip(void)
     else
     {
         fdActorWaitForAnimationChange(leader);
-        syFieldScriptSetMessageId(MsgLemurianShipDeckLookItsMenardisShip + 5);
+        scFieldScriptSetMessageId(MsgLemurianShipDeckLookItsMenardisShip + 5);
         // No: "How else could it have come to be here, Felix?"
         fdScriptShowMessage(ACTOR_KRADEN, 0);
     }
@@ -695,7 +693,7 @@ void scLemurianShipDeckSightMenardisShip(void)
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorGet(ACTOR_KRADEN)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_KRADEN, 288, 144);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_KRADEN)->steeringFlags |= ACTOR_FACES_MOTION;
     // "Let's go see about finding ourselves a ship we can use."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
@@ -740,10 +738,10 @@ void scLemurianShipDeckFreezePuddle(void)
     fdFlagBlockApplyFlags(LemurianShipDeckPuddles);
 }
 
-// Felix steps onto the deck just east of the cabin door, metatiles (72, 25) and (72, 26), before
-// Piers has come aboard. The first two times nothing visible happens; the third time Kraden comes
-// out, walks east and says, "Well, there's no point in hanging around here all day. Let's go see
-// about finding ourselves a ship we can use.", and goes back into the party.
+// Felix steps onto the deck two metatiles east of the cabin door, by the rail, metatiles (24, 26)
+// and (24, 27), before Piers has come aboard. The first two times nothing visible happens; the
+// third time Kraden comes out, walks east and says, "Well, there's no point in hanging around here
+// all day. Let's go see about finding ourselves a ship we can use.", and goes back into the party.
 //
 // A step counts only after Felix has stepped beside those metatiles
 // (scLemurianShipDeckStepBesideEastOfDoor). The scene's temporary flags count the steps, and
@@ -760,14 +758,14 @@ void scLemurianShipDeckKradenGoesToFindShip(void)
     if (fdScriptGetFlag(FLAG_SECOND_STEP_EAST_OF_DOOR))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
-        syWait(1);
+        sySynch(1);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdActorSetSpeed(ACTOR_KRADEN, 0.8);
         fdActorWalkToAndWait(ACTOR_KRADEN, 416, 428);
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_WEST);
-        syFieldScriptSetMessageId(MsgLemurianShipDeckWellTheresNoPoint);
+        scFieldScriptSetMessageId(MsgLemurianShipDeckWellTheresNoPoint);
         // "Well, there's no point in hanging around here all day. Let's go see..."
         fdScriptShowMessage(ACTOR_KRADEN, 0);
         fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
@@ -804,7 +802,7 @@ void scLemurianShipDeckEmitSparkle(void)
     ACTOR *actor;
 
     SET_VECTOR(pos, toFIXED(360), toFIXED(64), toFIXED(424));
-    syFieldVectorAddPolarOffset(32, syRandom(), pos);
+    scFieldVectorAddPolarOffset(32, syRandom(), pos);
     actor = scFieldActorCreate(SPRITE_GLINT, pos[0], pos[1], pos[2]);
     if (actor != NULL)
     {
@@ -860,14 +858,14 @@ void scLemurianShipDeckReturnToShip(void)
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)) == 0)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    syWait(1);
+    sySynch(1);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     fdActorSetSpeed(ACTOR_PIERS, 1.6);
     fdActorWalkToAndWait(ACTOR_PIERS, 412, 424);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTHWEST);
-    syFieldScriptSetMessageId((Sint32)MsgLemurianShipDeckAtLastImBack);
+    scFieldScriptSetMessageId((Sint32)MsgLemurianShipDeckAtLastImBack);
     scFieldActorJump(ACTOR_PIERS, 4, 10);
     // "At last, I'm back on my ship."
     fdScriptShowMessage(ACTOR_PIERS, 0);
@@ -886,28 +884,28 @@ void scLemurianShipDeckReturnToShip(void)
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTH);
     fdScriptPlaySound(SE_GEM_SET);
     crystal = scLemurianShipDeckCreateBlackCrystal();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptPlaySound(SE_SHIMMER);
     sparkles = scLemurianShipDeckEmitSparkle;
     sySetEvent(sparkles, EVENT_PASS_TICK);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
     fdPaletteFadeInterpolate(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPaletteFadeApplyTarget(PALETTE_TINT_RED, PALETTES_BG);
     fdPaletteFadeInterpolate(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scLemurianShipDeckDrawCabinDoorOpen();
     fdScriptSetFlag(FLAG_CABIN_DOOR_OPEN);
-    syFieldCloseEvent(sparkles);
+    scFieldCloseEvent(sparkles);
     if (crystal != 0)
         fdActorRelease(crystal);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTH);
     // "To set sail, we must go down to the power chamber belowdecks."
     fdScriptShowMessage(ACTOR_PIERS, 0);
@@ -924,7 +922,7 @@ void scLemurianShipDeckReturnToShip(void)
     fdScriptEnd();
 }
 
-// Felix comes down the sandy path to the shore, metatiles (12, 5) to (21, 5), with Piers after the
+// Felix comes down the sandy path to the shore, metatiles (12, 6) to (21, 6), with Piers after the
 // ceremony at the Gabomba Statue: "My ship! At long last... I have returned to my ship." Kraden
 // asks him to take the party to Lemuria, and after Felix's two answers Piers agrees: "I will take
 // you to Lemuria." He then asks to stop in Madra first to tell the mayor he has his orb back.
@@ -937,8 +935,8 @@ void scLemurianShipDeckReachPiersShip(void)
     if (fdScriptGetFlag(FLAG_MADRA_FAREWELL_SAID) != 0)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId(MsgLemurianShipDeckMyShipAtLongLast);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId(MsgLemurianShipDeckMyShipAtLongLast);
     fdActorWalkTo(ACTOR_FELIX, 264, 176);
     scFieldActorWaitForMoveById(ACTOR_FELIX);
     scFieldActorLaunchFromLeader(ACTOR_PIERS, 16, 8, FACING_SOUTH);
@@ -947,10 +945,10 @@ void scLemurianShipDeckReachPiersShip(void)
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 32, 0, FACING_SOUTH);
     scFieldActorLaunchFromLeader(ACTOR_SHEBA, 48, -8, FACING_SOUTH);
     scFieldActorLaunchFromLeader(ACTOR_JENNA, -16, -8, FACING_SOUTH);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorSetSpeed(ACTOR_PIERS, 2.4);
     fdActorWalkToAndWait(ACTOR_PIERS, 280, 224);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SMILE, 0);
     scFieldActorJump(ACTOR_PIERS, 4, 10);
     scFieldActorJump(ACTOR_PIERS, 4, 20);
@@ -988,7 +986,7 @@ void scLemurianShipDeckReachPiersShip(void)
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTHWEST);
     fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Oh... Is it? I suppose we have to talk about it sooner or later. You..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
@@ -1004,7 +1002,7 @@ void scLemurianShipDeckReachPiersShip(void)
     // guys just let Piers give..."
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 20);
         // Yes: "What's with the guilt trip? Piers hasn't even given us his..."
@@ -1050,7 +1048,7 @@ void scLemurianShipDeckReachPiersShip(void)
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTHEAST);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "It's not nice to test the patience of an old man. Will you take us..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHEAST, 0);
@@ -1078,7 +1076,7 @@ void scLemurianShipDeckReachPiersShip(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Kraden? Are you OK?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_WEST);
@@ -1139,7 +1137,7 @@ void scLemurianShipDeckReachPiersShip(void)
     // "I'm actually excited to find out!"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorWalkByAndWait(ACTOR_PIERS, -16, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorWalkByAndWait(ACTOR_PIERS, -16, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
@@ -1152,7 +1150,7 @@ void scLemurianShipDeckReachPiersShip(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
     // "It just occurred to me... The mayor of Madra and his wife must be..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 20);
     // "We should go tell them that I've retrieved my orb. Then they..."
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_NORTHEAST);
@@ -1163,7 +1161,7 @@ void scLemurianShipDeckReachPiersShip(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
     // "What do you say, Felix? Shall we go see the mayor?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 1)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 1)
     {
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         // No: "Don't worry about me. I've waited this long. I can wait a..."
@@ -1200,7 +1198,7 @@ void scLemurianShipDeckReachPiersShip(void)
     fdActorSetScript(ACTOR_KRADEN, LemurianShipDeckReachPiersShipScript);
     fdActorSetScript(ACTOR_SHEBA, LemurianShipDeckReachPiersShipScript);
     fdActorRunScriptAndWait(ACTOR_PIERS, LemurianShipDeckReachPiersShipScript);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptSetFlag(FLAG_PIERS_SETTING_SAIL);
     fdScriptEnd();
 }
@@ -1223,7 +1221,7 @@ void scLemurianShipDeckEmitSplash(ACTOR *actor)
     }
 }
 
-// Felix wades to the foot of the rope ladder on the ship's side, metatile (27, 27), with Piers in
+// Felix wades to the foot of the rope ladder on the ship's side, metatile (27, 28), with Piers in
 // the party before the farewells in Madra: Piers splashes out beside him, "Then let's waste no
 // time! We should set out for Madra at once!", and rejoins the party.
 void scLemurianShipDeckSetOutForMadra(void)
@@ -1233,13 +1231,13 @@ void scLemurianShipDeckSetOutForMadra(void)
         ACTOR *actor;
 
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorSetSpeed(ACTOR_FELIX, 0.8);
         fdActorGet(ACTOR_PIERS)->update = (OBJECT_UPDATE)scLemurianShipDeckEmitSplash;
         scFieldActorLaunchFromLeader(ACTOR_PIERS, 16, 0, FACING_WEST);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_PIERS), 0);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
-        syFieldScriptSetMessageId(MsgLemurianShipDeckThenLetsWasteNoTime);
+        scFieldScriptSetMessageId(MsgLemurianShipDeckThenLetsWasteNoTime);
         scFieldActorWaitForMoveById(ACTOR_PIERS);
         fdActorGet(ACTOR_PIERS)->update = NULL;
         // "Then let's waste no time! We should set out for Madra at once!"
@@ -1268,7 +1266,8 @@ Sint16 LemurianShipDeckPuddles[] = {
     ACTOR_PUDDLE, FLAG_PUDDLE_FROZEN, -1, 0,
 };
 
-// The party walking off across the shore, into Felix's party, once Piers has agreed to sail for Lemuria.
+// The party walking off across the shore, into Felix's party, once Piers has agreed to sail for
+// Lemuria.
 Sint32 LemurianShipDeckReachPiersShipScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(263, 0, 176),
@@ -1335,33 +1334,47 @@ Sint32 LemurianShipDeckKradenLooksAround[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(LemurianShipMainDeck),
-    SCENE_EXIT(LEMURIAN_SHIP_MAIN_DECK_TO_LEMURIAN_SHIP_CABINS, LemurianShipCabins, LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_MAIN_DECK),
+    SCENE_EXIT(LEMURIAN_SHIP_MAIN_DECK_TO_LEMURIAN_SHIP_CABINS, LemurianShipCabins,
+               LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_MAIN_DECK),
     SCENE_EXIT(LEMURIAN_SHIP_MAIN_DECK_TO_LEMURIAN_SHIP_CABINS, WorldMap, WORLD_MAP_FIRST_VOYAGE),
-    SCENE_EXIT(LEMURIAN_SHIP_MAIN_DECK_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_FROM_LEMURIAN_SHIP_MAIN_DECK_NORTH),
+    SCENE_EXIT(LEMURIAN_SHIP_MAIN_DECK_TO_WORLD_MAP_NORTH, WorldMap,
+               WORLD_MAP_FROM_LEMURIAN_SHIP_MAIN_DECK_NORTH),
     SCENE_EXITS(LemurianShipTiller),
     SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_A, WorldMap, WORLD_MAP_FROM_SEA_OF_TIME_SWIRLS),
-    SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_B, WorldMap, WORLD_MAP_FROM_LEMURIAN_SHIP_MAIN_DECK_NORTH),
-    SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_C, WorldMap, WORLD_MAP_FROM_LEMURIAN_SHIP_TILLER_B),
+    SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_B, WorldMap,
+               WORLD_MAP_FROM_LEMURIAN_SHIP_MAIN_DECK_NORTH),
+    SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK, WorldMap,
+               WORLD_MAP_AFTER_TILLER_TALK),
     SCENE_EXITS_END,
 };
 
 // The East Indra Shore's actors.
 ACTOR_PLACE LemurianShipDeckPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    136, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8,   0, 8,   FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA,  CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8,   0, 8,   FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA,  CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8,   0, 8,   FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS,  CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8,   0, 8,   FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 // The tiller deck's actors.
 ACTOR_PLACE LemurianShipDeckTillerPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA,  CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA,  CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS,  CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -1372,16 +1385,26 @@ CUE LemurianShipDeckCues[] = {
 
 // The East Indra Shore's cues.
 CUE LemurianShipDeckMainDeckCues[] = {
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), LEMURIAN_SHIP_MAIN_DECK_TO_LEMURIAN_SHIP_CABINS, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipDeckEnterCabin)},
-    {CUE_EXIT, LEMURIAN_SHIP_MAIN_DECK_TO_WORLD_MAP_NORTH, CONDITION_ALWAYS, LEMURIAN_SHIP_MAIN_DECK_TO_WORLD_MAP_NORTH},
-    {CUE_STEP, METATILE_BEHAVIOR_HEAD_OF_PATH, FLAG_MENARDIS_SHIP_SEEN, SCRIPT_REF(scLemurianShipDeckSightMenardisShip)},
-    {CUE_STEP, METATILE_BEHAVIOR_TOP_OF_SHORE, FLAG_PIERS_SETTING_SAIL, SCRIPT_REF(scLemurianShipDeckReachPiersShip)},
-    {CUE_STEP, METATILE_BEHAVIOR_FOOT_OF_LADDER, FLAG_MADRA_FAREWELL_SAID, SCRIPT_REF(scLemurianShipDeckSetOutForMadra)},
-    {CUE_STEP, LEMURIAN_SHIP_MAIN_DECK_TO_LEMURIAN_SHIP_CABINS, FLAG_PIERS_BACK_ON_HIS_SHIP, SCRIPT_REF(scLemurianShipDeckReturnToShip)},
-    {CUE_EXAMINE, METATILE_BEHAVIOR_CABIN_DOOR, FLAG_PIERS_BACK_ON_HIS_SHIP, SCRIPT_REF(scLemurianShipDeckTryHeldDoor)},
-    {CUE_STEP, METATILE_BEHAVIOR_EAST_OF_DOOR, FLAG_PIERS_BACK_ON_HIS_SHIP, SCRIPT_REF(scLemurianShipDeckKradenGoesToFindShip)},
-    {CUE_STEP, METATILE_BEHAVIOR_BESIDE_EAST_OF_DOOR, FLAG_PIERS_BACK_ON_HIS_SHIP, SCRIPT_REF(scLemurianShipDeckStepBesideEastOfDoor)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE, FLAG_PUDDLE_FROZEN, SCRIPT_REF(scLemurianShipDeckFreezePuddle)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), LEMURIAN_SHIP_MAIN_DECK_TO_LEMURIAN_SHIP_CABINS,
+     CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipDeckEnterCabin)},
+    {CUE_EXIT, LEMURIAN_SHIP_MAIN_DECK_TO_WORLD_MAP_NORTH, CONDITION_ALWAYS,
+     LEMURIAN_SHIP_MAIN_DECK_TO_WORLD_MAP_NORTH},
+    {CUE_STEP, METATILE_BEHAVIOR_HEAD_OF_PATH, FLAG_MENARDIS_SHIP_SEEN,
+     SCRIPT_REF(scLemurianShipDeckSightMenardisShip)},
+    {CUE_STEP, METATILE_BEHAVIOR_TOP_OF_SHORE, FLAG_PIERS_SETTING_SAIL,
+     SCRIPT_REF(scLemurianShipDeckReachPiersShip)},
+    {CUE_STEP, METATILE_BEHAVIOR_FOOT_OF_LADDER, FLAG_MADRA_FAREWELL_SAID,
+     SCRIPT_REF(scLemurianShipDeckSetOutForMadra)},
+    {CUE_STEP, LEMURIAN_SHIP_MAIN_DECK_TO_LEMURIAN_SHIP_CABINS, FLAG_PIERS_BACK_ON_HIS_SHIP,
+     SCRIPT_REF(scLemurianShipDeckReturnToShip)},
+    {CUE_EXAMINE, METATILE_BEHAVIOR_CABIN_DOOR, FLAG_PIERS_BACK_ON_HIS_SHIP,
+     SCRIPT_REF(scLemurianShipDeckTryHeldDoor)},
+    {CUE_STEP, METATILE_BEHAVIOR_EAST_OF_DOOR, FLAG_PIERS_BACK_ON_HIS_SHIP,
+     SCRIPT_REF(scLemurianShipDeckKradenGoesToFindShip)},
+    {CUE_STEP, METATILE_BEHAVIOR_BESIDE_EAST_OF_DOOR, FLAG_PIERS_BACK_ON_HIS_SHIP,
+     SCRIPT_REF(scLemurianShipDeckStepBesideEastOfDoor)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE, FLAG_PUDDLE_FROZEN,
+     SCRIPT_REF(scLemurianShipDeckFreezePuddle)},
     {CUE_TABLE_END},
 };
 

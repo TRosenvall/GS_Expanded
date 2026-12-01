@@ -1,5 +1,7 @@
-// The end of a turn: each unit's modifiers and conditions counted down, the Djinn recovering, and
-// the extras an action applies. Part of battle.c.
+// The end of a turn and of each action: the Djinn recovering and set again, each unit's
+// regeneration, stat changes and statuses counted down with a message for each that ends, the Djinn
+// an enemy drains, and what follows a unit's own action (its summon's power boost, the haunt,
+// poison and the Grim Reaper). Part of battle.c.
 
 // How much likelier, in percent, each lowered stat and status is to end early
 // (btUnitRollCounterEarlyEnd's bias).
@@ -20,7 +22,7 @@ typedef enum EARLY_END_BIAS
 // turns * 5 + bias` percent, and returns 1 when it does.
 Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (turns <= 5)
     {
@@ -35,7 +37,7 @@ Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
 // Counts down an Attack change and returns 1 when it ends; a lowered Attack may recover early.
 Bool btUnitCountDownAttackStage(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->attackTurns != 0)
     {
@@ -61,7 +63,7 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
 // Counts down a Defense change and returns 1 when it ends; a lowered Defense may recover early.
 Bool btUnitCountDownDefenseStage(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->defenseTurns != 0)
     {
@@ -86,7 +88,7 @@ Bool btUnitCountDownDefenseStage(Sint32 unitId)
 // early.
 Bool btUnitCountDownResistanceStage(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->resistanceTurns != 0)
     {
@@ -111,7 +113,7 @@ Bool btUnitCountDownResistanceStage(Sint32 unitId)
 // Counts down delusion and returns 1 when it ends, early or not.
 Bool btUnitCountDownDelusion(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if (unit->delusion != 0)
     {
         unit->delusion--;
@@ -129,7 +131,7 @@ Bool btUnitCountDownDelusion(Sint32 unitId)
 // Counts down confusion and returns 1 when it ends, early or not.
 Bool btUnitCountDownConfusion(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if ((Uint8)unit->confusion != 0)
     {
         (*(Uint8 *)&unit->confusion)--;
@@ -147,7 +149,7 @@ Bool btUnitCountDownConfusion(Sint32 unitId)
 // Counts down charm and returns 1 when it ends, early or not.
 Bool btUnitCountDownCharm(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if (unit->charm != 0)
     {
         unit->charm--;
@@ -165,7 +167,7 @@ Bool btUnitCountDownCharm(Sint32 unitId)
 // Counts down a stun and returns 1 when it ends, early or not.
 Bool btUnitCountDownStun(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if (unit->stun != 0)
     {
         unit->stun--;
@@ -183,7 +185,7 @@ Bool btUnitCountDownStun(Sint32 unitId)
 // Counts down sleep and returns 1 when it ends, early or not.
 Bool btUnitCountDownSleep(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if (unit->sleep != 0)
     {
         unit->sleep--;
@@ -202,7 +204,7 @@ Bool btUnitCountDownSleep(Sint32 unitId)
 // is gone, may end early.
 Bool btUnitCountDownPsynergySeal(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->psySeal != 0)
     {
@@ -224,9 +226,9 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
 
 // While Regenerate lasts, heals the unit by a tenth of its max HP for each turn it has left and one
 // more, shown in playback; then counts it down and returns 1 when it runs out.
-Bool btUnitCountDownRegenerate(Sint32 id)
+Bool btUnitCountDownRegenerate(Sint32 unitId)
 {
-    UNIT  *unit  = syUnitGet(id);
+    UNIT  *unit  = gmUnitGet(unitId);
     Uint8 *count = &unit->regenerate;
 
     if (*count != 0)
@@ -246,7 +248,7 @@ Bool btUnitCountDownRegenerate(Sint32 id)
         gain = hp - before;
         if (gain != 0)
         {
-            btPlaybackPush(PLAYBACK_UNIT_NAME, id);
+            btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
             if (hp == unit->hpMax)
             {
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgHpFull);
@@ -257,7 +259,7 @@ Bool btUnitCountDownRegenerate(Sint32 id)
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgHpRecover);
             }
             unit->hp = hp;
-            gmUnitRecalculateGaugesStub(id);
+            gmUnitRecalculateGaugesStub(unitId);
         }
         btPlaybackRunAll();
         if (--unit->regenerate == 0)
@@ -269,7 +271,7 @@ Bool btUnitCountDownRegenerate(Sint32 id)
 // Counts down Reflect and returns 1 when it runs out; it never ends early.
 Bool btUnitCountDownReflect(Sint32 unitId)
 {
-    Uint8 *turns = &syUnitGet(unitId)->reflect;
+    Uint8 *turns = &gmUnitGet(unitId)->reflect;
     if (*turns != 0)
     {
         (*turns)--;
@@ -284,7 +286,7 @@ Bool btUnitCountDownReflect(Sint32 unitId)
 // Counts down an Agility change and returns 1 when it runs out; it never ends early.
 Bool btUnitCountDownAgilityStage(Sint32 unitId)
 {
-    UNIT  *unit  = syUnitGet(unitId);
+    UNIT  *unit  = gmUnitGet(unitId);
     Uint8 *turns = &unit->agilityTurns;
     if (*turns != 0)
     {
@@ -310,7 +312,7 @@ Sint32 btDjinnRecoveryCountDown(void)
     {
         DJINN_RECOVERY_ENTRY *entry = &list->entries[i];
 
-        if (entry->turns > 0 && syUnitGet(entry->unitId)->hp != 0)
+        if (entry->turns > 0 && gmUnitGet(entry->unitId)->hp != 0)
             entry->turns--;
     }
     // Removing an entry moves the next one into its place, so i advances only past entries that
@@ -336,9 +338,9 @@ Sint32 btDjinnRecoveryCountDown(void)
     return removed;
 }
 
-// Runs btDjinnRecoveryCountDown twenty times, which sets every recovering Djinni of a party member
-// with HP; those on standby stay so. Returns 0.
-Sint32 btDjinnRecoveryCountDownTwenty(void)
+// Sets every recovering Djinni of a party member with HP at once, as twenty turns of recovery
+// would; those on standby stay so. Returns 0.
+Sint32 btDjinnRecoverAll(void)
 {
     Sint32 turn;
 
@@ -352,10 +354,9 @@ void btTurnEndNoOperation(void)
 {
 }
 
-// Counts down one side's Djinn recovery at the turn's end: an owner must be in the battle; each
-// Djinni that comes back is shown before it is Set: its owner raises a hand and glows in its
-// element to a high note, with "... is set to ...!" Returns 1 when a count fell, 2 when one was
-// Set, else 0.
+// Counts down one side's Djinn recovery at the turn's end, for owners in the battle. Each Djinni
+// that comes back is shown as it is set: its owner raises a hand and glows in its element to a high
+// note, with "... is set to ...!" Returns 1 when a count fell, 2 when a Djinni was set, else 0.
 Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
 {
     DJINN_RECOVERY_LIST  *list;
@@ -373,7 +374,7 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
         do
         {
             if (timedEntry->turns > 0 && btUnitIsListed(timedEntry->unitId)
-                && syUnitGet(timedEntry->unitId)->hp != 0)
+                && gmUnitGet(timedEntry->unitId)->hp != 0)
             {
                 timedEntry->turns--;
                 result = 1;
@@ -438,25 +439,19 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
 // several of them belong to their neighbours, so the Japanese release reaches each of those by its
 // place beside a message whose label fits its text.
 #if LANGUAGE == LANGUAGE_JAPANESE
-// ねむりからさめた! ("wakes from slumber"), three before
-// MsgResNormal.
+// ねむりからさめた! ("wakes from slumber"), three before MsgResNormal.
 #    define WAKES_MESSAGE         ((Sint32)&MsgResNormal - 3)
-// すばやさが もどった! ("Agility returns to normal"), after
-// MsgDefNormal.
+// すばやさが もどった! ("Agility returns to normal"), after MsgDefNormal.
 #    define AGI_NORMAL_MESSAGE    ((Sint32)&MsgDefNormal + 1)
 // われにかえった! ("regains consciousness"), two after MsgDefNormal.
 #    define CONSCIOUS_MESSAGE     ((Sint32)&MsgDefNormal + 2)
-// まぼろしを うちやぶった! ("sees clearly once again"), three before
-// MsgCharmConscious.
+// まぼろしを うちやぶった! ("sees clearly once again"), three before MsgCharmConscious.
 #    define CURE_DELUSION_MESSAGE ((Sint32)&MsgCharmConscious - 3)
-// エナジーふうじがとけた! ("Psynergy seal is gone"), two before
-// MsgCharmConscious.
+// エナジーふうじがとけた! ("Psynergy seal is gone"), two before MsgCharmConscious.
 #    define CURE_SEAL_MESSAGE     ((Sint32)&MsgCharmConscious - 2)
-// しびれがきえた! ("no longer stunned"), the message before
-// MsgCharmConscious.
+// しびれがきえた! ("no longer stunned"), the message before MsgCharmConscious.
 #    define CURE_STUN_MESSAGE     ((Sint32)&MsgCharmConscious - 1)
-// リフレクトのこうかがきえた! ("Reflect no longer affects"), after
-// MsgRefrainEnd.
+// リフレクトのこうかがきえた! ("Reflect no longer affects"), after MsgRefrainEnd.
 #    define REFLECT_END_MESSAGE   ((Sint32)&MsgRefrainEnd + 1)
 #else
 #    define WAKES_MESSAGE         ((Sint32)&MsgWakes)
@@ -509,6 +504,9 @@ void btProcessTurnEnd(void)
 
     battle    = RamHeapSlots->battleState;
     sideCount = (battle->isLink != 0) + 1;
+    // btDjinnRecoveryCountDownSide counts down the same way for the side Eddy speeds up; it stays
+    // apart since it asks btUnitIsListed where this asks btObjectGet, plays no SE_POWER_UP and
+    // returns what it did.
     for (side = 0; side < sideCount; side++)
     {
         list          = &gmDjinnGetRecoveryTableStub(side)->list;
@@ -519,7 +517,7 @@ void btProcessTurnEnd(void)
             do
             {
                 if (timedEntry->turns > 0 && btObjectGet(timedEntry->unitId) != 0
-                    && syUnitGet(timedEntry->unitId)->hp != 0)
+                    && gmUnitGet(timedEntry->unitId)->hp != 0)
                 {
                     timedEntry->turns--;
                 }
@@ -599,7 +597,7 @@ void btProcessTurnEnd(void)
                 Sint32 hpAmount;
                 Sint32 ppAmount;
                 Sint32 unitId       = unitIds[unitIndex];
-                UNIT  *unit         = syUnitGet(unitId);
+                UNIT  *unit         = gmUnitGet(unitId);
 
                 // A readiness to counterattack lasts the one turn.
                 unit->equipBonus[1] = 0;
@@ -673,12 +671,53 @@ void btProcessTurnEnd(void)
                 ANNOUNCE_END_POSE(btUnitCountDownStun, CURE_STUN_MESSAGE);
                 ANNOUNCE_END_POSE(btUnitCountDownSleep, WAKES_MESSAGE);
                 ANNOUNCE_END(btUnitCountDownPsynergySeal, CURE_SEAL_MESSAGE);
+                // "... stopped recovering HP!"
                 ANNOUNCE_END(btUnitCountDownRegenerate, (Sint32)&MsgRefrainEnd);
                 ANNOUNCE_END(btUnitCountDownReflect, REFLECT_END_MESSAGE);
             }
         }
     }
 }
+
+// Gives the Djinn a summon used (DJINN_RECOVERY_SUMMONED) their turns to recover, owner by owner:
+// each one turn after the last of its owner's already recovering, and never sooner than turn 2.
+// `each` runs for every Djinni given its turn, with i its entry. Uses the caller's i, owner and
+// recoveryTurn.
+#define QUEUE_SUMMONED_DJINN(pending, each)                                                        \
+    for (;;)                                                                                       \
+    {                                                                                              \
+        owner = -1;                                                                                \
+        for (i = 0; i < (pending)->count; i++)                                                     \
+        {                                                                                          \
+            if ((pending)->entries[i].turns == DJINN_RECOVERY_SUMMONED)                            \
+            {                                                                                      \
+                owner = (pending)->entries[i].unitId;                                              \
+                break;                                                                             \
+            }                                                                                      \
+        }                                                                                          \
+        if (owner == -1)                                                                           \
+            break;                                                                                 \
+        recoveryTurn = -1;                                                                         \
+        for (i = 0; i < (pending)->count; i++)                                                     \
+        {                                                                                          \
+            if ((pending)->entries[i].unitId == owner                                              \
+                && (pending)->entries[i].turns > recoveryTurn)                                     \
+                recoveryTurn = (pending)->entries[i].turns;                                        \
+        }                                                                                          \
+        recoveryTurn++;                                                                            \
+        if (recoveryTurn <= 1)                                                                     \
+            recoveryTurn = 2;                                                                      \
+        for (i = 0; i < (pending)->count; i++)                                                     \
+        {                                                                                          \
+            if ((pending)->entries[i].unitId == owner                                              \
+                && (pending)->entries[i].turns == DJINN_RECOVERY_SUMMONED)                         \
+            {                                                                                      \
+                (pending)->entries[i].turns = recoveryTurn;                                        \
+                each;                                                                              \
+                recoveryTurn++;                                                                    \
+            }                                                                                      \
+        }                                                                                          \
+    }
 
 // The most Djinn btUnitDrainDjinn gathers to choose from.
 #define DRAIN_CANDIDATE_MAX 10
@@ -704,7 +743,6 @@ void btUnitDrainDjinn(Sint32 unitId, Sint32 all, Sint32 announce)
 
     shown = 0;
 again:
-{
     count  = 0;
     active = 0;
     for (element = 0; element < ELEMENT_COUNT; element++)
@@ -773,38 +811,7 @@ picked:
     }
 
     pending = &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
-    for (;;)
-    {
-        owner = -1;
-        for (i = 0; i < pending->count; i++)
-        {
-            if (pending->entries[i].turns == DJINN_RECOVERY_SUMMONED)
-            {
-                owner = pending->entries[i].unitId;
-                break;
-            }
-        }
-        if (owner == -1)
-            break;
-        recoveryTurn = -1;
-        for (i = 0; i < pending->count; i++)
-        {
-            if (pending->entries[i].unitId == owner && pending->entries[i].turns > recoveryTurn)
-                recoveryTurn = pending->entries[i].turns;
-        }
-        recoveryTurn++;
-        if (recoveryTurn <= 1)
-            recoveryTurn = 2;
-        for (i = 0; i < pending->count; i++)
-        {
-            if (pending->entries[i].unitId == owner
-                && pending->entries[i].turns == DJINN_RECOVERY_SUMMONED)
-            {
-                pending->entries[i].turns = recoveryTurn;
-                recoveryTurn++;
-            }
-        }
-    }
+    QUEUE_SUMMONED_DJINN(pending, (void)0);
 
     if (!shown)
     {
@@ -816,6 +823,7 @@ picked:
 
             btPlaybackPush(PLAYBACK_ABILITY_NAME,
                            element * DJINN_PER_ELEMENT + djinni + ABILITY_DJINNI_FIRST);
+            // "...'s ... is drained!", or for an enemy "...'s ... has been drained!"
             msg = (Uint32)&MsgDjinnDrained;
             if (unitId < 0 || unitId > ALLY_MAX)
                 msg++;
@@ -828,7 +836,6 @@ picked:
     }
     if (all)
         goto again;
-}
 }
 
 // Ends one unit's action: its Djinn on standby are taken off its set, the Djinn a summon used begin
@@ -846,7 +853,7 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
 
     unitId          = plan->unitId;
     battleContinues = 0;
-    unit            = syUnitGet(unitId);
+    unit            = gmUnitGet(unitId);
     if (unitId <= ALLY_MAX || ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink != 0)
     {
         list = &gmDjinnGetRecoveryTableStub(unitId > ALLY_MAX)->list;
@@ -878,45 +885,7 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
         {
             counts[i] = 0;
         }
-        for (;;)
-        {
-            owner = -1;
-            for (i = 0; i < pending->count; i++)
-            {
-                if (pending->entries[i].turns == DJINN_RECOVERY_SUMMONED)
-                {
-                    owner = pending->entries[i].unitId;
-                    break;
-                }
-            }
-            if (owner == -1)
-            {
-                break;
-            }
-            recoveryTurn = -1;
-            for (i = 0; i < pending->count; i++)
-            {
-                if (pending->entries[i].unitId == owner && pending->entries[i].turns > recoveryTurn)
-                {
-                    recoveryTurn = pending->entries[i].turns;
-                }
-            }
-            recoveryTurn++;
-            if (recoveryTurn <= 1)
-            {
-                recoveryTurn = 2;
-            }
-            for (i = 0; i < pending->count; i++)
-            {
-                if (pending->entries[i].unitId == owner
-                    && pending->entries[i].turns == DJINN_RECOVERY_SUMMONED)
-                {
-                    pending->entries[i].turns = recoveryTurn;
-                    counts[pending->entries[i].element]++;
-                    recoveryTurn++;
-                }
-            }
-        }
+        QUEUE_SUMMONED_DJINN(pending, counts[pending->entries[i].element]++);
     }
     if (battleContinues != 0)
     {
@@ -1047,8 +1016,8 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
             btPlaybackPush(PLAYBACK_HIT, unitId);
             btPlaybackPush(PLAYBACK_DEFEAT, unitId);
             btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
-            // MsgGoesDown, "... goes down...", or MsgStrengthExhausted, "...'s strength is
-            // exhausted...", counted from MsgReaperCalls as the ROM counts them.
+            // MsgGoesDown, "... goes down...", three messages before MsgReaperCalls, or
+            // MsgStrengthExhausted, "...'s strength is exhausted...", three after it.
             if (unitId <= ALLY_MAX)
             {
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgReaperCalls - 3);

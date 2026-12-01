@@ -3,32 +3,27 @@
 // The scene before its door, also Hammet Palace in the game's area names, is kalay.c's
 // HammetPalaceGrounds.
 //
-// Two scripts in the room where Lady Layana stands tick the party's part in Hammet's rescue from
+// Two scripts in the room where Lady Layana stands mark the party's part in Hammet's rescue from
 // Lunpa. Between them three flags pick where she stands and what she says:
 //
-// - Ivan's report (HAMMET_PALACE_LAYANAS_ROOM_FROM_HAMMET_PALACE_GROUNDS),
-//   when the guards at the door bring the party in (kalay.c). It ends by
-//   setting FLAG_IVAN_REPORTED_TO_LAYANA.
+// - Ivan's report (HAMMET_PALACE_LAYANAS_ROOM_FROM_HAMMET_PALACE_GROUNDS), when the guards at the
+//   door bring the party in (kalay.c). It ends by setting FLAG_IVAN_REPORTED_TO_LAYANA.
 //
-// - Between the two, until the party has heard in Lunpa that Hammet is held
-//   there (area temp flag FLAG_KALAY_HEARD_HAMMET_HELD_IN_LUNPA, set by
-//   kalay.c's scripts), Layana talks of Dodonpa's spies.
+// - Between the two, until the party has heard in Lunpa that Hammet is held there (area temp flag
+//   FLAG_KALAY_HEARD_HAMMET_HELD_IN_LUNPA, set by kalay.c's scripts), Layana talks of Dodonpa's
+//   spies.
 //
-//   Afterwards she stands elsewhere in her room, and the first time they
-//   speak she scolds "Isaac, you sneaked into Lunpa? That's far too
-//   dangerous!" (FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS). From then on
-//   she talks of Dodonpa's greed.
+//   Afterwards she stands elsewhere in her room, and the first time they speak she scolds "Isaac,
+//   you sneaked into Lunpa? That's far too dangerous!"
+//   (FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS). From then on she talks of Dodonpa's greed.
 //
-// - Hammet's homecoming (HAMMET_PALACE_LAYANAS_ROOM_FROM_ENTRANCE_ROOM, the
-//   first time once Hammet is free, FLAG_DODONPA_LOCKED_UP;
-//   FLAG_HAMMET_BACK_HOME_SEEN), in which Hammet sends the party on to
-//   Hesperia.
+// - Hammet's homecoming (HAMMET_PALACE_LAYANAS_ROOM_FROM_ENTRANCE_ROOM, the first time once Hammet
+//   is free, FLAG_DODONPA_LOCKED_UP; FLAG_HAMMET_BACK_HOME_SEEN), in which Hammet sends the party
+//   on to Hesperia.
 //
-//   Afterwards Hammet stands beside Layana. The door to the underground
-//   passage, opened for the party in thanks, is drawn open on entering by
-//   HAMMET_PALACE_PASSAGE_DOOR_FROM_EAST_WING or
-//   HAMMET_PALACE_FROM_KALAY_TUNNEL_TREASURE_ROOM with
-// FLAG_KALAY_TUNNEL_OPEN set.
+//   Afterwards Hammet stands beside Layana. The door to the underground passage, opened for the
+//   party in thanks, is drawn open on entering by HAMMET_PALACE_PASSAGE_DOOR_FROM_EAST_WING or
+//   HAMMET_PALACE_FROM_KALAY_TUNNEL_TREASURE_ROOM with FLAG_KALAY_TUNNEL_OPEN set.
 //
 // The people of the palace (ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK to ACTOR_ASKING_ABOUT_THE_SILK_TRADE)
 // have one line before Hammet is free and another after.
@@ -176,7 +171,7 @@ const CUE *scGetCues(void)
     return HammetPalaceCuesOther;
 }
 
-// Talking to one of the people of Hammet Palace before Hammet is free: he hopes for his release.
+// Talking to one of the people of Hammet Palace before Hammet is free: she hopes for his release.
 static void scHammetPalaceAskWhetherHammetWillBeReleased(void)
 {
     fdScriptStart();
@@ -421,7 +416,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_SECOND_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 10);
     // "What's been happening in Lunpa these days?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SECOND_SOLDIER, 2);
     // "The leadership in Lunpa passed from its founder, Lunpa, the..."
@@ -431,7 +426,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_FIRST_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 10);
     // "When did you send the ransom money?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Let's see... First, the volcano erupted..."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -445,7 +440,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 10);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 1);
     // "It's been quite a while since the eruption..."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_FIRST_SOLDIER, ANIM_NOD);
     fdActorFaceDirection(ACTOR_IVAN, FACING_WEST, 10);
@@ -507,7 +502,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_SECOND_SOLDIER, FACING_NORTH_NORTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_SECOND_SOLDIER, ANIM_NOD);
-    // Yes, Lady Layana! Please let us handle this!
+    // "Yes, Lady Layana! Please let us handle this!"
     fdScriptShowMessageThenWait(ACTOR_SECOND_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_SECOND_SOLDIER, FACING_WEST_NORTHWEST, 40);
     fdActorSetAnimation(ACTOR_FIRST_SOLDIER, ANIM_NOD);
@@ -608,7 +603,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorSetSpeed(ACTOR_IVAN, 0.8);
     fdActorWalkToAndWait(ACTOR_IVAN, 868, 472);
     // "Lady Layana, I cannot leave like this..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_SHAKE_HEAD);
     // "It will be fine, Ivan. Hammet would not want to distract you from..."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -686,7 +681,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 10);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     // "I've heard nothing of any such prophecy."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
     // "It happened several years before Hammet founded Kalay... He was off traveling."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -713,15 +708,15 @@ static void scHammetPalaceIvanReportsToLayana(void)
     scHammetPalaceFacePartyNorth(20);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     // "Just a moment... Am I from that village?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
-    // Yes. The Adept gave him the Shaman's Rod and you... along with some doubloons.
+    // "Yes. The Adept gave him the Shaman's Rod and you... along with some doubloons."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Doubloons... Were they golden doubloons?"
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 10);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_SMILE, 60);
-    // Yes... Let's see... You are...called...
+    // "Yes... Let's see... You are...called..."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     // "I am Mia, Lady Layana."
@@ -734,7 +729,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_LAYANA, FACING_SOUTH_SOUTHWEST, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
-    // Yes, Garet. Hammet has the Adepts to thank for his success.
+    // "Yes, Garet. Hammet has the Adepts to thank for his success."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_FIRST_SOLDIER, 2);
     fdActorSetAnimationAndWait(ACTOR_FIRST_SOLDIER, ANIM_SHAKE_HEAD);
@@ -753,7 +748,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
     // "Did he have to promise them anything in return?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorFaceDirection(ACTOR_LAYANA, FACING_SOUTH_SOUTHEAST, 10);
     // "Ah, yes, Ivan... It is something you will need on your journey."
@@ -793,7 +788,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     // "I had no idea... So that must be why he left the rod in my care. But then..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 10);
     // "No, Ivan... You mustn't blame yourself..."
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 10);
@@ -803,7 +798,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     // "It was my carelessness that caused the rod to be stolen. And ultimately, that's why Lord
     // Hammet is being held in Lunpa..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_SHAKE_HEAD);
     // "You must continue your journey and complete your quest. You can't blame yourself."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -989,7 +984,7 @@ static void scHammetPalaceHammetsHomecoming(void)
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHWEST, 20);
     fdScriptSetMessageId(MsgKalayItsIvanHisCompanionsPerfect);
     // "So! It's Ivan and his companions... Perfect timing!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_LAYANA, FACING_SOUTH_SOUTHEAST, 20);
     // "So, it's you..."
@@ -1045,7 +1040,7 @@ static void scHammetPalaceHammetsHomecoming(void)
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_SCOWL, 40);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 3);
     // "I... I had to rescue Hammet, no matter the cost..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 20);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorFaceDirection(ACTOR_LAYANA, FACING_SOUTH_SOUTHEAST, 60);
     // "It's already done. There is nothing more to be said."
@@ -1057,14 +1052,14 @@ static void scHammetPalaceHammetsHomecoming(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 10);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 2);
     // "It doesn't matter, Garet. I'm the one at fault!"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 10);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 2);
     // "I made a mistake. We will leave immediately on Felix's trail!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
-    // Yes. That would be best. Leave immediately.
+    // "Yes. That would be best. Leave immediately."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 20);
     fdActorFaceDirection(ACTOR_IVAN, FACING_WEST, 20);
     // "Isaac, we should be going."
@@ -1097,21 +1092,21 @@ static void scHammetPalaceHammetsHomecoming(void)
     scHammetPalaceFacePartyNorth(20);
     fdActorRunRepeatedMotion(ACTOR_HAMMET, 2);
     // "Take your Shaman's Rod and go to Hesperia."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MIA, 2);
     // "To Hesperia...?"
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 10);
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_HAMMET, ANIM_NOD);
     // "That is what the Jupiter Adept said."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Hesperia... Where is that?"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_HAMMET, 1);
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHWEST, 10);
     // "It is the continent to the west of Angara."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     // "What are we going to find in Hesperia if we go?"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 10);
@@ -1350,53 +1345,90 @@ CUE HammetPalaceCuesOther[] = {
 
 CUE HammetPalaceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, HAMMET_PALACE_TO_HAMMET_PALACE_GROUNDS },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_ENTRANCE_ROOM_TO_WEST_WING, CONDITION_ALWAYS, SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_ENTRANCE_ROOM_TO_EAST_WING, CONDITION_ALWAYS, SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_ENTRANCE_ROOM_TO_LAYANAS_ROOM, CONDITION_ALWAYS, SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_ENTRANCE_ROOM_TO_WEST_WING,
+      CONDITION_ALWAYS, SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_ENTRANCE_ROOM_TO_EAST_WING,
+      CONDITION_ALWAYS, SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_ENTRANCE_ROOM_TO_LAYANAS_ROOM,
+      CONDITION_ALWAYS, SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },
     { CUE_EXIT, 5, CONDITION_ALWAYS, HAMMET_PALACE_ENTRANCE_ROOM_TO_LANDING },
     { CUE_EXIT, 6, CONDITION_ALWAYS, HAMMET_PALACE_WEST_WING_TO_ENTRANCE_ROOM },
     { CUE_EXIT, 7, CONDITION_ALWAYS, HAMMET_PALACE_EAST_WING_TO_ENTRANCE_ROOM },
     { CUE_EXIT, 8, CONDITION_ALWAYS, HAMMET_PALACE_EAST_WING_TO_PASSAGE_DOOR },
     { CUE_EXIT, 9, CONDITION_ALWAYS, HAMMET_PALACE_LAYANAS_ROOM_TO_ENTRANCE_ROOM },
     { CUE_EXIT, 10, CONDITION_ALWAYS, HAMMET_PALACE_PASSAGE_DOOR_TO_EAST_WING },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 11, CONDITION_ALWAYS, HAMMET_PALACE_TO_KALAY_TUNNEL_TREASURE_ROOM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 11, CONDITION_ALWAYS,
+      HAMMET_PALACE_TO_KALAY_TUNNEL_TREASURE_ROOM },
     { CUE_EXIT, 12, CONDITION_ALWAYS, HAMMET_PALACE_BEDROOM_TO_LANDING },
     { CUE_EXIT, 13, CONDITION_ALWAYS, HAMMET_PALACE_LANDING_TO_ENTRANCE_ROOM },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_LANDING_TO_BEDROOM, CONDITION_ALWAYS, SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },
-    { CUE_TALK, ACTOR_LAYANA, FLAG_KALAY_HEARD_HAMMET_HELD_IN_LUNPA, MSGNO(MsgHammetPalaceDodonpaIsAVeryShrewdMan) },
-    { CUE_TALK, ACTOR_LAYANA, FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS, SCRIPT_REF(scHammetPalaceLayanaScoldsLunpaVisit) },
-    { CUE_TALK, ACTOR_LAYANA, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceDodonpaPlansToUseHammetTo) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_LANDING_TO_BEDROOM, CONDITION_ALWAYS,
+      SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },
+    { CUE_TALK, ACTOR_LAYANA, FLAG_KALAY_HEARD_HAMMET_HELD_IN_LUNPA,
+      MSGNO(MsgHammetPalaceDodonpaIsAVeryShrewdMan) },
+    { CUE_TALK, ACTOR_LAYANA, FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS,
+      SCRIPT_REF(scHammetPalaceLayanaScoldsLunpaVisit) },
+    { CUE_TALK, ACTOR_LAYANA, FLAG_DODONPA_LOCKED_UP,
+      MSGNO(MsgHammetPalaceDodonpaPlansToUseHammetTo) },
     { CUE_TALK, ACTOR_LAYANA, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceNoOneInKalayKnowsHammet) },
     { CUE_TALK, ACTOR_HAMMET, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceTakeYourShamansRodAndSet) },
-    { CUE_TALK, ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceTheTownsfolkDontKnowAboutLord) },
-    { CUE_TALK, ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceIHearHammetWasSavedBy) },
-    { CUE_TALK, ACTOR_ASKING_IF_HAMMET_WILL_BE_RELEASED, FLAG_DODONPA_LOCKED_UP, SCRIPT_REF(scHammetPalaceAskWhetherHammetWillBeReleased) },
-    { CUE_TALK, ACTOR_ASKING_IF_HAMMET_WILL_BE_RELEASED, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceTheySayHammetsReturnIsSupposed) },
-    { CUE_TALK, ACTOR_LEFT_THE_PASSAGE_DOOR_OPEN, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceLayanaIsPuttingUpAStrong) },
-    { CUE_TALK, ACTOR_LEFT_THE_PASSAGE_DOOR_OPEN, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceILeftTheDoorToThe) },
-    { CUE_TALK, ACTOR_AFRAID_OF_DODONPAS_THUGS, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceMerchantsAreSupposedToBeProtected) },
-    { CUE_TALK, ACTOR_AFRAID_OF_DODONPAS_THUGS, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceIWonderIfAnyOfDodonpas) },
-    { CUE_TALK, ACTOR_ASKING_ABOUT_THE_SILK_TRADE, FLAG_DODONPA_LOCKED_UP, SCRIPT_REF(scHammetPalaceAskWhetherSilkTradeHasEnded) },
-    { CUE_TALK, ACTOR_ASKING_ABOUT_THE_SILK_TRADE, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceTheSecretPassageIsLockedBecause) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LAYANA, FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS, MSGNO(MsgHammetPalaceIsThisTheRightDecisionHammet) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LAYANA, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceIDontCareAboutTheMoney) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LAYANA, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceImSoHappyHammetMadeIt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HAMMET, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceLayanasWordsPainHerMoreThan) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceImSureTheVillagersWouldPanic) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceImSoRelievedHammetMadeIt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ASKING_IF_HAMMET_WILL_BE_RELEASED, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceEveryonesWorriedAboutLordHammetBut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ASKING_IF_HAMMET_WILL_BE_RELEASED, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceICantLetOnToThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEFT_THE_PASSAGE_DOOR_OPEN, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceLadyLayanaWasCryingAgainLast) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEFT_THE_PASSAGE_DOOR_OPEN, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceLayanaOrderedTheDoorToThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_AFRAID_OF_DODONPAS_THUGS, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceAndToThinkIAlmostWent) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_AFRAID_OF_DODONPAS_THUGS, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceWeWillNeverLetDodonpasHenchmen) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ASKING_ABOUT_THE_SILK_TRADE, FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceLordHammetIsALegendAmong) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ASKING_ABOUT_THE_SILK_TRADE, CONDITION_ALWAYS, MSGNO(MsgHammetPalaceTheKeyToTheSecretPassage) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_HAMMET_PALACE_WATER_JACKET_CHEST, FIND_ITEM(ITEM_WATER_JACKET) },
+    { CUE_TALK, ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK, FLAG_DODONPA_LOCKED_UP,
+      MSGNO(MsgHammetPalaceTheTownsfolkDontKnowAboutLord) },
+    { CUE_TALK, ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceIHearHammetWasSavedBy) },
+    { CUE_TALK, ACTOR_ASKING_IF_HAMMET_WILL_BE_RELEASED, FLAG_DODONPA_LOCKED_UP,
+      SCRIPT_REF(scHammetPalaceAskWhetherHammetWillBeReleased) },
+    { CUE_TALK, ACTOR_ASKING_IF_HAMMET_WILL_BE_RELEASED, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceTheySayHammetsReturnIsSupposed) },
+    { CUE_TALK, ACTOR_LEFT_THE_PASSAGE_DOOR_OPEN, FLAG_DODONPA_LOCKED_UP,
+      MSGNO(MsgHammetPalaceLayanaIsPuttingUpAStrong) },
+    { CUE_TALK, ACTOR_LEFT_THE_PASSAGE_DOOR_OPEN, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceILeftTheDoorToThe) },
+    { CUE_TALK, ACTOR_AFRAID_OF_DODONPAS_THUGS, FLAG_DODONPA_LOCKED_UP,
+      MSGNO(MsgHammetPalaceMerchantsAreSupposedToBeProtected) },
+    { CUE_TALK, ACTOR_AFRAID_OF_DODONPAS_THUGS, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceIWonderIfAnyOfDodonpas) },
+    { CUE_TALK, ACTOR_ASKING_ABOUT_THE_SILK_TRADE, FLAG_DODONPA_LOCKED_UP,
+      SCRIPT_REF(scHammetPalaceAskWhetherSilkTradeHasEnded) },
+    { CUE_TALK, ACTOR_ASKING_ABOUT_THE_SILK_TRADE, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceTheSecretPassageIsLockedBecause) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LAYANA,
+      FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS,
+      MSGNO(MsgHammetPalaceIsThisTheRightDecisionHammet) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LAYANA, FLAG_DODONPA_LOCKED_UP,
+      MSGNO(MsgHammetPalaceIDontCareAboutTheMoney) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LAYANA, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceImSoHappyHammetMadeIt) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HAMMET, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceLayanasWordsPainHerMoreThan) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK,
+      FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceImSureTheVillagersWouldPanic) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceImSoRelievedHammetMadeIt) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ASKING_IF_HAMMET_WILL_BE_RELEASED,
+      FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceEveryonesWorriedAboutLordHammetBut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ASKING_IF_HAMMET_WILL_BE_RELEASED,
+      CONDITION_ALWAYS, MSGNO(MsgHammetPalaceICantLetOnToThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEFT_THE_PASSAGE_DOOR_OPEN,
+      FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceLadyLayanaWasCryingAgainLast) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEFT_THE_PASSAGE_DOOR_OPEN, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceLayanaOrderedTheDoorToThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_AFRAID_OF_DODONPAS_THUGS, FLAG_DODONPA_LOCKED_UP,
+      MSGNO(MsgHammetPalaceAndToThinkIAlmostWent) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_AFRAID_OF_DODONPAS_THUGS, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceWeWillNeverLetDodonpasHenchmen) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ASKING_ABOUT_THE_SILK_TRADE,
+      FLAG_DODONPA_LOCKED_UP, MSGNO(MsgHammetPalaceLordHammetIsALegendAmong) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ASKING_ABOUT_THE_SILK_TRADE, CONDITION_ALWAYS,
+      MSGNO(MsgHammetPalaceTheKeyToTheSecretPassage) },
+    { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_HAMMET_PALACE_WATER_JACKET_CHEST,
+      FIND_ITEM(ITEM_WATER_JACKET) },
     { EXAMINE_CUE(EXAMINE_BARREL), 101, FLAG_HAMMET_PALACE_NUT_BARREL, FIND_ITEM(ITEM_NUT) },
-    { EXAMINE_CUE(EXAMINE_WARDROBE), 200, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgHammetPalaceTheresATurbanItsTheSymbol)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), 201, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgHammetPalaceTheresABookEntitledBusinessAnd)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), 202, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgHammetPalaceTheresABookEntitledTheGood)) },
+    { EXAMINE_CUE(EXAMINE_WARDROBE), 200, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgHammetPalaceTheresATurbanItsTheSymbol)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), 201, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgHammetPalaceTheresABookEntitledBusinessAnd)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), 202, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgHammetPalaceTheresABookEntitledTheGood)) },
     { CUE_TABLE_END },
 };
 // clang-format on

@@ -1,42 +1,54 @@
-// The sites of the three Colosso finals matches (Colosseum Final 1, 2 and 3): before Isaac runs,
-// Garet, Ivan and Mia each look around the stages on their own and choose where to cheer from, and
-// the guide at each stage describes it and offers a friend's cheering there.
+// Where Isaac's friends cheer from, shared by the three Colosso finals matches (Colosseum Final 1,
+// 2 and 3). On the tour each stage's guide names the stage, describes it if asked and offers a
+// friend's cheering there; the friend Isaac picks walks to the stage and leaves the party. Then, in
+// Lend a Hand, Garet, Ivan and Mia in turn are the party alone, starting where they chose to cheer,
+// until they use Psynergy on the stages or tell a stage's guide they are done; where they stand
+// then is kept as their place for the race.
 //
-// Each match scene defines its own two exits before including this file: COLOSSO_SOLO_TO_RACE, its
-// way from lending a hand to the race, and COLOSSO_SOLO_TO_COLOSSEUM, its way back out to the
-// Colosseum.
+// Its two exits are numbered alike in the three match scenes (COLOSSO_SOLO_EXIT in
+// scene/colosso_solo.h): COLOSSO_SOLO_TO_RACE, its way from lending a hand to the race, and
+// COLOSSO_SOLO_TO_COLOSSEUM, its way back out to the Colosseum.
 
 // Byte flags (eight flags each) holding where a friend cheers from: the metatile column at
 // COLOSSO_CHEER_COLUMN + 16 * character and the metatile row at COLOSSO_CHEER_ROW + 16 * character,
 // for Garet, Ivan and Mia.
-#define COLOSSO_CHEER_COLUMN          FLAG_AREA_TEMP_70
-#define COLOSSO_CHEER_ROW             FLAG_AREA_TEMP_78
+#define COLOSSO_CHEER_COLUMN          FLAG_AREA_TEMP(0x70)
+#define COLOSSO_CHEER_ROW             FLAG_AREA_TEMP(0x78)
 #define COLOSSO_CHEER_SLOT(character) ((character) << 4)
 
-// Map temp flags, by stage number: a friend cheers at the stage, and its description was heard.
+// Scene flags, by stage number: a friend cheers at the stage, and its description was heard.
 // When a friend cheers there, the guide says "Unfortunately, we have a full house."
-#define COLOSSO_STAGE_CHEERED         FLAG_SCENE_TEMP_00
-#define COLOSSO_STAGE_DESCRIBED       FLAG_SCENE_TEMP_08
+#define COLOSSO_STAGE_CHEERED         FLAG_SCENE_TEMP(0x00)
+#define COLOSSO_STAGE_DESCRIBED       FLAG_SCENE_TEMP(0x08)
+
+// The rows of the guide's choice (mnColossoMenuChoose), and what it returns when B cancels it.
+enum
+{
+    COLOSSO_MENU_DESCRIPTIONS,
+    COLOSSO_MENU_CHEER,
+    COLOSSO_MENU_NOTHING,
+    COLOSSO_MENU_CANCELLED = -1
+};
 
 // Puts Garet, Ivan and Mia back at the metatiles where they chose to cheer, at the centre of each
 // metatile.
 void scColossoPlaceFriendsAtCheeringSpots(void)
 {
     {
-        Sint32 x = syFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(GARET));
-        Sint32 y = syFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(GARET));
+        Sint32 x = scFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(GARET));
+        Sint32 y = scFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(GARET));
 
         fdActorSetPosFX(ACTOR_GARET, FIELD_METATILE_CENTER(x), FIELD_METATILE_CENTER(y));
     }
     {
-        Sint32 x = syFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(IVAN));
-        Sint32 y = syFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(IVAN));
+        Sint32 x = scFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(IVAN));
+        Sint32 y = scFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(IVAN));
 
         fdActorSetPosFX(ACTOR_IVAN, FIELD_METATILE_CENTER(x), FIELD_METATILE_CENTER(y));
     }
     {
-        Sint32 x = syFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(MIA));
-        Sint32 y = syFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(MIA));
+        Sint32 x = scFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(MIA));
+        Sint32 y = scFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(MIA));
 
         fdActorSetPosFX(ACTOR_MIA, FIELD_METATILE_CENTER(x), FIELD_METATILE_CENTER(y));
     }
@@ -44,7 +56,7 @@ void scColossoPlaceFriendsAtCheeringSpots(void)
 
 // Makes the character the only party member, the one the player moves and the camera follows, with
 // full HP and PP and no poison.
-void scColossoControlCharacterAlone(Sint32 id)
+void scColossoControlCharacterAlone(Sint32 character)
 {
     UNIT *unit;
 
@@ -53,10 +65,10 @@ void scColossoControlCharacterAlone(Sint32 id)
     gmPartyRemoveMember(IVAN);
     gmPartyRemoveMember(MIA);
     gmPartyRemoveMember(JENNA);
-    gmPartyAddMember(id);
-    MainRoutineStateWork.leaderActorId = id;
-    fdCameraFollowActor(id, 0);
-    unit         = gmUnitGet(id);
+    gmPartyAddMember(character);
+    MainRoutineStateWork.leaderActorId = character;
+    fdCameraFollowActor(character, 0);
+    unit         = gmUnitGet(character);
     unit->hp     = unit->hpMax;
     unit->pp     = unit->ppMax;
     unit->poison = 0;
@@ -67,21 +79,16 @@ void scColossoControlCharacterAlone(Sint32 id)
 // The cue each match scene raises for scColossoTakePlaceForMatch.
 #define COLOSSO_TAKE_PLACE_CUE 99
 
-// An event while a friend looks around the stages alone (the visit to lend a hand): when the
-// Psynergy request names that friend and FLAG_PSYNERGY_TARGET is set, raise COLOSSO_TAKE_PLACE_CUE.
+// An event while a friend has the stages alone in Lend a Hand: once they use Psynergy on something
+// it works on (FLAG_PSYNERGY_TARGET), raises COLOSSO_TAKE_PLACE_CUE, and their turn ends there.
 void scColossoRaiseTakePlaceOnPsynergy(void)
 {
-    FIELD_STATE *state     = FieldStateWork;
-    Sint32       selection = MainRoutineStateWork.leaderActorId;
+    FIELD_STATE *state    = FieldStateWork;
+    Sint32       friendId = MainRoutineStateWork.leaderActorId;
 
-    if (selection != 0 && (state->psynergy >> ACT_UNIT_SHIFT) == selection
+    if (friendId != 0 && (state->psynergy >> ACT_UNIT_SHIFT) == friendId
         && gmFlagGet(FLAG_PSYNERGY_TARGET) != 0)
-    {
-        Uint16 *raised = (Uint16 *)&state->raisedCue;
-        Sint32  cue    = COLOSSO_TAKE_PLACE_CUE;
-
-        *raised        = cue;
-    }
+        state->raisedCue = COLOSSO_TAKE_PLACE_CUE;
 }
 
 // COLOSSO_TAKE_PLACE_CUE: the nearest fair-haired young man level with or south of the friend calls
@@ -92,11 +99,12 @@ static void scColossoTakePlaceForMatch(void)
 {
     FIELD_STATE *state           = FieldStateWork;
     Sint32       speakerId       = ACTOR_FIRST_PLACED;
+    // The distances are whole pixels, so this first bound lets any young man south of the friend
+    // speak.
     FIXED        nearestDistance = toFIXED(16);
-    Sint32       supporterId     = MainRoutineStateWork.leaderActorId;
-    ACTOR       *supporter       = fdActorGetById(supporterId);
+    Sint32       friendId        = MainRoutineStateWork.leaderActorId;
+    ACTOR       *friendActor     = fdActorGetById(friendId);
     Sint32       actorId;
-    Sint32      *transition;
     Sint32       flagBase;
 
     fdScriptStart();
@@ -114,8 +122,8 @@ static void scColossoTakePlaceForMatch(void)
         if (actor != NULL && actor->spriteStorageKind == ACTOR_SPRITE_ONE
             && actor->sprite->entries[0]->animationId == SPRITE_YOUNG_MAN_WITH_FAIR_HAIR)
         {
-            Sint32 distanceX = (supporter->x.fixed - actor->x.fixed) / toFIXED(1);
-            Sint32 distanceZ = (supporter->z.fixed - actor->z.fixed) / toFIXED(1);
+            Sint32 distanceX = (friendActor->x.fixed - actor->x.fixed) / toFIXED(1);
+            Sint32 distanceZ = (friendActor->z.fixed - actor->z.fixed) / toFIXED(1);
 
             if (distanceZ <= 0)
             {
@@ -138,37 +146,32 @@ static void scColossoTakePlaceForMatch(void)
     // "The match is about to begin. Please take your places."
     fdScriptSetMessageId(MsgColossoMatchAboutBeginPleaseTake);
     fdScriptShowMessageAndWait(speakerId, 0);
-    transition             = &state->transition;
-    *transition            = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     state->transitionFrame = 15;
     fdScriptWait(20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    flagBase = COLOSSO_CHEER_SLOT(supporterId);
-    syFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_COLUMN, FIELD_METATILE(supporter->x.fixed));
-    {
-        Sint32 metatileRow = FIELD_METATILE(supporter->z.fixed);
-
-        syFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_ROW, metatileRow);
-    }
-    supporterId++;
-    if (supporterId > MIA)
+    flagBase = COLOSSO_CHEER_SLOT(friendId);
+    scFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_COLUMN, FIELD_METATILE(friendActor->x.fixed));
+    scFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_ROW, FIELD_METATILE(friendActor->z.fixed));
+    friendId++;
+    if (friendId > MIA)
     {
         syImportScriptSetExitRequest(COLOSSO_SOLO_TO_RACE);
         gmFlagSet(FLAG_KEEP_MUSIC_ONCE);
     }
     else
     {
-        scColossoControlCharacterAlone(supporterId);
+        scColossoControlCharacterAlone(friendId);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
-        *transition = 0;
+        state->transition = 0;
     }
     fdScriptEnd();
 }
 
 // A stage's guide, talking to a friend who looks around alone, asks whether they are done cheering.
-void scColossoAskDoneCheering(Sint32 id)
+void scColossoAskDoneCheering(Sint32 guideId)
 {
     FIELD_STATE *state;
     Sint32       friendId;
@@ -177,8 +180,9 @@ void scColossoAskDoneCheering(Sint32 id)
     Sint32       answer;
 
     state = FieldStateWork;
-    fdActorGetById(id);
-    fdActorGetById(id);
+    // DEAD: two lookups of the guide whose results nothing uses; the ROM keeps the calls.
+    fdActorGetById(guideId);
+    fdActorGetById(guideId);
     friendId = MainRoutineStateWork.leaderActorId;
     actor    = fdActorGetById(friendId);
     fdScriptStart();
@@ -186,21 +190,21 @@ void scColossoAskDoneCheering(Sint32 id)
     // "Then cheer as best you can!"
     msg = MsgColossoCheering;
     fdScriptSetMessageId(msg);
-    fdMessageShowAtActor(id, 0);
+    fdMessageShowAtActor(guideId, 0);
     FieldStateWork->choiceMsg   = MsgColossoCheeringChoices;
     FieldStateWork->choiceWidth = 4;
     answer                      = fdScriptAskYesNoWithActorAnimation(friendId, 0);
     if (answer == 0)
     {
         fdScriptSetMessageId(msg + 1);
-        fdScriptShowMessageAndWait(id, 0);
+        fdScriptShowMessageAndWait(guideId, 0);
         state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
         state->transitionFrame = 15;
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        syFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_COLUMN,
+        scFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_COLUMN,
                                FIELD_METATILE(actor->x.fixed));
-        syFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_ROW,
+        scFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_ROW,
                                FIELD_METATILE(actor->z.fixed));
         friendId++;
         if (friendId > MIA)
@@ -219,7 +223,7 @@ void scColossoAskDoneCheering(Sint32 id)
     else
     {
         fdScriptSetMessageId(msg + 2);
-        fdScriptShowMessageAndWait(id, 0);
+        fdScriptShowMessageAndWait(guideId, 0);
     }
     fdScriptEnd();
 }
@@ -269,12 +273,12 @@ static void scColossoAskDoneLookingAround(Sint32 actorId)
 // Forgets where Garet, Ivan and Mia cheer from.
 void scColossoClearCheeringSpots(void)
 {
-    syFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(GARET), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(GARET), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(IVAN), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(IVAN), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(MIA), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(MIA), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(GARET), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(GARET), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(IVAN), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(IVAN), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(MIA), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(MIA), 0);
 }
 
 // A stage's guide names the stage and decides what to do next. "This is stage N of the first finals
@@ -310,16 +314,16 @@ Sint32 scColossoGreetAtStage(Sint32 speaker, Sint32 stage)
     }
     if (gmFlagGet(stage + COLOSSO_STAGE_DESCRIBED) != 0)
     {
-        // Descriptions, Cheer or Nothing.
         choice = mnColossoMenuChoose(0);
-        if (choice == 1)
+        if (choice == COLOSSO_MENU_CHEER)
         {
             return COLOSSO_GUIDE_CHEER;
         }
-        if (choice == 2 || choice == -1)
+        if (choice == COLOSSO_MENU_NOTHING || choice == COLOSSO_MENU_CANCELLED)
         {
             return COLOSSO_GUIDE_NOTHING;
         }
+        // COLOSSO_MENU_DESCRIPTIONS, which is COLOSSO_GUIDE_DESCRIBE.
         return choice;
     }
     gmFlagSet(stage + COLOSSO_STAGE_DESCRIBED);
@@ -354,9 +358,10 @@ void scColossoRepeatStageNumber(Sint32 speaker, Sint32 stage)
     fdScriptShowMessageAndWait(speaker, 0);
 }
 
-// The guide at a stage, with the reply scColossoGreetAtStage returned: offer a friend's cheering at
-// the stage.
-void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
+// The guide at a stage, with the reply scColossoGreetAtStage returned, offers a friend's cheering
+// there. The friend chosen and the leader nod to each other, the guide steps aside and the friend
+// walks past him to the stage, theirs to cheer from.
+void scColossoOfferCheeringSpot(Sint32 reply, Sint32 guide, Sint32 stage)
 {
     ACTOR *actor;
     ACTOR *leader;
@@ -376,8 +381,9 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     actor  = fdActorGetById(guide);
     guideX = actor->x.part[0].integer;
     guideZ = actor->z.part[0].integer;
-    if (mode == COLOSSO_GUIDE_NOTHING)
+    if (reply == COLOSSO_GUIDE_NOTHING)
     {
+        // "If you know who you want to cheer you on, please let me know!"
         fdScriptSetMessageId(MsgColossoIfKnowWhoWantCheer);
         fdScriptShowMessage(guide, 0);
         return;
@@ -389,33 +395,40 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     }
     if (memberCount <= 1)
     {
+        // "All right, do your best!"
         fdScriptSetMessageId(MsgColossoDoYourBest);
         fdScriptShowMessage(guide, 0);
         return;
     }
     if (gmFlagGet(stage + COLOSSO_STAGE_CHEERED) != 0)
     {
+        // "Unfortunately, we have a full house. Please cheer somewhere else."
         fdScriptSetMessageId(MsgColossoUnfortunatelyWeHaveFullHouse);
         fdScriptShowMessage(guide, 0);
         return;
     }
-    if (mode == COLOSSO_GUIDE_CHEER)
+    if (reply == COLOSSO_GUIDE_CHEER)
     {
         answer = 0;
         sySynch(6);
     }
     else
     {
+        // "Would you like a friend to cheer for you here?"
         fdScriptSetMessageId(MsgColossoWouldLikeFriendCheerFor);
         fdScriptOpenMessage(guide, 0);
         answer = fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0);
     }
     if (answer != 0)
     {
+        // "If you know who you want to cheer you on, please let me know!"
         fdScriptSetMessageId(MsgColossoIfKnowWhoWantCheer);
         fdScriptShowMessage(guide, 0);
         return;
     }
+    // The chooser offers the party in its order, so the party is made again without Isaac for it,
+    // leaving only his friends to choose from, and then made again whole in its first order. The
+    // answer is always Yes (0) here, so the test before the first rebuilding always passes.
     if (answer < memberCount)
     {
         for (i = 0; i < memberCount; i++)
@@ -425,7 +438,7 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     }
     for (i = 0; i < memberCount; i++)
     {
-        if ((Sint8)members[i] != 0)
+        if ((Sint8)members[i] != ISAAC)
         {
             gmPartyAddMember((Sint8)members[i]);
         }
@@ -441,10 +454,12 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     }
     if (friendId == -1)
     {
+        // "If you know who you want to cheer you on, please let me know!"
         fdScriptSetMessageId(MsgColossoIfKnowWhoWantCheer);
         fdScriptShowMessage(guide, 0);
         return;
     }
+    // "Garet will cheer for you? This way, please."
     mnMessageArgumentPush(friendId, MESSAGE_ARGUMENT_ACTOR);
     fdScriptSetMessageId(MsgColossoIsaacWillCheerForWay);
     fdScriptShowMessage(guide, 0);
@@ -477,9 +492,9 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     gmFlagSet(stage + COLOSSO_STAGE_CHEERED);
     actor  = fdActorGetById(friendId);
     column = FIELD_METATILE(actor->x.fixed);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_COLUMN, column);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_COLUMN, column);
     row = FIELD_METATILE(actor->z.fixed);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_ROW, row);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_ROW, row);
 }
 
 #undef COLOSSO_CHEER_COLUMN

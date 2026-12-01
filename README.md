@@ -1,104 +1,36 @@
-# 🌋 The Alchemy Project
+# <img src="https://alchemy.pascalpixel.com/icon.svg" width="32" height="32" alt="The Alchemy project"> The Alchemy project
 
-The Alchemy Project reconstructs the complete source code of both Game Boy
-Advance Golden Sun games: ☀️ Golden Sun: The Broken Seal (`tbs`) and ⚓️ Golden
-Sun: The Lost Age (`tla`). Every edition across all six retail languages (`ja`,
-`en`, `de`, `es`, `fr`, and `it`) compiles byte-for-byte into the original
-cartridge from readable C, assembly, and editable assets.
+The Alchemy project is a reconstruction of the source code of
+[Golden Sun](<https://en.wikipedia.org/wiki/Golden_Sun_(video_game)>) (2001) and
+[Golden Sun: The Lost Age](https://en.wikipedia.org/wiki/Golden_Sun:_The_Lost_Age)
+(2002), developed by
+[Camelot Software Planning](https://en.wikipedia.org/wiki/Camelot_Software_Planning).
+The reconstruction was undertaken for the purpose of study, and is a 100%
+[matching decompilation](docs/tbs/glossary.md#matching-decompilation): each of
+the twelve retail editions compiles to a binary identical to its cartridge. The
+match is one of bytes; a small part of the source remains in assembly.
 
-Sprites and tilesets live as indexed PNGs. Dialogue lives in `.po` catalogs.
-Maps live as plain text `.tsv` tables, and music and sound effects live as MIDI
-and WAV files. You can read how every scene, battle, and menu works, or edit
-anything and build a working ROM in seconds.
+> Note: Both games remain commercially available, and the reconstruction is not
+> a substitute for them.
 
-## Documentation
+Documentation is provided [within this repository](games/README.md) and at
+[alchemy.pascalpixel.com](https://alchemy.pascalpixel.com). The method,
+findings, limitations, and build instructions are given in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-[![Alchemy's documentation on the interface: Isaac talks to Garet's sister in Vale, beside the guide's sidebar](https://alchemy.pascalpixel.com/docs.png)](https://alchemy.pascalpixel.com)
-
-Read the searchable documentation, rendered town and dungeon maps, and
-cross-linked C reference at
-**[alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)**.
-
-You can also browse the docs directly in this repository. Start at
-[`games/README.md`](games/README.md) (the site's homepage), jump straight into
-[`games/tbs/`](games/tbs/README.md) or [`games/tla/`](games/tla/README.md), or
-read the architecture guides under [`docs/`](docs).
-
-## Build
-
-**macOS**, with [Homebrew](https://brew.sh):
-
-```bash
-xcode-select --install
-brew install arm-none-eabi-binutils libpng
-```
-
-**Linux** (Debian or Ubuntu; install the equivalent packages on other distros):
-
-```bash
-sudo apt install build-essential binutils-arm-none-eabi git libpng-dev
-```
-
-**Windows:** run `wsl --install` in PowerShell, restart, open **Ubuntu**, and
-follow the Linux step inside it.
-
-Then clone the repository (including the `alchemy-gcc` compiler submodule) and
-build:
-
-```bash
-git clone --recurse-submodules https://github.com/PascalPixel/alchemy
-cd alchemy
-make
-```
-
-- `make` builds the pinned compilers once (into `tools/out/compilers/`), builds
-  all twelve editions into `out/<edition>/<edition>.gba`, and checks each ROM
-  against `rom.sha1`.
-- `make tbs-en` or `make tla-en` builds one edition (`tbs` or `tla`, followed by
-  `ja`, `en`, `de`, `es`, `fr`, or `it`). Run `make compare-tbs-en` to verify
-  its SHA-1 checksum at the same time.
-- `make test` runs the host tool unit tests and naming checks (`ags-check`). Run
-  `make help` to see every target.
-
-## Repository layout
-
-| Path                                      | Contents                                                                                                                    |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [`games/README.md`](games/README.md)      | Documentation homepage and entry point for [alchemy.pascalpixel.com](https://alchemy.pascalpixel.com)                       |
-| [`games/tbs/`](games/tbs/README.md)       | ☀️ **The Broken Seal:** source code, maps, sprites, audio, text, and build rules                                            |
-| [`games/tla/`](games/tla/README.md)       | ⚓️ **The Lost Age:** source code, maps, sprites, audio, text, and build rules                                               |
-| [`games/common/`](games/common/README.md) | Nintendo GBA SDK flash and MusicPlayer2000 (`m4a`) sound libraries ([SDK notes](games/common/sdk/README.md))                |
-| `docs/tbs/`, `docs/tla/`                  | Architecture guides, modding cookbooks, and glossaries for each game                                                        |
-| `tools/`                                  | Host asset compilers and checkers (`ags-graphics`, `ags-audio`, `ags-music`, `ags-text`, `ags-overlays`, `ags-check`, etc.) |
-
-## Contributing
-
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for
-matching guidelines, naming conventions, `BUGFIX` and `UBFIX` markers, and the
-`ags-check` verification standard.
+[![Alchemy’s documentation on the field menus: Isaac opens the menu in Vale, above a diagram of what opens each menu, beside the guide’s sidebar](https://alchemy.pascalpixel.com/docs.png)](https://alchemy.pascalpixel.com)
 
 ## Acknowledgements
 
-_Golden Sun_, its characters, music, art, and original code were made by Camelot
-Software Planning and published by Nintendo. Alchemy is an unofficial fan
-project; neither company is involved with it or endorses it.
+_Golden Sun_, its characters, music, art, and original code are the work of
+Camelot Software Planning and were published by Nintendo. The Alchemy project is
+unofficial; neither company is involved in it or endorses it.
 
-Alchemy builds on the following public work and references:
-
-- [pret](https://github.com/pret), whose decompilations set the standard, and
-  whose [agbcc](https://github.com/pret/agbcc) builds the games' sound and save
-  code.
-- [GBATEK](https://problemkaputt.de/gbatek.htm), nocash's hardware reference,
-  for GBA hardware names and ARM7TDMI timings.
-- [SGL](https://www.infochunk.com/saturn/segahtml_en/sgl/sglr/), Sega's engine
-  for the Saturn, whose names and layout the code follows.
-- Tarpman, Karathan, and Coaltergeist, for earlier public work identifying the
-  GCC 2.96 compiler snapshot and `-fcall-used-r4`.
-- [simonlindholm](https://github.com/simonlindholm), for
-  [decomp-permuter](https://github.com/simonlindholm/decomp-permuter), used to
-  find matching code.
-- Telago, whose GameFAQs walkthroughs of
-  [The Broken Seal](https://gamefaqs.gamespot.com/gba/468548-golden-sun/faqs/39216)
-  and
-  [The Lost Age](https://gamefaqs.gamespot.com/gba/561356-golden-sun-the-lost-age/faqs/44287)
-  gave many places their names.
+The project acknowledges its debt to [pret](https://github.com/pret), to
+[GBATEK](https://problemkaputt.de/gbatek.htm), to simonlindholm’s
+[decomp-permuter](https://github.com/simonlindholm/decomp-permuter), to Telago’s
+walkthroughs of
+[Golden Sun](https://gamefaqs.gamespot.com/gba/468548-golden-sun/faqs/39216) and
+[The Lost Age](https://gamefaqs.gamespot.com/gba/561356-golden-sun-the-lost-age/faqs/44287),
+and to Tarpman, Karathan, and Coaltergeist for earlier public work identifying
+the compiler.

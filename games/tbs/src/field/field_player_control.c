@@ -42,8 +42,8 @@
 // What a shortcut key's assignment requests: its top two bits.
 typedef enum FIELD_SHORTCUT_KIND
 {
-    FIELD_SHORTCUT_PSYNERGY = 0, // fieldState->psynergy, an ability
-    FIELD_SHORTCUT_ITEM     = 1  // fieldState->item
+    FIELD_SHORTCUT_PSYNERGY = 0, // FIELD_STATE.psynergy, an ability
+    FIELD_SHORTCUT_ITEM     = 1  // FIELD_STATE.item
 } FIELD_SHORTCUT_KIND;
 
 // A shortcut key's assignment: its kind in the top two bits, from this one, and its request id in
@@ -61,20 +61,17 @@ typedef enum FIELD_SHORTCUT_KIND
 typedef enum PLAYER_STEP_BLOCK
 {
     PLAYER_STEP_BLOCKED_BY_MAP   = 1, // every heading tried runs into the map
-    // A solid actor ahead, or one with no room to be pushed.
-    PLAYER_STEP_BLOCKED_BY_ACTOR = 2,
+    PLAYER_STEP_BLOCKED_BY_ACTOR = 2, // a solid actor ahead, or one with no room to be pushed
     PLAYER_STEP_BLOCKED          = 3, // either of the two
-    // No step, and none counted as blocked: the pad is not held, or a climb meets a wall.
-    PLAYER_STEP_STOPPED          = 4
+    PLAYER_STEP_STOPPED          = 4  // no step, not blocked: pad not held or climb hits a wall
 } PLAYER_STEP_BLOCK;
 
 // The footprints left in snow such as Imil's (FIELD_SPRITE_FOOTPRINT, footprints.png), and the
-// leader's userValue that asks for the pair next.
+// leader's footprintSide that asks for the pair next.
 typedef enum FOOTPRINT_ANIMATION
 {
     FOOTPRINT_ONE_FOOT  = 1, // one print, fading
-    // Two prints side by side, fading: laid first after a stop.
-    FOOTPRINT_BOTH_FEET = 2
+    FOOTPRINT_BOTH_FEET = 2  // Two prints side by side, fading: laid first after a stop
 } FOOTPRINT_ANIMATION;
 
 // Unused: stores value as a word in the actor's update function.
@@ -450,8 +447,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                 difference = -FIELD_BLOCKED_TURN_MAX;
             actor->facing += difference;
         }
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->scriptParameter = 0;
+        actor->footprintSide   = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -463,14 +460,14 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         actor->velocityX = 0;
         actor->velocityZ = 0;
         syVectorAddPolarOffset(speed, (Uint16)heading, (FIXED *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->scriptParameter != 0)
+            actor->scriptParameter--;
     }
 
     // Leave a footprint every 18 walking or 12 running ticks on maps that show them, alternating
-    // left and right; timer counts down the ticks to the next.
+    // left and right; scriptParameter counts down the ticks to the next.
     footprintAngle = (Uint16)angle;
-    if (((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints != 0 && actor->timer == 0
+    if (((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints != 0 && actor->scriptParameter == 0
         && collision == 0)
     {
         ACTOR *effect;
@@ -497,18 +494,18 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
             }
             // The first footprint after a stop is the pair and restarts the sides; each second one
             // faces a half turn round.
-            if (actor->userValue == FOOTPRINT_BOTH_FEET)
+            if (actor->footprintSide == FOOTPRINT_BOTH_FEET)
             {
                 fdSpriteStartAnimation(animation, FOOTPRINT_BOTH_FEET);
-                actor->userValue = collision;
+                actor->footprintSide = collision;
             }
-            if (actor->userValue != 0)
+            if (actor->footprintSide != 0)
                 effect->facing = DEGtoANG(180);
             if (movementAnimation == ANIM_LEADER_RUN)
-                actor->timer = FOOTPRINT_RUN_INTERVAL;
+                actor->scriptParameter = FOOTPRINT_RUN_INTERVAL;
             else
-                actor->timer = FOOTPRINT_WALK_INTERVAL;
-            actor->userValue ^= 1;
+                actor->scriptParameter = FOOTPRINT_WALK_INTERVAL;
+            actor->footprintSide ^= 1;
         }
     }
     fdCheckConfiguredKeys();
@@ -520,7 +517,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
 // and turns the World Map camera with the pad.
 Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
 {
-    FIELD_POS position;
+    FIELD_POS pos;
 #if WORLD_MAP_FIVE_PROBE_STEPS
     FIELD_POS testPosition;
     Sint16    angleOffsets[28];
@@ -574,12 +571,12 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
     else
     {
         collision = 0;
-        PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction, position);
+        PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction, pos);
         // Debug L walks anywhere.
         if (DebugMode == 0 || (PerData & KEY_L) == 0)
         {
 #if WORLD_MAP_FIVE_PROBE_STEPS
-            if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&position) == 0)
+            if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&pos) == 0)
             {
                 PROBE_FROM(
                     actor, WORLD_MAP_PROBE_RADIUS, direction + FIELD_PROBE_ANGLE, testPosition);
@@ -616,8 +613,8 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
             for (angleIndex = 0; angleIndex < count; angleIndex++)
             {
                 direction = angleOffsets[angleIndex];
-                PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction, position);
-                if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&position) != 0)
+                PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction, pos);
+                if (fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&pos) != 0)
                     continue;
                 PROBE_FROM(
                     actor, WORLD_MAP_PROBE_RADIUS, direction + FIELD_PROBE_ANGLE, testPosition);
@@ -641,7 +638,7 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
 #else
             PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), leftPosition);
             PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), rightPosition);
-            if ((fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&position)
+            if ((fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&pos)
                  | fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&leftPosition)
                  | fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&rightPosition))
                 != 0)
@@ -655,12 +652,12 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
                 for (angleIndex = 0; angleIndex < count; angleIndex++)
                 {
                     direction = angleOffsets[angleIndex];
-                    PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction, position);
+                    PROBE_FROM(actor, WORLD_MAP_PROBE_RADIUS, direction, pos);
                     PROBE_FROM(
                         actor, WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), leftPosition);
                     PROBE_FROM(
                         actor, WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), rightPosition);
-                    if ((fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&position)
+                    if ((fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&pos)
                          | fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&leftPosition)
                          | fdWorldMapIsWalkable((Sint32)actor, (WORLD_POS *)&rightPosition))
                         != 0)
@@ -704,20 +701,20 @@ update_actor:
                 difference = -FIELD_BLOCKED_TURN_MAX;
             actor->facing += difference;
         }
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->scriptParameter = 0;
+        actor->footprintSide   = FOOTPRINT_BOTH_FEET;
     }
     else
     {
-        fdActorSetMoveTarget(actor, position.x, position.y, position.z);
+        fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
         speed            = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
                            + syMulFX(actor->velocityZ, actor->velocityZ));
         // collision is 0 here: keep the speed, along the chosen heading.
         actor->velocityX = collision;
         actor->velocityZ = collision;
         syVectorAddPolarOffset(speed, (Uint16)angle, (FIXED *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->scriptParameter != 0)
+            actor->scriptParameter--;
     }
 
     // Turn the camera towards the pad's yaw by an eighth of the difference a tick, at most
@@ -752,7 +749,7 @@ update_actor:
         }
         // In shallow water a ripple follows every 10 ticks of walking: it lasts 30 ticks, takes no
         // motion flags, and its sprite, with no shadow, is drawn semi-transparent at priority 2.
-        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER && actor->timer == 0
+        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER && actor->scriptParameter == 0
             && collision == 0)
         {
             ripple =
@@ -770,7 +767,7 @@ update_actor:
                     rippleSprite->image.objectMode = OBJ_MODE_SEMI_TRANSPARENT;
                     rippleSprite->image.priority   = 2;
                 }
-                actor->timer = 10;
+                actor->scriptParameter = 10;
             }
         }
     }
@@ -779,8 +776,8 @@ update_actor:
     return 1;
 }
 
-// SC_KEY_COUNT: checks the configured keys (fdCheckConfiguredKeys). Returns 1.
-Sint32 fdCheckConfiguredKeysAndCount(ACTOR *actor)
+// SC_CHECK_KEYS: checks the configured keys (fdCheckConfiguredKeys). Returns 1.
+Sint32 fdActorScriptCheckKeys(ACTOR *actor)
 {
     fdCheckConfiguredKeys();
     actor->scriptCursor++;
@@ -791,7 +788,7 @@ Sint32 fdCheckConfiguredKeysAndCount(ACTOR *actor)
 // height (y) rather than its depth.
 Sint32 fdActorMoveByKeys(ACTOR *actor)
 {
-    FIELD_POS          position;
+    FIELD_POS          pos;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
     UNUSED Uint8       unused[68];
@@ -823,33 +820,33 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
                 animation = ANIM_LEADER_CLIMB;
         }
         collisionFlags = 0;
-        position.x     = 0;
-        position.y     = 0;
-        position.z     = 0;
-        syVectorAddPolarOffset(toFIXED(8), angle, (FIXED *)&position);
+        pos.x          = 0;
+        pos.y          = 0;
+        pos.z          = 0;
+        syVectorAddPolarOffset(toFIXED(8), angle, (FIXED *)&pos);
         // The step's depth becomes height: pad up climbs, pad down descends, and the actor's angle
         // becomes FACING_NORTH going up the map and FACING_SOUTH going down.
-        position.x += actor->x.fixed;
-        deltaZ      = position.z;
+        pos.x  += actor->x.fixed;
+        deltaZ  = pos.z;
         if (deltaZ < 0)
             actor->facing = FACING_NORTH;
         if (deltaZ > 0)
             actor->facing = FACING_SOUTH;
-        position.y = actor->y.fixed - position.z;
-        position.z = actor->z.fixed;
+        pos.y = actor->y.fixed - pos.z;
+        pos.z = actor->z.fixed;
         // The metatiles (16 pixels) under the actor and the step; a step into a metatile with
         // another metatile behavior is refused.
         sourceMetatile =
             &((MAP_GRID_METATILE *)
                   RamMapGridMetatileBuffer)[actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS)
-                                            + (position.z / toFIXED(MAPGRID_METATILE_PIXELS))
+                                            + (pos.z / toFIXED(MAPGRID_METATILE_PIXELS))
                                                   * MAPGRID_SIZE];
         destinationMetatile =
             &((MAP_GRID_METATILE *)
-                  RamMapGridMetatileBuffer)[position.x / toFIXED(MAPGRID_METATILE_PIXELS)
-                                            + (position.z / toFIXED(MAPGRID_METATILE_PIXELS))
+                  RamMapGridMetatileBuffer)[pos.x / toFIXED(MAPGRID_METATILE_PIXELS)
+                                            + (pos.z / toFIXED(MAPGRID_METATILE_PIXELS))
                                                   * MAPGRID_SIZE];
-        if (fdMapGridIsWallAt((WORLD_POS *)&position) != 0
+        if (fdMapGridIsWallAt((WORLD_POS *)&pos) != 0
             || sourceMetatile->behavior != destinationMetatile->behavior)
         {
             collisionFlags = PLAYER_STEP_STOPPED;
@@ -859,14 +856,13 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
         {
             // Climbing needs the ground a metatile further up to stand at least 16 pixels above the
             // actor; descending needs the ground at the step at least 8 pixels below it.
-            groundHeight =
-                fdMapGridGetTerrainHeight(actor->layer, position.x, position.z - toFIXED(16));
+            groundHeight = fdMapGridGetTerrainHeight(actor->layer, pos.x, pos.z - toFIXED(16));
             if (groundHeight - actor->y.fixed < toFIXED(16))
                 goto refused;
         }
         else if (PerData & KEY_DOWN)
         {
-            groundHeight = fdMapGridGetTerrainHeight(actor->layer, position.x, position.z);
+            groundHeight = fdMapGridGetTerrainHeight(actor->layer, pos.x, pos.z);
             if (groundHeight - actor->y.fixed > -toFIXED(8))
             {
             refused:
@@ -892,7 +888,7 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
     }
     else
     {
-        fdActorSetMoveTarget(actor, position.x, position.y, position.z);
+        fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
     }
     actor->scriptCursor++;
     return 1;

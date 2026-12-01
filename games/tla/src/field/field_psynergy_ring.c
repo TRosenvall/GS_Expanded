@@ -20,7 +20,7 @@
 // bands shimmer one after another.
 #define RING_BAND_COLOR(n)  (RING_PALETTE * PALETTE_COLORS + (n) * 4 + 3)
 // The arc the sparkles sweep, and the ring is drawn over, each tick: half a turn in 32 ticks, the
-// picture's lower half being its upper half turned round (ParchPictureTiles).
+// picture's lower half being its upper half turned round (RingPictureTiles).
 #define RING_ARC_STEP       (TRIG_TURN / 64)
 
 // The stages of drawing the Ring, 32, 32 and 16 ticks.
@@ -38,21 +38,26 @@ typedef enum RING_DRAW_PHASE
 // the per-tick event shows.
 typedef struct RING_STATE
 {
-    // the sparkle picture, then the motes', then the burst's
+    // The sparkle picture, then the motes', then the burst's.
     Uint8                   tiles[4096];
     EFFECT_SPR              sparkSprites[RING_SPARK_COUNT];
     FIELD_PSYNERGY_PARTICLE sparks[RING_SPARK_COUNT];
     // The motes, placed round the caster; the event draws the first 16.
     EFFECT_SPR              sprites[RING_MOTE_COUNT];
     FIELD_PSYNERGY_PARTICLE motes[RING_MOTE_COUNT];
-    Sint16                  entry; // the motes' VRAM cache entry
-    Uint16                  tile;  // the motes' first tile
-    // the event draws RING_CIRCLING_MOTES motes round the caster
+    // The motes' VRAM cache entry.
+    Sint16                  entry;
+    // The motes' first tile.
+    Uint16                  tile;
+    // The event draws RING_CIRCLING_MOTES motes round the caster.
     Sint8                   sparkling;
-    Sint8                   orbiting; // the ring sways round the caster as its time runs down
-    Sint8                   cycling;  // the event cycles BG and OBJ palette RING_PALETTE
+    // The ring sways round the caster as its time runs down.
+    Sint8                   orbiting;
+    // The event cycles BG and OBJ palette RING_PALETTE.
+    Sint8                   cycling;
     Uint8                   unused;
-    Uint16                  phase;    // the colour cycle's step
+    // The colour cycle's step.
+    Uint16                  phase;
 } RING_STATE;
 
 // Event of the Ring: its motes and colours each tick.
@@ -99,7 +104,7 @@ void fdPsynergyUpdateRing(void)
         blue  = sine * GLOW_BLUE_SWING;
         green = FIXEDtoINT(green) + GLOW_GREEN;
         blue  = FIXEDtoINT(blue) + GLOW_BLUE;
-        syIOWrite16(RGB(red, green, blue), &((Uint16 *)&BG_PLTT_COLOR(RING_PALETTE, 0))[i]);
+        IO_WRITE16(RGB(red, green, blue), &((Uint16 *)&BG_PLTT_COLOR(RING_PALETTE, 0))[i]);
         ((Uint16 *)&OBJ_PLTT_COLOR(RING_PALETTE, 0))[i] =
             ((Uint16 *)&BG_PLTT_COLOR(RING_PALETTE, 0))[i];
         if (++i < PALETTE_COLORS)
@@ -146,9 +151,9 @@ void fdPsynergyUpdateRing(void)
 }
 
 // The Ring: a ring of light is drawn round the caster among rising sparkles, then motes twinkle on
-// it as it sways; fdPsynergyUpdateRing keeps it for RING_TICKS ticks, then sound ABILITY_MAGNET |
-// ACT_PACKED ends it (fdPsynergyEndRing). Cast again while it lasts, it only starts its ticks
-// again.
+// it as it sways. fdPsynergyUpdateRing keeps it for RING_TICKS ticks, then casts it again without
+// PP (ABILITY_MAGNET | ACT_PACKED), and that cast ends it (fdPsynergyEndRing). Cast again by the
+// player while it lasts, it only starts its ticks again.
 void fdPsynergyRing(void)
 {
     RING_STATE *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof(RING_STATE));
@@ -206,7 +211,7 @@ void fdPsynergyRing(void)
 
         sySynch(1);
         syDMAXCopy(picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
-        syIOWrite16(BGCNT_SCREEN_BASE(4) | BGCNT_256_COLORS, &REG_BG0CNT);
+        IO_WRITE16(BGCNT_SCREEN_BASE(4) | BGCNT_256_COLORS, &REG_BG0CNT);
         syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
         entry = syVRAMCacheFindFreeEntry();
         tile  = syVRAMCacheLoad(entry, 256, state);
@@ -226,7 +231,7 @@ void fdPsynergyRing(void)
         state->phase            = 0;
         field->ringActive       = 1;
         field->ringTimerRunning = 1;
-        field->ringFrame        = 999;
+        field->ringFrame        = 999; // far longer than the drawing takes
         sySetEvent(fdPsynergyUpdateRing, EVENT_PASS_TICK);
         sySynch(1);
         state->cycling = 0;
@@ -370,7 +375,7 @@ void fdPsynergyEndRing(void)
     sySoundPlayStub(SE_MAP_TRANSITION);
     IWRAM_FILL_WORDS((void *)BG_SCREEN_BLOCK(4), 1280, WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
     syWindowLoadGraphics();
-    syIOWrite16(BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
     BgScrollWork[0].x     = 0;
     BgScrollWork[0].y     = 0;
     CpuLoadDisplayEnabled = 1;

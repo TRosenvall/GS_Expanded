@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_FIELD_SCREEN_TRANSITION_H
 #define ALCHEMY_FIELD_SCREEN_TRANSITION_H
 
-// What the field mode's parts share with the files that define their tables: the field effects'
+// What the field engine's parts share with the files that define their tables: the field effects'
 // scripts and colour curves, and the screen transitions' shapes and window values.
 
 #include "types.h"
@@ -52,7 +52,7 @@ extern Uint16           FieldEffectChannelCurveLight[];
 extern Uint16           FieldEffectChannelCurveContrast[];
 
 // The width of the bars of WINDOW_TRANSITION_BARS, by progress.
-extern const Uint8      ScreenTransitionNoiseWidths[];
+extern const Uint8      ScreenTransitionBarWidths[];
 // The wobble of the circle edge of WINDOW_TRANSITION_RIPPLE.
 extern const Sint8      ScreenTransitionEdgeOffsets[];
 // The window shape of each step of WINDOW_TRANSITION_SHAPE.

@@ -2,9 +2,6 @@
 // closing it, its maps, the battle background's darkening behind it, the targets' flash timers, and
 // lines. Part of battle_effect.c.
 
-#include "field/stubs.h"
-#include "battle/formations.h"
-
 // The form change's flashes, in the effect scratch, where Eclipse decodes its swirl texture.
 #define FLASHES                    ((PARTICLE *)EffectScratch)
 
@@ -46,6 +43,14 @@
 #define ECLIPSE_BREATH             172
 #define ECLIPSE_BREATH_FADE        204
 #define ECLIPSE_DRAGON_TICKS       220
+// While it bobs it also edges right, a quarter pixel a tick, until ECLIPSE_EDGE_RIGHT_END; glints
+// sparkle about the orb from ECLIPSE_GLINTS_START, the sky's first flicker. The breath throws it
+// back up and to the right, its motion damped until ECLIPSE_RECOIL_DAMPED_END, and after
+// ECLIPSE_RECOIL_PEAK it sinks back down and to the left.
+#define ECLIPSE_GLINTS_START       148
+#define ECLIPSE_EDGE_RIGHT_END     159
+#define ECLIPSE_RECOIL_PEAK        183
+#define ECLIPSE_RECOIL_DAMPED_END  205
 // The canvas fills that flicker the sky while the dragon gathers its breath and breathes, rows of
 // EclipseFillTicks and EclipseFillLevels.
 #define ECLIPSE_FILLS              17
@@ -117,7 +122,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     Uint8                   *canvas;
     BATTLE_EFFECT_STATE     *state;
     // LEFTOVER(frame): blit[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // * frame reserves and never touches; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE           blit[2];
     Sint32                   frame;
     Sint32                   savedScroll;
@@ -132,18 +137,18 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     FIXED                    baseY;
     Sint32                   velocityX;
     Sint32                   velocityY;
-    FIXED                    cx;
-    FIXED                    cy;
-    Uint32                   u;
+    FIXED                    orbX;
+    FIXED                    orbY;
+    Uint32                   jawsFrame;
     Sint32                   count;
     Sint32                   ring;
     Sint32                   shade;
     Sint32                   offset;
-    Uint8                   *cells;
+    Uint8                   *pictures;
     Sint32                   fade;
     Sint16                   list[UNIT_MAX];
-    FIXED                    place[4];
-    SCALE                    request;
+    FIXED                    place[4]; // a sprite's x, height, y and ground
+    SCALE                    dragonScale;
     MODEL_TEXTURE            texture;
     MODEL_TEXTURE            breathTexture;
     MODEL_TEXTURE            landingTexture;
@@ -181,10 +186,10 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             state->scrollStepY    = 0;
             sySetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_TICK);
             background->busy = 1;
-            cells            = syResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_TILES);
-            syWordsCopy((void *)OBJ_PLTT, cells, ECLIPSE_DRAGON_COLORS * 2);
-            cells += ECLIPSE_DRAGON_COLORS * 2;
-            syDecompressTaggedLZ(cells, MapGridMetatileBuffer);
+            pictures         = syResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_TILES);
+            syWordsCopy((void *)OBJ_PLTT, pictures, ECLIPSE_DRAGON_COLORS * 2);
+            pictures += ECLIPSE_DRAGON_COLORS * 2;
+            syDecompressTaggedLZ(pictures, MapGridMetatileBuffer);
             tiles = MapGridMetatileBuffer;
             for (i = 0; i != ECLIPSE_BODY_PICTURES; i++)
             {
@@ -195,10 +200,10 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 tiles += OBJ_32X32_8BPP_BYTES;
             }
             // The head's first picture; the rest stay decoded for its open jaws.
-            cells = syResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_HEAD_TILES);
-            syWordsCopy((void *)OBJ_PLTT, cells, ECLIPSE_DRAGON_COLORS * 2);
-            cells += ECLIPSE_DRAGON_COLORS * 2;
-            syDecompressTaggedLZ(cells, MapGridMetatileBuffer);
+            pictures = syResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_HEAD_TILES);
+            syWordsCopy((void *)OBJ_PLTT, pictures, ECLIPSE_DRAGON_COLORS * 2);
+            pictures += ECLIPSE_DRAGON_COLORS * 2;
+            syDecompressTaggedLZ(pictures, MapGridMetatileBuffer);
             object = btEffectSpriteCreateWithTiles(32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
             state->sprites[ECLIPSE_BODY_PICTURES] = object;
             object->image.priority                = 2;
@@ -274,19 +279,19 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     syWordsFill(canvas, CANVAS_VIEW_BYTES, EclipseFillLevels[i]);
                 }
             }
-            request   = EclipseDragonScale;
-            place[3]  = 0;
-            place[1]  = toFIXED(255);
-            baseX    += velocityX;
-            baseY    += velocityY;
+            dragonScale  = EclipseDragonScale;
+            place[3]     = 0;
+            place[1]     = toFIXED(255);
+            baseX       += velocityX;
+            baseY       += velocityY;
             if (frame >= ECLIPSE_BREATH)
             {
-                if (frame > 183)
+                if (frame > ECLIPSE_RECOIL_PEAK)
                 {
                     velocityX += -toFIXED(1) / 128;
                     velocityY += toFIXED(1) / 64;
                 }
-                if (frame <= 205)
+                if (frame <= ECLIPSE_RECOIL_DAMPED_END)
                 {
                     velocityX = velocityX * 54 / DAMPING_SCALE;
                     velocityY = velocityY * 54 / DAMPING_SCALE;
@@ -305,7 +310,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 if (frame >= ECLIPSE_BOB_START)
                 {
                     baseY += sySin((frame - ECLIPSE_BOB_START) << 9) << 2 >> 4;
-                    if (frame <= 159)
+                    if (frame <= ECLIPSE_EDGE_RIGHT_END)
                     {
                         baseX += toFIXED(1) / 4;
                     }
@@ -326,7 +331,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 if (place[2] <= toFIXED(200) - 1)
                 {
                     fdRenderApplyProjectedPlacementStub(
-                        state->sprites[i], place, (Sint32 *)&request, 0);
+                        state->sprites[i], place, (Sint32 *)&dragonScale, 0);
                 }
             }
             if (frame == ECLIPSE_JAWS_OPEN)
@@ -335,24 +340,26 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 state->fadeStep  = 0;
             }
             // The orb's place, which shifts left and down as it swells.
-            cx = baseX / 2 - ECLIPSE_ORB.variant * (toFIXED(1) / 8) + toFIXED(28);
-            cy = baseY + ECLIPSE_ORB.variant * (toFIXED(1) / 4) + toFIXED(56);
-            u  = frame - ECLIPSE_JAWS_OPEN;
-            if (u <= ECLIPSE_DRAGON_TICKS - ECLIPSE_JAWS_OPEN)
+            orbX      = baseX / 2 - ECLIPSE_ORB.variant * (toFIXED(1) / 8) + toFIXED(28);
+            orbY      = baseY + ECLIPSE_ORB.variant * (toFIXED(1) / 4) + toFIXED(56);
+            jawsFrame = frame - ECLIPSE_JAWS_OPEN;
+            if (jawsFrame <= ECLIPSE_DRAGON_TICKS - ECLIPSE_JAWS_OPEN)
             {
                 if (frame == ECLIPSE_JAWS_OPEN)
                 {
                     ECLIPSE_ORB.variant = 4;
                     ECLIPSE_ORB.x       = 0;
                     ECLIPSE_ORB.z       = 0;
-                    btEffectDrawShadedCircles(state->sheet, ECLIPSE_ORB.variant * 2, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(
+                        state->sheet, ECLIPSE_ORB.variant * 2, toFIXED(1));
                 }
                 if (frame >= ECLIPSE_BREATH)
                 {
                     if (frame == ECLIPSE_BREATH)
                     {
                         ECLIPSE_ORB.variant = ECLIPSE_ORB_BREATH;
-                        btEffectDrawShadedCircles(state->sheet, ECLIPSE_ORB_BREATH * 2, toFIXED(1));
+                        btEffectDrawShadedDiscQuarter(
+                            state->sheet, ECLIPSE_ORB_BREATH * 2, toFIXED(1));
                         velocityX = toFIXED(3);
                         velocityY = -toFIXED(3);
                     }
@@ -363,7 +370,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                         {
                             ECLIPSE_ORB.variant = 2;
                         }
-                        btEffectDrawShadedCircles(
+                        btEffectDrawShadedDiscQuarter(
                             state->sheet, ECLIPSE_ORB.variant * 2, toFIXED(1));
                     }
                 }
@@ -373,7 +380,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     velocityY += toFIXED(1) / 32;
                     if (++ECLIPSE_ORB.variant <= ECLIPSE_ORB_GATHERED)
                     {
-                        btEffectDrawShadedCircles(
+                        btEffectDrawShadedDiscQuarter(
                             state->sheet, ECLIPSE_ORB.variant * 2, toFIXED(1));
                     }
                     else
@@ -385,7 +392,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     Sint32 size = ECLIPSE_ORB.variant;
 
                     btCanvasBlitMirroredQuarters(
-                        state->sheet, FIXEDtoINT(cx), FIXEDtoINT(cy), size * 2);
+                        state->sheet, FIXEDtoINT(orbX), FIXEDtoINT(orbY), size * 2);
                 }
             }
             if (frame >= ECLIPSE_RAYS_START)
@@ -431,11 +438,9 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                         && state->particles[i].variant < LIGHT_RAY_TICKS)
                     {
                         syInitMatrix();
-                        {
-                            Sint32 x = toFIXED((i & 3) * 2) + toFIXED(2);
-                            Sint32 o = -toFIXED(64);
-                            syTranslate(cx + x + o, cy - INTtoFIXED((i & 3) + 2) + o, 0);
-                        }
+                        syTranslate(orbX + INTtoFIXED((i & 3) * 2 + 2) - toFIXED(64),
+                                    orbY - INTtoFIXED((i & 3) + 2) - toFIXED(64),
+                                    0);
                         syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
                         syRotZ(state->particles[i].x);
                         syScale(
@@ -450,9 +455,9 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 // As the jaws open a swirl turns in on the orb, shrinking and brightening.
                 if (frame >= ECLIPSE_JAWS_OPEN && frame < ECLIPSE_BREATH)
                 {
-                    Sint32 s   = toFIXED(4) - u * ECLIPSE_SWIRL_SHRINK;
+                    Sint32 s   = toFIXED(4) - jawsFrame * ECLIPSE_SWIRL_SHRINK;
 
-                    modelShade = u * 4 + MODEL_SHADE_INVISIBLE;
+                    modelShade = jawsFrame * 4 + MODEL_SHADE_INVISIBLE;
                     if (modelShade > BAND_SHADE_BRIGHTEST)
                     {
                         modelShade = BAND_SHADE_BRIGHTEST;
@@ -466,7 +471,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     model->mesh       = BattleEffectSquareMesh;
                     model->vertices   = verts;
                     syInitMatrix();
-                    syTranslate(cx - toFIXED(62), cy - toFIXED(66), 0);
+                    syTranslate(orbX - toFIXED(62), orbY - toFIXED(66), 0);
                     syScale(s >> 1, s, s);
                     syRotX(DEGtoANG(45));
                     syRotZ(TRIG_TURN * 5 / 32);
@@ -478,7 +483,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 if (frame >= ECLIPSE_BREATH && frame <= ECLIPSE_DRAGON_TICKS)
                 {
                     syInitMatrix();
-                    syTranslate(cx - toFIXED(62), cy - toFIXED(66), 0);
+                    syTranslate(orbX - toFIXED(62), orbY - toFIXED(66), 0);
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
                     syRotZ(TRIG_TURN * 5 / 32);
                     if (frame >= ECLIPSE_BREATH_FADE)
@@ -499,7 +504,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 syHeapRelease(verts);
             }
             // Glints sparkle about the orb, and then along the breath.
-            if (frame >= 148 && frame < ECLIPSE_DRAGON_TICKS)
+            if (frame >= ECLIPSE_GLINTS_START && frame < ECLIPSE_DRAGON_TICKS)
             {
                 for (j = 0; j != 4; j++)
                 {
@@ -511,19 +516,20 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     {
                         Sint32 size = ECLIPSE_ORB.variant * 2;
 
-                        x           = syRandom() % size + (FIXEDtoINT(cx)) - (size >> 1)
+                        x           = syRandom() % size + (FIXEDtoINT(orbX)) - (size >> 1)
                           - (BattleEffectGlintPictureWidths[t] >> 1);
-                        y = syRandom() % size + (FIXEDtoINT(cy)) - (size >> 1)
+                        y = syRandom() % size + (FIXEDtoINT(orbY)) - (size >> 1)
                           - (BattleEffectGlintPictureHeights[t] >> 1);
                     }
                     else
                     {
-                        Uint32 a = syRandom() & 63;
-                        Sint32 r = ECLIPSE_ORB.variant;
+                        Uint32 along  = syRandom() & 63;
+                        Sint32 radius = ECLIPSE_ORB.variant;
 
-                        x = (FIXEDtoINT(cx)) - (a >> 1) - (BattleEffectGlintPictureWidths[t] >> 1)
-                          + syRandom() % r - r / 2 - 8;
-                        y = a + (FIXEDtoINT(cy)) - (BattleEffectGlintPictureHeights[t] >> 1);
+                        x             = (FIXEDtoINT(orbX)) - (along >> 1)
+                          - (BattleEffectGlintPictureWidths[t] >> 1) + syRandom() % radius
+                          - radius / 2 - 8;
+                        y = along + (FIXEDtoINT(orbY)) - (BattleEffectGlintPictureHeights[t] >> 1);
                     }
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         EclipseGlintFlips[syRandom() & 3] | EFFECT_CLIP_BOUNDS,
@@ -550,7 +556,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     }
     fdActorShadowLoadTilesStub();
-    battle->arrowTiles = syVRAMCacheAllocateEntry(128);
+    battle->arrowTiles = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
     btEffectShowLivingTargets(state->args);
     for (i = 0; i != args->targetCount; i++)
     {
@@ -578,18 +584,20 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     for (i = 0; i != ECLIPSE_RAMP_SIZE; i++)
     {
-        Sint32 v = i / 2;
+        Sint32 level = i / 2;
 
-        if (v > CANVAS_LEVEL_BRIGHTEST)
+        if (level > CANVAS_LEVEL_BRIGHTEST)
         {
-            v = CANVAS_LEVEL_BRIGHTEST;
+            level = CANVAS_LEVEL_BRIGHTEST;
         }
         for (j = 0; j != ECLIPSE_RAMP_SIZE; j++)
         {
-            state->sheet[j * ECLIPSE_RAMP_SIZE + i] = v;
+            state->sheet[j * ECLIPSE_RAMP_SIZE + i] = level;
         }
     }
-    // The blast whites out the battlefield.
+    // The blast whites out the battlefield: its beam sweeps down from tick 16, it strikes at tick
+    // 18 with a crash, a white flash and 90 ticks of shaking, and from tick 40 the canvas
+    // brightens.
     fade = 0;
     for (frame = 0; frame != ECLIPSE_BLAST_TICKS; frame++)
     {
@@ -645,9 +653,9 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 }
                 if (frame <= 27)
                 {
-                    cells = state->sheet + ECLIPSE_BLAST_GLOW;
-                    btEffectDrawShadedCircles(cells, 96, toFIXED(1));
-                    btCanvasBlitMirroredQuarters(cells, FIXEDtoINT(q->x), FIXEDtoINT(q->y), 96);
+                    pictures = state->sheet + ECLIPSE_BLAST_GLOW;
+                    btEffectDrawShadedDiscQuarter(pictures, 96, toFIXED(1));
+                    btCanvasBlitMirroredQuarters(pictures, FIXEDtoINT(q->x), FIXEDtoINT(q->y), 96);
                 }
                 syInitMatrix();
                 syTranslate(q->x - toFIXED(63), q->y - toFIXED(64), 0);
@@ -661,23 +669,23 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             syHeapRelease(verts);
         }
         {
-            Sint32 r = 8;
+            Sint32 shake = 8;
 
             // DEAD: the blast ends before tick 110, so the shake stays at 8; the ROM keeps the
             // three compares.
             if (frame > 130)
             {
-                r = 2;
+                shake = 2;
             }
             else if (frame > 120)
             {
-                r = 4;
+                shake = 4;
             }
             else if (frame > 110)
             {
-                r = 6;
+                shake = 6;
             }
-            btCameraShake(r, r);
+            btCameraShake(shake, shake);
         }
         EFFECT_END_TICK(state);
     }
@@ -721,23 +729,23 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             }
             if (frame <= 6 && count == -1)
             {
-                Sint32 b = RGB_LEVEL_MAX - frame * 8;
-                Sint32 a = b;
-                Sint32 c = b;
+                Sint32 green = RGB_LEVEL_MAX - frame * 8;
+                Sint32 red   = green;
+                Sint32 blue  = green;
 
-                if (c < ECLIPSE_LANDING_RED)
+                if (blue < ECLIPSE_LANDING_RED)
                 {
-                    a = ECLIPSE_LANDING_RED;
+                    red = ECLIPSE_LANDING_RED;
                 }
-                if (c < ECLIPSE_LANDING_GREEN)
+                if (blue < ECLIPSE_LANDING_GREEN)
                 {
-                    b = ECLIPSE_LANDING_GREEN;
+                    green = ECLIPSE_LANDING_GREEN;
                 }
-                if (c < ECLIPSE_LANDING_BLUE)
+                if (blue < ECLIPSE_LANDING_BLUE)
                 {
-                    c = ECLIPSE_LANDING_BLUE;
+                    blue = ECLIPSE_LANDING_BLUE;
                 }
-                btPaletteBrightenSavedBattleBg(a, b, c);
+                btPaletteBrightenSavedBattleBg(red, green, blue);
             }
             if (frame > 17 || count > 0)
             {
@@ -752,30 +760,30 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             {
                 PARTICLE *q = EXTRA_PARTICLES
                             + ((frame * ECLIPSE_MOTES_A_TICK + i) & (ECLIPSE_MOTE_COUNT - 1));
-                Sint32 a     = 0;
-                Sint32 r     = 0;
+                Sint32 angle  = 0;
+                Sint32 radius = 0;
 
-                a            = syRandom();
-                r            = (syRandom() & 15) + frame * 2;
-                q->x         = sySin(a) * r + toFIXED(60);
-                q->y         = syCos(a) * r + toFIXED(60);
-                q->velocityX = 0;
-                q->velocityY = 0;
-                q->variant   = (syRandom() & 15) + 16;
+                angle         = syRandom();
+                radius        = (syRandom() & 15) + frame * 2;
+                q->x          = sySin(angle) * radius + toFIXED(60);
+                q->y          = syCos(angle) * radius + toFIXED(60);
+                q->velocityX  = 0;
+                q->velocityY  = 0;
+                q->variant    = (syRandom() & 15) + 16;
             }
             for (i = 0; i != ECLIPSE_MOTE_COUNT; i++)
             {
                 p = EXTRA_PARTICLES + i;
                 if (p->variant >= 0)
                 {
-                    Sint32 n = (p->variant >> 3) + 1;
+                    Sint32 size = (p->variant >> 3) + 1;
 
                     blit[0](canvas,
-                            sprites + BattleEffectMotePictures[n - 1],
-                            (FIXEDtoINT(p->x)) - n / 2,
-                            (FIXEDtoINT(p->y)) - n,
-                            n,
-                            n * 2);
+                            sprites + BattleEffectMotePictures[size - 1],
+                            (FIXEDtoINT(p->x)) - size / 2,
+                            (FIXEDtoINT(p->y)) - size,
+                            size,
+                            size * 2);
                     btParticleAdvanceWithGravity2D(p, 60, -toFIXED(1) / 4);
                     p->variant--;
                 }
@@ -883,20 +891,20 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             // Four rings of flame spread from the dome one after another, fading in and out.
             for (i = 0; i != 4; i++)
             {
-                Sint32 t = frame + 24 - i * 6;
+                Sint32 age = frame + 24 - i * 6;
 
-                if (t >= 0 && t < ECLIPSE_RING_TICKS)
+                if (age >= 0 && age < ECLIPSE_RING_TICKS)
                 {
-                    Sint32 s = EclipseRingGrowth[i] * t * (toFIXED(1) / 64) + toFIXED(0.25);
+                    Sint32 s = EclipseRingGrowth[i] * age * (toFIXED(1) / 64) + toFIXED(0.25);
 
                     shade    = 0;
-                    if (t < ECLIPSE_RING_FADE_IN)
+                    if (age < ECLIPSE_RING_FADE_IN)
                     {
-                        shade = t * 4 + MODEL_SHADE_INVISIBLE;
+                        shade = age * 4 + MODEL_SHADE_INVISIBLE;
                     }
-                    if (t > ECLIPSE_RING_FADE_OUT)
+                    if (age > ECLIPSE_RING_FADE_OUT)
                     {
-                        shade = (ECLIPSE_RING_FADE_OUT - t) * 4;
+                        shade = (ECLIPSE_RING_FADE_OUT - age) * 4;
                     }
                     model->shade = shade;
                     syInitMatrix();
@@ -962,6 +970,9 @@ UNUSED void btEffectNoOperationB(void)
 #define FLASH_PICTURE_TICKS      3
 // The glow's largest radius: it widens a pixel a tick from 8.
 #define FORM_CHANGE_GLOW_RADIUS  64
+// How long the change plays; after the last form it runs on while the screen whitens.
+#define FORM_CHANGE_TICKS        76
+#define FORM_CHANGE_FINALE_TICKS 100
 // The level the last form's change fills the canvas with after each copy, as the screen whitens.
 #define FORM_CHANGE_FINALE_LEVEL 16
 // How far the columns lean.
@@ -1001,10 +1012,9 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
     state->fadeFrame = BACKGROUND_DARKEN_TICKS;
     state->fadeStep  = 0;
 
-    // The last form's change runs on while the screen whitens.
-    ticks            = 100;
+    ticks            = FORM_CHANGE_FINALE_TICKS;
     if (kind != FORMATION_DOOM_DRAGON_C)
-        ticks = 76;
+        ticks = FORM_CHANGE_TICKS;
     for (frame = 0; frame != ticks; frame++)
     {
         index = (frame - FORM_CHANGE_BURST) * 2;
@@ -1144,9 +1154,9 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
             FIXED         cy = toFIXED(center.y);
             RENDER_MODEL *model;
             void         *corners;
-            Sint32        bias;
+            Sint32        shade;
 
-            // The glow widens until it reaches FORM_CHANGE_GLOW_RADIUS.
+            // The glow widens until it reaches FORM_CHANGE_GLOW_RADIUS, and shows until tick 64.
             if (frame <= 63)
             {
                 Sint32 size   = FORM_CHANGE_GLOW_RADIUS * 2;
@@ -1155,7 +1165,7 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
                 if (radius <= FORM_CHANGE_GLOW_RADIUS)
                 {
                     size = radius * 2;
-                    btEffectDrawShadedCircles(RamMapMetatileBuffer, size, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(RamMapMetatileBuffer, size, toFIXED(1));
                 }
                 btCanvasBlitMirroredQuarters(
                     RamMapMetatileBuffer, FIXEDtoINT(cx), FIXEDtoINT(cy), size);
@@ -1180,8 +1190,8 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
             corners           = syHeapAllocateEWRAM(512);
             model             = btRenderAllocateModelList(1);
             texture.logWidth  = 5;
-            bias              = 0;
-            model->shade      = bias;
+            shade             = 0;
+            model->shade      = shade;
             texture.logHeight = 2;
             texture.pixels    = state->sheet + FORM_CHANGE_GLOW_BAND;
             model->kind       = MODEL_SHADED_ADDITIVE;
@@ -1231,15 +1241,15 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
                 model->scrollV = (frame * 8 + i * 32) & TEXTURE_SCROLL_MASK;
                 if (frame > start)
                 {
-                    bias = (start - frame) * 8 + 56;
-                    if (bias > BAND_SHADE_BRIGHTEST)
-                        bias = BAND_SHADE_BRIGHTEST;
-                    if (bias > MODEL_SHADE_INVISIBLE)
+                    shade = (start - frame) * 8 + 56;
+                    if (shade > BAND_SHADE_BRIGHTEST)
+                        shade = BAND_SHADE_BRIGHTEST;
+                    if (shade > MODEL_SHADE_INVISIBLE)
                     {
                         Sint32 growth =
                             (frame - start) * FormChangeWaveGrowth[i] * 2000 + toFIXED(1) / 4;
 
-                        model->shade = bias;
+                        model->shade = shade;
                         syInitMatrix();
                         syTranslate(INTtoFIXED(center.x / 2 - 60), toFIXED(32), 0);
                         syScale(
@@ -1513,7 +1523,7 @@ void btEffectApplyBg2Reference(void)
 }
 
 // Darkens the battle background a step each tick while the canvas is open, so the effect stands
-// out, for as many ticks as fadeTicks says.
+// out, for as many ticks as fadeFrame says.
 void btEffectDarkenBackgroundStep(void)
 {
     BATTLE_EFFECT_STATE *state = RamHeapSlots->battleEffect;
@@ -1551,7 +1561,7 @@ void btEffectCountDownBattlerTints(void)
     Sint32               actorIndex;
 
     state = RamHeapSlots->battleEffect;
-    for (actorIndex = 0; actorIndex != 8; actorIndex += 1)
+    for (actorIndex = 0; actorIndex != ARRAY_COUNT(state->actorTimers); actorIndex += 1)
     {
         if (state->actorTimers[actorIndex] != 0)
         {
@@ -1583,17 +1593,17 @@ void btEffectSetupCanvasWindows(void)
 // Opens the canvas layer over the battle, darkening the battle background behind it.
 void btEffectStartCanvasLayer(Sint32 bgControl)
 {
-    BATTLE_EFFECT_STATE     *state   = RamHeapSlots->battleEffect;
-    BATTLE_STATE            *battle  = RamHeapSlots->battleState;
-    void                    *canvas  = RamHeapSlots->battleCanvas;
-    BATTLE_BACKGROUND_STATE *display = RamHeapSlots->battleBg;
+    BATTLE_EFFECT_STATE     *state      = RamHeapSlots->battleEffect;
+    BATTLE_STATE            *battle     = RamHeapSlots->battleState;
+    void                    *canvas     = RamHeapSlots->battleCanvas;
+    BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
     Sint32                   row;
     Sint32                   column;
     Sint32                   offset;
 
     btEffectConfigureEffectDisplay();
     btEffectClearTintTimers();
-    display->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
     sySynch(1);
     REG_BLDCNT = 0;
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
@@ -1620,7 +1630,7 @@ void btEffectStartCanvasLayer(Sint32 bgControl)
                             | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
     btCameraSetViewStub(0, 0, 0, BATTLE_ZOOM_NORMAL);
-    display->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
     sySynch(1);
 
     btEffectSetupCanvasWindows();
@@ -1647,16 +1657,16 @@ void btEffectStartCanvasLayer(Sint32 bgControl)
 // battle background's saved colours put back before it darkens; nothing calls it.
 UNUSED void btEffectOpenCanvasLayer(Sint32 bgControl)
 {
-    BATTLE_EFFECT_STATE     *state   = RamHeapSlots->battleEffect;
-    BATTLE_STATE            *battle  = RamHeapSlots->battleState;
-    void                    *canvas  = RamHeapSlots->battleCanvas;
-    BATTLE_BACKGROUND_STATE *display = RamHeapSlots->battleBg;
+    BATTLE_EFFECT_STATE     *state      = RamHeapSlots->battleEffect;
+    BATTLE_STATE            *battle     = RamHeapSlots->battleState;
+    void                    *canvas     = RamHeapSlots->battleCanvas;
+    BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
     Sint32                   row;
     Sint32                   column;
     Sint32                   offset;
 
     btEffectClearTintTimers();
-    display->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
     sySynch(1);
     REG_BLDCNT = 0;
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
@@ -1680,7 +1690,7 @@ UNUSED void btEffectOpenCanvasLayer(Sint32 bgControl)
                             | DISPCNT_OBJ_ON,
                         IO_WRITE_HALFWORD);
     btCameraSetViewStub(0, 0, 0, BATTLE_ZOOM_NORMAL);
-    display->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
     sySynch(1);
 
     btEffectSetupCanvasWindows();
@@ -1801,11 +1811,11 @@ void btEffectEndCanvasLayer(void)
 void btEffectHideBg1AndRestoreBackdrop(void)
 {
     BATTLE_STATE *battle;
-    Sint32       *flag;
+    Sint32       *scrollMode;
 
-    flag   = &(RamHeapSlots->battleBg)->bg1ScrollMode;
-    battle = RamHeapSlots->battleState;
-    *flag  = BATTLE_BACKGROUND_FIXED;
+    scrollMode  = &(RamHeapSlots->battleBg)->bg1ScrollMode;
+    battle      = RamHeapSlots->battleState;
+    *scrollMode = BATTLE_BACKGROUND_FIXED;
     syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
                           DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG2_ON
                               | DISPCNT_OBJ_ON);
@@ -1829,17 +1839,17 @@ void btEffectHideBg1AndRestoreBackdrop(void)
 // Shows the canvas on BG1 instead of BG2, at its own size.
 void btEffectSetupCanvasTileMap(void)
 {
-    void                    *canvas = RamHeapSlots->battleCanvas;
-    BATTLE_STATE            *screen = RamHeapSlots->battleState;
-    BATTLE_BACKGROUND_STATE *layer  = RamHeapSlots->battleBg;
+    void                    *canvas     = RamHeapSlots->battleCanvas;
+    BATTLE_STATE            *battle     = RamHeapSlots->battleState;
+    BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
     Sint32                   row;
     Sint32                   column;
     Sint32                   byteOffset;
 
     btEffectClearTintTimers();
-    btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, screen->bg, 0);
-    BgScrollWork[1].y    = BATTLE_BACKGROUND_SCROLL_Y;
-    layer->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
+    btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, 0);
+    BgScrollWork[1].y         = BATTLE_BACKGROUND_SCROLL_Y;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
     // A blank tile, then the rows above the canvas, from the first one BG1 shows, which show
     // nothing.
     syWordsClear(BG_CHAR_BLOCK(0) + CANVAS_BG1_BLANK_TILE * TILE_SIZE_8BPP, TILE_SIZE_8BPP);

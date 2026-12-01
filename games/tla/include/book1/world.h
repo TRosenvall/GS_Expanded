@@ -6,7 +6,7 @@
 
 #include "b1_world.h"
 #include "field/world_map_encounter_rules.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 // Book 1's graphics sets, in the order of The Lost Age's WorldMapGraphicsResources: the green
 // lands, the snowfield, and two rows no region of Book 1's world picks.

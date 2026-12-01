@@ -2,68 +2,55 @@
 // onto, and the four floors of the climb that ends in the Lighthouse Aerie at the top
 // (venus_lighthouse_aerie.c).
 //
-// Each scene has its own entrance, actor placement and cue tables (VenusLighthouseGroundFloor's
-// entrances are the fallback table). All share one exit table. scInit redraws each scene's puzzles
-// as their flags left them, case by entrance. Inside, only the actors of the room entered are
+// Each scene has its own entrances, actor placements and cues (VenusLighthouseGroundFloor's
+// entrances are the fallback table), and all six share one exit table. scInit redraws each scene's
+// puzzles as their flags left them, by entrance. Inside, only the actors of the room entered are
 // placed (CONDITION_IN_VIEW).
 //
-// - Venus Lighthouse Entry (SceneIdVenusLighthouseEntry), outside. The
-//   scholars and Babi's soldiers the wanderers attacked lie hurt and say
-// what they saw. A soldier who tells of the attack flickers and vanishes
-//       (FLAG_VENUS_LIGHTHOUSE_ATTACK_TOLD), and his spot no longer answers a
-//       search. VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR, the
-// open door, leads in.
-// - Venus Lighthouse (SceneIdVenusLighthouseGroundFloor, named by an area
-//   rule of its own), the floor behind the front door, with three scholars.
-// The great statue (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GREAT_STATUE) opens
-// one  of two paths (FLAG_VENUS_LIGHTHOUSE_FIRST_PATH or _SECOND_PATH). The
-// first time the tick counter's parity picks the path, and each later
-//       search switches it. The statue lights the open path in gold lines
-// between the floor lamps before it, where a small model of the lighthouse stands
-// (VenusMiniatureLighthouseScript). The Tunnel Ruins under Babi Lighthouse redraw their ways to
-// match (tunnel_ruins.c), and they lead up into
-//       VenusLighthouseFirstFloor. The reliefs
-// (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF) are read, and Reveal
-// shows  a hidden path in two places. Move or a push brings a grey block up
-// against a wall (FLAG_VENUS_LIGHTHOUSE_PILLAR_AT_WALL), and Carry, from the Carry Stone in one of
-// the floor's chests, sets it down beyond (FLAG_VENUS_LIGHTHOUSE_PILLAR_CARRIED). In the room of
-// the lady statue,  a band of lightning crackles across the floor south of her and throws  back
-// whoever walks into it, until Move slides her onto the floor switch  in
-// front of her. Standing on the switch presses it only while he stays.
-// - Venus Lighthouse (SceneIdVenusLighthouseFirstFloor), where the Tunnel
-//   Ruins come up
-//   (VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_TUNNEL_RUINS_LADY_STATUES). A wide
-//   slide of flowing sand carries the party south down its big room, and a
-//   hole drops the leader into the room below.
-//   Three capped pillars are Moved or pushed. Two pillars by a gap are
-//   carried across it, or dropped through the floor. A chest holds the
-// Thunder Crown, and a Psynergy Stone lies here.
-// - Venus Lighthouse (SceneIdVenusLighthouseSecondFloor). A sparkling
-//   passage takes the leader through in a trail of sparks. A floor switch
-//   slides a wall aside in a cloud of dust the first time
-//   (FLAG_VENUS_LIGHTHOUSE_WALL_MOVED). A pillar Moved or pushed into its
-//   socket sinks, and a light runs from the lady statue along the gold
-// track over it to open the gate (FLAG_VENUS_LIGHTHOUSE_GATE_OPEN).
-// - Venus Lighthouse (SceneIdVenusLighthouseThirdFloor). Three more
-//   sparkling passages, slides of flowing sand, and three pillars carrying
-//   pieces of track that sink into four sockets. With all three sunk two
-//   lights run from the statue, and when the track leads one to the gate it
-//   opens (FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN, with
-//   FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY or
-//   FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY for where the pillars
-// stand). A chest holds Dragon Scales.
-// - Venus Lighthouse (SceneIdVenusLighthouseFourthFloor). A maze of sand
-//   flowing north, south, west and east carries the party each way. A west
-// and an east floor switch slide their walls aside
-//       (FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED and _EAST_WALL_MOVED, which
-//       VenusLighthouseThirdFloor also redraws). Carry sets down four floating
-//       pillars on two balance platforms that sink and rise to their weight
-//       (BalancePlatformHeights). Four pillars carrying track sink into
-//       eight sockets, and the lights run on to the pillar room's gate
-//       (FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN). A chest holds the Gaia Blade,
-//       and a Psynergy Stone lies here. A passage raises the leader on a
-//       platform in rising sparkles to the Lighthouse Aerie
-//       (VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE).
+// - Venus Lighthouse Entry (SceneIdVenusLighthouseEntry), outside. The scholars and Babi's soldiers
+//   the wanderers attacked lie hurt and say what they saw. A soldier who tells of the attack
+//   flickers and vanishes (FLAG_VENUS_LIGHTHOUSE_ATTACK_TOLD), and his spot no longer answers a
+//   search. The open door (VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR) leads in.
+// - Venus Lighthouse (SceneIdVenusLighthouseGroundFloor, named by an area rule of its own), the
+//   floor behind the front door, with three scholars. The great statue
+//   (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GREAT_STATUE) opens one of two paths
+//   (FLAG_VENUS_LIGHTHOUSE_FIRST_PATH or _SECOND_PATH): the first time the tick counter's parity
+//   picks the path, and each later search switches it. The statue lights the open path in gold
+//   lines between the floor lamps before it, where a small model of the lighthouse stands
+//   (VenusMiniatureLighthouseScript), and the Tunnel Ruins under Babi Lighthouse redraw their ways
+//   to match (tunnel_ruins.c); they lead up into VenusLighthouseFirstFloor. The reliefs
+//   (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF) are read, and Reveal shows a hidden way in
+//   two places. Move or a push brings a grey spiral-marked pillar, the block of Garet's words, up
+//   against a wall (FLAG_VENUS_LIGHTHOUSE_PILLAR_AT_WALL), and Carry, from the Carry Stone in one
+//   of the floor's chests, sets it down beyond (FLAG_VENUS_LIGHTHOUSE_PILLAR_CARRIED). In the room
+//   of the lady statue a band of lightning crackles across the floor south of her and throws back
+//   whoever walks into it, until Move slides her onto the floor switch in front of her. Standing on
+//   the switch holds it down only while Isaac stays there.
+// - Venus Lighthouse (SceneIdVenusLighthouseFirstFloor), where the Tunnel Ruins come up
+//   (VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_TUNNEL_RUINS_LADY_STATUES). A wide slide of flowing sand
+//   carries the party south down its big room, and a hole drops the leader into the room below.
+//   Three capped pillars are Moved or pushed. Two pillars by a gap are carried across it, or
+//   dropped through the floor. A chest holds the Thunder Crown, and a Psynergy Stone lies here.
+// - Venus Lighthouse (SceneIdVenusLighthouseSecondFloor). A sparkling passage takes the leader
+//   through in a trail of sparks. A floor switch slides a wall aside in a cloud of dust the first
+//   time (FLAG_VENUS_LIGHTHOUSE_WALL_MOVED). A pillar Moved or pushed into its socket sinks, and a
+//   light runs from the lady statue along the gold track over it to open the gate
+//   (FLAG_VENUS_LIGHTHOUSE_GATE_OPEN).
+// - Venus Lighthouse (SceneIdVenusLighthouseThirdFloor). Three more sparkling passages, slides of
+//   flowing sand, and three pillars carrying pieces of track that sink into four sockets. With all
+//   three sunk two lights run from the statue, and when the track leads one to the gate it opens
+//   (FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN, with
+//   FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY or FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY
+//   for where the pillars stand). A chest holds Dragon Scales.
+// - Venus Lighthouse (SceneIdVenusLighthouseFourthFloor). A maze of sand flowing north, south, west
+//   and east carries the party each way. A west and an east floor switch slide their walls aside
+//   (FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED and _EAST_WALL_MOVED, which VenusLighthouseThirdFloor
+//   also redraws). Carry sets down four floating pillars on two balance platforms that sink and
+//   rise to their weight (BalancePlatformHeights). Four pillars carrying track sink into eight
+//   sockets, and the lights run on to the pillar room's gate
+//   (FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN). A chest holds the Gaia Blade, and a Psynergy Stone
+//   lies here. A passage raises the leader on a platform in rising sparkles to the Lighthouse Aerie
+//   (VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE).
 //
 // Locked doors stand on the second floor and above
 // (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR).
@@ -83,7 +70,7 @@
 #include "debug/debug.h"
 #include "field/script_inline.h"
 #include "field/ground_mask.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/actor_step.h"
 #include "scene/field_effect_spawn.h"
@@ -94,72 +81,74 @@ extern SWITCH_METATILE VenusThirdFloorSockets[];
 extern Uint32          BalancePlatformHeights[];
 extern SWITCH_METATILE VenusFourthFloorSockets[];
 
+extern Uint8           VenusTracksMovingWest[];
+extern Uint8           VenusTracksMovingEast[];
+extern Uint8           VenusTracksMovingNorth[];
+extern Uint8           VenusTracksMovingSouth[];
+extern Sint32          VenusLeaderShockedScript[];
+extern Sint32          GlintTwinkleScript[];
+extern Sint32          VenusSecondFloorLightToGate[];
+extern Sint32          VenusThirdFloorLightToNortheast[];
+extern Sint32          VenusThirdFloorLightToSoutheast[];
+extern Sint32          VenusLightGoesOut[];
+extern Sint32          VenusFourthFloorLightFromStatue[];
+extern Sint32          VenusFourthFloorLightToSoutheast[];
+extern Sint32          VenusFourthFloorLightToSouthwest[];
+extern Uint16          VenusSecondFloorGateMetatiles[];
+extern Uint16          VenusThirdFloorGateMetatiles[];
+extern Uint16          VenusFourthFloorGateMetatiles[];
+extern SCENE_ENTRANCE  VenusLighthouseEntryEntrances[];
+extern SCENE_ENTRANCE  VenusLighthouseEntrancesOther[];
+extern SCENE_ENTRANCE  VenusLighthouseFirstFloorEntrances[];
+extern SCENE_ENTRANCE  VenusLighthouseSecondFloorEntrances[];
+extern SCENE_ENTRANCE  VenusLighthouseThirdFloorEntrances[];
+extern SCENE_ENTRANCE  VenusLighthouseFourthFloorEntrances[];
+extern Uint32          VenusLighthouseExits[];
+extern ACTOR_PLACE     VenusLighthouseActorPlacementsOther[];
+extern ACTOR_PLACE     VenusLighthouseEntryActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseGroundFloorActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseFirstFloorActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseSecondFloorActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseThirdFloorActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseFourthFloorActorPlacements[];
+extern CUE             VenusLighthouseEntryCues[];
+extern CUE             VenusLighthouseGroundFloorCues[];
+extern CUE             VenusLighthouseFirstFloorCues[];
+extern CUE             VenusLighthouseSecondFloorCues[];
+extern CUE             VenusLighthouseThirdFloorCues[];
+extern CUE             VenusLighthouseFourthFloorCues[];
+extern const Uint8    *VenusThirdFloorSocketTracks[];
+extern Sint32        **VenusThirdFloorSocketPaths[];
+extern const Uint8    *VenusFourthFloorSocketTracks[];
+extern Sint32        **VenusFourthFloorSocketPaths[];
+
 // A socket index past the third floor's four (VenusThirdFloorSockets) and the fourth floor's eight
 // (VenusFourthFloorSockets): the pillar is in none.
-#define NO_THIRD_FLOOR_SOCKET  5
-#define NO_FOURTH_FLOOR_SOCKET 8
-extern Uint8          VenusTracksMovingWest[];
-extern Uint8          VenusTracksMovingEast[];
-extern Uint8          VenusTracksMovingNorth[];
-extern Uint8          VenusTracksMovingSouth[];
-extern Sint32         VenusLeaderShockedScript[];
-extern Sint32         GlintTwinkleScript[];
-extern Sint32         VenusSecondFloorLightToGate[];
-extern Sint32         VenusThirdFloorLightToNortheast[];
-extern Sint32         VenusThirdFloorLightToSoutheast[];
-extern Sint32         VenusLightGoesOut[];
-extern Sint32         VenusFourthFloorLightFromStatue[];
-extern Sint32         VenusFourthFloorLightToSoutheast[];
-extern Sint32         VenusFourthFloorLightToSouthwest[];
-extern Uint16         VenusSecondFloorGateMetatiles[];
-extern Uint16         VenusThirdFloorGateMetatiles[];
-extern Uint16         VenusFourthFloorGateMetatiles[];
-extern SCENE_ENTRANCE VenusLighthouseEntryEntrances[];
-extern SCENE_ENTRANCE VenusLighthouseEntrancesOther[];
-extern SCENE_ENTRANCE VenusLighthouseFirstFloorEntrances[];
-extern SCENE_ENTRANCE VenusLighthouseSecondFloorEntrances[];
-extern SCENE_ENTRANCE VenusLighthouseThirdFloorEntrances[];
-extern SCENE_ENTRANCE VenusLighthouseFourthFloorEntrances[];
-extern Uint32         VenusLighthouseExits[];
-extern ACTOR_PLACE    VenusLighthouseActorPlacementsOther[];
-extern ACTOR_PLACE    VenusLighthouseEntryActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseGroundFloorActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseFirstFloorActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseSecondFloorActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseThirdFloorActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseFourthFloorActorPlacements[];
-extern CUE            VenusLighthouseEntryCues[];
-extern CUE            VenusLighthouseGroundFloorCues[];
-extern CUE            VenusLighthouseFirstFloorCues[];
-extern CUE            VenusLighthouseSecondFloorCues[];
-extern CUE            VenusLighthouseThirdFloorCues[];
-extern CUE            VenusLighthouseFourthFloorCues[];
-extern const Uint8   *VenusThirdFloorSocketTracks[];
-extern Sint32       **VenusThirdFloorSocketPaths[];
-extern const Uint8   *VenusFourthFloorSocketTracks[];
-extern Sint32       **VenusFourthFloorSocketPaths[];
+#define NO_THIRD_FLOOR_SOCKET                             5
+#define NO_FOURTH_FLOOR_SOCKET                            8
 
-// Area flags, cleared when the party enters another area, whose numbers other areas use for their
+// Area flags, kept while the party stays on the climb; other areas use the same numbers for their
 // own.
-
+//
 // The second floor's pink floor switch has slid the wall beside it aside.
-#define FLAG_VENUS_LIGHTHOUSE_WALL_MOVED                  FLAG_AREA_TEMP_00
-#define FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED             FLAG_AREA_TEMP_06
-#define FLAG_VENUS_LIGHTHOUSE_EAST_WALL_MOVED             FLAG_AREA_TEMP_07
-// The gates the sunken pillars opened: one pillar, three pillars (and which of two sets of sockets
-// they sank into) and the pillar room's four. The light from the second floor's lady statue has
-// opened the gate at the end of its track.
-#define FLAG_VENUS_LIGHTHOUSE_GATE_OPEN                   FLAG_AREA_TEMP_01
+#define FLAG_VENUS_LIGHTHOUSE_WALL_MOVED                  FLAG_AREA_TEMP(0x00)
+// The fourth floor's west and east floor switches have slid their walls aside.
+#define FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED             FLAG_AREA_TEMP(0x06)
+#define FLAG_VENUS_LIGHTHOUSE_EAST_WALL_MOVED             FLAG_AREA_TEMP(0x07)
+// The light from the second floor's lady statue has opened the gate at the end of its track.
+#define FLAG_VENUS_LIGHTHOUSE_GATE_OPEN                   FLAG_AREA_TEMP(0x01)
 // The pillars stand in every socket of VenusThirdFloorSockets but the southeast one.
-#define FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY      FLAG_AREA_TEMP_02
+#define FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY      FLAG_AREA_TEMP(0x02)
 // The pillars stand in every socket of VenusThirdFloorSockets but the northwest one.
-#define FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY      FLAG_AREA_TEMP_03
-#define FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN      FLAG_AREA_TEMP_04
-#define FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN            FLAG_AREA_TEMP_08
+#define FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY      FLAG_AREA_TEMP(0x03)
+// The third floor's gate, opened by the light its three sunken pillars carry.
+#define FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN      FLAG_AREA_TEMP(0x04)
+// The fourth floor's gate, opened by the light the four pillars of its pillar room carry.
+#define FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN            FLAG_AREA_TEMP(0x08)
 // The first floor's Psynergy Stone, taken until the party leaves the climb.
-#define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE  FLAG_AREA_TEMP_50
+#define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE  FLAG_AREA_TEMP(0x50)
 // The fourth floor's Psynergy Stone, as the first floor's.
-#define FLAG_VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE FLAG_AREA_TEMP_51
+#define FLAG_VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE FLAG_AREA_TEMP(0x51)
 
 // The metatile behaviors the floors' scripts answer, by floor. A number means one thing on one
 // floor and another on the next.
@@ -169,26 +158,28 @@ extern Sint32       **VenusFourthFloorSocketPaths[];
 // (scVenusLighthouseEnterSparklingPassage).
 typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
 {
-    // a locked door, from the second floor up
+    // On every floor.
+    //
+    // A locked door, from the second floor up.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR               = 25,
-    // sand flowing south, which carries the party with it
+    // Sand flowing south, which carries the party with it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH               = 30,
-    // A floor's chest.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST                     = 100,
-    // A floor's Psynergy Stone.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_PSYNERGY_STONE            = 110,
-    // VenusLighthouseGroundFloor
 
+    // VenusLighthouseGroundFloor.
+    //
     // The first of the six reliefs, whose words scVenusLighthouseReadRelief shows in their order.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF              = 35,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GREAT_STATUE              = 41,
-    // the band of lightning south of the lady statue
+    // The band of lightning south of the lady statue.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LIGHTNING                 = 45,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOOR_SWITCH              = 46,
-    // walking into the grey block (ACTOR_WALL_PILLAR)
+    // Walking into the grey pillar (ACTOR_WALL_PILLAR).
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_PILLAR               = 50,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SECOND_CHEST              = 101,
-    // VenusLighthouseFirstFloor
+
+    // VenusLighthouseFirstFloor.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_HOLE                      = 35,
     // The floor bounding the rows where the capped pillars stand, where stepping back out ends
     // scVenusLighthouseEnterCappedPillarRows.
@@ -196,29 +187,32 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
     // The rows where the capped pillars stand. Walking into a pillar from either kind of metatile
     // pushes it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AMONG_CAPPED_PILLARS      = 32,
-    // the gap and the two pillars beside it
+    // The gap and the two pillars beside it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CARRY_PILLARS             = 45,
-    // VenusLighthouseSecondFloor
+
+    // VenusLighthouseSecondFloor.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_SWITCH               = 35,
-    // the gap and ACTOR_GATE_PILLAR
+    // The gap and ACTOR_GATE_PILLAR.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GATE_PILLAR               = 36,
-    // VenusLighthouseThirdFloor the gaps and the three switch pillars
+
+    // VenusLighthouseThirdFloor: the gaps and the three switch pillars.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SWITCH_PILLARS            = 35,
-    // VenusLighthouseFourthFloor
+
+    // VenusLighthouseFourthFloor.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_RISING_PASSAGE            = 18,
     // The sand maze's flowing sand, by the way it carries the party.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_NORTH               = 31,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_WEST                = 32,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_EAST                = 33,
-    // pushing a floating pillar
+    // Walking into a floating pillar pushes it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS          = 35,
-    // a gap jumped west or east
+    // A gap among the floating pillars, jumped west or east.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_GAP      = 36,
-    // a gap jumped east
+    // A gap jumped only east.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_EAST_GAP = 37,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WEST_WALL_SWITCH          = 40,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_EAST_WALL_SWITCH          = 41,
-    // the gaps and the four socket pillars
+    // The gaps and the four socket pillars.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SOCKET_PILLARS            = 45
 } VENUS_LIGHTHOUSE_METATILE_BEHAVIOR;
 
@@ -243,7 +237,7 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
 #define VENUS_DESCENT_COLLISION_X     WHEN(VENUS_HOLE_DROP_OPENS_WIDER, 33, 34)
 #define VENUS_DESCENT_COLLISION_WIDTH WHEN(VENUS_HOLE_DROP_OPENS_WIDER, 7, 5)
 
-static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction);
+static void scVenusLighthouseDriftLeader(VECTOR3 *direction);
 static void scVenusLighthouseMoveFirstFloorSandFall(void);
 static void scVenusLighthousePuffWestSlideHead(void);
 static void scVenusLighthousePuffEastSlideHead(void);
@@ -251,10 +245,17 @@ static void scVenusLighthousePourWestSandSlide(void);
 static void scVenusLighthousePourEastSandSlide(void);
 static void scVenusLighthouseRaiseLeaderInSparkles(void);
 
-// The scene flags: on the ground floor, FLAG_SCENE_TEMP_00 is the lady statue holding the floor
-// switch down and FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH the leader standing on it; on the
-// fourth floor, FLAG_SCENE_TEMP_00 plus a floating pillar's number (0 to 3) is that pillar set
-// down.
+// Scene flags, cleared at the next change of scene.
+//
+// On the ground floor, Move has slid the lady statue onto the floor switch in front of her, and the
+// lightning south of her has stopped.
+#define FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH              FLAG_SCENE_TEMP(0x00)
+// On the ground floor, the leader stands on that switch and holds it down.
+#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH        FLAG_SCENE_TEMP(0x01)
+// On the fourth floor, the first of four flags, one for each floating pillar by its number (0 to
+// 3): that pillar has come to rest, set down on a balance platform or at metatile (13, 7), or
+// dropped through the floor.
+#define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED FLAG_SCENE_TEMP(0x00)
 
 // Each scene numbers its actors by the rows of its own actor placement table, so each has an enum
 // of its own; a row drawn as one of the party's characters (Garet in VenusLighthouseGroundFloor) is
@@ -292,13 +293,14 @@ typedef enum VENUS_LIGHTHOUSE_GROUND_FLOOR_ACTOR_ID
     ACTOR_SCHOLAR_ATTACKED_ANYWAY = ACTOR_FIRST_PLACED,
     // "Kraden went inside, but then came back and said this isn't the entrance."
     ACTOR_SCHOLAR_NOT_THE_ENTRANCE,
-    // scVenusLighthouseTalkToScholarByDoor.
+    // "I thought I'd explore after the door opened..." (scVenusLighthouseTalkToScholarByDoor)
     ACTOR_DOOR_SCHOLAR,
     // The pillar Move pushes to the wall and Carry sets down beyond it
-    // (scVenusLighthouseMovePillarTowardWall).
+    // (scVenusLighthouseMovePillarTowardWall). The row before it is a second spiral-marked pillar,
+    // at pixel (872, 120), that no script here moves.
     ACTOR_WALL_PILLAR = ACTOR_FIRST_PLACED + 4,
     // The lady statue Move pushes onto the floor switch (SPRITE_LADY_STATUE)
-    // (scVenusLighthouseMovePillarOntoSwitch).
+    // (scVenusLighthouseMoveStatueOntoSwitch).
     ACTOR_FLOOR_SWITCH_STATUE
 } VENUS_LIGHTHOUSE_GROUND_FLOOR_ACTOR_ID;
 
@@ -333,13 +335,12 @@ typedef enum VENUS_LIGHTHOUSE_SECOND_FLOOR_ACTOR_ID
 // VenusLighthouseThirdFloorActorPlacements.
 typedef enum VENUS_LIGHTHOUSE_THIRD_FLOOR_ACTOR_ID
 {
-    // A lady statue (SPRITE_LADY_STATUE), where the two gate effects set out once all three switch
+    // A lady statue (SPRITE_LADY_STATUE), where the two lights set out once all three switch
     // pillars have sunk.
     ACTOR_SWITCH_STATUE = ACTOR_FIRST_PLACED,
     // The three pillars that sink into free sockets (scVenusLighthouseMoveSwitchPillar).
     ACTOR_FIRST_SWITCH_PILLAR,
-    // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE, placed where the gate effects end once the gate is
-    // open.
+    // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE, placed where the lights end once the gate is open.
     ACTOR_SWITCH_GATE_SPARKLE = ACTOR_FIRST_SWITCH_PILLAR + 3
 } VENUS_LIGHTHOUSE_THIRD_FLOOR_ACTOR_ID;
 
@@ -348,18 +349,17 @@ typedef enum VENUS_LIGHTHOUSE_THIRD_FLOOR_ACTOR_ID
 typedef enum VENUS_LIGHTHOUSE_FOURTH_FLOOR_ACTOR_ID
 {
     // The two platforms, SPRITE_BALANCE_PLATFORM, that rise or sink to the weight of the floating
-    // pillars set down on them (scVenusLighthouseLowerFloatingPillars).
+    // pillars set down on them (scVenusLighthouseMoveBalancePlatforms).
     ACTOR_BALANCE_WEST = ACTOR_FIRST_PLACED,
     ACTOR_BALANCE_EAST,
     // The four floating pillars Carry sets down (scVenusLighthouseCarryFloatingPillar).
     ACTOR_FIRST_FLOATING_PILLAR,
-    // A lady statue (SPRITE_LADY_STATUE), where the first gate effect sets out once all four socket
+    // A lady statue (SPRITE_LADY_STATUE), where the first light sets out once all four socket
     // pillars have sunk. The camera goes to it first.
     ACTOR_SOCKET_STATUE = ACTOR_FIRST_FLOATING_PILLAR + 4,
     // The four pillars of the pillar room (scVenusLighthouseMoveSocketPillar).
     ACTOR_FIRST_SOCKET_PILLAR,
-    // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE, placed where the gate effects end once the gate is
-    // open.
+    // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE, placed where the lights end once the gate is open.
     ACTOR_SOCKET_GATE_SPARKLE = ACTOR_FIRST_SOCKET_PILLAR + 4,
     // The platform, SPRITE_FLOATING_PLATFORM as the floating platforms of Mercury Lighthouse's
     // aerie. It dips as the leader lands on it at
@@ -402,12 +402,16 @@ typedef enum VENUS_TRACK
     VENUS_TRACK_SOUTH_WEST  = 8
 } VENUS_TRACK;
 
-// An actor's timer as VenusGreyStatueScript and VenusGreyPillarScript set it. It holds a tag in the
-// upper bits and a colour mode (enum SPR_COL_MODE) in the low four, so that
+// An actor's scriptParameter as VenusGreyStatueScript and VenusGreyPillarScript set it. It holds a
+// tag in the upper bits and a colour mode (enum SPR_COL_MODE) in the low four, so that
 // scVenusLighthouseRestoreMarkedColors can draw the actor in that mode again after a battle.
-#define VENUS_COLOR_MARK(mode) (VENUS_COLOR_MARK_TAG << 4 | (mode))
+#define VENUS_COLOR_MARK(mode)      (VENUS_COLOR_MARK_TAG << 4 | (mode))
+// The colour mode a VENUS_COLOR_MARK holds.
+#define VENUS_COLOR_MARK_MODE(mark) ((mark) & 15)
 
-// The tag VENUS_COLOR_MARK puts above the colour mode.
+// The tag VENUS_COLOR_MARK puts above the colour mode. The value is only a mark: the one thing that
+// reads it is scVenusLighthouseRestoreMarkedColors's comparison, here and in The Lost Age's Venus
+// Lighthouse, which keeps the same tag.
 enum
 {
     VENUS_COLOR_MARK_TAG = 0x212
@@ -438,7 +442,7 @@ static ACTOR *scVenusLighthouseCreateBlendedPassageEffect(Sint32 x, Sint32 y, Si
 {
     ACTOR *effect;
 
-    effect = syFieldActorCreate(type, x, y, z);
+    effect = scFieldActorCreate(type, x, y, z);
     if (effect != NULL)
     {
         ((SPR *)effect->sprite)->image.priority = 0;
@@ -459,7 +463,7 @@ scVenusLighthouseCreateOccludingPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint
 {
     ACTOR *actor;
 
-    actor = syFieldActorCreate(type, x, y, z);
+    actor = scFieldActorCreate(type, x, y, z);
     if (actor != NULL)
     {
         ((SPR *)actor->sprite)->image.priority = 1;
@@ -481,7 +485,7 @@ enum
     SW_VENUS_LIGHT_ARRIVED = SW_SCENE_BYTE
 };
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 #include "shared/actor_find_at_position.c"
 
 // Pushing a pillar moves the pillar ahead of the leader one metatile on with him, leaning into it
@@ -517,7 +521,7 @@ static void scVenusLighthousePushPillarAhead(void)
 
     pillar->layer = 2;
     fdActorStepFrom(&targetPos, pillar, PushedActorDirectionSteps[directionIndex]);
-    if (syFieldActorCheckMovementCollision(pillar, &targetPos) > 0)
+    if (scFieldActorCheckMovementCollision(pillar, &targetPos) > 0)
         return;
 
     // A pillar still sinking into its socket stays where it is.
@@ -531,10 +535,10 @@ static void scVenusLighthousePushPillarAhead(void)
     sySoundPlay(SE_PUSH);
     pillar->speedLimit   = moveRate;
     pillar->acceleration = moveRate;
-    syFieldActorSetMoveTargetFX(pillar, targetPos.x, targetPos.y, targetPos.z);
+    scFieldActorSetMoveTargetFX(pillar, targetPos.x, targetPos.y, targetPos.z);
     leader->speedLimit   = moveRate;
     leader->acceleration = moveRate;
-    syFieldActorSetMoveTargetFX(leader, targetPos.x, targetPos.y, targetPos.z);
+    scFieldActorSetMoveTargetFX(leader, targetPos.x, targetPos.y, targetPos.z);
     fdActorWaitForMove(pillar);
     fdPlayQueuedMusic();
     pillar->x.fixed   = targetPos.x;
@@ -551,11 +555,12 @@ static void scVenusLighthousePushPillarAhead(void)
     fdActorSelectAnimation(leader, ANIM_STAND);
 }
 
-// Unused here: nothing in Venus Lighthouse calls it.
-
+// scMapGridFillCollisionRectangle, which the pushed-actor scenes use (pushed_actor.c). Nothing in
+// Venus Lighthouse calls it.
 #include "shared/pushed_actor_fill_rectangle.c"
 
-// After a battle, draws every actor whose timer holds a VENUS_COLOR_MARK in its colour mode again.
+// After a battle, draws every actor whose scriptParameter holds a VENUS_COLOR_MARK in its colour
+// mode again.
 static void scVenusLighthouseRestoreMarkedColors(void)
 {
     ACTOR **actors = &FieldStateWork->actors[ACTOR_FIRST_PLACED];
@@ -565,15 +570,15 @@ static void scVenusLighthouseRestoreMarkedColors(void)
     for (actorId = ACTOR_FIRST_PLACED; actorId <= ACTOR_LAST_ID; actorId++)
     {
         actor = actors[actorId - ACTOR_FIRST_PLACED];
-        if (actor->timer >> 4 == VENUS_COLOR_MARK_TAG)
-            fdActorSetSpriteColor(actor, actor->timer & 15);
+        if (actor->scriptParameter >> 4 == VENUS_COLOR_MARK_TAG)
+            fdActorSetSpriteColor(actor, VENUS_COLOR_MARK_MODE(actor->scriptParameter));
     }
 }
 
 // Draws the actor in the colour mode of its VENUS_COLOR_MARK.
 static Sint32 scVenusLighthouseApplyMarkedColor(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->timer & 15);
+    fdActorSetSpriteColor(actor, VENUS_COLOR_MARK_MODE(actor->scriptParameter));
     return 0;
 }
 
@@ -596,11 +601,11 @@ static UNREAD_RESULT scVenusLighthouseFlashStruckLeader(ACTOR *actor)
 static UNREAD_RESULT scVenusLighthouseEmitRisingParticles(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
-    Sint32         framePhase;
+    Sint32         tickPhase;
     FIXED          particleX, particleY;
     Sint32         riseSpeed;
-    framePhase = TickCount & 7;
-    if (framePhase == 0)
+    tickPhase = TickCount & 7;
+    if (tickPhase == 0)
     {
         options.priority    = 3 - (syRandomBelow(2));
         options.startScaleX = toFIXED(2) / 5;
@@ -614,14 +619,14 @@ static UNREAD_RESULT scVenusLighthouseEmitRisingParticles(ACTOR *actor)
                       actor->z.fixed,
                       0,
                       riseSpeed,
-                      framePhase,
+                      tickPhase,
                       EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE,
                       &options);
     }
     RETURN_UNREAD(0);
 }
 
-// Clears the scripted actor's sprite flags and advances its script.
+// Takes the scripted actor's shadow away, and its script goes on.
 static Sint32 scVenusLighthouseClearScriptedSpriteFlags(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
@@ -634,16 +639,16 @@ static UNREAD_RESULT scVenusLighthouseEmitPassageSparkTrail(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
     FIXED          fallSpeed;
-    Sint32         framePhase;
+    Sint32         tickPhase;
 
     options.startScaleX = toFIXED(4) / 5;
     options.startScaleY = toFIXED(4) / 5;
     options.priority    = 0;
 
     fallSpeed           = (syRandomBelow(8)) * (toFIXED(1) / 5);
-    framePhase          = TickCount & 15;
+    tickPhase           = TickCount & 15;
 
-    fdEffectSpawn(actor->x.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(8 - framePhase, 16),
+    fdEffectSpawn(actor->x.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(8 - tickPhase, 16),
                   actor->y.fixed + toFIXED(26),
                   actor->z.fixed,
                   0,
@@ -652,8 +657,8 @@ static UNREAD_RESULT scVenusLighthouseEmitPassageSparkTrail(ACTOR *actor)
                   EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE,
                   &options);
 
-    framePhase = TickCount & 15;
-    if (framePhase == 0)
+    tickPhase = TickCount & 15;
+    if (tickPhase == 0)
     {
         options.startScaleX = toFIXED(1) / 2;
         options.startScaleY = toFIXED(1) / 2;
@@ -731,25 +736,24 @@ static void scVenusLighthouseArriveThroughSparkPassage(void)
     }
 }
 
-// Nothing visible happens when Isaac steps into the dotted square of floor where the first floor's
-// three capped pillars stand (metatiles (11..16, 43..53)). The game starts drawing the ground mask
-// on him, a see-through strip on each side wherever the floor beside him is higher than his own,
-// but on this flat floor it leaves him looking just as before.
+// Isaac steps into the dotted square of floor where the first floor's three capped pillars stand
+// (metatiles (11..16, 43..53)), and the ground mask is drawn on him from now on. It cuts away what
+// of him the floor beside him would hide where it is higher than his own, which on this flat floor
+// is nothing: he looks just as before.
 static void scVenusLighthouseEnterCappedPillarRows(void)
 {
     GroundMaskStateWork->actor = fdActorGet(ACTOR_PARTY_LEADER);
 }
 
-// Nothing visible happens when Isaac steps out of the dotted square of the capped pillars onto the
-// floor round it. The game stops drawing the ground mask (scVenusLighthouseEnterCappedPillarRows)
-// on him.
+// Isaac steps out of the dotted square of the capped pillars onto the floor round it, and the
+// ground mask (scVenusLighthouseEnterCappedPillarRows) is no longer drawn on him.
 static void scVenusLighthouseLeaveCappedPillarRows(void)
 {
     GroundMaskStateWork->actor = NULL;
 }
 
 #include "shared/actor_depth.c"
-#include "shared/actor_wait_until_idle.c"
+#include "shared/actor_wait_until_landed.c"
 #include "shared/field_effect_advance.c"
 
 // Isaac drops from above into the first floor's lower room after falling through the hole at the
@@ -813,10 +817,6 @@ static void scVenusLighthouseLandWithRadialDust(void)
 
 #include "shared/field_effect_radial.c"
 
-// The leader stands on the pink floor switch in front of the ground floor's lady statue and holds
-// it down.
-#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH FLAG_SCENE_TEMP_01
-
 // A light's update function: every four ticks a shrinking particle around it, and now and then a
 // sound while it moves.
 static UNREAD_RESULT scVenusLighthouseTrailLight(ACTOR *actor)
@@ -865,7 +865,7 @@ static ACTOR *scVenusLighthouseCreateLight(Sint32 x, Sint32 z, const Sint32 *scr
 
     fixedX = toFIXED(x);
     fixedZ = toFIXED(z);
-    effect = syFieldActorCreate(SPRITE_PARTICLE, fixedX, 0, fixedZ);
+    effect = scFieldActorCreate(SPRITE_PARTICLE, fixedX, 0, fixedZ);
     if (effect == NULL)
     {
         return 0;
@@ -912,7 +912,7 @@ static Bool scVenusLighthouseJumpAcrossGap(void)
     direction = FACING_INDEX(leader->facing);
     fdActorStepFrom(&landing, leader, PushedActorDirectionSteps[direction]);
 #endif
-    if (syFieldActorCheckMovementCollision(leader, &landing) != 1
+    if (scFieldActorCheckMovementCollision(leader, &landing) != 1
         && scActorFindAtPos(&landing, leader) == 0)
     {
 #if JUMP_LANDS_ON_CELL_CENTER
@@ -930,7 +930,7 @@ static Bool scVenusLighthouseJumpAcrossGap(void)
         landing.z = leader->z.fixed + step;
 #endif
         if (scActorFindAtPos(&landing, leader) == 0
-            && syFieldActorCheckMovementCollision(leader, &landing) == 0)
+            && scFieldActorCheckMovementCollision(leader, &landing) == 0)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -1100,7 +1100,7 @@ static void scVenusLighthouseTalkToWaitingScholar(void)
     fdScriptEnd();
 }
 
-// Isaac lifts the grey spiral-marked block with Carry, in the room east of the reliefs where Move
+// Isaac lifts the grey spiral-marked pillar with Carry, in the room east of the reliefs where Move
 // and pushing could only bring it up against the wall, and sets it down out of the way.
 //
 // Set down in column 54 or row 6, it stays there on later visits
@@ -1126,7 +1126,7 @@ static void scVenusLighthouseCarryPillarPastWall(void)
 //
 // Each relief's message is the first's plus its metatile's place after
 // METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF. The English edition shows the first relief's
-// words for every relief and leave the two further in silent.
+// words for every relief and leaves the two further in silent.
 static void scVenusLighthouseReadRelief(void)
 {
     Sint32 msg;
@@ -1197,10 +1197,12 @@ static void scVenusLighthouseRevealPath(void)
 
 // Isaac walks into the band of yellow lightning that crackles across the floor south of the lady
 // statue (metatiles (41..43, 53..57)), and it strikes him. He flashes white, turns grey and is
-// thrown back south, sits dazed with smoke rising from him, and shakes his head before he comes to.
+// thrown back out of it, sits dazed with smoke rising from him, and shakes his head before he comes
+// to.
 //
 // It strikes until Move has slid the lady statue onto the floor switch in front of her
-// (FLAG_SCENE_TEMP_00). He lands on row 52 when he was struck at row 54 or above, else on row 59.
+// (FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH). He lands to the north on row 52 when he was struck at
+// row 54 or above, else to the south on row 59.
 static void scVenusLighthouseThrowBackFromLightning(void)
 {
     ACTOR *leader;
@@ -1225,7 +1227,7 @@ static void scVenusLighthouseThrowBackFromLightning(void)
     }
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, leader->x.part[0].integer, landingQuarterZ << 2);
     fdScriptWait(1);
-    syActorFlagsSet(&fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags, ACTOR_FACES_MOTION);
+    fdActorFlagsSet(&fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags, ACTOR_FACES_MOTION);
     fdScriptWait(20);
     leader->update = (void (*)(ACTOR *))scVenusLighthouseEmitRisingParticles;
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
@@ -1338,7 +1340,7 @@ static void scVenusLighthouseSearchStatue(void)
     state->busy = 0;
 }
 
-// Isaac Moves the grey spiral-marked block in the room east of the reliefs. Once it is up against
+// Isaac Moves the grey spiral-marked pillar in the room east of the reliefs. Once it is up against
 // the wall, the first time only, Garet steps out and says they can't push the block farther, that
 // it would be great to carry it and drop it to the ground, and asks whether their Psynergy can help
 // (FLAG_VENUS_LIGHTHOUSE_PILLAR_AT_WALL).
@@ -1391,7 +1393,7 @@ static void scVenusLighthouseMovePillarTowardWall(void)
     }
 }
 
-// Isaac pushes the grey spiral-marked block in the room east of the reliefs by walking into it, as
+// Isaac pushes the grey spiral-marked pillar in the room east of the reliefs by walking into it, as
 // Move would, with Garet's remark once it reaches the wall.
 static void scVenusLighthousePushPillarTowardWall(void)
 {
@@ -1404,23 +1406,23 @@ static void scVenusLighthousePushPillarTowardWall(void)
 
 // Isaac Moves the lady statue in the north-west corner of her room east onto the floor switch in
 // front of her (metatile (42, 49)). There she sinks in with a thump and holds the switch down, and
-// the lightning south of her stops (FLAG_SCENE_TEMP_00).
-static void scVenusLighthouseMovePillarOntoSwitch(void)
+// the lightning south of her stops (FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH).
+static void scVenusLighthouseMoveStatueOntoSwitch(void)
 {
-    ACTOR *pillar;
+    ACTOR *statue;
     FIXED  switchHeight;
 
-    pillar = fdActorGet(ACTOR_FLOOR_SWITCH_STATUE);
+    statue = fdActorGet(ACTOR_FLOOR_SWITCH_STATUE);
     fdScriptStart();
-    if (FIELD_METATILE(pillar->x.fixed) == 42)
+    if (FIELD_METATILE(statue->x.fixed) == 42)
     {
         fdScriptWait(30);
         sySoundPlay(SE_THUMP);
-        pillar->motionFlags  = 0;
+        statue->motionFlags  = 0;
         switchHeight         = -toFIXED(2);
-        pillar->groundHeight = switchHeight;
-        pillar->y.fixed      = switchHeight;
-        gmFlagSet(FLAG_SCENE_TEMP_00);
+        statue->groundHeight = switchHeight;
+        statue->y.fixed      = switchHeight;
+        gmFlagSet(FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH);
         fdMapGridCopyMetatilesTo(44, 117, 41, 117, 3, 5);
     }
     fdScriptEnd();
@@ -1530,9 +1532,9 @@ static void scVenusLighthouseFallThroughFloor(void)
     // velocityY from the BIOS, which outside a BIOS call reads as its last instruction, never 0:
     // the wait always takes its full second, however soon the leader lands.
 #if FIX_FALL_WAIT_NULL_ACTOR
-    scActorWaitUntilIdle(leader);
+    scActorWaitUntilLanded(leader);
 #else
-    scActorWaitUntilIdle(0);
+    scActorWaitUntilLanded(0);
 #endif
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     syImportScriptSetExitRequest(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM_HOLE);
@@ -1542,7 +1544,7 @@ static void scVenusLighthouseFallThroughFloor(void)
 }
 
 // Isaac Moves one of the three grey pillars with white tops that stand in the dotted square of
-// floor in the first floor's south-west room (metatiles (11..16, 43..53)), so that Isaac can leap
+// floor in the first floor's south-west room (metatiles (11..16, 43..53)), so that he can leap
 // onto their tops.
 //
 // Once a pillar has slid, the game marks the floor of the square afresh, so that walking into any
@@ -1556,6 +1558,7 @@ static void scVenusLighthouseMoveCappedPillar(void)
     Sint32 column;
     Sint32 row;
 
+    // DEAD: the first pillar is looked up and dropped; the ROM keeps the call.
     fdActorGet(ACTOR_FIRST_CAPPED_PILLAR);
     fdScriptStart();
     destColumn = 12;
@@ -1586,10 +1589,9 @@ static void scVenusLighthousePushCappedPillar(void)
     fdScriptEnd();
 }
 
-// Nothing visible happens as Isaac begins Move or Carry on one of the two grey blocks marked with a
-// spiral by the pit on the first floor, or pushes one. The game first frees the metatiles under
-// both blocks, which walking into then tries a jump or a push, since one of them is about to leave
-// its metatile.
+// As Isaac begins Move or Carry on one of the two grey spiral-marked pillars by the pit on the
+// first floor, or pushes one, the metatiles under both pillars are made the kind that walking into
+// tries a jump or a push, since one of the pillars is about to leave its metatile. Nothing shows.
 static void scVenusLighthouseUnblockCarryPillarMetatiles(void)
 {
     Uint32 pillarIndex;
@@ -1603,8 +1605,8 @@ static void scVenusLighthouseUnblockCarryPillarMetatiles(void)
     }
 }
 
-// Isaac Moves one of the two grey spiral-marked blocks by the pit in the first floor's west room
-// (metatiles (4..16, 21..27)). Nothing more happens than the slide: a block still standing on the
+// Isaac Moves one of the two grey spiral-marked pillars by the pit in the first floor's west room
+// (metatiles (4..16, 21..27)). Nothing more happens than the slide: a pillar still standing on the
 // floor is made solid again where it ends up.
 static void scVenusLighthouseMoveCarryPillar(void)
 {
@@ -1622,8 +1624,8 @@ static void scVenusLighthouseMoveCarryPillar(void)
     }
 }
 
-// Isaac walks into the pit or one of the two spiral-marked blocks beside it, in the first floor's
-// west room. He leaps a one-metatile gap if the far side is clear; otherwise he pushes the block
+// Isaac walks into the pit or one of the two spiral-marked pillars beside it, in the first floor's
+// west room. He leaps a one-metatile gap if the far side is clear; otherwise he pushes the pillar
 // ahead of him.
 static void scVenusLighthouseJumpOrPushCarryPillar(void)
 {
@@ -1637,9 +1639,9 @@ static void scVenusLighthouseJumpOrPushCarryPillar(void)
     fdScriptEnd();
 }
 
-// A block Carry has set down in the pit stays there, its top flush with the floor, and its metatile
-// becomes floor Isaac can walk across.
-static void scVenusLighthouseFixPillarAtDestination(ACTOR *pillar)
+// A pillar Carry has set down in the pit stays there, its top flush with the floor, and its
+// metatile becomes floor Isaac can walk across.
+static void scVenusLighthouseSetPillarInPit(ACTOR *pillar)
 {
     Sint32 column;
     Sint32 row;
@@ -1651,7 +1653,7 @@ static void scVenusLighthouseFixPillarAtDestination(ACTOR *pillar)
     fdMapGridCopyMetatileAttributes(9, 24, 1, 1, column, row);
 }
 
-// A block Carry has dropped outside the pit falls through the floor out of sight; a block still
+// A pillar Carry has dropped outside the pit falls through the floor out of sight; a pillar still
 // standing is made solid again.
 static void scVenusLighthouseReleaseFallenCarryPillar(ACTOR *pillar)
 {
@@ -1665,7 +1667,7 @@ static void scVenusLighthouseReleaseFallenCarryPillar(ACTOR *pillar)
         pillar->bounce         = 0;
         passageEffect          = scVenusLighthouseCreateBlendedPassageEffect(
             pillar->x.fixed, 0, toFIXED(512), SPRITE_CRATE);
-        scActorWaitUntilIdle(pillar);
+        scActorWaitUntilLanded(pillar);
         pillar->x.fixed = 0;
         pillar->z.fixed = 0;
         fdActorRelease(passageEffect);
@@ -1676,8 +1678,8 @@ static void scVenusLighthouseReleaseFallenCarryPillar(ACTOR *pillar)
     }
 }
 
-// Isaac lifts one of the two spiral-marked blocks in the first floor's west room with Carry. Set
-// down in the pit (column 8 for the first block, 7 for the second), it fills it and Isaac can walk
+// Isaac lifts one of the two spiral-marked pillars in the first floor's west room with Carry. Set
+// down in the pit (column 8 for the first pillar, 7 for the second), it fills it and Isaac can walk
 // on across. One that drops lower falls through the floor and is gone.
 static void scVenusLighthouseCarryPillarAcrossGap(void)
 {
@@ -1687,8 +1689,8 @@ static void scVenusLighthouseCarryPillarAcrossGap(void)
     pillar = fdActorGet(ACTOR_FIRST_CARRY_PILLAR);
     if (FIELD_METATILE(pillar->x.fixed) == 8)
     {
-        scActorWaitUntilIdle(pillar);
-        scVenusLighthouseFixPillarAtDestination(pillar);
+        scActorWaitUntilLanded(pillar);
+        scVenusLighthouseSetPillarInPit(pillar);
     }
     else
     {
@@ -1697,8 +1699,8 @@ static void scVenusLighthouseCarryPillarAcrossGap(void)
     pillar = fdActorGet(ACTOR_FIRST_CARRY_PILLAR + 1);
     if (FIELD_METATILE(pillar->x.fixed) == 7)
     {
-        scActorWaitUntilIdle(pillar);
-        scVenusLighthouseFixPillarAtDestination(pillar);
+        scActorWaitUntilLanded(pillar);
+        scVenusLighthouseSetPillarInPit(pillar);
     }
     else
     {
@@ -1723,11 +1725,12 @@ static void scVenusLighthouseStepOnWallSwitch(void)
     Sint32                 column;
     Sint32                 leaderZ;
     Sint32                 tileDelay;
-    Uint32                 frame;
+    Uint32                 tick;
     FIXED                  dustX;
 
     layer           = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[2];
     leader          = fdActorGet(ACTOR_PARTY_LEADER);
+    // column holds the leader's pixel x, then the map column each step of the wall is copied from.
     column          = leader->x.part[0].integer;
     leaderZ         = leader->z.part[0].integer;
     leader->y.fixed = 0;
@@ -1747,7 +1750,7 @@ static void scVenusLighthouseStepOnWallSwitch(void)
             dustX     = toFIXED(288);
             column    = 29;
             tileDelay = 40;
-            for (frame = 0; frame <= 479; frame++, tileDelay--)
+            for (tick = 0; tick <= 479; tick++, tileDelay--)
             {
                 layer->offsetX      += toFIXED(1) / 5;
                 dustX               -= toFIXED(1) / 5;
@@ -1763,14 +1766,14 @@ static void scVenusLighthouseStepOnWallSwitch(void)
                               0,
                               EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE | EFFECT_USE_SPIN,
                               &options);
-                if (frame == 240)
+                if (tick == 240)
                 {
                     dustX -= toFIXED(48);
                 }
                 if (tileDelay == 0)
                 {
                     tileDelay = 40;
-                    if (frame <= 240)
+                    if (tick <= 240)
                     {
                         column -= 4;
                         fdMapGridCopyMetatilesTo(column, 50, 15, 32, 3, 4);
@@ -1851,7 +1854,7 @@ static void scVenusLighthouseMoveGatePillar(void)
                 pillar->gravity     = toFIXED(1) / 10;
                 pillar->bounce      = 0;
                 fdMapGridCopyMetatileAttributes(43, 45, 1, 1, column, row);
-                scActorWaitUntilIdle(pillar);
+                scActorWaitUntilLanded(pillar);
                 sySoundPlay(SE_THUMP);
                 pillar->motionFlags = 0;
                 pillar->y.fixed     = -toFIXED(16);
@@ -1906,8 +1909,8 @@ static void scVenusLighthouseMoveSwitchPillar(void)
     ACTOR *leader          = fdActorGet(ACTOR_PARTY_LEADER);
     ACTOR *pillar;
     ACTOR *other;
-    ACTOR *firstGateEffect;
-    ACTOR *secondGateEffect;
+    ACTOR *firstLight;
+    ACTOR *secondLight;
     Uint32 pillarId;
     Uint32 candidateIndex;
     Uint32 socketIndex;
@@ -1979,7 +1982,7 @@ static void scVenusLighthouseMoveSwitchPillar(void)
                                         1,
                                         VenusThirdFloorSockets[socketIndex].x,
                                         VenusThirdFloorSockets[socketIndex].z);
-        scActorWaitUntilIdle(pillar);
+        scActorWaitUntilLanded(pillar);
         sySoundPlay(SE_THUMP);
         pillar->collisionFlags = 0;
         pillar->motionFlags    = 0;
@@ -2011,13 +2014,13 @@ static void scVenusLighthouseMoveSwitchPillar(void)
             continue;
         }
         // With all three sunk, two lights run from the statue along the track.
-        firstGateEffect  = scVenusLighthouseCreateLight(888, 680, VenusThirdFloorLightToNortheast);
-        secondGateEffect = scVenusLighthouseCreateLight(888, 680, VenusThirdFloorLightToSoutheast);
+        firstLight  = scVenusLighthouseCreateLight(888, 680, VenusThirdFloorLightToNortheast);
+        secondLight = scVenusLighthouseCreateLight(888, 680, VenusThirdFloorLightToSoutheast);
         // The gate opens as soon as either light reaches it (SW_VENUS_LIGHT_ARRIVED), while the
         // other may still be running.
-        while ((firstGateEffect)->script != 0 || (secondGateEffect)->script != 0)
+        while ((firstLight)->script != 0 || (secondLight)->script != 0)
         {
-            if (firstGateEffect->sceneByte != 0 || secondGateEffect->sceneByte != 0)
+            if (firstLight->sceneByte != 0 || secondLight->sceneByte != 0)
             {
                 fdScriptWait(30);
                 sySoundPlay(SE_DOOR_OPEN);
@@ -2057,21 +2060,21 @@ static void scVenusLighthouseJumpOrPushSwitchPillar(void)
     scVenusLighthouseMoveSwitchPillar();
 }
 
-// A block set down on a balance platform rides it up and down, 16 pixels above the platform or the
-// block under it.
+// A pillar set down on a balance platform rides it up and down, 16 pixels above the platform or the
+// pillar under it.
 static UNREAD_RESULT scVenusLighthouseFollowSupportingPillarHeight(ACTOR *pillar)
 {
-    pillar->y.fixed = fdActorGet(pillar->timer)->y.fixed + toFIXED(16);
+    pillar->y.fixed = fdActorGet(pillar->scriptParameter)->y.fixed + toFIXED(16);
     RETURN_UNREAD(0);
 }
 
 // The two balance platforms of the fourth floor's west room sink and rise to the heights their
 // loads give them, with a grinding sound. A platform that ends between the floor and 30 pixels
 // below it can be stepped on.
-static void scVenusLighthouseLowerFloatingPillars(Sint32 waitTicks)
+static void scVenusLighthouseMoveBalancePlatforms(Sint32 waitTicks)
 {
-    ACTOR *westSupport = fdActorGet(ACTOR_BALANCE_WEST);
-    ACTOR *eastSupport = fdActorGet(ACTOR_BALANCE_EAST);
+    ACTOR *westPlatform = fdActorGet(ACTOR_BALANCE_WEST);
+    ACTOR *eastPlatform = fdActorGet(ACTOR_BALANCE_EAST);
     Uint32 pillarIndex;
 
     fdActorSetSpeed(ACTOR_BALANCE_WEST, 0.5);
@@ -2080,27 +2083,28 @@ static void scVenusLighthouseLowerFloatingPillars(Sint32 waitTicks)
     {
         sySoundPlay(SE_SETTLE);
     }
-    syFieldActorSetMoveTargetFX(westSupport,
-                                westSupport->x.fixed,
-                                BalancePlatformHeights[westSupport->timer],
-                                westSupport->z.fixed);
-    syFieldActorSetMoveTargetFX(eastSupport,
-                                eastSupport->x.fixed,
-                                BalancePlatformHeights[eastSupport->timer],
-                                eastSupport->z.fixed);
+    scFieldActorSetMoveTargetFX(westPlatform,
+                                westPlatform->x.fixed,
+                                BalancePlatformHeights[westPlatform->scriptParameter],
+                                westPlatform->z.fixed);
+    scFieldActorSetMoveTargetFX(eastPlatform,
+                                eastPlatform->x.fixed,
+                                BalancePlatformHeights[eastPlatform->scriptParameter],
+                                eastPlatform->z.fixed);
     fdActorWaitForMoveById(ACTOR_BALANCE_WEST);
     fdActorWaitForMoveById(ACTOR_BALANCE_EAST);
-    westSupport->y.fixed = BalancePlatformHeights[westSupport->timer];
-    eastSupport->y.fixed = BalancePlatformHeights[eastSupport->timer];
+    westPlatform->y.fixed = BalancePlatformHeights[westPlatform->scriptParameter];
+    eastPlatform->y.fixed = BalancePlatformHeights[eastPlatform->scriptParameter];
     if (waitTicks != 0)
     {
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     }
     // The two platforms and the first three floating pillars: the fourth,
-    // ACTOR_FIRST_FLOATING_PILLAR + 3, is left out. XXX: whether that shows in play, the fourth
-    // block's metatile not opened when it ends in reach; a recording of the four blocks set down
-    // with the fourth last, on top of a stack that ends between the floor and 30 pixels below it,
-    // settles it.
+    // ACTOR_FIRST_FLOATING_PILLAR + 3, is left out. It is always the last pillar set down, and
+    // nothing visible comes of it while the party stays: wherever it ends in reach, the platform
+    // or pillar under it opened that metatile earlier, and nothing closes it. After a battle in the
+    // room the map is loaded afresh and only this loop opens it, so a stack the fourth pillar tops
+    // in reach (two pillars on each platform) is not opened again.
     for (pillarIndex = 0; pillarIndex < 5; pillarIndex++)
     {
         ACTOR *actor = fdActorGet(pillarIndex + ACTOR_BALANCE_WEST);
@@ -2114,8 +2118,8 @@ static void scVenusLighthouseLowerFloatingPillars(Sint32 waitTicks)
     fdScriptWait(waitTicks);
 }
 
-// Sets a block Carry has dropped on a balance platform on top of whatever is highest in its
-// metatile: the platform, or a block already on it.
+// Sets a pillar Carry has dropped on a balance platform on top of whatever is highest in its
+// metatile: the platform, or a pillar already on it.
 static void scVenusLighthouseStackFloatingPillar(Sint32 pillarId)
 {
     ACTOR *candidate;
@@ -2145,30 +2149,30 @@ static void scVenusLighthouseStackFloatingPillar(Sint32 pillarId)
         candidateTop = candidate->y.fixed + toFIXED(16);
         if (supportHeight <= candidateTop)
         {
-            pillar->timer = candidateId;
-            supportHeight = candidateTop;
+            pillar->scriptParameter = candidateId;
+            supportHeight           = candidateTop;
         }
     }
 
     fdActorSetSpeed(pillarId, 4);
-    syFieldActorSetMoveTargetFX(pillar, pillar->x.fixed, supportHeight, pillar->z.fixed);
+    scFieldActorSetMoveTargetFX(pillar, pillar->x.fixed, supportHeight, pillar->z.fixed);
     fdActorWaitForMoveById(pillarId);
     sySoundPlay(SE_THUMP);
     scFieldEffectSpawnNineRadialEffects(pillarId);
     fdScriptWait(30);
 }
 
-// Stops a floating block where it is.
+// Stops a floating pillar where it is.
 static inline void scVenusLighthouseSettleFloatingPillar(ACTOR *pillar)
 {
-    pillar->targetY      = ACTOR_NO_TARGET;
-    pillar->groundHeight = 0;
-    pillar->velocityY    = 0;
-    pillar->motionFlags  = 0;
-    pillar->timer        = 0;
+    pillar->targetY         = ACTOR_NO_TARGET;
+    pillar->groundHeight    = 0;
+    pillar->velocityY       = 0;
+    pillar->motionFlags     = 0;
+    pillar->scriptParameter = 0;
 }
 
-// Copies all three fixed-point position components without changing motion.
+// Puts one pillar where another stands, leaving its motion as it was.
 static inline void scVenusLighthouseCopyPos(ACTOR *destination, ACTOR *source)
 {
     destination->x.fixed = source->x.fixed;
@@ -2176,13 +2180,13 @@ static inline void scVenusLighthouseCopyPos(ACTOR *destination, ACTOR *source)
     destination->z.fixed = source->z.fixed;
 }
 
-// Isaac lifts one of the four grey spiral-marked blocks floating in the fourth floor's west room
+// Isaac lifts one of the four grey spiral-marked pillars floating in the fourth floor's west room
 // with Carry and drops it onto one of the two balance platforms at the south of the room. The
-// platforms sink and rise to the blocks' weight; one that ends between the floor and 30 pixels
-// below it can be stepped on (scVenusLighthouseLowerFloatingPillars).
+// platforms sink and rise to the pillars' weight; one that ends between the floor and 30 pixels
+// below it can be stepped on (scVenusLighthouseMoveBalancePlatforms).
 //
-// A block dropped on a platform stays there (FLAG_SCENE_TEMP_00 plus its number), and the camera
-// looks south at the platforms as they move.
+// A pillar dropped on a platform stays there (FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED
+// plus its number), and the camera looks south at the platforms as they move.
 static void scVenusLighthouseCarryFloatingPillar(void)
 {
     ACTOR  savedPosition;
@@ -2202,10 +2206,10 @@ static void scVenusLighthouseCarryFloatingPillar(void)
         pillar = fdActorGet(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR);
         column = FIELD_METATILE(pillar->x.fixed);
         if (column == 13 && (row = FIELD_METATILE(pillar->z.fixed)) == 7
-            && !gmFlagGet(FLAG_SCENE_TEMP_00 + pillarIndex))
+            && !gmFlagGet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex))
         {
-            scActorWaitUntilIdle(pillar);
-            gmFlagSet(FLAG_SCENE_TEMP_00 + pillarIndex);
+            scActorWaitUntilLanded(pillar);
+            gmFlagSet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex);
             pillar->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
             pillar->collisionFlags  = 0;
             pillar->motionFlags     = 0;
@@ -2213,9 +2217,9 @@ static void scVenusLighthouseCarryFloatingPillar(void)
             break;
         }
         if (pillar->sprite->image.priority == 3
-            && !fdScriptGetFlag(FLAG_SCENE_TEMP_00 + pillarIndex))
+            && !fdScriptGetFlag(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex))
         {
-            // Default: 0 until the settling search below sets it.
+            // Not read again on this path.
             earlierIndex = 0;
             fdActorSetSpritePriority(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR, 1);
             pillar->bounce = 0;
@@ -2226,20 +2230,21 @@ static void scVenusLighthouseCarryFloatingPillar(void)
                 secondPassageEffect = scVenusLighthouseCreateBlendedPassageEffect(
                     pillar->x.fixed, 0, toFIXED(240), SPRITE_CAPPED_PILLAR);
             }
-            scActorWaitUntilIdle(pillar);
+            scActorWaitUntilLanded(pillar);
             fdActorSetPos(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR, 0, 0);
             fdActorRelease(firstPassageEffect);
             fdActorRelease(secondPassageEffect);
-            gmFlagSet(FLAG_SCENE_TEMP_00 + pillarIndex);
+            gmFlagSet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex);
             break;
         }
-        if (FIELD_METATILE(pillar->z.fixed) == 19 && !gmFlagGet(FLAG_SCENE_TEMP_00 + pillarIndex))
+        if (FIELD_METATILE(pillar->z.fixed) == 19
+            && !gmFlagGet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex))
         {
             scVenusLighthouseSettleFloatingPillar(pillar);
             settledIndex = pillarIndex;
             for (earlierIndex = 0; earlierIndex < pillarIndex; earlierIndex++)
             {
-                if (!gmFlagGet(FLAG_SCENE_TEMP_00 + earlierIndex))
+                if (!gmFlagGet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + earlierIndex))
                 {
                     other = fdActorGet(earlierIndex + ACTOR_FIRST_FLOATING_PILLAR);
                     scVenusLighthouseCopyPos(&savedPosition, pillar);
@@ -2255,18 +2260,20 @@ static void scVenusLighthouseCarryFloatingPillar(void)
             fdCameraGetActor()->motionFlags = 0;
             fdCameraMoveTo(136, 8, 344, 1);
             fdCameraWaitForMove();
-            // Stack the pillar, then rebalance the two supports and attach the height follower.
+            // The pillar settles on top of whatever is under it. The platform it landed on (column
+            // 6 is the west one's) takes its weight and the other loses as much, and from now on
+            // the pillar rides up and down with what it rests on.
             scVenusLighthouseStackFloatingPillar(settledIndex + ACTOR_FIRST_FLOATING_PILLAR);
             if (FIELD_METATILE(fdActorGet(settledIndex + ACTOR_FIRST_FLOATING_PILLAR)->x.fixed)
                 == 6)
             {
-                fdActorGet(ACTOR_BALANCE_WEST)->timer++;
-                fdActorGet(ACTOR_BALANCE_EAST)->timer--;
+                fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter++;
+                fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter--;
             }
             else
             {
-                fdActorGet(ACTOR_BALANCE_WEST)->timer--;
-                fdActorGet(ACTOR_BALANCE_EAST)->timer++;
+                fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter--;
+                fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter++;
             }
 #if FIX_FUNCTION_SIGNATURES
             fdActorGet(settledIndex + ACTOR_FIRST_FLOATING_PILLAR)->update =
@@ -2275,19 +2282,19 @@ static void scVenusLighthouseCarryFloatingPillar(void)
             fdActorGet(settledIndex + ACTOR_FIRST_FLOATING_PILLAR)->update =
                 (void (*)(ACTOR *))scVenusLighthouseFollowSupportingPillarHeight;
 #endif
-            scVenusLighthouseLowerFloatingPillars(40);
+            scVenusLighthouseMoveBalancePlatforms(40);
             fdActorGet(settledIndex + ACTOR_FIRST_FLOATING_PILLAR)->priorityFlags |=
                 ACTOR_PRIORITY_UNDERFOOT;
-            gmFlagSet(FLAG_SCENE_TEMP_00 + settledIndex);
+            gmFlagSet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + settledIndex);
             break;
         }
     }
     fdScriptEnd();
 }
 
-// Isaac walks into one of the floating blocks in the fourth floor's west room and pushes it a
+// Isaac walks into one of the floating pillars in the fourth floor's west room and pushes it a
 // metatile.
-static void scVenusLighthousePushPuzzlePillar(void)
+static void scVenusLighthousePushFloatingPillar(void)
 {
     fdScriptStart();
     scVenusLighthousePushPillarAhead();
@@ -2306,11 +2313,12 @@ static void scVenusLighthouseStepOnWestWallSwitch(void)
     Sint32                 column;
     Sint32                 leaderZ;
     Sint32                 tileDelay;
-    Uint32                 frame;
+    Uint32                 tick;
     FIXED                  dustX;
 
     layer           = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[2];
     leader          = fdActorGet(ACTOR_PARTY_LEADER);
+    // column holds the leader's pixel x, then the map column each step of the wall is copied from.
     column          = leader->x.part[0].integer;
     leaderZ         = leader->z.part[0].integer;
     leader->y.fixed = 0;
@@ -2330,10 +2338,10 @@ static void scVenusLighthouseStepOnWestWallSwitch(void)
             dustX     = toFIXED(616);
             column    = 0;
             tileDelay = 60;
-            for (frame = 0; frame <= 319; frame++, tileDelay--)
+            for (tick = 0; tick <= 319; tick++, tileDelay--)
             {
                 layer->offsetX += toFIXED(1) / 5;
-                if (dustX >= toFIXED(576) && frame > 40)
+                if (dustX >= toFIXED(576) && tick > 40)
                 {
                     dustX               -= toFIXED(1) / 5;
                     options.priority     = 2;
@@ -2383,11 +2391,12 @@ static void scVenusLighthouseStepOnEastWallSwitch(void)
     Sint32                 column;
     Sint32                 leaderZ;
     Sint32                 tileDelay;
-    Uint32                 frame;
+    Uint32                 tick;
     FIXED                  dustX;
 
     layer           = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[2];
     leader          = fdActorGet(ACTOR_PARTY_LEADER);
+    // column holds the leader's pixel x, then the map column each step of the wall is copied from.
     column          = leader->x.part[0].integer;
     leaderZ         = leader->z.part[0].integer;
     leader->y.fixed = 0;
@@ -2406,7 +2415,7 @@ static void scVenusLighthouseStepOnEastWallSwitch(void)
             dustX     = toFIXED(704);
             column    = 61;
             tileDelay = 60;
-            for (frame = 0; frame <= 319; frame++, tileDelay--)
+            for (tick = 0; tick <= 319; tick++, tileDelay--)
             {
                 layer->offsetX -= toFIXED(1) / 5;
                 dustX          += toFIXED(1) / 5;
@@ -2543,7 +2552,7 @@ static void scVenusLighthouseMoveSocketPillar(void)
                                         1,
                                         VenusFourthFloorSockets[socketIndex].x,
                                         VenusFourthFloorSockets[socketIndex].z);
-        scActorWaitUntilIdle(pillar);
+        scActorWaitUntilLanded(pillar);
         sySoundPlay(SE_THUMP);
         pillar->collisionFlags = 0;
         pillar->motionFlags    = 0;
@@ -2586,24 +2595,22 @@ static void scVenusLighthouseMoveSocketPillar(void)
              & fourthPillar->priorityFlags)
             & ACTOR_PRIORITY_UNDERFOOT)
         {
-            ACTOR *firstGateEffect;
-            ACTOR *secondGateEffect;
+            ACTOR *firstLight;
+            ACTOR *secondLight;
 
             fdCameraSetSpeed(1);
             fdCameraMoveToActorById(ACTOR_SOCKET_STATUE, 1);
             fdCameraWaitForMove();
-            firstGateEffect =
-                scVenusLighthouseCreateLight(136, 776, VenusFourthFloorLightFromStatue);
+            firstLight = scVenusLighthouseCreateLight(136, 776, VenusFourthFloorLightFromStatue);
             fdScriptWait(30);
             fdCameraSetSpeed(0.4);
             fdCameraMoveTo(216, CAMERA_KEEP, 632, 1);
-            fdActorWaitForScriptEnd(firstGateEffect);
-            fdActorStartScript(firstGateEffect, VenusFourthFloorLightToSoutheast);
-            secondGateEffect =
-                scVenusLighthouseCreateLight(216, 760, VenusFourthFloorLightToSouthwest);
-            while ((firstGateEffect)->script != 0 || (secondGateEffect)->script != 0)
+            fdActorWaitForScriptEnd(firstLight);
+            fdActorStartScript(firstLight, VenusFourthFloorLightToSoutheast);
+            secondLight = scVenusLighthouseCreateLight(216, 760, VenusFourthFloorLightToSouthwest);
+            while ((firstLight)->script != 0 || (secondLight)->script != 0)
             {
-                if (firstGateEffect->sceneByte != 0 || secondGateEffect->sceneByte != 0)
+                if (firstLight->sceneByte != 0 || secondLight->sceneByte != 0)
                 {
                     fdScriptWait(30);
                     fdMapGridAnimateMetatiles(VenusFourthFloorGateMetatiles, 77, 35);
@@ -2643,7 +2650,7 @@ static void scVenusLighthouseEnterRisingPassage(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 520, 712);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 10);
     (void)scVenusLighthouseCreateBlendedPassageEffect(toFIXED(520), 0, toFIXED(784), SPRITE_CRATE);
-    syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
+    scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
     fdScriptWait(60);
     syImportScriptSetExitRequest(
         VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES_RISING);
@@ -2752,7 +2759,7 @@ Sint32 scInit(void)
                 break;
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_WEST:
                 gmFlagClear(FLAG_ARRIVAL_STAIRS_UP);
-                // The other scholar setup still applies. fall through
+                // fall through: the scholar lies here on this arrival too
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_FRONT_ROOM:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_EAST:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_PILLARS:
@@ -2777,9 +2784,9 @@ Sint32 scInit(void)
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_PILLARS:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR:
                 gmFlagClear(FLAG_SHOW_AREA_NAME);
-                // The metatiles scVenusLighthouseMovePillarOntoSwitch copies as it sets the flag,
+                // The metatiles scVenusLighthouseMoveStatueOntoSwitch copies as it sets the flag,
                 // redrawn on arrival.
-                if (gmFlagGet(FLAG_SCENE_TEMP_00))
+                if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH))
                     fdMapGridCopyMetatilesTo(44, 117, 41, 117, 3, 5);
                 break;
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_RELIEFS:
@@ -2817,10 +2824,10 @@ Sint32 scInit(void)
                 actor = fdActorGet(ACTOR_FIRST_CARRY_PILLAR);
                 scVenusLighthouseMoveCarryPillar();
                 if (FIELD_METATILE(actor->x.fixed) == 8)
-                    scVenusLighthouseFixPillarAtDestination(actor);
+                    scVenusLighthouseSetPillarInPit(actor);
                 actor = fdActorGet(ACTOR_FIRST_CARRY_PILLAR + 1);
                 if (FIELD_METATILE(actor->x.fixed) == 7)
-                    scVenusLighthouseFixPillarAtDestination(actor);
+                    scVenusLighthouseSetPillarInPit(actor);
                 scVenusLighthouseCreateBlendedPassageEffect(
                     toFIXED(206), 0, toFIXED(449), SPRITE_CRATE);
                 scVenusLighthouseCreateBlendedPassageEffect(
@@ -2891,6 +2898,10 @@ Sint32 scInit(void)
                 actor                 = fdActorGet(ACTOR_GATE_PILLAR);
                 actor->motionFlags    = 0;
                 actor->collisionFlags = 0;
+                // With the gate opened, the room is drawn as the light left it: the pink gate gone
+                // from the west archway (the last step of VenusSecondFloorGateMetatiles) and its
+                // metatile walkable, the pillar sunk flush in its socket, and the light glimmering
+                // where its run ended, at the end of the track before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_GATE_OPEN))
                 {
                     sySynch(1);
@@ -2916,7 +2927,8 @@ Sint32 scInit(void)
                 FieldStateWork->transition =
                     SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
                 fdActorGet(ACTOR_PARTY_LEADER)->y.fixed = -toFIXED(2);
-                // It then redraws the moved wall as the others do. fall through
+                // fall through: back beside the switch, the moved wall is redrawn as on the other
+                // arrivals
             case VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST:
             case VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_FROM_GATE:
                 fdQueueMusic(SE_AMBIENT_WATER);
@@ -2999,6 +3011,10 @@ Sint32 scInit(void)
                 fdActorGet(ACTOR_FIRST_SWITCH_PILLAR)->motionFlags     = 0;
                 fdActorGet(ACTOR_FIRST_SWITCH_PILLAR + 1)->motionFlags = 0;
                 fdActorGet(ACTOR_FIRST_SWITCH_PILLAR + 2)->motionFlags = 0;
+                // With the gate opened, as on the second floor: the north-west archway open (the
+                // last step of VenusThirdFloorGateMetatiles), the three pillars sunk in the sockets
+                // they stood in, which leave the south-east or the north-west one empty, and the
+                // light glimmering before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN))
                 {
                     sySynch(1);
@@ -3052,8 +3068,8 @@ Sint32 scInit(void)
             case VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_FROM_WALL_SWITCHES:
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION))
                 {
-                    scVenusLighthouseLowerFloatingPillars(0);
-                    scActorWaitUntilIdle(fdActorGet(ACTOR_PARTY_LEADER));
+                    scVenusLighthouseMoveBalancePlatforms(0);
+                    scActorWaitUntilLanded(fdActorGet(ACTOR_PARTY_LEADER));
                     for (pillarIndex = 0; pillarIndex <= 3; pillarIndex++)
                     {
                         actor  = fdActorGet(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR);
@@ -3061,7 +3077,9 @@ Sint32 scInit(void)
                         if (column == 13)
                         {
                             row = FIELD_METATILE(actor->z.fixed);
-                            if (row == 7 && gmFlagGet(pillarIndex + FLAG_SCENE_TEMP_00))
+                            if (row == 7
+                                && gmFlagGet(pillarIndex
+                                             + FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED))
                             {
                                 actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
                                 actor->collisionFlags  = 0;
@@ -3074,35 +3092,37 @@ Sint32 scInit(void)
                 }
                 else
                 {
-                    actor                  = fdActorGet(ACTOR_BALANCE_WEST);
-                    actor->motionFlags     = 0;
-                    actor->y.fixed         = -toFIXED(48);
-                    actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-                    actor->collisionFlags &= ~ACTOR_SOLID;
-                    actor->timer           = 3;
+                    // A fresh arrival: the two platforms evenly weighted (3), level 48 pixels down,
+                    // and the floating pillars hanging still and shadowless.
+                    actor                   = fdActorGet(ACTOR_BALANCE_WEST);
+                    actor->motionFlags      = 0;
+                    actor->y.fixed          = -toFIXED(48);
+                    actor->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+                    actor->collisionFlags  &= ~ACTOR_SOLID;
+                    actor->scriptParameter  = 3;
                     fdActorSetSpritePriority(ACTOR_BALANCE_WEST, 1);
-                    actor                  = fdActorGet(ACTOR_BALANCE_EAST);
-                    actor->motionFlags     = 0;
-                    actor->y.fixed         = -toFIXED(48);
-                    actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-                    actor->collisionFlags &= ~ACTOR_SOLID;
-                    actor->timer           = 3;
+                    actor                   = fdActorGet(ACTOR_BALANCE_EAST);
+                    actor->motionFlags      = 0;
+                    actor->y.fixed          = -toFIXED(48);
+                    actor->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+                    actor->collisionFlags  &= ~ACTOR_SOLID;
+                    actor->scriptParameter  = 3;
                     fdActorSetSpritePriority(ACTOR_BALANCE_EAST, 1);
-                    actor              = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR);
-                    actor->motionFlags = 0;
-                    actor->timer       = 0;
+                    actor                  = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR);
+                    actor->motionFlags     = 0;
+                    actor->scriptParameter = 0;
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_FLOATING_PILLAR), 0);
-                    actor              = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 1);
-                    actor->motionFlags = 0;
-                    actor->timer       = 0;
+                    actor                  = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 1);
+                    actor->motionFlags     = 0;
+                    actor->scriptParameter = 0;
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 1), 0);
-                    actor              = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 2);
-                    actor->motionFlags = 0;
-                    actor->timer       = 0;
+                    actor                  = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 2);
+                    actor->motionFlags     = 0;
+                    actor->scriptParameter = 0;
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 2), 0);
-                    actor              = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 3);
-                    actor->motionFlags = 0;
-                    actor->timer       = 0;
+                    actor                  = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 3);
+                    actor->motionFlags     = 0;
+                    actor->scriptParameter = 0;
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 3), 0);
                 }
                 break;
@@ -3179,6 +3199,9 @@ Sint32 scInit(void)
                 fdActorGet(ACTOR_FIRST_SOCKET_PILLAR + 1)->motionFlags = 0;
                 fdActorGet(ACTOR_FIRST_SOCKET_PILLAR + 2)->motionFlags = 0;
                 fdActorGet(ACTOR_FIRST_SOCKET_PILLAR + 3)->motionFlags = 0;
+                // With the gate opened, as on the floors below: the gate north of the sockets open
+                // (the last step of VenusFourthFloorGateMetatiles), the four pillars sunk in the
+                // sockets that complete the track, and the light glimmering before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN))
                 {
                     sySynch(1);
@@ -3224,11 +3247,11 @@ Sint32 scInit(void)
 // metatile at a time in puffs of sand. Where it runs over a ledge he drops down.
 static void scVenusLighthouseDriftNorth(void)
 {
-    VECTOR3 args;
+    VECTOR3 direction;
 
-    args.x = 0;
-    args.z = -1;
-    scVenusLighthouseStepActorWithDust(&args);
+    direction.x = 0;
+    direction.z = -1;
+    scVenusLighthouseDriftLeader(&direction);
 }
 
 // Isaac steps onto a slide of flowing sand, and it carries him south a metatile at a time in puffs
@@ -3237,39 +3260,44 @@ static void scVenusLighthouseDriftNorth(void)
 // maze.
 static void scVenusLighthouseDriftSouth(void)
 {
-    VECTOR3 args;
+    VECTOR3 direction;
 
-    args.x = 0;
-    args.z = 1;
-    scVenusLighthouseStepActorWithDust(&args);
+    direction.x = 0;
+    direction.z = 1;
+    scVenusLighthouseDriftLeader(&direction);
 }
 
 // Isaac steps onto sand flowing west in the fourth floor's sand maze, and it carries him west a
 // metatile at a time in puffs of sand.
 static void scVenusLighthouseDriftWest(void)
 {
-    VECTOR3 args;
+    VECTOR3 direction;
 
-    args.x = -1;
-    args.z = 0;
-    scVenusLighthouseStepActorWithDust(&args);
+    direction.x = -1;
+    direction.z = 0;
+    scVenusLighthouseDriftLeader(&direction);
 }
 
 // Isaac steps onto sand flowing east in the fourth floor's sand maze, and it carries him east a
 // metatile at a time in puffs of sand.
 static void scVenusLighthouseDriftEast(void)
 {
-    VECTOR3 args;
+    VECTOR3 direction;
 
-    args.x = 1;
-    args.z = 0;
-    scVenusLighthouseStepActorWithDust(&args);
+    direction.x = 1;
+    direction.z = 0;
+    scVenusLighthouseDriftLeader(&direction);
 }
 
-// Carries the leader along on flowing sand, a little at a time, kicking up puffs of sand, and stops
-// him at a wall or drops him down a ledge. direction is the way the drifting floor carries the
-// party: -1, 0 or 1 on x and on z; y is not read.
-static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
+// Carries the leader along on flowing sand, 1.5 pixels a call (3 << 15), kicking up puffs of sand,
+// and stops him at a wall or drops him down a ledge. direction is the way the drifting floor
+// carries the party: -1, 0 or 1 on x and on z; y is not read.
+//
+// Before each step it tries four points: 1.5 pixels ahead (a ledge there drops him), 8 pixels ahead
+// (1 << 19; a wall there stops him), and the two front corners, 5.7 pixels ahead and 5.7 to either
+// side. A wall at one corner only nudges him 1.5 pixels sideways, away from it, so that he slides
+// round the end of a wall into the gap instead of catching on it.
+static void scVenusLighthouseDriftLeader(VECTOR3 *direction)
 {
     Sint32         actorId;
     ACTOR         *viewCenter;
@@ -3277,7 +3305,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
     FIELD_POS      nextPos;
     EFFECT_OPTIONS options;
     Sint32         collision;
-    Sint32         framePhase;
+    Sint32         tickPhase;
     FIXED          particleX;
 
     {
@@ -3286,13 +3314,13 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
         actorId            = MainRoutineStateWork.leaderActorId;
         viewCenter         = state->camera;
     }
-    actor      = fdActorGet(actorId);
-    nextPos.x  = actor->x.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
-    nextPos.y  = actor->y.fixed;
-    nextPos.z  = actor->z.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);
-    collision  = syFieldActorCheckMovementCollision(actor, &nextPos);
-    framePhase = TickCount & 4;
-    if (framePhase == 0)
+    actor     = fdActorGet(actorId);
+    nextPos.x = actor->x.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
+    nextPos.y = actor->y.fixed;
+    nextPos.z = actor->z.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);
+    collision = scFieldActorCheckMovementCollision(actor, &nextPos);
+    tickPhase = TickCount & 4;
+    if (tickPhase == 0)
     {
         options.spin = FIELD_EFFECT_RANDOM_SPIN();
         particleX    = actor->x.fixed + toFIXED(syRandomBelow(12)) - toFIXED(6);
@@ -3301,16 +3329,16 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
             actor->y.fixed,
             actor->z.fixed,
             ((syRandomBelow(5)) * (toFIXED(1) / 10) + 5 * (toFIXED(1) / 10)) * direction->x,
-            framePhase,
+            tickPhase,
             direction->z * ((syRandomBelow(5)) * (toFIXED(1) / 10) + 5 * (toFIXED(1) / 10)),
             EFFECT_USE_SPIN,
             &options);
     }
-    // Where the sand runs over a ledge he drops down it; a wall beside him nudges him along it.
+    // Where the sand runs over a ledge he drops down it.
     if (collision < 0)
     {
         fdActorSetAttachedEffect(actorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             actor, actor->x.fixed, actor->y.fixed, actor->z.fixed + toFIXED(8));
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         fdActorWaitForMove(actor);
@@ -3325,33 +3353,36 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
     nextPos.x = actor->x.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x, 19);
     nextPos.y = actor->y.fixed;
     nextPos.z = actor->z.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z, 19);
-    collision = syFieldActorCheckMovementCollision(actor, &nextPos);
+    collision = scFieldActorCheckMovementCollision(actor, &nextPos);
     if (collision > 0)
     {
         return;
     }
+    // The front corner on one side.
     nextPos.x =
         actor->x.fixed + direction->x * (toFIXED(57) / 10) - direction->z * (toFIXED(57) / 10);
     nextPos.y = actor->y.fixed;
     nextPos.z =
         actor->z.fixed + direction->z * (toFIXED(57) / 10) - direction->x * (toFIXED(57) / 10);
-    collision = syFieldActorCheckMovementCollision(actor, &nextPos);
+    collision = scFieldActorCheckMovementCollision(actor, &nextPos);
     if (collision > 0)
     {
         actor->x.fixed += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);
         actor->z.fixed += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
         return;
     }
+    // The front corner on the other side.
     nextPos.x = (direction->x + direction->z) * (toFIXED(57) / 10) + actor->x.fixed;
     nextPos.y = actor->y.fixed;
     nextPos.z = (direction->x + direction->z) * (toFIXED(57) / 10) + actor->z.fixed;
-    collision = syFieldActorCheckMovementCollision(actor, &nextPos);
+    collision = scFieldActorCheckMovementCollision(actor, &nextPos);
     if (collision > 0)
     {
         actor->x.fixed -= VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);
         actor->z.fixed -= VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
         return;
     }
+    // Clear ahead: he and the view move on together.
     viewCenter->x.fixed += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
     actor->x.fixed      += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
     viewCenter->z.fixed += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);
@@ -3490,14 +3521,13 @@ static void scVenusLighthousePuffSandAtSlideHead(Sint32 x, Sint32 z)
     }
 }
 
-// Events, each tick once a slide pours: puffs of sand at the head of the west slide, and of the
-// east.
+// Each tick once the third floor's west slide pours, puffs of sand at its head.
 static void scVenusLighthousePuffWestSlideHead(void)
 {
     scVenusLighthousePuffSandAtSlideHead(432, 32);
 }
 
-// The east slide's puffs.
+// As scVenusLighthousePuffWestSlideHead, for the east slide.
 static void scVenusLighthousePuffEastSlideHead(void)
 {
     scVenusLighthousePuffSandAtSlideHead(560, 44);
@@ -3631,15 +3661,15 @@ static void scVenusLighthousePourEastSandSlide(void)
 static UNREAD_RESULT scVenusLighthouseEmitRisingSparkles(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
-    Sint32         framePhase;
+    Sint32         tickPhase;
     FIXED          particleX, particleY, particleZ, riseSpeed;
 
     options.priority = 1;
     options.palette  = SPRITE_COLOR_BRG;
     options.type     = SPRITE_GLINT;
     options.script   = GlintTwinkleScript;
-    framePhase       = TickCount & 3;
-    if (framePhase == 0)
+    tickPhase        = TickCount & 3;
+    if (tickPhase == 0)
     {
         if ((TickCount & 7) == 0)
         {
@@ -3654,7 +3684,7 @@ static UNREAD_RESULT scVenusLighthouseEmitRisingSparkles(ACTOR *actor)
                       particleZ,
                       0,
                       riseSpeed,
-                      framePhase,
+                      tickPhase,
                       EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY | EFFECT_USE_TYPE
                           | EFFECT_USE_SCRIPT,
                       &options);
@@ -3666,7 +3696,7 @@ static UNREAD_RESULT scVenusLighthouseEmitRisingSparkles(ACTOR *actor)
 // which rises with him in a column of sparkles until the scene changes to the Lighthouse Aerie.
 static void scVenusLighthouseRaiseLeaderInSparkles(void)
 {
-    Uint32 riseFrame;
+    Uint32 riseTick;
     ACTOR *leader;
     ACTOR *platform;
 
@@ -3725,7 +3755,7 @@ static void scVenusLighthouseRaiseLeaderInSparkles(void)
     sySoundPlay(SOUND_FADE_OUT_BGM);
     sySoundPlay(SE_MATERIALIZE);
     gmFlagSet(FLAG_SKIP_SCENE_CHANGE_SOUND);
-    for (riseFrame = 0; riseFrame < 128; riseFrame++)
+    for (riseTick = 0; riseTick < 128; riseTick++)
     {
         leader->y.fixed      += toFIXED(1);
         leader->groundHeight += toFIXED(1);
@@ -3873,7 +3903,8 @@ SWITCH_METATILE VenusThirdFloorSockets[] = {
 // clang-format off
 #include "shared/balance_heights.c"
 
-// The fourth floor's eight sockets, by metatile: northwest, northeast, west, east, far west, middle, southwest and southeast.
+// The fourth floor's eight sockets, by metatile: northwest, northeast, west, east, far west,
+// middle, southwest and southeast.
 SWITCH_METATILE VenusFourthFloorSockets[] = {
     { 11, 39 },
     { 14, 39 },
@@ -3885,7 +3916,8 @@ SWITCH_METATILE VenusFourthFloorSockets[] = {
     { 16, 46 },
 };
 
-// The pieces of track a light can run onto in each direction, each list ended by VENUS_TRACK_END (scVenusLighthouseRouteLight).
+// The pieces of track a light can run onto in each direction, each list ended by VENUS_TRACK_END
+// (scVenusLighthouseRouteLight).
 Uint8 VenusTracksMovingWest[] = {
     VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST, VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_END,
 };
@@ -3899,25 +3931,38 @@ Uint8 VenusTracksMovingSouth[] = {
     VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END,
 };
 
-// The third floor's sockets' lists of the pieces they route, in the order of each socket's paths (VenusThirdFloorSocketTracks points into it).
+// The third floor's sockets' lists of the pieces they route, in the order of each socket's paths
+// (VenusThirdFloorSocketTracks points into it).
 Uint8 VenusThirdFloorTrackLists[] = {
-    VENUS_TRACK_WEST_EAST,  VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END, // northwest
-    VENUS_TRACK_WEST_EAST,  VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END, // northeast
-    VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST,  VENUS_TRACK_END, // southwest
-    VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST,  VENUS_TRACK_END, // southeast
+    // northwest
+    VENUS_TRACK_WEST_EAST, VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
+    // northeast
+    VENUS_TRACK_WEST_EAST, VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
+    // southwest
+    VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST, VENUS_TRACK_END,
+    // southeast
+    VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST, VENUS_TRACK_END,
 };
 
-// The fourth floor's sockets' lists, as VenusThirdFloorTrackLists. Each list ends where the next begins, and the northeast socket's is empty.
+// The fourth floor's sockets' lists, as VenusThirdFloorTrackLists. Each list ends where the next
+// begins, and the northeast socket's is empty.
 Uint8 VenusFourthFloorTrackLists[] = {
-    VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_END, // northwest
-    VENUS_TRACK_END,                   // northeast
-    VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END, // west
-    VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END, // east
-    VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END, // far west
+    // northwest
+    VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_END,
+    // northeast
+    VENUS_TRACK_END,
+    // west
+    VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END,
+    // east
+    VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
+    // far west
+    VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END,
     // middle
     VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
-    VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_END, // southwest
-    VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_END, // southeast
+    // southwest
+    VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_END,
+    // southeast
+    VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_END,
 };
 
 const Sint32 *FieldEffectDurationScripts[] = {
@@ -3926,7 +3971,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The lady statues' actor script. They are drawn grey (VENUS_COLOR_MARK), and never pushed (SW_VENUS_IMMOVABLE).
+// The lady statues' actor script. They are drawn grey (VENUS_COLOR_MARK), and never pushed
+// (SW_VENUS_IMMOVABLE).
 Sint32 VenusGreyStatueScript[] = {
     SC_SET(SW_TIMER, VENUS_COLOR_MARK(SPRITE_COLOR_GREY)),
     SC_SET(SW_VENUS_IMMOVABLE, 1),
@@ -3941,9 +3987,9 @@ Sint32 VenusGreyPillarScript[] = {
     SC_END,
 };
 
-// The leader's actor script as the lightning strikes him
-
-// (scVenusLighthouseThrowBackFromLightning). He swells and shrinks ten times, flashing white and crackling (scVenusLighthouseFlashStruckLeader).
+// The leader's actor script as the lightning strikes him (scVenusLighthouseThrowBackFromLightning).
+// He swells and shrinks ten times, flashing white and crackling
+// (scVenusLighthouseFlashStruckLeader).
 Sint32 VenusLeaderShockedScript[] = {
     // Seen from behind, his arms flung wide.
     SC_ANIMATION(ANIM_LEADER_CLING),
@@ -3961,7 +4007,9 @@ Sint32 VenusLeaderShockedScript[] = {
     SC_END,
 };
 
-// The actor script of the World Map's picture of Venus Lighthouse, placed in the ground floor's statue room at three fifths of its size, with no collision. It is a small purple tower standing among the floor lamps the statue's routes light (the room's render).
+// The actor script of the World Map's picture of Venus Lighthouse, placed in the ground floor's
+// statue room at three fifths of its size, with no collision. It is a small purple tower standing
+// among the floor lamps the statue's routes light (the room's render).
 Sint32 VenusMiniatureLighthouseScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(3) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 5),
@@ -4003,7 +4051,8 @@ Sint32 VenusTrackSouthWestScript[] = {
     SC_END,
 };
 
-// The second floor's light. It runs from the lady statue along the track, over the sunk gate pillar, to the gate (scVenusLighthouseTrailLight trails it).
+// The second floor's light. It runs from the lady statue along the track, over the sunk gate
+// pillar, to the gate (scVenusLighthouseTrailLight trails it).
 Sint32 VenusSecondFloorLightToGate[] = {
     SC_CALL(scVenusLighthouseClearScriptedSpriteFlags),
     SC_ANIMATION(PARTICLE_ANIMATION_FLICKER),
@@ -4025,7 +4074,9 @@ Sint32 VenusSecondFloorLightToGate[] = {
     SC_END,
 };
 
-// The third floor's lights, from the lady statue to a socket, from socket to socket, and from a socket to the gate, where SW_VENUS_LIGHT_ARRIVED opens it. Each that reaches a socket asks scVenusLighthouseRouteLight for its next path.
+// The third floor's lights, from the lady statue to a socket, from socket to socket, and from a
+// socket to the gate, where SW_VENUS_LIGHT_ARRIVED opens it. Each that reaches a socket asks
+// scVenusLighthouseRouteLight for its next path.
 Sint32 VenusThirdFloorLightToNortheast[] = {
     SC_MOVE(872, 0, 680),
     SC_SYNC,
@@ -4138,7 +4189,9 @@ Sint32 VenusThirdFloorLightSoutheastToSouthwest[] = {
     SC_END,
 };
 
-// The fourth floor's lights, as the third floor's. The first runs from the statue to the fork, where scVenusLighthouseMoveSocketPillar sends it on to the southeast socket and a second light to the southwest one.
+// The fourth floor's lights, as the third floor's. The first runs from the statue to the fork,
+// where scVenusLighthouseMoveSocketPillar sends it on to the southeast socket and a second light to
+// the southwest one.
 Sint32 VenusFourthFloorLightFromStatue[] = {
     SC_MOVE(216, 0, 776),
     SC_SYNC,
@@ -4303,245 +4356,556 @@ Sint32 VenusFourthFloorLightNorthwestToGate[] = {
 
 // The gates' metatile animations as each opens, a metatile column at a time.
 Uint16 VenusSecondFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(124, 50, 1, 2, 6), MAPGRID_ANIMATION_STEP(124, 47, 1, 2, 6), MAPGRID_ANIMATION_STEP(124, 44, 1, 2, 6), MAPGRID_ANIMATION_STEP(124, 41, 1, 2, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(124, 50, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 47, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 44, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 41, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 VenusThirdFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(117, 59, 1, 2, 6), MAPGRID_ANIMATION_STEP(115, 59, 1, 2, 6), MAPGRID_ANIMATION_STEP(113, 59, 1, 2, 6), MAPGRID_ANIMATION_STEP(111, 59, 1, 2, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(117, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(115, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(113, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(111, 59, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 VenusFourthFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(96, 58, 1, 2, 6), MAPGRID_ANIMATION_STEP(95, 58, 1, 2, 6), MAPGRID_ANIMATION_STEP(96, 56, 1, 2, 6), MAPGRID_ANIMATION_STEP(95, 56, 1, 2, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(96, 58, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(95, 58, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(96, 56, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(95, 56, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE VenusLighthouseEntryEntrances[] = {
-    { VENUS_LIGHTHOUSE_ENTRY_FROM_WORLD_MAP_WEST, CONDITION_ALWAYS, 40, 0, 264, FACING_EAST, 0, 0, 0, 512, 544, 0 },
-    { VENUS_LIGHTHOUSE_ENTRY_FROM_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS, 376, 0, 88, FACING_SOUTH, 0, 0, 0, 512, 544, 0 },
-    { VENUS_LIGHTHOUSE_ENTRY_FROM_WORLD_MAP_EAST, CONDITION_ALWAYS, 488, 0, 424, FACING_WEST, 0, 0, 0, 512, 544, 0 },
+    { VENUS_LIGHTHOUSE_ENTRY_FROM_WORLD_MAP_WEST, CONDITION_ALWAYS,
+      40, 0, 264, FACING_EAST, 0, 0, 0, 512, 544, 0 },
+    { VENUS_LIGHTHOUSE_ENTRY_FROM_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
+      376, 0, 88, FACING_SOUTH, 0, 0, 0, 512, 544, 0 },
+    { VENUS_LIGHTHOUSE_ENTRY_FROM_WORLD_MAP_EAST, CONDITION_ALWAYS,
+      488, 0, 424, FACING_WEST, 0, 0, 0, 512, 544, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE VenusLighthouseEntrancesOther[] = {
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_ENTRY, CONDITION_ALWAYS, 120, 0, 200, FACING_NORTH, 0, 0, 56, 240, 216, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_FROM_RELIEFS, CONDITION_ALWAYS, 120, 0, 104, FACING_SOUTH, 0, 0, 56, 240, 216, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_FRONT_ROOM, CONDITION_ALWAYS, 344, 0, 232, FACING_NORTH, 0, 256, 48, 512, 248, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_EAST, CONDITION_ALWAYS, 472, 0, 184, FACING_SOUTH, 0, 256, 48, 512, 248, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_WEST, CONDITION_ALWAYS, 376, 0, 184, FACING_SOUTH, 0, 256, 48, 512, 248, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_PILLARS, CONDITION_ALWAYS, 344, 0, 104, FACING_SOUTH, 0, 256, 48, 512, 248, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_RELIEFS, CONDITION_ALWAYS, 840, 0, 248, FACING_NORTH, 0, 672, 32, 1008, 256, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_CARRY_STONE, CONDITION_ALWAYS, 968, 0, 168, FACING_SOUTH, 0, 672, 32, 1008, 256, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_FLOOR_SWITCH, CONDITION_ALWAYS, 856, 0, 88, FACING_SOUTH, 0, 672, 32, 1008, 256, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_NORTH, CONDITION_ALWAYS, 808, 0, 88, FACING_SOUTH, 0, 672, 32, 1008, 256, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_WEST, CONDITION_ALWAYS, 712, 0, 168, FACING_SOUTH, 0, 672, 32, 1008, 256, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_PILLARS_NORTH, CONDITION_ALWAYS, 200, 0, 408, FACING_NORTH, 0, 16, 288, 256, 520, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_PILLARS_WEST, CONDITION_ALWAYS, 104, 0, 504, FACING_NORTH, 0, 16, 288, 256, 520, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_SMALL_ROOM, CONDITION_ALWAYS, 104, 0, 472, FACING_SOUTH, 0, 16, 288, 256, 520, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_FROM_FLOOR_SWITCH, CONDITION_ALWAYS, 520, 0, 696, FACING_SOUTH, 0, 304, 344, 576, 728, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_FROM_SMALL_ROOM, CONDITION_ALWAYS, 344, 0, 568, FACING_SOUTH, 0, 304, 344, 576, 728, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_PILLARS, CONDITION_ALWAYS, 728, 0, 936, FACING_SOUTH, 0, 600, 736, 840, 952, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR, CONDITION_ALWAYS, 744, 0, 792, FACING_SOUTH, 0, 600, 736, 840, 952, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_FROM_STATUE_ROW, CONDITION_ALWAYS, 392, 0, 952, FACING_SOUTH, 0, 272, 808, 512, 984, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_FROM_GREAT_STATUE, CONDITION_ALWAYS, 392, 0, 856, FACING_SOUTH, 0, 272, 808, 512, 984, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_GREAT_STATUE, CONDITION_ALWAYS, 760, 0, 936, FACING_SOUTH, 0, 600, 736, 840, 952, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_RELIEFS_WEST, CONDITION_ALWAYS, 88, 0, 872, FACING_SOUTH, 0, 16, 600, 256, 920, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_RELIEFS_EAST, CONDITION_ALWAYS, 184, 0, 872, FACING_SOUTH, 0, 16, 600, 256, 920, 0 },
-    { VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_PILLARS, CONDITION_ALWAYS, 184, 0, 648, FACING_SOUTH, 0, 16, 600, 256, 920, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_ENTRY, CONDITION_ALWAYS,
+      120, 0, 200, FACING_NORTH, 0, 0, 56, 240, 216, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_FROM_RELIEFS, CONDITION_ALWAYS,
+      120, 0, 104, FACING_SOUTH, 0, 0, 56, 240, 216, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_FRONT_ROOM, CONDITION_ALWAYS,
+      344, 0, 232, FACING_NORTH, 0, 256, 48, 512, 248, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_EAST, CONDITION_ALWAYS,
+      472, 0, 184, FACING_SOUTH, 0, 256, 48, 512, 248, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_WEST, CONDITION_ALWAYS,
+      376, 0, 184, FACING_SOUTH, 0, 256, 48, 512, 248, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_PILLARS, CONDITION_ALWAYS,
+      344, 0, 104, FACING_SOUTH, 0, 256, 48, 512, 248, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_RELIEFS, CONDITION_ALWAYS,
+      840, 0, 248, FACING_NORTH, 0, 672, 32, 1008, 256, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_CARRY_STONE, CONDITION_ALWAYS,
+      968, 0, 168, FACING_SOUTH, 0, 672, 32, 1008, 256, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_FLOOR_SWITCH, CONDITION_ALWAYS,
+      856, 0, 88, FACING_SOUTH, 0, 672, 32, 1008, 256, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_NORTH, CONDITION_ALWAYS,
+      808, 0, 88, FACING_SOUTH, 0, 672, 32, 1008, 256, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_WEST, CONDITION_ALWAYS,
+      712, 0, 168, FACING_SOUTH, 0, 672, 32, 1008, 256, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_PILLARS_NORTH, CONDITION_ALWAYS,
+      200, 0, 408, FACING_NORTH, 0, 16, 288, 256, 520, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_PILLARS_WEST, CONDITION_ALWAYS,
+      104, 0, 504, FACING_NORTH, 0, 16, 288, 256, 520, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_SMALL_ROOM, CONDITION_ALWAYS,
+      104, 0, 472, FACING_SOUTH, 0, 16, 288, 256, 520, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_FROM_FLOOR_SWITCH, CONDITION_ALWAYS,
+      520, 0, 696, FACING_SOUTH, 0, 304, 344, 576, 728, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_FROM_SMALL_ROOM, CONDITION_ALWAYS,
+      344, 0, 568, FACING_SOUTH, 0, 304, 344, 576, 728, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_PILLARS, CONDITION_ALWAYS,
+      728, 0, 936, FACING_SOUTH, 0, 600, 736, 840, 952, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR, CONDITION_ALWAYS,
+      744, 0, 792, FACING_SOUTH, 0, 600, 736, 840, 952, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_FROM_STATUE_ROW, CONDITION_ALWAYS,
+      392, 0, 952, FACING_SOUTH, 0, 272, 808, 512, 984, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_FROM_GREAT_STATUE, CONDITION_ALWAYS,
+      392, 0, 856, FACING_SOUTH, 0, 272, 808, 512, 984, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_GREAT_STATUE, CONDITION_ALWAYS,
+      760, 0, 936, FACING_SOUTH, 0, 600, 736, 840, 952, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_RELIEFS_WEST, CONDITION_ALWAYS,
+      88, 0, 872, FACING_SOUTH, 0, 16, 600, 256, 920, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_RELIEFS_EAST, CONDITION_ALWAYS,
+      184, 0, 872, FACING_SOUTH, 0, 16, 600, 256, 920, 0 },
+    { VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_PILLARS, CONDITION_ALWAYS,
+      184, 0, 648, FACING_SOUTH, 0, 16, 600, 256, 920, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE VenusLighthouseFirstFloorEntrances[] = {
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_LOWER_ROOM, CONDITION_ALWAYS, 456, 0, 552, FACING_SOUTH, 0, 376, 344, 736, 624, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_GAP, CONDITION_ALWAYS, 456, 0, 592, FACING_NORTH, 0, 376, 344, 736, 624, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_SOUTH, CONDITION_ALWAYS, 696, 0, 472, FACING_SOUTH, 0, 376, 344, 736, 624, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_THUNDER_CROWN, CONDITION_ALWAYS, 696, 0, 512, FACING_NORTH, 0, 376, 344, 736, 624, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS, 424, 0, 136, FACING_SOUTH, 0, 344, 48, 592, 216, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_FROM_LADDERS, CONDITION_ALWAYS, 520, 0, 176, FACING_NORTH, 0, 344, 48, 592, 216, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_FROM_LADDERS, CONDITION_ALWAYS, 104, 0, 752, FACING_NORTH, 0, 56, 584, 304, 880, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST, CONDITION_ALWAYS, 200, 0, 680, FACING_SOUTH, 0, 56, 584, 304, 880, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS, 88, 0, 344, FACING_SOUTH, 0, 40, 280, 288, 496, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_FROM_LADDERS, CONDITION_ALWAYS, 248, 0, 432, FACING_NORTH, 0, 40, 280, 288, 496, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_GAP, CONDITION_ALWAYS, 664, 0, 264, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH, CONDITION_ALWAYS, 728, 0, 136, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_THUNDER_CROWN, CONDITION_ALWAYS, 840, 0, 136, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PILLARS, CONDITION_ALWAYS, 952, 0, 136, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PSYNERGY_STONE, CONDITION_ALWAYS, 840, 0, 360, FACING_NORTH, 0, 616, 40, 1000, 360, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS, 88, 0, 152, FACING_SOUTH, 0, 40, 40, 328, 208, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_FROM_LADDERS, CONDITION_ALWAYS, 184, 0, 104, FACING_SOUTH, 0, 40, 40, 328, 208, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_TUNNEL_RUINS_LADY_STATUES, CONDITION_ALWAYS, 280, 0, 152, FACING_SOUTH, 0, 40, 40, 328, 208, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS, 472, 0, 776, FACING_SOUTH, 0, 424, 688, 672, 848, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR_HOLE, CONDITION_ALWAYS, 600, 0, 776, FACING_SOUTH, 0, 424, 688, 672, 848, 0 },
-    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST, CONDITION_ALWAYS, 840, 0, 136, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_LOWER_ROOM, CONDITION_ALWAYS,
+      456, 0, 552, FACING_SOUTH, 0, 376, 344, 736, 624, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_GAP, CONDITION_ALWAYS,
+      456, 0, 592, FACING_NORTH, 0, 376, 344, 736, 624, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_SOUTH, CONDITION_ALWAYS,
+      696, 0, 472, FACING_SOUTH, 0, 376, 344, 736, 624, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_THUNDER_CROWN, CONDITION_ALWAYS,
+      696, 0, 512, FACING_NORTH, 0, 376, 344, 736, 624, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      424, 0, 136, FACING_SOUTH, 0, 344, 48, 592, 216, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_FROM_LADDERS, CONDITION_ALWAYS,
+      520, 0, 176, FACING_NORTH, 0, 344, 48, 592, 216, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_FROM_LADDERS, CONDITION_ALWAYS,
+      104, 0, 752, FACING_NORTH, 0, 56, 584, 304, 880, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST, CONDITION_ALWAYS,
+      200, 0, 680, FACING_SOUTH, 0, 56, 584, 304, 880, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      88, 0, 344, FACING_SOUTH, 0, 40, 280, 288, 496, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_FROM_LADDERS, CONDITION_ALWAYS,
+      248, 0, 432, FACING_NORTH, 0, 40, 280, 288, 496, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_GAP, CONDITION_ALWAYS,
+      664, 0, 264, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH, CONDITION_ALWAYS,
+      728, 0, 136, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_THUNDER_CROWN, CONDITION_ALWAYS,
+      840, 0, 136, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PILLARS, CONDITION_ALWAYS,
+      952, 0, 136, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PSYNERGY_STONE, CONDITION_ALWAYS,
+      840, 0, 360, FACING_NORTH, 0, 616, 40, 1000, 360, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
+      88, 0, 152, FACING_SOUTH, 0, 40, 40, 328, 208, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_FROM_LADDERS, CONDITION_ALWAYS,
+      184, 0, 104, FACING_SOUTH, 0, 40, 40, 328, 208, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_TUNNEL_RUINS_LADY_STATUES, CONDITION_ALWAYS,
+      280, 0, 152, FACING_SOUTH, 0, 40, 40, 328, 208, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      472, 0, 776, FACING_SOUTH, 0, 424, 688, 672, 848, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR_HOLE, CONDITION_ALWAYS,
+      600, 0, 776, FACING_SOUTH, 0, 424, 688, 672, 848, 0 },
+    { VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST, CONDITION_ALWAYS,
+      840, 0, 136, FACING_SOUTH, 0, 616, 40, 1000, 360, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE VenusLighthouseSecondFloorEntrances[] = {
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH, CONDITION_ALWAYS, 104, 0, 120, FACING_SOUTH, 0, 56, 56, 368, 272, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_FROM_PILLAR_PIT, CONDITION_ALWAYS, 312, 0, 200, FACING_SOUTH, 0, 56, 56, 368, 272, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_FROM_SPARKLING_PASSAGE, CONDITION_ALWAYS, 600, 0, 216, FACING_NORTH, 0, 552, 88, 848, 544, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_EAST, CONDITION_ALWAYS, 696, 0, 312, FACING_SOUTH, 0, 552, 88, 848, 544, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_FROM_GATE, CONDITION_ALWAYS, 648, 0, 536, FACING_NORTH, 0, 552, 88, 848, 544, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR, CONDITION_ALWAYS, 776, 0, 536, FACING_SOUTH, 0, 552, 88, 848, 544, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST, CONDITION_ALWAYS, 104, 0, 520, FACING_SOUTH, 0, 56, 392, 352, 608, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_FROM_GATE, CONDITION_ALWAYS, 312, 0, 584, FACING_NORTH, 0, 56, 392, 352, 608, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_FROM_WALL_SWITCH, CONDITION_ALWAYS, 744, 0, 696, FACING_SOUTH, 0, 648, 632, 896, 800, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_FROM_PILLAR_PIT, CONDITION_ALWAYS, 808, 0, 696, FACING_SOUTH, 0, 648, 632, 896, 800, 0 },
-    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH, CONDITION_ALWAYS, 312, 0, 536, FACING_SOUTH, 0, 56, 392, 352, 608, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH, CONDITION_ALWAYS,
+      104, 0, 120, FACING_SOUTH, 0, 56, 56, 368, 272, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_FROM_PILLAR_PIT, CONDITION_ALWAYS,
+      312, 0, 200, FACING_SOUTH, 0, 56, 56, 368, 272, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_FROM_SPARKLING_PASSAGE, CONDITION_ALWAYS,
+      600, 0, 216, FACING_NORTH, 0, 552, 88, 848, 544, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_EAST, CONDITION_ALWAYS,
+      696, 0, 312, FACING_SOUTH, 0, 552, 88, 848, 544, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_FROM_GATE, CONDITION_ALWAYS,
+      648, 0, 536, FACING_NORTH, 0, 552, 88, 848, 544, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR, CONDITION_ALWAYS,
+      776, 0, 536, FACING_SOUTH, 0, 552, 88, 848, 544, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST, CONDITION_ALWAYS,
+      104, 0, 520, FACING_SOUTH, 0, 56, 392, 352, 608, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_FROM_GATE, CONDITION_ALWAYS,
+      312, 0, 584, FACING_NORTH, 0, 56, 392, 352, 608, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_FROM_WALL_SWITCH, CONDITION_ALWAYS,
+      744, 0, 696, FACING_SOUTH, 0, 648, 632, 896, 800, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_FROM_PILLAR_PIT, CONDITION_ALWAYS,
+      808, 0, 696, FACING_SOUTH, 0, 648, 632, 896, 800, 0 },
+    { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH, CONDITION_ALWAYS,
+      312, 0, 536, FACING_SOUTH, 0, 56, 392, 352, 608, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE VenusLighthouseThirdFloorEntrances[] = {
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST, CONDITION_ALWAYS, 136, 0, 136, FACING_SOUTH, 0, 8, 56, 256, 224, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_FROM_SPARKLING_PASSAGES, CONDITION_ALWAYS, 136, 0, 184, FACING_NORTH, 0, 8, 56, 256, 224, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_FROM_SPARKLING_PASSAGES, CONDITION_ALWAYS, 136, 0, 392, FACING_NORTH, 0, 8, 264, 256, 432, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_NORTHWEST_ROOM, CONDITION_ALWAYS, 312, 0, 680, FACING_SOUTH, 0, 248, 600, 512, 768, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRAGON_SCALES, CONDITION_ALWAYS, 392, 0, 680, FACING_SOUTH, 0, 248, 600, 512, 768, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS, 472, 0, 680, FACING_SOUTH, 0, 248, 600, 512, 768, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST, CONDITION_ALWAYS, 136, 0, 792, FACING_SOUTH, 0, 8, 728, 256, 928, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS, 136, 0, 904, FACING_NORTH, 0, 8, 728, 256, 928, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SPARKLING_PASSAGES, CONDITION_ALWAYS, 312, 0, 232, FACING_NORTH, 0, 264, 56, 720, 480, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST, CONDITION_ALWAYS, 376, 0, 184, FACING_SOUTH, 0, 264, 56, 720, 480, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SOUTHWEST_ROOM, CONDITION_ALWAYS, 504, 0, 248, FACING_SOUTH, 0, 264, 56, 720, 480, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST, CONDITION_ALWAYS, 680, 0, 120, FACING_SOUTH, 0, 264, 56, 720, 480, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST, CONDITION_ALWAYS, 312, 0, 440, FACING_SOUTH, 0, 264, 56, 720, 480, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_PILLAR_SOCKETS, CONDITION_ALWAYS, 632, 0, 392, FACING_NORTH, 0, 264, 56, 720, 480, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS, 728, 0, 632, FACING_SOUTH, 0, 680, 568, 928, 768, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_WEST_ROOM, CONDITION_ALWAYS, 888, 0, 632, FACING_SOUTH, 0, 680, 568, 928, 768, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR, CONDITION_ALWAYS, 136, 0, 568, FACING_SOUTH, 0, 8, 480, 256, 648, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_FROM_PILLAR_SOCKETS, CONDITION_ALWAYS, 136, 0, 600, FACING_NORTH, 0, 8, 480, 256, 648, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST, CONDITION_ALWAYS, 440, 0, 264, FACING_NORTH, 0, 264, 56, 720, 480, 0 },
-    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST, CONDITION_ALWAYS, 568, 0, 264, FACING_NORTH, 0, 264, 56, 720, 480, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST,
+      CONDITION_ALWAYS, 136, 0, 136, FACING_SOUTH, 0, 8, 56, 256, 224, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_FROM_SPARKLING_PASSAGES, CONDITION_ALWAYS,
+      136, 0, 184, FACING_NORTH, 0, 8, 56, 256, 224, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_FROM_SPARKLING_PASSAGES, CONDITION_ALWAYS,
+      136, 0, 392, FACING_NORTH, 0, 8, 264, 256, 432, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_NORTHWEST_ROOM, CONDITION_ALWAYS,
+      312, 0, 680, FACING_SOUTH, 0, 248, 600, 512, 768, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRAGON_SCALES, CONDITION_ALWAYS,
+      392, 0, 680, FACING_SOUTH, 0, 248, 600, 512, 768, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      472, 0, 680, FACING_SOUTH, 0, 248, 600, 512, 768, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST,
+      CONDITION_ALWAYS, 136, 0, 792, FACING_SOUTH, 0, 8, 728, 256, 928, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      136, 0, 904, FACING_NORTH, 0, 8, 728, 256, 928, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SPARKLING_PASSAGES, CONDITION_ALWAYS,
+      312, 0, 232, FACING_NORTH, 0, 264, 56, 720, 480, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST,
+      CONDITION_ALWAYS, 376, 0, 184, FACING_SOUTH, 0, 264, 56, 720, 480, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SOUTHWEST_ROOM, CONDITION_ALWAYS,
+      504, 0, 248, FACING_SOUTH, 0, 264, 56, 720, 480, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST, CONDITION_ALWAYS,
+      680, 0, 120, FACING_SOUTH, 0, 264, 56, 720, 480, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST, CONDITION_ALWAYS,
+      312, 0, 440, FACING_SOUTH, 0, 264, 56, 720, 480, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_PILLAR_SOCKETS, CONDITION_ALWAYS,
+      632, 0, 392, FACING_NORTH, 0, 264, 56, 720, 480, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      728, 0, 632, FACING_SOUTH, 0, 680, 568, 928, 768, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_WEST_ROOM, CONDITION_ALWAYS,
+      888, 0, 632, FACING_SOUTH, 0, 680, 568, 928, 768, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR, CONDITION_ALWAYS,
+      136, 0, 568, FACING_SOUTH, 0, 8, 480, 256, 648, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_FROM_PILLAR_SOCKETS, CONDITION_ALWAYS,
+      136, 0, 600, FACING_NORTH, 0, 8, 480, 256, 648, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST, CONDITION_ALWAYS,
+      440, 0, 264, FACING_NORTH, 0, 264, 56, 720, 480, 0 },
+    { VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST,
+      CONDITION_ALWAYS, 568, 0, 264, FACING_NORTH, 0, 264, 56, 720, 480, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE VenusLighthouseFourthFloorEntrances[] = {
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST, CONDITION_ALWAYS, 120, 0, 248, FACING_SOUTH, 0, 72, 56, 320, 416, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_FROM_WALL_SWITCHES, CONDITION_ALWAYS, 280, 0, 280, FACING_NORTH, 0, 72, 56, 320, 416, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLARS, CONDITION_ALWAYS, 472, 0, 328, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST, CONDITION_ALWAYS, 536, 0, 216, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST, CONDITION_ALWAYS, 664, 0, 88, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE, CONDITION_ALWAYS, 744, 0, 152, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST, CONDITION_ALWAYS, 840, 0, 152, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_EAST, CONDITION_ALWAYS, 936, 0, 280, FACING_NORTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST, CONDITION_ALWAYS, 472, 0, 472, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_WEST, CONDITION_ALWAYS, 616, 0, 456, FACING_NORTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_EAST, CONDITION_ALWAYS, 728, 0, 456, FACING_NORTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_SOUTH, CONDITION_ALWAYS, 824, 0, 456, FACING_NORTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_WEST, CONDITION_ALWAYS, 792, 0, 648, FACING_SOUTH, 0, 712, 584, 976, 864, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_EAST, CONDITION_ALWAYS, 904, 0, 648, FACING_SOUTH, 0, 712, 584, 976, 864, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_SOUTH, CONDITION_ALWAYS, 104, 0, 776, FACING_SOUTH, 0, 56, 536, 304, 848, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_EAST, CONDITION_ALWAYS, 216, 0, 600, FACING_SOUTH, 0, 56, 536, 304, 848, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_FROM_WALL_SWITCHES, CONDITION_ALWAYS, 600, 0, 744, FACING_SOUTH, 0, 392, 648, 640, 832, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST, CONDITION_ALWAYS, 536, 0, 328, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST, CONDITION_ALWAYS, 792, 0, 328, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
-    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE_RISING, CONDITION_ALWAYS, 664, 0, 136, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST,
+      CONDITION_ALWAYS, 120, 0, 248, FACING_SOUTH, 0, 72, 56, 320, 416, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_FROM_WALL_SWITCHES, CONDITION_ALWAYS,
+      280, 0, 280, FACING_NORTH, 0, 72, 56, 320, 416, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLARS, CONDITION_ALWAYS,
+      472, 0, 328, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST,
+      CONDITION_ALWAYS, 536, 0, 216, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST,
+      CONDITION_ALWAYS, 664, 0, 88, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE, CONDITION_ALWAYS,
+      744, 0, 152, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST, CONDITION_ALWAYS,
+      840, 0, 152, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_EAST, CONDITION_ALWAYS,
+      936, 0, 280, FACING_NORTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST, CONDITION_ALWAYS,
+      472, 0, 472, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_WEST, CONDITION_ALWAYS,
+      616, 0, 456, FACING_NORTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_EAST, CONDITION_ALWAYS,
+      728, 0, 456, FACING_NORTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_SOUTH, CONDITION_ALWAYS,
+      824, 0, 456, FACING_NORTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_WEST, CONDITION_ALWAYS,
+      792, 0, 648, FACING_SOUTH, 0, 712, 584, 976, 864, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_EAST, CONDITION_ALWAYS,
+      904, 0, 648, FACING_SOUTH, 0, 712, 584, 976, 864, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_SOUTH, CONDITION_ALWAYS,
+      104, 0, 776, FACING_SOUTH, 0, 56, 536, 304, 848, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_EAST, CONDITION_ALWAYS,
+      216, 0, 600, FACING_SOUTH, 0, 56, 536, 304, 848, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_FROM_WALL_SWITCHES, CONDITION_ALWAYS,
+      600, 0, 744, FACING_SOUTH, 0, 392, 648, 640, 832, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST, CONDITION_ALWAYS,
+      536, 0, 328, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST,
+      CONDITION_ALWAYS, 792, 0, 328, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
+    { VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE_RISING, CONDITION_ALWAYS,
+      664, 0, 136, FACING_SOUTH, 0, 424, 24, 992, 560, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 VenusLighthouseExits[] = {
     SCENE_EXITS(VenusLighthouseEntry),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_VENUS_LIGHTHOUSE_ENTRY_EAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_ENTRY),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_WEST, WorldMap, WORLD_MAP_FROM_VENUS_LIGHTHOUSE_ENTRY_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST,
+               WorldMap,
+               WORLD_MAP_FROM_VENUS_LIGHTHOUSE_ENTRY_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_ENTRY),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_WEST,
+               WorldMap,
+               WORLD_MAP_FROM_VENUS_LIGHTHOUSE_ENTRY_WEST),
     SCENE_EXITS(VenusLighthouseGroundFloor),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_ENTRY, VenusLighthouseEntry, VENUS_LIGHTHOUSE_ENTRY_FROM_VENUS_LIGHTHOUSE_GROUND_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_TO_RELIEFS, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_FRONT_ROOM),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_FRONT_ROOM, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_FROM_RELIEFS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_EAST, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_RELIEFS_EAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_WEST, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_RELIEFS_WEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_PILLARS, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_RELIEFS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_RELIEFS, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_PILLARS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_CARRY_STONE, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_PILLARS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_FLOOR_SWITCH, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_PILLARS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_NORTH, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_PILLARS_NORTH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_WEST, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_PILLARS_WEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_NORTH, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_NORTH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_WEST, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_WEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_SMALL_ROOM, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_FROM_STATUE_ROW),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_FLOOR_SWITCH, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_GREAT_STATUE),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_SMALL_ROOM, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_FROM_GREAT_STATUE),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_PILLARS, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_FLOOR_SWITCH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_GROUND_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_STATUE_ROW, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_SMALL_ROOM),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_GREAT_STATUE, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_FROM_SMALL_ROOM),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_GREAT_STATUE, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_FROM_FLOOR_SWITCH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_WEST, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_WEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_EAST, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_EAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_PILLARS, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_CARRY_STONE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_ENTRY,
+               VenusLighthouseEntry,
+               VENUS_LIGHTHOUSE_ENTRY_FROM_VENUS_LIGHTHOUSE_GROUND_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_TO_RELIEFS,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_FRONT_ROOM),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_FRONT_ROOM,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_FROM_RELIEFS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_EAST,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_RELIEFS_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_WEST,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_RELIEFS_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_PILLARS,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_RELIEFS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_RELIEFS,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_PILLARS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_CARRY_STONE,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_FROM_PILLARS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_FLOOR_SWITCH,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_PILLARS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_NORTH,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_PILLARS_NORTH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_WEST,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_PILLARS_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_NORTH,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_NORTH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_WEST,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_SMALL_ROOM,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_FROM_STATUE_ROW),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_FLOOR_SWITCH,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_FROM_GREAT_STATUE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_SMALL_ROOM,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_FROM_GREAT_STATUE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_PILLARS,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_FLOOR_SWITCH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_GROUND_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_STATUE_ROW,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_FROM_SMALL_ROOM),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_GREAT_STATUE,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_FROM_SMALL_ROOM),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_GREAT_STATUE,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_FROM_FLOOR_SWITCH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_WEST,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_EAST,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_PILLARS,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_CARRY_STONE),
     SCENE_EXITS(VenusLighthouseFirstFloor),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_GAP, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_FROM_DRIFTING_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_THUNDER_CROWN, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_FROM_DRIFTING_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_DRIFTING_FLOOR, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_THUNDER_CROWN),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_LADDERS, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_THUNDER_CROWN),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_TO_LADDERS, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PILLARS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_EAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_DRIFTING_FLOOR, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_GAP),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_LADDERS, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_GAP),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_GAP, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_FROM_LADDERS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_THUNDER_CROWN, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_FROM_LADDERS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PILLARS, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_FROM_LADDERS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PSYNERGY_STONE, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_FROM_LADDERS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR, VenusLighthouseGroundFloor, VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_TO_LADDERS, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PSYNERGY_STONE),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_TUNNEL_RUINS_LADY_STATUES, TunnelRuinsLadyStatues, TUNNEL_RUINS_LADY_STATUES_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_TO_DRIFTING_FLOOR, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_LOWER_ROOM),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM_HOLE, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR_HOLE),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_SOUTH, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_GAP,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_FROM_DRIFTING_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_THUNDER_CROWN,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_FROM_DRIFTING_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_DRIFTING_FLOOR,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_THUNDER_CROWN),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_LADDERS,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_THUNDER_CROWN),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_TO_LADDERS,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PILLARS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_DRIFTING_FLOOR,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_GAP),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_LADDERS,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_GAP),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_GAP,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_FROM_LADDERS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_THUNDER_CROWN,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_FROM_LADDERS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PILLARS,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_FROM_LADDERS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PSYNERGY_STONE,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_FROM_LADDERS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR,
+               VenusLighthouseGroundFloor,
+               VENUS_LIGHTHOUSE_GROUND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_TO_LADDERS,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PSYNERGY_STONE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_TUNNEL_RUINS_LADY_STATUES,
+               TunnelRuinsLadyStatues,
+               TUNNEL_RUINS_LADY_STATUES_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_TO_DRIFTING_FLOOR,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_LOWER_ROOM),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM_HOLE,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR_HOLE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_SOUTH,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH),
     SCENE_EXITS(VenusLighthouseSecondFloor),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_SOUTH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_TO_PILLAR_PIT, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_FROM_SPARKLING_PASSAGE),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_SPARKLING_PASSAGE, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_FROM_PILLAR_PIT),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_GATE, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_FROM_PILLAR_PIT),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_TO_GATE, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_FROM_WALL_SWITCH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_WALL_SWITCH, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_FROM_GATE),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_PILLAR_PIT, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_FROM_GATE),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_EAST, VenusLighthouseFirstFloor, VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_SOUTH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_TO_PILLAR_PIT,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_FROM_SPARKLING_PASSAGE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_SPARKLING_PASSAGE,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_FROM_PILLAR_PIT),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_GATE,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_FROM_PILLAR_PIT),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_TO_GATE,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_FROM_WALL_SWITCH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_WALL_SWITCH,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_FROM_GATE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_PILLAR_PIT,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_FROM_GATE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_EAST,
+               VenusLighthouseFirstFloor,
+               VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST),
     SCENE_EXITS(VenusLighthouseThirdFloor),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_TO_SPARKLING_PASSAGES, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_NORTHWEST_ROOM),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_TO_SPARKLING_PASSAGES, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRAGON_SCALES),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_NORTHWEST_ROOM, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_FROM_SPARKLING_PASSAGES),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRAGON_SCALES, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_FROM_SPARKLING_PASSAGES),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRIFTING_FLOOR, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SPARKLING_PASSAGES),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_TO_DRIFTING_FLOOR, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SOUTHWEST_ROOM),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SPARKLING_PASSAGES, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRIFTING_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SOUTHWEST_ROOM, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_FROM_DRIFTING_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_PILLAR_SOCKETS, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_DRIFTING_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_DRIFTING_FLOOR, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_PILLAR_SOCKETS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_WEST_ROOM, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_FROM_PILLAR_SOCKETS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR, VenusLighthouseSecondFloor, VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_TO_PILLAR_SOCKETS, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_WEST_ROOM),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_TO_SPARKLING_PASSAGES,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_NORTHWEST_ROOM),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_TO_SPARKLING_PASSAGES,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRAGON_SCALES),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_NORTHWEST_ROOM,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_FROM_SPARKLING_PASSAGES),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRAGON_SCALES,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_FROM_SPARKLING_PASSAGES),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRIFTING_FLOOR,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SPARKLING_PASSAGES),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_TO_DRIFTING_FLOOR,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_SOUTHWEST_ROOM),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SPARKLING_PASSAGES,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_FROM_DRIFTING_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SOUTHWEST_ROOM,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_FROM_DRIFTING_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_PILLAR_SOCKETS,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_DRIFTING_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_DRIFTING_FLOOR,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_FROM_PILLAR_SOCKETS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_WEST_ROOM,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_FROM_PILLAR_SOCKETS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR,
+               VenusLighthouseSecondFloor,
+               VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_TO_PILLAR_SOCKETS,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_FROM_WEST_ROOM),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_FROM_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST),
     SCENE_EXITS(VenusLighthouseFourthFloor),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_TO_WALL_SWITCHES, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLARS),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLARS, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_FROM_WALL_SWITCHES),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PSYNERGY_STONE, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_FROM_WALL_SWITCHES),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_EAST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_EAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_WEST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_WEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_EAST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_EAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_SOUTH, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_SOUTH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_WEST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_WEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_EAST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_EAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_SOUTH, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_SOUTH),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_EAST, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_EAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST, VenusLighthouseThirdFloor, VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES_RISING, VenusLighthouseFourthFloor, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE_RISING),
-    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE, VenusLighthouseAerie, VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_TO_WALL_SWITCHES,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLARS),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLARS,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_FROM_WALL_SWITCHES),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PSYNERGY_STONE,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_FROM_WALL_SWITCHES),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_EAST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_WEST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_EAST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_FROM_WALL_SWITCHES_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_SOUTH,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_FROM_WALL_SWITCHES_SOUTH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_WEST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_WEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_EAST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_GAIA_BLADE_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_SOUTH,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_SOUTH),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_EAST,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PILLAR_SOCKETS_EAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST,
+               VenusLighthouseThirdFloor,
+               VENUS_LIGHTHOUSE_THIRD_FLOOR_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES_RISING,
+               VenusLighthouseFourthFloor,
+               VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_FROM_PSYNERGY_STONE_RISING),
+    SCENE_EXIT(VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE,
+               VenusLighthouseAerie,
+               VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR),
     SCENE_EXITS_END,
 };
 
@@ -4582,7 +4946,8 @@ ACTOR_PLACE VenusLighthouseGroundFloorActorPlacements[] = {
         840, 0, 88, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_IN_VIEW, (Sint32)VenusGreyStatueScript,
         664, 0, 792, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WORLD_MAP_VENUS_LIGHTHOUSE, CONDITION_IN_VIEW, (Sint32)VenusMiniatureLighthouseScript,
+    ACTOR_PLACEMENT(SPRITE_WORLD_MAP_VENUS_LIGHTHOUSE, CONDITION_IN_VIEW,
+        (Sint32)VenusMiniatureLighthouseScript,
         488, 0, 536, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_IN_VIEW, (Sint32)VenusGreyStatueScript,
         72, 0, 104, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -4674,219 +5039,443 @@ ACTOR_PLACE VenusLighthouseFourthFloorActorPlacements[] = {
 };
 
 CUE VenusLighthouseEntryCues[] = {
-    { CUE_EXIT, VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_WEST },
-    { CUE_TALK, ACTOR_SOLDIER_TELLING_OF_THE_ATTACK, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseHearOfTheAttack) },
-    { CUE_TALK, ACTOR_SCHOLAR_LIGHTHOUSE_OPEN, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseIodemBeHappyTheEntranceTo) },
-    { CUE_TALK, ACTOR_SCHOLAR_BARBARIANS, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseOhhhHowCouldTheyAttackMere) },
-    { CUE_TALK, ACTOR_WAITING_SCHOLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseTalkToWaitingScholar) },
-    { CUE_TALK, ACTOR_SOLDIER_OPENED_DOOR, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseHowHowDidTheyOpenThe) },
-    { CUE_TALK, ACTOR_SOLDIER_HEADED_FOR_BABI, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseTheyAreAlreadyHeadedForBabi) },
-    { CUE_TALK, ACTOR_SOLDIER_COLOSSO_VICTORS, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseBabisSoldiersAreAllColossoVictors) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_SOLDIER_TELLING_OF_THE_ATTACK, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseHearOfTheAttack) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_LIGHTHOUSE_OPEN, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseUhnnnIfOnlyICouldMove) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_BARBARIANS, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseTheirPowersWereSoStrangeWho) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WAITING_SCHOLAR, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseIMustGetInsideVenusLighthouse) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_OPENED_DOOR, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseTheYoungBoySeemedToGlow) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_HEADED_FOR_BABI, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseTheyWerentInVenusLighthouseVery) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_COLOSSO_VICTORS, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseIThoughtIRecognizedOneOf) },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_WEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_WEST },
+    { CUE_TALK, ACTOR_SOLDIER_TELLING_OF_THE_ATTACK, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseHearOfTheAttack) },
+    { CUE_TALK, ACTOR_SCHOLAR_LIGHTHOUSE_OPEN, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseIodemBeHappyTheEntranceTo) },
+    { CUE_TALK, ACTOR_SCHOLAR_BARBARIANS, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseOhhhHowCouldTheyAttackMere) },
+    { CUE_TALK, ACTOR_WAITING_SCHOLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseTalkToWaitingScholar) },
+    { CUE_TALK, ACTOR_SOLDIER_OPENED_DOOR, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseHowHowDidTheyOpenThe) },
+    { CUE_TALK, ACTOR_SOLDIER_HEADED_FOR_BABI, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseTheyAreAlreadyHeadedForBabi) },
+    { CUE_TALK, ACTOR_SOLDIER_COLOSSO_VICTORS, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseBabisSoldiersAreAllColossoVictors) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      CUE_SUBJECT_OWN_EFFECT | ACTOR_SOLDIER_TELLING_OF_THE_ATTACK, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseHearOfTheAttack) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_LIGHTHOUSE_OPEN, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseUhnnnIfOnlyICouldMove) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_BARBARIANS, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseTheirPowersWereSoStrangeWho) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WAITING_SCHOLAR, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseIMustGetInsideVenusLighthouse) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_OPENED_DOOR, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseTheYoungBoySeemedToGlow) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_HEADED_FOR_BABI, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseTheyWerentInVenusLighthouseVery) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_COLOSSO_VICTORS, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseIThoughtIRecognizedOneOf) },
     { CUE_TABLE_END },
 };
 
 CUE VenusLighthouseGroundFloorCues[] = {
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_ENTRY, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_ENTRY },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_TO_RELIEFS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_TO_RELIEFS },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_FRONT_ROOM, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_FRONT_ROOM },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_EAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_WEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_PILLARS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_PILLARS },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_RELIEFS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_RELIEFS },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_CARRY_STONE, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_CARRY_STONE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_FLOOR_SWITCH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_FLOOR_SWITCH },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_NORTH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_NORTH },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_WEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_NORTH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_NORTH },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_SMALL_ROOM, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_SMALL_ROOM },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_FLOOR_SWITCH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_FLOOR_SWITCH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_SMALL_ROOM, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_SMALL_ROOM },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_PILLARS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_PILLARS },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_STATUE_ROW, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_STATUE_ROW },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_GREAT_STATUE, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_GREAT_STATUE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_GREAT_STATUE, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_GREAT_STATUE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_EAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_PILLARS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_PILLARS },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LIGHTNING, FLAG_SCENE_TEMP_00, SCRIPT_REF(scVenusLighthouseThrowBackFromLightning) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOOR_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseStepOnFloorSwitch) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushPillarTowardWall) },
-    { CUE_TALK, ACTOR_SCHOLAR_ATTACKED_ANYWAY, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseKradenToldThemToStopBut) },
-    { CUE_TALK, ACTOR_SCHOLAR_NOT_THE_ENTRANCE, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseKradenWentInsideButThenCame) },
-    { CUE_TALK, ACTOR_DOOR_SCHOLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseTalkToScholarByDoor) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_ATTACKED_ANYWAY, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseIfKradenHadntBeenThereWe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_NOT_THE_ENTRANCE, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseKradenSaidSomethingAboutThisBeing) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DOOR_SCHOLAR, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseIWonderWhatMysteriesTheStatue) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_ENTRY, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_ENTRY },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_TO_RELIEFS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_TO_RELIEFS },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_FRONT_ROOM, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_FRONT_ROOM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_EAST,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_EAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_WEST,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_CARRY_STONE_WEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_PILLARS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_TO_PILLARS },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_RELIEFS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_RELIEFS },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_CARRY_STONE,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_CARRY_STONE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_FLOOR_SWITCH,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_FLOOR_SWITCH },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_NORTH, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_NORTH },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_WEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_TO_STATUE_ROW_WEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_NORTH, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_NORTH },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_WEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_PILLARS_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_SMALL_ROOM,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_STATUE_ROW_TO_SMALL_ROOM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_FLOOR_SWITCH,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_FLOOR_SWITCH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_SMALL_ROOM,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_GREAT_STATUE_TO_SMALL_ROOM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_PILLARS,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_PILLARS },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_GROUND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_STATUE_ROW,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_STATUE_ROW },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_GREAT_STATUE,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_SMALL_ROOM_TO_GREAT_STATUE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_GREAT_STATUE,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_FLOOR_SWITCH_TO_GREAT_STATUE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_WEST,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_EAST,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_EAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_PILLARS,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_PILLARS },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LIGHTNING, FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH,
+      SCRIPT_REF(scVenusLighthouseThrowBackFromLightning) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOOR_SWITCH, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseStepOnFloorSwitch) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_PILLAR,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushPillarTowardWall) },
+    { CUE_TALK, ACTOR_SCHOLAR_ATTACKED_ANYWAY, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseKradenToldThemToStopBut) },
+    { CUE_TALK, ACTOR_SCHOLAR_NOT_THE_ENTRANCE, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseKradenWentInsideButThenCame) },
+    { CUE_TALK, ACTOR_DOOR_SCHOLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseTalkToScholarByDoor) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_ATTACKED_ANYWAY, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseIfKradenHadntBeenThereWe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_NOT_THE_ENTRANCE, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseKradenSaidSomethingAboutThisBeing) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DOOR_SCHOLAR, CONDITION_ALWAYS,
+      MSGNO(MsgVenusLighthouseIWonderWhatMysteriesTheStatue) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
 #if !RELIEF_WALL_SINGLE_TRIGGER
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 2, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 3, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 4, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 1,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 2,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 3,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 4,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
 #endif
 #if !INNER_RELIEFS_SILENT
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 5, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF + 5,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseReadRelief) },
 #endif
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GREAT_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseSearchStatue) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST, FLAG_VENUS_LIGHTHOUSE_LUCKY_CAP, FIND_ITEM(ITEM_LUCKY_CAP) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SECOND_CHEST, FLAG_VENUS_LIGHTHOUSE_CARRY_STONE, FIND_ITEM(ITEM_CARRY_STONE) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WALL_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMovePillarTowardWall) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FLOOR_SWITCH_STATUE, FLAG_SCENE_TEMP_00, SCRIPT_REF(scVenusLighthouseMovePillarOntoSwitch) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_WALL_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseCarryPillarPastWall) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseRevealPath) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseHidePath) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GREAT_STATUE,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseSearchStatue) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST,
+      FLAG_VENUS_LIGHTHOUSE_LUCKY_CAP, FIND_ITEM(ITEM_LUCKY_CAP) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SECOND_CHEST,
+      FLAG_VENUS_LIGHTHOUSE_CARRY_STONE, FIND_ITEM(ITEM_CARRY_STONE) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WALL_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMovePillarTowardWall) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+      ACTOR_FLOOR_SWITCH_STATUE, FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH,
+      SCRIPT_REF(scVenusLighthouseMoveStatueOntoSwitch) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_WALL_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseCarryPillarPastWall) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseRevealPath) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseHidePath) },
     { CUE_TABLE_END },
 };
 
 CUE VenusLighthouseFirstFloorCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_GAP, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_GAP },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_THUNDER_CROWN, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_THUNDER_CROWN },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_DRIFTING_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_DRIFTING_FLOOR },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_LADDERS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_LADDERS },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_TO_LADDERS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_TO_LADDERS },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_DRIFTING_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_DRIFTING_FLOOR },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_LADDERS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_LADDERS },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_GAP, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_GAP },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_THUNDER_CROWN, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_THUNDER_CROWN },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PILLARS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PILLARS },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PSYNERGY_STONE, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PSYNERGY_STONE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_TO_LADDERS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_TO_LADDERS },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_TUNNEL_RUINS_LADY_STATUES, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_TUNNEL_RUINS_LADY_STATUES },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_TO_DRIFTING_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_TO_DRIFTING_FLOOR },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseDriftSouth) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseFallThroughFloor) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_BESIDE_CAPPED_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushCappedPillar) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AMONG_CAPPED_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushCappedPillar) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_BESIDE_CAPPED_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseLeaveCappedPillarRows) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AMONG_CAPPED_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseEnterCappedPillarRows) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CARRY_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpOrPushCarryPillar) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST, FLAG_VENUS_LIGHTHOUSE_THUNDER_CROWN, FIND_ITEM(ITEM_THUNDER_CROWN) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_PSYNERGY_STONE, FLAG_VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CAPPED_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveCappedPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CAPPED_PILLAR + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveCappedPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CAPPED_PILLAR + 2, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveCappedPillar) },
-    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_CARRY_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseUnblockCarryPillarMetatiles) },
-    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_CARRY_PILLAR + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseUnblockCarryPillarMetatiles) },
-    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_CARRY, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_CARRY_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseUnblockCarryPillarMetatiles) },
-    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_CARRY, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_CARRY_PILLAR + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseUnblockCarryPillarMetatiles) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CARRY_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveCarryPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CARRY_PILLAR + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveCarryPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_CARRY_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseCarryPillarAcrossGap) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_CARRY_PILLAR + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseCarryPillarAcrossGap) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_GAP, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_GAP },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_THUNDER_CROWN, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_THUNDER_CROWN },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_DRIFTING_FLOOR },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_LADDERS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_THUNDER_CROWN_TO_LADDERS },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_TO_LADDERS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_TO_LADDERS },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_EAST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_DRIFTING_FLOOR },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_LADDERS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_GAP_TO_LADDERS },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_GAP, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_GAP },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_THUNDER_CROWN, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_THUNDER_CROWN },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PILLARS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PILLARS },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PSYNERGY_STONE, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_TO_PSYNERGY_STONE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_TO_LADDERS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE_TO_LADDERS },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_TUNNEL_RUINS_LADY_STATUES,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_TUNNEL_RUINS_LADY_STATUES },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_TO_DRIFTING_FLOOR,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_TO_DRIFTING_FLOOR },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseDriftSouth) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_HOLE, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseFallThroughFloor) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_BESIDE_CAPPED_PILLARS,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushCappedPillar) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AMONG_CAPPED_PILLARS,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushCappedPillar) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_BESIDE_CAPPED_PILLARS, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseLeaveCappedPillarRows) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AMONG_CAPPED_PILLARS, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseEnterCappedPillarRows) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CARRY_PILLARS,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpOrPushCarryPillar) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST,
+      FLAG_VENUS_LIGHTHOUSE_THUNDER_CROWN, FIND_ITEM(ITEM_THUNDER_CROWN) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_PSYNERGY_STONE,
+      FLAG_VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CAPPED_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveCappedPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CAPPED_PILLAR + 1, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveCappedPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CAPPED_PILLAR + 2, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveCappedPillar) },
+    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_CARRY_PILLAR,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseUnblockCarryPillarMetatiles) },
+    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
+      ACTOR_FIRST_CARRY_PILLAR + 1, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseUnblockCarryPillarMetatiles) },
+    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_CARRY, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_CARRY_PILLAR,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseUnblockCarryPillarMetatiles) },
+    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_CARRY, PSYNERGY_PHASE_BEFORE_CAST),
+      ACTOR_FIRST_CARRY_PILLAR + 1, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseUnblockCarryPillarMetatiles) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CARRY_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveCarryPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_CARRY_PILLAR + 1, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveCarryPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_CARRY_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseCarryPillarAcrossGap) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_CARRY_PILLAR + 1, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseCarryPillarAcrossGap) },
     { CUE_TABLE_END },
 };
 
 CUE VenusLighthouseSecondFloorCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_TO_PILLAR_PIT, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseEnterSparklingPassage) },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_SPARKLING_PASSAGE, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_SPARKLING_PASSAGE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_GATE, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_GATE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_TO_GATE, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_TO_GATE },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_WALL_SWITCH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_WALL_SWITCH },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_PILLAR_PIT, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_PILLAR_PIT },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseStepOnWallSwitch) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GATE_PILLAR, FLAG_VENUS_LIGHTHOUSE_GATE_OPEN, SCRIPT_REF(scVenusLighthouseJumpOrPushGatePillar) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseSearchLockedDoor) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_GATE_PILLAR, FLAG_VENUS_LIGHTHOUSE_GATE_OPEN, SCRIPT_REF(scVenusLighthouseMoveGatePillar) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_TO_PILLAR_PIT, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseEnterSparklingPassage) },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_SPARKLING_PASSAGE, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_SPARKLING_PASSAGE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_GATE, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_PILLAR_PIT_TO_GATE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_TO_GATE, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_TO_GATE },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_WALL_SWITCH, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_WALL_SWITCH },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_PILLAR_PIT, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_SECOND_FLOOR_GATE_TO_PILLAR_PIT },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_SWITCH, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseStepOnWallSwitch) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GATE_PILLAR,
+      FLAG_VENUS_LIGHTHOUSE_GATE_OPEN, SCRIPT_REF(scVenusLighthouseJumpOrPushGatePillar) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseSearchLockedDoor) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_GATE_PILLAR, FLAG_VENUS_LIGHTHOUSE_GATE_OPEN,
+      SCRIPT_REF(scVenusLighthouseMoveGatePillar) },
     { CUE_TABLE_END },
 };
 
 CUE VenusLighthouseThirdFloorCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_TO_SPARKLING_PASSAGES, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_TO_SPARKLING_PASSAGES },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_TO_SPARKLING_PASSAGES, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_TO_SPARKLING_PASSAGES },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_NORTHWEST_ROOM, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseEnterSparklingPassage) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRAGON_SCALES, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseEnterSparklingPassage) },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRIFTING_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRIFTING_FLOOR },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_TO_DRIFTING_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_TO_DRIFTING_FLOOR },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SPARKLING_PASSAGES, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SPARKLING_PASSAGES },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SOUTHWEST_ROOM, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseEnterSparklingPassage) },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_PILLAR_SOCKETS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_PILLAR_SOCKETS },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_DRIFTING_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_DRIFTING_FLOOR },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_WEST_ROOM, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_WEST_ROOM },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_TO_PILLAR_SOCKETS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_TO_PILLAR_SOCKETS },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseDriftSouth) },
-    { CUE_STEP, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SOUTHWEST_ROOM, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseDriftSouth) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SWITCH_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpOrPushSwitchPillar) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseSearchLockedDoor) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST, FLAG_VENUS_LIGHTHOUSE_DRAGON_SCALES, FIND_ITEM(ITEM_DRAGON_SCALES) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SWITCH_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveSwitchPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SWITCH_PILLAR + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveSwitchPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SWITCH_PILLAR + 2, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveSwitchPillar) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST,
+      CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_TO_SPARKLING_PASSAGES, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_TO_SPARKLING_PASSAGES },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_TO_SPARKLING_PASSAGES, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_DRAGON_SCALES_TO_SPARKLING_PASSAGES },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_NORTHWEST_ROOM, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseEnterSparklingPassage) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRAGON_SCALES, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseEnterSparklingPassage) },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_SPARKLING_PASSAGES_TO_DRIFTING_FLOOR },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST,
+      CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHEAST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_TO_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST_ROOM_TO_DRIFTING_FLOOR },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SPARKLING_PASSAGES, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SPARKLING_PASSAGES },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST,
+      CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTH_NORTHWEST },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SOUTHWEST_ROOM, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseEnterSparklingPassage) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHEAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_FOURTH_FLOOR_SOUTHWEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_PILLAR_SOCKETS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_PILLAR_SOCKETS },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_DRIFTING_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_DRIFTING_FLOOR },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_WEST_ROOM, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_PILLAR_SOCKETS_TO_WEST_ROOM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_TO_PILLAR_SOCKETS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_ROOM_TO_PILLAR_SOCKETS },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseDriftSouth) },
+    { CUE_STEP, VENUS_LIGHTHOUSE_THIRD_FLOOR_DRIFTING_FLOOR_TO_SOUTHWEST_ROOM, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseDriftSouth) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SWITCH_PILLARS,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpOrPushSwitchPillar) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseSearchLockedDoor) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST,
+      FLAG_VENUS_LIGHTHOUSE_DRAGON_SCALES, FIND_ITEM(ITEM_DRAGON_SCALES) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SWITCH_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveSwitchPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SWITCH_PILLAR + 1, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveSwitchPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SWITCH_PILLAR + 2, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveSwitchPillar) },
     { CUE_TABLE_END },
 };
 
 CUE VenusLighthouseFourthFloorCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_TO_WALL_SWITCHES, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_TO_WALL_SWITCHES },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLARS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLARS },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PSYNERGY_STONE, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PSYNERGY_STONE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_EAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_WEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_EAST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_SOUTH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_SOUTH },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_WEST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_EAST },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_SOUTH, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_SOUTH },
-    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_EAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_RISING_PASSAGE, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseEnterRisingPassage) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushPuzzlePillar) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_GAP, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpAcrossGap) },
-    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_GAP, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpAcrossGap) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_GAP, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushPuzzlePillar) },
-    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_EAST_GAP, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpAcrossGap) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_EAST_GAP, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushPuzzlePillar) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WEST_WALL_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseStepOnWestWallSwitch) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_EAST_WALL_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseStepOnEastWallSwitch) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseDriftSouth) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseDriftNorth) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_WEST, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseDriftWest) },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_EAST, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseDriftEast) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SOCKET_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpOrPushSocketPillar) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseSearchLockedDoor) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST, FLAG_VENUS_LIGHTHOUSE_GAIA_BLADE, FIND_ITEM(ITEM_GAIA_BLADE) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_PSYNERGY_STONE, FLAG_VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST,
+      CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_TO_WALL_SWITCHES, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_TO_WALL_SWITCHES },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLARS, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLARS },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST,
+      CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHWEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST,
+      CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTH_NORTHEAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PSYNERGY_STONE, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PSYNERGY_STONE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHEAST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_EAST,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_EAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_THIRD_FLOOR_SOUTHWEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_WEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_WEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_EAST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_GAIA_BLADE_EAST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_SOUTH,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_WALL_SWITCHES_TO_PILLAR_SOCKETS_SOUTH },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_WEST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_WEST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_EAST, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_GAIA_BLADE_TO_WALL_SWITCHES_EAST },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_SOUTH,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_SOUTH },
+    { CUE_EXIT, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_EAST,
+      CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_TO_WALL_SWITCHES_EAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES, CONDITION_ALWAYS,
+      VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_RISING_PASSAGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseEnterRisingPassage) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushFloatingPillar) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_GAP,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpAcrossGap) },
+    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_GAP,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpAcrossGap) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_GAP,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushFloatingPillar) },
+    { STEP_CUE_WALKING_INTO(FACING_EAST),
+      METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_EAST_GAP, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseJumpAcrossGap) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING,
+      METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_EAST_GAP, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthousePushFloatingPillar) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WEST_WALL_SWITCH, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseStepOnWestWallSwitch) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_EAST_WALL_SWITCH, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseStepOnEastWallSwitch) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseDriftSouth) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseDriftNorth) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseDriftWest) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseDriftEast) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SOCKET_PILLARS,
+      CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseJumpOrPushSocketPillar) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseSearchLockedDoor) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST,
+      FLAG_VENUS_LIGHTHOUSE_GAIA_BLADE, FIND_ITEM(ITEM_GAIA_BLADE) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_PSYNERGY_STONE,
+      FLAG_VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_FLOATING_PILLAR, CONDITION_ALWAYS, 0 },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_FLOATING_PILLAR + 1, CONDITION_ALWAYS, 0 },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_FLOATING_PILLAR + 2, CONDITION_ALWAYS, 0 },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_FLOATING_PILLAR + 3, CONDITION_ALWAYS, 0 },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_FLOATING_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseCarryFloatingPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_FLOATING_PILLAR + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseCarryFloatingPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_FLOATING_PILLAR + 2, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseCarryFloatingPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_FLOATING_PILLAR + 3, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseCarryFloatingPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SOCKET_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveSocketPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SOCKET_PILLAR + 1, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveSocketPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SOCKET_PILLAR + 2, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveSocketPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SOCKET_PILLAR + 3, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMoveSocketPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_FLOATING_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseCarryFloatingPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_FLOATING_PILLAR + 1, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseCarryFloatingPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_FLOATING_PILLAR + 2, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseCarryFloatingPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_FLOATING_PILLAR + 3, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseCarryFloatingPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SOCKET_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveSocketPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SOCKET_PILLAR + 1, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveSocketPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SOCKET_PILLAR + 2, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveSocketPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_SOCKET_PILLAR + 3, CONDITION_ALWAYS,
+      SCRIPT_REF(scVenusLighthouseMoveSocketPillar) },
     { CUE_TABLE_END },
 };
 // clang-format on

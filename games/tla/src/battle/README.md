@@ -1,17 +1,18 @@
 # Battle Engine (`games/tla/src/battle/`)
 
-This folder runs the turn-based combat engine behind every fight in Golden Sun:
-The Lost Age.
+This page is a guide to the `games/tla/src/battle/` folder of the Alchemy
+project. Its code runs the turn-based combat engine behind every fight in Golden
+Sun: The Lost Age.
 
-Whenever Felix's party hits a random encounter on land or at sea, faces a boss,
-or steps into the Battle Arena, `btRun` takes over the screen. Compared with The
-Broken Seal, this engine expands to 660 enemy formations, an eight-member party
-with mid-turn Switch and reserve swap-ins, multi-action enemy AI, and per-action
-link battle syncing.
+When Felix's party meets a random encounter on land or at sea, faces a boss, or
+enters the Battle Arena, `btRun` takes over the screen. Compared with The Broken
+Seal, this engine expands to 660 enemy formations, an eight-member party with
+mid-turn Switch and reserve swap-ins, multi-action enemy AI, and per-action link
+battle syncing.
 
-The sections below walk through formation spawning, command collection, action
-staging, the concurrent playback queue, and post-battle spoils, followed by a
-file map of the whole module. For the conceptual flow, see
+The sections below cover formation spawning, command collection, action staging,
+the concurrent playback queue, and post-battle spoils, followed by a file map of
+the whole module. The conceptual flow is described in
 [Battle & Effects](../../../../docs/tla/battle.md).
 
 ## Formations, 8-member Switch, and multi-action AI
@@ -38,14 +39,14 @@ file map of the whole module. For the conceptual flow, see
 ![Felix attacks a copy of Sheba and his Gaia Blade unleashes Titan Blade](https://alchemy.pascalpixel.com/tla/guides/battle/unleash.gif)
 
 `btActionRunBuild` (`battle_action.c`) turns the chosen command into a single
-ability ID, a target list, and pre-rolled unleash or miss outcomes. Next,
-`btStagingDispatchAction` (`battle_staging.c`) runs actor movement and glows,
-installs `btPlaybackRun`, and launches the
+ability ID, a target list, and pre-rolled unleash or miss outcomes.
+`btStagingDispatchAction` (`battle_staging.c`) then runs actor movement and
+glows, installs `btPlaybackRun`, and launches the
 [battle effect](../battle_effect/README.md) from
 [`ability_staging.c`](ability_staging.c).
 
 In `btAbilityApplyToTarget` (`battle_ability.c`), **Attack-kind** abilities fold
-in Attack against Defense. **Damage-kind** abilities scale purely from elemental
+in Attack against Defense. **Damage-kind** abilities scale only from elemental
 Power against target Resistance, ending the damage line in `!!!` for the
 target's weakest element and `.` for its strongest.
 
@@ -79,9 +80,9 @@ identical `gmBattleRandom` rolls.
 | File(s)                                                                                                                                    | Role                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | [`battle.c`](battle.c), `battle_internal.h`                                                                                                | Parent translation unit `#include`ing all `battle_*.c` parts in ROM order                  |
-| `battle_run.c`, `battle_setup.c`, `battle_formation.c`, `battle_strongest_unit.c`                                                          | Mode entry, formation spawning, level-matching setup, and strongest-unit helpers           |
+| `battle_run.c`, `battle_setup.c`, `battle_formation.c`, `battle_targeting.c`                                                               | Engine entry, formation spawning, level-matching setup, and target selection               |
 | `battle_turn.c`, `battle_enemy_ai.c`                                                                                                       | 8-member command collection, Agility sorting, turn-end recovery, and multi-action enemy AI |
 | `battle_action.c`, `battle_staging.c`, `battle_ability.c`, `battle_playback.c`                                                             | Build, staging, target resolution, and concurrent playback queue                           |
 | `battle_transition.c`, `battle_spoils.c`, `battle_auto_battle.c`, `battle_link.c`                                                          | Transitions, 100% and 50% XP spoils, auto-battle, and per-action link sync                 |
-| `model_*.s`, `color_scale_*.s`, `transition/curtain*.png`                                                                                  | 3D battle model and color helpers, plus battle curtain graphics                            |
+| `background_decode.s`, `background_decode.inc`, `color_scale.s`, `transition/curtain*.png`                                                 | Battle background decoder, colour-scale helpers, and battle curtain graphics               |
 | `formations.c`, `ability_staging.c`, `battle_tables.c`, `battle_sprites.c`, `scripted_battle_units.c`, `debug_parameter_sets.c`, `stubs.s` | Lookup tables and jump-table stubs (combat math lives in [`../game/`](../game/README.md))  |

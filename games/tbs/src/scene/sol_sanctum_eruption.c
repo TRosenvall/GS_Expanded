@@ -4,23 +4,20 @@
 //
 // The scene is one script, with no cues of its own. scInit plays it on arrival at
 // SOL_SANCTUM_ERUPTION_FROM_SOL_SANCTUM_ELEMENTAL_STAR_ROOM, in two parts:
-// - scSolSanctumEruptionPlayHostageScript: the chamber quakes, and the Wise
-// One  appears and stills it. Saturos's group leaves with Jenna and Kraden,
-// rising out of the chamber one by one. Jenna leaves the party.
-// - scSolSanctumEruptionPlayWiseOneRescue: the Wise One has Isaac keep the Mars
-//   Star, then sends Isaac and Garet away in a white flash. It sets
-//   FLAG_SOL_SANCTUM_ERUPTED, which every room of Sol Sanctum tests from
-// then on, and FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED. Then it takes
-// SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS to the Luna and Sol rooms
-// (SceneIdSolSanctumLunaSolRooms).
-//
-// The effects are the script's own.
+// - scSolSanctumEruptionPlayHostageScript: the chamber quakes, and the Wise One appears and stills
+//   it. Saturos's group leaves with Jenna and Kraden, rising out of the chamber one by one. Jenna
+//   leaves the party.
+// - scSolSanctumEruptionPlayWiseOneRescue: the Wise One has Isaac keep the Mars Star, then sends
+//   Isaac and Garet away in a white flash. It sets FLAG_SOL_SANCTUM_ERUPTED, which every room of
+//   Sol Sanctum tests from then on, and FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED. Then it takes
+//   SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS to the Luna and Sol rooms
+//   (SceneIdSolSanctumLunaSolRooms).
 //
 // Sixteen blue crystals are thrown out in a ring (scSolSanctumEruptionThrowEruptionRing). They
-// become embers launched from a pool at a varying rate. Two events do that,
-// scSolSanctumEruptionStepEmbers and scSolSanctumEruptionUpdateEmberFrequency, which the first part
+// become shards launched from a pool at a varying rate. Two events do that,
+// scSolSanctumEruptionStepShards and scSolSanctumEruptionUpdateShardFrequency, which the first part
 // adds and the second removes. Once Saturos's group starts to leave
-// (FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING), the embers fall silently.
+// (FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING), the shards fall silently.
 //
 // The breaking floor's metatiles flicker by event until the Wise One holds them. Ten lights rise at
 // each of the chamber's four corners as the Wise One tells of the stars
@@ -45,11 +42,11 @@
 #include "scene/script_psynergy.h"
 #include "text/msg_ids.h"
 
-// The embers the eruption throws, one for each of the crystal actors they reuse once the crystals
+// The shards the eruption throws, one for each of the crystal actors they reuse once the crystals
 // are gone.
 enum
 {
-    EMBER_COUNT = 16
+    SHARD_COUNT = 16
 };
 
 // The lights that rise at a corner of the chamber, one after another.
@@ -58,28 +55,32 @@ enum
     RISING_LIGHT_COUNT = 10
 };
 
-// Unused: eight bytes before the embers' states that nothing reads.
-Uint8                  SolSanctumEruptionUnusedBeforeEmberState[8] BSS_DATA;
-// Each ember's state, and the shake an ember's landing starts: ten times its pixels, three less
-// each tick.
-Sint32                 EmberState[EMBER_COUNT] BSS_DATA;
-Sint32 EmberTimer      BSS_DATA;
-// Unused: twelve bytes after the ember timer that nothing reads.
-Uint8                  SolSanctumEruptionUnusedAfterEmberTimer[12] BSS_DATA;
-// The elemental lights the chamber throws out: each one's actor, and its age in ticks, 0 for none.
+// Unused: eight bytes before the shards' states that nothing reads.
+Uint8                  SolSanctumEruptionUnusedBeforeShardState[8] BSS_DATA;
+// Each shard's state (SHARD_FREE and on).
+Sint32                 ShardState[SHARD_COUNT] BSS_DATA;
+// The shake the last shard's launch set going, in tenths of a pixel, three less each tick.
+Sint32 ShardShake      BSS_DATA;
+// Unused: twelve bytes after the shard shake that nothing reads.
+Uint8                  SolSanctumEruptionUnusedAfterShardShake[12] BSS_DATA;
+// The lights rising at a corner of the chamber, one actor each.
 ACTOR                 *RisingLights[RISING_LIGHT_COUNT] BSS_DATA;
 // Unused: eight bytes after the lights' actors that nothing reads.
 Uint8                  SolSanctumEruptionUnusedAfterRisingLights[8] BSS_DATA;
+// Each light's age in ticks since it began to rise, 0 for one not yet rising or done.
 Sint32                 RisingLightTimers[RISING_LIGHT_COUNT] BSS_DATA;
-Sint32 EmberMask       BSS_DATA;
-Sint32 EmberLevel      BSS_DATA;
-Sint32 EmberLevelTimer BSS_DATA;
+// A shard is launched on a tick with none of these bits set (SHARD_EVERY).
+Sint32 ShardMask       BSS_DATA;
+// How thick the shards fall, from 0 (one every 128 ticks) to 3 (one every 4).
+Sint32 ShardLevel      BSS_DATA;
+// Ticks until the shards next change pace.
+Sint32 ShardLevelTimer BSS_DATA;
 
 extern Sint32          EruptionRisingLightOrigins[];
 extern Uint32          SolSanctumEruptionExits[];
 extern ACTOR_PLACE     SolSanctumEruptionActorPlacements[];
 extern CUE             SolSanctumEruptionCues[];
-extern Sint32          EruptionEmberScript[];
+extern Sint32          EruptionShardScript[];
 
 // The eruption's actors, numbered in the order of SolSanctumEruptionActorPlacements.
 typedef enum COLLAPSE_ACTOR_ID
@@ -97,14 +98,14 @@ typedef enum COLLAPSE_ACTOR_ID
     ACTOR_ALEX
 } COLLAPSE_ACTOR_ID;
 
-// Saturos's group has started to leave, and the embers fall without their sound.
-#define FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING FLAG_SCENE_TEMP_46
+// Saturos's group has started to leave, and the shards fall without their sound.
+#define FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING FLAG_SCENE_TEMP(0x46)
 
 static void scSolSanctumEruptionRaiseAndShrinkActor(Sint32 actorId);
 static void scSolSanctumEruptionThrowEruptionRing(void);
-static void scSolSanctumEruptionResetEmberEmission(void);
-static void scSolSanctumEruptionStepEmbers(void);
-static void scSolSanctumEruptionUpdateEmberFrequency(void);
+static void scSolSanctumEruptionResetShardEmission(void);
+static void scSolSanctumEruptionStepShards(void);
+static void scSolSanctumEruptionUpdateShardFrequency(void);
 static void scSolSanctumEruptionPlayWiseOneRescue(void);
 static void scSolSanctumEruptionPlaceBeforeStar(Sint32 actorId);
 static void scSolSanctumEruptionDrawFirstCollapseTiles(Sint32 broken);
@@ -117,7 +118,7 @@ static void scSolSanctumEruptionFadeCameraTo(Sint32 x, Sint32 z);
 static void scSolSanctumEruptionClearStatueMetatiles(void);
 static void scSolSanctumEruptionSetPaleTint(Sint32 enabled, Sint32 ticks, Sint32 waitTicks);
 static void scSolSanctumEruptionFlashWiseOne(ACTOR *actor);
-static void scSolSanctumEruptionSpawnEffectPair(ACTOR *parent);
+static void scSolSanctumEruptionRaiseGoldenRings(ACTOR *parent);
 static void scSolSanctumEruptionUpdateWiseOnePalette(void);
 
 // The four corners of the chamber where scSolSanctumEruptionRaiseElementalLights raises lights, in
@@ -130,15 +131,15 @@ typedef enum SOL_SANCTUM_ERUPTION_CORNER
     CHAMBER_SOUTHEAST = 3
 } SOL_SANCTUM_ERUPTION_CORNER;
 
-// The Wise One, and the crystals, which become the embers.
+// The Wise One, and the crystals, which become the shards.
 enum
 {
     ACTOR_WISE_ONE      = ACTOR_ALEX + 1,
     // The sixteen crystals thrown out in a ring.
     ACTOR_FIRST_CRYSTAL = ACTOR_WISE_ONE + 1,
-    CRYSTAL_COUNT       = EMBER_COUNT,
-    // The same actors, reused as the embers once the crystals are gone.
-    ACTOR_FIRST_EMBER   = ACTOR_FIRST_CRYSTAL
+    CRYSTAL_COUNT       = SHARD_COUNT,
+    // The same actors, reused as the shards once the crystals are gone.
+    ACTOR_FIRST_SHARD   = ACTOR_FIRST_CRYSTAL
 };
 
 // SPRITE_BLUE_CRYSTAL's animations (blue_crystal.tsv): the crystal glinting, and shattering into
@@ -163,21 +164,23 @@ enum
 #define ELEMENTAL_LIGHT_TICKS            14
 #define ELEMENTAL_LIGHT_SCALE_X_DECREASE (toFIXED(9) / 10 / ELEMENTAL_LIGHT_STRETCH_TICKS)
 
-// EmberState: free, in flight, then counting ticks from its landing, when it bursts, until it is
+// ShardState: free, in flight, then counting ticks from its landing, when it bursts, until it is
 // put away and then freed.
 enum
 {
-    EMBER_FREE     = 0,
-    EMBER_FLYING   = 1,
-    EMBER_LANDED   = 2,
-    EMBER_PUT_AWAY = 19,
-    EMBER_DONE     = 20
+    SHARD_FREE     = 0,
+    SHARD_FLYING   = 1,
+    SHARD_LANDED   = 2,
+    SHARD_PUT_AWAY = 19,
+    SHARD_DONE     = 20
 };
 
-// EmberMask for an ember every `ticks` ticks, a power of two: one is launched when the tick count
+// ShardMask for a shard every `ticks` ticks, a power of two: one is launched when the tick count
 // has none of the mask's bits.
-#define EMBER_EVERY(ticks)      ((ticks) - 1)
-#define EMBER_EMISSION_DISABLED 999
+#define SHARD_EVERY(ticks)      ((ticks) - 1)
+// ShardMask for no more shards. Nothing sets it: the shards stop only when their event is removed.
+#define SHARD_EMISSION_DISABLED 999
+// Marks, in the scan of RisingLightTimers, that a light is still rising.
 #define LIGHT_SCAN_STILL_ACTIVE 888
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -227,7 +230,8 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     sparkles = WeatherStateWork;
     fdScriptStart();
     sparkles->stopped = 0;
-    // Reopen the chamber during the first quake and stage the two groups.
+    // The view opens on Isaac and Garet by the Mars statue as the first quake strikes, Saturos's
+    // group still on the middle platform.
     sySoundPlay(SE_RUMBLE);
     fdMapGridSetShake(1, 1, 1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 232, 156);
@@ -264,9 +268,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdScriptWait(48);
     fdActorJump(ACTOR_PARTY_LEADER, 6, 0);
     fdActorJump(ACTOR_GARET, 6, 20);
-    // Off screen, Menardi: "What happened?" Saturos: "Not again!" Jenna: the water's gone. Alex:
-    // without the Elemental Stars the chamber is collapsing. Kraden: is this the "terrible
-    // retribution"?
+    // Saturos's group speaks off screen.
     scSolSanctumEruptionSetPaleTint(1, 20, 20);
     scSolSanctumEruptionSetPaleTint(0, 20, 40);
     fdScriptSetMessageId(MsgSolSanctumJennaWhatHappened);
@@ -275,9 +277,13 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     // "No! Not again!"
     fdScriptShowMessage(ACTOR_SATUROS, 0);
     scSolSanctumEruptionSetPaleTint(1, 20, 0);
+    // "The water's gone!"
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
     scSolSanctumEruptionSetPaleTint(0, 20, 0);
+    // "Without the energy of the Elemental Stars, the chamber is collapsing!"
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 20);
+    // "Is this the 'terrible retribution' the villagers spoke of? No, this must be more of
+    // Alchemy's power!"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 0);
     fdScriptWait(40);
@@ -301,15 +307,17 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(150);
-    // Menardi: "It's over... But what was it?" Jenna: "What is that?!?" Saturos: "No!" The camera
-    // pans to the Wise One.
+    // "Whew! It's over... But what was it?"
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 20);
+    // "What is that?!?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
+    // "No!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 10);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 10);
     scSolSanctumEruptionPlaceHostageGroup();
+    // The camera pans to the Wise One.
     fdCameraSetSpeed(6.4);
     fdCameraMoveTo(328, CAMERA_KEEP, 299, 1);
     fdCameraWaitForMove();
@@ -320,9 +328,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(20);
     fdScriptWait(200);
-    // Garet: "That rock... It's floating... Do you know what it is?" Yes: "Yeah, I know it's a
-    // rock, stupid!" No: someone is lifting it with Psynergy. Kraden: "Could that be... the Wise
-    // One?!?"
+    // "That rock... It's floating... Do you know what it is, Isaac?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -332,7 +338,9 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     {
         fdScriptSetMessageId(MsgSolSanctumSomeoneIsLiftingIt);
     }
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 80);
+    // Yes: "Yeah, I know it's a rock, stupid!" No: "Me neither. It looks like someone is using
+    // Psynergy to lift it..."
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 80);
     fdScriptSetMessageId(MsgSolSanctumKradenCouldThatBeThe);
     // "Could that be... the Wise One?!?"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
@@ -346,24 +354,26 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     scSolSanctumEruptionSetPaleTint(0, 20, 60);
-    // Alex: "Such power... Incredible!" Garet: "!!!" Jenna: "Wow..."
+    // "Such power... Incredible!"
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 30);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_NORTHWEST, 40);
     scSolSanctumEruptionSetPaleTint(1, 20, 20);
     scSolSanctumEruptionSetPaleTint(0, 20, 20);
+    // "!!!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 30);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_EAST_SOUTHEAST, 40);
     scSolSanctumEruptionSetPaleTint(1, 20, 20);
     scSolSanctumEruptionSetPaleTint(0, 20, 20);
+    // "Wow..."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 30);
-    // Embers start to rain from the Wise One.
-    scSolSanctumEruptionResetEmberEmission();
-    sySetTickEvent(scSolSanctumEruptionStepEmbers, EVENT_PASS_TICK);
-    sySetTickEvent(scSolSanctumEruptionUpdateEmberFrequency, EVENT_PASS_TICK);
+    // Shards start to rain from the Wise One.
+    scSolSanctumEruptionResetShardEmission();
+    sySetTickEvent(scSolSanctumEruptionStepShards, EVENT_PASS_TICK);
+    sySetTickEvent(scSolSanctumEruptionUpdateShardFrequency, EVENT_PASS_TICK);
     fdScriptWait(240);
-    // Saturos: "It must be the guardian of the Elemental Stars!" The camera moves to his group, all
-    // facing west.
+    // "It must be the guardian of the Elemental Stars!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 30);
+    // The camera moves to his group, all facing west.
     scSolSanctumEruptionPlaceHostageGroup();
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
@@ -378,35 +388,40 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
     fdScriptWait(20);
-    // Felix: they should escape while they can. Menardi: not without the Mars Star. Alex sides with
-    // Felix, and Saturos agrees to leave it.
+    // "This doesn't look good... Maybe we should just escape while we can."
     fdScriptShowMessage(ACTOR_FELIX, 0);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
+    // "But we need the Mars Star. We can't leave it behind!"
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 10);
     fdActorSetAnimation(ACTOR_ALEX, ANIM_SHAKE_HEAD);
+    // "I agree with Felix. We're no match for the guardian."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 20);
     fdActorFaceEachOther(ACTOR_SATUROS, ACTOR_MENARDI, 40);
     fdActorSetAnimation(ACTOR_SATUROS, ANIM_SHAKE_HEAD);
+    // "The Mars Star will have to wait for another day."
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 10);
-    // Jenna: "What about Isaac and Garet? You can't just leave them here!"
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 40);
+    // "What about Isaac and Garet? You can't just leave them here!"
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JENNA, 0, 10);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHEAST, 40);
     fdActorFaceEachOther(ACTOR_SATUROS, ACTOR_MENARDI, 40);
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 10);
-    // Saturos: "Forget about them." Menardi: they might survive. Saturos: "So what do you suggest
-    // we do?" Alex: take Jenna, and they will bring the Star to get her back.
+    // "Forget about them. They won't make it out alive."
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 10);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_WEST, 10);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
+    // "But, Saturos, there's still a chance they might survive."
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 10);
     fdActorSetAnimation(ACTOR_SATUROS, ANIM_NOD);
+    // "Anything is possible... So what do you suggest we do?"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 40);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 60);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
+    // "We take this 'Jenna' with us... If they survive, they will want her back. And if they want
+    // her back, they will bring us the Star."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
@@ -414,26 +429,28 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorFaceDirection(ACTOR_MENARDI, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_SOUTH_SOUTHWEST, 20);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHEAST, 20);
-    // Alex: "Regardless, Kraden must come with us."
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
+    // "Regardless, Kraden must come with us. He is connected to all of this."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
-    // Felix steps forward: Alex is breaking their promise. Alex: conditions have changed. Felix
-    // will not let them hurt Jenna; Kraden offers himself in her place.
+    // Felix steps forward.
     fdActorSetSpeed(ACTOR_FELIX, 1);
     fdActorWalkToAndWait(ACTOR_FELIX, 471, 314);
     fdActorStartRepeatedMotion(ACTOR_FELIX, 3);
+    // "Alex... Are you breaking our promise?"
     fdScriptShowMessageThenWait(ACTOR_FELIX, 0, 10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 10);
     fdActorSetAnimation(ACTOR_ALEX, ANIM_SHAKE_HEAD);
+    // "Conditions have changed since we made that promise."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_FELIX, 3);
+    // "Jenna's not any part of this. I won't let you hurt her!"
     fdScriptShowMessageThenWait(ACTOR_FELIX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
+    // "Do what you will with me. Just let Jenna go!"
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 20);
-    // Saturos: "you cannot help Jenna now." Menardi: if they leave her, she will die; is that what
-    // Felix wants?
+    // "Your bravery speaks well of you, old man, but you cannot help Jenna now."
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 30);
     fdActorFaceDirection(ACTOR_MENARDI, FACING_EAST, 20);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
@@ -443,6 +460,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHEAST, 30);
     fdActorSetAnimationAndWait(ACTOR_MENARDI, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
+    // "If we leave Jenna, she will surely die. Is that what you want, Felix?"
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHWEST, 20);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
@@ -462,20 +480,21 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
     fdScriptWait(30);
-    // Alex: "Perhaps we ought to continue this elsewhere, Felix." Jenna: "Felix..." Alex:
-    // "Please...can we go now?"
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
+    // "Perhaps we ought to continue this elsewhere, Felix."
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 20);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 40);
+    // "Felix..."
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 40);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_MENARDI, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
+    // "Please...can we go now?"
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 60);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     fdScriptWait(40);
@@ -496,10 +515,11 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 10);
-    // Menardi: "Let's make haste!" She shoves Jenna, who stumbles away.
     fdActorShowEmote(ACTOR_MENARDI, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
+    // "Let's make haste!"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_MENARDI, 0);
+    // She shoves Jenna, who stumbles away.
     fdActorSetSpeed(ACTOR_MENARDI, 1.6);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
     fdActorWalkToAndWait(ACTOR_MENARDI, 475, 338);
@@ -510,9 +530,9 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorJump(ACTOR_JENNA, 4, 0);
     fdActorWalkToAndWait(ACTOR_JENNA, 459, 316);
     fdActorSetSpeed(ACTOR_JENNA, 0.5);
-    // Felix: "Hey, don't push my sister!" Menardi: "You owe us your life!" Saturos: "Menardi!"
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorStartRepeatedMotion(ACTOR_FELIX, 3);
+    // "Hey, don't push my sister!"
     fdScriptShowMessageThenWait(ACTOR_FELIX, 0, 30);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 1);
     fdScriptWait(20);
@@ -520,9 +540,11 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorSetSpeed(ACTOR_MENARDI, 1);
     fdActorWalkToAndWait(ACTOR_MENARDI, 475, 332);
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHWEST, 20);
+    // "Who do you think you're talking to? You owe us your life!"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_MENARDI, 0);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 0);
     fdActorStartRepeatedMotion(ACTOR_SATUROS, 2);
+    // "Menardi!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 20);
     fdActorShowEmote(ACTOR_MENARDI, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
@@ -538,13 +560,13 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorSetAnimation(ACTOR_JENNA, ANIM_STAND);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 20);
-    // Felix leads Jenna aside. Saturos: "Master Kraden, you will be joining us, of course!" All
-    // gather under the departure point.
     fdActorRunRepeatedMotion(ACTOR_SATUROS, 2);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHEAST, 20);
+    // "Master Kraden, you will be joining us, of course!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SATUROS, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(20);
+    // All gather by the platform.
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 30);
     fdActorSetSpeed(ACTOR_KRADEN, 0.5);
     fdActorWalkToAndWait(ACTOR_KRADEN, 491, 296);
@@ -568,8 +590,8 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdCameraWaitForMove();
     fdScriptWait(40);
     gmFlagSet(FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING);
-    // One by one they rise out of the chamber: Saturos, Kraden, Menardi, then Jenna ("Isaac, Garet!
-    // Don't die!") and Felix, and last Alex, who regrets leaving the Mars Star.
+    // One by one they rise out of the chamber: Saturos, Kraden, Menardi, Jenna, Felix and last
+    // Alex.
     fdActorSetSpeed(ACTOR_SATUROS, 0.5);
     fdActorSetSpeed(ACTOR_MENARDI, 0.5);
     fdActorSetSpeed(ACTOR_ALEX, 0.5);
@@ -581,6 +603,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     scSolSanctumEruptionRaiseAndShrinkActor(ACTOR_MENARDI);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST_NORTHWEST, 40);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 2);
+    // "Isaac, Garet! Don't die!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 40);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 30);
@@ -588,9 +611,11 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     scSolSanctumEruptionRaiseAndShrinkActor(ACTOR_JENNA);
     scSolSanctumEruptionRaiseAndShrinkActor(ACTOR_FELIX);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST_SOUTHWEST, 40);
+    // "The Mars Star..."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 30);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
+    // "It's a pity that we have to leave it, but perhaps we'll be seeing it soon..."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 30);
     scSolSanctumEruptionRaiseAndShrinkActor(ACTOR_ALEX);
     scSolSanctumEruptionPlayWiseOneRescue();
@@ -603,7 +628,7 @@ static void scSolSanctumEruptionRaiseAndShrinkActor(Sint32 actorId)
 {
     ACTOR *actor;
     ACTOR *shadow;
-    Uint8  frame;
+    Uint8  tick;
 
     shadow         = fdActorGet(ACTOR_PLATFORM_SHADOW);
     shadow->scaleX = toFIXED(1);
@@ -617,13 +642,13 @@ static void scSolSanctumEruptionRaiseAndShrinkActor(Sint32 actorId)
     fdActorSetSpriteColorById(actorId, SPRITE_COLOR_BLINK);
     actor->motionFlags = 0;
     sySoundPlay(SE_ASCEND);
-    for (frame = 0; frame != 60; frame++)
+    for (tick = 0; tick != 60; tick++)
     {
         actor->y.fixed += toFIXED(1) / 2;
         fdScriptWait(1);
     }
     sySoundPlay(SE_WARP);
-    for (frame = 0; frame != 90; frame++)
+    for (tick = 0; tick != 90; tick++)
     {
         actor->y.fixed += toFIXED(1) / 10;
         actor->scaleX  -= toFIXED(1) / 100;
@@ -657,14 +682,15 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Keeps a flying ember sprite rotated a quarter-turn from its facing.
-static Sint32 scSolSanctumEruptionAlignEmberToHeading(ACTOR *actor)
+// Keeps a flying shard sprite rotated a quarter-turn from its facing.
+static Sint32 scSolSanctumEruptionAlignShardToHeading(ACTOR *actor)
 {
     actor->sprite->rotation = actor->facing + DEGtoANG(90);
     return 1;
 }
 
-// Launches sixteen crystals outward, then resets their actors for ember emission.
+// Sixteen blue crystals burst out of the Mars statue in a ring and fly 256 pixels outward; their
+// actors are then put away, to be thrown again as shards.
 static void scSolSanctumEruptionThrowEruptionRing(void)
 {
     ACTOR *actor;
@@ -701,7 +727,7 @@ static void scSolSanctumEruptionThrowEruptionRing(void)
         sprite->rotation = angle - DEGtoANG(90);
         offsetX          = syMulFX(syCos(angle), toFIXED(256));
         offsetZ          = syMulFX(sySin(angle), toFIXED(256));
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             spun, spun->x.fixed + offsetX, spun->y.fixed, spun->z.fixed + offsetZ);
     }
     fdScriptWait(20);
@@ -723,35 +749,37 @@ static void scSolSanctumEruptionThrowEruptionRing(void)
     }
 }
 
-// Resets the sixteen ember slots and their emission timers.
-static void scSolSanctumEruptionResetEmberEmission(void)
+// Frees all sixteen shards and starts them at one every 64 ticks, for 120 ticks.
+static void scSolSanctumEruptionResetShardEmission(void)
 {
-    Uint32 emberIndex;
+    Uint32 shardIndex;
 
-    EmberMask       = EMBER_EVERY(64);
-    EmberTimer      = 0;
-    EmberLevel      = 0;
-    EmberLevelTimer = 120;
-    for (emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++)
+    ShardMask       = SHARD_EVERY(64);
+    ShardShake      = 0;
+    ShardLevel      = 0;
+    ShardLevelTimer = 120;
+    for (shardIndex = 0; shardIndex < SHARD_COUNT; shardIndex++)
     {
-        EmberState[emberIndex] = EMBER_FREE;
+        ShardState[shardIndex] = SHARD_FREE;
     }
 }
 
-// Retires landed embers and launches new ones, shaking the map.
-static void scSolSanctumEruptionStepEmbers(void)
+// An event: each shard flies in from far across the room to land near the Wise One, shatters, and
+// is put away; a new one is thrown in whenever the tick count allows (ShardMask), each launch
+// shaking the room for a moment.
+static void scSolSanctumEruptionStepShards(void)
 {
     WEATHER_STATE *sparkles;
     Sint32         shakePixels;
-    Uint8          emberIndex;
-    ACTOR         *landedEmber;
-    ACTOR         *ember;
+    Uint8          shardIndex;
+    ACTOR         *landedShard;
+    ACTOR         *shard;
     Sint16         angle;
     FIXED          x;
     FIXED          z;
 
     sparkles    = WeatherStateWork;
-    shakePixels = (Uint32)EmberTimer / 10;
+    shakePixels = (Uint32)ShardShake / 10;
     if (shakePixels != 0)
     {
         sparkles->stopped = 0;
@@ -762,116 +790,118 @@ static void scSolSanctumEruptionStepEmbers(void)
         sparkles->stopped = 1;
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     }
-    if (EmberTimer != 0)
-        EmberTimer -= 3;
+    if (ShardShake != 0)
+        ShardShake -= 3;
 
-    for (emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++)
+    for (shardIndex = 0; shardIndex < SHARD_COUNT; shardIndex++)
     {
-        if (EmberState[emberIndex] != EMBER_FREE)
+        if (ShardState[shardIndex] != SHARD_FREE)
         {
-            landedEmber = fdActorGet(emberIndex + ACTOR_FIRST_EMBER);
-            if (landedEmber->targetX == ACTOR_NO_TARGET && landedEmber->targetZ == ACTOR_NO_TARGET)
+            landedShard = fdActorGet(shardIndex + ACTOR_FIRST_SHARD);
+            if (landedShard->targetX == ACTOR_NO_TARGET && landedShard->targetZ == ACTOR_NO_TARGET)
             {
-                EmberState[emberIndex]++;
-                if (EmberState[emberIndex] == EMBER_LANDED)
-                    fdActorSelectAnimation(landedEmber, BLUE_CRYSTAL_ANIMATION_SHATTER);
-                if (EmberState[emberIndex] == EMBER_PUT_AWAY)
+                ShardState[shardIndex]++;
+                if (ShardState[shardIndex] == SHARD_LANDED)
+                    fdActorSelectAnimation(landedShard, BLUE_CRYSTAL_ANIMATION_SHATTER);
+                if (ShardState[shardIndex] == SHARD_PUT_AWAY)
                 {
-                    landedEmber->x.fixed = 0;
-                    landedEmber->y.fixed = 0;
-                    landedEmber->z.fixed = 0;
-                    SET_VELOCITY(landedEmber, 0, 0, 0);
-                    landedEmber->targetX = ACTOR_NO_TARGET;
-                    landedEmber->targetY = ACTOR_NO_TARGET;
-                    landedEmber->targetZ = ACTOR_NO_TARGET;
-                    fdActorSetSpriteColor(landedEmber, SPRITE_COLOR_HIDDEN);
+                    landedShard->x.fixed = 0;
+                    landedShard->y.fixed = 0;
+                    landedShard->z.fixed = 0;
+                    SET_VELOCITY(landedShard, 0, 0, 0);
+                    landedShard->targetX = ACTOR_NO_TARGET;
+                    landedShard->targetY = ACTOR_NO_TARGET;
+                    landedShard->targetZ = ACTOR_NO_TARGET;
+                    fdActorSetSpriteColor(landedShard, SPRITE_COLOR_HIDDEN);
                 }
-                else if (EmberState[emberIndex] == EMBER_DONE)
+                else if (ShardState[shardIndex] == SHARD_DONE)
                 {
-                    EmberState[emberIndex] = EMBER_FREE;
+                    ShardState[shardIndex] = SHARD_FREE;
                 }
             }
         }
     }
 
-    if (EmberMask == EMBER_EMISSION_DISABLED)
+    if (ShardMask == SHARD_EMISSION_DISABLED)
         return;
-    if (EmberMask & TickCount)
+    if (ShardMask & TickCount)
         return;
-    for (emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++)
+    for (shardIndex = 0; shardIndex < SHARD_COUNT; shardIndex++)
     {
         angle = syMathRemainderUnsigned(syRandomNext(), TRIG_TURN - 1);
-        ember = fdActorGet(emberIndex + ACTOR_FIRST_EMBER);
-        if (EmberState[emberIndex] == EMBER_FREE)
+        shard = fdActorGet(shardIndex + ACTOR_FIRST_SHARD);
+        if (ShardState[shardIndex] == SHARD_FREE)
         {
             if (gmFlagGet(FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING) == 0)
                 sySoundPlay(SE_GLITTER);
-            EmberState[emberIndex] = EMBER_FLYING;
-            ember->motionFlags     = 0;
-            ember->speedLimit      = toFIXED(8);
-            ember->acceleration    = toFIXED(1);
-            fdActorSetSpriteFlags(ember, 0);
-            ember->sprite->image.priority = 1;
-            fdActorSelectAnimation(ember, BLUE_CRYSTAL_ANIMATION_GLINT);
-            fdActorStartScript(ember, EruptionEmberScript);
-            ember->x.fixed =
+            ShardState[shardIndex] = SHARD_FLYING;
+            shard->motionFlags     = 0;
+            shard->speedLimit      = toFIXED(8);
+            shard->acceleration    = toFIXED(1);
+            fdActorSetSpriteFlags(shard, 0);
+            shard->sprite->image.priority = 1;
+            fdActorSelectAnimation(shard, BLUE_CRYSTAL_ANIMATION_GLINT);
+            fdActorStartScript(shard, EruptionShardScript);
+            shard->x.fixed =
                 syMulFX(syCos((Uint16)angle), toFIXED(syRandomBelow(256)) + toFIXED(256))
                 + toFIXED(325);
-            ember->y.fixed = 0;
-            ember->z.fixed =
+            shard->y.fixed = 0;
+            shard->z.fixed =
                 syMulFX(sySin((Uint16)angle), toFIXED(syRandomBelow(256)) + toFIXED(256))
                 + toFIXED(302);
             x = syMulFX(syCos((Uint16)angle), toFIXED(syRandomNext() & 63) + toFIXED(8));
             z = syMulFX(sySin((Uint16)angle), toFIXED(syRandomNext() & 63) + toFIXED(8));
-            syFieldActorSetMoveTargetFX(ember, x + toFIXED(325), 0, z + toFIXED(286));
-            fdActorSetSpriteColor(ember, SPRITE_COLOR_NORMAL);
-            EmberTimer = 30;
+            scFieldActorSetMoveTargetFX(shard, x + toFIXED(325), 0, z + toFIXED(286));
+            fdActorSetSpriteColor(shard, SPRITE_COLOR_NORMAL);
+            ShardShake = 30;
             return;
         }
     }
 }
 
-// Varies the ember emission interval and its duration.
-static void scSolSanctumEruptionUpdateEmberFrequency(void)
+// An event: every so often the shards change pace, from one every 4 ticks for a short burst to one
+// every 128 ticks for a long lull, the level falling by one each time until it is drawn again at
+// random.
+static void scSolSanctumEruptionUpdateShardFrequency(void)
 {
     Uint32 emissionLevel;
 
-    if (EmberLevelTimer != 0)
+    if (ShardLevelTimer != 0)
     {
-        EmberLevelTimer--;
+        ShardLevelTimer--;
         return;
     }
-    if (EmberLevel != 0)
+    if (ShardLevel != 0)
     {
-        EmberLevel--;
+        ShardLevel--;
     }
     else
     {
-        EmberLevel = syRandomBelow(4);
+        ShardLevel = syRandomBelow(4);
     }
-    emissionLevel = EmberLevel;
+    emissionLevel = ShardLevel;
     switch (emissionLevel)
     {
         case 3:
-            EmberMask       = EMBER_EVERY(4);
-            EmberLevelTimer = (syRandomBelow(20)) + 40;
+            ShardMask       = SHARD_EVERY(4);
+            ShardLevelTimer = (syRandomBelow(20)) + 40;
             break;
         case 2:
-            EmberMask       = EMBER_EVERY(16);
-            EmberLevelTimer = (syRandomBelow(40)) + 80;
+            ShardMask       = SHARD_EVERY(16);
+            ShardLevelTimer = (syRandomBelow(40)) + 80;
             break;
         case 1:
-            EmberMask       = EMBER_EVERY(64);
-            EmberLevelTimer = (syRandomBelow(80)) + 160;
+            ShardMask       = SHARD_EVERY(64);
+            ShardLevelTimer = (syRandomBelow(80)) + 160;
             break;
         default:
-            EmberMask       = EMBER_EVERY(128);
-            EmberLevelTimer = (syRandomBelow(160)) + 320;
+            ShardMask       = SHARD_EVERY(128);
+            ShardLevelTimer = (syRandomBelow(160)) + 320;
             break;
     }
 }
 
-// Ends the Wise One's palette animation and clears its attached effect.
+// The Wise One lifts its eye again and stops glowing.
 static inline void scSolSanctumEruptionStopWiseOnePalette(void)
 {
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_RAISE_EYE);
@@ -895,19 +925,19 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     SPR           *starSprite;
     ICON_TRANSFER *glyph;
     Uint8          crystalIndex;
-    Uint32         frame;
+    Uint32         i;
     Sint32         flickerDelay;
 
     sparkles = WeatherStateWork;
     wiseOne  = fdActorGet(ACTOR_WISE_ONE);
-    syCloseEvent(scSolSanctumEruptionUpdateEmberFrequency);
-    EmberMask = EMBER_EVERY(4);
+    syCloseEvent(scSolSanctumEruptionUpdateShardFrequency);
+    ShardMask = SHARD_EVERY(4);
     fdScriptWait(80);
     sySoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(40);
     fdScriptWait(40);
-    syCloseEvent(scSolSanctumEruptionStepEmbers);
+    syCloseEvent(scSolSanctumEruptionStepShards);
     for (crystalIndex = 0; crystalIndex < CRYSTAL_COUNT; crystalIndex++)
     {
         fdActorSetPos(ACTOR_FIRST_CRYSTAL + crystalIndex, 0, 0);
@@ -943,7 +973,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     garet        = fdActorGet(ACTOR_GARET);
     leaderSprite = leader->sprite;
     garetSprite  = garet->sprite;
-    for (frame = 0; frame < 20; frame++)
+    for (i = 0; i < 20; i++)
     {
         leaderSprite->rotation += TRIG_TURN / 256;
         garetSprite->rotation  -= TRIG_TURN / 256;
@@ -979,8 +1009,6 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST_SOUTHEAST, 0);
     fdScriptWait(60);
 
-    // Garet: "Well, this turned out badly, wouldn't you say?" Yes: "It's a miracle we survived."
-    // No: "How can you be so calm?"
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptSetMessageId(MsgSolSanctumWellTurnedBadly);
     // "Well, this turned out badly, wouldn't you say?"
@@ -995,6 +1023,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         fdActorRunRepeatedMotion(ACTOR_GARET, 1);
         fdScriptSetMessageId(MsgSolSanctumWellTurnedBadly + 2);
     }
+    // Yes: "It's a miracle we survived." No: "How can you be so calm at a time like this?"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 60);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(40);
@@ -1013,8 +1042,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST_SOUTHEAST, 0);
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
-    // Garet: "You don't think they'll hurt Jenna and Kraden, do you?" Either way, he trusts Felix
-    // to look after them. "You don't think they'll hurt Jenna and Kraden, do you?"
+    // "You don't think they'll hurt Jenna and Kraden, do you?"
     fdScriptOpenMessage(ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -1040,6 +1068,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         fdActorSetAnimation(ACTOR_GARET, ANIM_SHAKE_HEAD);
         fdScriptSetMessageId(MsgSolSanctumTheyllBeSafe);
     }
+    // Yes: "Thanks a lot... But seriously, Jenna and Kraden should be fine. Felix is with them..."
+    // No: "Yeah, they'll be safe. Felix is there..."
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 40);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
@@ -1073,7 +1103,6 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdCameraMoveTo(273, CAMERA_KEEP, 145, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
-    // Garet: "This really is terrible..." and they have a long way to go.
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptSetMessageId(MsgSolSanctumThisIsTerrible);
     // "This really is terrible..."
@@ -1126,7 +1155,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(40);
-    // Garet: "We're in big trouble..." Yes: "Let's get out of here..." No: "Quit acting so tough!"
+    // "We're in big trouble..."
     fdScriptOpenMessage(ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -1142,10 +1171,10 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         fdScriptSetMessageId(MsgSolSanctumQuitActingTough);
     }
     fdScriptWait(20);
+    // Yes: "Let's get out of here..." No: "Quit acting so tough! Let's get out of here!"
     fdScriptShowMessage(ACTOR_GARET, 0);
 
-    // The Wise One drifts in from the west, unseen by Isaac; Garet walks off and calls him: "I'm
-    // over here. Come on, we've gotta go."
+    // The Wise One drifts in from the west as Garet walks off and calls Isaac.
     fdActorSetPos(ACTOR_WISE_ONE, 110, 152);
     sySynch(1);
     fdActorSetSpeed(ACTOR_WISE_ONE, 1.2);
@@ -1197,13 +1226,13 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     sparkles->stopped = 1;
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(120);
-    // The Wise One: "Why are you standing there?" and "This place has become dangerous..." A jolt;
-    // Garet: "You're the dangerous one!"
+    // "Why are you standing there?"
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(100);
+    // "This place has become dangerous..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
     scSolSanctumEruptionSetPaleTint(1, 10, 0);
@@ -1228,6 +1257,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(40);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdScriptWait(40);
+    // "You're the dangerous one!"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_WISE_ONE, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -1259,7 +1289,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(20);
     scStartScriptPsynergy();
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_LOWER_EYE);
-    for (frame = 0; frame < 40; frame++)
+    for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1285,8 +1315,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdMapGridWaitForShakeToSettle();
     scSolSanctumEruptionStopWiseOnePalette();
     fdScriptWait(60);
-    // The Wise One: "The volcano will soon erupt... I cannot hold it long." and, after drifting
-    // closer, "You must leave this place."
+    // "The volcano will soon erupt... I cannot hold it long."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(40);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -1300,6 +1329,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_EAST_SOUTHEAST, 0);
     fdScriptWait(40);
+    // "You must leave this place."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH_SOUTHWEST, 0);
@@ -1311,13 +1341,14 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHWEST, 0);
     fdCameraMoveTo(224, CAMERA_KEEP, 158, 1);
     fdCameraWaitForMove();
-    // Lights rise at the chamber's first corner. The Wise One: the Elemental Djinn have returned;
-    // "Take out the Elemental Star..." Refusing, "Isaac cannot resist."
+    // Lights rise at the chamber's first corner.
     scSolSanctumEruptionRaiseElementalLights(CHAMBER_NORTHWEST);
     fdActorRunRepeatedMotion(ACTOR_WISE_ONE, 2);
     fdScriptWait(20);
+    // "The Elemental Djinn... They have returned..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(40);
+    // "Take out the Elemental Star..."
     fdScriptOpenMessage(ACTOR_WISE_ONE, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -1325,12 +1356,13 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     }
     else
     {
+        // "Isaac cannot resist."
         mnFieldMessageShow(MsgSolSanctumCannotResist, 1);
         fdScriptWait(40);
     }
 
     starOrigin = fdActorGet(ACTOR_PARTY_LEADER);
-    star       = syFieldActorCreate(
+    star       = scFieldActorCreate(
         SPRITE_BLANK, starOrigin->x.fixed, starOrigin->y.fixed + toFIXED(36), starOrigin->z.fixed);
     if (star != NULL)
     {
@@ -1349,7 +1381,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_ARMS_RAISED);
     }
     scSolSanctumEruptionSetPaleTint(1, 20, 0);
-    for (frame = 0; frame < 24; frame++)
+    for (i = 0; i < 24; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1366,7 +1398,6 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     }
     fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_NORMAL);
     scSolSanctumEruptionSetPaleTint(0, 20, 0);
-    // The Wise One: "Return it to its bag." and the Elemental Stars are moving away from here.
     fdScriptSetMessageId(MsgSolSanctumReturnStarToBag);
     // "Return it to its bag."
     fdScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 20);
@@ -1382,36 +1413,42 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(40);
 
-    // The camera visits the other three corners as lights rise there. The Wise One: the magma flows
-    // freely, there will be no chamber for the Stars to return to, and the world is exposed to
-    // Alchemy. Garet: "Alchemy? A threat?"
+    // The camera visits the other three corners as lights rise there.
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH, 0);
     fdCameraSetSpeed(4);
     scSolSanctumEruptionFadeCameraTo(232, 464);
     scSolSanctumEruptionRaiseElementalLights(CHAMBER_SOUTHWEST);
+    // "Without the power of the Elemental Stars to contain it, the magma flows freely once again,
+    // and this chamber is collapsing."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     scSolSanctumEruptionFadeCameraTo(711, 144);
     scSolSanctumEruptionRaiseElementalLights(CHAMBER_NORTHEAST);
+    // "There will be no chamber for the Elemental Stars to return to..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     scSolSanctumEruptionFadeCameraTo(711, 464);
     scSolSanctumEruptionRaiseElementalLights(CHAMBER_SOUTHEAST);
+    // "The world will be exposed to the threat of Alchemy."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_EAST_SOUTHEAST, 0);
     fdActorSetPos(ACTOR_GARET, 582, 345);
     fdScriptWait(20);
+    // "Alchemy? A threat?"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorSetPos(ACTOR_GARET, 231, 180);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHWEST, 0);
     sySynch(20);
-    // Back with the party, the Wise One: misused, Alchemy is dangerous; its power is released if
-    // the Stars light the four lighthouses.
+    // Back with the party.
     scSolSanctumEruptionFadeCameraTo(219, 171);
+    // "It can be a dangerous power if it is misused..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
+    // "If the Elemental Stars ignite the flames of the four lighthouses, that power will be
+    // released."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
+    // "As long as the four lighthouses remain unlit..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(40);
 
@@ -1441,7 +1478,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_LOWER_EYE);
-    for (frame = 0; frame < 40; frame++)
+    for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1477,7 +1514,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_LOWER_EYE);
-    for (frame = 0; frame < 40; frame++)
+    for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1518,18 +1555,20 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
-    // The Wise One: "It's erupting... Flee, now!" Garet: "But how..." The Wise One: "I will help
-    // you..." It glows and the chamber fades to white.
+    // "The volcano... It's erupting... Flee, now!"
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
+    // "But how..."
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdScriptWait(20);
     sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(20);
+    // "Ah. I see. I will help you..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
-    for (frame = 0; frame < 40; frame++)
+    // The Wise One glows and the chamber fades to white.
+    for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1550,9 +1589,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     gmFlagSet(FLAG_SOL_SANCTUM_ERUPTED);
     gmFlagSet(FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED);
     syImportScriptSetExitRequest(SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS);
-    // XXX (no evidence): what flag 0x100 records; nothing else sets it and nothing in the game
-    // reads it.
-    gmFlagSet(0x100);
+    // No other routine sets or tests the first system flag, so this changes nothing in the game.
+    gmFlagSet(FLAG_SYSTEM_FIRST);
 }
 
 // Places an actor before the star, facing south, and draws it above the chamber floor.
@@ -1567,49 +1605,41 @@ static void scSolSanctumEruptionPlaceBeforeStar(Sint32 actorId)
 }
 
 // Draws the patch of floor that breaks up first, by the Wise One, broken or whole. The patch is on
-// map layer 2, whose metatiles start at the map's (56, 0): its metatiles (7, 7) to (8, 9), under
-// where the Wise One floats. Broken takes the metatiles layer 1 keeps at the same place (from the
-// map's (0, 40)); whole takes layer 2's own spare metatiles.
+// the overhead layer, whose metatiles start at the map's (56, 0): its metatiles (7, 7) to (8, 9),
+// under where the Wise One floats. Broken takes the metatiles the middle layer keeps at the same
+// place (from the map's (0, 40)); whole takes the overhead layer's own spare metatiles.
 static void scSolSanctumEruptionDrawFirstCollapseTiles(Sint32 broken)
 {
     if (broken != 0)
     {
-        Sint32 metatileSize;
-        metatileSize = 1;
-        fdMapGridCopyMetatilesTo(8, 47, 64, 7, metatileSize, metatileSize);
-        fdMapGridCopyMetatilesTo(7, 48, 63, 8, 2, metatileSize);
-        fdMapGridCopyMetatilesTo(7, 49, 63, 9, 2, metatileSize);
+        fdMapGridCopyMetatilesTo(8, 47, 64, 7, 1, 1);
+        fdMapGridCopyMetatilesTo(7, 48, 63, 8, 2, 1);
+        fdMapGridCopyMetatilesTo(7, 49, 63, 9, 2, 1);
     }
     else
     {
-        Sint32 metatileSize;
-        metatileSize = 1;
-        fdMapGridCopyMetatilesTo(56, 0, 64, 7, metatileSize, metatileSize);
-        fdMapGridCopyMetatilesTo(56, 0, 63, 8, metatileSize, metatileSize);
-        fdMapGridCopyMetatilesTo(56, 0, 63, 9, 2, metatileSize);
-        fdMapGridCopyMetatilesTo(58, 25, 64, 8, metatileSize, metatileSize);
+        fdMapGridCopyMetatilesTo(56, 0, 64, 7, 1, 1);
+        fdMapGridCopyMetatilesTo(56, 0, 63, 8, 1, 1);
+        fdMapGridCopyMetatilesTo(56, 0, 63, 9, 2, 1);
+        fdMapGridCopyMetatilesTo(58, 25, 64, 8, 1, 1);
     }
     fdMapGridCenterOnFollowedPoint();
 }
 
-// Draws the patch of floor that breaks up second, broken or whole: layer 2's metatiles (9, 5) to
-// (11, 7), north east of the first patch, again from layer 1's metatiles at the same place or from
-// layer 2's spare metatiles.
+// Draws the patch of floor that breaks up second, broken or whole: the overhead layer's metatiles
+// (9, 5) to (11, 7), north east of the first patch, again from the middle layer's metatiles at the
+// same place or from the overhead layer's spare metatiles.
 static void scSolSanctumEruptionDrawSecondCollapseTiles(Sint32 broken)
 {
     if (broken != 0)
     {
-        Sint32 patchSize;
-        patchSize = 2;
-        fdMapGridCopyMetatilesTo(9, 45, 65, 5, patchSize, patchSize);
-        fdMapGridCopyMetatilesTo(11, 46, 67, 6, 1, patchSize);
+        fdMapGridCopyMetatilesTo(9, 45, 65, 5, 2, 2);
+        fdMapGridCopyMetatilesTo(11, 46, 67, 6, 1, 2);
     }
     else
     {
-        Sint32 patchSize;
-        patchSize = 2;
-        fdMapGridCopyMetatilesTo(89, 2, 65, 5, patchSize, patchSize);
-        fdMapGridCopyMetatilesTo(102, 32, 67, 6, 1, patchSize);
+        fdMapGridCopyMetatilesTo(89, 2, 65, 5, 2, 2);
+        fdMapGridCopyMetatilesTo(102, 32, 67, 6, 1, 2);
     }
     fdMapGridCenterOnFollowedPoint();
 }
@@ -1678,6 +1708,8 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
     fdPaletteFadeStartInterpolation(60);
     sySoundPlay(SE_RISING_CHIMES);
     lightIndex = 0;
+    // FAKEMATCH(temporary): clear, the 0 held in a local for the timer, motion and sprite flags; as
+    // 0 at each store.
     clear      = lightIndex;
     for (origin = &EruptionRisingLightOrigins[0]; lightIndex < RISING_LIGHT_COUNT;
          lightIndex++, origin += 2)
@@ -1705,13 +1737,13 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
                 break;
         }
         RisingLightTimers[lightIndex] = clear;
-        actor                         = syFieldActorCreate(SPRITE_PARTICLE, x, y, z);
+        actor                         = scFieldActorCreate(SPRITE_PARTICLE, x, y, z);
         RisingLights[lightIndex]      = actor;
         actor->motionFlags            = clear;
         sprite                        = actor->sprite;
         sprite->flags                 = clear;
         sprite->image.priority        = 1;
-        fdActorSelectAnimation(actor, 6);
+        fdActorSelectAnimation(actor, PARTICLE_ANIMATION_GROW_AND_FLICKER);
         sySynch(6);
     }
     if (corner == CHAMBER_NORTHWEST)
@@ -1875,7 +1907,7 @@ static void scSolSanctumEruptionFlashWiseOne(ACTOR *actor)
     }
     if ((TickCount & 15) == 0)
     {
-        scSolSanctumEruptionSpawnEffectPair(actor);
+        scSolSanctumEruptionRaiseGoldenRings(actor);
     }
 }
 
@@ -1889,7 +1921,7 @@ static void scSolSanctumEruptionCycleActorPalette(ACTOR *actor)
     }
     if ((TickCount & 15) == 0)
     {
-        scSolSanctumEruptionSpawnEffectPair(actor);
+        scSolSanctumEruptionRaiseGoldenRings(actor);
     }
 }
 
@@ -1897,7 +1929,7 @@ static void scSolSanctumEruptionCycleActorPalette(ACTOR *actor)
 
 // Sends golden rings up round the Wise One, to SE_ERUPTION_COLUMNS: two halves that rise together,
 // one in front of it and one mirrored behind.
-static void scSolSanctumEruptionSpawnEffectPair(ACTOR *parent)
+static void scSolSanctumEruptionRaiseGoldenRings(ACTOR *parent)
 {
     ACTOR              *pair[2];
     ACTOR              *child;
@@ -1908,16 +1940,16 @@ static void scSolSanctumEruptionSpawnEffectPair(ACTOR *parent)
     sySoundPlay(SE_ERUPTION_COLUMNS);
     for (effectIndex = 0; effectIndex < 2; ++effectIndex)
     {
-        child = syFieldActorCreate(
+        child = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed);
         pair[effectIndex] = child;
         if (child != NULL)
         {
-            child->groundHeight = parent->groundHeight;
-            sprite              = child->sprite;
-            child->motionFlags  = 0;
-            child->timer        = 0;
-            child->watchedActor = (ACTOR_OR_EFFECT *)parent;
+            child->groundHeight    = parent->groundHeight;
+            sprite                 = child->sprite;
+            child->motionFlags     = 0;
+            child->scriptParameter = 0;
+            child->watchedActor    = (ACTOR_OR_EFFECT *)parent;
             if (sprite != NULL)
             {
                 fdSpriteStartAnimation(sprite, 0);
@@ -1970,7 +2002,8 @@ Sint32 SolSanctumEruptionUnusedRiseAndGrowScript[] = {
 };
 
 // clang-format off
-// Where each of the ten elemental lights springs from: its x from its chamber's, and its height, in 16.16 pixels.
+// Where each of the ten elemental lights springs from: its x from its corner's, and its height, in
+// 16.16 fixed-point pixels.
 Sint32 EruptionRisingLightOrigins[] = {
     -toFIXED(6), 0,
     toFIXED(10), toFIXED(10),
@@ -1988,7 +2021,8 @@ Sint32 EruptionRisingLightOrigins[] = {
 
 Uint32 SolSanctumEruptionExits[] = {
     SCENE_EXITS(SolSanctumEruption),
-    SCENE_EXIT(SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS, SolSanctumLunaSolRooms, SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_ERUPTION),
+    SCENE_EXIT(SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS, SolSanctumLunaSolRooms,
+               SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_ERUPTION),
     SCENE_EXITS_END,
 };
 
@@ -2054,8 +2088,8 @@ CUE SolSanctumEruptionCues[] = {
 
 #include "shared/sol_sanctum_star_metatiles.c"
 
-Sint32 EruptionEmberScript[] = {
-    SC_CALL(scSolSanctumEruptionAlignEmberToHeading),
+Sint32 EruptionShardScript[] = {
+    SC_CALL(scSolSanctumEruptionAlignShardToHeading),
     SC_END,
 };
 

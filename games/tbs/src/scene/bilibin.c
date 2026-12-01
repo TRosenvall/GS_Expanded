@@ -27,7 +27,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
 
@@ -48,11 +48,10 @@ extern CUE            BilibinBarricadeCues[];
 extern CUE            BilibinTreasuryCues[];
 extern Uint16        *BilibinDoorSteps[];
 extern Sint16         BilibinDoorMetatiles[][2];
-// The metatiles round the crates' place that push them, as column and row pairs.
 extern Uint8          BilibinCratesPushMetatiles[];
 extern Sint32         BilibinRippleScript[];
 
-static void           scBilibinRestoreVillageActors(void);
+static void           scBilibinSetUpVillage(void);
 // Move on the golden statue in front of Bilibin's weapon and armor shop slides it a metatile. Moved
 // off metatile (16, 13), it uncovers the hole into the Treasury; moved back on, it covers it again.
 //
@@ -62,7 +61,7 @@ static void           scBilibinRestoreVillageActors(void);
 // If the statue lands on the hole while Isaac is standing on it, he starts with a "!" and hops
 // clear, to the north or the east.
 static void           scBilibinUpdateVillageStatueMetatiles(void);
-static void           scBilibinRestoreRiverActors(void);
+static void           scBilibinSetUpBarricade(void);
 // Move on the stack of two crates at the left end of the Bilibin Barricade drags it out of the wall
 // of crates, opening a gap through the barricade to the road to Kolima.
 //
@@ -138,8 +137,8 @@ typedef enum BILIBIN_BARRICADE_ACTOR_ID
     // Jill herself, once the curse is lifted, drawn as the woman with long fair hair the villages
     // use (SPRITE_WOMAN_WITH_FAIR_HAIR), though the text calls the three children.
     ACTOR_JILL,
-    // Unused: a blank actor (SPRITE_WORLD_MAP_FOREST_COVER) placed at the map's origin. No code or
-    // cue addresses it, so it never shows or answers anything.
+    // Unused: an actor drawn with the world map's forest cover (SPRITE_WORLD_MAP_FOREST_COVER),
+    // placed at the map's origin. No code or cue addresses it.
     ACTOR_INVISIBLE_AT_ORIGIN,
     // The invisible actor (SPRITE_BLANK) that stands where the middle tree lies pushed down and
     // answers for it.
@@ -169,10 +168,12 @@ BILIBIN_RIPPLE_TIMER BilibinRippleTimer;
 
 // The party has looked once at the tree at Bilibin's entrance, so a second look says it looks like
 // a living person.
-#define FLAG_BILIBIN_TREE_EXAMINED         FLAG_AREA_TEMP_01
-// McCoy's gate guards have let the party in but it has not yet entered the palace. The garden guard
-// who reads it is in another area, so it is cleared before he can.
-#define FLAG_BILIBIN_KEEPING_MCCOY_WAITING FLAG_AREA_TEMP_04
+#define FLAG_BILIBIN_TREE_EXAMINED         FLAG_AREA_TEMP(0x01)
+// Set on arriving in Bilibin while McCoy's guards have let the party in and it has not yet entered
+// the palace. Its only reader is the east guard at the palace door, in McCoy's Palace Grounds;
+// those are another area (AREA_MCCOYS_PALACE), so walking there clears every area flag first, and
+// he never scolds the party for keeping McCoy waiting.
+#define FLAG_BILIBIN_KEEPING_MCCOY_WAITING FLAG_AREA_TEMP(0x04)
 
 // Metatile behaviors the three maps' cues answer besides the exits and the doors, whose metatile
 // behaviors are their exits' numbers.
@@ -218,15 +219,13 @@ typedef enum BILIBIN_METATILE_BEHAVIOR
 typedef enum BILIBIN_SPARE_METATILE
 {
     SPARE_METATILE_ROW              = 0,
-    // Bilibin's: the exit down into the Treasury
-    VILLAGE_HOLE_METATILE_COLUMN    = 0,
+    VILLAGE_HOLE_METATILE_COLUMN    = 0, // Bilibin's: the exit down into the Treasury
     VILLAGE_WALL_METATILE_COLUMN    = 1,
     TREASURY_ALCOVE_METATILE_COLUMN = 0, // the empty alcove's
     TREASURY_FOOT_METATILE_COLUMN   = 1, // the empty walkway foot's
     TREASURY_WALL_METATILE_COLUMN   = 2,
     BARRICADE_WALL_METATILE_COLUMN  = 0,
-    // METATILE_BEHAVIOR_BILIBIN_BARRICADE_CRATES_PUSH
-    BARRICADE_PUSH_METATILE_COLUMN  = 1
+    BARRICADE_PUSH_METATILE_COLUMN  = 1  // METATILE_BEHAVIOR_BILIBIN_BARRICADE_CRATES_PUSH
 } BILIBIN_SPARE_METATILE;
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -425,7 +424,7 @@ static void scBilibinOpenDoorAndLeave(void)
 {
     Uint32       actorSlot;
     ACTOR       *actor;
-    Sint32       exitIndex;
+    Sint32       door;
     Sint32       column;
     Sint32       row;
     FIELD_STATE *state;
@@ -441,8 +440,8 @@ static void scBilibinOpenDoorAndLeave(void)
             actor->motionFlags = 0;
         }
     }
-    exitIndex = (Sint16)(state->stepCue - BILIBIN_TO_INN);
-    if (exitIndex == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
+    door = (Sint16)(state->stepCue - BILIBIN_TO_INN);
+    if (door == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
     {
         sySoundPlay(SE_THUMP);
     }
@@ -451,22 +450,26 @@ static void scBilibinOpenDoorAndLeave(void)
         sySoundPlay(SE_DOOR_OPEN);
     }
     // Each door has its metatile and the steps that draw it opening.
-    column = BilibinDoorMetatiles[exitIndex][0];
-    row    = BilibinDoorMetatiles[exitIndex][1];
-    fdMapGridPlayMapEdit(BilibinDoorSteps[exitIndex], column, row);
+    column = BilibinDoorMetatiles[door][0];
+    row    = BilibinDoorMetatiles[door][1];
+    fdMapGridPlayMapEdit(BilibinDoorSteps[door], column, row);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     FieldStateWork->transition                  = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    if (exitIndex == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
+    if (door == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
     {
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
         fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -4);
     }
     else
     {
+        // Isaac steps to the middle of the door's column and walks 16 pixels north, into the
+        // doorway.
         fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 3, -16);
     }
-    if (exitIndex == BILIBIN_TO_ITEM_SHOP - BILIBIN_TO_INN)
+    // The item shop's door is cut into the cliff: at sprite priority 3 the rock over the doorway
+    // hides Isaac's head as he walks under it. At the other doors he keeps priority 2.
+    if (door == BILIBIN_TO_ITEM_SHOP - BILIBIN_TO_INN)
     {
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
     }
@@ -475,7 +478,7 @@ static void scBilibinOpenDoorAndLeave(void)
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     }
     fdScriptWait(16);
-    syImportScriptSetExitRequest(exitIndex + BILIBIN_TO_INN);
+    syImportScriptSetExitRequest(door + BILIBIN_TO_INN);
     fdScriptEnd();
 }
 
@@ -627,26 +630,22 @@ static void scBilibinJillGivesHardNut(void)
     fdActorGet(ACTOR_JILL)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_JILL, 262, 156);
     fdScriptWait(1);
-    {
-        ACTOR *jill          = fdActorGet(ACTOR_JILL);
-        Uint8  steeringFlags = jill->steeringFlags | ACTOR_FACES_MOTION;
-
-        jill->steeringFlags  = steeringFlags;
-    }
+    fdActorGet(ACTOR_JILL)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_GANG_MEMBER_EAST, 2);
+    // "I will never forget what you've done for me. Thank you so much!"
     fdScriptShowMessageThenWait(ACTOR_GANG_MEMBER_EAST, 0, 10);
     fdActorSetAnimation(ACTOR_GANG_MEMBER_EAST, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GANG_MEMBER_WEST, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_JILL, ANIM_NOD);
     // From now on the three turn to face the leader wherever he goes.
-    syFieldActorWatchAndStartScript(ACTOR_GANG_MEMBER_EAST,
+    scFieldActorWatchAndStartScript(ACTOR_GANG_MEMBER_EAST,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     BilibinFaceLeaderScript);
-    syFieldActorWatchAndStartScript(ACTOR_GANG_MEMBER_WEST,
+    scFieldActorWatchAndStartScript(ACTOR_GANG_MEMBER_WEST,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     BilibinFaceLeaderScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_JILL, ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER, BilibinFaceLeaderScript);
     gmFlagSet(FLAG_BILIBIN_JILL_GIFT_RECEIVED);
     fdScriptEnd();
@@ -658,11 +657,11 @@ Sint32 scInit(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     if (MainRoutineStateWork.next == SCENE_BILIBIN)
     {
-        scBilibinRestoreVillageActors();
+        scBilibinSetUpVillage();
     }
     else if (MainRoutineStateWork.next == SCENE_BILIBIN_BARRICADE)
     {
-        scBilibinRestoreRiverActors();
+        scBilibinSetUpBarricade();
         sySetTickEvent(scBilibinUpdateRiverRipples, EVENT_PASS_TICK);
     }
     else if (MainRoutineStateWork.next == SCENE_BILIBIN_TREASURY)
@@ -672,8 +671,10 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Sets up Bilibin.
-static void scBilibinRestoreVillageActors(void)
+// Before the curse is lifted the man at the entrance is a tree, and after it he stands there a
+// man. The ivy over the cave mouth grows back each visit, and the village statue's metatiles are
+// set for where it stands.
+static void scBilibinSetUpVillage(void)
 {
     Sint16 entrance;
 
@@ -776,19 +777,17 @@ static void scBilibinUpdateVillageStatueMetatiles(void)
     }
 }
 
-// Sets up the Bilibin Barricade.
-static void scBilibinRestoreRiverActors(void)
+// Before the curse is lifted the Gang of Three stand as trees by the river, and after it as
+// children. The crates' metatiles are set for where they stand.
+static void scBilibinSetUpBarricade(void)
 {
     ACTOR *jillTree;
-    Sint32 populationState;
     ACTOR *fallenTree;
-    Sint32 crossingState;
 
     fallenTree = fdActorGet(ACTOR_MIDDLE_TREE);
     jillTree   = fdActorGet(ACTOR_JILL_TREE);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BARRICADE_CRATES), 0);
-    populationState = gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED);
-    if (populationState != 0)
+    if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) != 0)
     {
         // The curse is lifted: the trees are gone.
         fdActorSetPos(ACTOR_BOTTOM_TREE, 0, 0);
@@ -820,12 +819,11 @@ static void scBilibinRestoreRiverActors(void)
         fdActorSetSpriteFlags(fdActorGet(ACTOR_BOTTOM_TREE), 0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_MIDDLE_TREE), 0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_JILL_TREE), 0);
-        fallenTree->motionFlags = populationState;
+        fallenTree->motionFlags = 0;
         // Once FLAG_SATUROS_BEATEN_AT_MERCURY is set ("They crossed the river after pushing us
         // down"), the middle tree lies on its side and Jill is in the water, or on the bank where
         // she was pulled ashore.
-        crossingState           = gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY);
-        if (crossingState != 0)
+        if (gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY) != 0)
         {
             fdActorGet(ACTOR_BOTTOM_TREE)->collisionFlags          |= ACTOR_NEAR_PSYNERGY;
             fdActorGet(ACTOR_FALLEN_TREE_STAND_IN)->collisionFlags |= ACTOR_NEAR_PSYNERGY;
@@ -849,7 +847,7 @@ static void scBilibinRestoreRiverActors(void)
         else
         {
             fallenTree->y.fixed   = toFIXED(32);
-            jillTree->motionFlags = crossingState;
+            jillTree->motionFlags = 0;
             jillTree->y.fixed     = toFIXED(48);
         }
     }
@@ -884,7 +882,9 @@ static void scBilibinUpdateCratesMetatiles(void)
         BARRICADE_WALL_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, cratesColumn, cratesRow);
 }
 
-// Sets up the Bilibin Treasury.
+// The Treasury opens with an interlaced wipe, and its statue's metatiles are set for where it
+// stands. Coming in by either of its two ladders (from the lower floor, or down the hole under the
+// village statue), Isaac starts 16 pixels up the ladder, with the view already on him.
 static void scBilibinSetUpTreasury(void)
 {
     ACTOR *leader;
@@ -928,7 +928,7 @@ static void scBilibinPushStatueOrCrates(void)
     {
         pushed->layer = 2;
         fdActorStepFrom(&dest, pushed, PushedActorDirectionSteps[direction]);
-        if (syFieldActorCheckMovementCollision(pushed, &dest) <= 0)
+        if (scFieldActorCheckMovementCollision(pushed, &dest) <= 0)
         {
             // The leader leans on it, then both move together.
             fdActorSelectAnimation(leader, ANIM_PUSH);
@@ -936,10 +936,10 @@ static void scBilibinPushStatueOrCrates(void)
             sySoundPlay(SE_PUSH);
             pushed->speedLimit   = toFIXED(1) / 5;
             pushed->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(pushed, dest.x, dest.y, dest.z);
+            scFieldActorSetMoveTargetFX(pushed, dest.x, dest.y, dest.z);
             leader->speedLimit   = toFIXED(1) / 5;
             leader->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
+            scFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
             fdActorWaitForMove(pushed);
             pushed->x.fixed   = dest.x;
             pushed->z.fixed   = dest.z;
@@ -987,7 +987,7 @@ static void scBilibinSpawnRipple(ACTOR *actor)
     ACTOR *effect;
     SPR   *sprite;
 
-    effect = syFieldActorCreate(SPRITE_RIPPLE, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    effect = scFieldActorCreate(SPRITE_RIPPLE, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     if (effect == NULL)
         return;
 
@@ -1005,6 +1005,14 @@ static void scBilibinSpawnRipple(ACTOR *actor)
     sprite->image.priority   = 3;
 }
 
+// The Treasury statue's two resting places on the walkway's column.
+enum
+{
+    TREASURY_WALKWAY_COLUMN = 14,
+    TREASURY_ALCOVE_ROW     = 6,
+    TREASURY_FOOT_ROW       = 9
+};
+
 static void scBilibinUpdateTreasuryStatueMetatiles(void)
 {
     ACTOR *statue;
@@ -1013,19 +1021,35 @@ static void scBilibinUpdateTreasuryStatueMetatiles(void)
     if (statue == NULL)
         return;
 
-    if (FIELD_METATILE(statue->z.fixed) == 6)
-        fdMapGridCopyMetatileAttributes(
-            TREASURY_WALL_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, 14, 6);
+    if (FIELD_METATILE(statue->z.fixed) == TREASURY_ALCOVE_ROW)
+        fdMapGridCopyMetatileAttributes(TREASURY_WALL_METATILE_COLUMN,
+                                        SPARE_METATILE_ROW,
+                                        1,
+                                        1,
+                                        TREASURY_WALKWAY_COLUMN,
+                                        TREASURY_ALCOVE_ROW);
     else
-        fdMapGridCopyMetatileAttributes(
-            TREASURY_ALCOVE_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, 14, 6);
+        fdMapGridCopyMetatileAttributes(TREASURY_ALCOVE_METATILE_COLUMN,
+                                        SPARE_METATILE_ROW,
+                                        1,
+                                        1,
+                                        TREASURY_WALKWAY_COLUMN,
+                                        TREASURY_ALCOVE_ROW);
 
-    if (FIELD_METATILE(statue->z.fixed) == 9)
-        fdMapGridCopyMetatileAttributes(
-            TREASURY_WALL_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, 14, 9);
+    if (FIELD_METATILE(statue->z.fixed) == TREASURY_FOOT_ROW)
+        fdMapGridCopyMetatileAttributes(TREASURY_WALL_METATILE_COLUMN,
+                                        SPARE_METATILE_ROW,
+                                        1,
+                                        1,
+                                        TREASURY_WALKWAY_COLUMN,
+                                        TREASURY_FOOT_ROW);
     else
-        fdMapGridCopyMetatileAttributes(
-            TREASURY_FOOT_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, 14, 9);
+        fdMapGridCopyMetatileAttributes(TREASURY_FOOT_METATILE_COLUMN,
+                                        SPARE_METATILE_ROW,
+                                        1,
+                                        1,
+                                        TREASURY_WALKWAY_COLUMN,
+                                        TREASURY_FOOT_ROW);
 }
 
 Sint32 BilibinFaceLeaderScript[] = {
@@ -1148,24 +1172,30 @@ Sint16 BilibinTreasuryRegions[] = {
 Uint32 BilibinExits[] = {
     SCENE_EXITS(Bilibin),
     SCENE_EXIT(BILIBIN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_BILIBIN),
-    SCENE_EXIT(BILIBIN_TO_MCCOY_PALACE_GROUNDS, McCoyPalaceGrounds, MCCOY_PALACE_GROUNDS_FROM_BILIBIN),
+    SCENE_EXIT(BILIBIN_TO_MCCOY_PALACE_GROUNDS, McCoyPalaceGrounds,
+               MCCOY_PALACE_GROUNDS_FROM_BILIBIN),
     SCENE_EXIT(BILIBIN_TO_INN, CottageRoomsC, COTTAGE_ROOMS_C_INN),
     SCENE_EXIT(BILIBIN_TO_HOUSE_EAST, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_EAST),
     SCENE_EXIT(BILIBIN_TO_HOUSE_WEST, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_WEST),
     SCENE_EXIT(BILIBIN_TO_HOUSE_NORTH, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_NORTH),
     SCENE_EXIT(BILIBIN_TO_ITEM_SHOP, CottageRoomsC, COTTAGE_ROOMS_C_ITEM_SHOP),
-    SCENE_EXIT(BILIBIN_TO_WEAPON_AND_ARMOR_SHOP, CottageRoomsC, COTTAGE_ROOMS_C_WEAPON_AND_ARMOR_SHOP),
+    SCENE_EXIT(BILIBIN_TO_WEAPON_AND_ARMOR_SHOP, CottageRoomsC,
+               COTTAGE_ROOMS_C_WEAPON_AND_ARMOR_SHOP),
     SCENE_EXIT(BILIBIN_TO_SANCTUM, Sanctum, SANCTUM_FROM_BILIBIN),
-    SCENE_EXIT(BILIBIN_TO_BILIBIN_TREASURY_WEST, BilibinTreasury, BILIBIN_TREASURY_FROM_BILIBIN_SOUTH),
-    SCENE_EXIT(BILIBIN_TO_BILIBIN_TREASURY_EAST, BilibinTreasury, BILIBIN_TREASURY_FROM_BILIBIN_NORTH),
+    SCENE_EXIT(BILIBIN_TO_BILIBIN_TREASURY_WEST, BilibinTreasury,
+               BILIBIN_TREASURY_FROM_BILIBIN_SOUTH),
+    SCENE_EXIT(BILIBIN_TO_BILIBIN_TREASURY_EAST, BilibinTreasury,
+               BILIBIN_TREASURY_FROM_BILIBIN_NORTH),
     SCENE_EXITS(BilibinTreasury),
     SCENE_EXIT(BILIBIN_TREASURY_TO_BILIBIN_SOUTH, Bilibin, BILIBIN_FROM_BILIBIN_TREASURY_WEST),
     SCENE_EXIT(BILIBIN_TREASURY_LOWER_TO_UPPER, BilibinTreasury, BILIBIN_TREASURY_UPPER_FROM_LOWER),
     SCENE_EXIT(BILIBIN_TREASURY_UPPER_TO_LOWER, BilibinTreasury, BILIBIN_TREASURY_LOWER_FROM_UPPER),
     SCENE_EXIT(BILIBIN_TREASURY_TO_BILIBIN_NORTH, Bilibin, BILIBIN_FROM_BILIBIN_TREASURY_EAST),
     SCENE_EXITS(BilibinBarricade),
-    SCENE_EXIT(BILIBIN_BARRICADE_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_BILIBIN_BARRICADE_EAST),
-    SCENE_EXIT(BILIBIN_BARRICADE_TO_WORLD_MAP_WEST, WorldMap, WORLD_MAP_FROM_BILIBIN_BARRICADE_WEST),
+    SCENE_EXIT(BILIBIN_BARRICADE_TO_WORLD_MAP_EAST, WorldMap,
+               WORLD_MAP_FROM_BILIBIN_BARRICADE_EAST),
+    SCENE_EXIT(BILIBIN_BARRICADE_TO_WORLD_MAP_WEST, WorldMap,
+               WORLD_MAP_FROM_BILIBIN_BARRICADE_WEST),
     SCENE_EXITS_END,
 };
 
@@ -1244,63 +1274,115 @@ CUE BilibinCues[] = {
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_TO_MCCOY_PALACE_GROUNDS },
     { CUE_EXIT, 10, CONDITION_ALWAYS, BILIBIN_TO_BILIBIN_TREASURY_WEST },
     { CUE_EXIT, 11, CONDITION_ALWAYS, BILIBIN_TO_BILIBIN_TREASURY_EAST },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_INN, CONDITION_ALWAYS, SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_ITEM_SHOP, CONDITION_ALWAYS, SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS, SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_SANCTUM, CONDITION_ALWAYS, SCRIPT_REF(scBilibinOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_INN, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_ITEM_SHOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_SANCTUM, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinOpenDoorAndLeave) },
     { CUE_TALK, ACTOR_TREE_MAN, CONDITION_ALWAYS, SCRIPT_REF(scBilibinExamineTreeMan) },
     { CUE_TALK, ACTOR_FORMER_TREE_MAN, CONDITION_ALWAYS, SCRIPT_REF(scBilibinAskAboutBeingATree) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_WELCOME, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinWelcomeToBilibinPleaseJustIgnore) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_WELCOME, CONDITION_ALWAYS, MSGNO(MsgBilibinWelcomeToBilibinWellForgetThat) },
-    { CUE_TALK, ACTOR_VILLAGER_GROUP_TO_IMIL, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinIHearALargeGroupCrossed) },
-    { CUE_TALK, ACTOR_VILLAGER_GROUP_TO_IMIL, CONDITION_ALWAYS, MSGNO(MsgBilibinIfYoureTalkingAboutTheTravelers) },
-    { CUE_TALK, ACTOR_VILLAGER_ASKS_ABOUT_TREE, FLAG_KOLIMA_CURSE_LIFTED, SCRIPT_REF(scBilibinAskAboutEntranceTree) },
-    { CUE_TALK, ACTOR_VILLAGER_ASKS_ABOUT_TREE, CONDITION_ALWAYS, MSGNO(MsgBilibinYoureWonderingAboutTheTreeNear) },
-    { CUE_TALK, ACTOR_VILLAGER_MCCOY_FRIGHTENED, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinLordMccoyHasBeenQuiteFrightened) },
-    { CUE_TALK, ACTOR_VILLAGER_MCCOY_FRIGHTENED, CONDITION_ALWAYS, MSGNO(MsgBilibinISawLordMccoyTheChief) },
-    { CUE_TALK, ACTOR_OLD_MAN_ASKS_ABOUT_SOUTHEAST, FLAG_KOLIMA_CURSE_LIFTED, SCRIPT_REF(scBilibinAskAboutSoutheastRoute) },
-    { CUE_TALK, ACTOR_OLD_MAN_ASKS_ABOUT_SOUTHEAST, CONDITION_ALWAYS, MSGNO(MsgBilibinIHearTheBarricadeGateThat) },
-    { CUE_TALK, ACTOR_OLD_WOMAN_ROAD_BLOCKED, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinTheRoadToKolimaIsBlocked) },
-    { CUE_TALK, ACTOR_OLD_WOMAN_ROAD_BLOCKED, CONDITION_ALWAYS, MSGNO(MsgBilibinThoseThreeKidsVanishedDuringAll) },
-    { CUE_TALK, ACTOR_BOY_SCARED_OF_ENTRANCE, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinEverSinceThatManTurnedInto) },
-    { CUE_TALK, ACTOR_BOY_SCARED_OF_ENTRANCE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinAskAboutCurseBreakers) },
-    { CUE_TALK, ACTOR_GIRL_RED_SKY, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinIsItTrueThatAMountain) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_WELCOME, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinWelcomeToBilibinPleaseJustIgnore) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_WELCOME, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinWelcomeToBilibinWellForgetThat) },
+    { CUE_TALK, ACTOR_VILLAGER_GROUP_TO_IMIL, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinIHearALargeGroupCrossed) },
+    { CUE_TALK, ACTOR_VILLAGER_GROUP_TO_IMIL, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinIfYoureTalkingAboutTheTravelers) },
+    { CUE_TALK, ACTOR_VILLAGER_ASKS_ABOUT_TREE, FLAG_KOLIMA_CURSE_LIFTED,
+      SCRIPT_REF(scBilibinAskAboutEntranceTree) },
+    { CUE_TALK, ACTOR_VILLAGER_ASKS_ABOUT_TREE, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinYoureWonderingAboutTheTreeNear) },
+    { CUE_TALK, ACTOR_VILLAGER_MCCOY_FRIGHTENED, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinLordMccoyHasBeenQuiteFrightened) },
+    { CUE_TALK, ACTOR_VILLAGER_MCCOY_FRIGHTENED, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinISawLordMccoyTheChief) },
+    { CUE_TALK, ACTOR_OLD_MAN_ASKS_ABOUT_SOUTHEAST, FLAG_KOLIMA_CURSE_LIFTED,
+      SCRIPT_REF(scBilibinAskAboutSoutheastRoute) },
+    { CUE_TALK, ACTOR_OLD_MAN_ASKS_ABOUT_SOUTHEAST, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinIHearTheBarricadeGateThat) },
+    { CUE_TALK, ACTOR_OLD_WOMAN_ROAD_BLOCKED, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinTheRoadToKolimaIsBlocked) },
+    { CUE_TALK, ACTOR_OLD_WOMAN_ROAD_BLOCKED, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinThoseThreeKidsVanishedDuringAll) },
+    { CUE_TALK, ACTOR_BOY_SCARED_OF_ENTRANCE, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinEverSinceThatManTurnedInto) },
+    { CUE_TALK, ACTOR_BOY_SCARED_OF_ENTRANCE, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinAskAboutCurseBreakers) },
+    { CUE_TALK, ACTOR_GIRL_RED_SKY, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinIsItTrueThatAMountain) },
     { CUE_TALK, ACTOR_GIRL_RED_SKY, CONDITION_ALWAYS, MSGNO(MsgBilibinLordMccoysMenSaidTheySaw) },
-    { CUE_TALK, ACTOR_STRONGMAN_IMIL_TOWER, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinTheresATowerAtTheTip) },
+    { CUE_TALK, ACTOR_STRONGMAN_IMIL_TOWER, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinTheresATowerAtTheTip) },
     { CUE_TALK, ACTOR_STRONGMAN_IMIL_TOWER, CONDITION_ALWAYS, SCRIPT_REF(scBilibinAskAboutImil) },
-    { CUE_TALK, ACTOR_VILLAGER_STRANGE_CREATURES, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinSomethingChangedInTheEruptionNow) },
-    { CUE_TALK, ACTOR_VILLAGER_STRANGE_CREATURES, CONDITION_ALWAYS, MSGNO(MsgBilibinTheEruptionOnTheOtherSide) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_MAN, CONDITION_ALWAYS, MSGNO(MsgBilibinHelpMeSomebody) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FORMER_TREE_MAN, CONDITION_ALWAYS, MSGNO(MsgBilibinINeverWantToBeTurned) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_WELCOME, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinYouGuysAreSoUnluckyArriving) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_WELCOME, CONDITION_ALWAYS, MSGNO(MsgBilibinNotManyLumberjacksAreWillingTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_GROUP_TO_IMIL, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinYouMustBeMadItsAlmost) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_GROUP_TO_IMIL, CONDITION_ALWAYS, MSGNO(MsgBilibinOneOfTheTwoPeopleThat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ASKS_ABOUT_TREE, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinWeEndedUpLikeThisBecause) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ASKS_ABOUT_TREE, CONDITION_ALWAYS, MSGNO(MsgBilibinThatGuyMightTurnIntoA) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_MCCOY_FRIGHTENED, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinEveryoneGetsWorriedWhenTownLeaders) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_MCCOY_FRIGHTENED, CONDITION_ALWAYS, MSGNO(MsgBilibinLordMccoySeemsToBeHaving) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ASKS_ABOUT_SOUTHEAST, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinWhereDidTheseKidsComeFrom) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ASKS_ABOUT_SOUTHEAST, CONDITION_ALWAYS, MSGNO(MsgBilibinApparentlyJustAboutAnyoneCouldJust) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ROAD_BLOCKED, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinNoOneWouldDareGoAfter) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ROAD_BLOCKED, CONDITION_ALWAYS, MSGNO(MsgBilibinTheGangOfThreeHaTheyre) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_SCARED_OF_ENTRANCE, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinHeBeggedForHelpAsHe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_SCARED_OF_ENTRANCE, CONDITION_ALWAYS, MSGNO(MsgBilibinImSureLordMccoyWillGive) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_RED_SKY, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinIWantToSeeThatPretty) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_RED_SKY, CONDITION_ALWAYS, MSGNO(MsgBilibinTheyMustBeReportingYourDeeds) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_IMIL_TOWER, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinOnlyGreatAdeptsCanEnterThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_IMIL_TOWER, CONDITION_ALWAYS, MSGNO(MsgBilibinIWantToShareWithYou) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_STRANGE_CREATURES, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinThatExplosionMustHaveBeenA) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_STRANGE_CREATURES, CONDITION_ALWAYS, MSGNO(MsgBilibinAsLongAsImOkayI) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VILLAGE_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinUpdateVillageStatueMetatiles) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_BILIBIN_STATUE_SQUARE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
+    { CUE_TALK, ACTOR_VILLAGER_STRANGE_CREATURES, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinSomethingChangedInTheEruptionNow) },
+    { CUE_TALK, ACTOR_VILLAGER_STRANGE_CREATURES, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinTheEruptionOnTheOtherSide) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_MAN, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinHelpMeSomebody) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FORMER_TREE_MAN, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinINeverWantToBeTurned) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_WELCOME, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinYouGuysAreSoUnluckyArriving) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_WELCOME, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinNotManyLumberjacksAreWillingTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_GROUP_TO_IMIL, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinYouMustBeMadItsAlmost) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_GROUP_TO_IMIL, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinOneOfTheTwoPeopleThat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ASKS_ABOUT_TREE,
+      FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinWeEndedUpLikeThisBecause) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ASKS_ABOUT_TREE, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinThatGuyMightTurnIntoA) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_MCCOY_FRIGHTENED,
+      FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinEveryoneGetsWorriedWhenTownLeaders) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_MCCOY_FRIGHTENED, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinLordMccoySeemsToBeHaving) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ASKS_ABOUT_SOUTHEAST,
+      FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinWhereDidTheseKidsComeFrom) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ASKS_ABOUT_SOUTHEAST, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinApparentlyJustAboutAnyoneCouldJust) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ROAD_BLOCKED, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinNoOneWouldDareGoAfter) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ROAD_BLOCKED, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinTheGangOfThreeHaTheyre) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_SCARED_OF_ENTRANCE, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinHeBeggedForHelpAsHe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_SCARED_OF_ENTRANCE, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinImSureLordMccoyWillGive) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_RED_SKY, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinIWantToSeeThatPretty) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_RED_SKY, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinTheyMustBeReportingYourDeeds) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_IMIL_TOWER, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinOnlyGreatAdeptsCanEnterThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_IMIL_TOWER, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinIWantToShareWithYou) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_STRANGE_CREATURES,
+      FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinThatExplosionMustHaveBeenA) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_STRANGE_CREATURES, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinAsLongAsImOkayI) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VILLAGE_STATUE, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinUpdateVillageStatueMetatiles) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_BILIBIN_STATUE_SQUARE, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinPushStatueOrCrates) },
     { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY, CONDITION_ALWAYS, 0 },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_BILIBIN_HERB_JAR, FLAG_BILIBIN_HERB, FIND_ITEM(ITEM_HERB) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_BILIBIN_COINS_JAR, FLAG_BILIBIN_COINS, FIND_COINS(5) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_WELL, CONDITION_ALWAYS, SCRIPT_REF(scBilibinInspectWell) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_BILIBIN_HERB_JAR, FLAG_BILIBIN_HERB,
+      FIND_ITEM(ITEM_HERB) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_BILIBIN_COINS_JAR, FLAG_BILIBIN_COINS,
+      FIND_COINS(5) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_WELL, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinInspectWell) },
     { CUE_TABLE_END },
 };
 
@@ -1310,73 +1392,123 @@ CUE BilibinBarricadeCues[] = {
     { CUE_TALK, ACTOR_BOTTOM_TREE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinInspectHumanShapedTree) },
     { CUE_TALK, ACTOR_MIDDLE_TREE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinInspectHumanShapedTree) },
     { CUE_TALK, ACTOR_JILL_TREE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinInspectHumanShapedTree) },
-    { CUE_TALK, ACTOR_FALLEN_TREE_STAND_IN, CONDITION_ALWAYS, SCRIPT_REF(scBilibinInspectHumanShapedTree) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOTTOM_TREE, IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY), MSGNO(MsgBilibinTheyCrossedTheRiverAfterPushing) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOTTOM_TREE, CONDITION_ALWAYS, MSGNO(MsgBilibinTheyreSoHeavy) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLEN_TREE_STAND_IN, FLAG_BILIBIN_JILL_RESCUED, MSGNO(MsgBilibinShellBeSweptDownstreamIfShe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLEN_TREE_STAND_IN, CONDITION_ALWAYS, MSGNO(MsgBilibinOhItLooksLikeSheIs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MIDDLE_TREE, FLAG_BILIBIN_JILL_RESCUED, MSGNO(MsgBilibinShellBeSweptDownstreamIfShe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MIDDLE_TREE, CONDITION_ALWAYS, MSGNO(MsgBilibinOhItLooksLikeSheIs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JILL_TREE, FLAG_BILIBIN_JILL_RESCUED, MSGNO(MsgBilibinAhhhhPleaseAnyonePleaseHelp) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JILL_TREE, CONDITION_ALWAYS, MSGNO(MsgBilibinThankSavedMeFromBeing) },
-    { CUE_TALK, ACTOR_GANG_MEMBER_EAST, FLAG_BILIBIN_JILL_RESCUED, MSGNO(MsgBilibinIHeardWeWereOnceCalled) },
-    { CUE_TALK, ACTOR_GANG_MEMBER_EAST, CONDITION_ALWAYS, MSGNO(MsgBilibinItWasAwfulLuckBeingTurned) },
-    { CUE_TALK, ACTOR_GANG_MEMBER_WEST, FLAG_BILIBIN_JILL_RESCUED, MSGNO(MsgBilibinIfOnlyWeHadntTriedGetting) },
+    { CUE_TALK, ACTOR_FALLEN_TREE_STAND_IN, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinInspectHumanShapedTree) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOTTOM_TREE,
+      IF_FLAG_SET(FLAG_SATUROS_BEATEN_AT_MERCURY),
+      MSGNO(MsgBilibinTheyCrossedTheRiverAfterPushing) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOTTOM_TREE, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinTheyreSoHeavy) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLEN_TREE_STAND_IN, FLAG_BILIBIN_JILL_RESCUED,
+      MSGNO(MsgBilibinShellBeSweptDownstreamIfShe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLEN_TREE_STAND_IN, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinOhItLooksLikeSheIs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MIDDLE_TREE, FLAG_BILIBIN_JILL_RESCUED,
+      MSGNO(MsgBilibinShellBeSweptDownstreamIfShe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MIDDLE_TREE, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinOhItLooksLikeSheIs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JILL_TREE, FLAG_BILIBIN_JILL_RESCUED,
+      MSGNO(MsgBilibinAhhhhPleaseAnyonePleaseHelp) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JILL_TREE, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinThankSavedMeFromBeing) },
+    { CUE_TALK, ACTOR_GANG_MEMBER_EAST, FLAG_BILIBIN_JILL_RESCUED,
+      MSGNO(MsgBilibinIHeardWeWereOnceCalled) },
+    { CUE_TALK, ACTOR_GANG_MEMBER_EAST, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinItWasAwfulLuckBeingTurned) },
+    { CUE_TALK, ACTOR_GANG_MEMBER_WEST, FLAG_BILIBIN_JILL_RESCUED,
+      MSGNO(MsgBilibinIfOnlyWeHadntTriedGetting) },
     { CUE_TALK, ACTOR_GANG_MEMBER_WEST, CONDITION_ALWAYS, MSGNO(MsgBilibinIReallyLikeThisSpotBy) },
     { CUE_TALK, ACTOR_JILL, CONDITION_ALWAYS, MSGNO(MsgBilibinIWillThinkOfYouWhenever) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GANG_MEMBER_EAST, FLAG_BILIBIN_JILL_RESCUED, MSGNO(MsgBilibinWeWorkedSoHardIfOnly) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GANG_MEMBER_EAST, CONDITION_ALWAYS, MSGNO(MsgBilibinWhoseIdeaWasItToPick) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GANG_MEMBER_WEST, FLAG_BILIBIN_JILL_RESCUED, MSGNO(MsgBilibinWhatACruelWorldWeJust) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GANG_MEMBER_WEST, CONDITION_ALWAYS, MSGNO(MsgBilibinWellItWasntMyIdeaTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JILL, CONDITION_ALWAYS, MSGNO(MsgBilibinThesePersimmonsAreJustLikeMy) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_BARRICADE_SIGN, CONDITION_ALWAYS, SCRIPT_REF(scBilibinReadOffLimitsSign) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_BARRICADE_DOOR, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgFieldDoorTightlyLocked)) },
-    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_BARRICADE_BESIDE_GANG, FLAG_BILIBIN_JILL_GIFT_RECEIVED, SCRIPT_REF(scBilibinJillGivesHardNut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_JILL_TREE, FLAG_BILIBIN_JILL_RESCUED, SCRIPT_REF(scBilibinPullJillFromRiver) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_BILIBIN_BARRICADE_HOP_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_BILIBIN_BARRICADE_BESIDE_CRATES, CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BILIBIN_BARRICADE_BESIDE_CRATES, CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_BILIBIN_BARRICADE_CRATES_PUSH, CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BARRICADE_CRATES, CONDITION_ALWAYS, SCRIPT_REF(scBilibinUpdateCratesMetatiles) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GANG_MEMBER_EAST, FLAG_BILIBIN_JILL_RESCUED,
+      MSGNO(MsgBilibinWeWorkedSoHardIfOnly) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GANG_MEMBER_EAST, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinWhoseIdeaWasItToPick) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GANG_MEMBER_WEST, FLAG_BILIBIN_JILL_RESCUED,
+      MSGNO(MsgBilibinWhatACruelWorldWeJust) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GANG_MEMBER_WEST, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinWellItWasntMyIdeaTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JILL, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinThesePersimmonsAreJustLikeMy) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_BARRICADE_SIGN, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinReadOffLimitsSign) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_BARRICADE_DOOR, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgFieldDoorTightlyLocked)) },
+    { CUE_STEP, METATILE_BEHAVIOR_BILIBIN_BARRICADE_BESIDE_GANG, FLAG_BILIBIN_JILL_GIFT_RECEIVED,
+      SCRIPT_REF(scBilibinJillGivesHardNut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_JILL_TREE, FLAG_BILIBIN_JILL_RESCUED,
+      SCRIPT_REF(scBilibinPullJillFromRiver) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_BILIBIN_BARRICADE_HOP_NORTH,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_BILIBIN_BARRICADE_BESIDE_CRATES,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BILIBIN_BARRICADE_BESIDE_CRATES,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_BILIBIN_BARRICADE_CRATES_PUSH, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinPushStatueOrCrates) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BARRICADE_CRATES, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinUpdateCratesMetatiles) },
     { CUE_TABLE_END },
 };
 
 CUE BilibinTreasuryCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_TREASURY_TO_BILIBIN_SOUTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_TREASURY_LOWER_TO_UPPER },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_TREASURY_SIGN, CONDITION_ALWAYS, SCRIPT_REF(scBilibinReadWarehouseSign) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_TREASURY_SIGN, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinReadWarehouseSign) },
     { CUE_TALK, ACTOR_GUST, CONDITION_ALWAYS, SCRIPT_REF(scBilibinGustJoins) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TREASURY_STATUE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinUpdateTreasuryStatueMetatiles) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BILIBIN_TREASURY_ALCOVE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_BILIBIN_TREASURY_WALKWAY_FOOT, CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_BILIBIN_TREASURY_WALKWAY, CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
-    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_BILIBIN_TREASURY_ALCOVE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_BILIBIN_TREASURY_ALCOVE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BILIBIN_TREASURY_WALKWAY_FOOT, CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TREASURY_STATUE, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinUpdateTreasuryStatueMetatiles) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BILIBIN_TREASURY_ALCOVE,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_BILIBIN_TREASURY_WALKWAY_FOOT,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinPushStatueOrCrates) },
+    { STEP_CUE_WALKING, METATILE_BEHAVIOR_BILIBIN_TREASURY_WALKWAY, CONDITION_ALWAYS,
+      SCRIPT_REF(scBilibinPushStatueOrCrates) },
+    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_BILIBIN_TREASURY_ALCOVE,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_BILIBIN_TREASURY_ALCOVE,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_BILIBIN_TREASURY_WALKWAY_FOOT,
+      CONDITION_ALWAYS, SCRIPT_REF(scBilibinHopAcross) },
     { CUE_TABLE_END },
 };
 
-// Each door's opening, as map grid animations, and the doors in turn.
+// How each of Bilibin's doors is drawn opening, two steps of map edits; BilibinDoorSteps lists them
+// in the order of the exits from BILIBIN_TO_INN.
 Uint16 BilibinSanctumDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(37, 33, 4, 2, 5), MAPGRID_ANIMATION_STEP(33, 33, 4, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(37, 33, 4, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 33, 4, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinItemShopDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 43, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 43, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 43, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 43, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinWeaponAndArmorShopDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 52, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 52, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 52, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 52, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinHouseEastDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 54, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 54, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 54, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 54, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinInnDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 48, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 48, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 48, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 48, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinHouseWestDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 46, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 46, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 46, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 46, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinHouseNorthDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 50, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 50, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 50, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 50, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 *BilibinDoorSteps[] = {
     BilibinInnDoorSteps,
@@ -1388,14 +1520,15 @@ Uint16 *BilibinDoorSteps[] = {
     BilibinSanctumDoorSteps,
 };
 
-// Where each door's opening is drawn on the map grid, in the order of
-
-// BilibinDoorSteps. The doors are drawn on map layer 1, whose metatiles begin at the map's column 32: the inn's (54, 20) is that layer's (22, 20), the door just above the ground metatile (23, 22) Isaac walks into (render probe Bilibin --entrance 3 --mark-metatiles 22,20,23,21,1).
+// Where each door's opening is drawn on the map grid, in the order of BilibinDoorSteps. The doors
+// are drawn on map layer 1, whose metatiles begin at the map's column 32: the inn's (54, 20) is
+// that layer's (22, 20), the door just above the ground metatile (23, 22) Isaac walks into.
 Sint16 BilibinDoorMetatiles[][2] = {
     {54, 20}, {43, 18}, {37, 19}, {41, 11}, {35, 11}, {49, 9}, {55, 6},
 };
 
-// The ten metatiles round the crates' place at the Bilibin Barricade that push them, as column and row.
+// The ten metatiles round the crates' place at the Bilibin Barricade that push them, as column
+// and row.
 Uint8 BilibinCratesPushMetatiles[] = {
     8,  18, 9,  18, 10, 18, 8,  19, 9,  19,
     10, 19, 11, 19, 9,  20, 10, 20, 11, 20,

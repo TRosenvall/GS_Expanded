@@ -17,6 +17,7 @@ SECTIONS \
     { \
         */source.o(.bss COMMON) \
     } \
+    /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
 }
 /* An overlay with a part in an object of its own, The Broken Seal's
    SCENE_AND: a list of packed pictures (.rodata), which The Broken Seal links
@@ -36,6 +37,7 @@ SECTIONS \
     { \
         */source.o(.bss COMMON) \
     } \
+    /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
 }
 
 #include "../../../book1/src/overlay.ld"

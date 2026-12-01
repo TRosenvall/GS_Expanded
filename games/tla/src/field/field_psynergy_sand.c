@@ -43,10 +43,8 @@ typedef enum SAND_END
     SAND_GOES_ON         = 0,
     SAND_END_UPPER_LEVEL = 1, // the leader is on a scene's upper level
     SAND_END_OFF_SAND    = 2,
-    // climbing as sand, it left the climbable metatiles
-    SAND_END_OFF_CLIMB   = 3,
-    // climbing as sand, the metatile above is not one
-    SAND_END_FACING_WALL = 4
+    SAND_END_OFF_CLIMB   = 3, // climbing as sand, it left the climbable metatiles
+    SAND_END_FACING_WALL = 4  // climbing as sand, the metatile above is not one
 } SAND_END;
 
 // Event of the Sand: ends it (sound ABILITY_SAND | ACT_PACKED) when the leader, not blocked by
@@ -54,7 +52,7 @@ typedef enum SAND_END
 // or while it climbs as sand it leaves a climbable metatile or faces one that is not.
 void fdPsynergyWatchSandGround(void)
 {
-    FIELD_STATE        *field  = RamHeapSlots->fieldState;
+    FIELD_STATE        *state  = RamHeapSlots->fieldState;
     MAIN_ROUTINE_STATE *party  = &MainRoutineStateWork;
     ACTOR              *actor  = fdActorLookup(party->leaderActorId);
     Sint32              reason = SAND_GOES_ON;
@@ -76,7 +74,7 @@ void fdPsynergyWatchSandGround(void)
             reason = SAND_END_FACING_WALL;
     }
     if (reason != SAND_GOES_ON && (fdActorCheckBlocked(actor) & BLOCKED_BY_ACTOR) == 0)
-        field->psynergy = ABILITY_SAND | ACT_PACKED;
+        state->psynergy = ABILITY_SAND | ACT_PACKED;
 }
 
 // How a picture is stored.
@@ -188,7 +186,7 @@ void fdPictureSinkColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase)
 void fdSandInitLeaderSprite(EFFECT_SPR *sprite, Sint32 tiles)
 {
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
-    FIELD_STATE        *field = RamHeapSlots->fieldState;
+    FIELD_STATE        *state = RamHeapSlots->fieldState;
     FIXED               pos[3];
 
     fdEffectSpriteInit(sprite, 16, 30, OBJ_SIZE_32X32, tiles);
@@ -196,7 +194,7 @@ void fdSandInitLeaderSprite(EFFECT_SPR *sprite, Sint32 tiles)
     sprite->oam.priority  = fdActorGetSpritePriority(scene->caster);
     sprite->oam.fullColor = 1;
     sprite->oam.palette   = 0;
-    if (field->mode == ACTOR_SYSTEM_WORLD_MAP)
+    if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         sprite->scaleX = toFIXED(3) / 4;
         sprite->scaleY = toFIXED(3) / 4;

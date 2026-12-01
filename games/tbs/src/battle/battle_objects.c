@@ -6,10 +6,10 @@
 // The order a battle unit's sprite animations are drawn into its picture (SPR_ANIMATION.priority),
 // the lowest first: the shadow under the body and its weapon, the status icon over them. Any order
 // above 3 is not drawn.
-#define ANIMATION_PRIORITY_SHADOW      0
-#define ANIMATION_PRIORITY_BODY        1
-#define ANIMATION_PRIORITY_STATUS_ICON 3
-#define ANIMATION_PRIORITY_HIDDEN      9
+#define ANIM_PRIORITY_SHADOW      0
+#define ANIM_PRIORITY_BODY        1
+#define ANIM_PRIORITY_STATUS_ICON 3
+#define ANIM_PRIORITY_HIDDEN      9
 
 // Runs each tick of a battle: advances the status icons, hides an airborne unit's shadow, and draws
 // whichever side is nearer the camera in front.
@@ -47,11 +47,11 @@ void btObjectUpdateSpritePriorities(void)
                     if (sprite != 0)
                     {
                         SPR_ANIMATION *shadow;
-                        Sint32         shadowPriority = ANIMATION_PRIORITY_SHADOW;
+                        Sint32         shadowPriority = ANIM_PRIORITY_SHADOW;
 
                         // Off the ground the shadow would rise with the picture.
                         if (actor->y.fixed != 0)
-                            shadowPriority = ANIMATION_PRIORITY_HIDDEN;
+                            shadowPriority = ANIM_PRIORITY_HIDDEN;
                         shadow = slot->shadowEntry;
                         if (shadow->priority != shadowPriority)
                         {
@@ -153,7 +153,8 @@ void btObjectUpdateSpritePriorities(void)
 
 // The status icons' bits in BATTLE_OBJECT.activeStatuses.
 #define ICON_POISON            0x01
-#define ICON_VENOM             0x02 // deadly poison
+// Deadly poison.
+#define ICON_VENOM             0x02
 #define ICON_STUN              0x04
 #define ICON_PSY_SEAL          0x08
 #define ICON_SLEEP             0x10
@@ -162,7 +163,8 @@ void btObjectUpdateSpritePriorities(void)
 // The Grim Reaper's countdown, 1 to 7, as one of bits 7 to 13.
 #define ICON_GRIM_REAPER_SHIFT 6
 
-#define ICON_MAX               14 // the kinds of icon
+// The kinds of icon.
+#define ICON_MAX               14
 
 // Builds the status icon bits of unit id's statuses into its battle object's activeStatuses, which
 // btStatusIconCycle shows.
@@ -216,7 +218,7 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
     ACTOR         *actor;
     Sint32         iconAnimation;
     Sint32         iconHandle;
-    Sint32         prevCondition;
+    Sint32         prevStatus;
     Sint32         changed = 0;
 
     if (battleObject->cycleTimer >= 0)
@@ -234,8 +236,8 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
         if (battleObject->activeStatuses != 0)
         {
             // The next status after the shown one, wrapping around.
-            prevCondition = battleObject->shownStatus;
-            for (iconAnimation = prevCondition + 1;; iconAnimation++)
+            prevStatus = battleObject->shownStatus;
+            for (iconAnimation = prevStatus + 1;; iconAnimation++)
             {
                 if (iconAnimation > ICON_MAX - 1)
                     iconAnimation = 0;
@@ -243,7 +245,7 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
                     break;
             }
 
-            if (prevCondition != iconAnimation || shownIcon == 0)
+            if (prevStatus != iconAnimation || shownIcon == 0)
             {
                 battleObject->shownStatus = iconAnimation;
                 changed                   = 1;
@@ -284,7 +286,7 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
                 icon = battleObject->animationEntry;
                 if (icon != 0)
                 {
-                    icon->priority = ANIMATION_PRIORITY_STATUS_ICON;
+                    icon->priority = ANIM_PRIORITY_STATUS_ICON;
                     fdSpriteAnimationStartStub(icon, 0);
                 }
             }
@@ -378,7 +380,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             btObjectDestroySprites(releasedUnitId);
         }
     }
-    // A tick passes between releasing and creating sprites, except inside a event, which cannot
+    // A tick passes between releasing and creating sprites, except inside an event, which cannot
     // wait.
     if (EventsRunning == 0)
         sySynch(1);
@@ -407,7 +409,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             spriteId = battleObject->resource;
             actor->spriteStorageKind = ACTOR_SPRITE_GROUP;
             actor->sprite            = sprites;
-            syWordsClear(sprites, 16);
+            syWordsClear(sprites, ACTOR_SPRITE_GROUP_SIZE * sizeof *sprites);
             sprite = fdSpriteCreateStub(spriteId);
             if (sprite != 0)
             {
@@ -435,19 +437,19 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
                 actor->sprite            = sprite;
                 sprite->scale            = syMulFX(sprite->scale, battleObject->scale);
                 entry                    = sprite->entries[0];
-                entry->priority          = ANIMATION_PRIORITY_BODY;
+                entry->priority          = ANIM_PRIORITY_BODY;
                 entry->colorMode         = battleObject->palette;
                 if ((spriteId = battleObject->overlay) != 0)
                 {
                     entry           = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
-                    entry->priority = ANIMATION_PRIORITY_BODY;
+                    entry->priority = ANIM_PRIORITY_BODY;
                 }
                 if ((spriteId = battleObject->animation) != 0)
                 {
                     entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
                     battleObject->animationEntry = entry;
                     fdSpriteAnimationStartStub(entry, 0);
-                    entry->priority = ANIMATION_PRIORITY_STATUS_ICON;
+                    entry->priority = ANIM_PRIORITY_STATUS_ICON;
                 }
                 if ((spriteId = battleObject->shadow) != 0)
                 {
@@ -455,7 +457,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
                         spriteId = SPRITE_BATTLE_SHADOW_NARROW;
                     entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
                     battleObject->shadowEntry = entry;
-                    entry->priority           = ANIMATION_PRIORITY_SHADOW;
+                    entry->priority           = ANIM_PRIORITY_SHADOW;
                     sprite->flags             = 0;
                 }
             }
@@ -465,6 +467,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
 
     if (refreshPoses)
     {
+        // FAKEMATCH(temporary): the unit ids held in spriteId; as unitId.
         unitIndex = 0;
         if ((spriteId = unitIds[0]) != BATTLE_UNIT_LIST_END)
         {
@@ -500,7 +503,7 @@ BATTLE_OBJECT *btObjectGet(Sint32 unitId)
     return &objects[battle->objectIndex[place]];
 }
 
-// Detaches the scripts from the four sprite entries of one sprite.
+// Detaches the scripts from the four layers (SPR.entries) of one sprite.
 void btSpriteDetachScripts(void *untypedSprite)
 {
     SPR   *sprite = untypedSprite;
@@ -578,8 +581,7 @@ void *btObjectDestroyAll(void)
     }
 }
 
-// Unused: writes the battlefield spot of place (its anchor, on the ground) to position, and returns
-// 0.
+// Unused: writes the battlefield spot of place (its anchor, on the ground) to pos, and returns 0.
 Sint32 btObjectGetAnchor(Sint32 place, POS *pos)
 {
     BATTLE_STATE *battle = BattleStateWork;
@@ -647,7 +649,8 @@ void btCameraSetDefaultView(void)
     BATTLE_CAMERA *camera = BattleCameraWork;
     POINT          eyeOffset;
 
-    // A pitch of -1/128 of a turn, 510 pixels away, the distance btCameraSetView uses.
+    // A yaw of 3/16 of a turn and a pitch of -1/128, BATTLE_CAMERA_DISTANCE away as in
+    // btCameraSetView.
     camera->yaw      = TRIG_TURN * 3 / 16;
     camera->pitch    = TRIG_TURN - TRIG_TURN / 128;
     camera->distance = BATTLE_CAMERA_DISTANCE;

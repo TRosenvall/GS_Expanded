@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_FLAGS_H
 #define ALCHEMY_FLAGS_H
 
-// Game flags, named where their meaning is shown.
+// The game flags (GameFlagBytes), named where their meaning is shown: the party's and the Djinn's,
+// the system's, a scene's and an area's own, then the story's and the treasures', place by place.
 
 // Set while `character` (character_ids.h) is in the party (gmPartyAddMember).
 #define FLAG_IN_PARTY(character)                              (character)
@@ -29,30 +30,32 @@
 // their own working, shared with the scenes that set or test them, rather than the story's
 // progress.
 #define FLAG_SYSTEM_FIRST                                     0x100
-#define FLAG_SYSTEM_LAST                                      0x1ff // the last of the 256 system flags
+// The last of the 256 system flags.
+#define FLAG_SYSTEM_LAST                                      0x1ff
 // The next scene change is silent: the scene loader clears it in place of playing
 // SE_STOP_ACTION_SE, once. The world map sets it after its lighthouse transition.
 #define FLAG_SKIP_SCENE_CHANGE_SOUND                          0x101
 // Set as a battle starts, cleared as a field scene starts.
 #define FLAG_IN_BATTLE                                        0x103
-// Set while the field mode handles its requests, and cleared while the party walks (fdModeRun); the
-// deserts' heat gauges and the Colosso's wall test it.
+// Set while the field engine handles its requests, and cleared while the party walks (fdEngineRun);
+// the deserts' heat gauges and the Colosso's wall test it.
 #define FLAG_FIELD_HANDLING_REQUESTS                          0x104
 // Set while the field menu is open; scenes hold their moving actors still.
 #define FLAG_MENU_OPEN                                        0x106
 // While set, opening the field menu or the Pause menu, or pressing a shortcut, raises
-// FIELD_RAISED_CUE_MENUS instead (fdModeRun, fdRequestShortcut); Vault's inn sets it while the
+// FIELD_RAISED_CUE_MENUS instead (fdEngineRun, fdRequestShortcut); Vault's inn sets it while the
 // party corners the suspects.
 #define FLAG_MENUS_RAISE_CUE                                  0x107
 // The next field scene starts where the party was, as after a battle: the scene's flags are not
 // reset, the actors come back from their snapshot, and the music saved in
 // MainRoutineStateWork.returnMusic resumes if there is one (a random battle clears it, so the
-// scene's own music plays). fdModeRun clears it once the scene starts.
+// scene's own music plays). fdEngineRun clears it once the scene starts.
 #define FLAG_KEEP_PARTY_POSITION                              0x109
 // The party is inside a lighthouse, where the Adepts of its element regain PP faster
 // (game_units.c). Each lighthouse's scenes set its flag on every arrival, and gmArrive clears all
-// four when the party enters another area, so a flag is set only while the party is inside. The
-// party is inside Venus Lighthouse.
+// four when the party enters another area, so a flag is set only while the party is inside.
+
+// The party is inside Venus Lighthouse.
 #define FLAG_IN_VENUS_LIGHTHOUSE                              0x110
 // The party is inside Mercury Lighthouse.
 #define FLAG_IN_MERCURY_LIGHTHOUSE                            0x111
@@ -65,7 +68,8 @@
 #define FLAG_KEEP_MUSIC_ONCE                                  0x11a
 // As FLAG_KEEP_MUSIC_ONCE, for as long as it is set.
 #define FLAG_KEEP_MUSIC_HELD                                  0x11b
-#define FLAG_WORLD_MAP_LEFT                                   0x11c // the current scene is not the World Map
+// The current scene is not the World Map.
+#define FLAG_WORLD_MAP_LEFT                                   0x11c
 // The leader left through an EXIT_STYLE_STAIRS_UP exit; the next scene plays the leader's arrival
 // (fdEntrancePlayArrival), unless its setup clears this first.
 #define FLAG_ARRIVAL_STAIRS_UP                                0x120
@@ -79,9 +83,10 @@
 #define FLAG_IN_TOWN                                          0x123
 // The scene shows its area's name once it is on screen; entering a new area sets it.
 #define FLAG_SHOW_AREA_NAME                                   0x12f
-// Set as a file continues from its last Sanctum by the player's choice (the file screen's scInit);
-// nothing in the game reads either, by name, by number or as part of a byte. The file was loaded
-// with L and Start held, which restarts it at its last Sanctum.
+// Two flags the file screen's scInit sets as a file continues from its last Sanctum by the player's
+// choice; nothing in the game reads either, by name, by number or as part of a byte.
+
+// The file was loaded with L and Start held, which restarts it at its last Sanctum.
 #define FLAG_SAVE_RESTARTED_AT_SANCTUM                        0x13e
 // The file's two play times differed and the player answered Yes to "Do you wish to try to recover
 // from a Sanctum?".
@@ -97,21 +102,24 @@
 // Set before the party acts on the field; still set afterwards, nothing came of it and the game
 // says so. A script that acts clears it.
 #define FLAG_NOTHING_HAPPENS                                  0x142
-#define FLAG_ITEM_USED_UP                                     0x143 // the item just used is removed afterwards
+// The item just used is removed afterwards.
+#define FLAG_ITEM_USED_UP                                     0x143
 // Retreat is blocked, whether cast or used from an item, and the game says "It doesn't work here."
 // Cleared on every normal scene entry (not a return keeping the party's position); the scenes that
 // forbid Retreat set it.
 #define FLAG_RETREAT_BLOCKED                                  0x144
-#define FLAG_PSYNERGY_FROM_ITEM                               0x145 // the Psynergy comes from an item
+// The Psynergy comes from an item.
+#define FLAG_PSYNERGY_FROM_ITEM                               0x145
 // No random encounters while set (fdEncounterCountStepsAndSelectFormation), unless
 // FLAG_IGNORE_ENCOUNTER_CHECKS is set; debug entrances set it.
 #define FLAG_NO_ENCOUNTERS                                    0x160
 // No random battles until the party enters another area: Venus Lighthouse sets it on its Reveal
 // path, the world map's debug entrance too, and gmArrive clears it with a new area.
 #define FLAG_NO_ENCOUNTERS_IN_AREA                            0x161
-#define FLAG_DEBUG_BATTLE                                     0x162 // set before every debug battle
-// In debug mode, steps on the field are not processed (fdModeRun) and the world map's places do not
-// react to the leader; debug entrances set it.
+// Set before every debug battle.
+#define FLAG_DEBUG_BATTLE                                     0x162
+// In debug mode, steps on the field are not processed (fdEngineRun) and the world map's places do
+// not react to the leader; debug entrances set it.
 #define FLAG_DEBUG_STEPS_OFF                                  0x163
 // Set while the Lure Cap is worn: random encounters come twice as fast.
 #define FLAG_LURE_CAP                                         0x167
@@ -119,15 +127,16 @@
 // menu (btAutoBattleBuildActions). The debug battle menu sets it, and clears it again for its
 // chooser.
 #define FLAG_AUTO_BATTLE                                      0x16a
-#define FLAG_CHOOSING_COMMANDS                                0x16b // set while the commands are chosen
+// Set while the commands are chosen.
+#define FLAG_CHOOSING_COMMANDS                                0x16b
 // The next battle is a link battle (btRun); the Battle Arena sets it, and every normal scene entry
 // (not a return keeping the party's position) clears it.
 #define FLAG_LINK_BATTLE                                      0x16c
-// XXX: likely a debug switch at the colosseum too, because Jenna is never in the party there in
-// normal play; a reader outside the debug keys would say otherwise. In debug mode, with it set,
-// holding R as an action is planned defeats every enemy, and R with Select the party
-// (btActionRunBuild); that is its only reader. The debug story preset for Vale's plaza sets it, and
-// so do the colosseum's escorts as they swap Mia in for Jenna.
+// Battle cheats for testing: in debug mode, with it set, holding R as an action is planned defeats
+// every enemy, and R with Select the party (btActionRunBuild, its only reader). The debug story
+// preset for Vale's plaza sets it, and so do the colosseum's escorts when they find Jenna in the
+// party and swap Mia in, which only a debug preset brings about: she is never with the party at
+// Colosso in normal play. Outside debug mode it changes nothing.
 #define FLAG_DEBUG_BATTLE_KEYS                                0x16d
 // The highest of these that is set picks the tint a field Psynergy fades toward,
 // FieldPsynergyCastColors[n], in place of the tick counter's pick (fdPsynergyFadeToCastColor).
@@ -178,13 +187,22 @@
 // A scene's own flags, cleared on every ordinary entry (gmArrive): puzzles reset when the party
 // walks back in.
 #define FLAG_SCENE_TEMP_FIRST                                 0x200
-#define FLAG_SCENE_TEMP_LAST                                  0x2ff // the last of the scene's 256 flags
+// Scene flag n, from 0x00 to 0xff: a scene says beside its uses what each one holds there.
+#define FLAG_SCENE_TEMP(n)                                    (FLAG_SCENE_TEMP_FIRST + (n))
+// The last of the scene's 256 flags.
+#define FLAG_SCENE_TEMP_LAST                                  0x2ff
 // An area's flags, kept while the party moves between the scenes of one area and cleared when it
-// enters another. Each area uses the numbers for its own, so the scenes name them; the next two are
-// the Battle Arena's.
+// enters another. Each area uses the numbers for its own, so the scenes name them.
 #define FLAG_AREA_TEMP_FIRST                                  0x300
-#define FLAG_AREA_TEMP_LAST                                   0x3ff // the last of the area's 256 flags
-// Byte flags, read and written eight at a time. The party members the linked opponent sent.
+// Area flag n, from 0x00 to 0xff: a scene says beside its uses what each one holds there.
+#define FLAG_AREA_TEMP(n)                                     (FLAG_AREA_TEMP_FIRST + (n))
+// The last of the area's 256 flags.
+#define FLAG_AREA_TEMP_LAST                                   0x3ff
+
+// The Battle Arena keeps two counts in the last sixteen area flags, each read and written as a
+// byte, eight flags at a time.
+
+// The party members the linked opponent sent.
 #define FLAG_LINK_PARTY_COUNT                                 0x3f0
 // Monster Battles won in a row, added to the monsters' level; -1 after the series ends.
 #define FLAG_MONSTER_BATTLE_WINS                              0x3f8
@@ -192,10 +210,11 @@
 // Artifacts list.
 #define FLAG_SHOP_ARTIFACTS_STOCKED                           0x400
 
-// The story's flags, from 0x800, and the treasures', from 0xec0. Kraden has talked Isaac, Garet and
-// Jenna into a secret look at Sol Sanctum and come out of his cottage ready to go
-// (scValeKradensCottageKradenSetsOff). Until then Jenna stops Isaac on the path to Mt. Aleph;
-// afterwards Kraden, Saturos and Menardi are gone from outside the cottage.
+// The story's flags, from 0x800, and the treasures', from 0xec0.
+
+// Kraden has talked Isaac, Garet and Jenna into a secret look at Sol Sanctum and come out of his
+// cottage ready to go (scValeKradensCottageKradenSetsOff). Until then Jenna stops Isaac on the path
+// to Mt. Aleph; afterwards Kraden, Saturos and Menardi are gone from outside the cottage.
 #define FLAG_SANCTUM_VISIT_PLANNED                            0x801
 // The party has come in through Sol Sanctum's door the first time, and Kraden has welcomed everyone
 // to it; until then that welcome plays at SOL_SANCTUM_RELIEFS_FROM_SOL_ENTRANCE.
@@ -222,9 +241,7 @@
 #define FLAG_SOL_SANCTUM_SECOND_SMALL_JEWEL_SET               0x821
 // The party has beaten the evil within Tret in Tret Tree and he has spoken with it since, too weak
 // to free Kolima. Set only once that talk ends; from then on his room's passage stays open, and in
-// Kolima Forest
-
-// Hermes' Water heals him instead of being thrown back.
+// Kolima Forest Hermes' Water heals him instead of being thrown back.
 #define FLAG_TRET_DEFEATED                                    0x844
 // Hermes' Water has healed Tret in Kolima Forest, and he has freed Kolima's people from being
 // trees. The forest loses its cursed colors, and the people of Kolima and Bilibin switch to their
@@ -299,9 +316,7 @@
 #define FLAG_DODONPA_LOCKED_UP                                0x941
 // In West Lunpa Cave, Hammet has found Bunza, the Kalay merchant hiding behind a rock, and Bunza
 // has offered his wagon. It plays once; until then Garet keeps the leader from going back up to
-// Lunpa
-
-// Fortress.
+// Lunpa Fortress.
 #define FLAG_LUNPA_CAVE_REUNION_SEEN                          0x94d
 // Bunza's wagon has left West Lunpa Cave, with the party aboard or without.
 #define FLAG_BUNZAS_WAGON_LEFT                                0x94f
@@ -349,11 +364,10 @@
 // A bed in the houses.
 #define FLAG_ALTIN_SLEEP_BOMB                                 0xf75
 
-// Altin
+// Altin Peak (SceneIdAltinPeakFirstWaterBeast to SceneIdAltinPeakWestExit)
 
-// Peak (SceneIdAltinPeakFirstWaterBeast to SceneIdAltinPeakWestExit) AltinPeakFirstWaterBeast's
-// water beast has frozen the puddle in the gap between the cave's two ledges and hopped across it
-// to the west ledge.
+// AltinPeakFirstWaterBeast's water beast has frozen the puddle in the gap between the cave's two
+// ledges and hopped across it to the west ledge.
 #define FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP               0x904
 // The same beast, once Isaac reached the east ledge by the gap, has hopped away to the west end of
 // its ledge, where it spits water until its battle.
@@ -454,6 +468,7 @@
 #define FLAG_BABI_PALACE_LUCKY_MEDAL                          0xf9f
 // A jar in the scholars' room, which is drawn on Vale's layout (cottage_rooms_b.c).
 #define FLAG_BABI_PALACE_HARD_NUT                             0xf9e
+
 // Bilibin
 
 // Move has pulled Jill, a tree in the river by Bilibin, ashore; she stays on the bank, and once the
@@ -488,11 +503,11 @@
 #define FLAG_COLOSSO_SECOND_MATCH_WON                         0x90f
 // Set while the Colosso holds the party's equipment (the inventory snapshot).
 #define FLAG_COLOSSO_HOLDS_EQUIPMENT                          0x952
-// XXX: no code of this game reads it; a reader would say what it changes. The soldiers have taken
-// the party into the colosseum on the finals day.
+// The soldiers have taken the party into the colosseum on the finals day. Nothing reads it, so it
+// changes nothing.
 #define FLAG_COLOSSEUM_FINALS_ENTERED                         0x93f
-// Also FLAG_COLOSSO_OVER: the colosseum is closed until next year. Also FLAG_BABI_SAVED: the trials
-// are over, the finals day.
+// The colosseum also reads FLAG_COLOSSO_OVER as closed until next year, and FLAG_BABI_SAVED as the
+// trials over and the finals day.
 
 // Kalay
 
@@ -590,9 +605,11 @@
 // The first time the party walked onto Kalay Docks from the world map, Garet ran to the water and
 // was told the Karagol is no real ocean.
 #define FLAG_KALAY_DOCKS_GARET_SAW_KARAGOL                    0x8ac
+// The chest on Tolbi Docks.
 #define FLAG_TOLBI_DOCKS_POTION_CHEST                         0xf96
 // The wooden box on Tolbi Docks.
 #define FLAG_TOLBI_DOCKS_COINS_BOX                            0xf95
+
 // Kolima
 
 // The party has seen the curse fall on Kolima, in Kolima or in SceneIdKolimaForestEntrance,
@@ -670,6 +687,7 @@
 #define FLAG_TIMBER_ROOMS_B_ANTIDOTE                          0xfba
 // A barrel in TimberRoomsC.
 #define FLAG_TIMBER_ROOMS_C_LUCKY_MEDAL                       0xfbb
+
 // Lunpa
 
 // Set on the world map as Hammet's caravan leaves Vault for Lunpa; from then on Lunpa's east guard
@@ -691,12 +709,13 @@
 // Catch has taken the Nut floating over the town.
 #define FLAG_LUNPA_NUT_CAUGHT                                 0xfd1
 
-// Lunpa
+// Lunpa Fortress
 
-// Fortress. From FLAG_LUNPA_FORTRESS_CRATES_MOVED to
-// FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN, the fortress's state is cleared whenever the
-// party comes back to the gate below it. The party has seen Hammet's rescue up to Dodonpa's trap; a
-// retry after losing the battle skips to the trap.
+// From FLAG_LUNPA_FORTRESS_CRATES_MOVED to FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN, the
+// fortress's state is cleared whenever the party comes back to the gate below it.
+
+// The party has seen Hammet's rescue up to Dodonpa's trap; a retry after losing the battle skips to
+// the trap.
 #define FLAG_LUNPA_FORTRESS_TRAP_SEEN                         0x942
 // Move has pushed the stack of crates in LunpaFortressCave onto its hole, where it sinks.
 #define FLAG_LUNPA_FORTRESS_CRATES_MOVED                      0x943
@@ -718,9 +737,10 @@
 // The guard in the doorway up to Donpa's room has been beaten, as a Brigand.
 #define FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN          0x94b
 // The guard beside the Cell Key in the Cell Key room has been beaten, as a Brigand.
-#define FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN    0x94c
+#define FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN        0x94c
 // Donpa's reward, the Djinni in his room, has joined the party.
 #define FLAG_LUNPA_FORTRESS_REWARD_TAKEN                      0x94e
+// The fortress's chests and barrel, set once each is searched.
 #define FLAG_LUNPA_FORTRESS_CHEST_ELIXIR                      0xfa2
 #define FLAG_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL                 0xfa3
 #define FLAG_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET             0xfa4
@@ -728,7 +748,7 @@
 #define FLAG_LUNPA_FORTRESS_BARREL_VIAL                       0xfa6
 #define FLAG_LUNPA_FORTRESS_CHEST_POWER_BREAD                 0xfa7
 // Caught or taken from its hook.
-#define FLAG_LUNPA_FORTRESS_METATILE_KEY                      0xf2e
+#define FLAG_LUNPA_FORTRESS_CELL_KEY                          0xf2e
 // Unused: the four swords LunpaFortress's unused pickups give; each sets its flag and nothing tests
 // it.
 #define FLAG_LUNPA_FORTRESS_ARCTIC_BLADE                      0xf2a
@@ -736,10 +756,11 @@
 #define FLAG_LUNPA_FORTRESS_SILVER_BLADE                      0xf2c
 #define FLAG_LUNPA_FORTRESS_SHAMSHIR                          0xf2d
 
-// McCoy's Palace in Bilibin (McCoyPalace and McCoyPalaceGrounds) McCoy's gate guards have agreed to
-// let the party in to see their lord, and the gate stands open; from then on the east guard only
-// warns that McCoy is a difficult man. The palace also sets it when the captain lets slip that the
-// barricade may not need a key.
+// McCoy's Palace in Bilibin (McCoyPalace and McCoyPalaceGrounds)
+
+// McCoy's gate guards have agreed to let the party in to see their lord, and the gate stands open;
+// from then on the east guard only warns that McCoy is a difficult man. The palace also sets it
+// when the captain lets slip that the barricade may not need a key.
 #define FLAG_MCCOY_PALACE_ADMITTED                            0x84a
 // The party has been inside McCoy's Palace: its setup sets this on every entry. Bilibin tests it
 // with FLAG_MCCOY_PALACE_ADMITTED, so that a party let in that never went in is scolded at the gate
@@ -751,10 +772,12 @@
 #define FLAG_MCCOY_PALACE_PARTY_REWARDED                      0x85e
 // The party refused McCoy's job at the first audience.
 #define FLAG_MCCOY_PALACE_JOB_REFUSED                         0x85f
+// The palace's barrels.
 #define FLAG_MCCOY_PALACE_BARREL_ELIXIR                       0xf55
 #define FLAG_MCCOY_PALACE_BARREL_SMOKE_BOMB                   0xf56
 // Catch has taken the Nut floating outside.
 #define FLAG_MCCOY_PALACE_GROUNDS_NUT_CAUGHT                  0xfd2
+
 // Mercury Lighthouse
 
 // Mia, waiting at the statue that blocks Mercury Lighthouse's door, has told the party she senses
@@ -819,6 +842,7 @@
 #define FLAG_MOGALL_FOREST_APPLE_CHEST                        0xf1b
 // The chest in Mogall Forest's third area.
 #define FLAG_MOGALL_FOREST_ELVEN_SHIRT_CHEST                  0xf1a
+
 // Suhalla
 
 // Iodem has questioned the two wounded soldiers in a house in Suhalla, who lost Sheba in a
@@ -833,9 +857,9 @@
 // The Smoke Bomb in one of the houses' ovens is found.
 #define FLAG_TIMBER_ROOMS_A_OVEN_SMOKE_BOMB                   0xfb0
 
-// Suhalla
+// Suhalla Gate
 
-// Gate The soldier east of Suhalla Gate's passage has gasped that Venus Lighthouse was attacked by
+// The soldier east of Suhalla Gate's passage has gasped that Venus Lighthouse was attacked by
 // strange wanderers, then flickered and vanished for good.
 #define FLAG_SUHALLA_GATE_SOLDIER_VANISHED                    0x897
 // Iodem has questioned the wounded guards at Suhalla Gate about the strange group that beat them,
@@ -863,6 +887,7 @@
 #define FLAG_SUHALLA_DESERT_LUCKY_MEDAL                       0xfb2
 #define FLAG_SUHALLA_DESERT_COOKIE                            0xfb3
 #define FLAG_SUHALLA_DESERT_MIMIC_BEATEN                      0xef6
+
 // Tolbi
 
 // The snack vendor has given away her leftover corn.
@@ -941,14 +966,15 @@
 #define FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS                    0x990
 // The ship has reached Tolbi.
 #define FLAG_TOLBI_SHIP_REACHED_TOLBI                         0x93e
-// XXX: no code of this game reads it; a reader would say what it changes. The party lost a battle
-// at sea and is back in the passenger hold, where the voyage starts over.
+// The party lost a battle at sea and is back in the passenger hold, where the voyage starts over.
+// Nothing reads it, so it changes nothing.
 #define FLAG_TOLBI_SHIP_DEFEATED_AT_SEA                       0x902
 // The ship's containers below decks, set once each is searched: a barrel in the cargo hold, one in
 // the passenger hold and a jar in the captain's quarters.
 #define FLAG_TOLBI_SHIP_CRATE_HOLD_LUCKY_MEDAL                0xf92
 #define FLAG_TOLBI_SHIP_HOLD_COINS                            0xf93
 #define FLAG_TOLBI_SHIP_QUARTERS_NUT                          0xf94
+
 // Tunnel Ruins
 
 // Whirlwind has blown away the third patch of ivy in TunnelRuinsGreatStatue, for good.
@@ -969,13 +995,14 @@
 // before them is open; moving one off closes it again. Coming back into the room puts the statues
 // back on their marks.
 #define FLAG_TUNNEL_RUINS_STATUE_DOOR_OPEN                    0x984
-// XXX: no code of this game reads it; a reader would say what it records. The party has entered
-// TunnelRuinsLadyStatues' room of four paths over a pit.
+// The party has entered TunnelRuinsLadyStatues' room of four paths over a pit. Nothing reads it,
+// so it changes nothing.
 #define FLAG_TUNNEL_RUINS_FOUR_PATHS_ROOM_ENTERED             0x973
 // A chest in the second scene.
 #define FLAG_TUNNEL_RUINS_ORACLES_ROBE                        0xf32
 // A chest in the second scene.
 #define FLAG_TUNNEL_RUINS_ASURAS_ARMOR                        0xf33
+
 // Vale
 
 // The prologue's stormy night: lightning over Vale, the rockslide and the monsters loose in the
@@ -983,10 +1010,11 @@
 // when the strangers leave the boys lying in the storm; Vale's houses empty and their doors lead
 // into the storm.
 #define FLAG_VALE_STORM                                       0x834
-// XXX: the patched editions also set it on beating Lamakan Desert's Manticore; why is not known.
 // The party has reached Kalay: every Kalay scene sets it on entry. Vale's villagers then talk of
 // the journey, Garet's homecoming plays, Vault leads to its later scene and the Sanctum's talk
-// changes.
+// changes. The Spanish, French and Italian editions set it again on beating Lamakan Desert's
+// Manticore, which changes nothing: the desert lies past Tolbi, and the ship there sails from
+// Kalay.
 #define FLAG_KALAY_REACHED                                    0x87a
 // Catch has taken the Nut floating in Vale.
 #define FLAG_VALE_NUT_CAUGHT                                  0xfd0
@@ -1105,7 +1133,7 @@
 // Back from Kalay, Garet has surprised his family at home on the party's first visit to his house,
 // and Ivan and Mia have introduced themselves.
 #define FLAG_GARET_CAME_HOME                                  0x81d
-// The houses' containers, set once each is searched (not on the stormy night)
+// The houses' containers, set once each is searched (not on the stormy night).
 #define FLAG_COTTAGE_ROOMS_A_BARREL_ANTIDOTE                  0xf42
 #define FLAG_COTTAGE_ROOMS_A_JAR_6_COINS                      0xf43
 #define FLAG_COTTAGE_ROOMS_A_JAR_2_COINS                      0xf44
@@ -1119,14 +1147,16 @@
 // cells before its door.
 #define FLAG_VALE_RETURNED_FROM_MT_ALEPH                      0x879
 
-// Vale
+// Vale Cave, where Kite hides
 
-// Cave, where Kite hides The second room's chest.
+// The second room's chest.
 #define FLAG_VALE_CAVE_HALT_GEM                               0xfc2
 // The second room's other chest.
 #define FLAG_VALE_CAVE_NUT                                    0xfc3
-// Vault: the stolen Shaman's Rod, and its containers, set once each is searched Set when Ivan first
-// shows the party his strange powers at the mayor's.
+
+// Vault: the stolen Shaman's Rod, and its containers
+
+// Set when Ivan first shows the party his strange powers at the mayor's.
 #define FLAG_VAULT_MET_IVAN                                   0x850
 // Set once the mayor has thanked the party for helping Ivan.
 #define FLAG_VAULT_MAYOR_THANKED_PARTY                        0x851
@@ -1174,7 +1204,10 @@
 #define FLAG_LUNPA_HIDDEN_ROOM_CHEST_ANTIDOTE                 0xf8f
 #define FLAG_LUNPA_HIDDEN_ROOM_CHEST_COINS                    0xf90
 #define FLAG_LUNPA_HIDDEN_ROOM_CHEST_ELIXIR                   0xf91
-// Xian: set once the jar's Lucky Medal is taken.
+
+// Xian
+
+// The town's jar, set once its Lucky Medal is taken.
 #define FLAG_XIAN_LUCKY_MEDAL_JAR                             0xf6e
 
 // Xian rooms: set once each find is taken.
@@ -1220,6 +1253,7 @@
 // is set. The palace's passage door and the tunnel's way through are drawn open, and its guard
 // turns away.
 #define FLAG_KALAY_TUNNEL_OPEN                                0x915
+// The palace's chest and barrel.
 #define FLAG_HAMMET_PALACE_WATER_JACKET_CHEST                 0xf86
 #define FLAG_HAMMET_PALACE_NUT_BARREL                         0xf87
 
@@ -1354,7 +1388,8 @@
 #define FLAG_PIRATE_SHIP_DEMON_MAIL                           0xee6
 // The other chest's mimic is beaten.
 #define FLAG_PIRATE_SHIP_MIMIC_BEATEN                         0xef7
-// CrossboneIsleStatues keeps FLAG_SCENE_TEMP_20 set while one of its pursuers is after the leader.
+// CrossboneIsleStatues keeps FLAG_SCENE_TEMP(0x20) set while one of its pursuers is after the
+// leader.
 
 // Sol Sanctum
 
@@ -1479,526 +1514,5 @@
 #define FLAG_BLACK_ORB_RETURNED                               0x85d
 // Buried, found by searching.
 #define FLAG_WORLD_MAP_TURTLE_BOOTS                           0xfcf
-
-// Scene flags, FLAG_SCENE_TEMP_00 to FLAG_SCENE_TEMP_FF: gmArrive clears them on every ordinary
-// entry, and each scene keeps its own puzzle and script states in them. A scene says beside its
-// uses what each one holds there.
-#define FLAG_SCENE_TEMP_00                                    0x200
-#define FLAG_SCENE_TEMP_01                                    0x201
-#define FLAG_SCENE_TEMP_02                                    0x202
-#define FLAG_SCENE_TEMP_03                                    0x203
-#define FLAG_SCENE_TEMP_04                                    0x204
-#define FLAG_SCENE_TEMP_05                                    0x205
-#define FLAG_SCENE_TEMP_06                                    0x206
-#define FLAG_SCENE_TEMP_07                                    0x207
-#define FLAG_SCENE_TEMP_08                                    0x208
-#define FLAG_SCENE_TEMP_09                                    0x209
-#define FLAG_SCENE_TEMP_0A                                    0x20a
-#define FLAG_SCENE_TEMP_0B                                    0x20b
-#define FLAG_SCENE_TEMP_0C                                    0x20c
-#define FLAG_SCENE_TEMP_0D                                    0x20d
-#define FLAG_SCENE_TEMP_0E                                    0x20e
-#define FLAG_SCENE_TEMP_0F                                    0x20f
-#define FLAG_SCENE_TEMP_10                                    0x210
-#define FLAG_SCENE_TEMP_11                                    0x211
-#define FLAG_SCENE_TEMP_12                                    0x212
-#define FLAG_SCENE_TEMP_13                                    0x213
-#define FLAG_SCENE_TEMP_14                                    0x214
-#define FLAG_SCENE_TEMP_15                                    0x215
-#define FLAG_SCENE_TEMP_16                                    0x216
-#define FLAG_SCENE_TEMP_17                                    0x217
-#define FLAG_SCENE_TEMP_18                                    0x218
-#define FLAG_SCENE_TEMP_19                                    0x219
-#define FLAG_SCENE_TEMP_1A                                    0x21a
-#define FLAG_SCENE_TEMP_1B                                    0x21b
-#define FLAG_SCENE_TEMP_1C                                    0x21c
-#define FLAG_SCENE_TEMP_1D                                    0x21d
-#define FLAG_SCENE_TEMP_1E                                    0x21e
-#define FLAG_SCENE_TEMP_1F                                    0x21f
-#define FLAG_SCENE_TEMP_20                                    0x220
-#define FLAG_SCENE_TEMP_21                                    0x221
-#define FLAG_SCENE_TEMP_22                                    0x222
-#define FLAG_SCENE_TEMP_23                                    0x223
-#define FLAG_SCENE_TEMP_24                                    0x224
-#define FLAG_SCENE_TEMP_25                                    0x225
-#define FLAG_SCENE_TEMP_26                                    0x226
-#define FLAG_SCENE_TEMP_27                                    0x227
-#define FLAG_SCENE_TEMP_28                                    0x228
-#define FLAG_SCENE_TEMP_29                                    0x229
-#define FLAG_SCENE_TEMP_2A                                    0x22a
-#define FLAG_SCENE_TEMP_2B                                    0x22b
-#define FLAG_SCENE_TEMP_2C                                    0x22c
-#define FLAG_SCENE_TEMP_2D                                    0x22d
-#define FLAG_SCENE_TEMP_2E                                    0x22e
-#define FLAG_SCENE_TEMP_2F                                    0x22f
-#define FLAG_SCENE_TEMP_30                                    0x230
-#define FLAG_SCENE_TEMP_31                                    0x231
-#define FLAG_SCENE_TEMP_32                                    0x232
-#define FLAG_SCENE_TEMP_33                                    0x233
-#define FLAG_SCENE_TEMP_34                                    0x234
-#define FLAG_SCENE_TEMP_35                                    0x235
-#define FLAG_SCENE_TEMP_36                                    0x236
-#define FLAG_SCENE_TEMP_37                                    0x237
-#define FLAG_SCENE_TEMP_38                                    0x238
-#define FLAG_SCENE_TEMP_39                                    0x239
-#define FLAG_SCENE_TEMP_3A                                    0x23a
-#define FLAG_SCENE_TEMP_3B                                    0x23b
-#define FLAG_SCENE_TEMP_3C                                    0x23c
-#define FLAG_SCENE_TEMP_3D                                    0x23d
-#define FLAG_SCENE_TEMP_3E                                    0x23e
-#define FLAG_SCENE_TEMP_3F                                    0x23f
-#define FLAG_SCENE_TEMP_40                                    0x240
-#define FLAG_SCENE_TEMP_41                                    0x241
-#define FLAG_SCENE_TEMP_42                                    0x242
-#define FLAG_SCENE_TEMP_43                                    0x243
-#define FLAG_SCENE_TEMP_44                                    0x244
-#define FLAG_SCENE_TEMP_45                                    0x245
-#define FLAG_SCENE_TEMP_46                                    0x246
-#define FLAG_SCENE_TEMP_47                                    0x247
-#define FLAG_SCENE_TEMP_48                                    0x248
-#define FLAG_SCENE_TEMP_49                                    0x249
-#define FLAG_SCENE_TEMP_4A                                    0x24a
-#define FLAG_SCENE_TEMP_4B                                    0x24b
-#define FLAG_SCENE_TEMP_4C                                    0x24c
-#define FLAG_SCENE_TEMP_4D                                    0x24d
-#define FLAG_SCENE_TEMP_4E                                    0x24e
-#define FLAG_SCENE_TEMP_4F                                    0x24f
-#define FLAG_SCENE_TEMP_50                                    0x250
-#define FLAG_SCENE_TEMP_51                                    0x251
-#define FLAG_SCENE_TEMP_52                                    0x252
-#define FLAG_SCENE_TEMP_53                                    0x253
-#define FLAG_SCENE_TEMP_54                                    0x254
-#define FLAG_SCENE_TEMP_55                                    0x255
-#define FLAG_SCENE_TEMP_56                                    0x256
-#define FLAG_SCENE_TEMP_57                                    0x257
-#define FLAG_SCENE_TEMP_58                                    0x258
-#define FLAG_SCENE_TEMP_59                                    0x259
-#define FLAG_SCENE_TEMP_5A                                    0x25a
-#define FLAG_SCENE_TEMP_5B                                    0x25b
-#define FLAG_SCENE_TEMP_5C                                    0x25c
-#define FLAG_SCENE_TEMP_5D                                    0x25d
-#define FLAG_SCENE_TEMP_5E                                    0x25e
-#define FLAG_SCENE_TEMP_5F                                    0x25f
-#define FLAG_SCENE_TEMP_60                                    0x260
-#define FLAG_SCENE_TEMP_61                                    0x261
-#define FLAG_SCENE_TEMP_62                                    0x262
-#define FLAG_SCENE_TEMP_63                                    0x263
-#define FLAG_SCENE_TEMP_64                                    0x264
-#define FLAG_SCENE_TEMP_65                                    0x265
-#define FLAG_SCENE_TEMP_66                                    0x266
-#define FLAG_SCENE_TEMP_67                                    0x267
-#define FLAG_SCENE_TEMP_68                                    0x268
-#define FLAG_SCENE_TEMP_69                                    0x269
-#define FLAG_SCENE_TEMP_6A                                    0x26a
-#define FLAG_SCENE_TEMP_6B                                    0x26b
-#define FLAG_SCENE_TEMP_6C                                    0x26c
-#define FLAG_SCENE_TEMP_6D                                    0x26d
-#define FLAG_SCENE_TEMP_6E                                    0x26e
-#define FLAG_SCENE_TEMP_6F                                    0x26f
-#define FLAG_SCENE_TEMP_70                                    0x270
-#define FLAG_SCENE_TEMP_71                                    0x271
-#define FLAG_SCENE_TEMP_72                                    0x272
-#define FLAG_SCENE_TEMP_73                                    0x273
-#define FLAG_SCENE_TEMP_74                                    0x274
-#define FLAG_SCENE_TEMP_75                                    0x275
-#define FLAG_SCENE_TEMP_76                                    0x276
-#define FLAG_SCENE_TEMP_77                                    0x277
-#define FLAG_SCENE_TEMP_78                                    0x278
-#define FLAG_SCENE_TEMP_79                                    0x279
-#define FLAG_SCENE_TEMP_7A                                    0x27a
-#define FLAG_SCENE_TEMP_7B                                    0x27b
-#define FLAG_SCENE_TEMP_7C                                    0x27c
-#define FLAG_SCENE_TEMP_7D                                    0x27d
-#define FLAG_SCENE_TEMP_7E                                    0x27e
-#define FLAG_SCENE_TEMP_7F                                    0x27f
-#define FLAG_SCENE_TEMP_80                                    0x280
-#define FLAG_SCENE_TEMP_81                                    0x281
-#define FLAG_SCENE_TEMP_82                                    0x282
-#define FLAG_SCENE_TEMP_83                                    0x283
-#define FLAG_SCENE_TEMP_84                                    0x284
-#define FLAG_SCENE_TEMP_85                                    0x285
-#define FLAG_SCENE_TEMP_86                                    0x286
-#define FLAG_SCENE_TEMP_87                                    0x287
-#define FLAG_SCENE_TEMP_88                                    0x288
-#define FLAG_SCENE_TEMP_89                                    0x289
-#define FLAG_SCENE_TEMP_8A                                    0x28a
-#define FLAG_SCENE_TEMP_8B                                    0x28b
-#define FLAG_SCENE_TEMP_8C                                    0x28c
-#define FLAG_SCENE_TEMP_8D                                    0x28d
-#define FLAG_SCENE_TEMP_8E                                    0x28e
-#define FLAG_SCENE_TEMP_8F                                    0x28f
-#define FLAG_SCENE_TEMP_90                                    0x290
-#define FLAG_SCENE_TEMP_91                                    0x291
-#define FLAG_SCENE_TEMP_92                                    0x292
-#define FLAG_SCENE_TEMP_93                                    0x293
-#define FLAG_SCENE_TEMP_94                                    0x294
-#define FLAG_SCENE_TEMP_95                                    0x295
-#define FLAG_SCENE_TEMP_96                                    0x296
-#define FLAG_SCENE_TEMP_97                                    0x297
-#define FLAG_SCENE_TEMP_98                                    0x298
-#define FLAG_SCENE_TEMP_99                                    0x299
-#define FLAG_SCENE_TEMP_9A                                    0x29a
-#define FLAG_SCENE_TEMP_9B                                    0x29b
-#define FLAG_SCENE_TEMP_9C                                    0x29c
-#define FLAG_SCENE_TEMP_9D                                    0x29d
-#define FLAG_SCENE_TEMP_9E                                    0x29e
-#define FLAG_SCENE_TEMP_9F                                    0x29f
-#define FLAG_SCENE_TEMP_A0                                    0x2a0
-#define FLAG_SCENE_TEMP_A1                                    0x2a1
-#define FLAG_SCENE_TEMP_A2                                    0x2a2
-#define FLAG_SCENE_TEMP_A3                                    0x2a3
-#define FLAG_SCENE_TEMP_A4                                    0x2a4
-#define FLAG_SCENE_TEMP_A5                                    0x2a5
-#define FLAG_SCENE_TEMP_A6                                    0x2a6
-#define FLAG_SCENE_TEMP_A7                                    0x2a7
-#define FLAG_SCENE_TEMP_A8                                    0x2a8
-#define FLAG_SCENE_TEMP_A9                                    0x2a9
-#define FLAG_SCENE_TEMP_AA                                    0x2aa
-#define FLAG_SCENE_TEMP_AB                                    0x2ab
-#define FLAG_SCENE_TEMP_AC                                    0x2ac
-#define FLAG_SCENE_TEMP_AD                                    0x2ad
-#define FLAG_SCENE_TEMP_AE                                    0x2ae
-#define FLAG_SCENE_TEMP_AF                                    0x2af
-#define FLAG_SCENE_TEMP_B0                                    0x2b0
-#define FLAG_SCENE_TEMP_B1                                    0x2b1
-#define FLAG_SCENE_TEMP_B2                                    0x2b2
-#define FLAG_SCENE_TEMP_B3                                    0x2b3
-#define FLAG_SCENE_TEMP_B4                                    0x2b4
-#define FLAG_SCENE_TEMP_B5                                    0x2b5
-#define FLAG_SCENE_TEMP_B6                                    0x2b6
-#define FLAG_SCENE_TEMP_B7                                    0x2b7
-#define FLAG_SCENE_TEMP_B8                                    0x2b8
-#define FLAG_SCENE_TEMP_B9                                    0x2b9
-#define FLAG_SCENE_TEMP_BA                                    0x2ba
-#define FLAG_SCENE_TEMP_BB                                    0x2bb
-#define FLAG_SCENE_TEMP_BC                                    0x2bc
-#define FLAG_SCENE_TEMP_BD                                    0x2bd
-#define FLAG_SCENE_TEMP_BE                                    0x2be
-#define FLAG_SCENE_TEMP_BF                                    0x2bf
-#define FLAG_SCENE_TEMP_C0                                    0x2c0
-#define FLAG_SCENE_TEMP_C1                                    0x2c1
-#define FLAG_SCENE_TEMP_C2                                    0x2c2
-#define FLAG_SCENE_TEMP_C3                                    0x2c3
-#define FLAG_SCENE_TEMP_C4                                    0x2c4
-#define FLAG_SCENE_TEMP_C5                                    0x2c5
-#define FLAG_SCENE_TEMP_C6                                    0x2c6
-#define FLAG_SCENE_TEMP_C7                                    0x2c7
-#define FLAG_SCENE_TEMP_C8                                    0x2c8
-#define FLAG_SCENE_TEMP_C9                                    0x2c9
-#define FLAG_SCENE_TEMP_CA                                    0x2ca
-#define FLAG_SCENE_TEMP_CB                                    0x2cb
-#define FLAG_SCENE_TEMP_CC                                    0x2cc
-#define FLAG_SCENE_TEMP_CD                                    0x2cd
-#define FLAG_SCENE_TEMP_CE                                    0x2ce
-#define FLAG_SCENE_TEMP_CF                                    0x2cf
-#define FLAG_SCENE_TEMP_D0                                    0x2d0
-#define FLAG_SCENE_TEMP_D1                                    0x2d1
-#define FLAG_SCENE_TEMP_D2                                    0x2d2
-#define FLAG_SCENE_TEMP_D3                                    0x2d3
-#define FLAG_SCENE_TEMP_D4                                    0x2d4
-#define FLAG_SCENE_TEMP_D5                                    0x2d5
-#define FLAG_SCENE_TEMP_D6                                    0x2d6
-#define FLAG_SCENE_TEMP_D7                                    0x2d7
-#define FLAG_SCENE_TEMP_D8                                    0x2d8
-#define FLAG_SCENE_TEMP_D9                                    0x2d9
-#define FLAG_SCENE_TEMP_DA                                    0x2da
-#define FLAG_SCENE_TEMP_DB                                    0x2db
-#define FLAG_SCENE_TEMP_DC                                    0x2dc
-#define FLAG_SCENE_TEMP_DD                                    0x2dd
-#define FLAG_SCENE_TEMP_DE                                    0x2de
-#define FLAG_SCENE_TEMP_DF                                    0x2df
-#define FLAG_SCENE_TEMP_E0                                    0x2e0
-#define FLAG_SCENE_TEMP_E1                                    0x2e1
-#define FLAG_SCENE_TEMP_E2                                    0x2e2
-#define FLAG_SCENE_TEMP_E3                                    0x2e3
-#define FLAG_SCENE_TEMP_E4                                    0x2e4
-#define FLAG_SCENE_TEMP_E5                                    0x2e5
-#define FLAG_SCENE_TEMP_E6                                    0x2e6
-#define FLAG_SCENE_TEMP_E7                                    0x2e7
-#define FLAG_SCENE_TEMP_E8                                    0x2e8
-#define FLAG_SCENE_TEMP_E9                                    0x2e9
-#define FLAG_SCENE_TEMP_EA                                    0x2ea
-#define FLAG_SCENE_TEMP_EB                                    0x2eb
-#define FLAG_SCENE_TEMP_EC                                    0x2ec
-#define FLAG_SCENE_TEMP_ED                                    0x2ed
-#define FLAG_SCENE_TEMP_EE                                    0x2ee
-#define FLAG_SCENE_TEMP_EF                                    0x2ef
-#define FLAG_SCENE_TEMP_F0                                    0x2f0
-#define FLAG_SCENE_TEMP_F1                                    0x2f1
-#define FLAG_SCENE_TEMP_F2                                    0x2f2
-#define FLAG_SCENE_TEMP_F3                                    0x2f3
-#define FLAG_SCENE_TEMP_F4                                    0x2f4
-#define FLAG_SCENE_TEMP_F5                                    0x2f5
-#define FLAG_SCENE_TEMP_F6                                    0x2f6
-#define FLAG_SCENE_TEMP_F7                                    0x2f7
-#define FLAG_SCENE_TEMP_F8                                    0x2f8
-#define FLAG_SCENE_TEMP_F9                                    0x2f9
-#define FLAG_SCENE_TEMP_FA                                    0x2fa
-#define FLAG_SCENE_TEMP_FB                                    0x2fb
-#define FLAG_SCENE_TEMP_FC                                    0x2fc
-#define FLAG_SCENE_TEMP_FD                                    0x2fd
-#define FLAG_SCENE_TEMP_FE                                    0x2fe
-#define FLAG_SCENE_TEMP_FF                                    0x2ff
-
-// Area flags, FLAG_AREA_TEMP_00 to FLAG_AREA_TEMP_FF: gmArrive clears them whenever the party
-// enters a different area, so they keep what should last while the party is anywhere inside one
-// area, such as where Fuchin Falls Cave's logs float. A scene says beside its uses what each one
-// holds there.
-#define FLAG_AREA_TEMP_00                                     0x300
-#define FLAG_AREA_TEMP_01                                     0x301
-#define FLAG_AREA_TEMP_02                                     0x302
-#define FLAG_AREA_TEMP_03                                     0x303
-#define FLAG_AREA_TEMP_04                                     0x304
-#define FLAG_AREA_TEMP_05                                     0x305
-#define FLAG_AREA_TEMP_06                                     0x306
-#define FLAG_AREA_TEMP_07                                     0x307
-#define FLAG_AREA_TEMP_08                                     0x308
-#define FLAG_AREA_TEMP_09                                     0x309
-#define FLAG_AREA_TEMP_0A                                     0x30a
-#define FLAG_AREA_TEMP_0B                                     0x30b
-#define FLAG_AREA_TEMP_0C                                     0x30c
-#define FLAG_AREA_TEMP_0D                                     0x30d
-#define FLAG_AREA_TEMP_0E                                     0x30e
-#define FLAG_AREA_TEMP_0F                                     0x30f
-#define FLAG_AREA_TEMP_10                                     0x310
-#define FLAG_AREA_TEMP_11                                     0x311
-#define FLAG_AREA_TEMP_12                                     0x312
-#define FLAG_AREA_TEMP_13                                     0x313
-#define FLAG_AREA_TEMP_14                                     0x314
-#define FLAG_AREA_TEMP_15                                     0x315
-#define FLAG_AREA_TEMP_16                                     0x316
-#define FLAG_AREA_TEMP_17                                     0x317
-#define FLAG_AREA_TEMP_18                                     0x318
-#define FLAG_AREA_TEMP_19                                     0x319
-#define FLAG_AREA_TEMP_1A                                     0x31a
-#define FLAG_AREA_TEMP_1B                                     0x31b
-#define FLAG_AREA_TEMP_1C                                     0x31c
-#define FLAG_AREA_TEMP_1D                                     0x31d
-#define FLAG_AREA_TEMP_1E                                     0x31e
-#define FLAG_AREA_TEMP_1F                                     0x31f
-#define FLAG_AREA_TEMP_20                                     0x320
-#define FLAG_AREA_TEMP_21                                     0x321
-#define FLAG_AREA_TEMP_22                                     0x322
-#define FLAG_AREA_TEMP_23                                     0x323
-#define FLAG_AREA_TEMP_24                                     0x324
-#define FLAG_AREA_TEMP_25                                     0x325
-#define FLAG_AREA_TEMP_26                                     0x326
-#define FLAG_AREA_TEMP_27                                     0x327
-#define FLAG_AREA_TEMP_28                                     0x328
-#define FLAG_AREA_TEMP_29                                     0x329
-#define FLAG_AREA_TEMP_2A                                     0x32a
-#define FLAG_AREA_TEMP_2B                                     0x32b
-#define FLAG_AREA_TEMP_2C                                     0x32c
-#define FLAG_AREA_TEMP_2D                                     0x32d
-#define FLAG_AREA_TEMP_2E                                     0x32e
-#define FLAG_AREA_TEMP_2F                                     0x32f
-#define FLAG_AREA_TEMP_30                                     0x330
-#define FLAG_AREA_TEMP_31                                     0x331
-#define FLAG_AREA_TEMP_32                                     0x332
-#define FLAG_AREA_TEMP_33                                     0x333
-#define FLAG_AREA_TEMP_34                                     0x334
-#define FLAG_AREA_TEMP_35                                     0x335
-#define FLAG_AREA_TEMP_36                                     0x336
-#define FLAG_AREA_TEMP_37                                     0x337
-#define FLAG_AREA_TEMP_38                                     0x338
-#define FLAG_AREA_TEMP_39                                     0x339
-#define FLAG_AREA_TEMP_3A                                     0x33a
-#define FLAG_AREA_TEMP_3B                                     0x33b
-#define FLAG_AREA_TEMP_3C                                     0x33c
-#define FLAG_AREA_TEMP_3D                                     0x33d
-#define FLAG_AREA_TEMP_3E                                     0x33e
-#define FLAG_AREA_TEMP_3F                                     0x33f
-#define FLAG_AREA_TEMP_40                                     0x340
-#define FLAG_AREA_TEMP_41                                     0x341
-#define FLAG_AREA_TEMP_42                                     0x342
-#define FLAG_AREA_TEMP_43                                     0x343
-#define FLAG_AREA_TEMP_44                                     0x344
-#define FLAG_AREA_TEMP_45                                     0x345
-#define FLAG_AREA_TEMP_46                                     0x346
-#define FLAG_AREA_TEMP_47                                     0x347
-#define FLAG_AREA_TEMP_48                                     0x348
-#define FLAG_AREA_TEMP_49                                     0x349
-#define FLAG_AREA_TEMP_4A                                     0x34a
-#define FLAG_AREA_TEMP_4B                                     0x34b
-#define FLAG_AREA_TEMP_4C                                     0x34c
-#define FLAG_AREA_TEMP_4D                                     0x34d
-#define FLAG_AREA_TEMP_4E                                     0x34e
-#define FLAG_AREA_TEMP_4F                                     0x34f
-#define FLAG_AREA_TEMP_50                                     0x350
-#define FLAG_AREA_TEMP_51                                     0x351
-#define FLAG_AREA_TEMP_52                                     0x352
-#define FLAG_AREA_TEMP_53                                     0x353
-#define FLAG_AREA_TEMP_54                                     0x354
-#define FLAG_AREA_TEMP_55                                     0x355
-#define FLAG_AREA_TEMP_56                                     0x356
-#define FLAG_AREA_TEMP_57                                     0x357
-#define FLAG_AREA_TEMP_58                                     0x358
-#define FLAG_AREA_TEMP_59                                     0x359
-#define FLAG_AREA_TEMP_5A                                     0x35a
-#define FLAG_AREA_TEMP_5B                                     0x35b
-#define FLAG_AREA_TEMP_5C                                     0x35c
-#define FLAG_AREA_TEMP_5D                                     0x35d
-#define FLAG_AREA_TEMP_5E                                     0x35e
-#define FLAG_AREA_TEMP_5F                                     0x35f
-#define FLAG_AREA_TEMP_60                                     0x360
-#define FLAG_AREA_TEMP_61                                     0x361
-#define FLAG_AREA_TEMP_62                                     0x362
-#define FLAG_AREA_TEMP_63                                     0x363
-#define FLAG_AREA_TEMP_64                                     0x364
-#define FLAG_AREA_TEMP_65                                     0x365
-#define FLAG_AREA_TEMP_66                                     0x366
-#define FLAG_AREA_TEMP_67                                     0x367
-#define FLAG_AREA_TEMP_68                                     0x368
-#define FLAG_AREA_TEMP_69                                     0x369
-#define FLAG_AREA_TEMP_6A                                     0x36a
-#define FLAG_AREA_TEMP_6B                                     0x36b
-#define FLAG_AREA_TEMP_6C                                     0x36c
-#define FLAG_AREA_TEMP_6D                                     0x36d
-#define FLAG_AREA_TEMP_6E                                     0x36e
-#define FLAG_AREA_TEMP_6F                                     0x36f
-#define FLAG_AREA_TEMP_70                                     0x370
-#define FLAG_AREA_TEMP_71                                     0x371
-#define FLAG_AREA_TEMP_72                                     0x372
-#define FLAG_AREA_TEMP_73                                     0x373
-#define FLAG_AREA_TEMP_74                                     0x374
-#define FLAG_AREA_TEMP_75                                     0x375
-#define FLAG_AREA_TEMP_76                                     0x376
-#define FLAG_AREA_TEMP_77                                     0x377
-#define FLAG_AREA_TEMP_78                                     0x378
-#define FLAG_AREA_TEMP_79                                     0x379
-#define FLAG_AREA_TEMP_7A                                     0x37a
-#define FLAG_AREA_TEMP_7B                                     0x37b
-#define FLAG_AREA_TEMP_7C                                     0x37c
-#define FLAG_AREA_TEMP_7D                                     0x37d
-#define FLAG_AREA_TEMP_7E                                     0x37e
-#define FLAG_AREA_TEMP_7F                                     0x37f
-#define FLAG_AREA_TEMP_80                                     0x380
-#define FLAG_AREA_TEMP_81                                     0x381
-#define FLAG_AREA_TEMP_82                                     0x382
-#define FLAG_AREA_TEMP_83                                     0x383
-#define FLAG_AREA_TEMP_84                                     0x384
-#define FLAG_AREA_TEMP_85                                     0x385
-#define FLAG_AREA_TEMP_86                                     0x386
-#define FLAG_AREA_TEMP_87                                     0x387
-#define FLAG_AREA_TEMP_88                                     0x388
-#define FLAG_AREA_TEMP_89                                     0x389
-#define FLAG_AREA_TEMP_8A                                     0x38a
-#define FLAG_AREA_TEMP_8B                                     0x38b
-#define FLAG_AREA_TEMP_8C                                     0x38c
-#define FLAG_AREA_TEMP_8D                                     0x38d
-#define FLAG_AREA_TEMP_8E                                     0x38e
-#define FLAG_AREA_TEMP_8F                                     0x38f
-#define FLAG_AREA_TEMP_90                                     0x390
-#define FLAG_AREA_TEMP_91                                     0x391
-#define FLAG_AREA_TEMP_92                                     0x392
-#define FLAG_AREA_TEMP_93                                     0x393
-#define FLAG_AREA_TEMP_94                                     0x394
-#define FLAG_AREA_TEMP_95                                     0x395
-#define FLAG_AREA_TEMP_96                                     0x396
-#define FLAG_AREA_TEMP_97                                     0x397
-#define FLAG_AREA_TEMP_98                                     0x398
-#define FLAG_AREA_TEMP_99                                     0x399
-#define FLAG_AREA_TEMP_9A                                     0x39a
-#define FLAG_AREA_TEMP_9B                                     0x39b
-#define FLAG_AREA_TEMP_9C                                     0x39c
-#define FLAG_AREA_TEMP_9D                                     0x39d
-#define FLAG_AREA_TEMP_9E                                     0x39e
-#define FLAG_AREA_TEMP_9F                                     0x39f
-#define FLAG_AREA_TEMP_A0                                     0x3a0
-#define FLAG_AREA_TEMP_A1                                     0x3a1
-#define FLAG_AREA_TEMP_A2                                     0x3a2
-#define FLAG_AREA_TEMP_A3                                     0x3a3
-#define FLAG_AREA_TEMP_A4                                     0x3a4
-#define FLAG_AREA_TEMP_A5                                     0x3a5
-#define FLAG_AREA_TEMP_A6                                     0x3a6
-#define FLAG_AREA_TEMP_A7                                     0x3a7
-#define FLAG_AREA_TEMP_A8                                     0x3a8
-#define FLAG_AREA_TEMP_A9                                     0x3a9
-#define FLAG_AREA_TEMP_AA                                     0x3aa
-#define FLAG_AREA_TEMP_AB                                     0x3ab
-#define FLAG_AREA_TEMP_AC                                     0x3ac
-#define FLAG_AREA_TEMP_AD                                     0x3ad
-#define FLAG_AREA_TEMP_AE                                     0x3ae
-#define FLAG_AREA_TEMP_AF                                     0x3af
-#define FLAG_AREA_TEMP_B0                                     0x3b0
-#define FLAG_AREA_TEMP_B1                                     0x3b1
-#define FLAG_AREA_TEMP_B2                                     0x3b2
-#define FLAG_AREA_TEMP_B3                                     0x3b3
-#define FLAG_AREA_TEMP_B4                                     0x3b4
-#define FLAG_AREA_TEMP_B5                                     0x3b5
-#define FLAG_AREA_TEMP_B6                                     0x3b6
-#define FLAG_AREA_TEMP_B7                                     0x3b7
-#define FLAG_AREA_TEMP_B8                                     0x3b8
-#define FLAG_AREA_TEMP_B9                                     0x3b9
-#define FLAG_AREA_TEMP_BA                                     0x3ba
-#define FLAG_AREA_TEMP_BB                                     0x3bb
-#define FLAG_AREA_TEMP_BC                                     0x3bc
-#define FLAG_AREA_TEMP_BD                                     0x3bd
-#define FLAG_AREA_TEMP_BE                                     0x3be
-#define FLAG_AREA_TEMP_BF                                     0x3bf
-#define FLAG_AREA_TEMP_C0                                     0x3c0
-#define FLAG_AREA_TEMP_C1                                     0x3c1
-#define FLAG_AREA_TEMP_C2                                     0x3c2
-#define FLAG_AREA_TEMP_C3                                     0x3c3
-#define FLAG_AREA_TEMP_C4                                     0x3c4
-#define FLAG_AREA_TEMP_C5                                     0x3c5
-#define FLAG_AREA_TEMP_C6                                     0x3c6
-#define FLAG_AREA_TEMP_C7                                     0x3c7
-#define FLAG_AREA_TEMP_C8                                     0x3c8
-#define FLAG_AREA_TEMP_C9                                     0x3c9
-#define FLAG_AREA_TEMP_CA                                     0x3ca
-#define FLAG_AREA_TEMP_CB                                     0x3cb
-#define FLAG_AREA_TEMP_CC                                     0x3cc
-#define FLAG_AREA_TEMP_CD                                     0x3cd
-#define FLAG_AREA_TEMP_CE                                     0x3ce
-#define FLAG_AREA_TEMP_CF                                     0x3cf
-#define FLAG_AREA_TEMP_D0                                     0x3d0
-#define FLAG_AREA_TEMP_D1                                     0x3d1
-#define FLAG_AREA_TEMP_D2                                     0x3d2
-#define FLAG_AREA_TEMP_D3                                     0x3d3
-#define FLAG_AREA_TEMP_D4                                     0x3d4
-#define FLAG_AREA_TEMP_D5                                     0x3d5
-#define FLAG_AREA_TEMP_D6                                     0x3d6
-#define FLAG_AREA_TEMP_D7                                     0x3d7
-#define FLAG_AREA_TEMP_D8                                     0x3d8
-#define FLAG_AREA_TEMP_D9                                     0x3d9
-#define FLAG_AREA_TEMP_DA                                     0x3da
-#define FLAG_AREA_TEMP_DB                                     0x3db
-#define FLAG_AREA_TEMP_DC                                     0x3dc
-#define FLAG_AREA_TEMP_DD                                     0x3dd
-#define FLAG_AREA_TEMP_DE                                     0x3de
-#define FLAG_AREA_TEMP_DF                                     0x3df
-#define FLAG_AREA_TEMP_E0                                     0x3e0
-#define FLAG_AREA_TEMP_E1                                     0x3e1
-#define FLAG_AREA_TEMP_E2                                     0x3e2
-#define FLAG_AREA_TEMP_E3                                     0x3e3
-#define FLAG_AREA_TEMP_E4                                     0x3e4
-#define FLAG_AREA_TEMP_E5                                     0x3e5
-#define FLAG_AREA_TEMP_E6                                     0x3e6
-#define FLAG_AREA_TEMP_E7                                     0x3e7
-#define FLAG_AREA_TEMP_E8                                     0x3e8
-#define FLAG_AREA_TEMP_E9                                     0x3e9
-#define FLAG_AREA_TEMP_EA                                     0x3ea
-#define FLAG_AREA_TEMP_EB                                     0x3eb
-#define FLAG_AREA_TEMP_EC                                     0x3ec
-#define FLAG_AREA_TEMP_ED                                     0x3ed
-#define FLAG_AREA_TEMP_EE                                     0x3ee
-#define FLAG_AREA_TEMP_EF                                     0x3ef
-#define FLAG_AREA_TEMP_F0                                     0x3f0
-#define FLAG_AREA_TEMP_F1                                     0x3f1
-#define FLAG_AREA_TEMP_F2                                     0x3f2
-#define FLAG_AREA_TEMP_F3                                     0x3f3
-#define FLAG_AREA_TEMP_F4                                     0x3f4
-#define FLAG_AREA_TEMP_F5                                     0x3f5
-#define FLAG_AREA_TEMP_F6                                     0x3f6
-#define FLAG_AREA_TEMP_F7                                     0x3f7
-#define FLAG_AREA_TEMP_F8                                     0x3f8
-#define FLAG_AREA_TEMP_F9                                     0x3f9
-#define FLAG_AREA_TEMP_FA                                     0x3fa
-#define FLAG_AREA_TEMP_FB                                     0x3fb
-#define FLAG_AREA_TEMP_FC                                     0x3fc
-#define FLAG_AREA_TEMP_FD                                     0x3fd
-#define FLAG_AREA_TEMP_FE                                     0x3fe
-#define FLAG_AREA_TEMP_FF                                     0x3ff
 
 #endif

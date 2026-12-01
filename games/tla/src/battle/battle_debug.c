@@ -1,8 +1,5 @@
 // Debug: the unit snapshot, the parameter sets and the battle test menu. Part of battle.c.
 
-#include "game/stubs.h"
-#include "battle/presentation.h"
-
 // Unused: runs random encounters one after another, forever.
 UNUSED void btDebugBattleRunForever(void)
 {
@@ -23,7 +20,7 @@ void btScriptedBattleSaveUnits(void)
 
     for (; i <= 4; i++, copies++)
     {
-        UNIT *unit          = syUnitGet(ids[i]);
+        UNIT *unit          = gmUnitGet(ids[i]);
 
         snapshot->listed[i] = 0;
         if (btUnitIsListed(ids[i]))
@@ -79,7 +76,7 @@ void btScriptedBattleRestoreUnits(void)
 
     for (i = 0; i <= 4; i++, copies++)
     {
-        UNIT *unit = syUnitGet(ScriptedBattleUnits[i]);
+        UNIT *unit = gmUnitGet(ScriptedBattleUnits[i]);
 
         if (btUnitIsListed(ScriptedBattleUnits[i]) && snapshot->listed[i] != 0)
         {
@@ -194,7 +191,7 @@ Sint32 btDebugParamSetLoad(Sint32 set)
         gmUnitLevelUpToStub(unitId, DebugParameterSets[row].level);
 
         // Start from no Djinn and no abilities.
-        member = syUnitGet(unitId);
+        member = gmUnitGet(unitId);
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
             member->djinnHeldCounts[i] = 0;
@@ -238,7 +235,7 @@ Sint32 btDebugParamSetLoad(Sint32 set)
 }
 
 // Does nothing; the debug battle menu calls it when Start is pressed, as The Broken Seal's calls
-// BattleDebugSelectNoOperation on Select.
+// btDebugSelectNoOperation on Select.
 void btDebugStartNoOperation(void)
 {
 }
@@ -259,7 +256,7 @@ void btDebugBattleRunMenu(void)
     Sint32              set;
     Sint32              loadedSet;
     INPUT_STATE        *input;
-    MAIN_ROUTINE_STATE *mainState;
+    MAIN_ROUTINE_STATE *routine;
     Uint16             *backdropId;
 
     gmMainRoutineStateInitDefaultsStub();
@@ -317,12 +314,12 @@ restart:
                 syGameFlagSet(FLAG_LINK_BATTLE);
             gmUnitCalculateStub(ISAAC);
             *backdropId = RESOURCE_COLOSSO_BACKDROP;
-            mainState   = &MainRoutineStateWork;
+            routine     = &MainRoutineStateWork;
             if (encounter == DJINN_TUTORIAL_ENCOUNTER)
                 syGameFlagSet(FLAG_DJINN_LESSON);
             syGameFlagSet(FLAG_DEBUG_BATTLE);
             if (startModeSet)
-                mainState->battleType = BATTLE_TYPE_DEBUG;
+                routine->battleType = BATTLE_TYPE_DEBUG;
             btRun(encounter);
             // Rebuild what the battle replaced, then return to the chooser.
             DebugTextEnabled = 1;

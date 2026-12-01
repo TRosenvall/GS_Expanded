@@ -1,14 +1,33 @@
 // The credits at the end of the game: the staff names, drawn line by line into a ring of sprite
 // tiles, scroll up over battle backgrounds that crossfade behind them.
 
-#include "menu/credits.h"
+#include "menu/menu.h"
 #include "flags.h"
 #include "resource_ids.h"
 #include "battle/battle_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
+#include "game/stubs.h"
 #include "sdk/flash.h"
 #include "sdk/flash_data.h"
 #include "graphics/graphics.h"
+
+void                mnCreditsClearBuffer(Sint32 alternate);
+
+// The battle backgrounds shown in turn, ending with 0, which clears.
+extern const Uint32 CreditsBackgrounds[];
+void                mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate);
+void                mnCreditsBuildBackgroundTilemap(Uint32 *dest);
+void                mnCreditsScrollBackgrounds(void);
+
+// The credits' lines, one per 8 pixels of scroll, ending with NULL.
+extern const void  *CreditsLines[];
+
+// The credits font's widths in pixels, for characters 32 to 127.
+extern const Uint8  CreditsGlyphWidths[96];
+void                mnCreditsUpdateTextSprites(void);
+void                mnCreditsDrawEnteringLine(void);
+void                mnCreditsInitTextSprites(void);
+Sint32              mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment);
 
 // Credits text uses six 32-pixel sprites across each 192-pixel line.
 #define CREDITS_LINE_PIXELS       192
@@ -101,7 +120,7 @@ const Uint32 CreditsBackgrounds[] = {
     (Uint32)RESOURCE_VALE_STORM_BACKDROP,
     (Uint32)RESOURCE_SOL_SANCTUM_BACKDROP,
     (Uint32)RESOURCE_GRASSLAND_BACKDROP,
-    (Uint32)RESOURCE_ROOMS_BACKDROP,
+    (Uint32)RESOURCE_STOREROOM_BACKDROP,
     (Uint32)RESOURCE_FOREST_BACKDROP,
     (Uint32)RESOURCE_GOMA_CAVE_BACKDROP,
     (Uint32)RESOURCE_KOLIMA_FOREST_BACKDROP,
@@ -953,7 +972,7 @@ const Uint8 CreditsGlyphWidths[96] = {
 // clang-format on
 
 // A credits line has been drawn, so its scratch buffer holds the shadow row to carry.
-#define FLAG_CREDITS_LINE_DRAWN FLAG_SCENE_TEMP_00
+#define FLAG_CREDITS_LINE_DRAWN FLAG_SCENE_TEMP(0x00)
 
 // A VBlank event added by mnCreditsInitTextSprites: maps the visible sixteen rows onto the tile
 // ring and uploads their sprites.

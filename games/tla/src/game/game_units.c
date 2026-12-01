@@ -2,7 +2,7 @@
 // Seal up to Isaac's party joining at Contigo. Part of game.c.
 
 #include "macros.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "window/stubs.h"
 #include "window/window.h"
 
@@ -17,12 +17,13 @@ void gmRestartQuest(void)
     gmMainRoutineRunStub(0);
 }
 
-// Returns the party's Djinn recovery bank, the standby Djinn and their turns to recover, or for the
-// enemy side a battle unit read as one.
+// Returns a side's Djinn recovery table, its standby Djinn and their turns to recover: the party's,
+// or for the enemy side (a link battle's opponent) the fourth enemy unit's memory, which an
+// opponent of three never fills.
 DJINN_RECOVERY_TABLE *gmDjinnGetRecoveryTable(Sint32 enemySide)
 {
     if (enemySide != 0)
-        return (DJINN_RECOVERY_TABLE *)syUnitGet(FIRST_ENEMY_UNIT + 3);
+        return (DJINN_RECOVERY_TABLE *)gmUnitGet(FIRST_ENEMY_UNIT + 3);
     return (DJINN_RECOVERY_TABLE *)&MainRoutineStateWork.summonMask;
 }
 
@@ -36,7 +37,7 @@ Uint32 gmPartyGetAverageLevel(void)
     if (partySize == 0)
         return 0;
     for (i = 0; i < partySize; i++)
-        totalLevels += syUnitGet(MainRoutineStateWork.party[i])->level;
+        totalLevels += gmUnitGet(MainRoutineStateWork.party[i])->level;
     totalLevels /= partySize;
     return totalLevels;
 }
@@ -107,7 +108,7 @@ void gmUnitCalculate(Sint32 unitId)
 
     // Start with the unit's base stats and elemental power/resistance.
     stats              = syHeapAllocateEWRAM(sizeof(STAT_STATE));
-    unit               = syUnitGet(unitId);
+    unit               = gmUnitGet(unitId);
     stats->hp          = unit->baseHp;
     stats->pp          = unit->basePp;
     stats->attack      = unit->baseAttack;
@@ -123,8 +124,8 @@ void gmUnitCalculate(Sint32 unitId)
         stats->element[index].resistance = unit->baseElement[index].resistance;
     }
 
-    // HP and PP keep their share of the maximum; gauges that no longer match are reset to full
-    // first.
+    // A unit whose HP or PP has drifted more than a point from its gauge's share of the maximum is
+    // healed to full, gauges and all, before the new maximums are worked out.
     if (UNIT_STAT_DIFF(unit->hpMax * unit->hpGauge / UNIT_GAUGE_FULL, unit->hp) > 1
         || UNIT_STAT_DIFF(unit->ppMax * unit->ppGauge / UNIT_GAUGE_FULL, unit->pp) > 1)
     {
@@ -134,7 +135,8 @@ void gmUnitCalculate(Sint32 unitId)
         unit->pp      = unit->ppMax;
     }
 
-    // CURSE_KEEP_BOUND keeps CURSE_BOUND, and CURSE_REMOVABLE clears both again below.
+    // The curse is worked out afresh: a cursed item equipped binds the unit, CURSE_KEEP_BOUND binds
+    // it whatever it wears, and gear whose curse "can be removed" frees it again below.
     unit->curse &= ~(CURSE_BOUND | CURSE_ITEM);
     if (unit->curse & CURSE_KEEP_BOUND)
         unit->curse |= CURSE_BOUND;
@@ -150,7 +152,7 @@ void gmUnitCalculate(Sint32 unitId)
         {
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
-            stats->item = gmItemGetDirect(unit->inventory[index]);
+            stats->item = gmItemGetDefinition(unit->inventory[index]);
             if (stats->item->flags & ITEM_CURSED)
                 unit->curse |= CURSE_BOUND | CURSE_ITEM;
             stats->attack  += stats->item->attack;
@@ -226,7 +228,7 @@ void gmUnitCalculate(Sint32 unitId)
             }
         }
 
-        // The class's multipliers are in tenths (STAT_SCALE_ONE keeps a stat)
+        // The class's multipliers are in tenths (STAT_SCALE_ONE keeps a stat).
         {
             const CLASS_DEFINITION *classDefinition = gmClassGetDefinition(unit->classId);
 
@@ -244,7 +246,7 @@ void gmUnitCalculate(Sint32 unitId)
         {
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
-            stats->item = gmItemGetDirect(unit->inventory[index]);
+            stats->item = gmItemGetDefinition(unit->inventory[index]);
             for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS; effectIndex++)
             {
                 effectKind    = stats->item->effects[effectIndex].kind;
@@ -283,8 +285,8 @@ void gmUnitCalculate(Sint32 unitId)
         }
     }
 
-    // Then the battle's changes apply: the Attack, Defense and Agility stages, a summon's boost to
-    // each element's power, and the Resistance stage.
+    // Then the battle's changes apply: the Attack, Defense and Agility stages, each an eighth of
+    // the stat, a summon's boost to each element's power, and the Resistance stage.
     stats->attack  = stats->attack * (unit->attackStage + 8) / 8;
     stats->defense = stats->defense * (unit->defenseStage + 8) / 8;
     stats->agility = stats->agility * (unit->agilityStage + 8) / 8;
@@ -395,7 +397,7 @@ void gmFlagRefreshLureCap(void)
     partySize = gmPartyCountMembers();
     for (member = 0; member < partySize; member++)
     {
-        UNIT  *unit = syUnitGet(MainRoutineStateWork.party[member]);
+        UNIT  *unit = gmUnitGet(MainRoutineStateWork.party[member]);
         Sint32 slot;
 
         for (slot = 0; slot < INVENTORY_SLOTS; slot++)
@@ -405,7 +407,7 @@ void gmFlagRefreshLureCap(void)
 
             if (!(unit->inventory[slot] & INVENTORY_EQUIPPED))
                 continue;
-            item = gmItemGetDirect(unit->inventory[slot]);
+            item = gmItemGetDefinition(unit->inventory[slot]);
             for (effect = 0; effect < EQUIP_EFFECT_SLOTS; effect++)
             {
                 if (item->effects[effect].kind == EQUIP_EFFECT_LURE)
@@ -416,9 +418,9 @@ void gmFlagRefreshLureCap(void)
 }
 
 // Returns the unit's PP over its maximum PP, in 16.16; 0 with no maximum.
-static __inline__ FIXED gmOwnerGetPpRatio(Sint32 owner)
+static __inline__ FIXED gmUnitGetPpRatio(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(owner);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->ppMax <= 0)
         return 0;
@@ -437,7 +439,7 @@ FIXED gmPartyGetPpRatio(void)
         return 0;
     for (i = 0; i < count; i++)
     {
-        UNIT *unit  = syUnitGet(MainRoutineStateWork.party[i]);
+        UNIT *unit  = gmUnitGet(MainRoutineStateWork.party[i]);
 
         pp         += unit->pp;
         max        += unit->ppMax;
@@ -450,27 +452,27 @@ FIXED gmPartyGetPpRatio(void)
 // Takes 1 PP from the member whose PP is fullest for its maximum.
 Sint32 gmPartyDrainPpFromFullest(void)
 {
-    FIXED  best      = 0;
-    Sint32 bestOwner = -1;
-    Sint32 count     = gmPartyCountMembers();
+    FIXED  best          = 0;
+    Sint32 fullestMember = -1;
+    Sint32 count         = gmPartyCountMembers();
     Sint32 i;
 
     if (count == 0)
         return 0;
     for (i = 0; i < count; i++)
     {
-        FIXED ratio = gmOwnerGetPpRatio(MainRoutineStateWork.party[i]);
+        FIXED ratio = gmUnitGetPpRatio(MainRoutineStateWork.party[i]);
 
         if (ratio > best)
         {
-            best      = ratio;
-            bestOwner = MainRoutineStateWork.party[i];
+            best          = ratio;
+            fullestMember = MainRoutineStateWork.party[i];
         }
     }
-    if (bestOwner == -1)
+    if (fullestMember == -1)
         return 0;
     // Its result taken as a whole word, where the definition returns Sint16.
-    return ((Sint32 (*)(Sint32, Sint32))gmUnitAddPp)(bestOwner, -1);
+    return ((Sint32 (*)(Sint32, Sint32))gmUnitAddPp)(fullestMember, -1);
 }
 
 // Takes `count` PP from the party, one at a time from the fullest member.
@@ -547,22 +549,6 @@ static __inline__ void gmWaitDMA(DMA_REGISTERS volatile *channel)
 #define SCENE_STATE_TABLE_COPY                                                                     \
     (SCENE_STATE_RANDOM_ROWS + SCENE_STATE_RANDOM_ROW_COUNT * SCENE_STATE_RANDOM_ROW_BYTES)
 
-#if !NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
-// The Japanese release's first two fills of a new game, through `zero`: MainRoutineStateWork and
-// the scene state. FAKEMATCH(wrapper): a Japanese-only inline layer round the first two fills.
-// * Its definition takes two constant-pool labels (MainRoutineStateWork and
-// * SceneLocalState) before the deferred functions are compiled, so the pool
-// * symbols of gmMainRoutineStateInitDefaults are numbered two higher, and
-// * reload_cse's lookup of 0x040000d4 meets the one syDMAXCopy left in r3: the
-// * wait's pointer becomes the ROM's copy of r3. The plain fills with
-// * gmWaitDMA(DMA3) rebuild 0x040000d4 (4 lines in tla-ja).
-static __inline__ void gmMainRoutineStateClearStates(volatile Sint32 *zero)
-{
-    DMA_FILL32_CELL(*zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
-    DMA_FILL32_CELL(*zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
-}
-#endif
-
 // Starts a new game's state: clears MainRoutineStateWork, the scene state and the snapshots, the
 // flags and the characters by DMA, builds the characters, sets the defaults (the button layout,
 // Felix and Jenna in the party, their first Psynergy, NEW_GAME_COINS, the message settings and the
@@ -574,14 +560,17 @@ void gmMainRoutineStateInitDefaults(void)
     Sint32          j;
 
     // Clear the state up to the characters, the scene state with its snapshots, and the flags.
-#if NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
+#if !NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
+    // FAKEMATCH(dead): empty test comparing GameFlagBytes and CharacterUnits to take two
+    // * constant-pool labels before the fills; as no test, 10 of 320 instructions differ in tla-ja.
+    if ((void *)GameFlagBytes == (void *)CharacterUnits)
+    {
+    }
+#endif
     DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
-#else
-    gmMainRoutineStateClearStates(&zero);
-#endif
     gmWaitDMA(DMA3);
-    DMA_FILL32_CELL(zero, 0, GameFlagBytes, 128 * 4);
+    DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_COUNT / 8);
     // A new game holds no saved actors.
     SceneLocalState[SCENE_STATE_SNAPSHOT_SLOTS] = ACTOR_SNAPSHOT_EMPTY;
     DMA_FILL32_CELL(zero, 0, CharacterUnits, (PIERS + 1) * sizeof(UNIT));
@@ -711,7 +700,7 @@ void gmBook1EndChildhood(void)
 
     for (unitId = ISAAC; unitId <= GARET; unitId++)
     {
-        UNIT  *unit = syUnitGet(unitId);
+        UNIT  *unit = gmUnitGet(unitId);
         Sint32 slot;
 
         unit->hp = unit->hpMax;
@@ -789,7 +778,7 @@ void gmPartyRestoreHpPp(Sint32 cureConditions)
     partySize = gmPartyCountMembers();
     for (partyIndex = 0; partyIndex < partySize; partyIndex++)
     {
-        unit     = syUnitGet(MainRoutineStateWork.party[partyIndex]);
+        unit     = gmUnitGet(MainRoutineStateWork.party[partyIndex]);
 
         unit->hp = unit->hpMax;
         unit->pp = unit->ppMax;
@@ -842,16 +831,17 @@ void gmPartyRestorePpInLighthouse(void)
             continue;
         }
 
-        unit     = syUnitGet(unitId);
+        unit     = gmUnitGet(unitId);
         unit->pp = unit->ppMax;
         UNIT_UPDATE_GAUGES(unit);
     }
 }
 
-// Writes the element and index of unit's last Djinni and returns 0, or returns -1 when it has none.
-Sint32 gmUnitFindLastDjinn(Sint32 unit, Sint32 *elementOut, Sint32 *indexOut)
+// Writes the element and index of the unit's last Djinni and returns 0, or returns -1 when it has
+// none.
+Sint32 gmUnitFindLastDjinn(Sint32 unitId, Sint32 *elementOut, Sint32 *indexOut)
 {
-    Uint32 *sets    = syUnitGet(unit)->djinnHeld;
+    Uint32 *sets    = gmUnitGet(unitId)->djinnHeld;
     Sint32  element = -1;
     Sint32  index   = -1;
     Sint32  i;
@@ -878,18 +868,18 @@ Sint32 gmUnitFindLastDjinn(Sint32 unit, Sint32 *elementOut, Sint32 *indexOut)
 // More Djinn than a party member can hold: where the search for the fewest starts.
 #define DJINN_COUNT_ABOVE_ANY 999
 
-// Until the Djinn counts of the active owners are within one, moves the last Djinni of the owner
-// holding most to the one holding least.
+// Until the party members' Djinn counts are within one, moves the last Djinni of the member holding
+// most to the member holding fewest.
 void gmPartyBalanceDjinn(void)
 {
     Sint32 count = gmPartyCountMembers();
 
     for (;;)
     {
-        Sint32 lowOwner  = 0;
-        Sint32 high      = 0;
-        Sint32 low       = DJINN_COUNT_ABOVE_ANY;
-        Sint32 highOwner = 0;
+        Sint32 fewestMember = 0;
+        Sint32 high         = 0;
+        Sint32 low          = DJINN_COUNT_ABOVE_ANY;
+        Sint32 mostMember   = 0;
         Sint32 i;
         Sint32 sum;
         Sint32 element;
@@ -897,8 +887,8 @@ void gmPartyBalanceDjinn(void)
 
         for (i = 0; i < count; i++)
         {
-            Sint32 owner = MainRoutineStateWork.party[i];
-            UNIT  *unit  = syUnitGet(owner);
+            Sint32 member = MainRoutineStateWork.party[i];
+            UNIT  *unit   = gmUnitGet(member);
             Uint8 *counts;
             Sint32 j;
 
@@ -912,25 +902,25 @@ void gmPartyBalanceDjinn(void)
             }
             if (sum > high)
             {
-                high      = sum;
-                highOwner = owner;
+                high       = sum;
+                mostMember = member;
             }
             if (sum < low)
             {
-                low      = sum;
-                lowOwner = owner;
+                low          = sum;
+                fewestMember = member;
             }
         }
         if (high - low <= 1)
             break;
-        sum = gmUnitFindLastDjinn(highOwner, &element, &index);
+        sum = gmUnitFindLastDjinn(mostMember, &element, &index);
         if (sum != 0)
             break;
-        gmDjinnTransfer(highOwner, element, index, lowOwner);
+        gmDjinnTransfer(mostMember, element, index, fewestMember);
     }
 }
 
-// Returns flag `flags` of flag bytes laid out as GameFlagBytes: another save's flags, as
+// Returns flag `flag` of flag bytes laid out as GameFlagBytes: another save's flags, as
 // gmDataTransferApply reads them.
 Sint32 gmFlagBitsTest(Uint8 *bytes, Sint32 flag)
 {
@@ -942,26 +932,24 @@ Sint32 gmFlagBitsTest(Uint8 *bytes, Sint32 flag)
 }
 
 // The data transfer from Golden Sun ("Transfer data from Golden Sun",
-// MsgTransferDataFromGoldenSun): copies a The Broken Seal save's Djinn, six of its flags, its
-// coins, its options (when it came by link rather than by password) and its four units into this
-// game's state.
+// MsgTransferDataFromGoldenSun): copies the Djinn, six of the flags, the coins, the options (when
+// the data came by link rather than by password) and the four units of a save of The Broken Seal
+// into this game's state.
 void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
 {
-    Uint8              *flags = save + BUP_IMAGE_GAME_FLAGS;
-    MAIN_ROUTINE_STATE *party = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
-    UNIT               *units = (UNIT *)(save + BUP_IMAGE_UNITS);
+    Uint8              *flags      = save + BUP_IMAGE_GAME_FLAGS;
+    MAIN_ROUTINE_STATE *savedState = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
+    UNIT               *units      = (UNIT *)(save + BUP_IMAGE_UNITS);
     MAIN_ROUTINE_STATE *state;
     Uint8               name[16];
     Sint32              i;
     Sint32              k;
     Sint32              index;
-    Sint32              count;
     Sint32              j;
 
     // Each element's first seven Djinn, The Broken Seal's, become the transferred Djinn flags.
     for (i = 0, k = 0; i < ELEMENT_COUNT; i++, k += TRANSFERRED_DJINN_PER_ELEMENT)
     {
-
         for (j = 0; j < TRANSFERRED_DJINN_PER_ELEMENT; j++)
         {
             Sint32 flag = FLAG_TRANSFERRED_DJINN_FIRST + k + j;
@@ -980,31 +968,33 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         else
             syGameFlagClear(FLAG_TRANSFERRED_DODONPA_LOCKED_UP + i);
     }
+    // The Broken Seal's flag says Hsu was rescued without Isaac's party; this game keeps the
+    // opposite.
     if (syGameFlagGet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH))
         syGameFlagClear(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
     else
         syGameFlagSet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
 
     state                   = &MainRoutineStateWork;
-    state->transferredCoins = party->coins;
+    state->transferredCoins = savedState->coins;
     if (byPassword == 0)
     {
-        state->windowHue        = party->windowHue;
-        state->windowBrightness = party->windowBrightness;
-        state->msgSpeed         = party->msgSpeed;
-        state->speech           = party->speech;
-        state->idleSleepEnabled = party->idleSleepEnabled;
+        state->windowHue        = savedState->windowHue;
+        state->windowBrightness = savedState->windowBrightness;
+        state->msgSpeed         = savedState->msgSpeed;
+        state->speech           = savedState->speech;
+        state->idleSleepEnabled = savedState->idleSleepEnabled;
         mnWindowColorApplyStub(state->windowHue, state->windowBrightness);
     }
 
-    // Isaac's party, the units moved (j reused).
+    // Isaac, Garet, Ivan and Mia, units ISAAC to MIA, are copied from the save.
     j = MIA + 1;
     for (i = 0; i < (Sint32)j; i++)
     {
-        UNIT *unit = syUnitGet(i);
+        UNIT *unit = gmUnitGet(i);
 
-        // The saved name is put aside and written back over the copy, so the unit takes The Broken
-        // Seal's name either way.
+        // The name is taken out of the save and written back over the copied unit, which changes
+        // nothing: the unit keeps the name it had in The Broken Seal.
         memcpy(name, &units[i], sizeof(units->name));
         syWordsCopyEntry(unit, &units[i], sizeof(UNIT));
         memcpy(unit, name, sizeof(units->name));
@@ -1014,7 +1004,7 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         {
             Sint32 item = unit->inventory[index];
 
-            if (item != 0 && (gmItemGetDirect(item)->flags & ITEM_NOT_TRANSFERRED))
+            if (item != 0 && (gmItemGetDefinition(item)->flags & ITEM_NOT_TRANSFERRED))
             {
                 while (gmInventoryRemove(i, index) == 1)
                     ;
@@ -1024,6 +1014,7 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     }
     gmDjinnSetAllForParty();
     gmPartyRestoreHpPp(1);
+    // FLAG_TRANSFERRED_BY_LINK, or FLAG_TRANSFERRED_BY_PASSWORD after it.
     syGameFlagSet((byPassword & 1) + FLAG_TRANSFERRED_BY_LINK);
     syGameFlagSet(FLAG_DATA_TRANSFERRED);
     PlayTimeTicks = MainRoutineStateWork.playTime;
@@ -1033,22 +1024,22 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
 // experience.
 void gmClearDataApply(Uint8 *save)
 {
-    MAIN_ROUTINE_STATE *party = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
-    UNIT               *units = (UNIT *)(save + BUP_IMAGE_UNITS);
+    MAIN_ROUTINE_STATE *savedState = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
+    UNIT               *units      = (UNIT *)(save + BUP_IMAGE_UNITS);
     Uint8               unused[16]; // Unused: gives the stack frame its 16 bytes.
     Sint32              i;
     Sint32              count;
 
-    MainRoutineStateWork.windowHue        = party->windowHue;
-    MainRoutineStateWork.windowBrightness = party->windowBrightness;
-    MainRoutineStateWork.msgSpeed         = party->msgSpeed;
-    MainRoutineStateWork.speech           = party->speech;
-    MainRoutineStateWork.idleSleepEnabled = party->idleSleepEnabled;
+    MainRoutineStateWork.windowHue        = savedState->windowHue;
+    MainRoutineStateWork.windowBrightness = savedState->windowBrightness;
+    MainRoutineStateWork.msgSpeed         = savedState->msgSpeed;
+    MainRoutineStateWork.speech           = savedState->speech;
+    MainRoutineStateWork.idleSleepEnabled = savedState->idleSleepEnabled;
     mnWindowColorApplyStub(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     count = PIERS + 1;
     for (i = 0; i < count; i++)
     {
-        UNIT *unit        = syUnitGet(i);
+        UNIT *unit        = gmUnitGet(i);
         UNIT *saved       = &units[i];
 
         unit->baseHp      = saved->baseHp;
@@ -1066,14 +1057,14 @@ void gmClearDataApply(Uint8 *save)
         unit->experience  = saved->experience;
         gmUnitCalculate(i);
     }
-    MainRoutineStateWork.coins = party->coins;
+    MainRoutineStateWork.coins = savedState->coins;
 }
 
-// Gives owner item unless a party member already has it.
-void gmPartyGiveItemIfMissing(Sint32 item, Sint32 owner)
+// Gives `item` to `unitId` unless a party member already carries one.
+void gmPartyGiveItemIfMissing(Sint32 item, Sint32 unitId)
 {
     if (gmPartyInventoryFindMember(item) == -1)
-        gmInventoryAddItem(owner, item);
+        gmInventoryAddItem(unitId, item);
 }
 
 // Isaac's party joins: the transferred Djinn flags move to their places, Isaac, Garet, Ivan and Mia
@@ -1111,8 +1102,9 @@ void gmPartyAddIsaacsParty(void)
     gmPartyRestoreHpPp(1);
     syGameFlagSet(FLAG_REUNION);
 
-    // One of The Broken Seal's Djinn of each element the party lacks, picked at random, plus one; 0
-    // when it has them all.
+    // For each element, one of The Broken Seal's Djinn the party lacks, picked at random, for the
+    // element's last Djinni in the field to stand for (fdRequestDjinnBattle): its number plus one,
+    // or 0 when the party has them all.
     for (i = 0; i < ELEMENT_COUNT; i++)
     {
         count = 0;
@@ -1140,19 +1132,19 @@ void gmPartyAddIsaacsParty(void)
 #endif
 }
 
-// Does nothing; nothing calls gmUnitReservedNoOperationStub.
-void gmUnitReservedNoOperation(void)
+// Unused: does nothing; its entry in the game's stub table (stubs.s) has no caller.
+UNUSED void gmUnitReservedNoOperation(void)
 {
 }
 
-// Gives `owner` a Djinni on standby and sets its found flag, as if met in the field.
-void gmDjinnAddFoundToOwner(Sint32 owner, Sint32 element, Sint32 djinn)
+// Gives character `unitId` a Djinni on standby and sets its found flag, as if met in the field.
+void gmDjinnAddFoundToOwner(Sint32 unitId, Sint32 element, Sint32 djinn)
 {
     Sint32 flag = element * DJINN_PER_ELEMENT + djinn;
 
-    gmDjinnGive(owner, element, djinn);
+    gmDjinnGive(unitId, element, djinn);
     flag += FLAG_DJINN_FIRST;
-    gmDjinnRecoveryAddStandby(owner, element, djinn);
+    gmDjinnRecoveryAddStandby(unitId, element, djinn);
     syGameFlagSet(flag);
 }
 
@@ -1253,7 +1245,7 @@ void gmUnitRecalculateGauges(Sint32 unitId)
 {
     UNIT *unit;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     UNIT_UPDATE_GAUGES(unit);
 }
 
@@ -1278,7 +1270,6 @@ static inline Sint32 gmUnitClampGaugeValue(Sint32 value, Sint32 maximum)
     void name(UNIT *unit, Sint32 value)                                                            \
     {                                                                                              \
         Sint32 clamped;                                                                            \
-                                                                                                   \
         clamped     = gmUnitClampGaugeValue(value, unit->maximum);                                 \
         unit->field = clamped;                                                                     \
         UNIT_UPDATE_GAUGES(unit);                                                                  \
@@ -1292,12 +1283,11 @@ UNIT_DEFINE_SET(gmUnitSetPp, pp, ppMax)
 #define UNIT_DEFINE_ADD(type, name, field, maximum)                                                \
     type name(Sint32 unitId, Sint32 delta)                                                         \
     {                                                                                              \
-        UNIT  *unit    = syUnitGet(unitId);                                                        \
+        UNIT  *unit    = gmUnitGet(unitId);                                                        \
         Sint32 current = unit->field;                                                              \
         Sint32 limit   = unit->maximum;                                                            \
         Sint32 value   = current + delta;                                                          \
         Sint32 result;                                                                             \
-                                                                                                   \
         result      = gmUnitClampGaugeValue(value, limit);                                         \
         unit->field = result;                                                                      \
         gmUnitRecalculateGauges(unitId);                                                           \

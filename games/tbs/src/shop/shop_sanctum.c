@@ -1,4 +1,5 @@
-// The sanctum's services, their prices and their sparkles. Part of shop.c.
+// A Sanctum: its healer's services, their donations, and the burst of sparkles as one is given.
+// Part of shop.c.
 
 #include "shop_internal.h"
 
@@ -6,7 +7,7 @@
 // SPRITE_COLOR_NORMAL, the channel swaps and SPRITE_COLOR_GREY.
 #define SANCTUM_BURST_COLOR_MODES (SPRITE_COLOR_GREY + 1)
 
-// The donations the sanctum asks, in coins: reviving and removing a curse ask so many for each of
+// The donations the Sanctum asks, in coins: reviving and removing a curse ask so many for each of
 // the party member's levels.
 typedef enum SANCTUM_DONATION
 {
@@ -16,7 +17,7 @@ typedef enum SANCTUM_DONATION
     DONATION_REMOVE_CURSE_PER_LEVEL = 10
 } SANCTUM_DONATION;
 
-// Returns the sanctum's fee, in coins, for `serviceKind` on party member `unitId`.
+// Returns the Sanctum's fee, in coins, for `serviceKind` on party member `unitId`.
 Sint32 mnSanctumServicePrice(Sint32 unitId, Sint32 serviceKind)
 {
     Uint8  level    = gmUnitGetStub(unitId)->level;
@@ -96,7 +97,7 @@ Sint32 mnSanctumGetServiceMessage(Sint32 msgId)
 }
 
 // Shows the healer's line and waits until it is typed out. A service's line is given as Revive's,
-// and the chosen service says its own; the sanctum's other lines are shown while shop->action is
+// and the chosen service says its own; the Sanctum's other lines are shown while shop->action is
 // Revive.
 void mnSanctumShowKeeperMessage(Sint32 msgId)
 {
@@ -132,12 +133,12 @@ void mnSanctumShowKeeperMessageHidingCursor(Sint32 msgId)
     shop->cursor.anchor->motion = savedCursorMode;
 }
 
-// Runs a sanctum: the healer's welcome, the service menu until B, and the farewell; keeperId is the
+// Runs a Sanctum: the healer's welcome, the service menu until B, and the farewell; keeperId is the
 // healer's actor, whose portrait the lines show.
 Sint32 mnSanctumRun(Sint32 keeperId)
 {
     Sint32      serviceSelection = 0;
-    WINDOW     *listWindow       = 0;
+    WINDOW     *portraitWindow   = 0;
     SHOP_STATE *shop;
     WINDOW_SPR *cursorAnchor;
 
@@ -152,20 +153,20 @@ Sint32 mnSanctumRun(Sint32 keeperId)
     }
 
     // The healer's portrait window; failing that an empty one off the left edge, and failing that
-    // one on screen with Ivan's portrait
-    listWindow = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
-    if (listWindow == 0)
+    // one on screen with Ivan's portrait.
+    portraitWindow = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
+    if (portraitWindow == 0)
     {
-        listWindow = mnWindowCreateStub(-5, 0, 5, 5, WINDOW_FLAG_INSTANT);
+        portraitWindow = mnWindowCreateStub(-5, 0, 5, 5, WINDOW_FLAG_INSTANT);
     }
-    if (listWindow == 0)
+    if (portraitWindow == 0)
     {
-        listWindow = mnWindowCreateStub(0, 0, 5, 5, WINDOW_FLAG_INSTANT);
-        mnPortraitCreateStub(IVAN, 0, 0, listWindow, -4, -4);
+        portraitWindow = mnWindowCreateStub(0, 0, 5, 5, WINDOW_FLAG_INSTANT);
+        mnPortraitCreateStub(IVAN, 0, 0, portraitWindow, -4, -4);
     }
 
     cursorAnchor =
-        mnWindowSpriteCreateStub(shop->cursorIcon, WINDOW_SPRITE_SIZE_16X16, listWindow, 0, 0);
+        mnWindowSpriteCreateStub(shop->cursorIcon, WINDOW_SPRITE_SIZE_16X16, portraitWindow, 0, 0);
     cursorAnchor->motion = WINDOW_SPRITE_MOTION_STILL;
     cursorAnchor->kind   = WINDOW_SPRITE_PLAIN; // the icon is the shop state's
     mnCursorSetPosImmediate(&shop->cursor, -32, 112);
@@ -207,7 +208,7 @@ Sint32 mnSanctumRun(Sint32 keeperId)
     // "Visit us again anytime you need healing."
     mnSanctumShowKeeperMessage(MsgSanctumFarewell);
     mnWindowCloseStub(shop->moneyWindow, 2);
-    mnWindowCloseStub(listWindow, 2);
+    mnWindowCloseStub(portraitWindow, 2);
     mnShopReleaseState();
     return 0;
 }
@@ -236,7 +237,7 @@ Sint32 mnSanctumRunPartyService(void)
     listWindow                  = mnWindowCreateStub(1, 12, 13, 3, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
     // redraw is 1 here: the hand's first move to a party member takes one tick
-    shop->cursorFrame           = redraw;
+    shop->cursorMoveTicks       = redraw;
     mnCreatePartyFiguresStub(listWindow, 2, 0, 8, 0);
     priceWindow = mnWindowCreateStub(
         SANCTUM_PRICE_WINDOW_X, 16, SANCTUM_PRICE_WINDOW_WIDTH, 3, WINDOW_FLAG_INSTANT);
@@ -273,7 +274,7 @@ Sint32 mnSanctumRunPartyService(void)
             memberIndex = (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
             unitId      = shop->partyMemberIds[memberIndex];
             mnCursorPlace(listWindow, memberIndex * 24 - 12, 0);
-            shop->cursorFrame = 3;
+            shop->cursorMoveTicks = 3;
             mnSanctumHighlightMembers(listWindow, memberIndex);
             mnSanctumDrawFee(priceWindow, unitId);
         }
@@ -353,7 +354,7 @@ Sint32 mnSanctumRunPartyService(void)
     return 0;
 }
 
-// Applies a sanctum service to a party member: full HP for a revive, poison or the haunting
+// Applies a Sanctum service to a party member: full HP for a revive, poison or the haunting
 // cleared, or every cursed item taken off.
 void mnSanctumApplyService(Sint32 unitId, Sint32 serviceKind)
 {
@@ -381,7 +382,7 @@ void mnSanctumApplyService(Sint32 unitId, Sint32 serviceKind)
         {
             if (unit->inventory[inventorySlot] & INVENTORY_EQUIPPED)
             {
-                if (gmItemGetDirectStub(unit->inventory[inventorySlot])->flags & ITEM_CURSED)
+                if (gmItemGetDefinitionStub(unit->inventory[inventorySlot])->flags & ITEM_CURSED)
                 {
                     unit->inventory[inventorySlot] ^= INVENTORY_EQUIPPED;
                     gmUnitCalculateStub(unitId);
@@ -415,16 +416,16 @@ void mnSanctumHighlightMembers(WINDOW *window, Sint32 selected)
 }
 
 // Draws the party member's fee for the current service, or that they need no treatment.
-void mnSanctumDrawFee(WINDOW *target, Sint32 unitId)
+void mnSanctumDrawFee(WINDOW *window, Sint32 unitId)
 {
     Sint32 serviceOrMsg;
     Sint32 donation;
 
     serviceOrMsg = ((SHOP_STATE *)MenuState)->action;
     donation     = mnSanctumServicePrice(unitId, serviceOrMsg);
-    if (target != 0)
+    if (window != 0)
     {
-        mnWindowSpritePrepareForRedrawStub(target);
+        mnWindowSpritePrepareForRedrawStub(window);
         if (mnSanctumNeedsService(unitId, serviceOrMsg) != 0)
         {
             // "Revive for (fee) coins"
@@ -437,11 +438,11 @@ void mnSanctumDrawFee(WINDOW *target, Sint32 unitId)
         }
         serviceOrMsg = mnSanctumGetServiceMessage(serviceOrMsg);
         mnMessageArgumentPushStub(donation, MESSAGE_ARGUMENT_NUMBER);
-        mnTextDrawMessageStub(serviceOrMsg, target, 0, 0);
+        mnTextDrawMessageStub(serviceOrMsg, window, 0, 0);
     }
 }
 
-// Steps one sparkle of the sanctum's burst, which flies in from a ring around the icon, again and
+// Steps one sparkle of the Sanctum's burst, which flies in from a ring around the icon, again and
 // again until the burst ends.
 void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *effect)
 {
@@ -478,7 +479,7 @@ void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *effect)
     else if (state == SANCTUM_SPARKLE_LAST_FLIGHT)
     {
         if (fdParticleHasPendingTargetStub(effect) == 0)
-            fdEffectClearOwnedSlotStub(effect);
+            fdParticleFreeStub(effect);
     }
 }
 
@@ -498,14 +499,6 @@ void mnSanctumUpdateBurst(void)
                                            syRandom16Below(SANCTUM_BURST_COLOR_MODES));
 }
 
-// The tune each service's burst plays.
-static const Sint8 SanctumServiceSounds[4] = {
-    [SANCTUM_SERVICE_REVIVE]       = MUS_RECOVERING_AFTER_COMBAT,
-    [SANCTUM_SERVICE_CURE_POISON]  = MUS_POISON_CURED,
-    [SANCTUM_SERVICE_REPEL_EVIL]   = MUS_EXORCISED,
-    [SANCTUM_SERVICE_REMOVE_CURSE] = MUS_CURSE_LIFTED,
-};
-
 // Plays the service's burst on a party member's icon: its tune, the field greyed, and
 // SANCTUM_BURST_SPARKLES sparkles flying in at the icon as it flickers through colours, then the
 // recovery sound.
@@ -521,7 +514,7 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
     savedCursorMode             = shop->cursor.anchor->motion;
     shop->burstMember           = -1;
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HIDDEN;
-    sySoundPlayStub(SanctumServiceSounds[shop->action]);
+    sySoundPlayStub(SanctumServiceTunes[shop->action]);
     mnShopSaveAndTintFieldPalette(PALETTE_TINT_CUSTOM | RGB(8, 8, 8));
     fdSpriteSetAnimationSpeedStub(shop->partyMemberIcons[member], 0);
     sySynch(20);
@@ -569,7 +562,7 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
     {
         effect = &shop->effects[effectIndex];
         if (effect->active != 0)
-            fdEffectClearOwnedSlotStub(effect);
+            fdParticleFreeStub(effect);
     }
 
     syCloseEvent(mnSanctumUpdateBurst);

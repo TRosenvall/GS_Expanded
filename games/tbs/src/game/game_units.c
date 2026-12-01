@@ -14,28 +14,44 @@ typedef struct SCENE_STATE_VIEW
 // The running totals gmUnitCalculate builds a unit's stats in.
 typedef struct STAT_STATE
 {
-    Sint32 hp;          // maximum HP
-    Sint32 pp;          // maximum PP
-    Sint32 attack;      // Attack, 0 to UNIT_STAT_MAX once clamped
-    Sint32 defense;     // Defense, 0 to UNIT_STAT_MAX once clamped
-    Sint32 agility;     // Agility, 0 to UNIT_STAT_MAX once clamped
-    Sint32 unused;      // never written; a gap between Agility and Luck
-    Sint32 luck;        // Luck, 0 to UNIT_LUCK_MAX once clamped
-    Sint32 actionCount; // actions a turn, 0 to 2
-    Sint32 hpRegen;     // HP regained each turn
-    Sint32 ppRegen;     // PP regained each turn
+    // Maximum HP.
+    Sint32 hp;
+    // Maximum PP.
+    Sint32 pp;
+    // Attack, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 attack;
+    // Defense, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 defense;
+    // Agility, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 agility;
+    // Never written; a gap between Agility and Luck.
+    Sint32 unused;
+    // Luck, 0 to UNIT_LUCK_MAX once clamped.
+    Sint32 luck;
+    // Actions a turn, 0 to 2.
+    Sint32 actionCount;
+    // HP regained each turn.
+    Sint32 hpRegen;
+    // PP regained each turn.
+    Sint32 ppRegen;
 
+    // Each element's power and resistance.
     struct
     {
         Sint32 power;
         Sint32 resistance;
-    } element[ELEMENT_COUNT];                  // each element's power and resistance
+    } element[ELEMENT_COUNT];
 
-    Sint32                 kind;               // the item effect being applied
-    Sint32                 unusedAfterKind[2]; // never written
-    Sint32                 amount;             // the amount of the item effect being applied
-    const ITEM_DEFINITION *item;               // the equipped item being applied
-    Sint32                 unusedAfterItem;    // never written
+    // The item effect being applied.
+    Sint32                 kind;
+    // Never written.
+    Sint32                 unusedAfterKind[2];
+    // The amount of the item effect being applied.
+    Sint32                 amount;
+    // The equipped item being applied.
+    const ITEM_DEFINITION *item;
+    // Never written.
+    Sint32                 unusedAfterItem;
 } STAT_STATE;
 
 // A new game's settings: voice sounds "On" (MsgSpeechSetting + 1) and "Window brightness" one step
@@ -88,8 +104,7 @@ UNIT *gmUnitGet(Uint32 unitId)
     UNUSED void *caller = __builtin_return_address(0);
 
     states              = CharacterUnits;
-    // FAKEMATCH(dead): the party return repeated under a test of the return
-    // * address.
+    // FAKEMATCH(dead): the party return repeated under a test of the return address.
     if (caller == NULL)
     {
         if (unitId <= PIERS)
@@ -155,6 +170,8 @@ gmMemoryCopyBytesDirectional(Uint8 *first, Uint8 *second, Sint32 count, Sint32 d
 // The PP an Adept regains at the end of each battle turn, on top of its own, inside the lighthouse
 // of its element.
 #define LIGHTHOUSE_PP_REGEN 4
+// Each battle stage of Attack, Defense or Agility moves it by an eighth.
+#define STAT_STAGE_EIGHTHS  8
 
 // Works out a unit's stats from its base stats, equipment, set Djinn, class and battle stat levels;
 // its HP and PP keep their share of a new maximum.
@@ -216,7 +233,7 @@ void gmUnitCalculate(Sint32 unitId)
         {
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
-            stats->item = gmItemGetDirect(unit->inventory[index]);
+            stats->item = gmItemGetDefinition(unit->inventory[index]);
             if (stats->item->flags & ITEM_CURSED)
                 unit->curse |= CURSE_BOUND | CURSE_ITEM;
             stats->attack  += stats->item->attack;
@@ -313,7 +330,7 @@ void gmUnitCalculate(Sint32 unitId)
         {
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
-            stats->item = gmItemGetDirect(unit->inventory[index]);
+            stats->item = gmItemGetDefinition(unit->inventory[index]);
             for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS; effectIndex++)
             {
                 effectKind    = stats->item->effects[effectIndex].kind;
@@ -353,10 +370,13 @@ void gmUnitCalculate(Sint32 unitId)
     }
 
     // Then the battle's changes apply: the Attack, Defense and Agility stages, a summon's boost to
-    // each element's power, and the Resistance stage.
-    stats->attack  = stats->attack * (unit->attackStage + 8) / 8;
-    stats->defense = stats->defense * (unit->defenseStage + 8) / 8;
-    stats->agility = stats->agility * (unit->agilityStage + 8) / 8;
+    // each element's power (10, 30, 60 or 100 points for a boost of 1 to 4), and the Resistance
+    // stage.
+    stats->attack = stats->attack * (unit->attackStage + STAT_STAGE_EIGHTHS) / STAT_STAGE_EIGHTHS;
+    stats->defense =
+        stats->defense * (unit->defenseStage + STAT_STAGE_EIGHTHS) / STAT_STAGE_EIGHTHS;
+    stats->agility =
+        stats->agility * (unit->agilityStage + STAT_STAGE_EIGHTHS) / STAT_STAGE_EIGHTHS;
     for (index = 0; index < ELEMENT_COUNT; index++)
         stats->element[index].power +=
             (unit->summonBoost[index] * unit->summonBoost[index] + unit->summonBoost[index]) * 5;
@@ -457,7 +477,7 @@ void gmFlagRefreshLureCap(void)
 
             if (!(unit->inventory[slot] & INVENTORY_EQUIPPED))
                 continue;
-            item = gmItemGetDirect(unit->inventory[slot]);
+            item = gmItemGetDefinition(unit->inventory[slot]);
             for (effect = 0; effect < EQUIP_EFFECT_SLOTS; effect++)
             {
                 if (item->effects[effect].kind == EQUIP_EFFECT_LURE)
@@ -470,8 +490,7 @@ void gmFlagRefreshLureCap(void)
 // Set in every build stamp's time.
 #define BUILD_STAMP_MARK  0x1000
 // Set on top of the time in a debug build's stamp (DebugMode): bit 15, sign-extended, so that its
-// stamp is above every release build's. A release's saves show there as from an older build, and
-// its own never do in a release.
+// stamp is above every release build's, and a debug build takes a release's saves for older ones.
 #define BUILD_STAMP_DEBUG 0xffff8000
 
 // Encodes the build stamp's time, which a new game takes as its start stamp and the file list
@@ -503,7 +522,7 @@ Uint32 gmBuildStampGetTime(void)
 }
 
 // Clears the game's state and sets a new game's defaults: Isaac alone in the party, the standard
-// buttons, the message speed and the Lucky Wheels odds.
+// buttons, the message speed and the odds of the Lucky Medals fountain.
 void gmMainRoutineStateInitDefaults(void)
 {
     volatile Sint32 zero;
@@ -511,7 +530,7 @@ void gmMainRoutineStateInitDefaults(void)
     // Clear the state up to the characters, the scene state with its snapshots, and the flags.
     DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, sizeof(SCENE_STATE_VIEW));
-    WAIT_DMA();
+    syDMAWait(DMA3);
     DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_COUNT / 8);
     ((SCENE_STATE_VIEW *)SceneLocalState)->actorSnapshot.slots[0] = ACTOR_SNAPSHOT_EMPTY;
     DMA_FILL32_CELL(zero, 0, CharacterUnits, sizeof(CharacterUnits));
@@ -541,7 +560,7 @@ void gmMainRoutineStateInitDefaults(void)
     MainRoutineStateWork.idleSleepEnabled          = IdleSleepEnabled;
     IdleTicks                                      = 0;
     BupSlot                                        = -1;
-    // The spring game's medal prizes, three to a ring, each ring out from the centre twice as
+    // The Lucky Medals fountain's prizes, three to a ring, each ring out from the centre twice as
     // likely as the one inside it.
     MainRoutineStateWork.holdings.prizeWeights[0]  = 4;
     MainRoutineStateWork.holdings.prizeWeights[1]  = 4;
@@ -725,7 +744,6 @@ static inline Sint32 gmUnitClampGaugeValue(Sint32 value, Sint32 maximum)
     void name(UNIT *unit, Sint32 value)                                                            \
     {                                                                                              \
         Sint32 clamped;                                                                            \
-                                                                                                   \
         clamped     = gmUnitClampGaugeValue(value, unit->maximum);                                 \
         unit->field = clamped;                                                                     \
         UNIT_UPDATE_GAUGES(unit);                                                                  \
@@ -746,7 +764,6 @@ UNIT_DEFINE_SET(gmUnitSetPp, pp, ppMax)
         Sint32 limit   = unit->maximum;                                                            \
         Sint32 value   = current + delta;                                                          \
         Sint32 result;                                                                             \
-                                                                                                   \
         result      = gmUnitClampGaugeValue(value, limit);                                         \
         unit->field = result;                                                                      \
         gmUnitRecalculateGauges(unitId);                                                           \
@@ -765,6 +782,7 @@ UNIT_DEFINE_ADD(Sint16, gmUnitAddPp, pp, ppMax)
 
 #undef SCALE_EFFECT
 #undef LIGHTHOUSE_PP_REGEN
+#undef STAT_STAGE_EIGHTHS
 #undef BUILD_STAMP_MARK
 #undef BUILD_STAMP_DEBUG
 #undef PROLOGUE_COINS

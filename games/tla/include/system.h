@@ -26,7 +26,7 @@
 
 // The io_reg group. The hardware's I/O registers and their bits. Stores an RGB colour, built in a
 // local of its own, as the palette functions several scenes copy store each colour
-// (scene/shared/palette_cycle_fade.h and its kin).
+// (scene/shared/palette_cycle_fade.c and its kin).
 #define SET_RGB(lvalue, r, g, b)                                                                   \
     do                                                                                             \
     {                                                                                              \
@@ -55,7 +55,6 @@ void   syInstallIWRAMAndIRQs(void);
 void   syIRQIgnore(void);
 
 struct AFFINE_TRANSFORM;
-struct PROJECTED_POINT;
 struct UNIT;
 
 // The system library's functions in the order of its stub table (src/system/stubs.s).
@@ -128,7 +127,7 @@ void   syMatrixScaleVector(const VECTOR scale);
 void   syMatrixRotateTranslate(Sint32 *angles, POINT pos);
 // Rotates by `angles`, scales the rows by `scale`, translates by `pos`.
 void   syMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale);
-void   syLookAtLoad(POINT eye, POINT target);
+void   syLookAtLoad(POINT camera, POINT target);
 // Projects `point` through CurrentMatrix into `screen`; returns its scale.
 Sint32 syConvert3Dto2D(const POINT point, struct PROJECTED_POINT *screen);
 // Sets the projection from a vertical field of view (1/65536 turns).
@@ -165,7 +164,7 @@ void   syIOWriteQueueClearBits8(Uint32 addr, Uint32 value);
 void   syIOWriteQueueClearBits16(Uint32 addr, Uint32 value);
 void   syIOWriteQueueClearBits32(Uint32 addr, Uint32 value);
 void   syInputResetKeyRepeat(void);
-void   syLookAt(POINT eye, POINT target);
+void   syLookAt(POINT camera, POINT target);
 // Waits for the status bits in `mask`; returns this console's multiplayer id.
 Uint32 sySerialWaitForStatusMask(Sint32 mask);
 void   sySerialRemoveIRQHandlers(void);
@@ -179,7 +178,7 @@ void   sySerialWaitForTransfers(void);
 Sint32 sySerialGetActiveTransfers(void);
 void   sySerialStepBlockTransfer(void);
 Sint32 sySetEventFlags(EVENT_FUNC callback, Uint32 mask);
-struct UNIT       *syUnitGet(Uint32 unitId);
+struct UNIT       *gmUnitGet(Uint32 unitId);
 Sint32             syGameFlagGet(Sint32 flag);
 void               syGameFlagClear(Sint32 flag);
 Uint32             syGameFlagToggle(Sint32 flag);
@@ -192,20 +191,8 @@ Sint32             syFindEvent(EVENT_FUNC callback);
 // Counts the free blocks of the sprite VRAM cache.
 Sint32             syVRAMCacheCountFreeBlocks(void);
 
-// The system library's functions and globals that the stub table does not list.
-
-// The stub table's names for four of its functions, which other modules' code calls
-// (system/stubs.s). Returns a unit's record, a party member's or an enemy's.
-struct UNIT       *syUnitGetStub(Uint32 unitId);
-// Returns whether a game flag is set.
-Sint32             syGameFlagGetStub(Sint32 flag);
-// Sets a game flag and returns its old state, as syGameFlagSet.
-Sint32             syGameFlagSetStub(Sint32 flag);
-// Clears the flag, returning nothing where syGameFlagSetStub returns its byte.
-void               syGameFlagClearStub(Sint32 flag);
-
 // The system library's own functions and globals, by the part each belongs to: the tick, random
-// numbers, events, sequences and overlays, sprites, matrices, fades, resources, windows, the debug
+// numbers, events, engines and overlays, sprites, matrices, fades, resources, windows, the debug
 // text and the link cable.
 
 // The tick and the console: waiting, interrupts, sleep, the cartridge's language and its build
@@ -221,7 +208,7 @@ void               BiosSoundBiasOff(void);
 void               BiosSoundBiasOn(void);
 // 1 while the CPU is stopped for sleep, until L and R wake it.
 extern Uint16      SleepActive;
-// The cartridge's first byte, as the link places it (rom_header.s).
+// The cartridge's first byte, as the link places it: the start of RomStart (rom_start.c).
 extern const Uint8 RomStart[];
 
 // The cartridge's language, from its header (syGetLanguage).
@@ -240,60 +227,32 @@ Sint32 syGetLanguage(void);
 #define syRandomBelow(n) (syRandom() * (n) >> 16)
 // syRandom's seed; Lucky Wheels seeds it with the play time, and a link battle's parent sends it as
 // the turn's BattleRandomSeed.
-extern Uint32  RandomSeed;
-
-// The event passes and the queued register writes they flush. An event's function as the event
-// passes call it: returning a value, where the event itself returns none (syExecuteEvent's UB).
-typedef Sint32 (*EVENT_INT_FUNC)(void);
-struct IO_WRITE_QUEUE;
-// The function that carries out `count` queued register writes (ResourceExecuteTransferCode, run
-// from a copy on the stack).
-typedef void (*QUEUE_FLUSH_ROUTINE)(IO_WRITE_QUEUE *queue, Uint32 count);
+extern Uint32 RandWork;
 // The function that runs the queued register writes, which syIOWriteQueueFlushPending copies onto
 // its stack and runs.
-extern Uint8 ResourceExecuteTransferCode[];
+extern Uint8  ResourceExecuteTransferCode[];
 // The size of ResourceExecuteTransferCode.
-extern Uint8 ResourceExecuteTransferSize[];
+extern Uint8  ResourceExecuteTransferSize[];
 
-// The sequences the main routine runs, how the game starts, and the overlays it loads. Sequence ids
-// above the scene table's rows, as The Broken Seal's MODE_ values: the sequences other than the
-// field mode, which gmMainRoutineRun runs in place of a scene.
+// The engines the main routine runs, how the game starts, and the overlays it loads. Engine ids
+// above the scene table's rows, as The Broken Seal's ENGINE_ values (where 507 is ENGINE_NONE,
+// running nothing): the engines other than the field engine, which gmMainRoutineRun runs in place
+// of a scene.
 enum
 {
-    // The Super Lucky Dice sequence (fdSuperLuckyDiceRun); Contigo's dealer leaves for it. The
-    // Broken Seal's 507, MODE_NONE, runs nothing.
-    MODE_SUPER_DICE = 507,
-    MODE_SLOTS      = 508, // the slots sequence (fdLuckyWheelsRun)
-    MODE_DICE       = 509, // the dice sequence (fdLuckyDiceRun)
-    MODE_BATTLE     = 510  // a battle; the entrance is the formation
+    ENGINE_SUPER_LUCKY_DICE = 507, // Super Lucky Dice (fdSuperLuckyDiceRun), from Contigo's dealer
+    ENGINE_LUCKY_WHEELS     = 508, // Lucky Wheels (fdLuckyWheelsRun)
+    ENGINE_LUCKY_DICE       = 509, // Lucky Dice (fdLuckyDiceRun)
+    ENGINE_BATTLE           = 510  // a battle; the entrance is the formation
 };
 
-// gmMainRoutineRun's mode: where the game starts. Only GAME_START_TITLE is passed (syInit,
-// gmRestartQuest); the others are its debug starts.
-typedef enum GAME_START
-{
-    GAME_START_TITLE                  = 0, // the Title, with the state cleared
-    GAME_START_DEBUG_VENUS_LIGHTHOUSE = 1, // SCENE_VENUS_LIGHTHOUSE_ENTRANCE
-    GAME_START_DEBUG_CLEAR            = 2, // SCENE_CLEAR, as from the title
-    GAME_START_DEBUG_MT_ALEPH         = 3, // SCENE_MT_ALEPH_SUMMIT
-    GAME_START_DEBUG_TITLE            = 4  // the story crawl (TITLE_STORY_CRAWL)
-} GAME_START;
-
 Sint32             btRunStub(Sint32 entrance);
-// Plays Lucky Wheels (fdLuckyWheelsStart).
-Sint32             fdLuckyWheelsStartStub(Sint32 entrance);
-Sint32             fdSuperLuckyDiceStartStub(Sint32 entrance);
 void               fdLuckyDiceRun(void);
-void               gmArrive(Sint32 unused, Sint32 keep);
-void               gmLoadOverlay(Sint32 unused);
 // The ARM function that resolves a loaded overlay's long branches, run from a heap copy by
 // syOverlayLoad.
 extern const Uint8 syResourcePatchThumbBranch[];
 // The size of syResourcePatchThumbBranch (decompress_tagged_lz.s).
 extern Uint8       syResourcePatchThumbBranchCodeSize[];
-// The compiler library's call through r3, which the IWRAM-resident code's callers use to run code
-// copied to RAM.
-Sint32             _call_via_r3(Sint32, Uint8 *, Uint8, Sint32);
 
 // Sprites: their depth slots, affine matrices, VRAM and colours.
 void               syOAMResetTick(void);
@@ -305,7 +264,7 @@ void syOAMAddSpriteAtDepth(void *entry, Sint32 slot);
 #endif
 // Builds this tick's OAM list in buffer, a scratch block of OAM_SIZE bytes, running its ARM
 // function from a copy on the stack.
-void         syRenderBuildOAMList(void *buf);
+void         syOAMBuildBuffer(void *buf);
 // Which of the 256 depth slots of OamDepthLists hold sprites this tick, a bit a slot;
 // syOAMResetTick clears it.
 extern Uint8 OamDepthMasks[];
@@ -333,7 +292,7 @@ extern Uint16         GraphicsExpandNibbleTable[];
 Sint32                syVRAMCacheAllocateBlocks(Uint32 id, Uint32 size);
 Sint32                syVRAMCacheFreeBlocks(Sint32 id);
 Sint32                syVRAMCacheAllocateEntry(Sint32 size);
-Sint32                syVRAMCacheReload(Sint32 id, Sint32 src);
+Sint32                syVRAMCacheReload(Sint32 id, const void *src);
 
 // Matrices and the projection.
 void                  syMatrixSetRotateY(ANGLE angle);
@@ -347,17 +306,13 @@ void                  syMatrixScaleUniform(FIXED scale);
 void                  syScale(FIXED x, FIXED y, FIXED z);
 // The far depth well past the battlefield: the largest whole 16.16 number.
 #define BATTLE_FAR_DEPTH toFIXED(32767)
-// The dot product of (ax, ay, az) and (bx, by, bz), in 16.16 (RelocatedInnerProduct, run from a
-// copy on the stack).
-typedef Sint32 (*DOT_PRODUCT_ROUTINE)(
-    Sint32 ax, Sint32 bx, Sint32 ay, Sint32 by, Sint32 az, Sint32 bz);
 
 // Screen fades.
 void                syScreenFadeUpdate(void);
 
 // Resources and decompression. Each resource's ROM address by resource id
 // (syResourceGetTableEntry).
-extern void        *syResourceDirectoryTable[];
+extern void        *ResourceDirectoryTable[];
 void                syDecompressHalfwords(const void *src, void *dest);
 // The halfword LZ decoder that syDecompressHalfwords runs from its stack.
 extern const Uint8  syDecompressHalfwordLZ[];
@@ -369,9 +324,7 @@ Sint32              mnAbilityIconLoadIntoSlot(Sint32 resource, Sint32 index);
 // Windows and their text. The window font's 16 colours, loaded as BG palette 15
 // (syWindowLoadGraphics).
 extern const Uint16 WindowPalette[];
-// The party status window's layout (PARTY_STAT_WINDOW), the block of heap slot
-// HEAP_SLOT_PARTY_STATUS.
-extern Uint8        PartyStatusState[];
+
 // The link battle timer's heading: `TIME`; `TMPO.` in Spanish, `TEMPS` in French.
 extern Uint8        LinkTimeLabelString[];
 
@@ -393,37 +346,26 @@ extern Uint8        NumberTextDecimalEnd[];
 // The end of syStringFormatHex's digits: syPrintHex prints the last places before it.
 extern Uint8        NumberTextHexEnd[];
 
-// The link cable. A halfword in a record of its own, which sySerialStepBlockTransfer keeps its
-// constant 1 in.
-typedef struct SERIAL_HALFWORD
-{
-    Uint16 value;
-} SERIAL_HALFWORD;
-
 // Declarations other modules' code shares.
-struct BATTLE_OBJECT;
-struct ACTOR;
-// An empty function, reached only through an unnamed stub in the object module's stub table.
-void   fdActorNoOperation(void);
-Sint32 fdTilesetAnimationResumeAllStub(void);
-Sint32 fdTilesetAnimationSuspendAllStub(void);
+Sint32              fdTilesetAnimationResumeAllStub(void);
+Sint32              fdTilesetAnimationSuspendAllStub(void);
+void               *memcpy(void *dest, const void *src, unsigned long size);
 
 // The system library's groups.
 
 // The affine group. Sprite rotation and scaling: a sprite's transform and the OAM matrices this
 // tick hands out for it.
-Sint32 syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale);
+Sint32              syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale);
 
 // The dma group. DMA and the BIOS copy service: fills, and one transfer on a channel. The BIOS
 // CpuSet service (bios.s).
-void   BiosCpuSet(const void *src, void *dest, Uint32 control);
+void                BiosCpuSet(const void *src, void *dest, Uint32 control);
 
 // Stops DMA 0, which a scene may have left copying a line each HBlank: drops its start timing and
 // repeat, then its enable, and reads the control back.
 #define DMA0_STOP()                                                                                \
     {                                                                                              \
         volatile Uint16 *dma0  = REG_DMA0;                                                         \
-                                                                                                   \
         dma0[DMA0_CONTROL]    &= ~DMA_START_TIMING_DRQ_REPEAT;                                     \
         dma0[DMA0_CONTROL]    &= ~DMA_ENABLE;                                                      \
         dma0[DMA0_CONTROL];                                                                        \
@@ -461,8 +403,21 @@ void   BiosCpuSet(const void *src, void *dest, Uint32 control);
                    CPU_SET_32BIT | CPU_SET_SRC_FIXED | ((size) / 4));                              \
     }
 
+// The BIOS's Stop (SWI 03h): stops the CPU and the screen until an enabled interrupt wakes them.
+// The one BIOS call the game makes in place, a swi, which no C compiles to; the BIOS's arithmetic
+// and decompression it never calls: the system library brings its own.
+static __inline__ void BiosStop(void)
+{
+    // FAKEMATCH(asm): the BIOS's Stop, a swi.
+    __asm__ volatile("swi 3");
+}
+
 // Starts a transfer on DMA channel `channel`: its source, destination and control written in one
 // store.
+// A channel's three registers, source, destination and control (GBATEK's DMAxSAD, DMAxDAD and
+// DMAxCNT), take one stmia of three registers, which no agscc pattern emits without an ldmia to
+// pair it. The arguments are in the registers a call would pass them, as SGL's slDMAXCopy takes
+// them.
 static __inline__ void
 syDMAXCopy(const void *src, void *dest, Uint32 control, volatile Uint32 *channel)
 {
@@ -470,16 +425,55 @@ syDMAXCopy(const void *src, void *dest, Uint32 control, volatile Uint32 *channel
     ASM_REGISTER(Uint32 srcReg, "r0")        = (Uint32)src;
     ASM_REGISTER(Uint32 destReg, "r1")       = (Uint32)dest;
     ASM_REGISTER(Uint32 count, "r2")         = control;
-    ASM_DMA_STORE(srcReg, count, dma, destReg);
+    // FAKEMATCH(asm): the channel's three registers in one stmia.
+    __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
+                     : "+r"(srcReg), "+r"(count)
+                     : "r"(dma), "r"(destReg)
+                     : "memory", "cc");
+}
+
+// Copies `count` words, a constant from 2 to 4, from `source` to `destination` with one block load
+// and store: the pointers in r0 and r1, as syDMAXCopy takes them, and the words in r2 up. agscc's
+// own block moves leave the pointers to the allocator and stop at three words: a 16-byte struct
+// copy compiles to 12 and 4, and a struct copy of two or three words does not match either.
+static __inline__ void
+syCopyWords(volatile void *destination, const volatile void *source, Sint32 count)
+{
+    ASM_REGISTER(const volatile void *from, "r0") = source;
+    ASM_REGISTER(volatile void *to, "r1")         = destination;
+
+    if (count == 2)
+        // FAKEMATCH(asm): two words in one ldmia and stmia.
+        __asm__ volatile("ldmia %0!, {r2, r3}\n\tstmia %1!, {r2, r3}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "memory");
+    else if (count == 3)
+        // FAKEMATCH(asm): three words in one ldmia and stmia.
+        __asm__ volatile("ldmia %0!, {r2, r3, r4}\n\tstmia %1!, {r2, r3, r4}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "r4", "memory");
+    else
+        // FAKEMATCH(asm): four words in one ldmia and stmia.
+        __asm__ volatile("ldmia %0!, {r2, r3, r4, r5}\n\tstmia %1!, {r2, r3, r4, r5}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "r4", "r5", "memory");
 }
 
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU load display and the
 // VBlank flags, which sySynch() (system/system_frame.c) and the VBlank handler share. Stops the
 // sound DMA and its timer.
-void                    sySoundSuspendDirectSoundStub(void);
+void sySoundSuspendDirectSoundStub(void);
+
 // The resident mixer in IWRAM, which the tick wait runs after SoundDriverEnterVBlankUpdate returns
 // 0. It never reads its argument; the callers pass 8.
-void                    IwramSoundRenderVBlank(Sint32) __attribute__((long_call));
+#if defined(__arm__)
+void IwramSoundRenderVBlank(Sint32);
+#else
+void IwramSoundRenderVBlank(Sint32) __attribute__((long_call));
+#endif
 
 // The heap_release group. The heap's allocators and releases (system/system_heap.c).
 void                    syHeapFillFreeWords(Uint32 value);
@@ -503,18 +497,18 @@ void syInputHandleKeyInterrupt(void);
 
 // The io_write group. The register writes and reads the whole game makes through a local. Writes a
 // value to a 16-bit register or memory location, through a local of its own.
-#define syIOWrite16(v, reg)                                                                        \
+#define IO_WRITE16(v, reg)                                                                         \
     do                                                                                             \
     {                                                                                              \
         Uint32 value_ = (v);                                                                       \
         *(reg)        = value_;                                                                    \
     } while (0)
 
-// Writes a value to a 32-bit register or memory location, in syIOWrite16's shape.
-#define syIOWrite32(v, reg)       syIOWrite16(v, reg)
+// Writes a value to a 32-bit register or memory location, in IO_WRITE16's shape.
+#define IO_WRITE32(v, reg)        IO_WRITE16(v, reg)
 
-// Writes a value to an 8-bit register or memory location, in syIOWrite16's shape.
-#define syIOWrite8(v, reg)        syIOWrite16(v, reg)
+// Writes a value to an 8-bit register or memory location, in IO_WRITE16's shape.
+#define IO_WRITE8(v, reg)         IO_WRITE16(v, reg)
 
 // Reads a 16-bit register or memory location into the variable at `variable`: the battle engine's
 // mosaic fade saves its background controls so, and Gaia Rock's slate and Anemos Inner Sanctum's
@@ -549,7 +543,6 @@ void syInputHandleKeyInterrupt(void);
     do                                                                                             \
     {                                                                                              \
         volatile Uint16 *ime_;                                                                     \
-                                                                                                   \
         IME_SAVE((ime_ = &REG_IME), saved);                                                        \
         IME_DISABLE(ime_);                                                                         \
     } while (0)
@@ -589,13 +582,11 @@ void syIOWriteQueueFlushPending(void);
         IO_WRITE_QUEUE *q = &IoWriteQueueWork;                                                     \
         Uint32          saved;                                                                     \
         Sint32          count;                                                                     \
-                                                                                                   \
         IRQ_LOCK(saved);                                                                           \
         count = *&q->count;                                                                        \
         if (count < IO_WRITE_QUEUE_SIZE)                                                           \
         {                                                                                          \
             Uint32 *entry = q->entries[count];                                                     \
-                                                                                                   \
             *&q->count    = count + 1;                                                             \
             *entry++      = (value);                                                               \
             *entry++      = (address);                                                             \
@@ -611,7 +602,6 @@ void syIOWriteQueueFlushPending(void);
         IO_WRITE_QUEUE *q;                                                                         \
         Uint32          saved;                                                                     \
         Sint32          count;                                                                     \
-                                                                                                   \
         q = &IoWriteQueueWork;                                                                     \
         IME_SAVE(ime, saved);                                                                      \
         IME_DISABLE(ime);                                                                          \
@@ -619,7 +609,6 @@ void syIOWriteQueueFlushPending(void);
         if (count < IO_WRITE_QUEUE_SIZE)                                                           \
         {                                                                                          \
             Uint32 *entry = q->entries[count];                                                     \
-                                                                                                   \
             *&q->count    = count + 1;                                                             \
             *entry++      = (value);                                                               \
             *entry++      = (address);                                                             \
@@ -721,11 +710,16 @@ static inline void syWordsCopy(void *dest, const void *src, Sint32 size)
     } while (0)
 
 // The IWRAM function behind syMulFX, called by its linked name.
-FIXED                  syIWRAMMulFX(FIXED a, FIXED b) __attribute__((long_call));
+#if defined(__arm__)
+FIXED syIWRAMMulFX(FIXED a, FIXED b);
+#else
+FIXED syIWRAMMulFX(FIXED a, FIXED b) __attribute__((long_call));
+#endif
 // The compiler library's signed division and remainder, which the overlays import from the IWRAM
 // functions (system/iwram_entry.s).
-Sint32                 __divsi3(Sint32 numerator, Sint32 denominator);
-Sint32                 __modsi3(Sint32 numerator, Sint32 denominator);
+Sint32 __divsi3(Sint32 numerator, Sint32 denominator);
+Sint32 __modsi3(Sint32 numerator, Sint32 denominator);
+#include "game/main_routine.h"
 
 // The matrix group. The current 3D matrix, its one-deep stack, and the unit matrix.
 void                   syMatrixRewindStack(void);
@@ -735,9 +729,19 @@ void                   syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out);
 
 // Sets a twelve-word matrix to the unit matrix: toFIXED(1) (1.0) on the rotation's diagonal, the
 // rest 0.
+// SGL's slUnitMatrix: three stmia of four registers, which no C store or copy compiles to. It
+// destroys r0 to r4, the registers every function of the system library treats as scratch.
 static __inline__ void syUnitMatrix(MATRIX matrix)
 {
-    ASM_MATRIX_UNIT(matrix);
+    // FAKEMATCH(asm): the unit matrix in three stmia.
+    __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
+                     "mov r4, #0\n\tlsl r1, r1, #9\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}"
+                     :
+                     : "r"(matrix)
+                     : "r0", "r1", "r2", "r3", "r4", "memory");
 }
 
 #include "system/mul_fx.h"
@@ -750,9 +754,7 @@ static __inline__ void syUnitMatrix(MATRIX matrix)
     do                                                                                             \
     {                                                                                              \
         Uint32 size_;                                                                              \
-                                                                                                   \
         size_ = (Uint32)(bytes);                                                                   \
-                                                                                                   \
         (to)  = syHeapAllocate(size_);                                                             \
         syDMAXCopy((const void *)(code), (to), DMA_COPY_WORDS(size_ >> 2), REG_DMA3);              \
     } while (0)
@@ -762,9 +764,7 @@ static __inline__ void syUnitMatrix(MATRIX matrix)
     do                                                                                             \
     {                                                                                              \
         Uint32 size_;                                                                              \
-                                                                                                   \
         size_ = (Uint32)(bytes);                                                                   \
-                                                                                                   \
         syDMAXCopy((const void *)(code),                                                           \
                    syHeapSlotAllocate((slot), size_),                                              \
                    DMA_COPY_WORDS(size_ >> 2),                                                     \
@@ -815,16 +815,6 @@ void   syBupReleaseState(void);
 Sint32 fdAreaGetNameIndexStub(Sint32 scene, Sint32 entrance);
 
 // The serial group. The link cable's runtime: serial packets, registers and transfer state.
-
-// Starts a DMA 3 transfer; control_ is the unit count with the DMA_ flags << 16.
-#define START_DMA(source_, destination_, control_)                                                 \
-    do                                                                                             \
-    {                                                                                              \
-        DMA3->src     = (Uint32)(source_);                                                         \
-        DMA3->dest    = (Uint32)(destination_);                                                    \
-        DMA3->control = (control_);                                                                \
-    } while (0)
-
 Sint32 sySerialPollStatus(void);
 Sint32 sySerialExchangePayloads(void *send, void *receive);
 void   sySerialPrepareSendPacket(void *payload);
@@ -833,7 +823,5 @@ void   sySerialEnableTransferTimer(void);
 void   sySerialDisableTransfer(void);
 void   syLinkBattleResetTransferState(void);
 void   sySerialHandleTransferInterrupt(void);
-
-#include "system/vector3.h"
 
 #endif

@@ -3,9 +3,11 @@
 // The lightning pillars throw their sparks into one pool in PARTICLES, as Volcano's fire pillars
 // do, and the sparks bounce off the ground.
 
-#define PLASMA_SPARK_COUNT            PARTICLE_POOL_COUNT // sparks in PARTICLES, shared by every pillar
+// Sparks in PARTICLES, shared by every pillar.
+#define PLASMA_SPARK_COUNT            PARTICLE_POOL_COUNT
 
-#define PLASMA_SPACING                8                   // ticks between pillars
+// Ticks between pillars.
+#define PLASMA_SPACING                8
 // The second picture in the sprite sheet, after the first 48x112 one.
 #define PLASMA_SECOND_PICTURE         PICTURE_BYTES(LIGHTNING_PILLAR)
 
@@ -64,7 +66,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
             BATTLE_CAMERA *camera = BattleCameraWork;
             Sint32         speed;
 
-            // A 256th of a turn a tick, slowing from tick 56.
+            // The strongest strength swings the camera round, a 256th of a turn a tick, slowing
+            // from tick 56.
             if (frame <= 55)
                 speed = TRIG_TURN / 256;
             else
@@ -198,15 +201,16 @@ void btEffectRunDynamite(BATTLE_EFFECT_PARM *args)
 #define SPARK_GROUPS_SPACING     8  // ticks between bursts
 #define SPARK_GROUPS_RING        12 // of which drawn as the ring
 #define SPARK_GROUPS_FLASH_DRAWN 18 // a flash is drawn over its final 18 ticks
-// A ring flash's ticks, a tick more for every second flash out.
-#define SPARK_GROUPS_FLASH_LIFE  25
+#define SPARK_GROUPS_FLASH_LIFE  25 // a ring flash's ticks, a tick more for every second flash out
+
 // Where a burst goes off: this far across from the origin, mirrored on the enemies' side, less its
 // SPARK_GROUPS_OFFSET. The weaker strengths' one burst (offset 16) goes off 12 pixels across, the
 // strongest's three (offsets 0, 24 and 48) 28, 4 and -20.
 #define SPARK_GROUPS_BURST_REACH 28
 
 // One to three bursts go off: each flashes, rings itself with smaller flashes that fade, and throws
-// out sparks that bounce on the ground, knocking the targets back.
+// out sparks that bounce on the ground, knocking the targets back. Nova and Dynamite set them in
+// the field; Thrash sets them under the user, with the sparks rising.
 void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         screenPos;
@@ -312,7 +316,7 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         BATTLE_CAMERA *camera = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
 
-        // The strongest variant turns the camera.
+        // The strongest strength turns the camera.
         if (state->args->variant == EFFECT_VARIANT_STRONGEST && frame <= 51)
         {
             if (state->args->side == EFFECT_SIDE_ENEMIES)
@@ -320,7 +324,7 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
             else
                 camera->yaw -= TRIG_TURN / 256;
         }
-        // Severe Blow's flash.
+        // Severe Blow's flash over the whole canvas.
         if (state->args->variant == SPARK_GROUPS_SEVERE_BLOW && frame == 4)
             syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         if (mode == SPARK_GROUPS_DYNAMITE || mode == SPARK_GROUPS_RISING)

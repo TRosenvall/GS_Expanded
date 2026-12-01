@@ -16,7 +16,7 @@
 #include "field/actor_script.h"
 #include "field/call.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "scene/falling_rocks.h"
 #include "scene/scene.h"
@@ -25,7 +25,7 @@
 void fdLeaderSlideOnIce(void);
 void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 owner);
 
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 
 // fdActorStartScript, through the stub this overlay's import table names for it.
 void scTundariaTowerStartEffectScript(struct FIELD_EFFECT *effect, const Sint32 *script);
@@ -38,7 +38,7 @@ void scTundariaTowerStartEffectScript(struct FIELD_EFFECT *effect, const Sint32 
 #define ACTOR_FALLEN_CENTER_PRONG   (FIELD_TREASURE_ACTOR + 4)
 // Reflux, the Mars Djinni (SceneIdTundariaTowerReflux).
 #define ACTOR_REFLUX                ACTOR_FIRST_PLACED
-// The two stone pillars on the ledge in the room of pillars (SceneIdTundariaTowerPillarPuzzle),
+// The two stone pillars on the ledge in the room of pillars (SceneIdTundariaTowerPillars),
 // which Move pulls down and a push sets against the ledge as steps; the second is first in the
 // table. The two that slide over the ice there, and the ice columns before them.
 #define ACTOR_SECOND_LEDGE_PILLAR   (ACTOR_FIRST_PLACED + 4)
@@ -71,18 +71,18 @@ typedef enum TUNDARIA_TOWER_WAY
     CENTER_PRONG_WEST_CHESTS_FRONT       = 16,
     CENTER_PRONG_EAST_CHESTS_BACK        = 17,
     CENTER_PRONG_EAST_CHESTS_FRONT       = 18,
-    // The Ice Slide: the feet of the icy hall west and east, to the north doorways of the rooms
+    // The black ice: the feet of the icy hall west and east, to the north doorways of the rooms
     // below, whose feet lead up the three ladders of the ice floor at the bottom.
-    ICE_SLIDE_HALL_WEST_FOOT             = 1,
-    ICE_SLIDE_HALL_EAST_FOOT             = 2,
-    ICE_SLIDE_WEST_ROOM_DOORWAY          = 3,
-    ICE_SLIDE_WEST_ROOM_FOOT             = 4,
-    ICE_SLIDE_STAIR_ROOM_FOOT            = 6,
-    ICE_SLIDE_EAST_ROOM_DOORWAY          = 7,
-    ICE_SLIDE_EAST_ROOM_FOOT             = 8,
-    ICE_SLIDE_ICE_FLOOR_WEST_LADDER      = 10,
-    ICE_SLIDE_ICE_FLOOR_MIDDLE_LADDER    = 11,
-    ICE_SLIDE_ICE_FLOOR_EAST_LADDER      = 12,
+    BLACK_ICE_HALL_WEST_FOOT             = 1,
+    BLACK_ICE_HALL_EAST_FOOT             = 2,
+    BLACK_ICE_WEST_ROOM_DOORWAY          = 3,
+    BLACK_ICE_WEST_ROOM_FOOT             = 4,
+    BLACK_ICE_STAIR_ROOM_FOOT            = 6,
+    BLACK_ICE_EAST_ROOM_DOORWAY          = 7,
+    BLACK_ICE_EAST_ROOM_FOOT             = 8,
+    BLACK_ICE_ICE_FLOOR_WEST_LADDER      = 10,
+    BLACK_ICE_ICE_FLOOR_MIDDLE_LADDER    = 11,
+    BLACK_ICE_ICE_FLOOR_EAST_LADDER      = 12,
     // Reflux's floor: the south-west foot of the hall of stairs, to the north doorway of the
     // sliding puzzle's room, where Reflux waits.
     REFLUX_HALL_SOUTHWEST_FOOT           = 5,
@@ -98,27 +98,27 @@ typedef enum TUNDARIA_TOWER_WAY
     // The room of pillars' floor: the foot of the room whose ice floor reflects Felix, to the lower
     // corridor's middle doorway; and the hole in the floor of the room by the Burst Brooch's south
     // door, metatile (29, 7), down a black ice slide to the lower corridor's west end.
-    PILLAR_PUZZLE_MIRROR_ROOM_FOOT       = 7,
-    PILLAR_PUZZLE_CORRIDOR_DOORWAY       = 8,
-    PILLAR_PUZZLE_FROM_SLIDE             = 10,
-    PILLAR_PUZZLE_SLIDE_HOLE             = 30
+    PILLARS_MIRROR_ROOM_FOOT             = 7,
+    PILLARS_CORRIDOR_DOORWAY             = 8,
+    PILLARS_FROM_SLIDE                   = 10,
+    PILLARS_SLIDE_HOLE                   = 30
 } TUNDARIA_TOWER_WAY;
 
 #include "../field/field_effect_move.c"
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT scTundariaTowerStartEffectScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #undef EFFECT_SET_SCRIPT
 
-#include "shared/tundaria_tower.h"
-#include "shared/script_check_spheres_overlap.h"
+#include "scene/tundaria_tower.h"
+#include "scene/script_check_spheres_overlap.h"
 
 // Parch dried the pool left of the middle way.
 #define FLAG_LEFT_WATER_PARCHED      0x942
 // Parch dried the pool right of the middle way.
 #define FLAG_RIGHT_WATER_PARCHED     0x943
-// Burst broke the crystal round the prong
+// Burst broke the crystal round the Center Prong.
 #define FLAG_CRYSTAL_BROKEN          0x944
 // The second ledge pillar dropped beside the first: the steps are made.
 #define FLAG_SECOND_LEDGE_PILLAR_SET 0x946
@@ -129,12 +129,12 @@ typedef enum TUNDARIA_TOWER_WAY
 // Burst broke the icy wall at the end of the left door's way, in the room whose ice floor reflects
 // Felix.
 #define FLAG_MIRROR_WALL_BURST       0x94b
-#define FLAG_REFLUX_APPEARED         FLAG_SCENE_TEMP_00
-#define FLAG_FIGHTING_REFLUX         FLAG_SCENE_TEMP_01
+#define FLAG_REFLUX_APPEARED         FLAG_SCENE_TEMP(0x00)
+#define FLAG_FIGHTING_REFLUX         FLAG_SCENE_TEMP(0x01)
 // The first of four: Pound flattened ice column n.
-#define FLAG_ICE_COLUMN_POUNDED      FLAG_SCENE_TEMP_00
+#define FLAG_ICE_COLUMN_POUNDED      FLAG_SCENE_TEMP(0x00)
 // Reveal shows the hidden way through the icy wall at the dead end beyond the room of pillars.
-#define FLAG_HIDDEN_WAY_REVEALED     FLAG_SCENE_TEMP_12
+#define FLAG_HIDDEN_WAY_REVEALED     FLAG_SCENE_TEMP(0x12)
 
 // How far a standing ice column's top rises over the ground under it, in height steps of 8 pixels.
 #define ICE_COLUMN_HEIGHT_STEPS      4
@@ -146,29 +146,30 @@ typedef enum TUNDARIA_TOWER_WAY
 // attributes hold its behavior in their high byte (scMapMetatileSetAttributes).
 typedef enum TUNDARIA_TOWER_METATILE_BEHAVIOR
 {
-    // Where the leader's slide over the ice ends (scTundariaTowerStopSliding).
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_END      = 31,
+    // While Reveal shows the hidden way through the icy wall, the metatile just past it on the far
+    // side, where stepping ends Reveal (scTundariaTowerLeaveHiddenWay).
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_PAST_HIDDEN_WAY = 31,
     // Black ice, slid across (scTundariaTowerSlideOnIce).
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_ICE            = 50,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_ICE             = 50,
     // In the Burst Brooch's room, the metatile where Burst opens the brown wall
     // (scTundariaTowerBurstBrownWall).
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_BROWN_WALL     = 50,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_BROWN_WALL      = 50,
     // The step on which Reflux appears (scTundariaTowerRefluxAppears).
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_REFLUX_APPEARS = 51,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_REFLUX_APPEARS  = 51,
     // The first hall's doors behind the left and right pools, each the number of the exit it leads
     // through (scTundariaTowerOpenDoor).
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_DOOR      = CENTER_PRONG_LEFT_POOL_DOOR,
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_RIGHT_DOOR     = CENTER_PRONG_RIGHT_POOL_DOOR,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_DOOR       = CENTER_PRONG_LEFT_POOL_DOOR,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_RIGHT_DOOR      = CENTER_PRONG_RIGHT_POOL_DOOR,
     // The first hall's left and right pools, which Parch dries.
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_POOL      = 50,
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_RIGHT_POOL     = 51,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_POOL       = 50,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_RIGHT_POOL      = 51,
     // The crystal holding the Center Prong, and the icy wall Burst breaks at the end of the left
     // door's way.
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_CRYSTAL        = 52,
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_ICY_WALL       = 52,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_CRYSTAL         = 52,
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_ICY_WALL        = 52,
     // The top of the black ice slide down to Reflux's sliding puzzle
     // (scTundariaTowerJumpDownSlide).
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_TOP      = 11
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_TOP       = 11
 } TUNDARIA_TOWER_METATILE_BEHAVIOR;
 
 void          scTundariaTowerAdvanceIceChip(FIELD_OBJECT *object);
@@ -178,14 +179,14 @@ void          scTundariaTowerStartFallingRocks(void);
 void          scTundariaTowerEndFallingRocks(void);
 void          scTundariaTowerUpdateBrownWallMetatile(void);
 void          scTundariaTowerSparkleCenterProng(ACTOR *actor);
-extern Sint16 TundariaTowerPillarPuzzlePillars[];
+extern Sint16 TundariaTowerPillarsBlocks[];
 extern Sint16 TundariaTowerBurstBroochPillar[];
 extern CUE    TundariaTowerEntranceCues[];
 extern CUE    TundariaTowerCenterProngCues[];
-extern CUE    TundariaTowerIceSlideCues[];
+extern CUE    TundariaTowerBlackIceCues[];
 extern CUE    TundariaTowerRefluxCues[];
 extern CUE    TundariaTowerIceColumnsCues[];
-extern CUE    TundariaTowerPillarPuzzleCues[];
+extern CUE    TundariaTowerPillarsCues[];
 extern CUE    TundariaTowerBurstBroochCues[];
 
 // Talking to Reflux, once he has hopped down before the party, starts his battle.
@@ -195,10 +196,8 @@ void          scTundariaTowerFightReflux(void)
     fdScriptRequestDjinnBattle(ACTOR_REFLUX, DJINNI_REFLUX);
 }
 
-#include "../field/actor_wait_until_landed.c"
-
-#include "../field/map_metatile_get.c"
-
+#include "shared/actor_wait_until_landed.c"
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
 // Makes the ground under an ice column match it, by its Pound flag (kept in its timer): a standing
@@ -206,30 +205,31 @@ void          scTundariaTowerFightReflux(void)
 // flat is walked over and drawn beneath him.
 void scTundariaTowerSetColumnMetatile(ACTOR *actor)
 {
-    Sint32 x     = FIELD_METATILE(actor->x.fixed);
-    Sint32 z     = FIELD_METATILE(actor->z.fixed);
-    Sint32 attr0 = fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, x, z);
-    Sint32 attr2 = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
+    Sint32 x                  = FIELD_METATILE(actor->x.fixed);
+    Sint32 z                  = FIELD_METATILE(actor->z.fixed);
+    Sint32 groundAttributes   = scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, x, z);
+    Sint32 overheadAttributes = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
 
     if (syGameFlagGet(actor->timer))
     {
-        attr2 &= ~METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0);
-        attr0 &= ~MAP_METATILE_JUMP;
+        overheadAttributes &= ~METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0);
+        groundAttributes   &= ~MAP_METATILE_JUMP;
         if (METATILE_HEIGHT_STEPS(actor->groundHeight) != height)
             height -= ICE_COLUMN_HEIGHT_STEPS;
-        fdSetActorSpritePriority(actor, 3);
+        scSetActorSpritePriority(actor, 3);
     }
     else
     {
-        attr2   = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, attr2 & METATILE_ATTRIBUTE_BITS);
-        attr0  |= MAP_METATILE_JUMP;
-        height += ICE_COLUMN_HEIGHT_STEPS;
-        fdSetActorSpritePriority(actor, 2);
+        overheadAttributes  = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL,
+                                                 overheadAttributes & METATILE_ATTRIBUTE_BITS);
+        groundAttributes   |= MAP_METATILE_JUMP;
+        height             += ICE_COLUMN_HEIGHT_STEPS;
+        scSetActorSpritePriority(actor, 2);
     }
-    scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, x, z, attr0);
-    scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD, x, z, attr2);
+    scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, x, z, groundAttributes);
+    scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD, x, z, overheadAttributes);
     fdMapGridSetMetatileHeight(
         FIELD_METATILE_ORIGIN(x), FIELD_METATILE_ORIGIN(z), actor->layer, height);
 }
@@ -265,13 +265,13 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-extern SCENE_REGION TundariaTowerPillarPuzzleExitRegions[];
+extern SCENE_REGION TundariaTowerPillarsExitRegions[];
 extern SCENE_REGION TundariaTowerBurstBroochExitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
-    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLAR_PUZZLE)
-        return TundariaTowerPillarPuzzleExitRegions;
+    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLARS)
+        return TundariaTowerPillarsExitRegions;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_BURST_BROOCH)
         return TundariaTowerBurstBroochExitRegions;
     return 0;
@@ -283,27 +283,27 @@ const Uint32 *scGetExits(void)
 }
 
 extern ACTOR_PLACE TundariaTowerCenterProngActorPlacements[];
-extern ACTOR_PLACE TundariaTowerIceSlideActorPlacements[];
+extern ACTOR_PLACE TundariaTowerBlackIceActorPlacements[];
 extern ACTOR_PLACE TundariaTowerRefluxActorPlacements[];
 extern ACTOR_PLACE TundariaTowerIceColumnsActorPlacements[];
-extern ACTOR_PLACE TundariaTowerPillarPuzzleActorPlacements[];
+extern ACTOR_PLACE TundariaTowerPillarsActorPlacements[];
 extern ACTOR_PLACE TundariaTowerBurstBroochActorPlacements[];
 
-const CUE         *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_CENTER_PRONG)
-        return (const CUE *)TundariaTowerCenterProngActorPlacements;
-    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_ICE_SLIDE)
-        return (const CUE *)TundariaTowerIceSlideActorPlacements;
+        return TundariaTowerCenterProngActorPlacements;
+    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_BLACK_ICE)
+        return TundariaTowerBlackIceActorPlacements;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_REFLUX)
-        return (const CUE *)TundariaTowerRefluxActorPlacements;
+        return TundariaTowerRefluxActorPlacements;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_ICE_COLUMNS)
-        return (const CUE *)TundariaTowerIceColumnsActorPlacements;
-    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLAR_PUZZLE)
-        return (const CUE *)TundariaTowerPillarPuzzleActorPlacements;
+        return TundariaTowerIceColumnsActorPlacements;
+    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLARS)
+        return TundariaTowerPillarsActorPlacements;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_BURST_BROOCH)
-        return (const CUE *)TundariaTowerBurstBroochActorPlacements;
-    return (const CUE *)TundariaTowerCenterProngActorPlacements;
+        return TundariaTowerBurstBroochActorPlacements;
+    return TundariaTowerCenterProngActorPlacements;
 }
 
 // Parch on the pool left of the first hall's middle way dries it, uncovering a green door in the
@@ -334,38 +334,36 @@ void scTundariaTowerParchRightWater(void)
 void scTundariaTowerOpenDoor(void)
 {
     FIELD_STATE        *fieldState = RamHeapSlots->fieldState;
-    Sint16             *choice;
-    Sint32              x = 37;
+    Sint16             *door;
+    Sint32              doorColumn = 37;
     MAIN_ROUTINE_STATE *state;
-    Sint32              metatile;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    choice = &fieldState->stepCue;
-    if (*choice == METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_DOOR)
-        x = 25;
+    scFieldScriptEndLastingPsynergy(0);
+    door = &fieldState->stepCue;
+    if (*door == METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_DOOR)
+        doorColumn = 25;
     fdScriptPlaySound(SE_DOOR_OPEN);
-    fdMapGridCopyMetatilesTo(30, 38, x, 49, 1, 2);
-    syFieldScriptWait(10);
-    fdMapGridCopyMetatilesTo(32, 38, x, 49, 1, 2);
-    syFieldScriptWait(10);
+    fdMapGridCopyMetatilesTo(30, 38, doorColumn, 49, 1, 2);
+    scFieldScriptWait(10);
+    fdMapGridCopyMetatilesTo(32, 38, doorColumn, 49, 1, 2);
+    scFieldScriptWait(10);
     state = &MainRoutineStateWork;
     fdActorSetSpeed(state->leaderActorId, 0.5);
     fdActorGetById(state->leaderActorId)->motionFlags = 0;
-    metatile = FIELD_HALF_METATILE(fdActorGetById(state->leaderActorId)->x.fixed) | 1;
     fdActorWalkToAndWait(state->leaderActorId,
-                         metatile << 3,
+                         (FIELD_HALF_METATILE(fdActorGetById(state->leaderActorId)->x.fixed) | 1)
+                             << 3,
                          FIXEDtoINT(fdActorGetById(state->leaderActorId)->z.fixed) | 1);
     fdScriptPlaySound(SE_MAP_EXIT);
-    metatile = fdActorGetById(state->leaderActorId)->x.fixed;
     fdActorWalkTo(state->leaderActorId,
-                  FIELD_HALF_METATILE(metatile) << 3,
+                  FIELD_HALF_METATILE(fdActorGetById(state->leaderActorId)->x.fixed) << 3,
                   (FIXEDtoINT(fdActorGetById(state->leaderActorId)->z.fixed) | 1) - 16);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorWaitForMoveById(state->leaderActorId);
-    syImportScriptSetExitRequest(*choice);
+    syImportScriptSetExitRequest(*door);
     fdScriptEnd();
 }
 
@@ -420,22 +418,22 @@ void scTundariaTowerScatterIceChips(VECTOR3 *pos, Sint32 count, FIXED scale)
     }
 }
 
-// Burst on the ice crystal in the Center Prong's chamber, metatile (21, 23): it cracks and throws
-// off chips of ice.
-void scTundariaTowerBurstCrystal(Sint32 step)
+// Burst on the ice crystal in the Center Prong's chamber, metatile (21, 23): a chip of ice flies
+// at each small blast, and at the great blast it cracks open in a shower of them.
+void scTundariaTowerBurstCrystal(Sint32 stage)
 {
     VECTOR3 pos;
 
-    switch (step)
+    switch (stage)
     {
-        case 1: break;
-        case 2:
+        case BURST_STAGE_DYING_DOWN: break;
+        case BURST_STAGE_SMALL_BLAST:
             pos.x = toFIXED(347);
             pos.y = 0;
             pos.z = toFIXED(376);
             scTundariaTowerScatterIceChips(&pos, 1, toFIXED(8) / 10);
             break;
-        case 3:
+        case BURST_STAGE_GREAT_BLAST:
             fdMapGridCopyMetatileTilesIndicesRect(31, 85, 20, 85, 3, 4);
             pos.x = toFIXED(347);
             pos.y = 0;
@@ -448,24 +446,24 @@ void scTundariaTowerBurstCrystal(Sint32 step)
 // The fallen Center Prong's update: a sparkle near it every eighth tick.
 void scTundariaTowerSparkleCenterProng(ACTOR *actor)
 {
-    EFFECT_OPTIONS params;
+    EFFECT_OPTIONS options;
     Uint32         phase = TickCount & 7;
     Sint32         dx;
     Sint32         dy;
 
     if (phase == 0)
     {
-        dx          = (syRandom() & 15) - 8;
-        dy          = syRandom() & 7;
-        params.type = SPRITE_SPARKLE;
+        dx           = (syRandom() & 15) - 8;
+        dy           = syRandom() & 7;
+        options.type = SPRITE_SPARKLE;
         scFieldEffectSpawn(actor->x.fixed + (toFIXED(dx)),
                            actor->y.fixed + (INTtoFIXED(dy - 8)),
                            actor->z.fixed,
                            0,
                            toFIXED(1) / 2,
-                           phase,
+                           0,
                            EFFECT_USE_TYPE,
-                           &params);
+                           &options);
     }
 }
 
@@ -481,7 +479,7 @@ void scTundariaTowerFreeCenterProng(void)
     fdMapGridCopyMetatileAttributes(11, 22, 3, 2, 20, 22);
     actor->gravity     = toFIXED(1) / 2;
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    fdActorWaitUntilLanded(actor);
+    scActorWaitUntilLanded(actor);
     fdActorSetPos(ACTOR_FROZEN_CENTER_PRONG, 0, 0);
     fdActorSetPos(ACTOR_FALLEN_CENTER_PRONG, 344, 372);
     fdActorGetById(ACTOR_FALLEN_CENTER_PRONG)->update =
@@ -548,16 +546,17 @@ void          scTundariaTowerRefluxAppears(void)
     fdScriptEnd();
 }
 
-// Pound on an ice column: chips of ice fly off as it is squashed, and it ends flat in the floor, to
-// be walked over.
-void scTundariaTowerShrinkIceColumn(Sint32 phase, Sint32 step)
+// Each tick of Pound on an ice column: for the eight ticks the fist falls, a chip of ice flies off,
+// lower each time, as the column is squashed; once the fist lands it is flat in the floor, to be
+// walked over.
+void scTundariaTowerShrinkIceColumn(Sint32 stage, Sint32 tick)
 {
     EFFECT_OPTIONS      options;
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
     ACTOR              *actor       = fdActorGetById(effectState->targetId);
     Sint32              velocityX;
 
-    if (step < 8)
+    if (tick < 8)
     {
         options.type         = SPRITE_BLUE_CRYSTAL;
         options.startScaleY  = toFIXED(1);
@@ -568,7 +567,7 @@ void scTundariaTowerShrinkIceColumn(Sint32 phase, Sint32 step)
         options.rotation     = (syRandom() & 15) << 12;
         velocityX            = ((syRandom() & 15) - 8) << 13;
         scFieldEffectSpawn(actor->x.fixed,
-                           actor->y.fixed - toFIXED(step * 3) + toFIXED(16),
+                           actor->y.fixed - toFIXED(tick * 3) + toFIXED(16),
                            actor->z.fixed,
                            velocityX,
                            0,
@@ -578,7 +577,7 @@ void scTundariaTowerShrinkIceColumn(Sint32 phase, Sint32 step)
                            &options);
         actor->scaleY -= toFIXED(31) / 256;
     }
-    if (phase == 1)
+    if (stage == POUND_STAGE_LANDED)
     {
         actor->scaleY = toFIXED(1);
         syGameFlagSet(actor->timer);
@@ -593,9 +592,9 @@ void scTundariaTowerShrinkIceColumn(Sint32 phase, Sint32 step)
 
 // Pound on one of the ice columns, on the hall's left way or in the room of pillars, flattens it
 // into the floor.
-void scTundariaTowerPoundIceColumn(Sint32 phase, Sint32 step)
+void scTundariaTowerPoundIceColumn(Sint32 stage, Sint32 tick)
 {
-    scTundariaTowerShrinkIceColumn(phase, step);
+    scTundariaTowerShrinkIceColumn(stage, tick);
 }
 
 // Stepping onto the top of the black ice slide on the lower way from the hall of three ways,
@@ -635,11 +634,11 @@ void scTundariaTowerStartPillarMove(void)
     FIELD_STATE        *state = RamHeapSlots->fieldState;
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
-    if (party->next == SCENE_TUNDARIA_TOWER_PILLAR_PUZZLE)
+    if (party->next == SCENE_TUNDARIA_TOWER_PILLARS)
     {
         ACTOR *actor;
 
-        fdActorLiftTargetBlock(TundariaTowerPillarPuzzlePillars);
+        fdActorLiftTargetBlock(TundariaTowerPillarsBlocks);
         actor        = state->movedBlock;
         actor->timer = ((FIELD_METATILE(actor->x.fixed)) << 8)
                      | ((FIELD_METATILE(actor->z.fixed)) & START_METATILE_ROW_MASK);
@@ -652,7 +651,7 @@ void scTundariaTowerStartPillarMove(void)
 
 // Move on one of the two stone pillars on the ice in the room of pillars sends it sliding on, a
 // metatile at a time, until the ice ends or a wall stops it, the camera following.
-void scTundariaTowerSlidePillar(Sint32 unused, Sint32 actorArg)
+void scTundariaTowerSlidePillar(Sint32 casterId, Sint32 targetId)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor;
@@ -660,19 +659,19 @@ void scTundariaTowerSlidePillar(Sint32 unused, Sint32 actorArg)
     Sint32       dx;
     Sint32       dz;
 
-    actorId = actorArg;
+    actorId = targetId;
     actor   = state->movedBlock;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     dx                = (FIELD_METATILE(actor->x.fixed)) - (actor->timer >> 8);
     dz                = (FIELD_METATILE(actor->z.fixed)) - (actor->timer & START_METATILE_ROW_MASK);
     actor->speedLimit = toFIXED(1) / 2;
-    while ((fdMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
+    while ((scMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
                                        (FIELD_METATILE(actor->x.fixed)) + dx,
                                        (FIELD_METATILE(actor->z.fixed)) + dz)
             >> 8)
                == METATILE_BEHAVIOR_TUNDARIA_TOWER_ICE
-           && (fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+           && (scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                           (FIELD_METATILE(actor->x.fixed)) + dx,
                                           (FIELD_METATILE(actor->z.fixed)) + dz)
                >> 8)
@@ -697,25 +696,26 @@ void scTundariaTowerSlidePillar(Sint32 unused, Sint32 actorArg)
 // steps up it.
 void scTundariaTowerSetDownPillar(void)
 {
-    FIELD_STATE *event = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor;
 
-    actor = event->movedBlock;
+    actor = state->movedBlock;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
+    if (fdMapGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, actor->x.fixed, actor->z.fixed)
+        != actor->y.fixed)
     {
-        actor->layer       = 2;
+        actor->layer       = MAPGRID_LAYER_OVERHEAD;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        fdActorWaitUntilLanded(actor);
+        scActorWaitUntilLanded(actor);
         sySoundPlay(SE_THUMP);
-        fdActorWaitUntilLanded(actor);
+        scActorWaitUntilLanded(actor);
         actor->motionFlags = 0;
-        actor->layer       = 0;
+        actor->layer       = MAPGRID_LAYER_GROUND;
     }
     fdActorPlaceMovedBlock();
-    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLAR_PUZZLE)
+    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLARS)
     {
         if (FIELD_HALF_METATILE(actor->x.fixed) == 27)
             syGameFlagSet(FLAG_FIRST_LEDGE_PILLAR_SET);
@@ -731,70 +731,81 @@ void scTundariaTowerEndRevealHiddenWay(void)
 {
     fdBlendScriptResume();
     syGameFlagClear(FLAG_HIDDEN_WAY_REVEALED);
-    // The icy wall's part of the map is entered by 6, from the Burst Brooch's room, or 7.
-    if (MainRoutineStateWork.entrance >= 6 && MainRoutineStateWork.entrance <= 7)
+    if (MainRoutineStateWork.entrance
+            >= TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH
+        && MainRoutineStateWork.entrance <= PILLARS_MIRROR_ROOM_FOOT)
     {
         fdMapGridCopyMetatileTilesIndicesRect(39, 100, 53, 100, 3, 3);
         fdMapGridCopyMetatileAttributes(43, 41, 3, 3, 53, 37);
         if (FIELD_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->z.fixed) == 38)
         {
-            Sint16 angle = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
-            Sint32 owner = MainRoutineStateWork.leaderActorId;
+            Sint16 facing   = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
+            Sint32 leaderId = MainRoutineStateWork.leaderActorId;
 
-            if (angle < 0)
-                fdActorSetPos(owner, 872, 600);
+            if (facing < 0)
+                fdActorSetPos(leaderId, 872, 600);
             else
-                fdActorSetPos(owner, 872, 632);
+                fdActorSetPos(leaderId, 872, 632);
         }
     }
 }
 
 // Reveal at the icy wall at the dead end beyond the room of pillars shows a way through it,
-// metatiles (53, 37) to (55, 39).
+// metatiles (53, 37) to (55, 39), and marks the metatile just past it on the side away from Felix.
 void scTundariaTowerRevealHiddenWay(void)
 {
     fdBlendScriptSuspend();
     syGameFlagSet(FLAG_HIDDEN_WAY_REVEALED);
-    if (MainRoutineStateWork.entrance >= 6 && MainRoutineStateWork.entrance <= 7)
+    if (MainRoutineStateWork.entrance
+            >= TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH
+        && MainRoutineStateWork.entrance <= PILLARS_MIRROR_ROOM_FOOT)
     {
         fdMapGridCopyMetatileTilesIndicesRect(43, 100, 53, 100, 3, 3);
         fdMapGridCopyMetatileAttributes(43, 37, 3, 3, 53, 37);
         if (FIELD_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->z.fixed) > 38)
             scMapMetatileSetAttributes(
-                0, 54, 37, METATILE_ATTRIBUTES(METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_END, 0));
+                MAPGRID_LAYER_GROUND,
+                54,
+                37,
+                METATILE_ATTRIBUTES(METATILE_BEHAVIOR_TUNDARIA_TOWER_PAST_HIDDEN_WAY, 0));
         else
             scMapMetatileSetAttributes(
-                0, 54, 39, METATILE_ATTRIBUTES(METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_END, 0));
+                MAPGRID_LAYER_GROUND,
+                54,
+                39,
+                METATILE_ATTRIBUTES(METATILE_BEHAVIOR_TUNDARIA_TOWER_PAST_HIDDEN_WAY, 0));
     }
 }
 
-// The metatiles where the ice ends in the room of pillars stop Felix sliding.
-void scTundariaTowerStopSliding(void)
+// Stepping out on the far side of the hidden way ends Reveal, and the way closes behind Felix
+// (scTundariaTowerEndRevealHiddenWay).
+void scTundariaTowerLeaveHiddenWay(void)
 {
     fdScriptEndLastingPsynergy(0);
 }
 
 // Burst on the icy wall at the end of the left door's way, metatile (7, 35), in the room whose ice
-// floor reflects Felix: chips of ice fly and it breaks open onto the rooms of chests beyond.
-void scTundariaTowerBurstMirrorWall(Sint32 step)
+// floor reflects Felix: chips of ice fly at the blasts and it breaks open onto the rooms of chests
+// beyond as they die down.
+void scTundariaTowerBurstMirrorWall(Sint32 stage)
 {
     VECTOR3 pos;
 
-    switch (step)
+    switch (stage)
     {
-        case 1:
+        case BURST_STAGE_DYING_DOWN:
             fdMapGridCopyMetatileTilesIndicesRect(18, 97, 6, 97, 3, 4);
             fdMapGridCopyMetatileTilesIndicesRect(82, 34, 70, 34, 3, 2);
             fdMapGridCopyMetatileAttributes(7, 36, 1, 1, 7, 35);
             syGameFlagSet(FLAG_MIRROR_WALL_BURST);
             break;
-        case 2:
+        case BURST_STAGE_SMALL_BLAST:
             pos.x = toFIXED(120);
             pos.y = 0;
             pos.z = toFIXED(568);
             scTundariaTowerScatterIceChips(&pos, 1, toFIXED(8) / 10);
             break;
-        case 3:
+        case BURST_STAGE_GREAT_BLAST:
             pos.x = toFIXED(120);
             pos.y = 0;
             pos.z = toFIXED(568);
@@ -803,33 +814,34 @@ void scTundariaTowerBurstMirrorWall(Sint32 step)
     }
 }
 
-// As Felix starts to cast Move on a sliding pillar or Burst on the icy wall, whatever he was doing,
-// such as sliding, stops first.
-void scTundariaTowerResolveBeforePsynergy(void)
+// As Felix starts to cast Move on a sliding pillar or Burst on the icy wall, a lasting Psynergy
+// still on, such as Reveal, ends first.
+void scTundariaTowerEndLastingPsynergy(void)
 {
     fdScriptEndLastingPsynergy(0);
 }
 
 // Burst on the brown part of the outer wall in the Burst Brooch's room, from the ground below it:
-// rocks fall as it breaks open into a shortcut.
-void scTundariaTowerBurstBrownWall(Sint32 shake, Sint32 frame)
+// rocks fall at the blasts, two at each small one and thirty at the great one, and the wall breaks
+// open into a shortcut as they die down.
+void scTundariaTowerBurstBrownWall(Sint32 stage, Sint32 tick)
 {
-    if (frame == 0)
+    if (tick == 0)
     {
         scTundariaTowerStartFallingRocks();
         syCloseEvent(scTundariaTowerUpdateBrownWallMetatile);
     }
-    if (shake == 1)
+    if (stage == BURST_STAGE_DYING_DOWN)
     {
         fdMapGridCopyMetatileTilesIndicesRect(13, 26, 13, 16, 3, 3);
         fdMapGridCopyMetatileAttributes(13, 26, 3, 3, 13, 16);
         syGameFlagSet(FLAG_BROWN_WALL_BURST);
     }
-    if (shake == 2)
+    if (stage == BURST_STAGE_SMALL_BLAST)
         scRockSpawn(toFIXED(232), toFIXED(16), toFIXED(280), 2);
-    if (shake == 3)
+    if (stage == BURST_STAGE_GREAT_BLAST)
         scRockSpawn(toFIXED(232), toFIXED(16), toFIXED(280), 30);
-    if (frame == FIELD_PSYNERGY_FINISHED)
+    if (tick == FIELD_PSYNERGY_FINISHED)
         scTundariaTowerEndFallingRocks();
 }
 
@@ -839,14 +851,14 @@ const CUE *scGetCues(void)
         return TundariaTowerEntranceCues;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_CENTER_PRONG)
         return TundariaTowerCenterProngCues;
-    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_ICE_SLIDE)
-        return TundariaTowerIceSlideCues;
+    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_BLACK_ICE)
+        return TundariaTowerBlackIceCues;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_REFLUX)
         return TundariaTowerRefluxCues;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_ICE_COLUMNS)
         return TundariaTowerIceColumnsCues;
-    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLAR_PUZZLE)
-        return TundariaTowerPillarPuzzleCues;
+    if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLARS)
+        return TundariaTowerPillarsCues;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_BURST_BROOCH)
         return TundariaTowerBurstBroochCues;
     return TundariaTowerCenterProngCues;
@@ -878,59 +890,37 @@ void scTundariaTowerReflectLeader(ACTOR *actor)
         }
         else
         {
-            SPR_ANIMATION *animation = reflection->entries[0];
+            SPR_ANIMATION *spriteAnimation = reflection->entries[0];
             SPR_ANIMATION *src;
 
-            actor->x.fixed          = leader->x.fixed;
-            actor->y.fixed          = leader->y.fixed;
-            actor->z.fixed          = actor->sceneWord - (leader->z.fixed - actor->sceneWord);
-            actor->facing           = ~leader->facing;
-            src                     = leaderSprite->entries[0];
-            animation->script       = src->script;
-            animation->timer        = src->timer;
-            animation->scriptOffset = src->scriptOffset;
+            actor->x.fixed                = leader->x.fixed;
+            actor->y.fixed                = leader->y.fixed;
+            actor->z.fixed                = actor->sceneWord - (leader->z.fixed - actor->sceneWord);
+            actor->facing                 = ~leader->facing;
+            src                           = leaderSprite->entries[0];
+            spriteAnimation->script       = src->script;
+            spriteAnimation->timer        = src->timer;
+            spriteAnimation->scriptOffset = src->scriptOffset;
         }
     }
 }
 
 #include "../field/field_effect_advance_motion.c"
 
-struct ACTOR;
-struct PARTICLE;
-struct PARTICLE_SPR;
-union FIELD_OBJECT;
-
 void fdLeaderStopIfPending(void);
-
 void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
+void scDustScatter(Sint32 spread);
+void fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
+void scDustBurst(void);
 
-void scTundariaTowerScatterDust(Sint32 spread);
-void fdLeaderSetMetatileShapeAt(Sint32 a, Sint32 b);
-
-void scTundariaTowerSpawnDustRing(void);
-
+// Felix's reflection in the ice floor (scTundariaTowerReflectLeader).
 ACTOR *TundariaTowerReflection    BSS_DATA;
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 
-void                              scTundariaTowerParchLeftWater(void);
-void                              scTundariaTowerParchRightWater(void);
-
 extern Sint16                     SlideOnIceSteerAngles[];
 extern Sint16                     SlideOnIceAnglesByKey[];
-
 extern Uint32                     DustScatterScript[];
-
 extern Uint32                     DustBurstScript[];
-
-void                              scTundariaTowerExamineCrystal(void);
-void                              scTundariaTowerSlideOnIce(void);
-void                              scTundariaTowerRefluxAppears(void);
-void                              scTundariaTowerPoundIceColumn(Sint32 phase, Sint32 step);
-void                              scTundariaTowerSetDownPillar(void);
-void                              scTundariaTowerEndRevealHiddenWay(void);
-void                              scTundariaTowerRevealHiddenWay(void);
-void                              scTundariaTowerStopSliding(void);
-void                              scTundariaTowerResolveBeforePsynergy(void);
 
 void                              scFieldEffectSpawn(Sint32                x,
                                                      Sint32                y,
@@ -987,7 +977,8 @@ void                              scTundariaTowerLandFromSlide(void)
                            velocity[0],
                            velocity[1],
                            velocity[2],
-                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE | 1,
+                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
+                               | EFFECT_SCRIPT_MEDIUM,
                            &options);
         i++;
     } while (i <= DUST_RING_PUFFS);
@@ -1022,7 +1013,7 @@ void scTundariaTowerUpdateBrownWallMetatile(void)
 }
 
 extern Sint16 TundariaTowerIceColumnsColumns[];
-extern Sint16 TundariaTowerPillarPuzzleColumns[];
+extern Sint16 TundariaTowerPillarsColumns[];
 
 Sint32        scInit(void)
 {
@@ -1122,35 +1113,38 @@ Sint32        scInit(void)
     {
         scTundariaTowerSetUpIceColumns(TundariaTowerIceColumnsColumns);
     }
-    else if (scene == SCENE_TUNDARIA_TOWER_PILLAR_PUZZLE)
+    else if (scene == SCENE_TUNDARIA_TOWER_PILLARS)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_BURST_BROOCH_SOUTH:
+            case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_SOUTH:
+                // A crate drawn black and translucent at (472, 200). It stands in the darkness
+                // south of the room's west opening, so nothing visible shows it: drawn in its own
+                // colours, it is a plain crate out in the black.
                 actor = scFieldActorCreate(SPRITE_CRATE, toFIXED(472), 0, toFIXED(200));
                 if (actor != NULL)
                 {
-                    fdSetActorSpritePriority((Sint32)actor, 1);
+                    scSetActorSpritePriority(actor, 1);
                     actor->motionFlags = 0;
                     fdActorSetSpriteFlags(actor, 0);
                     fdActorSetSpriteColor(actor, SPRITE_COLOR_BLACK);
-                    fdActorSetBlendMode(actor, 1);
+                    fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
                 }
                 break;
-            case TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTH:
-            case TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST:
-                scTundariaTowerSetUpIceColumns(TundariaTowerPillarPuzzleColumns);
+            case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTH:
+            case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST:
+                scTundariaTowerSetUpIceColumns(TundariaTowerPillarsColumns);
                 if (syGameFlagGet(FLAG_FIRST_LEDGE_PILLAR_SET))
                 {
                     fdActorSetPos(ACTOR_FIRST_LEDGE_PILLAR, 216, 136);
                     if (syGameFlagGet(FLAG_SECOND_LEDGE_PILLAR_SET))
                         fdActorSetPos(ACTOR_SECOND_LEDGE_PILLAR, 200, 136);
                 }
-                fdActorPlaceBlocks(TundariaTowerPillarPuzzlePillars);
+                fdActorPlaceBlocks(TundariaTowerPillarsBlocks);
                 fdActorSetSpritePriority(ACTOR_SECOND_LEDGE_PILLAR, 2);
                 break;
-            case TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_CENTER_PRONG_NORTH:
-            case TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_CENTER_PRONG_SOUTH:
+            case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_CENTER_PRONG_NORTH:
+            case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_CENTER_PRONG_SOUTH:
                 if (syGameFlagGet(FLAG_MIRROR_WALL_BURST))
                 {
                     fdMapGridCopyMetatilesTo(18, 97, 6, 97, 3, 4);
@@ -1158,28 +1152,29 @@ Sint32        scInit(void)
                     fdMapGridCopyMetatileAttributes(7, 36, 1, 1, 7, 35);
                 }
                 {
-                    ACTOR *effect;
+                    ACTOR *reflection;
 
-                    TundariaTowerReflection = effect = scFieldActorCreate(SPRITE_FELIX, 0, 0, 0);
-                    effect->sceneWord                = toFIXED(576);
-                    effect->update                   = scTundariaTowerReflectLeader;
-                    effect->motionFlags              = 0;
-                    fdSetActorSpritePriority(effect, 3);
+                    TundariaTowerReflection = reflection =
+                        scFieldActorCreate(SPRITE_FELIX, 0, 0, 0);
+                    reflection->sceneWord   = toFIXED(576);
+                    reflection->update      = scTundariaTowerReflectLeader;
+                    reflection->motionFlags = 0;
+                    scSetActorSpritePriority(reflection, 3);
                 }
                 break;
-            case TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH:
-            case PILLAR_PUZZLE_MIRROR_ROOM_FOOT:
+            case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH:
+            case PILLARS_MIRROR_ROOM_FOOT:
             {
-                ACTOR *effect;
+                ACTOR *reflection;
 
-                TundariaTowerReflection = effect = scFieldActorCreate(SPRITE_FELIX, 0, 0, 0);
-                effect->sceneWord                = toFIXED(624);
-                effect->update                   = scTundariaTowerReflectLeader;
-                effect->motionFlags              = 0;
-                fdSetActorSpritePriority(effect, 3);
+                TundariaTowerReflection = reflection = scFieldActorCreate(SPRITE_FELIX, 0, 0, 0);
+                reflection->sceneWord                = toFIXED(624);
+                reflection->update                   = scTundariaTowerReflectLeader;
+                reflection->motionFlags              = 0;
+                scSetActorSpritePriority(reflection, 3);
             }
             break;
-            case PILLAR_PUZZLE_FROM_SLIDE:
+            case PILLARS_FROM_SLIDE:
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     scTundariaTowerLandFromSlide();
                 break;
@@ -1207,407 +1202,34 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/actor_steer_by_pad.h"
+#include "shared/actor_steer_by_pad.c"
+#include "shared/leader_stop_if_pending.c"
+#include "shared/leader_slide_on_ice.c"
 
-#include "shared/leader_stop_if_pending.h"
-
-#include "shared/leader_slide_on_ice.h"
-
-extern Sint16 SlideOnIceAnglesByKey[];
-void          fdActorSteerByPad(ACTOR *actor);
-void          fdLeaderStopIfPending(void);
+void fdActorSteerByPad(ACTOR *actor);
 
 #include "shared/slide_on_ice_from_edge.c"
 
 // Stops the leader's slide on the ice where it is (nonzero), or lets it run.
-void scLeaderSetSlideStopped(Sint32 value)
+void scLeaderSetSlideStopped(Sint32 stopped)
 {
-    SlideOnIceStopped = value;
+    SlideOnIceStopped = stopped;
 }
 
-#include "shared/leader_slide_on_ice_ahead.h"
+#include "shared/leader_slide_on_ice_ahead.c"
 
-// Unused: places each listed stake at its metatile, as Yampi Desert's do.
-UNUSED void scTundariaTowerPlaceStakes(Uint16 *table)
-{
-    Uint16 *row;
-    Sint32  id;
-    ACTOR  *actor;
-    Sint16  x, z;
+// The crumbling pillars of other dungeons, which nothing in the tower uses.
+#include "shared/crumbling_pillar.c"
 
-    if (table[0] == ACTOR_LIST_END)
-        return;
-    for (row = table; row[0] != ACTOR_LIST_END; row += 3)
-    {
-        id                     = row[0];
-        actor                  = fdActorGetById(id);
-        x                      = row[1];
-        z                      = row[2];
+#include "shared/field_effect_advance_motion_priority.c"
 
-        actor->collisionFlags &= ~ACTOR_SOLID;
-        fdActorSetSpriteFlags(actor, 0);
-        fdActorSetMetatileOpen(id, (Uint16)x, (Uint16)z, actor->layer);
-    }
-}
-
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
-
-// Unused: Magma Rock's crumbling pillars on entering: each listed pillar from its two flags
-// (fallen: moved away; else its metatile raised and its shape redrawn), then the leader lifted onto
-// the ground under him.
-UNUSED void scTundariaTowerRestoreCrumblingPillars(const Uint16 *table)
-{
-    MAP_STATE    *map = RamHeapSlots->mapGrid;
-    ACTOR        *actor;
-    Sint32        id;
-    Sint32        flag;
-    Sint32        nextFlag;
-    MAP_METATILE *metatiles;
-    Uint8        *shapes;
-    MAP_METATILE *metatile;
-    Sint32        index;
-    ACTOR        *leader;
-    Sint32        ground;
-
-    if (*table != ACTOR_LIST_END)
-    {
-        for (; *table != ACTOR_LIST_END; table += 2)
-        {
-            id        = table[0];
-            actor     = fdActorGetById(id);
-            flag      = table[1];
-            nextFlag  = flag + 1;
-            metatiles = map->layers[actor->layer].metatiles;
-            shapes    = RamMapShapeGrid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
-            if (syGameFlagGet(nextFlag))
-            {
-                fdActorSetPos(id, 0, 0);
-            }
-            else
-            {
-                Sint32 shape;
-                Uint8 *slot;
-                Sint32 height;
-
-                index    = fdActorGetMetatileIndex(actor);
-                metatile = &metatiles[index];
-                slot     = shapes + index;
-                shape    = fdMapGridGetTerrainKind(actor->layer, actor->x.fixed, actor->z.fixed);
-                height   = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-                fdActorDisableById(id);
-                metatile->attributeB = MAP_METATILE_JUMP;
-                *slot = fdMapShapeFindOrAdd(actor->layer, shape, FIELD_HALF_METATILE(height) + 4);
-                if (syGameFlagGet(flag))
-                    fdActorSelectAnimation(actor, 0);
-            }
-        }
-    }
-    leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    ground = fdMapGetTerrainHeight(leader->layer, leader->x.fixed, leader->z.fixed);
-    if (leader->y.fixed < ground)
-    {
-        leader->groundHeight = ground;
-        leader->y.fixed      = ground;
-    }
-}
-
-// Unused: Magma Rock's crumbling floor: a listed pillar stepped on flashes the first time and
-// crumbles under the leader the second.
-UNUSED void scTundariaTowerCheckCrumblingStep(const Uint16 *table)
-{
-    ACTOR *leader;
-    ACTOR *trap;
-    FIXED  pos[3];
-    Sint32 id;
-    Sint32 flag;
-    Sint32 second;
-
-    if (fdTryJumpForward() != 0)
-        return;
-    leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    pos[0] = leader->x.fixed;
-    pos[1] = leader->y.fixed;
-    pos[2] = leader->z.fixed;
-    trap   = fdActorFindAtMetatile(pos, 0);
-    if (trap == 0)
-        return;
-    while (*table != ACTOR_LIST_END)
-    {
-        id = table[0];
-        if (fdActorGetById(id) != trap)
-        {
-            table += 2;
-            continue;
-        }
-        flag = table[1];
-        fdScriptStart();
-        if (!syGameFlagGet(flag))
-        {
-            sySoundPlay(SE_CHEST_CLOSE);
-            fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-            sySynch(2);
-            fdActorSelectAnimation(trap, 0);
-            fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
-            sySynch(2);
-            fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-            sySynch(4);
-            fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
-            scTundariaTowerScatterDust(0);
-            syGameFlagSet(flag);
-        }
-        else
-        {
-            second = flag + 1;
-            if (!syGameFlagGet(second))
-            {
-                leader->motionFlags = 0;
-                sySoundPlay(SE_PUSH);
-                fdMapGridSetShake(1, 4, 1);
-                scTundariaTowerScatterDust(0);
-                sySynch(8);
-                fdActorSelectAnimation(trap, 2);
-                fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                scTundariaTowerScatterDust(1);
-                sySynch(16);
-                fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                sySynch(4);
-                fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
-                leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                sySynch(5);
-                fdActorSetPosAndResetMotion(trap, 0, 0, 0);
-                sySynch(2);
-                sySoundPlay(SE_THUMP);
-                scTundariaTowerSpawnDustRing();
-                sySynch(20);
-                syGameFlagSet(second);
-            }
-        }
-        fdScriptEnd();
-        return;
-    }
-}
-
-// Unused: Magma Rock's crumbling pillar: the listed pillar shakes, crumbles and falls away.
-UNUSED void scTundariaTowerCrumblePillar(Uint16 *row, Sint32 id)
-{
-    ACTOR *actor = fdActorGetById(id);
-    Sint32 flag;
-    Sint32 nextFlag;
-
-    if (*row == ACTOR_LIST_END)
-        return;
-    do
-    {
-        if (*row != id)
-        {
-            row += 2;
-            continue;
-        }
-        flag = row[1];
-        fdScriptStart();
-        nextFlag = flag + 1;
-        if (!syGameFlagGet(nextFlag))
-        {
-            sySoundPlay(SE_PUSH);
-            fdMapGridSetShake(1, 4, 1);
-            scTundariaTowerScatterDust(0);
-            sySynch(8);
-            fdActorSelectAnimation(actor, 2);
-            fdActorSetMetatileShape(-4, actor->layer, id);
-            scTundariaTowerScatterDust(1);
-            sySynch(16);
-            fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-            sySynch(8);
-            fdActorSetPosAndResetMotion(actor, 0, 0, 0);
-            sySynch(2);
-            sySoundPlay(SE_THUMP);
-            scTundariaTowerSpawnDustRing();
-            sySynch(20);
-            syGameFlagSet(flag);
-            syGameFlagSet(nextFlag);
-        }
-        fdScriptEnd();
-        return;
-    } while (*row != ACTOR_LIST_END);
-}
-
-// Keeps the pillar's sprite cached and stops it.
-void scTundariaTowerFreezePillar(Sint32 id)
-{
-    fdActorGetById(id)->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
-    fdActorDisableById(id);
-}
-
-// Unused: Magma Rock's trap floor on entering: the first three placed actors gather at the leader
-// and are put away, then each listed (actor, flag) pair is set from its two flags, as
-// scTundariaTowerRestoreCrumblingPillars does, a flashed trap taking the second actor's pictures.
-UNUSED void scTundariaTowerRestorePillars(Uint16 *list)
-{
-    MAP_STATE    *map = RamHeapSlots->mapGrid;
-    ACTOR        *actor;
-    Sint32        id;
-    Sint32        flag;
-    Sint32        nextFlag;
-    MAP_METATILE *metatiles;
-    Uint8        *shapes;
-    MAP_METATILE *metatile;
-    Sint32        index;
-    Uint8        *grid = MapShapeGrid;
-
-    fdActorPlaceOnActor(ACTOR_FIRST_PLACED, MainRoutineStateWork.leaderActorId);
-    fdActorPlaceOnActor(ACTOR_FIRST_PLACED + 1, MainRoutineStateWork.leaderActorId);
-    fdActorPlaceOnActor(ACTOR_FIRST_PLACED + 2, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
-    scTundariaTowerFreezePillar(ACTOR_FIRST_PLACED);
-    scTundariaTowerFreezePillar(ACTOR_FIRST_PLACED + 1);
-    scTundariaTowerFreezePillar(ACTOR_FIRST_PLACED + 2);
-    fdActorSetAnimationById(ACTOR_FIRST_PLACED + 1, 0);
-    sySynch(1);
-    fdActorSetPos(ACTOR_FIRST_PLACED, 0, 0);
-    fdActorSetPos(ACTOR_FIRST_PLACED + 1, 0, 0);
-    fdActorSetPos(ACTOR_FIRST_PLACED + 2, 0, 0);
-    sySynch(1);
-    if (*list != ACTOR_LIST_END)
-    {
-        for (; *list != ACTOR_LIST_END; list += 2)
-        {
-            id                       = list[0];
-            actor                    = fdActorGetById(id);
-            flag                     = list[1];
-            nextFlag                 = flag + 1;
-            metatiles                = map->layers[actor->layer].metatiles;
-            shapes                   = grid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
-            actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
-            if (syGameFlagGet(nextFlag))
-            {
-                fdActorSetPos(id, 0, 0);
-            }
-            else
-            {
-                Sint32 shape;
-                Uint8 *slot;
-                Sint32 height;
-
-                index    = fdActorGetMetatileIndex(actor);
-                metatile = &metatiles[index];
-                slot     = shapes + index;
-                shape    = fdMapGridGetTerrainKind(actor->layer, actor->x.fixed, actor->z.fixed);
-                height   = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-                fdActorDisableById(id);
-                metatile->attributeB = MAP_METATILE_JUMP;
-                *slot = fdMapShapeFindOrAdd(actor->layer, shape, FIELD_HALF_METATILE(height) + 4);
-                if (syGameFlagGet(flag))
-                    fdActorCopyGraphics(id, ACTOR_FIRST_PLACED + 1);
-            }
-        }
-    }
-    sySynch(10);
-}
-
-#include "shared/actor_take_place_of.h"
-
-// Unused: Magma Rock's trap floor: a listed pillar stepped on flashes the first time and gives way
-// under the leader the second.
-UNUSED void scTundariaTowerStepOnTrap(const Uint16 *table)
-{
-    ACTOR *leader;
-    ACTOR *partner;
-    ACTOR *trap;
-    FIXED  pos[3];
-    Sint32 id;
-    Sint32 flag;
-    Sint32 second;
-    Uint8 *motion;
-
-    if (fdTryJumpForward() != 0)
-        return;
-    leader  = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    partner = fdActorGetById(ACTOR_FIRST_PLACED);
-    pos[0]  = leader->x.fixed;
-    pos[1]  = leader->y.fixed;
-    pos[2]  = leader->z.fixed;
-    trap    = fdActorFindAtMetatile(pos, 0);
-    if (trap != 0)
-    {
-        while (*table != ACTOR_LIST_END)
-        {
-            id = table[0];
-            if (fdActorGetById(id) != trap)
-            {
-                table += 2;
-                continue;
-            }
-            flag = table[1];
-            fdScriptStart();
-            if (!syGameFlagGet(flag))
-            {
-                fdActorSelectAnimation(partner, 1);
-                scActorTakePlaceOf(partner, trap);
-                sySynch(1);
-                sySoundPlay(SE_CHEST_CLOSE);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_WHITE);
-                sySynch(2);
-                fdActorSelectAnimation(partner, 0);
-                fdActorCopyGraphics(id, ACTOR_FIRST_PLACED + 1);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_NORMAL);
-                sySynch(2);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_WHITE);
-                sySynch(4);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_NORMAL);
-                scTundariaTowerScatterDust(0);
-                scActorTakePlaceOf(trap, partner);
-                sySynch(1);
-                syGameFlagSet(flag);
-            }
-            else
-            {
-                second = flag + 1;
-                if (!syGameFlagGet(second))
-                {
-                    fdActorSelectAnimation(partner, 0);
-                    scActorTakePlaceOf(partner, trap);
-                    motion = &leader->motionFlags;
-                    sySynch(1);
-                    *motion = 0;
-                    sySoundPlay(SE_PUSH);
-                    fdMapGridSetShake(1, 4, 1);
-                    scTundariaTowerScatterDust(0);
-                    sySynch(8);
-                    fdActorSelectAnimation(partner, 2);
-                    fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                    scTundariaTowerScatterDust(1);
-                    sySynch(16);
-                    fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                    sySynch(4);
-                    fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                    sySynch(8);
-                    *motion = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                    sySynch(5);
-                    fdActorSetPosAndResetMotion(partner, 0, 0, 0);
-                    sySynch(2);
-                    sySoundPlay(SE_THUMP);
-                    scTundariaTowerSpawnDustRing();
-                    sySynch(20);
-                    syGameFlagSet(second);
-                }
-            }
-            fdScriptEnd();
-            return;
-        }
-    }
-}
-
-#include "../field/field_effect_advance_motion_priority.c"
-
-// Scatters eight clouds of dust round the leader's feet, outwards when spread is set.
-void scTundariaTowerScatterDust(Sint32 spread)
+// Eight clouds of dust rise in a row across the leader, 2 pixels apart, and fly out from him in
+// eight directions when `spread` is set.
+void scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        frame = 0;
+    void         *sharedSprite = NULL;
     Uint32        i;
 
     for (i = 0; i <= 7; i++)
@@ -1624,7 +1246,7 @@ void scTundariaTowerScatterDust(Sint32 spread)
         }
         if (effect != 0)
         {
-            frame                  = fdSpriteShareVRAMCacheEntry(effect->sprite, frame);
+            sharedSprite           = fdSpriteShareVRAMCacheEntry(effect->sprite, sharedSprite);
             effect->motionFlags    = 0;
             effect->collisionFlags = 0;
             fdActorSetSpriteFlags(effect, 0);
@@ -1642,25 +1264,25 @@ void scTundariaTowerScatterDust(Sint32 spread)
                 effect->velocity.x = spread;
                 effect->velocity.z = spread;
             }
-            effect->velocity.y = -(syRandomBelow(16384) + (toFIXED(3) / 8));
-            effect->spin       = syRandomBelow(512) - (TRIG_TURN / 256);
+            effect->velocity.y = -(syRandomBelow(toFIXED(1) / 4) + (toFIXED(3) / 8));
+            effect->spin       = syRandomBelow(TRIG_TURN / 128) - (TRIG_TURN / 256);
             effect->scaleRateX = -(toFIXED(1) / 32);
             effect->scaleRateY = -(toFIXED(3) / 128);
-            effect->update     = fdEffectAdvanceMotionAtLeaderPriority;
+            effect->update     = scEffectAdvanceMotionAtLeaderPriority;
         }
     }
 }
 
 // Throws a ring of dust clouds out from the leader as something lands.
-void scTundariaTowerSpawnDustRing(void)
+void scDustBurst(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    Sint32 state;
+    void  *sharedSprite;
     Uint32 i;
 
     if (leader != NULL)
     {
-        state = 0;
+        sharedSprite = NULL;
         for (i = 0; i <= DUST_RING_PUFFS; i++)
         {
             FIELD_EFFECT *effect = ((FIELD_EFFECT *)syImportActorCreate(
@@ -1670,7 +1292,7 @@ void scTundariaTowerSpawnDustRing(void)
             {
                 Sint32 angle;
 
-                state                  = fdSpriteShareVRAMCacheEntry(effect->sprite, state);
+                sharedSprite           = fdSpriteShareVRAMCacheEntry(effect->sprite, sharedSprite);
                 effect->motionFlags    = 0;
                 effect->collisionFlags = 0;
                 fdActorSetSpriteFlags(effect, 0);
@@ -1683,25 +1305,23 @@ void scTundariaTowerSpawnDustRing(void)
                 effect->velocity.x       += effect->velocity.x >> 1;
                 effect->velocity.x       += syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
                 effect->velocity.z       += syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
-                effect->spin              = syRandomBelow(4096) - (TRIG_TURN / 32);
+                effect->spin              = syRandomBelow(TRIG_TURN / 16) - (TRIG_TURN / 32);
                 effect->scaleRateX        = 0;
                 effect->scaleRateY        = 0;
-                effect->update            = fdEffectAdvanceMotionAtLeaderPriority;
+                effect->update            = scEffectAdvanceMotionAtLeaderPriority;
                 effect->sprite->priority  = ((FIELD_SPR *)leader->sprite)->priority;
             }
         }
     }
 }
 
-#include "shared/actor_set_metatile_shape.h"
-
-#include "shared/leader_set_metatile_shape.h"
-
-#include "shared/particle_update_falling.h"
+#include "shared/actor_set_metatile_shape.c"
+#include "shared/leader_set_metatile_shape.c"
+#include "shared/particle_update_falling.c"
 
 // Spawns count rocks around (x, y, z), each pushed out at a random angle and thrown up and out
 // along it.
-#include "shared/rock_spawn.h"
+#include "shared/rock_spawn.c"
 
 // The falling rocks' setup: loads their picture, sets up ROCK_COUNT small sprites, marks each rock
 // idle and starts the event that spawns them.
@@ -1745,17 +1365,12 @@ void scTundariaTowerEndFallingRocks(void)
     syHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
-void scTundariaTowerFightReflux(void);
-void scTundariaTowerOpenDoor(void);
-void scTundariaTowerFreeCenterProng(void);
-void scTundariaTowerJumpDownSlide(void);
-void scTundariaTowerStartPillarMove(void);
-
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
-// The blocks Move pushes, ended by -1: the pillar puzzle's four, and the one in the Burst Brooch's room.
-Sint16 TundariaTowerPillarPuzzlePillars[] = {
+// The blocks Move pushes, ended by -1: the room of pillars' four, and the one in the Burst Brooch's
+// room.
+Sint16 TundariaTowerPillarsBlocks[] = {
     ACTOR_FIRST_SLIDING_PILLAR, ACTOR_SECOND_LEDGE_PILLAR,
     ACTOR_FIRST_LEDGE_PILLAR, ACTOR_SECOND_SLIDING_PILLAR, -1,
 };
@@ -1775,7 +1390,10 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The ice columns of the room of ice columns: each one's actor, its standing column's animation (the flattened one follows it) and its Pound flag, ending -1.
+// The ice columns of the room of ice columns: each one's actor, its standing column's animation
+// (7, the ice pillar of stake.tsv) and its Pound flag, ending -1. A pounded column takes the
+// animation after it, 8, which the sheet does not have; its flag is a scene flag, cleared as the
+// party walks in, but entered with it set the column stands there as a wooden stake.
 Sint16 TundariaTowerIceColumnsColumns[] = {
     ACTOR_FIRST_ICE_COLUMN, 7, FLAG_ICE_COLUMN_POUNDED,
     ACTOR_FIRST_ICE_COLUMN + 1, 7, FLAG_ICE_COLUMN_POUNDED + 1,
@@ -1785,7 +1403,7 @@ Sint16 TundariaTowerIceColumnsColumns[] = {
 };
 
 // The ice columns of the room of pillars, as TundariaTowerIceColumnsColumns.
-Sint16 TundariaTowerPillarPuzzleColumns[] = {
+Sint16 TundariaTowerPillarsColumns[] = {
     ACTOR_FIRST_ICE_COLUMN, 7, FLAG_ICE_COLUMN_POUNDED,
     ACTOR_FIRST_ICE_COLUMN + 1, 7, FLAG_ICE_COLUMN_POUNDED + 1,
     ACTOR_FIRST_ICE_COLUMN + 2, 7, FLAG_ICE_COLUMN_POUNDED + 2,
@@ -1803,125 +1421,239 @@ Sint32 TundariaTowerRefluxSpinScript[] = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_REGION TundariaTowerPillarPuzzleExitRegions[] = {
+SCENE_REGION TundariaTowerPillarsExitRegions[] = {
     {816, 80, 528, 832, 96, 544, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_BURST_BROOCH_NORTH},
+     TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_BURST_BROOCH_NORTH},
     {SCENE_TABLE_END},
 };
 
 SCENE_REGION TundariaTowerBurstBroochExitRegions[] = {
     {176, 15, 192, 192, 33, 208, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_BURST_BROOCH_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH},
+     TUNDARIA_TOWER_BURST_BROOCH_TO_TUNDARIA_TOWER_PILLARS_NORTH},
     {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(TundariaTowerEntrance),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_TUNDARIA_TOWER_ENTRANCE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ENTRANCE_TO_TUNDARIA_TOWER_CENTER_PRONG, TundariaTowerCenterProng, TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ENTRANCE_TO_WORLD_MAP, WorldMap,
+                      WORLD_MAP_FROM_TUNDARIA_TOWER_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ENTRANCE_TO_TUNDARIA_TOWER_CENTER_PRONG,
+                      TundariaTowerCenterProng,
+                      TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_ENTRANCE, EXIT_FLAG_NONE),
     SCENE_EXITS(TundariaTowerCenterProng),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_ENTRANCE, TundariaTowerEntrance, TUNDARIA_TOWER_ENTRANCE_FROM_TUNDARIA_TOWER_CENTER_PRONG, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_HALL_NORTH_DOORWAY, TundariaTowerCenterProng, CENTER_PRONG_CRYSTAL_CHAMBER, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_LEFT_POOL_DOOR, TundariaTowerCenterProng, CENTER_PRONG_WEST_ROOM_EAST_END, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_RIGHT_POOL_DOOR, TundariaTowerCenterProng, CENTER_PRONG_EAST_ROOM_WEST_END, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH, TundariaTowerPillarPuzzle, TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_CENTER_PRONG_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_WEST_ROOM_NORTH_DOORWAY, TundariaTowerCenterProng, CENTER_PRONG_WEST_CHESTS_FRONT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_WEST_ROOM_EAST_END, TundariaTowerCenterProng, CENTER_PRONG_LEFT_POOL_DOOR, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_EAST_ROOM_WEST_END, TundariaTowerCenterProng, CENTER_PRONG_RIGHT_POOL_DOOR, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_EAST_ROOM_NORTH_DOORWAY, TundariaTowerCenterProng, CENTER_PRONG_EAST_CHESTS_FRONT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_ICE_SLIDE, TundariaTowerIceSlide, TUNDARIA_TOWER_ICE_SLIDE_FROM_TUNDARIA_TOWER_CENTER_PRONG, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_CRYSTAL_CHAMBER, TundariaTowerCenterProng, CENTER_PRONG_HALL_NORTH_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH, TundariaTowerPillarPuzzle, TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_CENTER_PRONG_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_CORRIDOR_MIDDLE_PASSAGE, TundariaTowerCenterProng, CENTER_PRONG_WEST_CHESTS_BACK, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_CORRIDOR_EAST_PASSAGE, TundariaTowerCenterProng, CENTER_PRONG_EAST_CHESTS_BACK, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_WEST_CHESTS_BACK, TundariaTowerCenterProng, CENTER_PRONG_CORRIDOR_MIDDLE_PASSAGE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_WEST_CHESTS_FRONT, TundariaTowerCenterProng, CENTER_PRONG_WEST_ROOM_NORTH_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_EAST_CHESTS_BACK, TundariaTowerCenterProng, CENTER_PRONG_CORRIDOR_EAST_PASSAGE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CENTER_PRONG_EAST_CHESTS_FRONT, TundariaTowerCenterProng, CENTER_PRONG_EAST_ROOM_NORTH_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXITS(TundariaTowerIceSlide),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_HALL_WEST_FOOT, TundariaTowerIceSlide, ICE_SLIDE_WEST_ROOM_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_HALL_EAST_FOOT, TundariaTowerIceSlide, ICE_SLIDE_EAST_ROOM_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_WEST_ROOM_DOORWAY, TundariaTowerIceSlide, ICE_SLIDE_HALL_WEST_FOOT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_WEST_ROOM_FOOT, TundariaTowerIceSlide, ICE_SLIDE_ICE_FLOOR_WEST_LADDER, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_SLIDE_TO_TUNDARIA_TOWER_REFLUX, TundariaTowerReflux, TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_SLIDE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_STAIR_ROOM_FOOT, TundariaTowerIceSlide, ICE_SLIDE_ICE_FLOOR_MIDDLE_LADDER, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_EAST_ROOM_DOORWAY, TundariaTowerIceSlide, ICE_SLIDE_HALL_EAST_FOOT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_EAST_ROOM_FOOT, TundariaTowerIceSlide, ICE_SLIDE_ICE_FLOOR_EAST_LADDER, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_SLIDE_TO_TUNDARIA_TOWER_CENTER_PRONG, TundariaTowerCenterProng, TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_ICE_SLIDE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_ICE_FLOOR_WEST_LADDER, TundariaTowerIceSlide, ICE_SLIDE_WEST_ROOM_FOOT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_ICE_FLOOR_MIDDLE_LADDER, TundariaTowerIceSlide, ICE_SLIDE_STAIR_ROOM_FOOT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_SLIDE_ICE_FLOOR_EAST_LADDER, TundariaTowerIceSlide, ICE_SLIDE_EAST_ROOM_FOOT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_ENTRANCE, TundariaTowerEntrance,
+                      TUNDARIA_TOWER_ENTRANCE_FROM_TUNDARIA_TOWER_CENTER_PRONG, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_HALL_NORTH_DOORWAY, TundariaTowerCenterProng,
+                      CENTER_PRONG_CRYSTAL_CHAMBER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_LEFT_POOL_DOOR, TundariaTowerCenterProng,
+                      CENTER_PRONG_WEST_ROOM_EAST_END, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_RIGHT_POOL_DOOR, TundariaTowerCenterProng,
+                      CENTER_PRONG_EAST_ROOM_WEST_END, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_PILLARS_SOUTH,
+                      TundariaTowerPillars,
+                      TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_CENTER_PRONG_SOUTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_WEST_ROOM_NORTH_DOORWAY, TundariaTowerCenterProng,
+                      CENTER_PRONG_WEST_CHESTS_FRONT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_WEST_ROOM_EAST_END, TundariaTowerCenterProng,
+                      CENTER_PRONG_LEFT_POOL_DOOR, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_EAST_ROOM_WEST_END, TundariaTowerCenterProng,
+                      CENTER_PRONG_RIGHT_POOL_DOOR, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_EAST_ROOM_NORTH_DOORWAY, TundariaTowerCenterProng,
+                      CENTER_PRONG_EAST_CHESTS_FRONT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_BLACK_ICE,
+                      TundariaTowerBlackIce,
+                      TUNDARIA_TOWER_BLACK_ICE_FROM_TUNDARIA_TOWER_CENTER_PRONG, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_CRYSTAL_CHAMBER, TundariaTowerCenterProng,
+                      CENTER_PRONG_HALL_NORTH_DOORWAY, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_PILLARS_NORTH,
+                      TundariaTowerPillars,
+                      TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_CENTER_PRONG_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_CORRIDOR_MIDDLE_PASSAGE, TundariaTowerCenterProng,
+                      CENTER_PRONG_WEST_CHESTS_BACK, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_CORRIDOR_EAST_PASSAGE, TundariaTowerCenterProng,
+                      CENTER_PRONG_EAST_CHESTS_BACK, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_WEST_CHESTS_BACK, TundariaTowerCenterProng,
+                      CENTER_PRONG_CORRIDOR_MIDDLE_PASSAGE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_WEST_CHESTS_FRONT, TundariaTowerCenterProng,
+                      CENTER_PRONG_WEST_ROOM_NORTH_DOORWAY, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_EAST_CHESTS_BACK, TundariaTowerCenterProng,
+                      CENTER_PRONG_CORRIDOR_EAST_PASSAGE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CENTER_PRONG_EAST_CHESTS_FRONT, TundariaTowerCenterProng,
+                      CENTER_PRONG_EAST_ROOM_NORTH_DOORWAY, EXIT_FLAG_NONE),
+    SCENE_EXITS(TundariaTowerBlackIce),
+    SCENE_EXIT_UNLESS(BLACK_ICE_HALL_WEST_FOOT, TundariaTowerBlackIce, BLACK_ICE_WEST_ROOM_DOORWAY,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_HALL_EAST_FOOT, TundariaTowerBlackIce, BLACK_ICE_EAST_ROOM_DOORWAY,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_WEST_ROOM_DOORWAY, TundariaTowerBlackIce, BLACK_ICE_HALL_WEST_FOOT,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_WEST_ROOM_FOOT, TundariaTowerBlackIce,
+                      BLACK_ICE_ICE_FLOOR_WEST_LADDER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_BLACK_ICE_TO_TUNDARIA_TOWER_REFLUX, TundariaTowerReflux,
+                      TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_BLACK_ICE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_STAIR_ROOM_FOOT, TundariaTowerBlackIce,
+                      BLACK_ICE_ICE_FLOOR_MIDDLE_LADDER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_EAST_ROOM_DOORWAY, TundariaTowerBlackIce, BLACK_ICE_HALL_EAST_FOOT,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_EAST_ROOM_FOOT, TundariaTowerBlackIce,
+                      BLACK_ICE_ICE_FLOOR_EAST_LADDER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_BLACK_ICE_TO_TUNDARIA_TOWER_CENTER_PRONG,
+                      TundariaTowerCenterProng,
+                      TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_BLACK_ICE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_ICE_FLOOR_WEST_LADDER, TundariaTowerBlackIce,
+                      BLACK_ICE_WEST_ROOM_FOOT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_ICE_FLOOR_MIDDLE_LADDER, TundariaTowerBlackIce,
+                      BLACK_ICE_STAIR_ROOM_FOOT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(BLACK_ICE_ICE_FLOOR_EAST_LADDER, TundariaTowerBlackIce,
+                      BLACK_ICE_EAST_ROOM_FOOT, EXIT_FLAG_NONE),
     SCENE_EXITS(TundariaTowerReflux),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTHWEST, TundariaTowerIceColumns, TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_REFLUX_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_SLIDE, TundariaTowerIceSlide, TUNDARIA_TOWER_ICE_SLIDE_FROM_TUNDARIA_TOWER_REFLUX, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTHEAST, TundariaTowerIceColumns, TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_REFLUX_NORTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTH, TundariaTowerIceColumns, TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_REFLUX_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(REFLUX_HALL_SOUTHWEST_FOOT, TundariaTowerReflux, REFLUX_PUZZLE_ROOM_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(REFLUX_PUZZLE_ROOM_DOORWAY, TundariaTowerReflux, REFLUX_HALL_SOUTHWEST_FOOT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTHWEST,
+                      TundariaTowerIceColumns,
+                      TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_REFLUX_NORTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_BLACK_ICE, TundariaTowerBlackIce,
+                      TUNDARIA_TOWER_BLACK_ICE_FROM_TUNDARIA_TOWER_REFLUX, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTHEAST,
+                      TundariaTowerIceColumns,
+                      TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_REFLUX_NORTHEAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTH,
+                      TundariaTowerIceColumns,
+                      TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_REFLUX_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(REFLUX_HALL_SOUTHWEST_FOOT, TundariaTowerReflux, REFLUX_PUZZLE_ROOM_DOORWAY,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(REFLUX_PUZZLE_ROOM_DOORWAY, TundariaTowerReflux, REFLUX_HALL_SOUTHWEST_FOOT,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS(TundariaTowerIceColumns),
-    SCENE_EXIT_UNLESS(ICE_COLUMNS_CHEST_ROOM_FOOT, TundariaTowerIceColumns, ICE_COLUMNS_NORTH_ROOM_EAST_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_NORTHWEST, TundariaTowerReflux, TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_COLUMNS_NORTH_ROOM_EAST_DOORWAY, TundariaTowerIceColumns, ICE_COLUMNS_CHEST_ROOM_FOOT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_COLUMNS_HALL_WEST_DOORWAY, TundariaTowerIceColumns, ICE_COLUMNS_CORRIDOR_SOUTH_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_NORTH, TundariaTowerReflux, TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_NORTHEAST, TundariaTowerReflux, TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH, TundariaTowerPillarPuzzle, TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ICE_COLUMNS_CORRIDOR_SOUTH_DOORWAY, TundariaTowerIceColumns, ICE_COLUMNS_HALL_WEST_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTHWEST, TundariaTowerPillarPuzzle, TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH, TundariaTowerPillarPuzzle, TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_ICE_COLUMNS_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_SOUTH, TundariaTowerReflux, TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_COLUMNS_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXITS(TundariaTowerPillarPuzzle),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTH, TundariaTowerIceColumns, TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST, TundariaTowerIceColumns, TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_BURST_BROOCH_SOUTH, TundariaTowerBurstBrooch, TUNDARIA_TOWER_BURST_BROOCH_FROM_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_CENTER_PRONG_NORTH, TundariaTowerCenterProng, TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_CENTER_PRONG_SOUTH, TundariaTowerCenterProng, TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_BURST_BROOCH_NORTH, TundariaTowerBurstBrooch, TUNDARIA_TOWER_BURST_BROOCH_FROM_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(PILLAR_PUZZLE_MIRROR_ROOM_FOOT, TundariaTowerPillarPuzzle, PILLAR_PUZZLE_CORRIDOR_DOORWAY, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(PILLAR_PUZZLE_CORRIDOR_DOORWAY, TundariaTowerPillarPuzzle, PILLAR_PUZZLE_MIRROR_ROOM_FOOT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_ICE_COLUMNS_SOUTH, TundariaTowerIceColumns, TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(PILLAR_PUZZLE_FROM_SLIDE, TundariaTowerPillarPuzzle, PILLAR_PUZZLE_FROM_SLIDE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ICE_COLUMNS_CHEST_ROOM_FOOT, TundariaTowerIceColumns,
+                      ICE_COLUMNS_NORTH_ROOM_EAST_DOORWAY, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_NORTHWEST,
+                      TundariaTowerReflux,
+                      TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ICE_COLUMNS_NORTH_ROOM_EAST_DOORWAY, TundariaTowerIceColumns,
+                      ICE_COLUMNS_CHEST_ROOM_FOOT, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ICE_COLUMNS_HALL_WEST_DOORWAY, TundariaTowerIceColumns,
+                      ICE_COLUMNS_CORRIDOR_SOUTH_DOORWAY, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_NORTH,
+                      TundariaTowerReflux,
+                      TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_NORTHEAST,
+                      TundariaTowerReflux,
+                      TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTHEAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLARS_NORTH,
+                      TundariaTowerPillars,
+                      TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ICE_COLUMNS_CORRIDOR_SOUTH_DOORWAY, TundariaTowerIceColumns,
+                      ICE_COLUMNS_HALL_WEST_DOORWAY, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLARS_SOUTHWEST,
+                      TundariaTowerPillars,
+                      TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLARS_SOUTH,
+                      TundariaTowerPillars,
+                      TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_ICE_COLUMNS_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_SOUTH,
+                      TundariaTowerReflux,
+                      TUNDARIA_TOWER_REFLUX_FROM_TUNDARIA_TOWER_ICE_COLUMNS_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXITS(TundariaTowerPillars),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTH,
+                      TundariaTowerIceColumns,
+                      TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_PILLARS_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST,
+                      TundariaTowerIceColumns,
+                      TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_PILLARS_SOUTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_BURST_BROOCH_SOUTH,
+                      TundariaTowerBurstBrooch,
+                      TUNDARIA_TOWER_BURST_BROOCH_FROM_TUNDARIA_TOWER_PILLARS_SOUTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_CENTER_PRONG_NORTH,
+                      TundariaTowerCenterProng,
+                      TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_PILLARS_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_CENTER_PRONG_SOUTH,
+                      TundariaTowerCenterProng,
+                      TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_PILLARS_SOUTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_BURST_BROOCH_NORTH,
+                      TundariaTowerBurstBrooch,
+                      TUNDARIA_TOWER_BURST_BROOCH_FROM_TUNDARIA_TOWER_PILLARS_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(PILLARS_MIRROR_ROOM_FOOT, TundariaTowerPillars, PILLARS_CORRIDOR_DOORWAY,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(PILLARS_CORRIDOR_DOORWAY, TundariaTowerPillars, PILLARS_MIRROR_ROOM_FOOT,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_ICE_COLUMNS_SOUTH,
+                      TundariaTowerIceColumns,
+                      TUNDARIA_TOWER_ICE_COLUMNS_FROM_TUNDARIA_TOWER_PILLARS_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(PILLARS_FROM_SLIDE, TundariaTowerPillars, PILLARS_FROM_SLIDE, EXIT_FLAG_NONE),
     SCENE_EXITS(TundariaTowerBurstBrooch),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_BURST_BROOCH_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH, TundariaTowerPillarPuzzle, TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_BURST_BROOCH_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH, TundariaTowerPillarPuzzle, TUNDARIA_TOWER_PILLAR_PUZZLE_FROM_TUNDARIA_TOWER_BURST_BROOCH_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_BURST_BROOCH_TO_TUNDARIA_TOWER_PILLARS_NORTH,
+                      TundariaTowerPillars,
+                      TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TUNDARIA_TOWER_BURST_BROOCH_TO_TUNDARIA_TOWER_PILLARS_SOUTH,
+                      TundariaTowerPillars,
+                      TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_SOUTH,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
 ACTOR_PLACE TundariaTowerCenterProngActorPlacements[] = {
-    {SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_EAST, 2, 2},
+    {SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TundariaTowerIceSlideActorPlacements[] = {
+ACTOR_PLACE TundariaTowerBlackIceActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE TundariaTowerRefluxActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_REFLUX), 7, 424, 0, 536, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_REFLUX), MOVEMENT_TYPE_CLEAR_COLLISION,
+                    424, 0, 536, FACING_WEST, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TundariaTowerIceColumnsActorPlacements[] = {                                             
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},                
-      {SCENE_TABLE_END},                                                       
-  };
+// The ice columns wear the sheet of stakes and pillars (SPRITE_STAKE), whose last animation is the
+// ice pillar; scTundariaTowerSetUpIceColumns picks it.
+ACTOR_PLACE TundariaTowerIceColumnsActorPlacements[] = {
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     3, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     4, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SCENE_TABLE_END},
+};
 
-ACTOR_PLACE TundariaTowerPillarPuzzleActorPlacements[] = {                                             
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 5, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 6, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 7, 0, 0, FACING_SOUTH, 2, 2},                
-      {SCENE_TABLE_END},                                                       
-  };
+ACTOR_PLACE TundariaTowerPillarsActorPlacements[] = {
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     3, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     4, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     5, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     6, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     7, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SCENE_TABLE_END},
+};
 
 ACTOR_PLACE TundariaTowerBurstBroochActorPlacements[] = {
-    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SCENE_TABLE_END},
 };
 
@@ -1932,7 +1664,7 @@ CUE TundariaTowerEntranceCues[] = {
 };
 // clang-format on
 
-CUE  TundariaTowerCenterProngCues[] = {
+CUE TundariaTowerCenterProngCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_ENTRANCE},
     {CUE_EXIT, CENTER_PRONG_HALL_NORTH_DOORWAY, CONDITION_ALWAYS, CENTER_PRONG_HALL_NORTH_DOORWAY},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
@@ -1941,9 +1673,7 @@ CUE  TundariaTowerCenterProngCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      METATILE_BEHAVIOR_TUNDARIA_TOWER_RIGHT_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scTundariaTowerOpenDoor)},
-    {CUE_EXIT,
-     5, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_PILLARS_SOUTH},
     {CUE_EXIT,
      CENTER_PRONG_WEST_ROOM_NORTH_DOORWAY, CONDITION_ALWAYS,
      CENTER_PRONG_WEST_ROOM_NORTH_DOORWAY},
@@ -1954,11 +1684,9 @@ CUE  TundariaTowerCenterProngCues[] = {
      CENTER_PRONG_EAST_ROOM_NORTH_DOORWAY},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      10, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_ICE_SLIDE},
+     TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_BLACK_ICE},
     {CUE_EXIT, CENTER_PRONG_CRYSTAL_CHAMBER, CONDITION_ALWAYS, CENTER_PRONG_CRYSTAL_CHAMBER},
-    {CUE_EXIT,
-     12, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH},
+    {CUE_EXIT, 12, CONDITION_ALWAYS, TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_PILLARS_NORTH},
     {CUE_EXIT,
      CENTER_PRONG_CORRIDOR_MIDDLE_PASSAGE, CONDITION_ALWAYS,
      CENTER_PRONG_CORRIDOR_MIDDLE_PASSAGE},
@@ -1987,25 +1715,25 @@ CUE  TundariaTowerCenterProngCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE TundariaTowerIceSlideCues[] = {
-    {CUE_EXIT, ICE_SLIDE_HALL_WEST_FOOT, CONDITION_ALWAYS, ICE_SLIDE_HALL_WEST_FOOT},
-    {CUE_EXIT, ICE_SLIDE_HALL_EAST_FOOT, CONDITION_ALWAYS, ICE_SLIDE_HALL_EAST_FOOT},
-    {CUE_EXIT, ICE_SLIDE_WEST_ROOM_DOORWAY, CONDITION_ALWAYS, ICE_SLIDE_WEST_ROOM_DOORWAY},
-    {CUE_EXIT, ICE_SLIDE_WEST_ROOM_FOOT, CONDITION_ALWAYS, ICE_SLIDE_WEST_ROOM_FOOT},
+CUE TundariaTowerBlackIceCues[] = {
+    {CUE_EXIT, BLACK_ICE_HALL_WEST_FOOT, CONDITION_ALWAYS, BLACK_ICE_HALL_WEST_FOOT},
+    {CUE_EXIT, BLACK_ICE_HALL_EAST_FOOT, CONDITION_ALWAYS, BLACK_ICE_HALL_EAST_FOOT},
+    {CUE_EXIT, BLACK_ICE_WEST_ROOM_DOORWAY, CONDITION_ALWAYS, BLACK_ICE_WEST_ROOM_DOORWAY},
+    {CUE_EXIT, BLACK_ICE_WEST_ROOM_FOOT, CONDITION_ALWAYS, BLACK_ICE_WEST_ROOM_FOOT},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      5, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_ICE_SLIDE_TO_TUNDARIA_TOWER_REFLUX},
-    {CUE_EXIT, ICE_SLIDE_STAIR_ROOM_FOOT, CONDITION_ALWAYS, ICE_SLIDE_STAIR_ROOM_FOOT},
-    {CUE_EXIT, ICE_SLIDE_EAST_ROOM_DOORWAY, CONDITION_ALWAYS, ICE_SLIDE_EAST_ROOM_DOORWAY},
-    {CUE_EXIT, ICE_SLIDE_EAST_ROOM_FOOT, CONDITION_ALWAYS, ICE_SLIDE_EAST_ROOM_FOOT},
+     TUNDARIA_TOWER_BLACK_ICE_TO_TUNDARIA_TOWER_REFLUX},
+    {CUE_EXIT, BLACK_ICE_STAIR_ROOM_FOOT, CONDITION_ALWAYS, BLACK_ICE_STAIR_ROOM_FOOT},
+    {CUE_EXIT, BLACK_ICE_EAST_ROOM_DOORWAY, CONDITION_ALWAYS, BLACK_ICE_EAST_ROOM_DOORWAY},
+    {CUE_EXIT, BLACK_ICE_EAST_ROOM_FOOT, CONDITION_ALWAYS, BLACK_ICE_EAST_ROOM_FOOT},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      9, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_ICE_SLIDE_TO_TUNDARIA_TOWER_CENTER_PRONG},
-    {CUE_EXIT, ICE_SLIDE_ICE_FLOOR_WEST_LADDER, CONDITION_ALWAYS, ICE_SLIDE_ICE_FLOOR_WEST_LADDER},
+     TUNDARIA_TOWER_BLACK_ICE_TO_TUNDARIA_TOWER_CENTER_PRONG},
+    {CUE_EXIT, BLACK_ICE_ICE_FLOOR_WEST_LADDER, CONDITION_ALWAYS, BLACK_ICE_ICE_FLOOR_WEST_LADDER},
     {CUE_EXIT,
-     ICE_SLIDE_ICE_FLOOR_MIDDLE_LADDER, CONDITION_ALWAYS,
-     ICE_SLIDE_ICE_FLOOR_MIDDLE_LADDER},
-    {CUE_EXIT, ICE_SLIDE_ICE_FLOOR_EAST_LADDER, CONDITION_ALWAYS, ICE_SLIDE_ICE_FLOOR_EAST_LADDER},
+     BLACK_ICE_ICE_FLOOR_MIDDLE_LADDER, CONDITION_ALWAYS,
+     BLACK_ICE_ICE_FLOOR_MIDDLE_LADDER},
+    {CUE_EXIT, BLACK_ICE_ICE_FLOOR_EAST_LADDER, CONDITION_ALWAYS, BLACK_ICE_ICE_FLOOR_EAST_LADDER},
     {CUE_STEP,
      METATILE_BEHAVIOR_TUNDARIA_TOWER_ICE, CONDITION_ALWAYS,
      SCRIPT_REF(scTundariaTowerSlideOnIce)},
@@ -2018,7 +1746,7 @@ CUE TundariaTowerRefluxCues[] = {
      TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTHWEST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      2, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_SLIDE},
+     TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_BLACK_ICE},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      3, CONDITION_ALWAYS,
      TUNDARIA_TOWER_REFLUX_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTHEAST},
@@ -2054,18 +1782,14 @@ CUE TundariaTowerIceColumnsCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      6, CONDITION_ALWAYS,
      TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_NORTHEAST},
-    {CUE_EXIT,
-     7, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_NORTH},
+    {CUE_EXIT, 7, CONDITION_ALWAYS, TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLARS_NORTH},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      ICE_COLUMNS_CORRIDOR_SOUTH_DOORWAY, CONDITION_ALWAYS,
      ICE_COLUMNS_CORRIDOR_SOUTH_DOORWAY},
-    {CUE_EXIT,
-     9, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTHWEST},
+    {CUE_EXIT, 9, CONDITION_ALWAYS, TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLARS_SOUTHWEST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      10, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH},
+     TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_PILLARS_SOUTH},
     {CUE_STEP,
      METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_TOP, CONDITION_ALWAYS,
      SCRIPT_REF(scTundariaTowerJumpDownSlide)},
@@ -2090,31 +1814,21 @@ CUE TundariaTowerIceColumnsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE TundariaTowerPillarPuzzleCues[] = {
-    {CUE_EXIT,
-     1, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTH},
-    {CUE_EXIT,
-     2, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST},
-    {CUE_EXIT,
-     3, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_BURST_BROOCH_SOUTH},
-    {CUE_EXIT,
-     4, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_CENTER_PRONG_NORTH},
-    {CUE_EXIT,
-     5, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_CENTER_PRONG_SOUTH},
-    {CUE_EXIT, PILLAR_PUZZLE_MIRROR_ROOM_FOOT, CONDITION_ALWAYS, PILLAR_PUZZLE_MIRROR_ROOM_FOOT},
-    {CUE_EXIT, PILLAR_PUZZLE_CORRIDOR_DOORWAY, CONDITION_ALWAYS, PILLAR_PUZZLE_CORRIDOR_DOORWAY},
+CUE TundariaTowerPillarsCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_ICE_COLUMNS_NORTH},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST},
+    {CUE_EXIT, 3, CONDITION_ALWAYS, TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_BURST_BROOCH_SOUTH},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_CENTER_PRONG_NORTH},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_CENTER_PRONG_SOUTH},
+    {CUE_EXIT, PILLARS_MIRROR_ROOM_FOOT, CONDITION_ALWAYS, PILLARS_MIRROR_ROOM_FOOT},
+    {CUE_EXIT, PILLARS_CORRIDOR_DOORWAY, CONDITION_ALWAYS, PILLARS_CORRIDOR_DOORWAY},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      9, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_PILLAR_PUZZLE_TO_TUNDARIA_TOWER_ICE_COLUMNS_SOUTH},
-    {CUE_EXIT, PILLAR_PUZZLE_SLIDE_HOLE, CONDITION_ALWAYS, PILLAR_PUZZLE_FROM_SLIDE},
+     TUNDARIA_TOWER_PILLARS_TO_TUNDARIA_TOWER_ICE_COLUMNS_SOUTH},
+    {CUE_EXIT, PILLARS_SLIDE_HOLE, CONDITION_ALWAYS, PILLARS_FROM_SLIDE},
     {CUE_STEP,
-     METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_END, CONDITION_ALWAYS,
-     SCRIPT_REF(scTundariaTowerStopSliding)},
+     METATILE_BEHAVIOR_TUNDARIA_TOWER_PAST_HIDDEN_WAY, CONDITION_ALWAYS,
+     SCRIPT_REF(scTundariaTowerLeaveHiddenWay)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      ACTOR_FIRST_ICE_COLUMN, FLAG_ICE_COLUMN_POUNDED,
      SCRIPT_REF(scTundariaTowerPoundIceColumn)},
@@ -2130,7 +1844,7 @@ CUE TundariaTowerPillarPuzzleCues[] = {
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTundariaTowerSetDownPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_FIRST),
      ACTOR_FIRST_SLIDING_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scTundariaTowerResolveBeforePsynergy)},
+     SCRIPT_REF(scTundariaTowerEndLastingPsynergy)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_FIRST_SLIDING_PILLAR, CONDITION_ALWAYS,
      SCRIPT_REF(scTundariaTowerStartPillarMove)},
@@ -2151,7 +1865,7 @@ CUE TundariaTowerPillarPuzzleCues[] = {
      SCRIPT_REF(scTundariaTowerSetDownPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_FIRST),
      ACTOR_SECOND_SLIDING_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scTundariaTowerResolveBeforePsynergy)},
+     SCRIPT_REF(scTundariaTowerEndLastingPsynergy)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_SECOND_SLIDING_PILLAR, CONDITION_ALWAYS,
      SCRIPT_REF(scTundariaTowerStartPillarMove)},
@@ -2166,7 +1880,7 @@ CUE TundariaTowerPillarPuzzleCues[] = {
      SCRIPT_REF(scTundariaTowerEndRevealHiddenWay)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_FIRST),
      METATILE_BEHAVIOR_TUNDARIA_TOWER_ICY_WALL, CONDITION_ALWAYS,
-     SCRIPT_REF(scTundariaTowerResolveBeforePsynergy)},
+     SCRIPT_REF(scTundariaTowerEndLastingPsynergy)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
      METATILE_BEHAVIOR_TUNDARIA_TOWER_ICY_WALL, FLAG_MIRROR_WALL_BURST,
      SCRIPT_REF(scTundariaTowerBurstMirrorWall)},
@@ -2174,9 +1888,7 @@ CUE TundariaTowerPillarPuzzleCues[] = {
 };
 
 CUE TundariaTowerBurstBroochCues[] = {
-    {CUE_EXIT,
-     2, CONDITION_ALWAYS,
-     TUNDARIA_TOWER_BURST_BROOCH_TO_TUNDARIA_TOWER_PILLAR_PUZZLE_SOUTH},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, TUNDARIA_TOWER_BURST_BROOCH_TO_TUNDARIA_TOWER_PILLARS_SOUTH},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_BROOCH_ROOM_PILLAR, CONDITION_ALWAYS,
      SCRIPT_REF(scTundariaTowerStartPillarMove)},

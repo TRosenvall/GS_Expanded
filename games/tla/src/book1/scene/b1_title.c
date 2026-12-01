@@ -10,8 +10,8 @@
 
 #include "book1/prelude.h"
 #include "game/game.h"
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "field/script_inline.h"
 #include "book1/scene_ids.h"
 #include "b1_world.h"
@@ -32,11 +32,8 @@ Sint32 scB1TitlePaletteFadeClampShiftedChannel(Sint32 value);
 #define B1TitlePromptTiles ((Uint8 *)0)
 
 // The Broken Seal's names the intro uses that this engine spells otherwise or lacks.
-typedef struct OAM_WORDS
-{
-    volatile Uint32 attr01; // attr0 | attr1 << 16
-    volatile Uint32 attr2;  // attr2 | affine value << 16
-} OAM_WORDS;
+// The credits' picture decoder, the engine's own, which The Broken Seal's credits copy to RAM.
+extern const Uint8 mnCreditsDecodeBackgroundCode[];
 #define OBJ_Y_RANGE              256
 #define RamMapGridMetatileBuffer RamMapMetatileBuffer
 #define OFFSCREEN_TILE           511

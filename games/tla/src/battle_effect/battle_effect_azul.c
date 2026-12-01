@@ -1,5 +1,5 @@
-// The Azul summon, the effect steps under gravity and the projection of effect positions onto the
-// screen. Part of battle_effect.c.
+// The summon Azul: a sea serpent that shatters the battlefield, closes the foes in a sphere of
+// water and bursts it over them. Part of battle_effect.c.
 
 struct MESH_TRIANGLE;
 struct STRIP_QUAD;
@@ -28,10 +28,12 @@ typedef struct AZUL_FACE
 #define AZUL_SHATTER_TICK         10
 #define AZUL_BUBBLES_TICK         16
 #define AZUL_SWIM_TICK            54
-#define AZUL_SPHERE_TICK          78  // the sphere is built; it shows two ticks on
+// The sphere is built; it shows two ticks on.
+#define AZUL_SPHERE_TICK          78
 #define AZUL_DART_TICK            138
 #define AZUL_SWIRL_TICK           152
-#define AZUL_DEEPEN_TICK          160 // the water deepens again
+// The water deepens again.
+#define AZUL_DEEPEN_TICK          160
 #define AZUL_RISE_TICK            168
 #define AZUL_BURST_TICK           186
 #define AZUL_DAMAGE_TICK          214
@@ -42,6 +44,12 @@ typedef struct AZUL_FACE
 #define AZUL_BODY_SEGMENT         5
 #define AZUL_BODY_COPIES          16
 #define AZUL_OBJECTS              (AZUL_SERPENT_OBJECTS + AZUL_BODY_COPIES)
+// The serpent's first sprites, which alone show as it swims in and circles the foes.
+#define AZUL_SWIMMING_OBJECTS     8
+// Its last three, pictures 9 to 11 of the serpent's sheet, a last coil and two fins of its tail,
+// which Azul never shows: upright they are moved a screen's height off the battle view, and the
+// swim leaves them out.
+#define AZUL_TAIL_OBJECT          9
 #define AZUL_PARTS                31
 // A shard's points in AzulPartPoints: its middle, then its four corners.
 #define AZUL_PART_POINTS          5
@@ -77,8 +85,9 @@ typedef struct AZUL_FACE
 #define AZUL_BUBBLE_DELAY         32
 // The water behind the foes: the backdrop's colour on each line of the battle view, its top line
 // these levels of blue, green and red (cyan, the brighter levels held at the brightest), each
-// channel a level darker every so many lines down. The water deepens a level every 8 ticks to
-// AZUL_WATER_DEPTH, and from tick 160 a level every 4 ticks to AZUL_WATER_DEEPEST.
+// channel a level darker every so many lines down. The water deepens a level every 8 ticks for
+// AZUL_WATER_DEPTH ticks of 8, and from tick 160 a level every 4 ticks from AZUL_WATER_DEPTH to
+// AZUL_WATER_DEEPEST.
 #define AZUL_WATER_BLUE           40
 #define AZUL_WATER_GREEN          32
 #define AZUL_WATER_RED            16
@@ -104,11 +113,11 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     Uint8               *sprites;
     DRAW_RECTANGLE       alternateBlit;
     DRAW_RECTANGLE       blit;
-    Sint32               frame;
+    Sint32               tick;
     BATTLE_STATE        *battle;
-    POINT2_D             base;
-    POINT2_D             pos;
-    POINT2_D             velocity;
+    VECTOR2              base;
+    VECTOR2              pos;
+    VECTOR2              velocity;
     MODEL_VERTEX        *meshVertices;
     AZUL_FACE           *faces;
     Uint8               *sphere;
@@ -116,10 +125,10 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     Sint32               i;
     Sint32               j;
     Sint32               k;
-    Sint32               n; // a byte along a line of the background, then a shard
-    Uint32               shatterFrame;
-    Uint32               sphereFrame;
-    FIXED                place[4];
+    Sint32               n;        // a byte along a line of the background, then a shard
+    Uint32               shatterTick;
+    Uint32               sphereTick;
+    FIXED                place[4]; // a sprite's x, height, y and ground
     MODEL_TEXTURE        texture;
     MODEL_TEXTURE        scratchTexture;
     PARTICLE            *particle;
@@ -197,15 +206,15 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     // The wisps are turned a quarter as they are copied: each row of a picture in WispSheet becomes
     // a column of its wisp, from the bottom up.
     wispBottom = AZUL_WISPS + (AZUL_WISP_HEIGHT - 1) * AZUL_WISP_WIDTH;
-    for (frame = 0; frame != AZUL_TICKS; frame++)
+    for (tick = 0; tick != AZUL_TICKS; tick++)
     {
         // A or B skips to the burst in a white flash.
-        if ((PerWork.repeat & (KEY_A | KEY_B)) && frame >= AZUL_BUBBLES_TICK
-            && frame < AZUL_BURST_TICK)
+        if ((PerWork.repeat & (KEY_A | KEY_B)) && tick >= AZUL_BUBBLES_TICK
+            && tick < AZUL_BURST_TICK)
         {
             syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             EFFECT_PRESENT_CANVAS(state);
-            frame        = AZUL_BURST_TICK;
+            tick         = AZUL_BURST_TICK;
             REG_BLDALPHA = EFFECT_BLEND_ADD;
             for (i = 0; i != AZUL_OBJECTS; i++)
             {
@@ -213,26 +222,29 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // The battlefield's colours come up from dark over the first ticks.
-        if (frame <= 8)
+        if (tick <= 8)
         {
-            Sint32 fade = 24 - frame * 3;
+            Sint32 fade = 24 - tick * 3;
 
             btColorBufferScaleStub(battle->palette,
                                    (void *)&BG_PLTT_COLOR(6, 0),
                                    toFIXED(1) - fade * BACKGROUND_LEVEL_STEP,
                                    BATTLE_BACKGROUND_COLORS);
         }
-        if (frame == AZUL_BURST_TICK)
+        if (tick == AZUL_BURST_TICK)
         {
             base.x     = toFIXED(48);
-            base.y     = toFIXED(66.00005);
+            // Where the rise has brought the serpent by now, 60 once this tick's step is taken,
+            // so that a skip to the burst finds it there too; the 3/65536 of a pixel more is a
+            // fraction its whole-pixel steps never carry into the pixel it is drawn at.
+            base.y     = toFIXED(66) + 3;
             velocity.x = 0;
             velocity.y = -toFIXED(6);
         }
-        if (frame == 0)
+        if (tick == 0)
         {
             REG_BLDALPHA = BLEND_ALPHA(16, 0);
-            EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, frame);
+            EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, tick);
             for (i = 0; i != AZUL_OBJECTS; i++)
             {
                 ((SPR *)state->sprites[i])->rotation = TRIG_TURN * 3 / 4;
@@ -281,15 +293,15 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         }
         // The canvas fades in over the shattering.
-        shatterFrame = frame - AZUL_SHATTER_TICK;
-        if (shatterFrame <= BLEND_WEIGHT_MAX)
+        shatterTick = tick - AZUL_SHATTER_TICK;
+        if (shatterTick <= BLEND_WEIGHT_MAX)
         {
-            REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, shatterFrame);
+            REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, shatterTick);
         }
         // Bubbles rise round the foes for 64 ticks.
-        if ((Uint32)(frame - AZUL_BUBBLES_TICK) <= 63)
+        if ((Uint32)(tick - AZUL_BUBBLES_TICK) <= 63)
         {
-            if (frame == AZUL_BUBBLES_TICK)
+            if (tick == AZUL_BUBBLES_TICK)
             {
                 Sint32 mask;
 
@@ -312,7 +324,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             {
                 if (particle->variant >= 0)
                 {
-                    FIXED sway = sySin(frame * (TRIG_TURN / 64) + i * AZUL_BUBBLE_PHASE_STEP);
+                    FIXED sway = sySin(tick * (TRIG_TURN / 64) + i * AZUL_BUBBLE_PHASE_STEP);
 
                     blit(canvas,
                          state->sheet + AZUL_BUBBLE,
@@ -326,14 +338,14 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // The water behind the foes deepens.
-        if (frame <= 95 || (Uint32)(frame - AZUL_DEEPEN_TICK) <= 31)
+        if (tick < AZUL_WATER_DEPTH * 8 || (Uint32)(tick - AZUL_DEEPEN_TICK) <= 31)
         {
             Uint16 *c     = state->backdropLines;
-            Sint32  level = frame / 8;
+            Sint32  level = tick / 8;
 
-            if (frame >= AZUL_DEEPEN_TICK)
+            if (tick >= AZUL_DEEPEN_TICK)
             {
-                level = (frame - AZUL_DEEPEN_TICK) / 4 + AZUL_WATER_DEPTH;
+                level = (tick - AZUL_DEEPEN_TICK) / 4 + AZUL_WATER_DEPTH;
                 if (level > AZUL_WATER_DEEPEST)
                 {
                     level = AZUL_WATER_DEEPEST;
@@ -386,13 +398,13 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // DEAD: tick never falls below 0; the ROM keeps the compare and branch.
-        if (frame >= 0)
+        if (tick >= 0)
         {
             base.x += velocity.x;
             base.y += velocity.y;
         }
         // The serpent rises from below and lifts the foes.
-        if (frame == AZUL_RISE_TICK)
+        if (tick == AZUL_RISE_TICK)
         {
             base.x     = toFIXED(48);
             base.y     = toFIXED(168);
@@ -410,26 +422,26 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 actor->verticalMotionStrength = 0;
             }
         }
-        if (frame == AZUL_BURST_TICK)
+        if (tick == AZUL_BURST_TICK)
         {
             velocity.y = -toFIXED(16);
         }
         // The serpent upright, plunging and then rising.
-        if ((frame < AZUL_SWIM_TICK || frame >= AZUL_RISE_TICK) && frame < AZUL_DAMAGE_TICK)
+        if ((tick < AZUL_SWIM_TICK || tick >= AZUL_RISE_TICK) && tick < AZUL_DAMAGE_TICK)
         {
             place[3] = 0;
             place[1] = toFIXED(255);
-            if (frame >= AZUL_RISE_TICK)
+            if (tick >= AZUL_RISE_TICK)
             {
                 pos.y -= toFIXED(6);
             }
-            if (frame < AZUL_SWIM_TICK)
+            if (tick < AZUL_SWIM_TICK)
             {
                 for (i = 0; i != AZUL_SERPENT_OBJECTS; i++)
                 {
                     place[0] = toFIXED(40 - AzulObjectX[i]) + base.x;
                     place[2] = toFIXED(128 - AzulObjectZ[i] * 31 / 32) + base.y;
-                    if (i > 8)
+                    if (i >= AZUL_TAIL_OBJECT)
                     {
                         place[2] += -toFIXED(240);
                     }
@@ -456,7 +468,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 {
                     place[0] = toFIXED(AzulObjectX[i]) + base.x;
                     place[2] = toFIXED(AzulObjectZ[i]) + base.y;
-                    if (i > 8)
+                    if (i >= AZUL_TAIL_OBJECT)
                     {
                         place[2] += toFIXED(256);
                     }
@@ -481,13 +493,13 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        else if (frame >= AZUL_SWIM_TICK && frame < AZUL_RISE_TICK)
+        else if (tick >= AZUL_SWIM_TICK && tick < AZUL_RISE_TICK)
         {
             // The serpent swims in from the right and circles, then darts off.
             Sint32 x;
             Sint32 y;
 
-            if (frame == AZUL_SWIM_TICK)
+            if (tick == AZUL_SWIM_TICK)
             {
                 for (i = 0; i != AZUL_OBJECTS; i++)
                 {
@@ -498,7 +510,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 velocity.x = -toFIXED(6);
                 velocity.y = 0;
             }
-            if (frame == AZUL_DART_TICK)
+            if (tick == AZUL_DART_TICK)
             {
                 velocity.x = toFIXED(8);
             }
@@ -506,19 +518,19 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             place[1]   = toFIXED(255);
             velocity.x = velocity.x * 56 / DAMPING_SCALE;
             velocity.y = velocity.y * 56 / DAMPING_SCALE;
-            if (frame < AZUL_DART_TICK)
+            if (tick < AZUL_DART_TICK)
             {
-                pos.x = (sySin(frame << 9) << 4) + base.x;
+                pos.x = (sySin(tick << 9) << 4) + base.x;
                 x     = pos.x;
-                pos.y = (syCos(frame << 9) << 3) + base.y;
+                pos.y = (syCos(tick << 9) << 3) + base.y;
                 y     = pos.y;
             }
             else
             {
-                x = base.x + (sySin(frame << 9) << 4);
-                y = (syCos(frame << 9) << 3) + base.y;
+                x = base.x + (sySin(tick << 9) << 4);
+                y = (syCos(tick << 9) << 3) + base.y;
             }
-            for (i = 0; i != 8; i++)
+            for (i = 0; i != AZUL_SWIMMING_OBJECTS; i++)
             {
                 place[0] = toFIXED(AzulLateObjectX[i]) + x;
                 place[2] = toFIXED(AzulLateObjectZ[i]) + y;
@@ -527,34 +539,34 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // The sphere drifts left as the serpent darts off, then back.
-        if ((Uint32)(frame - AZUL_DART_TICK) <= 29)
+        if ((Uint32)(tick - AZUL_DART_TICK) < AZUL_RISE_TICK - AZUL_DART_TICK)
         {
             Sint32 drift = -toFIXED(2);
 
-            if (frame >= AZUL_SWIRL_TICK)
+            if (tick >= AZUL_SWIRL_TICK)
             {
-                drift = frame * (toFIXED(1) / 8) - toFIXED(21);
+                drift = tick * (toFIXED(1) / 8) - toFIXED(21);
             }
             pos.x = pos.x + drift;
         }
-        if (frame == AZUL_SPHERE_TICK)
+        if (tick == AZUL_SPHERE_TICK)
         {
             sySoundPlayStub(SE_SPIN);
         }
-        if (frame == AZUL_DART_TICK)
+        if (tick == AZUL_DART_TICK)
         {
             sySoundPlayStub(SE_LAUNCH);
         }
-        if (frame == AZUL_SWIRL_TICK)
+        if (tick == AZUL_SWIRL_TICK)
         {
             sySoundPlayStub(SE_WAVE_HIGH);
         }
-        if (frame == 7)
+        if (tick == 7)
         {
             sySoundPlayStub(SE_POWER_UP);
         }
         // The battlefield shatters into shards.
-        if (frame == AZUL_SHATTER_TICK)
+        if (tick == AZUL_SHATTER_TICK)
         {
             const Uint8 *piece;
 
@@ -589,7 +601,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                                 IO_WRITE_HALFWORD);
         }
         // The foes are tinted blue and float up at the shattering, and stand again at the burst.
-        if (frame == AZUL_SHATTER_TICK || frame == AZUL_BURST_TICK)
+        if (tick == AZUL_SHATTER_TICK || tick == AZUL_BURST_TICK)
         {
             for (i = 0; i != args->targetCount; i++)
             {
@@ -597,11 +609,11 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 MOTION_OBJECT *actor = slot->object;
                 void          *record;
 
-                if (frame == AZUL_BURST_TICK)
+                if (tick == AZUL_BURST_TICK)
                 {
                     btObjectDestroySpritesStub(args->targets[i]);
                 }
-                if (frame == AZUL_SHATTER_TICK)
+                if (tick == AZUL_SHATTER_TICK)
                 {
                     for (j = 0; (record = btActorGetSpriteStub(slot->object, j)) != 0; j++)
                     {
@@ -614,13 +626,13 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                     actor->verticalMotionStrength = 0;
                 }
             }
-            if (frame == AZUL_BURST_TICK)
+            if (tick == AZUL_BURST_TICK)
             {
                 args->targets[args->targetCount] = BATTLE_UNIT_LIST_END;
                 btObjectSpawnObjectsForListStub(args->targets, 0, 0);
             }
         }
-        if (frame >= AZUL_SHATTER_TICK)
+        if (tick >= AZUL_SHATTER_TICK)
         {
             for (i = 0; i != args->targetCount; i++)
             {
@@ -630,7 +642,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // The shards tumble away until the serpent swims in.
-        if (shatterFrame <= 43)
+        if (shatterTick < AZUL_SWIM_TICK - AZUL_SHATTER_TICK)
         {
             vertices          = syHeapAllocateEWRAM(32);
             model             = btRenderAllocateModelList(1);
@@ -669,7 +681,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 }
                 btRenderTransformVertices(&meshVertices[i * 4], vertices, 4);
                 btParticleAdvanceWithGravity3D(particle, 62, 0);
-                if (frame >= (8 - i) * 2 + 16)
+                if (tick >= (8 - i) * 2 + 16)
                 {
                     particle->velocityY += -toFIXED(1) / 2;
                 }
@@ -679,7 +691,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             syHeapRelease(vertices);
         }
         // The sphere's rings, and the foam, rune and ring textures.
-        if (frame == AZUL_SPHERE_TICK)
+        if (tick == AZUL_SPHERE_TICK)
         {
             Sint32 angle;
             Sint32 offset;
@@ -731,14 +743,14 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 RESOURCE_FIRE_RING_TEXTURE, RamMapMetatileBuffer + AZUL_TEXTURES, 0, 0);
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
         }
-        if (frame == AZUL_SWIRL_TICK)
+        if (tick == AZUL_SWIRL_TICK)
         {
             btResourceLoadAndDecompress(
                 RESOURCE_SWIRL_TEXTURE, RamMapMetatileBuffer + AZUL_TEXTURES, 0, 0);
         }
         // The water sphere grows round the foes.
-        sphereFrame = frame - (AZUL_SPHERE_TICK + 2);
-        if (sphereFrame <= 107)
+        sphereTick = tick - (AZUL_SPHERE_TICK + 2);
+        if (sphereTick <= AZUL_BURST_TICK - AZUL_SPHERE_TICK - 1)
         {
             Sint32 scale;
             Sint32 shade;
@@ -746,7 +758,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
 
             REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
             // Foam streams up beside the rising serpent.
-            if ((Uint32)(frame - AZUL_RISE_TICK) <= 17)
+            if ((Uint32)(tick - AZUL_RISE_TICK) < AZUL_BURST_TICK - AZUL_RISE_TICK)
             {
                 Sint32 y;
                 Sint32 wisp;
@@ -761,7 +773,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 y             = (FIXEDtoINT(base.y)) - 32;
                 width         = AZUL_WISP_WIDTH;
                 height        = AZUL_WISP_HEIGHT;
-                wisp          = frame;
+                wisp          = tick;
                 for (; i != 2; i++, wisp += 3)
                 {
                     Uint8 *cells = state->sheet + AZUL_WISPS
@@ -772,10 +784,10 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 }
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
-            if (frame < AZUL_BURST_TICK)
+            if (tick < AZUL_BURST_TICK)
             {
                 model = btRenderAllocateModelList(1);
-                scale = sphereFrame * 3 << 8;
+                scale = sphereTick * 3 << 8;
                 shade = 0;
                 if (scale > toFIXED(1))
                 {
@@ -795,14 +807,17 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 syTranslate(pos.x / 2 - toFIXED(68), pos.y - toFIXED(80), 0);
                 syScale(scale, scale * 2, scale);
                 syTranslate(-toFIXED(40), 0, 0);
-                syRotX(frame * (TRIG_TURN / 64));
-                syRotY(frame * (TRIG_TURN / 64));
+                syRotX(tick * (TRIG_TURN / 64));
+                syRotY(tick * (TRIG_TURN / 64));
                 btRenderTransformVertices(sphere, meshVertices, 256);
                 btRenderDrawModelList(model);
-                if (frame >= AZUL_DART_TICK)
+                // As the serpent darts off, a blue ring (FireRingTexture, seen edge on) widens
+                // beside the sphere: at full colour for six ticks, then fading 10 levels a tick
+                // until it is gone.
+                if (tick >= AZUL_DART_TICK)
                 {
-                    shade = 1444 - frame * 10;
-                    size  = frame * (toFIXED(1) / 8) + -toFIXED(17);
+                    shade = AZUL_DART_TICK * 10 - MODEL_SHADE_INVISIBLE - tick * 10;
+                    size  = tick * (toFIXED(1) / 8) + -toFIXED(17);
 
                     if (shade > 0)
                     {
@@ -823,11 +838,11 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                         btRenderDrawModelList(model);
                     }
                 }
-                if (frame >= AZUL_SWIRL_TICK)
+                if (tick >= AZUL_SWIRL_TICK)
                 {
                     state->shakeFrame        = 2;
                     shade                    = 0;
-                    size                     = frame * (toFIXED(1) / 8) + -toFIXED(19);
+                    size                     = tick * (toFIXED(1) / 8) + -toFIXED(19);
                     scratchTexture.logWidth  = 6;
                     scratchTexture.logHeight = 6;
                     scratchTexture.pixels    = RamMapMetatileBuffer + AZUL_TEXTURES;
@@ -836,7 +851,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                     syInitMatrix();
                     syTranslate(-toFIXED(16), pos.y - toFIXED(80), 0);
                     syScale(size >> 1, size, size >> 1);
-                    syRotZ(frame * (TRIG_TURN / 32));
+                    syRotZ(tick * (TRIG_TURN / 32));
                     btRenderTransformVertices(BattleEffectSquareCorners, meshVertices, 4);
                     btRenderDrawModelList(model);
                 }
@@ -844,9 +859,9 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // The sphere bursts into drops that fall and bounce.
-        if (frame >= AZUL_BURST_TICK)
+        if (tick >= AZUL_BURST_TICK)
         {
-            if (frame == AZUL_BURST_TICK)
+            if (tick == AZUL_BURST_TICK)
             {
                 PARTICLE *drop = (PARTICLE *)MapGridMetatileBuffer;
 
@@ -886,7 +901,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 particle->variant--;
             }
         }
-        if (frame == AZUL_BURST_TICK)
+        if (tick == AZUL_BURST_TICK)
         {
             btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKEN_TICKS);
             syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -898,11 +913,11 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             sySoundPlayStub(SE_CRASH);
             state->shakeFrame = 16;
         }
-        if (frame == AZUL_DAMAGE_TICK)
+        if (tick == AZUL_DAMAGE_TICK)
         {
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }
-        if (frame >= AZUL_BURST_TICK)
+        if (tick >= AZUL_BURST_TICK)
         {
             btCameraShake(8, 8);
         }
@@ -910,7 +925,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         {
             btCameraShake(2, 2);
         }
-        if (frame >= AZUL_BURST_TICK)
+        if (tick >= AZUL_BURST_TICK)
         {
             btEffectCountDownBattlerTints();
         }
@@ -924,82 +939,6 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     }
     btEffectEndCanvasLayer();
-}
-
-// Unused: moves a particle one tick in three dimensions, as btParticleAdvanceWithGravity3D does,
-// which the effects call; nothing calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *step, Sint32 damping, Sint32 gravity)
-{
-    Sint32 vx  = step->velocityX;
-    Sint32 vy  = step->velocityY;
-    Sint32 vz  = step->velocityZ;
-
-    step->x   += vx;
-    step->y   += vy;
-    step->z   += vz;
-    SET_VELOCITY(step,
-                 vx * damping / DAMPING_SCALE,
-                 (vy + gravity) * damping / DAMPING_SCALE,
-                 vz * damping / DAMPING_SCALE);
-}
-
-// Unused: moves a particle one tick on the screen, as btParticleAdvanceWithGravity2D does; nothing
-// calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *step, Sint32 damping, Sint32 gravity)
-{
-    Sint32 x         = step->x;
-    Sint32 vx        = step->velocityX;
-    Sint32 vy        = step->velocityY;
-
-    step->x          = x + vx;
-    step->y         += vy;
-    step->velocityX  = vx * damping / DAMPING_SCALE;
-    step->velocityY  = (vy + gravity) * damping / DAMPING_SCALE;
-}
-
-// Projects a 16.16 point onto the screen through the current transform, 16 pixels higher; returns
-// syConvert3Dto2D's result.
-Sint32 btEffectPosProjectPoint(const void *point, SCREEN_POINT *pos)
-{
-    Sint32 result  = syConvert3Dto2D(point, syScreenPointCoordinates(pos));
-    pos->y        -= 16;
-    return result;
-}
-
-// Projects a unit's sprite onto the screen, raised by half its height, 16 pixels higher.
-void btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos)
-{
-    btUnitProjectToScreen(id, syScreenPointCoordinates(pos));
-    pos->y -= 16;
-}
-
-// Projects a unit's place onto the screen at its scale, 16 pixels higher.
-void btEffectPosProjectScaledBattler(Sint32 id, SCREEN_POINT *pos)
-{
-    btMotionProjectScaledPosStub(id, syScreenPointCoordinates(pos));
-    pos->y -= 16;
-}
-
-// Projects a unit's place onto the screen, 16 pixels higher.
-void btEffectPosProjectBattler(Sint32 id, SCREEN_POINT *pos)
-{
-    btMotionProjectPosStub(id, syScreenPointCoordinates(pos));
-    pos->y -= 16;
-}
-
-// Midpoint between the first and last targets.
-void btEffectGetTargetsMidpoint(SCREEN_POINT *pos)
-{
-    BATTLE_EFFECT_STATE *state;
-    SCREEN_POINT         first;
-    SCREEN_POINT         last;
-
-    state = RamHeapSlots->battleEffect;
-    btEffectPosProjectBattler(state->args->targets[0], &first);
-    btEffectPosProjectBattler(state->args->targets[state->args->targetCount - 1], &last);
-    pos->x     = first.x + (last.x - first.x) / 2;
-    pos->y     = first.y;
-    pos->depth = first.depth;
 }
 
 #undef CLAMP_Y
@@ -1018,6 +957,8 @@ void btEffectGetTargetsMidpoint(SCREEN_POINT *pos)
 #undef AZUL_BODY_SEGMENT
 #undef AZUL_BODY_COPIES
 #undef AZUL_OBJECTS
+#undef AZUL_SWIMMING_OBJECTS
+#undef AZUL_TAIL_OBJECT
 #undef AZUL_PARTS
 #undef AZUL_PART_POINTS
 #undef AZUL_SHATTER_CENTER

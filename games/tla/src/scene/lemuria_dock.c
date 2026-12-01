@@ -23,15 +23,14 @@ enum
     METATILE_BEHAVIOR_GANGPLANK = 21
 };
 
-extern Uint8                       MsgAreWeSetting[];
-extern Sint32                      LemuriaDockExits[];
-extern Sint32                      LemuriaDockExitsToOtherWayIn[];
-extern MAP_GRID_METATILE_ANIMATION LemuriaDockCabinDoor;
-
-void scLemuriaDockEnterDoor(const MAP_GRID_METATILE_ANIMATION *door, Sint32 exit, Sint32 mode);
-void scLemuriaDockCyclePalette(void);
-
+extern Uint8          MsgAreWeSetting[];
+extern Sint32         LemuriaDockExits[];
+extern Sint32         LemuriaDockExitsToOtherWayIn[];
+extern MAP_EDIT       LemuriaDockCabinDoor;
 extern Uint16         LemuriaDockCabinDoorOpening[];
+
+void                  scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode);
+void                  scLemuriaDockCyclePalette(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -97,7 +96,8 @@ void scLemuriaDockMoveKraden(void)
     }
 }
 
-// Kraden asks whether the party is ready to sail; yes sets sail.
+// Kraden asks whether the party is ready to sail (to Mind Read he starts and turns to the leader
+// first). At yes the leader walks up beside him and the party sets sail.
 void scLemuriaDockAskSettingOff(void)
 {
     MAIN_ROUTINE_STATE *party;
@@ -135,6 +135,7 @@ void scLemuriaDockAskSettingOff(void)
         fdActorFaceDirectionAndWait(id, FACING_EAST);
         fdScriptWait(10);
 
+        // From here the player steers the ship.
         MainRoutineStateWork.ownerOverride = 1;
         syImportScriptSetExitRequest(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH);
     }
@@ -149,7 +150,7 @@ void scLemuriaDockAskSettingOff(void)
 
 // The door opens and the leader walks in through it, lined up with it first (`mode` 0) or straight
 // ahead (`mode` 1), leaving by `exit`.
-void scLemuriaDockEnterDoor(const MAP_GRID_METATILE_ANIMATION *door, Sint32 exit, Sint32 mode)
+void scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
 {
     Sint32 id;
 
@@ -243,43 +244,53 @@ SCENE_ENTRANCE SceneEntrances[] = {
 };
 
 // clang-format off
-// The dock's exits, when the party came in by the harbour's north quay and the shore's first way.
+// The dock's ways out: back to Lemuria's harbour, up to the shore of Ancient Lemuria, and down into
+// the ship's cabins.
 Sint32 LemuriaDockExits[] = {
     SCENE_EXITS(LemuriaDock),
-    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance, LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_ANCIENT_LEMURIA_EAST_A, AncientLemuria, ANCIENT_LEMURIA_FROM_LEMURIA_DOCK_EAST_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIAN_SHIP_CABINS, LemurianShipCabins, LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_MAIN_DECK, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance,
+                      LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_ANCIENT_LEMURIA_EAST_A, AncientLemuria,
+                      ANCIENT_LEMURIA_FROM_LEMURIA_DOCK_EAST_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIAN_SHIP_CABINS, LemurianShipCabins,
+                      LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_MAIN_DECK, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
-// The dock's exits once the party came by Lemuria's other way in.
+// The same ways out once the party came by Lemuria's other way in, which bring it back to the
+// harbour's and the shore's other sides.
 Sint32 LemuriaDockExitsToOtherWayIn[] = {
     SCENE_EXITS(LemuriaDock),
-    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance, LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_ANCIENT_LEMURIA_EAST_A, AncientLemuria, ANCIENT_LEMURIA_FROM_LEMURIA_DOCK_EAST_B, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIAN_SHIP_CABINS, LemurianShipCabins, LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_MAIN_DECK, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance,
+                      LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_ANCIENT_LEMURIA_EAST_A, AncientLemuria,
+                      ANCIENT_LEMURIA_FROM_LEMURIA_DOCK_EAST_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIAN_SHIP_CABINS, LemurianShipCabins,
+                      LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_MAIN_DECK, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
 ACTOR_PLACE ActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
 #if LEMURIA_DOCK_CANNON_ON_DECK
-    ACTOR_PLACEMENT(SPRITE_CANNON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 384, 0, 392, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_CANNON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    384, 0, 392, FACING_EAST, TALK_FACING_KEEP, 0),
 #endif
     {SCENE_TABLE_END},
 };
 
 // The cabin door's opening, one tick of metatiles copied over the shut door.
 Uint16 LemuriaDockCabinDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(51, 38, 1, 1, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(51, 38, 1, 1, 6),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The cabin door's opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaDockCabinDoor = {LemuriaDockCabinDoorOpening, 70, 22};
+MAP_EDIT LemuriaDockCabinDoor = {LemuriaDockCabinDoorOpening, 70, 22};
 
-CUE                         SceneCues[]          = {
+CUE      SceneCues[]          = {
     {CUE_EXIT,
      LEMURIA_DOCK_TO_ANCIENT_LEMURIA_EAST_A, CONDITION_ALWAYS,
      LEMURIA_DOCK_TO_ANCIENT_LEMURIA_EAST_A},

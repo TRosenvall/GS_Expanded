@@ -16,7 +16,6 @@
 
 #include "types.h"
 #include "edition.h"
-#include "stubs.h"
 #include "system.h"
 
 // The map entry a screen-wide picture gives each row's two columns past the screen's edge, which
@@ -63,7 +62,7 @@ typedef struct TILE_MASK
 // The six row patterns that mark the battle menus' range icons, colour 5 over a colour-4 fill, read
 // by mnRangeIconBuildTiles.
 extern const TILE_MASK   MenuBarPatternRows[];
-// The row masks mnBuildPatternTiles XORs into the range icons' tile pairs (menu_tiles.s).
+// The row masks mnBuildPatternTiles XORs into the range icons' tile pairs (menu_pattern_masks.c).
 extern const TILE_MASK   MenuPatternRowMasks[];
 
 // One row of a tile XORed with a row's mask: how mnBuildPatternTiles and mnRangeIconBuildTiles mark
@@ -75,12 +74,6 @@ static __inline__ Uint32 mnXorWord(Uint32 word, Uint32 mask)
 
 // The credits' 8x8 one-bit font, ASCII 32 to 127.
 extern const Uint8 CreditsFont[];
-// The order in which the dissolve sets the 64 pixels of its tile.
-extern const Uint8 ScreenTransitionDitherTable[];
-// Pixels: how far each line's edge of Reveal's rippling ellipse moves out.
-extern const Sint8 ScreenTransitionEdgeOffsets[];
-// Pixels: the width of WINDOW_TRANSITION_BARS' bar on each line, by progress.
-extern const Uint8 ScreenTransitionNoiseWidths[];
 // HEAP_SLOT_PALETTE_CYCLES: the queue of palette cycles, which no code in the game ever starts.
 #define PaletteCycleStateWork (*(struct PALETTE_CYCLE_STATE **)&HeapSlots[HEAP_SLOT_PALETTE_CYCLES])
 // Two 16-entry colour maps for 4bpp pixels: the first draws colour 1 as colour 10, the second
@@ -165,7 +158,7 @@ extern Uint8        mnMessageFindCodeSize[];
 extern const Sint8  WindowPartyColumnOffsets[];
 // The battle effect module's stub table, declared as a function so that a call reaches its first
 // stub, btEffectBuildBlitterStub; nothing in this game calls it by this name.
-Sint32              btStubsBattleEffect(
-                 Sint32 slot, Sint32 width_shift, Sint32 height_shift, Sint32 flags, Uint32 mode);
+Sint32
+btStubsBattleEffect(Sint32 slot, Sint32 widthShift, Sint32 heightShift, Sint32 flags, Uint32 mode);
 
 #endif

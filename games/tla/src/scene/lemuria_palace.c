@@ -5,10 +5,10 @@
 // and the one Lunpa had. Stairs either side of the throne climb to a room with a painting, whose
 // passage south leads to a bedroom also entered from the top of the city.
 
-// This unit declares its own form of fdScriptEnd, below.
+// The palace declares fdScriptEnd itself, in the form its king's audience calls it (below).
 #define OWN_fdScriptEnd
 
-#include "scene/script_layer.h"
+#include "field/field_engine.h"
 #include "field/field_state.h"
 #include "field/field.h"
 #include "game/game.h"
@@ -18,9 +18,8 @@
 #include "macros.h"
 #include "text/msg_ids.h"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes nothing and returns nothing.
-// scLemuriaPalaceMeetKingHydros returns what it leaves behind.
+// UB: declared with no parameter list and an Sint32 result, as scLemuriaPalaceMeetKingHydros
+// calls it; the definition returns nothing, so the audience returns whatever it leaves behind.
 Sint32 fdScriptEnd();
 
 // The palace, by the rows of ActorPlacements; the rows for Jenna, Sheba and Piers go to their party
@@ -67,10 +66,20 @@ typedef enum LEMURIA_PALACE_WAY
     WAY_BEDROOM_DOOR              = 16, // north to the painting room
 } LEMURIA_PALACE_WAY;
 
-// The metatiles before the throne where the guard stops Felix (scLemuriaPalaceMeetKingHydros).
+// The metatiles before the throne where the guard stops Felix (scLemuriaPalaceMeetKingHydros), and
+// the bookcases, by the book each holds, and the wardrobe of bathrobes.
 enum
 {
-    METATILE_BEHAVIOR_BEFORE_THRONE = 20
+    METATILE_BEHAVIOR_BEFORE_THRONE             = 20,
+    METATILE_BEHAVIOR_GREAT_ADVENTURES_OF_LUNPA = 200,
+    METATILE_BEHAVIOR_LETTER_FROM_BABI,
+    METATILE_BEHAVIOR_HISTORY_OF_LEMURIA,
+    METATILE_BEHAVIOR_ELEMENTAL_LIGHTHOUSES,
+    METATILE_BEHAVIOR_GREAT_LEMURIAN_PEOPLE,
+    METATILE_BEHAVIOR_ALCHEMY_PART_I,
+    METATILE_BEHAVIOR_ALCHEMY_PART_II,
+    METATILE_BEHAVIOR_DIARY_OF_HYDROS,
+    METATILE_BEHAVIOR_BATHROBES
 };
 
 // The glow palette: every sixth tick its rotating colours move along by one, and every four ticks
@@ -97,8 +106,8 @@ typedef enum LEMURIA_PALACE_MAP_MODE
 // and the second from the middle.
 #define MAP_BLEND_STEPS   28
 
-extern MAP_GRID_METATILE_ANIMATION               LemuriaPalaceDoors[];
-extern MAP_GRID_METATILE_ANIMATION               LemuriaPalaceBedroomDoor;
+extern MAP_EDIT                                  LemuriaPalaceDoors[];
+extern MAP_EDIT                                  LemuriaPalaceBedroomDoor;
 
 void                                             scLemuriaPalaceDrawMaps(void);
 
@@ -115,7 +124,7 @@ Sint8 LemuriaPalaceMapMode                       BSS_DATA;
 Sint32 LemuriaPalaceFirstMapShown                BSS_DATA;
 Sint32 LemuriaPalaceSecondMapVram                BSS_DATA;
 Sint32 LemuriaPalaceMapTime                      BSS_DATA;
-extern Uint8                                     LemuriaPalaceMapFadeLevels[];
+extern const Uint8                               LemuriaPalaceMapFadeLevels[];
 extern const Uint8                               LemuriaPalaceFirstMapTiles[];
 extern const Uint8                               LemuriaPalaceSecondMapTiles[];
 
@@ -139,7 +148,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-#include "shared/leader_open_door_and_enter.h"
+#include "shared/leader_open_door_and_enter.c"
 
 // Felix walks north into one of the palace's doors: it opens and he goes through. The entrance
 // hall's west door, metatile (5, 23), leads to a room of dressers where an old woman stands; its
@@ -147,7 +156,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // north wall of the bedroom, metatile (56, 4), to the passage up to the room with a painting.
 void scLemuriaPalaceEnterDoor(Sint32 exit)
 {
-    const MAP_GRID_METATILE_ANIMATION *door = LemuriaPalaceDoors;
+    const MAP_EDIT *door = LemuriaPalaceDoors;
 
     if (exit == WAY_HALL_EAST_DOOR)
         door++;
@@ -185,7 +194,8 @@ void          scLemuriaPalaceCycleGlowColors(void)
     BG_PLTT_COLOR(GLOW_PALETTE, GLOW_COLOR) = color;
 }
 
-// The room's setup: it schedules the palette cycle scLemuriaPalaceCycleGlowColors.
+// Sets up the palace: the glow's colours cycling, and once the party has met King Hydros, Piers
+// gone to join it and Conservato gone from the throne room.
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 1);
@@ -216,7 +226,7 @@ void scLemuriaPalaceCastMapSparks(Sint32 actorId)
     ACTOR *second;
 
     fdActorSetAnimation(ACTOR_HYDROS, 5);
-    syFieldScriptWait(28);
+    scFieldScriptWait(28);
     fdScriptPlaySound(SE_MENU_CONFIRM);
     first = fdActorSpawn(
         SPRITE_GLINT, actor->x.fixed + toFIXED(10), actor->y.fixed + toFIXED(16), actor->z.fixed);
@@ -236,13 +246,13 @@ void scLemuriaPalaceCastMapSparks(Sint32 actorId)
     fdActorRelease(first);
     scFieldActorWaitForMove(second);
     fdActorRelease(second);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
 }
 
 extern Uint16 LemuriaPalaceMapBlendSteps[];
 
 // An event: draws the two maps floating above the throne room as they are shown, blending them by
-// LemuriaPalaceMapMode. Each time the alternation turns to a map, a chime sounds.
+// LemuriaPalaceMapMode. Each time the alternation turns to a map, a sound marks it.
 void          scLemuriaPalaceDrawMaps(void)
 {
     VECTOR3 pos;
@@ -253,7 +263,7 @@ void          scLemuriaPalaceDrawMaps(void)
         Sint32 level =
             LemuriaPalaceMapFadeLevels[(LemuriaPalaceMapTime >> 3) & (MAP_FADE_STEPS - 1)];
 
-        syIOWrite16(level << 8 | (BLEND_WEIGHT_MAX - level), &REG_BLDALPHA);
+        IO_WRITE16(level << 8 | (BLEND_WEIGHT_MAX - level), &REG_BLDALPHA);
         LemuriaPalaceMapTime++;
     }
     else if (mode == MAP_MODE_ALTERNATE)
@@ -308,8 +318,8 @@ void scLemuriaPalaceLoadMaps(void)
     Sint32 *secondSlot;
     Sint32 *secondTile;
 
-    syIOWrite16(BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL, &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
+    IO_WRITE16(BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL, &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
     syDecompressTaggedLZ(LemuriaPalaceFirstMapTiles, buf);
     firstSlot  = &LemuriaPalaceFirstMapVram;
     *firstSlot = syVRAMCacheFindFreeEntry();
@@ -345,7 +355,7 @@ void scLemuriaPalaceLoadMaps(void)
 // Stops drawing the maps and frees their tiles.
 void scLemuriaPalaceFreeMaps(void)
 {
-    syFieldCloseEvent(scLemuriaPalaceDrawMaps);
+    scFieldCloseEvent(scLemuriaPalaceDrawMaps);
     syVRAMCacheFreeEntry(LemuriaPalaceFirstMapVram);
     syVRAMCacheFreeEntry(LemuriaPalaceSecondMapVram);
 }
@@ -355,14 +365,14 @@ void scLemuriaPalaceFadeMapsIn(void)
 {
     Sint32 i;
 
-    syIOWrite16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
     LemuriaPalaceMapMode = MAP_MODE_HELD;
     for (i = 0; i < BLEND_WEIGHT_MAX; i++)
     {
-        syIOWrite16(BLEND_ALPHA(i, BLEND_WEIGHT_MAX - i), &REG_BLDALPHA);
-        syWait(4);
+        IO_WRITE16(BLEND_ALPHA(i, BLEND_WEIGHT_MAX - i), &REG_BLDALPHA);
+        sySynch(4);
     }
-    syIOWrite16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
     LemuriaPalaceMapMode = MAP_MODE_SHIMMER;
 }
 
@@ -371,14 +381,14 @@ void scLemuriaPalaceFadeMapsOut(void)
 {
     Sint32 i;
 
-    syIOWrite16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
     LemuriaPalaceMapMode = MAP_MODE_HELD;
     for (i = 0; i < BLEND_WEIGHT_MAX; i++)
     {
-        syIOWrite16((i << 8) | (BLEND_WEIGHT_MAX - i), &REG_BLDALPHA);
-        syWait(3);
+        IO_WRITE16((i << 8) | (BLEND_WEIGHT_MAX - i), &REG_BLDALPHA);
+        sySynch(3);
     }
-    syIOWrite16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
 }
 
 // Felix walks up the throne room towards King Hydros, metatiles (53, 35) and (54, 35), the first
@@ -387,7 +397,9 @@ void scLemuriaPalaceFadeMapsOut(void)
 // warriors Piers spoke of.
 Sint32 scLemuriaPalaceMeetKingHydros(void)
 {
-    Sint32 answer, frame, growFrame;
+    Sint32 answer;
+    Sint32 tick;
+    Sint32 growTick;
     ACTOR *target;
 
     fdScriptStart();
@@ -419,7 +431,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptSetFlag(FLAG_MET_KING_HYDROS);
     fdScriptSetFlag(FLAG_SHEBA_TO_ASK_PIERS_AGE);
     gmPartyAddMember(PIERS);
-    // Flattened out of sight until Lunpa brings it out.
+    // What Lunpa found in the ruins is flattened out of sight until he brings it out.
     fdActorGetById(FIELD_TREASURE_ACTOR)->scaleY = 0;
     fdActorFaceDirection(ACTOR_LUNPA, FACING_EAST, 0);
     fdActorSetSpeed(ACTOR_HYDROS, 0.7);
@@ -436,9 +448,9 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 3);
     fdScriptWait(10);
     // Yes: past the guard's "Then you have no business here!"
-    FieldStateWork->msg = (FieldStateWork->msg) + 1;
+    FieldStateWork->msg = FieldStateWork->msg + 1;
     // "It would seem the warriors of which you spoke have arrived."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_LUNPA, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_CONSERVATO, FACING_SOUTH_SOUTHWEST);
@@ -451,7 +463,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptShowMessageThenWait(ACTOR_LUNPA, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 4);
     // "There is no need, Lunpa. Let us go to them."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_CONSERVATO, 2);
     fdScriptWait(5);
     fdActorFaceDirectionAndWait(ACTOR_CONSERVATO, FACING_WEST);
@@ -477,7 +489,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 3);
     fdScriptWait(10);
     // "However, we shall go."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdCameraFollowActor(ACTOR_HYDROS, 1);
     fdActorWalkTo(ACTOR_HYDROS, 864, 444);
     fdScriptWait(20);
@@ -505,7 +517,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 3);
     fdScriptWait(10);
     // "I heard of your arrival. It is quite remarkable that you were able to..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
@@ -563,7 +575,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_HYDROS, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Ah, Kraden! Lunpa describes you as a remarkable scholar. Your..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(37);
@@ -572,7 +584,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 3);
     fdScriptWait(10);
     // "Your theories are correct. Our world is now on a path to destruction."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 0);
     // "And who has decided this? You, Hydros?"
     fdScriptShowMessageThenWait(ACTOR_CONSERVATO, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_HYDROS, FACING_NORTH_NORTHEAST);
@@ -582,14 +594,14 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorFaceDirectionAndWait(ACTOR_HYDROS, FACING_SOUTH_SOUTHEAST);
     fdScriptWait(10);
     // "Don't delude yourself. Lemuria has been in slow decline for ages now,..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorShowEmote(ACTOR_HYDROS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "My most trusted scholars have reached this conclusion after extensive..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_HYDROS, 2);
     fdScriptWait(5);
     // "I sent Piers to confirm this for me..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 0);
     // "So you admit it, Hydros! You violated the directive of the senate!..."
     fdScriptShowMessageThenWait(ACTOR_CONSERVATO, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
@@ -602,10 +614,10 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorFaceDirectionAndWait(ACTOR_HYDROS, FACING_NORTH_NORTHEAST);
     fdScriptWait(5);
     // "Conservato, you must know that the tidal wave was caused by..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 4);
     // "Only a fool would have chosen to send a man to sea if he knew that..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     // "What was it that you intended to have Piers confirm?"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
@@ -629,7 +641,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 55);
     // "This map shows the ancient world, when Lemuria still traded with..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     // "It was a great age... A time when the world shined brightly."
     fdScriptShowMessageThenWait(ACTOR_CONSERVATO, 0, 10);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
@@ -641,7 +653,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptPlaySound(SE_HIGH_JUMP);
     scLemuriaPalaceFadeMapsIn();
     // "And this...is the map Lunpa had with him when he arrived in Lemuria..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 10);
     // "I used this map to sail around the world. It is quite accurate."
     fdScriptShowMessageThenWait(ACTOR_LUNPA, 0, 5);
     fdActorGetById(ACTOR_KRADEN)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -656,7 +668,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorShowEmote(ACTOR_HYDROS, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "You understand, Kraden..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_EAST);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
@@ -723,7 +735,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     scLemuriaPalaceCastMapSparks(ACTOR_HYDROS);
     fdScriptPlaySound(SE_HIGH_JUMP);
     // Waits, two seconds at most, for the alternation to come round to a map.
-    for (frame = 0; frame < 120; frame++)
+    for (tick = 0; tick < 120; tick++)
     {
         sySynch(1);
         if ((LemuriaPalaceMapTime >> 2) % (MAP_BLEND_STEPS / 2) == 0)
@@ -748,7 +760,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorFaceDirectionAndWait(ACTOR_HYDROS, FACING_WEST - 1);
     fdScriptWait(10);
     // "Tell me, Piers... You were able to investigate this matter,..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
@@ -757,7 +769,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
     fdActorShowEmote(ACTOR_HYDROS, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "And what did you find?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_SHAKE_HEAD);
     // "I found, in truth, that Lunpa's map is the more accurate of the two."
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 5);
@@ -802,7 +814,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptShowMessageThenWait(ACTOR_LUNPA, 0, 5);
     fdActorShowEmote(ACTOR_HYDROS, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Ever since Alchemy was sealed away, the world has been cut off from..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(10);
     // "By using less energy, Weyard prolongs its life..."
@@ -857,12 +869,12 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
         fdScriptWait(15);
         // Yes: "You know that it could bring about the destruction of the..."
         fdScriptShowMessageThenWait(ACTOR_CONSERVATO, 0, 5);
-        FieldStateWork->msg = (FieldStateWork->msg) + 1;
+        FieldStateWork->msg = FieldStateWork->msg + 1;
     }
     else
     {
         fdScriptWait(35);
-        FieldStateWork->msg = (FieldStateWork->msg) + 1;
+        FieldStateWork->msg = FieldStateWork->msg + 1;
         // No: "When the four beacons are fired, Alchemy will be released, and our..."
         fdScriptShowMessageThenWait(ACTOR_CONSERVATO, 0, 5);
     }
@@ -988,10 +1000,10 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 4);
     // "I knew this outcome was inevitable."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 4);
     // "But I could not sit silent while our world drifted down the path of..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_LUNPA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
@@ -1009,7 +1021,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_HYDROS, 2);
     // "I want you to light the remaining beacons before you return."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     // "That's what we intend to do, but we cannot leave the Eastern Sea..."
     fdScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
@@ -1032,7 +1044,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptWait(10);
     fdActorJump(ACTOR_LUNPA, 4, 20);
     // What Lunpa brings out grows to its height over 16 ticks.
-    for (growFrame = 0; growFrame < 16; growFrame++)
+    for (growTick = 0; growTick < 16; growTick++)
     {
         fdActorGetById(FIELD_TREASURE_ACTOR)->scaleY += toFIXED(1) / 16;
         sySynch(1);
@@ -1064,7 +1076,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorRunRepeatedMotion(ACTOR_HYDROS, 2);
     fdScriptWait(10);
     // "I'm not sure what it is, but it seems to contain some powerful Psynergy."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
@@ -1073,12 +1085,12 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorFaceDirectionAndWait(ACTOR_HYDROS, FACING_WEST);
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 4);
     // "It is a Psynergy that we Lemurians are unable to use."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_HYDROS, FACING_SOUTH_SOUTHEAST);
     fdScriptWait(5);
     // "I understand you travel with many different kinds of Adepts, do you..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(10);
     // "If we include Piers in our numbers, we have one Adept for..."
@@ -1093,18 +1105,18 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorFaceDirectionAndWait(ACTOR_HYDROS, FACING_SOUTH_SOUTHEAST);
     fdScriptWait(10);
     // "Then at least one of you should be able to use the Psynergy that this..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_LUNPA, 3);
     fdScriptWait(10);
     // "King Hydros believes the item can only be used by one who wields..."
     fdScriptShowMessageThenWait(ACTOR_LUNPA, 0, 5);
     fdActorShowEmote(ACTOR_HYDROS, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "If I am not mistaken, it is a powerful Psynergy we call Grind."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 3);
     fdScriptWait(10);
     // "If you master this Psynergy, the reefs that block your way shall pose..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_LUNPA, 2);
     fdScriptWait(10);
     // "With Grind, you should be able to create a path by which you can sail..."
@@ -1261,19 +1273,32 @@ Uint32 SceneExits[] = {
 
 // clang-format off
 ACTOR_PLACE ActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_LEMURIAN_GIRL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 912, 0, 624, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_LEMURIAN_WOMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 520, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_LEMURIAN_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 456, FACING_EAST, TALK_FACING_PARTY_THEN_WATCH, 0),
-    ACTOR_PLACEMENT(SPRITE_LEMURIAN_IN_TEAL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 184, 0, 360, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_LEMURIAN_OLD_WOMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 80, 0, 136, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_HYDROS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 864, 0, 392, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_LUNPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 840, 0, 408, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_CONSERVATO, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 888, 0, 392, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 888, 0, 560, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 824, 0, 424, FACING_NORTHEAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_LEMURIAN_GIRL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    912, 0, 624, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_LEMURIAN_WOMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    264, 0, 520, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_LEMURIAN_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    312, 0, 456, FACING_EAST, TALK_FACING_PARTY_THEN_WATCH, 0),
+    ACTOR_PLACEMENT(SPRITE_LEMURIAN_IN_TEAL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    184, 0, 360, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_LEMURIAN_OLD_WOMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    80, 0, 136, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_HYDROS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    864, 0, 392, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_LUNPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    840, 0, 408, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_CONSERVATO, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    888, 0, 392, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    888, 0, 560, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    -56, 0, -56, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    -56, 0, -56, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    -56, 0, -56, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    824, 0, 424, FACING_NORTHEAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on
@@ -1281,79 +1306,117 @@ ACTOR_PLACE ActorPlacements[] = {
 // clang-format off
 // How a palace door opens, as two ticks of metatiles copied over the closed door.
 Uint16 LemuriaPalaceDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(1, 52, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(2, 52, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(1, 52, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(2, 52, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
     // Unused: the same for a door two metatiles wide.
-    MAPGRID_ANIMATION_STEP(2, 54, 2, 2, 6),
-    MAPGRID_ANIMATION_STEP(4, 54, 2, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 54, 2, 2, 6),
+    MAP_EDIT_STEP_ROW(4, 54, 2, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The openings of the entrance hall's west and east doors, at their places on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaPalaceDoors[] = {
+MAP_EDIT LemuriaPalaceDoors[] = {
     {LemuriaPalaceDoorOpening, 5, 23},
     {LemuriaPalaceDoorOpening, 30, 23},
 };
 
 // The opening of the bedroom's north door, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaPalaceBedroomDoor = {
+MAP_EDIT LemuriaPalaceBedroomDoor = {
     LemuriaPalaceDoorOpening, 56, 4};
 
 CUE SceneCues[] = {
     {CUE_EXIT, LEMURIA_PALACE_TO_LEMURIA_SOUTH, CONDITION_ALWAYS, LEMURIA_PALACE_TO_LEMURIA_SOUTH},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), WAY_HALL_WEST_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLemuriaPalaceEnterDoor)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), WAY_HALL_EAST_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLemuriaPalaceEnterDoor)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), WAY_HALL_WEST_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scLemuriaPalaceEnterDoor)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), WAY_HALL_EAST_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scLemuriaPalaceEnterDoor)},
     {CUE_EXIT, WAY_HALL_WEST_STAIRS, CONDITION_ALWAYS, WAY_HALL_WEST_STAIRS},
     {CUE_EXIT, WAY_HALL_EAST_STAIRS, CONDITION_ALWAYS, WAY_HALL_EAST_STAIRS},
     {CUE_EXIT, WAY_DRESSER_ROOM_DOOR, CONDITION_ALWAYS, WAY_DRESSER_ROOM_DOOR},
     {CUE_EXIT, WAY_BARRACKS_DOOR, CONDITION_ALWAYS, WAY_BARRACKS_DOOR},
     {CUE_EXIT, WAY_THRONE_ROOM_SOUTH_WEST, CONDITION_ALWAYS, WAY_THRONE_ROOM_SOUTH_WEST},
     {CUE_EXIT, WAY_THRONE_ROOM_SOUTH_EAST, CONDITION_ALWAYS, WAY_THRONE_ROOM_SOUTH_EAST},
-    {CUE_EXIT, LEMURIA_PALACE_TO_LEMURIA_NORTHEAST, CONDITION_ALWAYS, LEMURIA_PALACE_TO_LEMURIA_NORTHEAST},
+    {CUE_EXIT, LEMURIA_PALACE_TO_LEMURIA_NORTHEAST, CONDITION_ALWAYS,
+     LEMURIA_PALACE_TO_LEMURIA_NORTHEAST},
     {CUE_EXIT, WAY_THRONE_ROOM_WEST_STAIRS, CONDITION_ALWAYS, WAY_THRONE_ROOM_WEST_STAIRS},
     {CUE_EXIT, WAY_THRONE_ROOM_EAST_STAIRS, CONDITION_ALWAYS, WAY_THRONE_ROOM_EAST_STAIRS},
     {CUE_EXIT, WAY_PAINTING_ROOM_WEST_STAIRS, CONDITION_ALWAYS, WAY_PAINTING_ROOM_WEST_STAIRS},
     {CUE_EXIT, WAY_PAINTING_ROOM_EAST_STAIRS, CONDITION_ALWAYS, WAY_PAINTING_ROOM_EAST_STAIRS},
     {CUE_EXIT, WAY_PAINTING_ROOM_PASSAGE, CONDITION_ALWAYS, WAY_PAINTING_ROOM_PASSAGE},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), WAY_BEDROOM_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLemuriaPalaceEnterDoor)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), WAY_BEDROOM_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scLemuriaPalaceEnterDoor)},
     {CUE_EXIT, LEMURIA_PALACE_TO_LEMURIA_NORTH, CONDITION_ALWAYS, LEMURIA_PALACE_TO_LEMURIA_NORTH},
-    {CUE_STEP, METATILE_BEHAVIOR_BEFORE_THRONE, FLAG_MET_KING_HYDROS, SCRIPT_REF(scLemuriaPalaceMeetKingHydros)},
-    {CUE_TALK, ACTOR_GIRL_WAITING_ON_THE_KING, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceLordConservatoSeemedVeryAngry)},
-    {CUE_TALK, ACTOR_WOMAN_SHOWING_THE_WAY, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceBothLordConservatoAndKing)},
-    {CUE_TALK, ACTOR_MAN_ON_THE_KINGS_MOOD, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceMaybeOnceYouHaveLeft)},
-    {CUE_TALK, ACTOR_LEMURIAN_WHO_HEARD_THE_YELLING, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceTodayHisHighnessAndLord)},
-    {CUE_TALK, ACTOR_LEMURIAN_PRAISING_HYDROS, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceIfHydrosPlansToUnleash)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_WAITING_ON_THE_KING, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceSenatesReportsUsuallyTend)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_SHOWING_THE_WAY, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceKingsLeadershipIsTooProgressive)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_THE_KINGS_MOOD, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceWheneverOutsidersArriveInLemuria)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIAN_WHO_HEARD_THE_YELLING, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceWhatWillHappenToUs)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIAN_PRAISING_HYDROS, IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceAsLongAsICan)},
-    {CUE_TALK, ACTOR_GIRL_WAITING_ON_THE_KING, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceHeIsStillInChambers)},
-    {CUE_TALK, ACTOR_WOMAN_SHOWING_THE_WAY, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceIfYouSeekCounsel)},
-    {CUE_TALK, ACTOR_MAN_ON_THE_KINGS_MOOD, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceHisHighnessNeverLeavesMeeting)},
-    {CUE_TALK, ACTOR_LEMURIAN_WHO_HEARD_THE_YELLING, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceConservatoAndKingWereYelling)},
-    {CUE_TALK, ACTOR_LEMURIAN_PRAISING_HYDROS, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceKingHydrosIsWisest)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_WAITING_ON_THE_KING, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceLordConservatoHoldsMostPower)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_SHOWING_THE_WAY, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceOhDearUsingPsynergy)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_THE_KINGS_MOOD, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceHisHighnessKingIsMost)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIAN_WHO_HEARD_THE_YELLING, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceLordConservatoOnlyRaisesHis)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIAN_PRAISING_HYDROS, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceHisHighnessIsWorried)},
+    {CUE_STEP, METATILE_BEHAVIOR_BEFORE_THRONE, FLAG_MET_KING_HYDROS,
+     SCRIPT_REF(scLemuriaPalaceMeetKingHydros)},
+    {CUE_TALK, ACTOR_GIRL_WAITING_ON_THE_KING, IF_FLAG_SET(FLAG_MET_KING_HYDROS),
+     MSGNO(MsgLemuriaPalaceLordConservatoSeemedVeryAngry)},
+    {CUE_TALK, ACTOR_WOMAN_SHOWING_THE_WAY, IF_FLAG_SET(FLAG_MET_KING_HYDROS),
+     MSGNO(MsgLemuriaPalaceBothLordConservatoAndKing)},
+    {CUE_TALK, ACTOR_MAN_ON_THE_KINGS_MOOD, IF_FLAG_SET(FLAG_MET_KING_HYDROS),
+     MSGNO(MsgLemuriaPalaceMaybeOnceYouHaveLeft)},
+    {CUE_TALK, ACTOR_LEMURIAN_WHO_HEARD_THE_YELLING, IF_FLAG_SET(FLAG_MET_KING_HYDROS),
+     MSGNO(MsgLemuriaPalaceTodayHisHighnessAndLord)},
+    {CUE_TALK, ACTOR_LEMURIAN_PRAISING_HYDROS, IF_FLAG_SET(FLAG_MET_KING_HYDROS),
+     MSGNO(MsgLemuriaPalaceIfHydrosPlansToUnleash)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_WAITING_ON_THE_KING,
+     IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceSenatesReportsUsuallyTend)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_SHOWING_THE_WAY,
+     IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceKingsLeadershipIsTooProgressive)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_THE_KINGS_MOOD,
+     IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceWheneverOutsidersArriveInLemuria)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIAN_WHO_HEARD_THE_YELLING,
+     IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceWhatWillHappenToUs)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIAN_PRAISING_HYDROS,
+     IF_FLAG_SET(FLAG_MET_KING_HYDROS), MSGNO(MsgLemuriaPalaceAsLongAsICan)},
+    {CUE_TALK, ACTOR_GIRL_WAITING_ON_THE_KING, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceHeIsStillInChambers)},
+    {CUE_TALK, ACTOR_WOMAN_SHOWING_THE_WAY, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceIfYouSeekCounsel)},
+    {CUE_TALK, ACTOR_MAN_ON_THE_KINGS_MOOD, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceHisHighnessNeverLeavesMeeting)},
+    {CUE_TALK, ACTOR_LEMURIAN_WHO_HEARD_THE_YELLING, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceConservatoAndKingWereYelling)},
+    {CUE_TALK, ACTOR_LEMURIAN_PRAISING_HYDROS, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceKingHydrosIsWisest)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GIRL_WAITING_ON_THE_KING, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceLordConservatoHoldsMostPower)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_SHOWING_THE_WAY, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceOhDearUsingPsynergy)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_THE_KINGS_MOOD, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceHisHighnessKingIsMost)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIAN_WHO_HEARD_THE_YELLING, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceLordConservatoOnlyRaisesHis)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LEMURIAN_PRAISING_HYDROS, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceHisHighnessIsWorried)},
     {CUE_TALK, ACTOR_HYDROS, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceDoNotListenToConservato)},
     {CUE_TALK, ACTOR_LUNPA, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceYouMustSailToWestern)},
-    {CUE_TALK, ACTOR_PALACE_GUARD, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceIThinkIOverheardSomething)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HYDROS, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceMyPeopleMayNotDesire)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LUNPA, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceHisMajestyHasCome)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PALACE_GUARD, CONDITION_ALWAYS, MSGNO(MsgLemuriaPalaceActionsOfKingHydros)},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 200, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsTheresBookCalledGreatAdventures))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 201, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsIFoundLetterFromBabi))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 202, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledHistory))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 203, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledElementalLighthouses))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 204, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledGreatLemurian))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 205, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledAlchemy))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 206, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledAlchemyAndAncient))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 207, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledDiary))},
-    {EXAMINE_CUE(EXAMINE_WARDROBE), 208, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemuriaRoomsWhatInWhatsWithAll))},
+    {CUE_TALK, ACTOR_PALACE_GUARD, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceIThinkIOverheardSomething)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HYDROS, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceMyPeopleMayNotDesire)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LUNPA, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceHisMajestyHasCome)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PALACE_GUARD, CONDITION_ALWAYS,
+     MSGNO(MsgLemuriaPalaceActionsOfKingHydros)},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_GREAT_ADVENTURES_OF_LUNPA, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsTheresBookCalledGreatAdventures))},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_LETTER_FROM_BABI, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsIFoundLetterFromBabi))},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_HISTORY_OF_LEMURIA, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledHistory))},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ELEMENTAL_LIGHTHOUSES, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledElementalLighthouses))},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_GREAT_LEMURIAN_PEOPLE, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledGreatLemurian))},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ALCHEMY_PART_I, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledAlchemy))},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ALCHEMY_PART_II, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledAlchemyAndAncient))},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_DIARY_OF_HYDROS, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledDiary))},
+    {EXAMINE_CUE(EXAMINE_WARDROBE), METATILE_BEHAVIOR_BATHROBES, CONDITION_ALWAYS,
+     FIND_MESSAGE(MSGNO(MsgLemuriaRoomsWhatInWhatsWithAll))},
     {CUE_TABLE_END},
 };
 
@@ -1365,7 +1428,17 @@ Sint16 LemuriaPalaceGlowColors[] = {
 };
 // clang-format on
 
-// The blend weights the hall's two maps flicker between as one fades into the other.
+// clang-format off
+// How far the shown map dims as it shimmers, a step every eight ticks (scLemuriaPalaceDrawMaps).
+// Only the first MAP_FADE_STEPS are read; the closing 0 never is.
+const Uint8 LemuriaPalaceMapFadeLevels[] = {
+    0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 2, 1,
+    0,
+};
+// clang-format on
+
+// The blend of one turn of the two maps' alternation in the throne room, a step every four ticks:
+// the first map fades up and down, then the second.
 LATE_DATA ALIGNED(4) Uint16 LemuriaPalaceMapBlendSteps[] = {
     BLEND_ALPHA(2, 14), BLEND_ALPHA(4, 12), BLEND_ALPHA(6, 10), BLEND_ALPHA(8, 8),
     BLEND_ALPHA(10, 6), BLEND_ALPHA(12, 4), BLEND_ALPHA(16, 0), BLEND_ALPHA(16, 0),

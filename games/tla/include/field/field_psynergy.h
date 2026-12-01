@@ -37,11 +37,10 @@ typedef struct SCATTER_STATE
 // What Whirlwind's orb does once it reaches its target (fdPsynergyWhirlwind).
 typedef enum ORB_KIND
 {
-    ORB_PLAIN,    // the scene is enabled: the orb only comes and goes
+    ORB_PLAIN,    // cast at nothing: the orb only comes and goes
     ORB_ORBITING, // leaves circle the orb while the target shrinks
-    // sprouting leaves: leaves wander off, the target is handed on
-    ORB_WANDER,
-    ORB_HANDOFF, // a seedling: the target is handed on
+    ORB_WANDER,   // sprouting leaves: leaves wander off, the target is handed on
+    ORB_HANDOFF,  // a seedling: the target is handed on
 } ORB_KIND;
 
 // One moving point of the Arrow: a spark on the canvas (x and y only, counting delay) or a sprite's
@@ -69,10 +68,9 @@ typedef struct BOW_MOTION
 // BOW_STATE.frame while the bow holds its pose and is not drawing.
 #define BOW_TICK_IDLE   999
 
-// The Arrow's state (fdPsynergyArrow, in heap slot
-
-// HEAP_SLOT_BATTLE_EFFECT): its 32 sparks, the arrow and the bow with their motions, the points the
-// arrow flies between, and the phase of its event.
+// The Arrow's state (fdPsynergyArrow, in heap slot HEAP_SLOT_BATTLE_EFFECT): its 32 sparks, the
+// arrow and the bow with their motions, the points the arrow flies between, and the phase of its
+// event.
 typedef struct BOW_STATE
 {
     Uint8     *tiles;
@@ -109,7 +107,7 @@ typedef struct POINT_STATE
 } POINT_STATE;
 
 // A falling arc's sprite (SPR), seen as the image attributes, VRAM cache entry and first layer that
-// Avoid's arcs set on it, under struct Sprite's names; its image bit fields are read here as bytes.
+// Avoid's arcs set on it, under SPR's names; its image bit fields are read here as bytes.
 typedef struct DESCENDING_ARC_SPR
 {
     Uint8 link[4];
@@ -117,8 +115,10 @@ typedef struct DESCENDING_ARC_SPR
     Uint8 affine     : 2;
     Uint8 objectMode : 2;
     Uint8 mosaic     : 1;
-    Uint8 fullColor  : 1; // 0 for 16 colours
-    Uint8 shape      : 2; // 1 wide
+    // 0 for 16 colours.
+    Uint8 fullColor  : 1;
+    // 1 wide.
+    Uint8 shape      : 2;
     Uint8 xLow;
     Uint8 xHigh       : 1;
     Uint8 affineIndex : 5;
@@ -142,9 +142,12 @@ typedef struct DESCENDING_ARC_SPR
         } byte;
     } attribute;
 
-    FIXED              scale;                // 16.16 fixed point, toFIXED(1) full size
-    Uint8              slot;                 // the VRAM cache entry holding its tiles
-    Uint8              retainCacheEntry : 1; // the borrowed tiles stay loaded
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED              scale;
+    // The VRAM cache entry holding its tiles.
+    Uint8              slot;
+    // The borrowed tiles stay loaded.
+    Uint8              retainCacheEntry : 1;
     Uint8              useOwnScale      : 1;
     Uint8              unusedFlags      : 6;
     Uint16             rotation;
@@ -154,10 +157,12 @@ typedef struct DESCENDING_ARC_SPR
     Sint8              offsetY;
     Uint8              lastNo;
     Uint8              dirty;
-    Uint8              flags;      // 0 drops the shadow
+    // 0 drops the shadow.
+    Uint8              flags;
     Uint8              count;
     ANIMATION_SPR_PART shadow;
-    SPR_ANIMATION     *firstEntry; // entries[0], its first layer
+    // entries[0], its first layer.
+    SPR_ANIMATION     *firstEntry;
 } DESCENDING_ARC_SPR;
 
 // The arc sparks' tiles.
@@ -168,7 +173,7 @@ void                fdActorWaitForTrackEndStub(struct ACTOR *actor);
 extern const Sint32 ArrowWobbleAngles[8];
 extern const Sint32 ArrowWobbleFades[4];
 
-// Three 8 by 8 glints the Arrow draws into its canvas, a byte a pixel (arrow_glint.s).
+// Three 8 by 8 glints the Arrow draws into its canvas, a byte a pixel (arrow_glint.list.tsv).
 extern const Uint8  ArrowGlintPixels[];
 
 // The metatiles around the caster Cyclone looks at.

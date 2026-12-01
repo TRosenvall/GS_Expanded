@@ -1,9 +1,10 @@
-// Djinn: definitions, setting and standby, and their counts. Part of game.c.
+// The Djinn the party holds: a Djinni found and given to a member, set or put on standby, moved
+// between members and back from recovery, and the counts the menus show. Part of game.c.
 
 // The most Djinn of one element a party member holds or sets.
 #define DJINN_HELD_PER_ELEMENT_MAX 10
-// Above any party member's count of Djinn: the fewest found so far before the search, and still
-// when nobody has room.
+// More Djinn than any party member can hold: where the search for the member holding fewest starts,
+// and what it still reads when nobody has room.
 #define DJINN_COUNT_NONE           999
 
 // Returns the definition of Djinni `djinn` of `element`; anything out of range gives
@@ -34,7 +35,7 @@ Sint32 gmDjinnGiveToParty(Sint32 element, Sint32 djinn)
     partySize = gmPartyCountMembers();
     for (partyIndex = 0; partyIndex < partySize; partyIndex++)
     {
-        UNIT *unit = syUnitGet(MainRoutineStateWork.party[partyIndex]);
+        UNIT *unit = gmUnitGet(MainRoutineStateWork.party[partyIndex]);
 
         if (unit->djinnHeldCounts[element] < DJINN_HELD_PER_ELEMENT_MAX)
         {
@@ -63,7 +64,7 @@ Sint32 gmDjinnGiveToParty(Sint32 element, Sint32 djinn)
 // element or has it already.
 Sint32 gmDjinnGive(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->djinnHeldCounts[element] >= DJINN_HELD_PER_ELEMENT_MAX)
         return -1;
@@ -78,7 +79,7 @@ Sint32 gmDjinnGive(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 // by a summon.
 Bool gmDjinnCanSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    UNIT                *unit = syUnitGet(unitId);
+    UNIT                *unit = gmUnitGet(unitId);
     DJINN_RECOVERY_LIST *list;
     Sint32               entryIndex;
     Sint32               recoveryTurns;
@@ -113,7 +114,7 @@ Bool gmDjinnCanSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 // Returns 1 when the Djinni is set on the unit.
 Uint32 gmDjinnIsSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    if (syUnitGet(unitId)->djinnSet[element] & (1 << djinnIndex))
+    if (gmUnitGet(unitId)->djinnSet[element] & (1 << djinnIndex))
         return 1;
     return 0;
 }
@@ -122,7 +123,7 @@ Uint32 gmDjinnIsSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 // it was set.
 Sint32 gmDjinnSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    UNIT  *unit    = syUnitGet(unitId);
+    UNIT  *unit    = gmUnitGet(unitId);
     Sint32 isReady = gmDjinnCanSet(unitId, element, djinnIndex);
 
     if (isReady != 0)
@@ -140,7 +141,7 @@ Sint32 gmDjinnSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 // Takes a set Djinni off the unit and works out its class again. Returns 1 when it was set.
 Uint32 gmDjinnPutOnStandby(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    UNIT  *unit      = syUnitGet(unitId);
+    UNIT  *unit      = gmUnitGet(unitId);
     Uint32 wasActive = gmDjinnIsSet(unitId, element, djinnIndex);
 
     if (wasActive != 0)
@@ -178,8 +179,8 @@ Sint32 gmDjinnRecoveryRemove(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
     return removed;
 }
 
-// Puts a unit's Djinni at the end of its side's list on standby. Nothing checks the list's
-// capacity.
+// Puts a unit's Djinni at the end of its side's list on standby, and returns the address of the
+// list's count. Nothing checks the list's capacity.
 Uint32 *gmDjinnRecoveryAddStandby(Uint32 unitId, Uint32 element, Uint32 djinnIndex)
 {
     DJINN_RECOVERY_LIST *list;
@@ -199,7 +200,7 @@ Uint32 *gmDjinnRecoveryAddStandby(Uint32 unitId, Uint32 element, Uint32 djinnInd
 // Moves a Djinni from one unit to another, set or on standby as it was. Returns -1 when it cannot.
 Sint32 gmDjinnTransfer(Sint32 src, Sint32 element, Sint32 djinnIndex, Sint32 target)
 {
-    UNIT  *srcUnit = syUnitGet(src);
+    UNIT  *srcUnit = gmUnitGet(src);
     Uint32 wasActive;
 
     if ((srcUnit->djinnHeld[element] & (1 << djinnIndex)) != 0)
@@ -238,7 +239,6 @@ Sint32 gmDjinnRecoveryCountStandby(Uint8 *counts)
     {
         Sint32 element;
 
-        // Each element's count starts at 0.
         for (element = 0; element < ELEMENT_COUNT; element++)
             counts[element] = 0;
     }
@@ -267,7 +267,7 @@ Sint32 gmOwnerSumDjinnCounts(Sint32 unitId, Sint32 element)
     UNIT  *unit;
     Sint32 result;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (element == -1)
     {
         result  = unit->djinnHeldCounts[0];
@@ -292,7 +292,7 @@ Sint32 gmPartySumDjinnCounts(Sint32 element)
 
     for (i = 0; i < partySize; i++)
     {
-        UNIT *unit = syUnitGet(unitIds[i]);
+        UNIT *unit = gmUnitGet(unitIds[i]);
 
         if (element == -1)
         {
@@ -319,7 +319,7 @@ void gmDjinnSetAllForParty(void)
     Sint32 element;
     Sint32 djinn;
 
-    btDjinnRecoveryCountDownTwentyStub();
+    btDjinnRecoverAllStub();
     for (i = 0; i < count; i++)
     {
         for (element = 0; element < ELEMENT_COUNT; element++)

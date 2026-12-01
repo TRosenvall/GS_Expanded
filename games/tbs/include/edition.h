@@ -183,7 +183,6 @@
 #    define STATUS_MENU_EXTRA_TEXT_TILES                       1
 #    define SUHALLA_DESERT_WEST_CAVE_EXIT_NEEDS_FACING_NORTH   1
 #    define THREE_GUARDS_WEST_FACES_LEADER                     1
-#    define TITLE_GLOBALS_LEAD_SHORTER                         1
 #    define TOLBI_FESTIVAL_JAR_NEEDS_FACING_NORTH              1
 #    define TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS                 1
 #    define TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP                  1
@@ -301,7 +300,6 @@
 #    define SUHALLA_GATE_WOUNDED_SOLDIERS_BLOCK_BY_WALL_CELLS  1
 #    define SUHALLA_GATE_WOUNDED_SOLDIERS_NO_COLLISION         1
 #    define THREE_GUARDS_WEST_FACES_LEADER                     1
-#    define TITLE_GLOBALS_LEAD_SHORTER                         1
 #    define TOLBI_FESTIVAL_JAR_NEEDS_FACING_NORTH              1
 #    define TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS                 1
 #    define TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP                  1
@@ -419,7 +417,6 @@
 #    define SUHALLA_GATE_WOUNDED_SOLDIERS_BLOCK_BY_WALL_CELLS  1
 #    define SUHALLA_GATE_WOUNDED_SOLDIERS_NO_COLLISION         1
 #    define THREE_GUARDS_WEST_FACES_LEADER                     1
-#    define TITLE_GLOBALS_LEAD_SHORTER                         1
 #    define TOLBI_FESTIVAL_JAR_NEEDS_FACING_NORTH              1
 #    define TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS                 1
 #    define TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP                  1
@@ -543,7 +540,6 @@
 #    define SUHALLA_GATE_WOUNDED_SOLDIERS_BLOCK_BY_WALL_CELLS  1
 #    define SUHALLA_GATE_WOUNDED_SOLDIERS_NO_COLLISION         1
 #    define THREE_GUARDS_WEST_FACES_LEADER                     1
-#    define TITLE_GLOBALS_LEAD_SHORTER                         1
 #    define TOLBI_FESTIVAL_JAR_NEEDS_FACING_NORTH              1
 #    define TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS                 1
 #    define TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP                  1
@@ -654,7 +650,7 @@
 #    define BATTLE_LABELS_BY_HEADER_LANGUAGE 0
 #endif
 
-// Before the in-battle Status screen (mnBattleStatScrRun) closes its windows, it calls
+// Before the in-battle Status screen (mnBattleStatusScreenRun) closes its windows, it calls
 // mnWindowMarkVisibleTextTiles. That marks the text tiles the tilemap still shows and frees every
 // other taken text tile. This frees the tiles that earlier redraws left behind, which closing a
 // window would not free, because a window close frees only the tiles still inside its rectangle.
@@ -910,7 +906,7 @@
 // Pulling the cartridge out halts the game. The GamePak interrupt is enabled and its handler is
 // syHalt, a halt loop that runs from IWRAM. In TBS that loop sits in the interrupt table's Dma2 and
 // Dma3 slots, in place of two ignore handlers. With the flag off, the GamePak interrupt stays
-// disabled, no handler is installed and the table keeps syIrqIgnore, syIrqIgnore.
+// disabled, no handler is installed and the table keeps syIRQIgnore, syIRQIgnore.
 #ifndef HALT_ON_CARTRIDGE_REMOVED
 #    define HALT_ON_CARTRIDGE_REMOVED 0
 #endif
@@ -1141,7 +1137,7 @@
 #endif
 
 // While Mind Read is active, a window sized from its text is no longer made 2 tiles wider and kept
-// off the screen's last column. mnWindowFitOnScr fits it like any other window.
+// off the screen's last column. mnWindowFitOnScreen fits it like any other window.
 #ifndef MIND_READ_WINDOW_NOT_WIDENED
 #    define MIND_READ_WINDOW_NOT_WIDENED 0
 #endif
@@ -1378,14 +1374,6 @@
 #ifndef THREE_GUARDS_WEST_FACES_LEADER
 #    define THREE_GUARDS_WEST_FACES_LEADER 0
 #endif
-
-// The unnamed span at the start of the title's globals, before TitleRevealTick, is 54 bytes instead
-// of 58. TitleRevealTick and TitleSprites therefore sit 4 bytes earlier. No code names or reads the
-// span, so only the layout of memory changes.
-#ifndef TITLE_GLOBALS_LEAD_SHORTER
-#    define TITLE_GLOBALS_LEAD_SHORTER 0
-#endif
-
 // During Tolbi's festival (before Babi is saved and before Colosso ends), the jar with a Lucky
 // Medal behind the town's easternmost house can be searched only while the leader faces north. On
 // finals day and after Colosso it can still be searched facing any way, in every edition.

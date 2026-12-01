@@ -12,10 +12,8 @@
 #include "field/sprite.h"
 #include "field/perspective.h"
 #include "field/world_map_affine.h"
-#include "graphics/resource.h"
-#include "graphics/vram_tab.h"
 #include "field/actor.h"
-#include "field/actor_view.h"
+#include "field/facing.h"
 #include "battle/battle.h"
 #include "field/field.h"
 #include "field/field_state.h"
@@ -23,7 +21,7 @@
 #include "graphics/graphics.h"
 #include "menu/menu.h"
 #include "sound/sound.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "sprite_ids.h"
 
 // How far off its heading the leader's pad movement probes for a clear way: a sixteenth of a
@@ -37,6 +35,8 @@
 struct ACTOR;
 struct POS;
 
+// field_terrain.c's test of the ground the hovering leader cannot float over, which the script
+// commands call before it.
 Sint32       fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos);
 
 // The map converter copied to RAM (fdRenderConvertMapCode), which joins a decoded map's planes into
@@ -65,27 +65,35 @@ typedef struct ACTOR_CAMERA_FIXED
 // under SPR's names.
 typedef struct PLAYER_SPR
 {
-    Uint8  unused[5]; // no code names it
-    Uint8  affine     : 2;
-    Uint8  objectMode : 2;
-    Uint8  mosaic     : 1;
-    Uint8  fullColor  : 1;
-    Uint8  shape      : 2;
-    Uint8  unusedAfterShape[3];   // no code names it
-    Uint8  tileHigh : 2;          // tile number bits 9..8
-    Uint8  priority : 2;
-    Uint8  palette  : 4;
-    Uint8  unusedAfterPalette[7]; // no code names it
-    Uint8  cacheFlags : 2;        // retainCacheEntry and useOwnScale
-    // rows SPRITE_FLAG_SUNK sinks or SPRITE_FLAG_SHADED * shades
-    Uint8  sunkRows   : 6;
-    Uint16 rotation;
-    Uint8  unusedAfterRotation[5]; // no code names it
-    Uint8  dirty;
-    Uint8  flags;
-    Uint8  unusedAfterFlags[17];   // no code names it
-    SPR_ANIMATION
-    *secondLayer;                  // entries[1]; above priority 3 hidden
+    // No code names it.
+    Uint8          unused[5];
+    Uint8          affine     : 2;
+    Uint8          objectMode : 2;
+    Uint8          mosaic     : 1;
+    Uint8          fullColor  : 1;
+    Uint8          shape      : 2;
+    // No code names it.
+    Uint8          unusedAfterShape[3];
+    // Tile number bits 9..8.
+    Uint8          tileHigh : 2;
+    Uint8          priority : 2;
+    Uint8          palette  : 4;
+    // No code names it.
+    Uint8          unusedAfterPalette[7];
+    // SPR's retainCacheEntry and useOwnScale.
+    Uint8          cacheFlags : 2;
+    // The rows SPRITE_FLAG_SUNK sinks the sprite by, or SPRITE_FLAG_SHADED shades.
+    Uint8          sunkRows   : 6;
+    Uint16         rotation;
+    // No code names it.
+    Uint8          unusedAfterRotation[5];
+    Uint8          dirty;
+    Uint8          flags;
+    // No code names it.
+    Uint8          unusedAfterFlags[17];
+    // The sprite's second animation (entries[1]), drawn only at a priority of 0 to 3: the world map
+    // draws the leader's only in forest.
+    SPR_ANIMATION *secondLayer;
 } PLAYER_SPR;
 
 // One background layer's setup in a layout's header: its origin, its parallax and drift, and where
@@ -112,22 +120,18 @@ typedef struct MAP_HEADER_LAYER
 // tileset animation, blend script and script.
 typedef struct MAP_HEADER
 {
-    // The camera's bounds in 8-pixel tiles: left, top, right and bottom.
-    Uint8            cameraBounds[4];
-    // Each layer's BG priority, 1 to 3; 0 leaves the layer off.
-    Uint8            priority[3];
-    Uint8            charBase[3]; // each layer's BG char block
-    Uint16           reserved;    // nothing reads it
+    Uint8            cameraBounds[4]; // camera bounds in 8-pixel tiles: left, top, right, bottom
+    Uint8            priority[3];     // each layer's BG priority, 1 to 3; 0 leaves the layer off
+    Uint8            charBase[3];     // each layer's BG char block
+    Uint16           reserved;        // nothing reads it
     MAP_HEADER_LAYER layers[3];
-    // staged and unpacked into the metatile tiles buffer
-    Sint32           metatileTiles;
-    Sint32           collision; // into RamMapCollision
-    Sint32           metatiles; // into RamMapMetatileBuffer
-    Sint32           shapes;    // into MapShapeGrid
-    Sint32           animation; // the tileset animation script, or 0 for none
-    Sint32           blend;     // the blend script, or 0 for none
-    // Into RamMapCollision after its MAPGRID_SHAPE_TABLE_BYTES.
-    Sint32           script;
+    Sint32           metatileTiles;   // staged and unpacked into the metatile tiles buffer
+    Sint32           collision;       // into RamMapCollision
+    Sint32           metatiles;       // into RamMapMetatileBuffer
+    Sint32           shapes;          // into MapShapeGrid
+    Sint32           animation;       // the tileset animation script, or 0 for none
+    Sint32           blend;           // the blend script, or 0 for none
+    Sint32           script;          // into RamMapCollision after its MAPGRID_SHAPE_TABLE_BYTES
 } MAP_HEADER;
 
 // A map layer's scroll position in whole 16-pixel metatiles.
@@ -137,14 +141,14 @@ typedef struct MAP_GRID_TILE_POS
 } MAP_GRID_TILE_POS;
 
 // One step of a map edit: the rectangle of metatiles to copy from and the wait after it.
-typedef struct MAP_GRID_METATILE_ANIMATION_STEP
+typedef struct MAP_EDIT_STEP
 {
-    // The source rectangle's x in metatiles, or MAPGRID_ANIMATION_STEPS_END.
-    Uint16 src;
+    // The source rectangle's x in metatiles, or MAP_EDIT_STEPS_END after the last step.
+    Uint16 srcX;
     // The source rectangle's y, width and height in metatiles, and the ticks to wait after the
     // copy.
     Sint16 y, width, height, delay;
-} __attribute__((packed, aligned(2))) MAP_GRID_METATILE_ANIMATION_STEP;
+} __attribute__((packed, aligned(2))) MAP_EDIT_STEP;
 
 // A sprite (SPR) whose image priority, its layer, is copied a byte at a time, under SPR's names: a
 // wading splash's.
@@ -159,16 +163,19 @@ typedef struct SPR_LAYER_VIEW
 } SPR_LAYER_VIEW;
 
 // The actor as SC_SYNC clears it when it gives up waiting: its target, arrival axis and blocked
-// count. Read through ACTOR, fdActorScriptWaitForArrival compiles otherwise.
+// count.
 typedef struct WAITING_ACTOR
 {
-    Uint8  unused[56]; // no code names it
+    // No code names it.
+    Uint8  unused[56];
     Sint32 targetX;
     Sint32 targetY;
     Sint32 targetZ;
-    Uint8  unusedAfterTargetZ[18];    // no code names it
+    // No code names it.
+    Uint8  unusedAfterTargetZ[18];
     Uint8  arrivalAxis;
-    Uint8  unusedAfterArrivalAxis[9]; // no code names it
+    // No code names it.
+    Uint8  unusedAfterArrivalAxis[9];
     Uint8  refused;
 } WAITING_ACTOR;
 
@@ -177,15 +184,19 @@ typedef struct WAITING_ACTOR
 // sectors.
 typedef enum ANIMATION_FACING_KIND
 {
-    ANIM_FACING_NONE                    = 0, // the script's own picture whatever the facing
-    // 8 sectors: one picture, mirrored to the left
+    // The script's own picture whatever the facing.
+    ANIM_FACING_NONE                    = 0,
+    // 8 sectors: one picture, mirrored to the left.
     ANIM_FACING_ONE_PICTURE             = 1,
-    ANIM_FACING_FRONT_BACK              = 2, // 8 sectors: a front and a back picture
-    ANIM_FACING_THREE_PICTURES          = 3, // 16 sectors: front, side and back
+    // 8 sectors: a front and a back picture.
+    ANIM_FACING_FRONT_BACK              = 2,
+    // 16 sectors: front, side and back.
+    ANIM_FACING_THREE_PICTURES          = 3,
     // Unused, with no facing table: drawn as ANIM_FACING_NONE. The sprite viewer rings it ten
     // round, as The Broken Seal's does its four pictures.
     ANIM_FACING_FOUR_PICTURES           = 4,
-    ANIM_FACING_FIVE_PICTURES           = 5, // 64 sectors here, 16 in The Broken Seal
+    // 64 sectors here, 16 in The Broken Seal.
+    ANIM_FACING_FIVE_PICTURES           = 5,
     // Unused, with no facing table: drawn as ANIM_FACING_NONE. The sprite viewer still rings it ten
     // round.
     ANIM_FACING_SIX_PICTURES            = 6,
@@ -217,8 +228,7 @@ enum
     SPRITE_PICTURE_CACHE_COUNT   = 8,  // ACTOR_SYSTEM_STATE.pictureCaches
     SPRITE_ANIMATION_COUNT       = 4,  // SPR.entries
     RUNNING_LIST_SLOTS           = 14, // the actor slots fdActorListRunning reads
-    // Sixteenths of a tick taken off a sprite animation's timer each tick: one tick.
-    SPRITE_ANIMATION_NORMAL_STEP = 16
+    SPRITE_ANIMATION_NORMAL_STEP = 16  // one tick a tick, in sixteenths of a tick
 };
 
 // What stopped the leader's step this tick (fdActorUpdatePlayerControl, fdActorMoveOnWorldMap,
@@ -226,11 +236,9 @@ enum
 typedef enum PLAYER_STEP_BLOCK
 {
     PLAYER_STEP_BLOCKED_BY_MAP   = 1, // every heading tried runs into the map
-    // A solid actor ahead, or one with no room to be pushed.
-    PLAYER_STEP_BLOCKED_BY_ACTOR = 2,
+    PLAYER_STEP_BLOCKED_BY_ACTOR = 2, // a solid actor ahead, or one with no room to be pushed
     PLAYER_STEP_BLOCKED          = 3, // either of the two
-    // No step, and none counted as blocked: the pad is not held, or a climb meets a wall.
-    PLAYER_STEP_STOPPED          = 4
+    PLAYER_STEP_STOPPED          = 4  // no step, not blocked: pad not held or climb meets a wall
 } PLAYER_STEP_BLOCK;
 
 // Layered-map viewport distances in 16.16 pixels. The followed point is below the vertical centre;
@@ -250,7 +258,7 @@ typedef enum METATILE_TILES_PACKING
     METATILE_TILES_PACKING_RAW         = 0, // copied as it is
     // All the high bytes, then all the low bytes; each value is XORed with the one before.
     METATILE_TILES_PACKING_SPLIT_DELTA = 1,
-    // each value is XORed with the one before
+    // Each value is XORed with the one before.
     METATILE_TILES_PACKING_DELTA       = 2
 } METATILE_TILES_PACKING;
 
@@ -279,16 +287,16 @@ extern SPR_PICTURE_CACHE_SOURCE SpritePictureCacheSources[];
 // VRAM_CACHE_ENTRY_ACTOR_SHADOW (actor_shadow.list.tsv).
 extern const Uint8              ActorShadowTiles[];
 
-// The strided copy's Thumb entry and ARM code (copy_strided.s), copied to RAM to run.
+// The strided copy's Thumb entry and ARM code (map_grid_convert.s), copied to RAM to run.
 extern Uint8                    fdRenderCopyStridedCode[];
 
-// The size of fdRenderCopyStridedCode (copy_strided.s).
+// The size of fdRenderCopyStridedCode (map_grid_convert.s).
 extern Uint8                    fdRenderCopyStridedCodeSize[];
 
 // Copies fdRenderDecodePicture into the tick scratch slot, the block sized for the function and the
 // colour tables it keeps after its code; the copy stops at the tables, which the decoder fills
 // itself. As RAM_CODE_LOAD_SLOT, a statement.
-#define btRenderLoadDecoder()                                                                      \
+#define RENDER_LOAD_DECODER()                                                                      \
     do                                                                                             \
     {                                                                                              \
         syDMAXCopy(                                                                                \
@@ -308,8 +316,7 @@ void fdWorldMapBuildScanlineTable(FIXED pitchSlope, Sint32 *pos, WORLD_MAP_SCANL
 typedef enum FOOTPRINT_ANIMATION
 {
     FOOTPRINT_ONE_FOOT  = 1, // one print, fading
-    // Two prints side by side, fading: laid first after a stop.
-    FOOTPRINT_BOTH_FEET = 2
+    FOOTPRINT_BOTH_FEET = 2  // two prints side by side, fading: laid first after a stop
 } FOOTPRINT_ANIMATION;
 
-#endif // ALCHEMY_FIELD_INTERNAL_H
+#endif

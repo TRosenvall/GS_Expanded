@@ -44,15 +44,16 @@ void fdSpriteWaitForTrackEnd(SPR *sprite)
 // Keeps a pixel pair's odd pixel, its high byte, clearing the even one.
 #define PIXEL_PAIR_ODD_MASK   0xff00
 
-// One step of dissolving a sprite pixel by pixel.
-void fdSpriteDissolveStep(Uint8 *object, Uint32 pos)
+// Step `step` of dissolving a sprite: clears the one pixel of each of its tiles that this step
+// takes, tile after tile one step later than the tile before.
+void fdSpriteDissolveStep(Uint8 *spritePtr, Uint32 step)
 {
     Uint16      *tile;
     Sint32       tileCount;
     Uint32       i;
     const Uint8 *order;
 
-    SPR         *sprite = (SPR *)object;
+    SPR         *sprite = (SPR *)spritePtr;
 
     tile                = (Uint16 *)(OBJ_VRAM0 + VramCacheEntries[sprite->slot].offset);
     tileCount           = (sprite->width * sprite->height) / DISSOLVE_TILE_PIXELS;
@@ -65,9 +66,9 @@ void fdSpriteDissolveStep(Uint8 *object, Uint32 pos)
             Uint32 highMask  = PIXEL_PAIR_ODD_MASK;
             Uint32 indexMask = DISSOLVE_TILE_PIXELS - 1;
 
-            for (; i < tileCount; i++, tile += TILE_SIZE_8BPP / 2, pos++)
+            for (; i < tileCount; i++, tile += TILE_SIZE_8BPP / 2, step++)
             {
-                if ((pos - DISSOLVE_FIRST_STEP) <= DISSOLVE_TILE_PIXELS - 1)
+                if ((step - DISSOLVE_FIRST_STEP) <= DISSOLVE_TILE_PIXELS - 1)
                 {
                     Uint8   pixel;
                     Uint16 *pixelPair;
@@ -75,7 +76,7 @@ void fdSpriteDissolveStep(Uint8 *object, Uint32 pos)
 
                     // Each tile reads the order 17 entries on from the tile before, so neighbouring
                     // tiles lose different pixels at the same step.
-                    pixel      = order[(pos + i * DISSOLVE_ORDER_STRIDE) & indexMask];
+                    pixel      = order[(step + i * DISSOLVE_ORDER_STRIDE) & indexMask];
                     // The halfword holding the pixel: its offset rounded down to even.
                     pixelPair  = (Uint16 *)((Uint8 *)tile + (pixel & (DISSOLVE_TILE_PIXELS - 2)));
                     isOdd      = 1;
@@ -96,7 +97,6 @@ void fdSpriteDissolveRun(Uint8 *sprite)
     Uint32 step;
 
     step = 0;
-    // Finish all four dissolve steps before waiting for the next video frame.
     do
     {
         fdSpriteDissolveStep(sprite, step);
@@ -108,7 +108,7 @@ void fdSpriteDissolveRun(Uint8 *sprite)
     } while (step <= DISSOLVE_STEPS - 1);
 }
 
-// Dissolves count sprites together, pixel by pixel, over 32 ticks.
+// Dissolves `count` sprites together, pixel by pixel, over 32 ticks.
 void fdSpriteDissolveRunMany(Uint8 **sprites, Sint32 count)
 {
     Uint8 **firstSprite;
@@ -152,8 +152,8 @@ Sint32 fdMapGridGetScreenRelativePos(ACTOR *actor, Sint32 *screenPos)
     FIXED      x;
     FIXED      y;
 
-    viewX = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    viewZ = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    viewX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    viewZ = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     x     = actor->x.fixed - viewX;
     y     = actor->z.fixed - viewZ;
     // Across, from 32 pixels left of the screen to 32 past its 240; down, below the view's top and
@@ -189,6 +189,8 @@ void fdActorSystemInit(Sint32 mode)
     fdActorSystemConfigure(mode);
     DMA_FILL32_CELL(zero, 0, pool, ACTOR_COUNT * sizeof(*pool));
     DMA_FILL32_CELL(zero, 0, system, sizeof(*system));
+    // The higher rank runs first each tick: the actors move, then ride their carriers, and their
+    // sprites are placed last.
     if (mode == ACTOR_SYSTEM_BATTLE)
     {
         sySetEvent(fdActorUpdateAllMotion, EVENT_PASS_TICK + 10);
@@ -242,7 +244,7 @@ void *fdActorFindFree(void)
 // fdActorFindFree hand the actor out again.
 void fdActorRelease(ACTOR *actor)
 {
-    Sint32 spritesRemaining;
+    Sint32 i;
     void **sprites;
 
     if (actor)
@@ -252,7 +254,7 @@ void fdActorRelease(ACTOR *actor)
             case ACTOR_SPRITE_ONE: fdSpriteDestroy(actor->sprite); break;
             case ACTOR_SPRITE_GROUP:
                 sprites = (void **)actor->sprite;
-                for (spritesRemaining = 0; spritesRemaining < 4; spritesRemaining++)
+                for (i = 0; i < 4; i++)
                 {
                     SPR *sprite = *sprites++;
                     if (sprite)
@@ -264,24 +266,23 @@ void fdActorRelease(ACTOR *actor)
     }
 }
 
-// Creates an actor at (x, y, z), in 16.16 pixels, or returns 0 when every slot is in use.
-// encodedSprite / 4096 is the kind of actor (enum ACTOR_CREATE) and its low 12 bits the sprite's
-// animation id.
+// Creates an actor at (x, y, z), in 16.16 pixels, or returns NULL when every slot is in use.
+// encodedSprite / 4096 is what it is made with (ACTOR_CREATE) and its low 12 bits the sprite id.
 ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
 {
     ACTOR          *actor;
     void           *sprite;
-    Sint32          spriteStorageKind;
+    Sint32          createKind;
     void          **spriteSlots;
     volatile Uint32 zero;
 
-    spriteStorageKind  = encodedSprite / (ACTOR_CREATE_SPRITE_MASK + 1);
-    encodedSprite     &= ACTOR_CREATE_SPRITE_MASK;
-    actor              = fdActorFindFree();
+    createKind     = encodedSprite / (ACTOR_CREATE_SPRITE_MASK + 1);
+    encodedSprite &= ACTOR_CREATE_SPRITE_MASK;
+    actor          = fdActorFindFree();
     if (actor != NULL)
     {
         actor->radius = 16;
-        switch (spriteStorageKind)
+        switch (createKind)
         {
             case ACTOR_CREATE_ONE_SPRITE:
                 sprite = fdSpriteCreate(encodedSprite);
@@ -297,10 +298,11 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 }
                 break;
             case ACTOR_CREATE_GROUP:
-                // Take a zeroed list of four sprites, and fill it with id and id + 1.
-                spriteSlots              = (void **)((Uint32 *)RamHeapSlots->actorSystem
-                                        + RamHeapSlots->actorSystem->count++ + 2);
-                actor->spriteStorageKind = spriteStorageKind;
+                // Take the actor system's next sprite group table, cleared, and fill it with the
+                // sprites of id and id + 1.
+                spriteSlots = (void **)RamHeapSlots->actorSystem->spriteGroups
+                            + RamHeapSlots->actorSystem->count++;
+                actor->spriteStorageKind = createKind;
                 actor->sprite            = spriteSlots;
                 zero                     = 0;
                 syDMAXCopy(&zero, spriteSlots, DMA_FILL_WORDS(4), REG_DMA3);
@@ -357,65 +359,63 @@ void fdActorStartScript(ACTOR *actor, const Sint32 *script)
     }
 }
 
-// Starts animation argument on an actor's sprite, or on each of the four sprites of a group
-// (fdSpriteStartAnimation).
-void fdActorSelectAnimation(ACTOR *actor, Sint32 argument)
+// Starts an animation on an actor's sprite, or on each of the four sprites of a group.
+void fdActorSelectAnimation(ACTOR *actor, Sint32 animation)
 {
-    SPR  **items;
-    SPR   *item;
-    Sint32 count;
+    SPR  **sprites;
+    SPR   *sprite;
+    Sint32 i;
 
     if (actor != 0)
     {
         switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
         {
-            case ACTOR_SPRITE_ONE: fdSpriteStartAnimation(((SPR *)actor->sprite), argument); break;
+            case ACTOR_SPRITE_ONE: fdSpriteStartAnimation(((SPR *)actor->sprite), animation); break;
             case ACTOR_SPRITE_GROUP:
-                items = ((SPR **)actor->sprite);
-                for (count = 0; count < 4; count++)
+                sprites = ((SPR **)actor->sprite);
+                for (i = 0; i < 4; i++)
                 {
-                    item = *items++;
-                    if (item != 0)
-                        fdSpriteStartAnimation(item, argument);
+                    sprite = *sprites++;
+                    if (sprite != 0)
+                        fdSpriteStartAnimation(sprite, animation);
                 }
                 break;
         }
     }
 }
 
-// Sets the timer step, the animation speed, of an actor's sprite, or of each sprite of a group
-// (ANIM_STEP_NORMAL is normal speed).
-void fdActorSetAnimationSpeed(ACTOR *actor, Sint32 value)
+// Sets the animation speed, the timer step, of an actor's sprite, or of each sprite of a group
+// (SPRITE_ANIMATION_NORMAL_STEP is normal speed).
+void fdActorSetAnimationSpeed(ACTOR *actor, Sint32 step)
 {
-    Sint32 count;
-    SPR   *child;
-    SPR  **children;
+    Sint32 i;
+    SPR   *sprite;
+    SPR  **sprites;
 
     if (actor != 0)
     {
         switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
         {
-            case ACTOR_SPRITE_ONE: fdSpriteSetAnimationSpeed(((SPR *)actor->sprite), value); return;
+            case ACTOR_SPRITE_ONE: fdSpriteSetAnimationSpeed(((SPR *)actor->sprite), step); return;
             case ACTOR_SPRITE_GROUP:
-                children = ((SPR **)actor->sprite);
-                for (count = 0; count < 4; count++)
+                sprites = ((SPR **)actor->sprite);
+                for (i = 0; i < 4; i++)
                 {
-                    child = *children++;
-                    if (child != 0)
-                        fdSpriteSetAnimationSpeed(child, value);
+                    sprite = *sprites++;
+                    if (sprite != 0)
+                        fdSpriteSetAnimationSpeed(sprite, step);
                 }
                 break;
         }
     }
 }
 
-// Both of the above: switches all of an actor's sprites to animation and sets their timer step to
-// step.
+// Both of the above: starts an animation on all of an actor's sprites at the speed `step`.
 void fdActorSetAnimationAndSpeed(ACTOR *actor, Sint32 animation, Sint32 step)
 {
     void **sprites;
     void  *sprite;
-    Sint32 part;
+    Sint32 i;
 
     if (actor != 0)
     {
@@ -427,7 +427,7 @@ void fdActorSetAnimationAndSpeed(ACTOR *actor, Sint32 animation, Sint32 step)
                 break;
             case ACTOR_SPRITE_GROUP:
                 sprites = (void **)actor->sprite;
-                for (part = 0; part < 4; part++)
+                for (i = 0; i < 4; i++)
                 {
                     sprite = *sprites++;
                     if (sprite != 0)
@@ -448,26 +448,25 @@ void fdActorSetSpriteRotation(ACTOR *actor, Uint32 value)
         ((SPR *)actor->sprite)->rotation = value;
 }
 
-// Gives a one-sprite actor's first sprite animation animation id animationId and restarts its
-// animations. A negative animationId does nothing.
+// Changes the animation id of a one-sprite actor's first sprite animation, and restarts its
+// animations; a negative id leaves them as they are.
 void fdActorSetFirstSpriteAnimation(ACTOR *actor, Sint32 animationId)
 {
-    SPR *child;
+    SPR *sprite;
 
     if (actor != NULL && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
     {
-        child = ((SPR *)actor->sprite);
+        sprite = ((SPR *)actor->sprite);
         if (animationId >= 0)
         {
-            child->entries[0]->animationId = animationId;
-            fdSpriteResetAnimations(child);
+            sprite->entries[0]->animationId = animationId;
+            fdSpriteResetAnimations(sprite);
         }
     }
 }
 
-// Adds a sprite animation of animation id animationId to a one-sprite actor's sprite. A negative
-// animationId does nothing.
-void fdActorRegisterSpriteMetadata(ACTOR *actor, Sint32 animationId)
+// Adds a sprite animation, by its id, to a one-sprite actor's sprite; a negative id adds none.
+void fdActorAddSpriteAnimation(ACTOR *actor, Sint32 animationId)
 {
     if (actor != 0 && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
     {
@@ -632,8 +631,7 @@ void fdActorSetItemIcon(ACTOR *owner, Sint32 id)
     sprite->image.palette   = 0;
 }
 
-// The sprite id an actor is drawn with (the first halfword of its sprite's definition), or 0 for
-// none.
+// The sprite id (SPRITE_*) an actor shows: its first sprite animation's id, or 0 for none.
 Sint32 fdActorGetSpriteId(ACTOR *actor)
 {
     SPR *sprite = actor->sprite;
@@ -650,8 +648,8 @@ void fdActorWaitForTrackEnd(ACTOR *actor)
         fdSpriteWaitForTrackEnd(actor->sprite);
 }
 
-// Suspends the actor camera updates, starts the palette back to normal and, a tick later, shows the
-// sprites with BG1-3 hidden, leaving BG0 unchanged.
+// Stops placing the actors' sprites, starts the palette fading back to normal and, a tick later,
+// shows the sprites alone with BG1-3 hidden, leaving BG0 as it is.
 void fdActorSystemSuspendProjectionAndShowSprites(void)
 {
     Uint16 dispcnt;
@@ -666,7 +664,7 @@ void fdActorSystemSuspendProjectionAndShowSprites(void)
         (dispcnt & (Uint16)~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON)) | DISPCNT_OBJ_ON;
 }
 
-// Resumes the actor camera updates and hides BG1-3 and the sprites.
+// Places the actors' sprites again, and hides BG1-3 and the sprites.
 void fdActorSystemResumeProjectionAndHideLayers(void)
 {
     syResumeEvent(fdActorSystemPlaceSprites);
@@ -678,394 +676,4 @@ void fdActorSystemResumeProjectionAndHideLayers(void)
 UNUSED Sint32 fdActorReturnTrue(void)
 {
     return 1;
-}
-
-// The sprite priority an actor takes on the metatile under a point.
-#define METATILE_PRIORITY(metatiles, x, z)                                                         \
-    ((metatiles)[(FIELD_METATILE(z) << 7) + FIELD_METATILE(x)].actorPriority)
-// The map layer an actor takes on the metatile under a point, plus one.
-#define METATILE_LAYER(metatiles, x, z)                                                            \
-    ((metatiles)[(FIELD_METATILE(z) << 7) + FIELD_METATILE(x)].actorLayer)
-
-// Each tick, with the scrolling camera: places every actor's sprite on the screen.
-void fdActorSystemPlaceSprites(void)
-{
-    // Unused: gives the stack frame its 36 bytes, as The Broken Seal's.
-    ACTOR_CAMERA_POINT  unusedPoints[3];
-    SPR_PLACEMENT       point;
-    SPR_SCALE           scale;
-    Sint32              objectIndex;
-    MAP_STATE          *map;
-    Sint32              viewX;
-    Sint32              viewZ;
-    ACTOR_SYSTEM_STATE *system;
-    ACTOR              *actor;
-    Uint32              kind;
-    FIXED               dx;
-    FIXED               dz;
-    Sint32              originY;
-    SPR                *sprite;
-    FIXED               screenTop;
-    Uint8              *priorityFlags;
-    Sint32              layer;
-    Uint8              *terrainId;
-    MAP_METATILE       *metatiles;
-    FIXED               feetZ;
-    Sint32              objectHeight;
-    FIXED               probeX;
-    Sint32              priority;
-    Sint32              leftPriority;
-    Sint32              rightPriority;
-    Sint32              middlePriority;
-    Sint32              height;
-    Sint32              rise;
-    Uint32              layerPlusOne;
-    Sint8              *basePriority;
-
-    map     = RamHeapSlots->mapGrid;
-    viewX   = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    viewZ   = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
-    system  = RamHeapSlots->actorSystem;
-    originY = map->origin[1];
-    btRenderLoadDecoder();
-    system->used = 0;
-    actor        = RamHeapSlots->actors;
-    for (objectIndex = 0; objectIndex < ACTOR_COUNT; objectIndex++, actor++)
-    {
-        if (actor->script == NULL)
-            continue;
-        if (actor->x.fixed != 0 || actor->z.fixed != 0)
-        {
-            kind = actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK;
-            if (kind == ACTOR_SPRITE_NONE)
-                continue;
-            if (kind != ACTOR_SPRITE_ONE)
-                continue;
-            if (system->suspended != 0 && !(actor->retainSpriteCache & ACTOR_KEEP_SPRITE_VRAM))
-            {
-                SPR *frozen = actor->sprite;
-
-                syVRAMCacheReleaseVRAM(frozen->slot);
-                frozen->dirty = kind;
-                continue;
-            }
-            sprite    = actor->sprite;
-            dx        = actor->x.fixed - viewX;
-            dz        = actor->z.fixed - viewZ;
-            screenTop = dz - actor->y.fixed;
-            if (dx > -toFIXED(32) && dx < toFIXED(272) && screenTop > -toFIXED(32)
-                && screenTop < toFIXED(224) &&
-                // The ROM keeps &actor->priorityFlags in a stack slot of its own, ordered among the
-                // declared locals' slots and above the slot the loop body's first statements
-                // create. Reload orders slots by pseudo number, so the source declared a local
-                // holding this address; its type, name and spelling here are not known.
-                (priorityFlags = &actor->priorityFlags,
-                 !(*priorityFlags & ACTOR_PRIORITY_NOT_DRAWN)))
-            {
-                // &actor->layer in a declared local, by the same stack-slot evidence as
-                // priorityFlags above; its type and name are not known.
-                terrainId = &actor->layer;
-                layer     = *terrainId & 3;
-                metatiles = map->layers[layer].metatiles;
-                // The sprite takes the priority of the metatiles under its feet: 7 pixels left of
-                // its middle and 6 right where the ground is level with its own, and its middle.
-                // With none, it takes the map's base priority, or one further back where the ground
-                // a metatile in front, or two metatiles in front less a metatile's height, rises
-                // above its own; with ACTOR_PRIORITY_IGNORES_RISES, it keeps its own.
-                if (*priorityFlags & ACTOR_PRIORITY_AUTOMATIC)
-                {
-#if GS_EXPANDED
-                    // A Book 1 map is drawn for The Broken Seal's rule (its
-                    // fdActorSystemPlaceSprites): the sprite takes the priority of the one metatile
-                    // under it, where that has one, and otherwise keeps its own. The rule below,
-                    // which also sends a sprite back where the ground in front rises, hides its
-                    // actors behind its altars, trunks and barricades.
-                    if (MainRoutineStateWork.book == BOOK_1)
-                    {
-                        priority = METATILE_PRIORITY(metatiles, actor->x.fixed, actor->z.fixed);
-                        if (priority != 0 && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
-                        {
-                            SPR *placed = actor->sprite;
-
-                            placed->image.priority  = priority;
-                            placed->shadow.priority = priority;
-                        }
-                        goto book1PriorityDone;
-                    }
-#endif
-                    probeX        = actor->x.fixed - toFIXED(7);
-                    feetZ         = actor->z.fixed + toFIXED(2);
-                    objectHeight  = FIXEDtoINT(actor->groundHeight);
-                    priority      = 0;
-                    leftPriority  = 0;
-                    rightPriority = 0;
-                    if (!(*priorityFlags & ACTOR_PRIORITY_IGNORES_RISES))
-                    {
-                        // &map->basePriority in a declared local, by the same evidence: set inside
-                        // this arm, yet numbered before the loop body's first statements, so
-                        // declared at function level or at the loop body's head. Its type and name
-                        // are not known.
-                        basePriority = &map->basePriority;
-                        priority     = *basePriority;
-                        if (fdMapGridGetTerrainHeight(layer, probeX, feetZ) == actor->groundHeight)
-                        {
-                            leftPriority = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                            height       = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                layer, probeX, feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
-                            rise         = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                       layer, probeX, feetZ + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
-                                 - MAPGRID_METATILE_PIXELS;
-                            if (rise > height)
-                                height = rise;
-                            if (height > objectHeight)
-                                priority = map->basePriority + 1;
-                        }
-                        probeX += toFIXED(13);
-                        if (fdMapGridGetTerrainHeight(layer, probeX, feetZ) == actor->groundHeight)
-                        {
-                            rightPriority = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                            height        = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                layer, probeX, feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
-                            rise          = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                       layer, probeX, feetZ + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
-                                 - MAPGRID_METATILE_PIXELS;
-                            if (rise > height)
-                                height = rise;
-                            if (height > objectHeight)
-                                priority = map->basePriority + 1;
-                        }
-                        probeX         -= toFIXED(6);
-                        middlePriority  = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                        height          = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                            layer, probeX, feetZ + toFIXED(MAPGRID_METATILE_PIXELS)));
-                        rise            = FIXEDtoINT(fdMapGridGetTerrainHeight(
-                                   layer, probeX, feetZ + toFIXED(2 * MAPGRID_METATILE_PIXELS)))
-                             - MAPGRID_METATILE_PIXELS;
-                        if (rise > height)
-                            height = rise;
-                        if (height > objectHeight)
-                            priority = map->basePriority + 1;
-                    }
-                    else
-                    {
-                        if (actor->groundHeight == fdMapGridGetTerrainHeight(layer, probeX, feetZ))
-                            leftPriority = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                        probeX += toFIXED(13);
-                        if (actor->groundHeight == fdMapGridGetTerrainHeight(layer, probeX, feetZ))
-                            rightPriority = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                        probeX         -= toFIXED(6);
-                        middlePriority  = METATILE_PRIORITY(metatiles, probeX, feetZ);
-                    }
-                    // An odd priority is preferred: the left's, the right's, the middle's.
-                    if (leftPriority != 0 || rightPriority != 0 || middlePriority != 0)
-                    {
-                        priority = leftPriority;
-                        if (!(priority & 1))
-                        {
-                            if (rightPriority != 0)
-                                priority = rightPriority;
-                            if (!(priority & 1) && middlePriority != 0)
-                                priority = middlePriority;
-                        }
-                    }
-                    if (priority != 0 && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
-                    {
-                        SPR *placed = actor->sprite;
-
-                        if ((Uint32)priority > 3)
-                            priority = 3;
-                        placed->image.priority  = priority;
-                        placed->shadow.priority = priority;
-                    }
-                }
-#if GS_EXPANDED
-            book1PriorityDone:
-#endif
-                layerPlusOne = METATILE_LAYER(metatiles, actor->x.fixed, actor->z.fixed);
-                if (layerPlusOne != 0)
-                    *terrainId = layerPlusOne - 1;
-                scale.x            = syMulFX(actor->scaleX, sprite->scale);
-                scale.y            = syMulFX(actor->scaleY, sprite->scale);
-                point.x            = dx;
-                point.height       = actor->y.fixed - originY;
-                point.y            = dz - originY;
-                point.groundHeight = actor->groundHeight - originY;
-                if (*priorityFlags & ACTOR_PRIORITY_UNDERFOOT)
-                {
-                    point.height       -= toFIXED(320);
-                    point.y            -= toFIXED(320);
-                    point.groundHeight -= toFIXED(320);
-                }
-                if (*priorityFlags & ACTOR_PRIORITY_OVERHEAD)
-                {
-                    point.height       += toFIXED(320);
-                    point.y            += toFIXED(320);
-                    point.groundHeight += toFIXED(320);
-                }
-                if (*priorityFlags & ACTOR_PRIORITY_OWN_DEPTH)
-                    fdRenderApplyProjectedPlacementAtDepth(
-                        sprite, &point, scale.values, actor->facing, actor->sceneByte);
-                else
-                    fdRenderApplyProjectedPlacement(
-                        sprite, sySpritePlacementValues(&point), scale.values, actor->facing);
-                continue;
-            }
-            if (actor->retainSpriteCache & ACTOR_COMPOSE_OFF_SCREEN)
-            {
-                fdSpriteComposePicture(sprite, actor->facing);
-            }
-            else if (!(actor->retainSpriteCache & ACTOR_KEEP_SPRITE_VRAM)
-                     && !sprite->retainCacheEntry)
-            {
-                syVRAMCacheReleaseVRAM(sprite->slot);
-                sprite->dirty = 1;
-            }
-        }
-        else
-        {
-            // At (0, 0): not placed; only the sprite's VRAM is given up.
-            kind = actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK;
-            if (kind == ACTOR_SPRITE_ONE)
-            {
-                SPR *frozen = actor->sprite;
-
-                if (actor->retainSpriteCache == 0 && !frozen->retainCacheEntry)
-                {
-                    syVRAMCacheReleaseVRAM(frozen->slot);
-                    frozen->dirty = kind;
-                }
-            }
-        }
-    }
-    syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
-}
-
-// The fixed camera, on the World Map and in battle: each tick it places every actor's sprites,
-// facing them by the angle from the eye to the target.
-
-// Unused: returns 1.
-UNUSED Sint32 fdActorCameraReturnTrue(void)
-{
-    return 1;
-}
-
-// Places an actor's sprite (unless ACTOR_PRIORITY_NOT_DRAWN hides it) or each of its group's four
-// sprites, turned by angle. While battle commands are chosen (FLAG_CHOOSING_COMMANDS) the sprites
-// are drawn at 1.0 scale.
-void fdActorPlaceSprites(ACTOR *actor, Sint32 angle)
-{
-    const Sint32 *scale = &actor->scaleX;
-    Sint32       *point;
-    void         *sprite;
-    void        **sprites;
-    Sint32        remaining;
-
-    if (syGameFlagGet(FLAG_CHOOSING_COMMANDS))
-        scale = ActorSpriteFullScale;
-    switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
-    {
-        case ACTOR_SPRITE_ONE:
-            point  = &actor->x.fixed;
-            sprite = actor->sprite;
-            if (!(actor->priorityFlags & ACTOR_PRIORITY_NOT_DRAWN))
-                fdRenderPlaceProjectedSprite(
-                    sprite, point, scale, actor->facing + angle, actor->layer);
-            break;
-        case ACTOR_SPRITE_GROUP:
-            sprites = actor->sprite;
-            for (remaining = 0; remaining < 4; remaining++)
-            {
-                sprite = *sprites++;
-                if (sprite != NULL)
-                    fdRenderPlaceProjectedSprite(
-                        sprite, &actor->x.fixed, scale, actor->facing + angle, actor->layer);
-            }
-            break;
-        case ACTOR_SPRITE_NONE: break;
-    }
-}
-
-// Each tick, with the fixed camera: places every actor in use, from the 64th down. While battle
-// commands are chosen (FLAG_CHOOSING_COMMANDS) it uses the fixed view matrix and turns the objects
-// by an eighth of a turn less.
-void fdActorSystemProjectSprites(void)
-{
-    ACTOR_CAMERA_FIXED *camera = RamHeapSlots->cameraState;
-    ACTOR_SYSTEM_STATE *system = RamHeapSlots->actorSystem;
-    ACTOR_CAMERA_POINT *eye;
-    ACTOR_CAMERA_POINT *target;
-    ACTOR              *actor;
-    Sint32              angle;
-    Sint32              i;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
-    ACTOR_CAMERA_POINT  unused;
-
-    btRenderLoadDecoder();
-    eye    = &camera->eye;
-    target = &camera->target;
-    if (camera->followEye != NULL)
-        eye = camera->followEye;
-    if (camera->followPos != NULL)
-        target = camera->followPos;
-    angle        = (Sint16)syAtan(FIXEDtoINT(eye->x - target->x), FIXEDtoINT(eye->z - target->z));
-    system->used = 0;
-    if (syGameFlagGet(FLAG_CHOOSING_COMMANDS))
-    {
-        syInitMatrix();
-        angle -= DEGtoANG(45);
-        syMultiMatrixEntry(CameraFixedViewMatrix);
-        syLookAt((Sint32 *)eye, (Sint32 *)target);
-    }
-    else
-    {
-        syMatrixRewindStack();
-        syLookAtLoad((Sint32 *)eye, (Sint32 *)target);
-    }
-    actor  = RamHeapSlots->actors;
-    actor += ACTOR_COUNT - 1;
-    for (i = ACTOR_COUNT - 1; i >= 0; i--, actor--)
-    {
-        // The upper half of a script's address in ROM is never zero.
-        if (((Uint16 *)&actor->script)[1] != 0)
-            fdActorPlaceSprites(actor, angle);
-    }
-    syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
-}
-
-// SC_GOTO(script): goes on in script, from its first command, this tick.
-Sint32 fdActorScriptGoto(ACTOR *interpreter)
-{
-    interpreter->script       = (const Sint32 *)interpreter->script[interpreter->scriptCursor + 1];
-    interpreter->scriptCursor = 0;
-    return 1;
-}
-
-// SC_HIDE_SPRITES: clears spriteStorageKind, hiding the sprites, and moves on to the next command.
-Sint32 fdActorScriptHideSprites(ACTOR *interpreter)
-{
-    interpreter->spriteStorageKind = ACTOR_SPRITE_NONE;
-    interpreter->scriptCursor++;
-    return 1;
-}
-
-// SC_SHOW_SPRITE: shows the actor's one sprite again (ACTOR_SPRITE_ONE) and moves on to the next
-// command.
-Sint32 fdActorScriptShowSprite(ACTOR *interpreter)
-{
-    interpreter->spriteStorageKind = ACTOR_SPRITE_ONE;
-    interpreter->scriptCursor++;
-    return 1;
-}
-
-// Waits, at most ACTOR_WAIT_TICKS_MAX ticks, for an actor to reach where it is going.
-void fdActorWaitForMove(ACTOR *actor)
-{
-    Sint32 waitedTicks;
-
-    for (waitedTicks = 0; waitedTicks < ACTOR_WAIT_TICKS_MAX && fdActorIsTargetUnset(actor) == 0;
-         waitedTicks++)
-    {
-        sySynch(1);
-    }
 }

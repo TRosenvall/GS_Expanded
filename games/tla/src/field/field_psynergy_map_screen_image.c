@@ -23,13 +23,15 @@
 #define WORLD_MAP_CURSOR_MIN_X        16
 #define WORLD_MAP_CURSOR_MAX_X        (IMAGE_WIDTH - 1)
 #define WORLD_MAP_CURSOR_MAX_Y        365
-#define WORLD_MAP_CURSOR_MIN_SPEED    toFIXED(1) // pixels a tick
-#define WORLD_MAP_CURSOR_MAX_SPEED    toFIXED(6) // pixels a tick
+// Cursor min and max speed, in pixels a tick.
+#define WORLD_MAP_CURSOR_MIN_SPEED    toFIXED(1)
+#define WORLD_MAP_CURSOR_MAX_SPEED    toFIXED(6)
 // Added to the cursor's speed each tick the d-pad is held.
 #define WORLD_MAP_CURSOR_ACCELERATION (toFIXED(1) / 8)
 // How near the cursor a marker's name shows, in pixels.
 #define WORLD_MAP_NAME_REACH          8
-#define WORLD_MAP_MARKER_BLEND_STEPS  32 // WorldMapMarkerBlendCycle's rows
+// WorldMapMarkerBlendCycle's rows.
+#define WORLD_MAP_MARKER_BLEND_STEPS  32
 
 // R (step 1) and L (step -1) on the map screen: the cursor jumps to the next or the previous marked
 // place round from the one nearest it, and its point on the image is written to screenX and
@@ -64,9 +66,9 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
     for (count = 0; count < MAP_SCREEN_PLACE_COUNT; count++)
     {
         place = &places[count];
-        if (place->flags == 0)
+        if (place->place == 0)
             break;
-        flag   = FLAG_PLACE_VISITED(place->flags);
+        flag   = FLAG_PLACE_VISITED(place->place);
         marker = fdWorldMapPlaceGetMarker(place);
 
         if (marker != WORLD_MAP_MARKER_NONE && marker != WORLD_MAP_MARKER_SHIP
@@ -105,14 +107,14 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
             else
             {
                 next = &places[best];
-                if (next->flags == 0)
+                if (next->place == 0)
                 {
                     best = 0;
                     wraps++;
                 }
                 else
                 {
-                    flag   = FLAG_PLACE_VISITED(next->flags);
+                    flag   = FLAG_PLACE_VISITED(next->place);
                     marker = fdWorldMapPlaceGetMarker(next);
 
                     if (marker != WORLD_MAP_MARKER_NONE && marker != WORLD_MAP_MARKER_SHIP
@@ -291,7 +293,7 @@ void fdMapScreenUpdateMarkers(void)
     i       = 0;
     do
     {
-        if (place->flags == 0)
+        if (place->place == 0)
         {
             if (MapScreenFirstListOnly != 0)
                 break;
@@ -306,7 +308,7 @@ void fdMapScreenUpdateMarkers(void)
         {
             name     = place->visitScene;
             entrance = place->visitEntrance;
-            flags    = FLAG_PLACE_VISITED(place->flags);
+            flags    = FLAG_PLACE_VISITED(place->place);
             tile     = fdWorldMapPlaceGetMarker(place);
             if (tile == WORLD_MAP_MARKER_NONE)
                 continue;
@@ -651,15 +653,15 @@ void fdMapScreenDrawColumn(Sint32 column, Sint32 row)
 
     for (i = 0; i < IMAGE_DRAWN_ROWS; i++)
     {
-        Sint32 line   = row + i;
-        Sint32 bufRow = line;
+        Sint32 line = row + i;
         Sint32 metatile;
         Sint32 tile;
 
         if (line >= MAP_SCREEN_TILE_ROWS)
-            bufRow = line - MAP_SCREEN_TILE_ROWS;
-        metatile = column + bufRow * IMAGE_TILES_ACROSS;
-        tile = ((column & (BG_SCREEN_WIDTH - 1)) + line * BG_SCREEN_WIDTH + MAP_SCREEN_MAP_START)
+            line -= MAP_SCREEN_TILE_ROWS;
+        metatile = column + line * IMAGE_TILES_ACROSS;
+        tile     = ((column & (BG_SCREEN_WIDTH - 1)) + (row + (Sint32)i) * BG_SCREEN_WIDTH
+                + MAP_SCREEN_MAP_START)
              % MAP_SCREEN_TILES;
         metatile *= TILE_SIZE_8BPP;
         tile     *= TILE_SIZE_8BPP;
@@ -667,9 +669,6 @@ void fdMapScreenDrawColumn(Sint32 column, Sint32 row)
                    (Uint8 *)(VRAM + MAP_SCREEN_FIRST_TILE * TILE_SIZE_8BPP) + tile,
                    DMA_COPY_WORDS(TILE_SIZE_8BPP / 4),
                    REG_DMA3);
-        // FAKEMATCH(dead): line set to 0 at the step's end, where nothing reads
-        // * it; as no store.
-        line = 0;
     }
 }
 
@@ -850,7 +849,7 @@ Sint32 fdMapScreenShow(Sint32 mode)
     }
     else
     {
-        syIOWrite8(1, &field->camera->paused);
+        IO_WRITE8(1, &field->camera->paused);
         savedDelay             = field->transitionFrame;
         field->transitionFrame = 6;
         field->transition      = 0;
@@ -888,9 +887,9 @@ Sint32 fdMapScreenShow(Sint32 mode)
         map->origin       = 0;
         BgScrollWork[1].x = 0;
         BgScrollWork[1].y = 0;
-        syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6), &REG_BG1CNT);
-        syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON,
-                    &REG_DISPCNT);
+        IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6), &REG_BG1CNT);
+        IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON,
+                   &REG_DISPCNT);
     }
     wayX    = NULL;
     cursorX = NULL;
@@ -903,10 +902,10 @@ Sint32 fdMapScreenShow(Sint32 mode)
         MapScreenZoomed = zoomed;
         fdMapScreenDraw();
         sySynch(1);
-        syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6) | BGCNT_SIZE(2),
-                    &REG_BG1CNT);
-        syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON,
-                    &REG_DISPCNT);
+        IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6) | BGCNT_SIZE(2),
+                   &REG_BG1CNT);
+        IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_ON,
+                   &REG_DISPCNT);
         if ((syGameFlagGet(FLAG_WORLD_MAP_LEFT) || syGameFlagGet(FLAG_LEADER_OFF_MAP_SCREEN))
             && !msgShown)
         {
@@ -963,7 +962,7 @@ Sint32 fdMapScreenShow(Sint32 mode)
             {
                 state->shown = -1;
                 mnWindowSpritePrepareForRedrawStub(state->window);
-                syIOWrite16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+                IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
                 zoomed ^= 1;
                 if (*cursorX != 0)
                 {
@@ -1005,7 +1004,7 @@ Sint32 fdMapScreenShow(Sint32 mode)
                 place                   = fdWorldMapPlacesGetTable();
                 place                  += state->shown;
                 routine->teleportScene  = SCENE_WORLD_MAP;
-                choice->flags           = place->flags;
+                choice->flags           = place->place;
                 fdWorldMapSetReturnForScene(place->scene, place->entrance);
                 goto done;
             }
@@ -1028,7 +1027,7 @@ Sint32 fdMapScreenShow(Sint32 mode)
     }
 done:
     fdMapScreenRelease();
-    syIOWrite16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     if (mode != MAP_SCREEN_LOOK || field->mode != ACTOR_SYSTEM_WORLD_MAP)
     {
         field->exit = EXIT_KEEP_DESTINATION;

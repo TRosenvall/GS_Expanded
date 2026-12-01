@@ -19,7 +19,7 @@ typedef enum MAGMA_ROCK_FIRE_STOP_METATILE
 
 // Set while a statue's fire bursts where it lands, so that Burst there does not target the statue
 // again (scMagmaRockFireFromStatue, scMagmaRockInsideFireFromStatue).
-#define FLAG_FIRE_BURST_PLAYING FLAG_SCENE_TEMP_F0
+#define FLAG_FIRE_BURST_PLAYING FLAG_SCENE_TEMP(0xf0)
 
 // A crumbling pillar of Magma Rock (scMagmaRockCrumblePillar): its actor and its flag.
 typedef struct MAGMA_ROCK_CRUMBLING_PILLAR
@@ -28,15 +28,15 @@ typedef struct MAGMA_ROCK_CRUMBLING_PILLAR
     Uint16 flags;
 } MAGMA_ROCK_CRUMBLING_PILLAR;
 
-Sint32        fdMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
+Sint32        scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
 
-extern Sint16 MagmaRockSlidePillars[];
+extern Sint16 MagmaRockEntrancePillars[];
 
-extern Sint16 MagmaRockSalamanderTailHighWestPillars[];
+extern Sint16 MagmaRockCliffHighWestPillars[];
 
-extern Sint16 MagmaRockSalamanderTailHighEastPillars[];
-extern Sint16 MagmaRockSalamanderTailLowWestPillars[];
-extern Sint16 MagmaRockSalamanderTailLowEastPillars[];
+extern Sint16 MagmaRockCliffHighEastPillars[];
+extern Sint16 MagmaRockCliffLowWestPillars[];
+extern Sint16 MagmaRockCliffLowEastPillars[];
 
 void          scMagmaRockMoveFireball(struct ACTOR *actor);
 
@@ -44,14 +44,14 @@ extern Uint32 MagmaRockEmberScript[];
 
 void          scMagmaRockBurnStatue(struct ACTOR *actor);
 
-extern Sint16 MagmaRockSlideStatues[];
-extern Sint16 MagmaRockSalamanderTailHighWestStatues[];
-extern Sint16 MagmaRockSalamanderTailHighEastStatues[];
-extern Sint16 MagmaRockSalamanderTailLowWestStatues[];
-extern Sint16 MagmaRockSalamanderTailLowEastStatues[];
-extern Sint16 MagmaRockStatueStatues[];
+extern Sint16 MagmaRockEntranceStatues[];
+extern Sint16 MagmaRockCliffHighWestStatues[];
+extern Sint16 MagmaRockCliffHighEastStatues[];
+extern Sint16 MagmaRockCliffLowWestStatues[];
+extern Sint16 MagmaRockCliffLowEastStatues[];
+extern Sint16 MagmaRockSummitStatues[];
 
-void          syStatueFlashUnderBurst(struct ACTOR *actor);
+void          scStatueFlashUnderBurst(struct ACTOR *actor);
 
 void          scMagmaRockDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
 void          scMagmaRockStartFallingRocks(void);
@@ -60,7 +60,7 @@ void          scMagmaRockBurstCrackedPillar(Sint32 mode, Sint32 sound);
 
 void          fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
 
-struct ACTOR *fdActorFindInMetatile(Sint32 *pos, struct ACTOR *self);
+struct ACTOR *scActorFindInMetatile(Sint32 *pos, struct ACTOR *self);
 
 extern Sint16 MagmaRockCrumblingPillars[];
 

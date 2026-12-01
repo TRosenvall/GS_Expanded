@@ -1,5 +1,5 @@
-// Vale in the storm and Venus Lighthouse's aerie: the rings of light around someone using Psynergy
-// in a script.
+// Vale in the storm and Venus Lighthouse's aerie: the golden ring that rises around someone using
+// Psynergy in a script, with a sound each scene names (PSYNERGY_RINGS_SOUND).
 
 #include "field_effect_vertical.c"
 
@@ -18,16 +18,16 @@ static void scSpawnPsynergyRings(ACTOR *parent)
     sySoundPlay(PSYNERGY_RINGS_SOUND);
     for (i = 0; i < 2; ++i)
     {
-        child = syFieldActorCreate(
+        child = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed);
         pair[i] = child;
         if (child != NULL)
         {
-            child->groundHeight = parent->groundHeight;
-            sprite              = child->sprite;
-            child->motionFlags  = 0;
-            child->timer        = 0;
-            child->watchedActor = (ACTOR_OR_EFFECT *)parent;
+            child->groundHeight    = parent->groundHeight;
+            sprite                 = child->sprite;
+            child->motionFlags     = 0;
+            child->scriptParameter = 0;
+            child->watchedActor    = (ACTOR_OR_EFFECT *)parent;
             if (sprite != NULL)
             {
                 fdSpriteStartAnimation(sprite, 0);

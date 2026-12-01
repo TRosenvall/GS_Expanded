@@ -1,9 +1,10 @@
 #ifndef ALCHEMY_SPRITE_IDS_H
 #define ALCHEMY_SPRITE_IDS_H
 
-// Sprite numbers, named where their sprite sheet is. A sprite's picture is
-// src/graphics/sprite/<name>.png, its id's name in lowercase without SPRITE_ (jenna.png for
-// SPRITE_JENNA).
+// Sprite numbers, and the animations of a few sprites that the code picks by number.
+//
+// A sprite's picture is src/graphics/sprite/<name>.png, its id's name in lowercase without SPRITE_
+// (jenna.png for SPRITE_JENNA).
 
 // Sprite ids, one for each row of the sprite table (sprite/sprites.tsv) in order. A party member's
 // field sprite shares its character number, so the field draws a character id as its sprite. A row
@@ -358,8 +359,11 @@ typedef enum SPR_ID
     SPRITE_ORANGE_PILLAR,
     SPRITE_FLAME_PILLAR,
     SPRITE_LADY_STATUE,
+    // A black 16-pixel square, drawn hidden: something that must stand on the map without showing,
+    // as the Gabomba Statue's hole covers.
     SPRITE_UNSEEN_BLOCK,
-    SPRITE_SALAMANDER, // Obaba's small red salamander
+    // Obaba's small red salamander.
+    SPRITE_SALAMANDER,
     SPRITE_ANGEL_STATUE = 339,
     SPRITE_ARCHER_STATUE,
     SPRITE_WHITE_WINGS,
@@ -413,20 +417,21 @@ typedef enum SPR_ID
     SPRITE_STATUE_CAP,
     SPRITE_MOAI,
     // The water a Moai pours from its mouth once Douse fills it, a pool and a stream added to its
-    // sprite (AquaRockInsideSetMoaiFace).
+    // sprite (scAquaRockInsideAddMoaiWater).
     SPRITE_MOAI_WATER,
     SPRITE_TWISTER_ROCK,
     SPRITE_WATER_DROP_LARGE,
-    SPRITE_GREAT_FIRE, // the great fire before Magma Rock's way in
+    // The great fire before Magma Rock's way in.
+    SPRITE_GREAT_FIRE,
     SPRITE_ALTAR = 385,
     SPRITE_LIT_CANDLESTICK,
     SPRITE_CANDLESTICK,
     SPRITE_DEMON_MASK,
     SPRITE_GLOWING_EYES,
     SPRITE_STONE_FACE,
-    SPRITE_STONE_FACE_PILLAR_HALF_A,
+    SPRITE_STONE_FACE_PILLAR_LEFT_HALF,
     SPRITE_STONE_FACE_PILLAR,
-    SPRITE_STONE_FACE_PILLAR_HALF_B,
+    SPRITE_STONE_FACE_PILLAR_RIGHT_HALF,
     // Gaia Rock's arrow plant, a sprig whose leaf swells into an arrowhead pointing one of four
     // ways.
     SPRITE_ARROW_PLANT,
@@ -438,7 +443,8 @@ typedef enum SPR_ID
     SPRITE_BARREL,
     SPRITE_PENGUIN,
     SPRITE_PENGUIN_WITH_BOW,
-    SPRITE_FISH, // a small fish swimming, and curling
+    // A small fish swimming, and curling.
+    SPRITE_FISH,
     SPRITE_ICY_SEA_ROCK = 402,
     SPRITE_FLAME_PUFF,
     SPRITE_BURST_PILLAR,
@@ -457,7 +463,7 @@ typedef enum SPR_ID
     // A white dragon head seen from the side, a Mars Lighthouse flame thrower.
     SPRITE_DRAGON_HEAD_SIDE,
     SPRITE_ROBED_STATUE,
-    // A flame as wide as it is tall, 32 pixels, in three ticks.
+    // A flame as wide as it is tall, 32 pixels, flickering through three pictures.
     SPRITE_BROAD_FLAME,
     SPRITE_MARS_TORCH_LIT,
     SPRITE_MARS_TORCH,
@@ -469,7 +475,8 @@ typedef enum SPR_ID
     SPRITE_METAL_FEATHER,
     SPRITE_SEA_ROCK,
     SPRITE_STONE_BASIN,
-    // A white quarter disc, 32 pixels across, held (white_quarter_disc.png).
+    // A still white quarter disc, 32 pixels across, two of which Jupiter Lighthouse's beacon
+    // places.
     SPRITE_WHITE_QUARTER_DISC,
     // A thin upright beam of blue light, 32 pixels tall.
     SPRITE_THIN_BLUE_BEAM,
@@ -518,19 +525,20 @@ typedef enum SPR_ID
     SPRITE_WORLD_MAP_GAIA_ROCK,
     SPRITE_WORLD_MAP_MAGMA_ROCK,
     SPRITE_FLOWER_VASE,
-    SPRITE_WHITE_ROCK, // a pale round rock
+    // A pale round rock.
+    SPRITE_WHITE_ROCK,
     SPRITE_WORLD_MAP_TAOPO_SWAMP = 468,
     SPRITE_WORLD_MAP_ANKOHL_RUINS,
     SPRITE_WORLD_MAP_SHRINE_OF_THE_SEA_GOD,
     SPRITE_WORLD_MAP_TUNDARIA_TOWER,
     SPRITE_WORLD_MAP_LEMURIA,
-    SPRITE_WORLD_MAP_APOJII_ISLANDS_A,
-    SPRITE_WORLD_MAP_APOJII_ISLANDS_B,
+    SPRITE_WORLD_MAP_APOJII_HUT,
+    SPRITE_WORLD_MAP_APOJII_ISLANDS,
     SPRITE_WORLD_MAP_CLIFFS,
     SPRITE_WORLD_MAP_HILL,
     SPRITE_WORLD_MAP_JUPITER_LIGHTHOUSE,
-    SPRITE_WORLD_MAP_MARS_LIGHTHOUSE_A,
-    SPRITE_WORLD_MAP_MARS_LIGHTHOUSE_B,
+    SPRITE_WORLD_MAP_MARS_LIGHTHOUSE_THAWED,
+    SPRITE_WORLD_MAP_MARS_LIGHTHOUSE_FROZEN,
     SPRITE_WORLD_MAP_FOREST_VILLAGE,
     SPRITE_WORLD_MAP_ROUND_HUT_VILLAGE,
     SPRITE_WORLD_MAP_SHAMAN_VILLAGE,
@@ -540,6 +548,7 @@ typedef enum SPR_ID
     SPRITE_WORLD_MAP_ATTEKA_INLET,
     SPRITE_CHEST,
     SPRITE_EMOTE,
+    // Shows nothing: an actor that stands for part of the map, as the counter of Loho's inn.
     SPRITE_UNSEEN_MARKER,
     SPRITE_BATTLE_ISAAC,
     SPRITE_WEAPON_ISAAC_SWORD,
@@ -578,9 +587,10 @@ typedef enum SPR_ID
     SPRITE_WEAPON_PIERS_SWORD,
     SPRITE_WEAPON_PIERS_LIGHT_BLADE,
     // The enemies' battle sprites, from here to SPRITE_BATTLE_BANDIT: animations only, drawn from
-    // each class's battle pictures, named for the first class SummonEntryTable gives each. Three
-    // belong to no class, and are named for the monster pictures that stand at their place in the
-    // resource directory (graphics/monster): the red beast, the pink worm and the blue crab.
+    // each enemy's battle pictures, named for the first enemy whose BattleSprites row gives each.
+    // Three belong to no enemy, and are named for the monster pictures that stand at their place
+    // in the resource directory (src/graphics/monster): the red beast, the pink worm and the blue
+    // crab.
     SPRITE_BATTLE_BLUE_DRAGON,
     SPRITE_BATTLE_RED_DEMON,
     SPRITE_BATTLE_AKA_MANAH,
@@ -665,7 +675,7 @@ typedef enum SPR_ID
     SPRITE_BATTLE_DREAD_HOUND,
     SPRITE_BATTLE_MAULER,
     SPRITE_BATTLE_SIREN,
-    // The Vermin's, which the eight party rows of SummonEntryTable also give.
+    // The Vermin's, which the eight party rows of BattleSprites also give.
     SPRITE_BATTLE_VERMIN,
     SPRITE_BATTLE_WILD_MUSHROOM,
     SPRITE_BATTLE_SLIME,
@@ -794,7 +804,8 @@ typedef enum STUMP_ANIMATION
 {
     // Sinks until only its cut top shows, level with the ground or the water.
     STUMP_ANIMATION_SINK   = 2,
-    STUMP_ANIMATION_SPLASH = 3 // drops into water with a splash
+    // Drops into water with a splash.
+    STUMP_ANIMATION_SPLASH = 3
 } STUMP_ANIMATION;
 
 // The animations of SPRITE_FLOATING_LOG_WEST_EAST and SPRITE_FLOATING_LOG_NORTH_SOUTH
@@ -802,7 +813,8 @@ typedef enum STUMP_ANIMATION
 // Islet Cave.
 typedef enum FLOATING_LOG_ANIMATION
 {
-    FLOATING_LOG_ANIMATION_FLOAT              = 1, // bobbing on the water
+    // Bobbing on the water.
+    FLOATING_LOG_ANIMATION_FLOAT              = 1,
     // A dip under the leader's step, then FLOATING_LOG_ANIMATION_FLOAT.
     FLOATING_LOG_ANIMATION_SETTLE             = 2,
     // Rolling over as it rides east or south.
@@ -827,12 +839,9 @@ typedef enum MOVE_HAND_ANIMATION
     MOVE_HAND_ANIMATION_OPEN   = 1, // open, its fingers spread, tilted
     MOVE_HAND_ANIMATION_PALM   = 2, // open, its palm flat toward the viewer
     MOVE_HAND_ANIMATION_GRIP   = 3, // its fingers bent as if gripping
-    // MOVE_HAND_ANIMATION_OPEN and MOVE_HAND_ANIMATION_GRIP in turn, as it strains against what it
-    // pushes.
-    MOVE_HAND_ANIMATION_FLEX   = 4,
+    MOVE_HAND_ANIMATION_FLEX   = 4, // OPEN and GRIP in turn, straining against what it pushes
     MOVE_HAND_ANIMATION_FIST   = 5,
-    // Open, gripping, then a fist held, in turn: the hand clenching.
-    MOVE_HAND_ANIMATION_CLENCH = 6
+    MOVE_HAND_ANIMATION_CLENCH = 6  // open, gripping, then a fist held, in turn: the hand clenching
 } MOVE_HAND_ANIMATION;
 
 #endif

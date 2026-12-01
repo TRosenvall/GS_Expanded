@@ -10,28 +10,30 @@
 #include "sprite_ids.h"
 #include "resource_ids.h"
 #include "system.h"
-#include "battle/battle_effect.h"
 #include "battle_effect/battle_effect.h"
 #include "battle_effect/battle_effect_table.h"
 #include "battle/battle_effect_state.h"
 #include "field/particle.h"
 #include "battle/battle_camera.h"
-#include "battle/motobj.h"
+#include "battle/battle_actor.h"
 #include "fixed_math.h"
 #include "graphics/graphics.h"
-#include "graphics/resource.h"
+#include "field/stubs.h"
 #include "battle/battle_state.h"
-#include "battle/render_model.h"
+#include "battle_effect/render_model.h"
+#include "battle_effect/blitter_operands.h"
 #include "battle/battle.h"
-#include "graphics/vram_tab.h"
-#include "window/item_icon.h"
+#include "battle/stubs.h"
+#include "battle/formations.h"
 #include "sound/sound.h"
+#include "sounds.h"
 #include "battle/battle_effect_params.h"
 #include "field/actor.h"
 #include "macros.h"
 
 #include "debug/debug.h"
 #include "window/window.h"
+#include "window/screens.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "menu/menu.h"
@@ -40,9 +42,10 @@
 #include "field/sprite.h"
 #include "graphics/render_placement.h"
 #include "battle/battle_unit.h"
-#include "game/class_djinn.h"
+#include "game/character.h"
 #include "edition.h"
 #include "field/field_sprite.h"
+#include "enemy_ids.h"
 
 struct EFFECT_SPR;
 void *btEffectSpriteAcquire(Sint32 width, Sint32 height, Uint32 shape, Sint32 mode);
@@ -74,9 +77,8 @@ typedef struct ELEMENT_STREAKS_STATE
 {
     Sint32 frame;        // the streaks' tick count (btEffectDrawStreaks)
     Sint32 halvePending; // the streaks are drawn: halve the canvas into VRAM
-    // Ticks of the background's fade left (btEffectDimBackgroundStep).
-    Sint32 fadeFrame;
-    Sint32 fadeStep; // the fade's steps so far, BACKGROUND_LEVEL_STEP each
+    Sint32 fadeFrame;    // Ticks of the background's fade left (btEffectDimBackgroundStep)
+    Sint32 fadeStep;     // the fade's steps so far, BACKGROUND_LEVEL_STEP each
 } ELEMENT_STREAKS_STATE;
 
 // An EFFECT_SPR as Cruel Ruin reads its OAM attribute 2: its tile, priority and palette, as fields
@@ -217,7 +219,6 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
     {                                                                                              \
         Sint32 tileIndex;                                                                          \
         Sint16 pair;                                                                               \
-                                                                                                   \
         tileIndex = (row) * 16 + (column) * 2;                                                     \
         pair      = ((tileIndex + 1) << 8) | tileIndex;                                            \
         *(volatile Sint16 *)((Uint8 *)BG_CANVAS_MAP + (offset)) = pair;                            \
@@ -260,7 +261,6 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 #define LOAD_BG_PALETTE(resource)                                                                  \
     {                                                                                              \
         void *palette = syResourceGetTableEntry(resource);                                         \
-                                                                                                   \
         syWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);                                \
     }
 
@@ -301,6 +301,58 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 // A model's shade (RENDER_MODEL.shade) is added to each of its pixels' canvas levels: at this or
 // below, nothing of the model is left to draw, and the effects skip it.
 #define MODEL_SHADE_INVISIBLE       (-64)
+
+// A colour's three levels held at RGB_LEVEL_MAX at most; CLAMP also holds them at 0 at least.
+#define COLOR_LEVELS_CAP(red, green, blue)                                                         \
+    {                                                                                              \
+        if ((red) > RGB_LEVEL_MAX)                                                                 \
+        {                                                                                          \
+            (red) = RGB_LEVEL_MAX;                                                                 \
+        }                                                                                          \
+        if ((green) > RGB_LEVEL_MAX)                                                               \
+        {                                                                                          \
+            (green) = RGB_LEVEL_MAX;                                                               \
+        }                                                                                          \
+        if ((blue) > RGB_LEVEL_MAX)                                                                \
+        {                                                                                          \
+            (blue) = RGB_LEVEL_MAX;                                                                \
+        }                                                                                          \
+    }
+#define COLOR_LEVELS_CLAMP(red, green, blue)                                                       \
+    {                                                                                              \
+        COLOR_LEVELS_CAP(red, green, blue);                                                        \
+        if ((red) < 0)                                                                             \
+        {                                                                                          \
+            (red) = 0;                                                                             \
+        }                                                                                          \
+        if ((green) < 0)                                                                           \
+        {                                                                                          \
+            (green) = 0;                                                                           \
+        }                                                                                          \
+        if ((blue) < 0)                                                                            \
+        {                                                                                          \
+            (blue) = 0;                                                                            \
+        }                                                                                          \
+    }
+
+// Steps a colour's levels, red, green and blue, down toward a target's by step in each channel
+// that is more than a step above it.
+#define COLOR_STEP_DOWN(red, green, blue, targetRed, targetGreen, targetBlue, step)                \
+    do                                                                                             \
+    {                                                                                              \
+        if ((blue) > (targetBlue) + (step) - 1)                                                    \
+        {                                                                                          \
+            (blue) -= (step);                                                                      \
+        }                                                                                          \
+        if ((green) > (targetGreen) + (step) - 1)                                                  \
+        {                                                                                          \
+            (green) -= (step);                                                                     \
+        }                                                                                          \
+        if ((red) > (targetRed) + (step) - 1)                                                      \
+        {                                                                                          \
+            (red) -= (step);                                                                       \
+        }                                                                                          \
+    } while (0)
 
 // RENDER_MODEL.kind: the rasterizer kernel btRenderDrawModelList copies into IWRAM to draw a model,
 // and how it puts each pixel on the canvas. A solid model fills its faces with their colours; a
@@ -523,11 +575,7 @@ typedef enum RED_CRESCENT_PICTURE
 #define WATER_SPLASH_WIDTH            48
 #define WATER_SPLASH_HEIGHT           48
 
-// The canvas life cycle, shared by every canvas effect.
-
-// The bytes an effect's state is lent: more than struct
-
-// BATTLE_EFFECT_STATE holds.
+// The bytes an effect's state is lent: more than struct BATTLE_EFFECT_STATE holds.
 #define BATTLE_EFFECT_STATE_SIZE      31612
 
 // The bytes of one set of the ten mote pictures: 2 * (1 + 4 + ... + 100).
@@ -567,17 +615,14 @@ typedef enum TARGET_STRIKE_COLUMN
 
 // The two kinds of target strike (TargetStrikeStyles).
 #define STRIKE_KIND_SLASH      0 // sideways slashes
-// Rows of fangs above and below the target that close on it.
-#define STRIKE_KIND_BITE       1
+#define STRIKE_KIND_BITE       1 // Rows of fangs above and below the target that close on it
 
-// A target strike style's extras. each hit raises smoke puffs from the target's feet
-#define STRIKE_SMOKE           1
-// motes fly out of the target and back into the user
-#define STRIKE_ABSORB          2
-#define STRIKE_GLINTS          4 // glints sparkle around the target
-#define STRIKE_SPARKS          8 // each hit scatters sparks
-// one heavy hit: a big shake and the target recoils
-#define STRIKE_HEAVY           16
+// A target strike style's extras.
+#define STRIKE_SMOKE           1  // each hit raises smoke puffs from the target's feet
+#define STRIKE_ABSORB          2  // motes fly out of the target and back into the user
+#define STRIKE_GLINTS          4  // glints sparkle around the target
+#define STRIKE_SPARKS          8  // each hit scatters sparks
+#define STRIKE_HEAVY           16 // one heavy hit: a big shake and the target recoils
 #define STRIKE_FLASH           32 // as heavy, with flash pictures for the smoke
 #define STRIKE_STAR            64 // a star swells on the target
 
@@ -609,7 +654,7 @@ typedef enum TARGET_STRIKE_STYLE
     TARGET_STRIKE_STYLE_LIGHTNING_FOUR_SPARK_SLASHES,
     TARGET_STRIKE_STYLE_LIGHTNING_EIGHT_SPARK_SLASHES,
     TARGET_STRIKE_STYLE_ORANGE_FLASH_GLINT_SLASH,
-    // the same row as MARS_ADDITIVE_DRAIN_BITES
+    // the same row as TARGET_STRIKE_STYLE_MARS_ADDITIVE_DRAIN_BITES
     TARGET_STRIKE_STYLE_MANEATER,
     TARGET_STRIKE_STYLE_ORANGE_FLASH_SPARK_SLASH,
     TARGET_STRIKE_STYLE_MARS_HEAVY_BITE,
@@ -642,9 +687,8 @@ typedef enum TARGET_STRIKE_STYLE
 
 // Builds a blitter for the canvas in heap slot `slot`, for one clip, mirror and blend mode
 // (BLITTER_ADDITIVE to BLITTER_COPY): where both are constants they go packed into one word to
-// btEffectLoadBlitter, the shorter call, and otherwise to btEffectBuildBlitter as they are. The
-// name is ours: every glint draw and mirrored pair that picks its flags or its mode at run time is
-// written so.
+// btEffectLoadBlitter, the shorter call, and otherwise to btEffectBuildBlitter as they are, as
+// every glint draw and mirrored pair that picks its flags or its mode at run time needs.
 #define EFFECT_LOAD_BLITTER(slot, flags, mode)                                                     \
     (__builtin_constant_p((flags) | (mode) << 4)                                                   \
          ? btEffectLoadBlitter(slot, (flags) | (mode) << 4)                                        \
@@ -847,11 +891,9 @@ typedef enum RUSHING_STRIKE_MODE
 // The mirrored wall's modes (btEffectRunMirroredWall), each named for the effect that plays it.
 typedef enum MIRRORED_WALL_MODE
 {
-    MIRRORED_WALL_SPASM, // actual size, a gentle shake for 32 ticks
-    // A ninth wider than Spasm's, a hard shake for 8 ticks.
-    MIRRORED_WALL_BERSERK,
-    // A ninth wider than Spasm's, no shake, in the Fireball colours.
-    MIRRORED_WALL_RECOVERY,
+    MIRRORED_WALL_SPASM,    // actual size, a gentle shake for 32 ticks
+    MIRRORED_WALL_BERSERK,  // A ninth wider than Spasm's, a hard shake for 8 ticks
+    MIRRORED_WALL_RECOVERY, // A ninth wider than Spasm's, no shake, in the Fireball colours
     MIRRORED_WALL_SACK
 } MIRRORED_WALL_MODE;
 
@@ -860,8 +902,7 @@ typedef enum SPARK_GROUPS_MODE
 {
     SPARK_GROUPS_NOVA,     // Nova's
     SPARK_GROUPS_DYNAMITE, // Dynamite's, orange
-    // below the user, in the LightningBolt colours, the sparks rising
-    SPARK_GROUPS_RISING
+    SPARK_GROUPS_RISING    // below the user, in the LightningBolt colours, the sparks rising
 } SPARK_GROUPS_MODE;
 
 // The declarations the parts share.
@@ -884,15 +925,14 @@ typedef struct MESH_TRIANGLE
 struct SPR_SCALE;
 struct STRIP_QUAD;
 
-// The parts' functions that another part calls before their definition, by the part that first
-// calls them.
+// The parts' functions that other parts call, by the part that defines them.
 
-// display.c
+// battle_effect_display.c
 void btEffectAdvanceScrollOnInterval(void);
 void btEffectConfigureEffectDisplay(void);
 void btEffectAdvanceBg2OnInterval(void);
 
-// canvas.c
+// battle_effect_canvas.c
 void btEffectStartCanvasLayer(Sint32 bgControl);
 // Closes the canvas layer.
 void btEffectEndCanvasLayer(void);
@@ -918,195 +958,210 @@ void btEffectBuildCanvasTilemap(void);
     ((Uint8 *)(state) + offsetof(BATTLE_EFFECT_STATE, transferMode) - OBJ_64X64_8BPP_BYTES)
 void btEffectProcessPendingStampTransfer(void);
 
-// djinn_beams.c Fetches the max and additive blitters, flipped or not.
+// battle_effect_djinn_beams.c
+
+// Fetches the max and additive blitters, flipped or not.
 void btEffectBuildCanvasBlitters(Sint32 flip, DRAW_RECTANGLE *out);
 
-// prism.c
+// battle_effect_prism.c
 void btEffectUpdatePhasePalette(Sint32 frame, Sint32 redPhase, Sint32 greenPhase, Sint32 bluePhase);
 
-// djinn_heal.c state->cameraPhase, which btCameraApplyPhasedDelta and the effects that turn the
+// battle_effect_djinn_heal.c
+
+// state->cameraPhase, which btCameraApplyPhasedDelta and the effects that turn the
 // camera through it (Fire, Froth) pass between them.
 typedef enum CAMERA_PHASE
 {
-    CAMERA_PHASE_IDLE, // nothing marked since the last turn
-    // the effect has finished a tick: turn the whole delta
-    CAMERA_PHASE_TICK_DONE,
+    CAMERA_PHASE_IDLE,       // nothing marked since the last turn
+    CAMERA_PHASE_TICK_DONE,  // the effect has finished a tick: turn the whole delta
     CAMERA_PHASE_HALF_TURNED // half a delta turned on an unmarked tick
 } CAMERA_PHASE;
 
 void btCameraApplyPhasedDelta(void);
 
-// dispatch.c
+// battle_effect_dispatch.c
 void btEffectShowLivingTargets(BATTLE_EFFECT_PARM *args);
 void btEffectCallNoOperation(Sint32 count);
 void btEffectBuildWindowEdgeTable(void);
-
-// battler_tint.c Shows a battler in a palette and a pose, for `ticks` ticks counted in timer slot
+// Shows a battler in a palette and a pose, for `ticks` ticks counted in timer slot
 // `timerSlot`; TINT_KEEP leaves any of them as it is.
 void btEffectTintBattler(
     Sint32 unitId, Sint32 palette, Sint32 pose, Sint32 timerSlot, Sint32 ticks);
 void btEffectSetupBlendedDisplay(void);
 
-// stat_change.c
+// battle_effect_stat_change.c
 void btEffectRunImpair(BATTLE_EFFECT_PARM *args);
 void btEffectRunDull(BATTLE_EFFECT_PARM *args);
 void btEffectRunWeaken(BATTLE_EFFECT_PARM *args);
 
-// eruption.c
+// battle_effect_eruption.c
 void btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority);
 
-// projectiles.c
+// advance_with_gravity.s
 void btParticleAdvanceWithGravity3D(PARTICLE *step, Sint32 damping, Sint32 gravity);
 void btParticleAdvanceWithGravity2D(PARTICLE *step, Sint32 damping, Sint32 gravity);
+
+// battle_effect_projectiles.c
 void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *effect,
                                Uint32              packed,
                                Sint32             *screen,
                                Sint32             *world);
 void btEffectSetApproachMotion(Sint32 id, Sint32 targetId, Sint32 ticks, Sint32 rate);
 
-// djinn_attacks.c
+// battle_effect_djinn_attacks.c
 void btResourceLoadAndDecompress(Sint32 id, void *dest, Sint32 skipPalette, Sint32 copyPalette);
 
-// hail.c Shakes the camera while state->shakeFrame lasts.
+// battle_effect_hail.c
+
+// Shakes the camera while state->shakeFrame lasts.
 void btCameraShake(Sint32 rangeX, Uint32 rangeY);
 void btCameraApplyVerticalShake(Sint32 range);
 
-// gaia.c
+// battle_effect_gaia.c
 SPR_ANIMATION *btAnimationObjectAllocateEmpty(void);
 
-// spider_web.c
+// battle_effect_beams.c
 void           btEffectStartActorMotion(Sint32 id,
                                         Sint32 force,
                                         Sint32 acceleration,
                                         Sint32 speedLimit,
                                         Sint32 velocityY,
                                         Sint32 percent);
+void           btEffectRunCriticalHit(BATTLE_EFFECT_PARM *effect);
+void           btEffectRunAttackSlash(BATTLE_EFFECT_PARM *effect);
+
+// battle_effect_charon.c
 void btRenderBuildQuadStrip(struct STRIP_QUAD *quad, Sint32 width, Sint32 height, Sint32 count);
-void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// battle_effect_ulysses.c
 void btPaletteMirrorBgColors(void);
 void btGraphicsLoadGreyRamp(void);
 
-// azul.c
+// battle_effect_spider_web.c
+void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// battle_effect_positions.c
 void btEffectPosProjectBattler(Sint32 id, SCREEN_POINT *pos);
 // The middle between the first and the last target.
 void btEffectGetTargetsMidpoint(SCREEN_POINT *pos);
+void btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos);
+
+// battle_effect_meteor_blow.c
 void btMeshBuildGrid(
     MESH_TRIANGLE *triangles, Sint32 columns, Sint32 rows, Sint32 cellWidth, Sint32 cellHeight);
-void   btColorBufferScaleStub(void *src, void *dest, Sint32 scale, Sint32 count);
-void   btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos);
+void btEffectArmMeteorBlowPaletteDMA(void);
 
-// positions.c
-void   btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind);
-void   btEffectRunCriticalHit(BATTLE_EFFECT_PARM *effect);
-void   btEffectRunAttackSlash(BATTLE_EFFECT_PARM *effect);
+// battle_effect_casting_impact.c
+void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind);
+// Steps the background colours one shade toward a resource's palette.
+void btEffectStepPaletteToResource(Sint32 resource);
 
-// casting_impact.c Steps the background colours one shade toward a resource's palette.
-void   btEffectStepPaletteToResource(Sint32 resource);
+// battle_effect_canvas_wipe.c
+void btEffectWipeCanvas(Sint32 direction, Sint32 fill);
 
-// canvas_wipe.c
-void   btEffectWipeCanvas(Sint32 direction, Sint32 fill);
+// battle_effect_starfield_fall.c
+void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z);
+void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y);
+void btEffectArmPaletteHBlankDMA(void);
 
-// particle_streams.c
-void   btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z);
-void   btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y);
-void   btEffectArmPaletteHBlankDMA(void);
-void   fdRenderApplyProjectedPlacementStub(SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode);
+// battle_effect_titan_blade.c
+void btEffectRunFallingSword(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// ramses.c An actor's recoil motion, through a stub call.
-void   btMotionApplyKnockbackStub(Sint32 actor, Sint32 motion);
+// battle_effect_thrash.c
+void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *effect, Sint32 variant);
 
-// ragnarok.c
-void   btEffectRunFallingSword(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_undead_sword.c
+void btPictureMirrorIntoQuadrants(Uint8 *src, Uint8 *dest, Sint32 width, Sint32 height);
+void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// thrash.c
-void   btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *effect, Sint32 variant);
+// battle_effect_heavy_divide.c
+void btEffectRunHeavyBlow(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// undead_sword.c
-void   btPictureMirrorIntoQuadrants(Uint8 *src, Uint8 *dest, Sint32 width, Sint32 height);
-void   btEffectRunWaterSheet(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-void   btEffectRunWindFunnel(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_thunder_mine.c
+void btEffectRunBallLightning(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// heavy_divide.c
-void   btEffectRunHeavyBlow(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_whorl.c
+void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *effect, Uint32 mode);
 
-// thunder_mine.c
-void   btEffectRunBallLightning(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_djinni_charge.c
+void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// whorl.c
-void   btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *effect, Uint32 mode);
-void   btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_rime.c
+void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// rime.c
-void   btEffectRunDjinniSign(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_gasp.c
+void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// gasp.c
-void   btEffectRunGaspFamily(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_raging_heat.c
+void btEffectFillWhiteBand(void);
 
-// raging_heat.c
-void   btEffectFillWhiteBand(void);
+// battle_effect_star_mine.c
+void btEffectBuildRepeatingTilemap(void);
 
-// star_mine.c
-void   btEffectBuildRepeatingTilemap(void);
+// battle_effect_rushing_strike.c
+void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// rushing_strike.c
-void   btEffectRunRushingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-void   btEffectRunMirroredWall(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_mirrored_wall.c
+void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// vengeance.c
-void   btEffectRunGeyser(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-void   btEffectRunStarSwarm(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-void   btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *effect);
+// battle_effect_vengeance.c
+void btEffectRunGeyser(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *effect);
 
-// legend.c
-void   btEffectRunElementCards(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_legend.c
+void btEffectRunElementCards(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// cards.c
-void   btEffectRunCards(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_cards.c
+void btEffectRunCards(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// breaths.c
-void   btCanvasBlitMirroredQuarters(void *src, Sint32 x, Sint32 y, Sint32 size);
-void   btEffectRunBreaths(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-void   btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_breaths.c
+void btCanvasBlitMirroredQuarters(void *src, Sint32 x, Sint32 y, Sint32 size);
+void btEffectRunBreaths(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// trident.c
-void   btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-void   btEffectArmMeteorBlowPaletteDMA(void);
+// battle_effect_planet_diver.c
+void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// liquifier.c
-void   btEffectRunBallAttack(BATTLE_EFFECT_PARM *effect);
+// battle_effect_liquifier.c
+void btEffectRunBallAttack(BATTLE_EFFECT_PARM *effect);
 
-// odyssey.c The five-argument blitter builder's stub call, which only a call in odyssey.c that is
-// never taken names.
-Sint32 btEffectBuildBlitterStub(
-    Sint32 slot, Sint32 widthShift, Sint32 heightShift, Sint32 flags, Uint32 mode);
+// battle_effect_odyssey.c
 void btIrisWipeScreen(Uint8 side, Uint8 speed, void (*midpoint)(void));
 void btIrisRestoreBattle(void);
 void btEffectBuildSteepShadeRampWave(Uint8 *table, Uint32 count, Uint32 repeats, Sint32 scale);
 
-// moloch.c
+// battle_effect_render.c
 RENDER_MODEL *btRenderAllocateModelList(Sint32 count);
 void          btRenderTransformVertices(const void *corners, void *vertices, Sint32 count);
 
-// target_motes.c Glowing orbs spiral in on each target.
+// battle_effect_target_motes.c
+
+// Glowing orbs spiral in on each target.
 //
 // Abilities: Mystic Flame.
 void          btEffectRunMysticFlame(BATTLE_EFFECT_PARM *args);
 
-// Functions of other modules the parts call.
-Sint32        fdSpriteStartAnimationStub(void *object, Sint32 value);
-void          btActorSpawnObjectsForListStub(Sint16 *list, Sint32 mode);
-void          btBackgroundLoadStub(Sint32 mode, Sint32 resource, Sint32 level);
-void          btBackgroundSetModeStub(Sint32 mode, Sint32 resource, Sint32 speed);
-void          btBackgroundSetPaletteLevelStub(Sint32 background, Sint32 level);
+// Functions of other modules the parts call, through their stub calls.
+void          btColorBufferScaleStub(void *src, void *dest, Sint32 scale, Sint32 count);
+void   fdRenderApplyProjectedPlacementStub(SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode);
+// Knocks a unit back as the knockback variant (BATTLE_KNOCKBACK) says (btMotionApplyKnockback).
+void   btMotionApplyKnockbackStub(Sint32 actor, Sint32 motion);
+Sint32 fdSpriteStartAnimationStub(void *object, Sint32 value);
+void   btActorSpawnObjectsForListStub(Sint16 *list, Sint32 mode);
+void   btBackgroundLoadStub(Sint32 mode, Sint32 resource, Sint32 level);
+void   btBackgroundSetModeStub(Sint32 mode, Sint32 resource, Sint32 speed);
+void   btBackgroundSetPaletteLevelStub(Sint32 background, Sint32 level);
 // Turns the battle camera, over `ticks` ticks, to look at the point between two units.
-void          btCameraSetViewAtPairMidpointStub(Sint32 actor, Sint32 target, Sint32 ticks);
-void          btCameraSetViewStub(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom);
-void          btObjectPutStub(void);
-// Spawns the battle objects of a list of units through its stub call.
+void   btCameraSetViewAtPairMidpointStub(Sint32 actor, Sint32 target, Sint32 ticks);
+void   btCameraSetViewStub(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom);
+void   btObjectPutStub(void);
+// Spawns the battle objects of a list of units.
 void   btObjectSpawnObjectsForListStub(Sint16 *unitIds, Sint32 refreshPoses, Sint32 releaseOthers);
-// btPlaybackStart through its stub call.
-void   btPlaybackStartStub(Sint32 phase);
-// Whether an enemy's sprite takes the heavy impact, through its stub call.
+// Starts playback of the action's targets as the blow lands, with `sound` as the hit's sound.
+void   btPlaybackStartStub(Sint32 sound);
+// Whether an enemy's sprite takes the heavy impact.
 Sint32 btSpriteHasHeavyImpactStub(Sint32 enemyId);
 Sint32 btUnitGetEffectHeightStub(Sint32 unit);
 void  *btActorGetSpriteStub(void *object, Sint32 index);
@@ -1115,7 +1170,7 @@ void   fdSpriteRemoveAnimationStub(void *record, Sint32 entry);
 void   fdActorShadowLoadTilesStub(void);
 void   fdActorShadowFreeTilesStub(void);
 
-// The tables of effect_table.c, in its order.
+// The tables of battle_effect_table.c, in its order.
 
 // Where each size of mote and of flare starts in its sprite sheet, in bytes.
 extern Uint16             BattleEffectMotePictures[];
@@ -1175,8 +1230,8 @@ extern Uint8              ElementBurstGlintFlips[];
 extern const MODEL_VERTEX CruelRuinStreakCorners[];
 extern const Uint16       CruelRuinDiscPitches[];
 extern const Uint16       CruelRuinDiscYaws[];
-extern const Uint8        CruelRuinPillarSways[];
-extern const Uint8        CruelRuinPillarWidths[];
+extern const Uint8        CruelRuinRibbonSways[];
+extern const Uint8        CruelRuinRibbonWidths[];
 extern const Uint8        CruelRuinBlastTicks[];
 extern const Uint8        CruelRuinBlastSizes[];
 extern const Uint8        CruelRuinBlastX[];
@@ -1622,7 +1677,8 @@ extern Uint16             HeartbreakHeartBurnPictures[];
 extern const Uint8        RagingHeatStyles[][4];
 // Juggle's styles, one row a mode.
 extern Uint8              JuggleStyles[][7];
-// Flora: the petals' pictures, and when and where each bloom opens and how it is turned.
+// Flora: the glows' sizes and pictures, and when and where each ring of light opens and how it is
+// turned.
 extern const Uint8        FloraPetalSizes[];
 extern const Uint16       FloraPetalPictures[];
 extern const Uint16       FloraBloomTicks[];
@@ -1769,7 +1825,7 @@ extern const Uint8        MeteorBlowWaveStretch[];
 extern const Uint8        MeteorBlowRingStarts[];
 extern const Uint8        MeteorBlowRingGrowth[];
 extern const Sint8        MeteorBlowRingHeights[];
-// Liquifier's splash: its corners, start ticks and heights.
+// Liquifier's fan of flames: a flame's corners, and when each starts and how high it rises.
 extern const MODEL_VERTEX LiquifierSplashCorners[];
 extern const Uint8        LiquifierSplashStarts[];
 extern const Uint8        LiquifierSplashHeights[];
@@ -1821,16 +1877,17 @@ extern const Uint16       IrisStripMesh[];
 extern const MODEL_VERTEX IrisConeCorners[];
 extern const Uint16       IrisConeMesh[];
 
-// The buffers and tables the parts share, by the first part that reads them.
+// The buffers and tables the parts read from elsewhere, most of them from
+// battle_effect_constants.c, by the part that reads them.
 
-// falling.c The map cell buffer at its own address, which the effects borrow: no map is loaded
-// during a battle.
+// The map cell buffer at its own address, which the effects borrow: no map is loaded
+// during a battle. Most of the parts draw into it.
 extern Uint8              MapGridMetatileBuffer[];
 
-// thor.c
+// battle_effect_thor.c
 extern const Sint16       ThorPoints[6][2]; // the three lines' end points
 
-// flurry.c
+// battle_effect_flurry.c, which calls it before its definition
 void                      btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
 // btEffectRunFlurry's modes, by the abilities that play them: the rows of FlurryStyles. Gust and
@@ -1855,9 +1912,8 @@ typedef enum FLURRY_MODE
 // A flurry's arcs, its FLURRY_ARC_SHEET.
 typedef enum FLURRY_ARC
 {
-    // blue arc A, with a wave for the third and fourth of every four strikes
-    FLURRY_ARCS_AND_WAVES,
-    FLURRY_ARCS // blue arc B for every strike
+    FLURRY_ARCS_AND_WAVES, // blue arc A, with a wave for the third and fourth of every four strikes
+    FLURRY_ARCS            // blue arc B for every strike
 } FLURRY_ARC;
 
 // Whose palette a flurry takes, its FLURRY_PALETTE.
@@ -1877,50 +1933,67 @@ typedef enum FLURRY_EXTRA_KIND
     FLURRY_EXTRA_RIPPLE  // BG2 swings on a sine wave and smoke rises
 } FLURRY_EXTRA_KIND;
 
+// battle_effect_gaia.c
+
 // The scale each of Gaia's rocks starts from before it grows.
 extern const SCALE     GaiaUnitScale;
 
-// spider_web.c A scale of one in 16.16 on both axes.
+// battle_effect_ulysses.c
+
+// A scale of one in 16.16 on both axes.
 extern const SPR_SCALE UlyssesParticleScale;
 
-// neptune.c
-extern const SCALE     NeptuneUnitScale;     // the serpent's scale
+// battle_effect_neptune.c
+extern const SCALE     NeptuneUnitScale; // the serpent's scale
 
+// battle_effect_thunder_mine.c
 extern const Sint8     VoidBeamCorners[][2]; // the hexagon's corners (z, y)
 
-// flora.c Flora's scale, one to one.
+// battle_effect_flora.c
+
+// Flora's scale, one to one.
 extern const SCALE     FloraUnitScale;
 
-// daedalus.c The scales of the forest canopy Daedalus flies over, of his machine's pieces and of
+// battle_effect_daedalus.c
+
+// The scales of the forest canopy Daedalus flies over, of his machine's pieces and of
 // his missiles.
 extern const SCALE     DaedalusCanopyScale;
 extern const SCALE     DaedalusMachineScale;
 extern const SCALE     DaedalusMissileScale;
 
-// Coatlicue's and Catastrophe's figures' scales.
+// battle_effect_vengeance.c: Coatlicue's figure's scale.
 extern const SCALE     CoatlicueUnitScale;
+
+// battle_effect_catastrophe.c: Catastrophe's figure's scale.
 extern const SCALE     CatastropheUnitScale;
 
-// haures.c Haures's scales as he charges, as he circles and as he opens.
+// battle_effect_haures.c
+
+// Haures's scales as he charges, as he circles and as he opens.
 extern const SCALE     HauresChargeScale;
 extern const SCALE     HauresOrbitScale;
 extern const SCALE     HauresOpeningScale;
 
-// moloch.c Moloch's motes' sizes, by a mote's number's low three bits.
+// battle_effect_moloch.c
+
+// Moloch's motes' sizes, by a mote's number's low three bits.
 extern const Uint8     MolochMoteSizes[];
 // Iris's scale while she rises.
 extern const SCALE     IrisUnitScale;
-// The template btEffectBuildBlitter walks word by word to write a blitter (patch_template.s); none
-// of it runs where it is.
+
+// battle_effect_blitter.c
+
+// The template btEffectBuildBlitter walks word by word to write a blitter (blitter_template.s);
+// none of it runs where it is.
 extern const Uint32    BlitterTemplate[];
 
-// The pixel fragments btEffectBuildBlitter copies into its blitters, from blitter_fragments.s:
+// The pixel fragments btEffectBuildBlitter copies into its blitters, from blitter_fragments.c:
 // Forward reads the picture left to right and Reverse right to left. None of them runs where it is.
-// Sets 0x40 in every byte of sl, which caps an additive word's pixels at the brightest canvas
-// level.
+// Loads the mask the word-at-a-time additive fragments use: 0x40 in every byte, which caps an
+// additive word's pixels at the brightest canvas level.
 extern const Uint32    BattleEffectMask[];
-// The ARM immediate operand for 1 << n, n from 0 to 15 (blitter_operands.c).
-extern const Uint16    BlitterImmediatePowers[];
+
 // Copy, one pixel, right to left.
 extern const Uint32    BattleEffectCopyReverse[];
 // Copy, one pixel, left to right.
@@ -1954,59 +2027,57 @@ extern const Uint32    BattleEffectColorReverse[];
 // Additive, four pixels added a word at a time, left to right; a full cell's row takes it twice.
 extern const Uint32    BattleEffectColorForward[];
 
-// The model renderer's ARM functions, which run from IWRAM, each with its size in bytes and, for
-// three of them, in DMA words. An ARM build of btRenderFillMesh, which btRenderRunFillMeshKernel
-// runs.
+// The model renderer's ARM functions, which run from IWRAM, each with its size in bytes (CodeSize)
+// and, for three of them, in DMA words (CodeWords). btRenderFillMeshKernel is an ARM build of
+// btRenderFillMesh, which btRenderRunFillMeshKernel runs; btRenderTransformKernel is the vertex
+// transform btRenderTransformVertices runs.
 extern const Uint8     btRenderFillMeshKernel[];
-// btRenderFillMeshKernel's bytes
 extern Uint8           btRenderFillMeshKernelCodeSize[];
-// The vertex transform btRenderTransformVertices runs.
 extern const Uint8     btRenderTransformKernel[];
-// btRenderTransformKernel's bytes
 extern Uint8           btRenderTransformKernelCodeSize[];
 
 // The rasterizer kernels btRenderDrawModelList copies into IWRAM, one for each MODEL_KIND, with
 // their sizes in bytes and, for three of them, in DMA words.
-extern const Uint8     btRenderSolidKernel[];         // MODEL_SOLID
-extern const Uint8     btRenderSolidMaxKernel[];      // MODEL_SOLID_MAX
-extern const Uint8     btRenderSolidAdditiveKernel[]; // MODEL_SOLID_ADDITIVE
-extern const Uint8     btRenderTexturedKernel[];      // MODEL_TEXTURED
-extern const Uint8     btRenderTexturedMaxKernel[];   // MODEL_TEXTURED_MAX
+
+// MODEL_SOLID
+extern const Uint8     btRenderSolidKernel[];
+// MODEL_SOLID_MAX
+extern const Uint8     btRenderSolidMaxKernel[];
+// MODEL_SOLID_ADDITIVE
+extern const Uint8     btRenderSolidAdditiveKernel[];
+// MODEL_TEXTURED
+extern const Uint8     btRenderTexturedKernel[];
+// MODEL_TEXTURED_MAX
+extern const Uint8     btRenderTexturedMaxKernel[];
 // MODEL_TEXTURED_ADDITIVE
 extern const Uint8     btRenderTexturedAdditiveKernel[];
-extern const Uint8     btRenderShadedMaxKernel[];      // MODEL_SHADED_MAX
-extern const Uint8     btRenderShadedAdditiveKernel[]; // MODEL_SHADED_ADDITIVE
-extern const Uint8     btRenderShadedKernel[];         // MODEL_SHADED
-extern const Uint8     btRenderTexturedNarrowKernel[]; // MODEL_TEXTURED_NARROW
-extern const Uint8     btRenderSolidNarrowKernel[];    // MODEL_SOLID_NARROW
-extern Uint8           btRenderSolidKernelCodeSize[];  // btRenderSolidKernel's bytes
-// btRenderSolidMaxKernel's bytes
+// MODEL_SHADED_MAX
+extern const Uint8     btRenderShadedMaxKernel[];
+// MODEL_SHADED_ADDITIVE
+extern const Uint8     btRenderShadedAdditiveKernel[];
+// MODEL_SHADED
+extern const Uint8     btRenderShadedKernel[];
+// MODEL_TEXTURED_NARROW
+extern const Uint8     btRenderTexturedNarrowKernel[];
+// MODEL_SOLID_NARROW
+extern const Uint8     btRenderSolidNarrowKernel[];
+extern Uint8           btRenderSolidKernelCodeSize[];
 extern Uint8           btRenderSolidMaxKernelCodeSize[];
-// btRenderSolidAdditiveKernel's bytes
 extern Uint8           btRenderSolidAdditiveKernelCodeSize[];
-// btRenderTexturedKernel's bytes
 extern Uint8           btRenderTexturedKernelCodeSize[];
-// btRenderTexturedMaxKernel's bytes
 extern Uint8           btRenderTexturedMaxKernelCodeSize[];
-// btRenderTexturedAdditiveKernel's bytes
 extern Uint8           btRenderTexturedAdditiveKernelCodeSize[];
-// btRenderShadedMaxKernel's bytes
 extern Uint8           btRenderShadedMaxKernelCodeSize[];
-// btRenderShadedAdditiveKernel's bytes
 extern Uint8           btRenderShadedAdditiveKernelCodeSize[];
-extern Uint8           btRenderShadedKernelCodeSize[]; // btRenderShadedKernel's bytes
-// btRenderTexturedNarrowKernel's bytes
+extern Uint8           btRenderShadedKernelCodeSize[];
 extern Uint8           btRenderTexturedNarrowKernelCodeSize[];
-// btRenderSolidNarrowKernel's bytes
 extern Uint8           btRenderSolidNarrowKernelCodeSize[];
-// btRenderTexturedKernel's words
 extern Uint8           btRenderTexturedKernelCodeWords[];
-extern Uint8           btRenderShadedKernelCodeWords[]; // btRenderShadedKernel's words
-// btRenderTexturedNarrowKernel's words
+extern Uint8           btRenderShadedKernelCodeWords[];
 extern Uint8           btRenderTexturedNarrowKernelCodeWords[];
 
-// The IWRAM bytes left to allocate, read as unsigned here: the comparison in
-// btRenderCopyTextureToIWRAM is unsigned in the ROM, though the function returns a signed number.
+// The IWRAM bytes left to allocate, declared unsigned here because btRenderCopyTextureToIWRAM
+// compares it as unsigned, though the function returns a signed number.
 Uint32                 syHeapGetRemainingIWRAM(void);
 
-#endif // ALCHEMY_BATTLE_EFFECT_INTERNAL_H
+#endif

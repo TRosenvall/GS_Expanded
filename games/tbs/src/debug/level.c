@@ -123,7 +123,7 @@ static void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 levels)
     Uint16 *member;
     Sint32  memberCount;
 
-    memberCount = syFieldPartyListMembers(memberIds);
+    memberCount = scFieldPartyListMembers(memberIds);
     if (memberCount > 0)
     {
         Sint32 remaining;
@@ -248,7 +248,7 @@ static void dbIncreaseItemAndLevelSelectItem(void)
                 mnTextDrawStringInWindow(IncreaseItemAndLevelItemHelp, window, 0, 32);
                 itemId = selectedItemId & INVENTORY_ITEM_ID_MASK;
                 // DEAD: the item's definition is looked up and not used; the ROM keeps the call.
-                gmItemGetDirect(itemId);
+                gmItemGetDefinition(itemId);
                 mnTextDrawMessageAsTiles(itemId + MsgItemName, window, 120, 0);
                 ITEM_DEBUG_DRAW_ITEM_NAME(itemId + MsgItemPlainName, window, 0, 16);
                 mnWindowSpriteRedrawSavedRect(details);
@@ -323,7 +323,7 @@ static void dbIncreaseItemAndLevelSelectItem(void)
         back:
             selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT - 1) % entryCount;
         check_back:
-            if (gmItemGetDirect(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
+            if (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
                 goto back;
         }
         if (seekDirection == 1)
@@ -333,7 +333,7 @@ static void dbIncreaseItemAndLevelSelectItem(void)
         ahead:
             selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT + 1) % entryCount;
         check_ahead:
-            if (gmItemGetDirect(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
+            if (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
                 goto ahead;
         }
         seekDirection = 0;
@@ -448,7 +448,7 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
         back:
             selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT - 1) % entryCount;
         check_back:
-            if (gmAbilityGetDirect(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
+            if (gmAbilityGetDefinition(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
                 goto back;
         }
         if (seekDirection == 1)
@@ -458,7 +458,7 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
         ahead:
             selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT + 1) % entryCount;
         check_ahead:
-            if (gmAbilityGetDirect(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
+            if (gmAbilityGetDefinition(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
                 goto ahead;
         }
         seekDirection = 0;
@@ -594,33 +594,33 @@ Uint32 IncreaseItemAndLevelExits[] = {
 // and German only) and the two emote bubbles.
 // clang-format off
 ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 864, FACING_SOUTHEAST,
-        TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_SATUROS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 480, FACING_SOUTHEAST,
-        TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MENARDI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 504, FACING_SOUTHEAST,
-        TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        792, 0, 864, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_SATUROS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        792, 0, 480, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MENARDI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        792, 0, 504, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
 #if !DEBUG_ABILITY_BROWSER_AND_EMOTE_BUBBLES
-    ACTOR_PLACEMENT(SPRITE_CAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 800, FACING_SOUTHEAST,
-        TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_CAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        792, 0, 800, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
 #elif !DEBUG_ABILITY_BROWSER_HIDDEN
-    ACTOR_PLACEMENT(SPRITE_CAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 800, FACING_EAST,
-        TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_WHITE_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 848, 0, 864,
-        FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_EMOTE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 848, 0, 688, FACING_SOUTH_SOUTHWEST,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EMOTE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 816, 0, 688, FACING_SOUTH_SOUTHWEST,
-        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_CAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        792, 0, 800, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_WHITE_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        848, 0, 864, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_EMOTE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        848, 0, 688, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EMOTE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        816, 0, 688, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
 #else
-    ACTOR_PLACEMENT(SPRITE_CAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 800, FACING_EAST,
-        TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_WHITE_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 80, 0, 864,
-        FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_EMOTE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 848, 0, 688, FACING_SOUTH_SOUTHWEST,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_EMOTE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 816, 0, 688, FACING_SOUTH_SOUTHWEST,
-        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_CAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        792, 0, 800, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_WHITE_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        80, 0, 864, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_EMOTE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        848, 0, 688, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_EMOTE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        816, 0, 688, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
 #endif
     {SCENE_TABLE_END},
 };

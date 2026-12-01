@@ -1,8 +1,5 @@
-// The battle background, its palette and modes, the camera's zoom and the units' highlights, and a
-// unit's element glow: the star field of a cast, the streaks, the pillar and the burst. Part of
-// battle.c.
-
-#include "battle/battle_effect_state.h"
+// The battle background, its palette and modes, the camera's zoom and the units' highlights. Part
+// of battle.c.
 
 // The zoomed background's BG2CNT for the first 256 picture tiles: a 256 by 256 affine map in screen
 // block 7, 256 colours, priority 2.
@@ -17,6 +14,8 @@
 #define BACKGROUND_PLANE_LOWER                                                                     \
     (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS | BGCNT_CHAR_BASE(3)                  \
      | BGCNT_PRIORITY(2))
+// BG2's setting on the lines the zoomed picture leaves out: its top lines outside the command
+// choice (BACKGROUND_PLANE_HIDDEN_LINES), and those below BACKGROUND_PLANE_LINES.
 #define BACKGROUND_PLANE_OFF                                                                       \
     (BGCNT_WRAP | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK) | BGCNT_256_COLORS                    \
      | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(2))
@@ -70,7 +69,7 @@ void btBackgroundSetMode(Sint32 mode, Sint32 backgroundId, Sint32 fade)
     BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
 
     if (background->mode == BATTLE_BACKGROUND_NONE)
-        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK + 127);
+        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
     background->mode = mode;
 
     if (mode == BATTLE_BACKGROUND_FIXED)
@@ -186,7 +185,7 @@ void btBackgroundLoad(Sint32 mode, Sint32 resource, Sint32 level)
         (void *)(BG_SCREEN_BLOCK(BATTLE_BG1_SCREEN_BLOCK) + BG_SCREEN_SIZE - BG_SCREEN_WIDTH * 2),
         BG_SCREEN_WIDTH * 2);
     if (background->mode == BATTLE_BACKGROUND_NONE)
-        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK + 127);
+        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
     background->mode = mode;
     if (mode == BATTLE_BACKGROUND_FIXED)
         REG_BG1CNT = BATTLE_BG1CNT;
@@ -429,24 +428,14 @@ UNUSED FIXED btMulFX(FIXED a, FIXED b)
     return syMulFX(a, b);
 }
 
-// What btTransitionInitEntries treats as an array of these; syUnitMatrix writes over it as a
-// matrix.
-struct BATTLE_TRANSITION_ENTRY
+// Unused: sets matrix to the unit matrix, then puts its old first element plus toFIXED(1) in its
+// second, where the unit matrix has 0.
+UNUSED void btMatrixSetUnit(MATRIX matrix)
 {
-    // the first word, read before and after the identity is set
-    Uint32 value;
-    Uint32 sum;     // set to the first word's old value plus its new one
-    Uint32 rest[2]; // never read
-};
+    FIXED first = matrix[0];
 
-// Unused: sets entries to the identity transform, then stores the first word's old value plus its
-// new one in the second.
-UNUSED void btTransitionInitEntries(struct BATTLE_TRANSITION_ENTRY *entries)
-{
-    Uint32 prev = entries[0].value;
-
-    syUnitMatrix((FIXED *)entries);
-    entries[0].sum = prev + entries[0].value;
+    syUnitMatrix(matrix);
+    matrix[1] = first + matrix[0];
 }
 
 // Unused: returns value divided by 16.
@@ -511,10 +500,10 @@ void btHighlightSetSpriteMode(Sint32 unitId, Sint32 mode)
     SPR          **records;
     Sint32         recordIndex;
 
-    if (slot == 0)
+    if (slot == NULL)
         return;
     object = slot->object;
-    if (object == 0)
+    if (object == NULL)
         return;
     switch (object->recordStorageKind & ACTOR_SPRITE_KIND_MASK)
     {
@@ -532,7 +521,7 @@ void btHighlightSetSpriteMode(Sint32 unitId, Sint32 mode)
             do
             {
                 record = *records++;
-                if (record == 0)
+                if (record == NULL)
                     break;
                 record->image.objectMode  = mode;
                 record->shadow.objectMode = mode;
@@ -624,11 +613,12 @@ void btBackgroundStepHighlightBlend(void)
     }
 }
 
-// Highlights the units in actors (up to UNIT_MAX, ended by BATTLE_UNIT_LIST_END), the others taking
-// the other blend, or with HIGHLIGHT_OFF stops the highlight.
-void btHighlightSetModes(Uint16 *actors, Sint32 mode)
+// Highlights the units in unitIds (up to UNIT_MAX, ended by BATTLE_UNIT_LIST_END), the others
+// taking the other blend, or with HIGHLIGHT_OFF stops the highlight. Bit 0 of the mode says which
+// are semi-transparent: every other unit for HIGHLIGHT_SELECTED, the units listed for the rest.
+void btHighlightSetModes(Uint16 *unitIds, Sint32 mode)
 {
-    Sint16        activeActors[UNIT_MAX];
+    Sint16        everyUnit[UNIT_MAX];
     BATTLE_STATE *battle = RamHeapSlots->battleState;
     Uint32        count;
     Uint32        i;
@@ -636,7 +626,7 @@ void btHighlightSetModes(Uint16 *actors, Sint32 mode)
     if (mode == HIGHLIGHT_OFF)
     {
         syCloseEvent(btBackgroundStepHighlightBlend);
-        syIOWrite16(mode, &REG_BLDY);
+        IO_WRITE16(mode, &REG_BLDY);
         btHighlightClearAllSpriteModes();
         sySynch(1);
         syIOWriteQueueStore16((Uint32)&REG_BLDCNT, 0);
@@ -646,508 +636,32 @@ void btHighlightSetModes(Uint16 *actors, Sint32 mode)
         battle->highlightMode = mode;
         battle->highlightStep = 0;
         REG_BLDY              = 0;
-        syIOWrite16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
+        IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
 
-        count = btUnitListIds(BATTLE_SIDE_MASK_BOTH, (Uint16 *)activeActors);
+        count = btUnitListIds(BATTLE_SIDE_MASK_BOTH, (Uint16 *)everyUnit);
         for (i = 0; i < count; i++)
-            btHighlightSetSpriteMode(activeActors[i], mode & 1);
+            btHighlightSetSpriteMode(everyUnit[i], mode & 1);
 
-        if (actors != NULL)
+        if (unitIds != NULL)
         {
-            Uint32 actor = *actors;
+            Uint32 unitId = *unitIds;
 
-            i            = 0;
-            actors++;
-            if (actor != BATTLE_UNIT_LIST_END)
+            i             = 0;
+            unitIds++;
+            if (unitId != BATTLE_UNIT_LIST_END)
             {
                 do
                 {
-                    btHighlightSetSpriteMode(actor, (mode & 1) ^ 1);
+                    btHighlightSetSpriteMode(unitId, (mode & 1) ^ 1);
                     i++;
                     if (i >= UNIT_MAX)
                         break;
-                    actor = *actors++;
-                } while (actor != BATTLE_UNIT_LIST_END);
+                    unitId = *unitIds++;
+                } while (unitId != BATTLE_UNIT_LIST_END);
             }
         }
         sySynch(1);
         syIOWriteQueueStore16((Uint32)&REG_BLDCNT, 0);
         sySetEvent(btBackgroundStepHighlightBlend, EVENT_PASS_VBLANK);
     }
-}
-
-// One of the star field's sparks, drawn inward to the centre. Sixteen live in
-// STAR_FIELD_STATE.sparks; a spent one starts again while the field is young.
-struct SPARK
-{
-    Sint32
-        // x, y, z, then their velocities, in STAR_FIELD_PIXEL units
-           motion[6];
-    Sint32 life; // ticks left
-};
-
-// A ring of the star field leaving its centre: its place, its speed and its age.
-struct RING
-{
-    Sint32 x;
-    Sint32 y;
-    Sint32 velocityX;
-    Sint32 velocityY;
-    Sint32 age;
-};
-
-// The star field's sparks and rings, and the ticks in which a spent spark starts again.
-#define STAR_FIELD_SPARKS       16
-#define STAR_FIELD_RINGS        3
-#define STAR_FIELD_SPAWN_TICKS  25
-#define STAR_FIELD_SIZE         128 // the canvas's width and height in pixels
-#define STAR_FIELD_CENTER       (STAR_FIELD_SIZE / 2)
-#define STAR_FIELD_RING_SIZE    32
-#define STAR_FIELD_TICKS        45  // the ticks a cast's glow lasts
-// The ticks the background darkens through as the star field gathers, a BACKGROUND_LEVEL_STEP each.
-#define STAR_FIELD_DARKEN_TICKS 25
-// The ticks an enemy's cast shows its element's streaks.
-#define ELEMENT_STREAK_TICKS    40
-// The blue ring sprite sheet's colours, before its pictures; an element's palette replaces them.
-#define STAR_FIELD_COLORS       64
-// The sparks and rings move in 1/1024 canvas pixels: STAR_FIELD_PIXEL to a pixel.
-#define STAR_FIELD_PIXEL_SHIFT  10
-#define STAR_FIELD_PIXEL        (1 << STAR_FIELD_PIXEL_SHIFT)
-
-// The star field's state, for the 45 ticks of a cast's glow.
-struct STAR_FIELD_STATE
-{
-    // The blue ring sprite sheet's pictures, the sparks' and the rings'.
-    Uint8        sheet[4544];
-    struct SPARK sparks[STAR_FIELD_SPARKS];
-    struct RING  rings[STAR_FIELD_RINGS];
-    // ticks drawn; new sparks start only in the first STAR_FIELD_SPAWN_TICKS
-    Sint32       ticks;
-    // 1 when a drawn tick waits for btElementGlowUploadStarField
-    Sint32       ready;
-    // Where BG2 shows the 128 by 128 canvas, in 8.8 pixels: btElementGlowPlay keeps it on the unit.
-    Sint32       originX;
-    Sint32       originY;
-    Sint32       originPending; // 1 once the origin is queued for REG_BG2X
-};
-
-// The star tables: each picture's size and sprite sheet offset, and the ring's four pictures.
-extern const Uint8  ElementGlowSparkSizes[];
-extern const Sint32 ElementGlowSparkPictures[];
-extern const Sint32 ElementGlowRingPictures[];
-
-// Draws the star field's next tick: each spark falls towards the centre and shrinks as its life
-// runs out, a spent one starting again while the field is young, and the three rings move outward.
-void                btElementGlowUpdateStarField(void)
-{
-    Sint32                   ringsLeft;
-    Sint32                   frame;
-    Uint32                   size;
-    Sint32                   ringX;
-    Sint32                   ringY;
-    Sint32                   phase;
-    void                    *dest;
-    Sint32                   i;
-    struct STAR_FIELD_STATE *state;
-    DRAW_RECTANGLE           draw;
-    struct SPARK            *spark;
-    struct RING             *ring;
-    Sint32                  *axis;
-    Sint32                   axisIndex;
-    FIXED                    distance;
-    FIXED                    scale;
-    Sint32                   step;
-    Uint32                   radius;
-    Sint32                   angle;
-    Uint32                   half;
-    Sint32                   x;
-    Sint32                   y;
-    Sint32                   life;
-    Sint32                   (*mulFX)(Sint32 a, Sint32 b);
-
-    dest         = RamHeapSlots->battleCanvas;
-    state        = (struct STAR_FIELD_STATE *)RamHeapSlots->battleEffect;
-    state->ready = 0;
-    draw         = RamHeapSlots->ramCode;
-    for (i = 0; i < STAR_FIELD_SPARKS; i++)
-    {
-        spark = &state->sparks[i];
-        life  = spark->life;
-        if (life != 0)
-        {
-            // The motion's first three words are the spark's place, the last three its velocity:
-            // each tick it is pulled toward the centre by the same amount whatever its distance,
-            // and its velocity loses 1/128.
-            distance = sySquartFX((spark->motion[0] >> 8) * (spark->motion[0] >> 8)
-                                  + (spark->motion[1] >> 8) * (spark->motion[1] >> 8)
-                                  + (spark->motion[2] >> 8) * (spark->motion[2] >> 8));
-            if (distance <= toFIXED(1) / 16 - 1)
-            {
-                spark->life = 0;
-            }
-            else
-            {
-                scale = syDivFX(distance, toFIXED(1));
-                spark->life--;
-                mulFX = syMulFX;
-                axis  = spark->motion;
-                for (axisIndex = 0; axisIndex < 3; axisIndex++)
-                {
-                    step     = mulFX(mulFX(-*axis >> 8, scale), toFIXED(19) / 16);
-                    axis[3]  = axis[3] - (axis[3] >> 7) + step;
-                    *axis   += axis[3];
-                    axis++;
-                }
-            }
-            life = spark->life;
-        }
-        if (life == 0 && state->ticks < STAR_FIELD_SPAWN_TICKS)
-        {
-            angle            = syRandom();
-            radius           = syRandom() + toFIXED(1);
-            half             = radius >> 1;
-            spark->motion[0] = syMulFX(syCos(angle), half);
-            spark->motion[1] = syMulFX(sySin(angle), half);
-            if (spark->motion[0] & 1)
-                spark->motion[0] = -spark->motion[0];
-            if (spark->motion[1] & 1)
-                spark->motion[1] = -spark->motion[1];
-            spark->motion[2] = (Uint32)(syRandom() + toFIXED(0.5)) >> 2;
-            spark->motion[3] = (-spark->motion[0] >> 7) + (spark->motion[1] >> 8);
-            spark->motion[4] = (-spark->motion[1] >> 7) + (-spark->motion[0] >> 8);
-            spark->motion[5] = 0;
-            life = spark->life = radius / (8 * STAR_FIELD_PIXEL) + 1;
-        }
-        if (life != 0)
-        {
-            x     = (spark->motion[0] >> STAR_FIELD_PIXEL_SHIFT) + STAR_FIELD_CENTER;
-            y     = (spark->motion[1] >> STAR_FIELD_PIXEL_SHIFT) + STAR_FIELD_CENTER;
-            frame = life;
-            if (frame < 0)
-                frame = 0;
-            else if (frame > 6)
-                frame = 6;
-            size = ElementGlowSparkSizes[frame];
-            draw(dest,
-                 (Uint8 *)state + ElementGlowSparkPictures[frame],
-                 x - (size >> 1),
-                 y - (size >> 1),
-                 size,
-                 size);
-        }
-    }
-    draw = RamHeapSlots->ramCodePaired;
-    for (ring = state->rings, ringsLeft = STAR_FIELD_RINGS - 1; ringsLeft >= 0; ringsLeft--, ring++)
-    {
-        ring->x += ring->velocityX;
-        ring->y += ring->velocityY;
-        ringX    = ring->x >> STAR_FIELD_PIXEL_SHIFT;
-        ringY    = ring->y >> STAR_FIELD_PIXEL_SHIFT;
-        phase    = 3 - ring->age / 8;
-        if (phase >= 0)
-        {
-            ring->age++;
-            // FAKEMATCH(dead): an empty once-only block after the age's store;
-            // * as the store alone.
-            do
-            {
-            } while (0);
-            draw(dest,
-                 (Uint8 *)state + ElementGlowRingPictures[phase],
-                 ringX + STAR_FIELD_CENTER - STAR_FIELD_RING_SIZE / 2,
-                 ringY + STAR_FIELD_CENTER - STAR_FIELD_RING_SIZE / 2,
-                 STAR_FIELD_RING_SIZE,
-                 STAR_FIELD_RING_SIZE);
-        }
-    }
-    state->ticks++;
-    state->ready = 1;
-}
-
-// Copies the drawn canvas to BG2's tiles, at three quarters of its brightness.
-Sint32 btElementGlowUploadStarField(void)
-{
-    void                    *src   = RamHeapSlots->battleCanvas;
-    struct STAR_FIELD_STATE *state = RamHeapSlots->battleEffect;
-
-    if (src != 0)
-    {
-        if (state->ready != 0)
-        {
-            state->ready = 0;
-            return syColorBufferScaleThreeQuarters(src, (void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
-        }
-    }
-    return (Sint32)src;
-}
-
-// Returns the x of the point at angle and radius from the origin.
-static __inline__ Sint32 PolarX(Sint32 angle, Sint32 radius)
-{
-    return syMulFX(syCos(angle), radius);
-}
-
-// Returns the y of the point at angle and radius from the origin.
-static __inline__ Sint32 PolarY(Sint32 angle, Sint32 radius)
-{
-    return syMulFX(sySin(angle), radius);
-}
-
-// Starts a star field of the element: sixteen sparks on random rings and three rings 120 degrees
-// apart, in the element's colours. Returns the upload event's index.
-Sint32 btElementGlowInitStarField(Sint32 element)
-{
-    struct STAR_FIELD_STATE *state;
-    struct SPARK            *spark;
-    struct RING             *ring;
-    Sint32                   i;
-    Uint8                   *data;
-
-    RamHeapSlots->battleBg->mode = BATTLE_BACKGROUND_FIXED;
-    state                        = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
-    for (i = 0; i < STAR_FIELD_SPARKS; i++)
-    {
-        Sint32 angle     = syRandom();
-        Uint32 radius    = syRandom() + toFIXED(1);
-        Uint32 half      = radius >> 1;
-
-        spark            = &state->sparks[i];
-        spark->motion[0] = syMulFX(syCos(angle), half);
-        spark->motion[1] = syMulFX(sySin(angle), half);
-        if (spark->motion[0] & 1)
-            spark->motion[0] = -spark->motion[0];
-        if (spark->motion[1] & 1)
-            spark->motion[1] = -spark->motion[1];
-        spark->motion[2] = (Uint32)(syRandom() + toFIXED(0.5)) >> 2;
-        spark->motion[3] = (-spark->motion[0] >> 7) + (spark->motion[1] >> 8);
-        spark->motion[4] = (-spark->motion[1] >> 7) + (-spark->motion[0] >> 8);
-        spark->motion[5] = 0;
-        spark->life      = radius / (8 * STAR_FIELD_PIXEL) + 1;
-    }
-    for (i = 0; i < STAR_FIELD_RINGS; i++)
-    {
-        Sint32 radius = 4 * STAR_FIELD_PIXEL;
-        Sint32 angle;
-
-        ring            = &state->rings[i];
-        angle           = i * (DEGtoANG(120));
-        ring->x         = PolarX(angle, radius);
-        ring->y         = PolarY(angle, radius);
-        ring->velocityX = PolarX(angle, STAR_FIELD_PIXEL / 2);
-        ring->velocityY = PolarY(angle, STAR_FIELD_PIXEL / 2);
-        ring->age       = 0;
-    }
-    state->ticks         = 0;
-    state->ready         = 0;
-    state->originPending = 0;
-    syWordsClearEntry(RamHeapSlots->battleCanvas, STAR_FIELD_SIZE * STAR_FIELD_SIZE);
-    data = syResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET);
-    syWordsCopyEntry((void *)BG_PLTT, data, STAR_FIELD_COLORS * 2);
-    data += STAR_FIELD_COLORS * 2;
-    syDecompressTaggedLZ(data, state);
-    switch (element)
-    {
-        case ELEMENT_VENUS  : data = syResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_B); break;
-        case ELEMENT_MERCURY: data = syResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET); break;
-        case ELEMENT_MARS   : data = syResourceGetTableEntry(RESOURCE_RED_PALETTE_C); break;
-        default             : data = syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_D); break;
-    }
-    syDMAXCopy(data, (void *)BG_PLTT, DMA_COPY_WORDS(STAR_FIELD_COLORS / 2), REG_DMA3);
-    syIOWrite32(0, &REG_BG2X);
-    syIOWrite32(0, &REG_BG2Y);
-    syIOWrite16(Q_8_8(1), &REG_BG2PA);
-    syIOWrite16(0, &REG_BG2PB);
-    syIOWrite16(0, &REG_BG2PC);
-    syIOWrite16(Q_8_8(1), &REG_BG2PD);
-    // LEFTOVER(frame): the twin's five-argument btEffectBuildBlitterStub,
-    // * never taken here; the ROM's frame still reserves its fifth argument and
-    // * never touches it; as the call left out.
-    if (0)
-        btEffectBuildBlitterStub(HEAP_SLOT_RAM_CODE, 7, 7, 3, 3);
-    // Clipped to the canvas, the additive blitter and then the one that keeps the brighter colour,
-    // packed as btEffectLoadBlitter takes them.
-    btEffectLoadBlitterStub(HEAP_SLOT_RAM_CODE,
-                            COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y | BLITTER_ADDITIVE << 4);
-    btEffectLoadBlitterStub(HEAP_SLOT_RAM_CODE_PAIRED,
-                            COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y | BLITTER_MAX << 4);
-    sySetEvent(btElementGlowUpdateStarField, EVENT_PASS_TICK);
-    return sySetEvent(btElementGlowUploadStarField, EVENT_PASS_TICK);
-}
-
-// Ends a star field and turns BG2 off.
-Sint32 btElementGlowEnd(Sint32 unused)
-{
-    syWordsClearEntry((void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    REG_DISPCNT =
-        DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP | DISPCNT_MODE_1;
-    syCloseEvent(btElementGlowUploadStarField);
-    return syCloseEvent(btElementGlowUpdateStarField);
-}
-
-// Unused: does nothing.
-UNUSED void btElementGlowReservedNoOperation(void)
-{
-}
-
-// Plays a glow of the element about a unit, and returns when it is over: the star field, the
-// streaks, the pillar or the burst.
-void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 variant)
-{
-    SCREEN_POINT              starPos;
-    SCREEN_POINT              streakPos;
-    BATTLE_PRESENTATION_STATE pillarLaunch;
-    BATTLE_PRESENTATION_STATE burstLaunch;
-    Sint32                    origin[2];
-    BATTLE_STATE             *battle = RamHeapSlots->battleState;
-    volatile Uint16          *ime;
-    struct STAR_FIELD_STATE  *state;
-    Sint32                    frame;
-    Sint32                   *brightness;
-    SCREEN_POINT             *pos;
-
-    sySynch(1);
-    btBackgroundSetMode(BATTLE_BACKGROUND_FIXED, battle->bg, 0);
-    syWordsClearEntry((void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
-    syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
-                          DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
-                              | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON);
-    syIOWriteQueueStore16((Uint32)&REG_BG2CNT,
-                          BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7));
-    syIOWriteQueueStore16((Uint32)&REG_BLDCNT,
-                          BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
-    sySynch(1);
-    syIOWrite16(DISPLAY_WIDTH, &REG_WIN0H);
-    syIOWrite16(WIN_RANGE(16, 136), &REG_WIN0V);
-    syIOWrite16(WININ_WIN0_ALL, &REG_WININ);
-    syIOWrite16(WINOUT_WIN01_BG0 | WINOUT_WIN01_OBJ, &REG_WINOUT);
-    if (mode == GLOW_STAR_FIELD)
-    {
-        // The star field, the background darkening as it starts.
-        syIOWriteQueueStore16((Uint32)&REG_BLDALPHA, BLEND_ALPHA(14, BLEND_WEIGHT_MAX));
-        btElementGlowInitStarField(element);
-        for (frame = 0, pos = &starPos; frame < STAR_FIELD_TICKS; frame++)
-        {
-            brightness = &battle->brightness;
-            ime        = &REG_IME;
-            state      = (struct STAR_FIELD_STATE *)RamHeapSlots->battleEffect;
-            if (frame < STAR_FIELD_DARKEN_TICKS)
-                btColorBufferScale(battle->palette,
-                                   BATTLE_BG_PALETTE,
-                                   *brightness = toFIXED(1) - frame * BACKGROUND_LEVEL_STEP,
-                                   BATTLE_BACKGROUND_COLORS);
-            btMotionProjectScaledPos(unitId, (Sint32 *)pos);
-            state->originX = (STAR_FIELD_CENTER - pos->x) << 8;
-            state->originY = (STAR_FIELD_CENTER - pos->y) << 8;
-            IO_WRITE_QUEUE_PUSH_IME(
-                ime, (Uint32)&REG_BG2X, (Uint32)&state->originX, DMA_COPY_WORDS(2));
-            state->originPending = 1;
-            sySynch(1);
-        }
-        btElementGlowEnd(element);
-    }
-    else if (mode == GLOW_STREAKS)
-    {
-        // The streaks, their canvas centred on the unit likewise.
-        btEffectStartElementStreaksStub(element);
-        for (frame = 0; frame < ELEMENT_STREAK_TICKS; frame++)
-        {
-            btMotionProjectScaledPos(unitId, (Sint32 *)&streakPos);
-            origin[0] = (STAR_FIELD_CENTER - streakPos.x) << 8;
-            origin[1] = (STAR_FIELD_CENTER - streakPos.y) << 8;
-            IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2X, (Uint32)origin, DMA_COPY_WORDS(2));
-            sySynch(1);
-        }
-        btEffectEndElementStreaksStub();
-    }
-    else if (mode == GLOW_PILLAR)
-    {
-        // The pillar and the burst run a battle effect with the unit as its user and only target.
-        pillarLaunch.prelude     = 0;
-        pillarLaunch.kind        = element;
-        pillarLaunch.variant     = variant;
-        pillarLaunch.actor       = unitId;
-        pillarLaunch.actors[0]   = unitId;
-        pillarLaunch.firstTarget = unitId;
-        pillarLaunch.count       = 1;
-        pillarLaunch.range       = 1;
-        btEffectRunElementPillarStub(&pillarLaunch);
-    }
-    else
-    {
-        burstLaunch.prelude     = 0;
-        burstLaunch.kind        = element;
-        burstLaunch.variant     = 0;
-        burstLaunch.actor       = unitId;
-        burstLaunch.firstTarget = unitId;
-        burstLaunch.actors[0]   = unitId;
-        burstLaunch.count       = 1;
-        burstLaunch.range       = 1;
-        btEffectRunElementBurstStub(&burstLaunch);
-    }
-}
-
-// Copies the background's saved palette back undarkened, as the star field of btElementGlowPlay
-// leaves it dark.
-void btBackgroundRestorePalette(void)
-{
-    btBackgroundSetPaletteLevel(0, 0);
-}
-
-// Unused: removes the VCount interrupt's handler, as btTransitionRun installs one.
-UNUSED void btIRQRemoveVCountHandler(void)
-{
-    syIntFunction(IRQ_VCOUNT, 0, 0);
-}
-
-// The average level of a formation's enemy kinds, counting only kinds the player has defeated
-// (ENEMY_DEFEATED_FLAG, or all with FLAG_MONSTER_BATTLE_ANY_ENEMY); -1 for an empty formation, -2
-// when one present kind is undefeated, -3 when none counts.
-Sint32 btFormationAverageLevel(Sint32 recordId)
-{
-    FORMATION              *record;
-    const ENEMY_DEFINITION *enemy;
-    Uint32                  memberIndex;
-    Sint32                  enemyId;
-    Sint32                  levelTotal;
-    Sint32                  enemyCount;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
-    UNUSED Sint32           levels[7];
-
-    enemyCount = 0;
-    levelTotal = 0;
-#if GS_EXPANDED
-    record     = BOOK_FORMATION(recordId);
-#else
-    record     = &Formations[recordId];
-#endif
-    for (memberIndex = 0; memberIndex < FORMATION_MEMBERS; memberIndex++)
-    {
-        if (record->minCounts[memberIndex] != 0)
-            break;
-    }
-    if (memberIndex == FORMATION_MEMBERS)
-        return -1;
-    for (memberIndex = 0; memberIndex < FORMATION_MEMBERS; memberIndex++)
-    {
-        if (record->maxCounts[memberIndex] == 0)
-            continue;
-        enemyId = record->memberIds[memberIndex];
-        enemy   = gmEnemyGetDefinitionStub(enemyId + ENEMY_ID_FIRST);
-        if (enemy == 0)
-            continue;
-        if (!syGameFlagGet(FLAG_MONSTER_BATTLE_ANY_ENEMY)
-            && !syGameFlagGet(ENEMY_DEFEATED_FLAG(enemyId + ENEMY_ID_FIRST)))
-            return -2;
-        levelTotal += enemy->level;
-        enemyCount++;
-    }
-    if (enemyCount == 0)
-        return -3;
-    return levelTotal / enemyCount;
 }

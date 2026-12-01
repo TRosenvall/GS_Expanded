@@ -1,50 +1,31 @@
-// Stucco rooms B (SceneIdStuccoRoomsB), a rooms map drawn in stucco, all of them Tolbi's.
+// Stucco rooms B (SceneIdStuccoRoomsB) is a rooms map drawn in stucco holding Tolbi's houses, its
+// weapon and armor shop, its inn and the Tolbi Sanctum, each entered by its own door in the town
+// (tolbi.c) and left by the exit of the same name. A defeat while Iodem waits at Gondowan Passage
+// returns the party to the Sanctum's north end (STUCCO_ROOMS_B_SANCTUM_NORTH).
 //
-// They are its houses, inns and shops, which the area names call Tolbi, and Tolbi Sanctum, as the
-// same scene is named at STUCCO_ROOMS_B_SANCTUM and STUCCO_ROOMS_B_SANCTUM_NORTH.
+// The shopkeepers and the Sanctum's healer serve the party across their counters. The inn is full,
+// "Inn Full / No Vacancies", and during the festival one household lines up beds and becomes a
+// makeshift inn while visitors have rented another house. Stairs lead down from the inn to its
+// basement, a passage with two wooden doors in its north wall and two doorways in its south wall,
+// each into a guest room.
 //
-// - Tolbi, the rooms behind the town's doors, which Tolbi's exits
-//   TOLBI_TO_HOUSE_NORTHWEST to TOLBI_TO_HOUSE_SOUTHWEST lead into. This
-//   scene's exits STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI to
-//   STUCCO_ROOMS_B_SANCTUM_TO_TOLBI lead back out. During the festival one
-//   household lines up beds and becomes a makeshift inn, and visitors have
-//   rented another house. The weapon, armor and item shops
-//   (STUCCO_ROOMS_B_WEAPON_SHOP, STUCCO_ROOMS_B_ARMOR_SHOP and
-//   STUCCO_ROOMS_B_ITEM_SHOP) open across their counters. The inn behind
-//   TOLBI_TO_INN is full, `Inn Full / No Vacancies`.
-//   Stairs lead down from it to its basement
-//   (STUCCO_ROOMS_B_INN_TO_INN_PASSAGE and
-// STUCCO_ROOMS_B_INN_PASSAGE_TO_INN), a passage with two wooden doors in its north wall into the
-// upper guest rooms, and two doorways in its south wall into the lower ones
-// (STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST and the rest).
-// - Tolbi Sanctum, behind TOLBI_TO_SANCTUM (STUCCO_ROOMS_B_SANCTUM), whose
-//   healer opens the sanctum across the counter.
-// STUCCO_ROOMS_B_SANCTUM_NORTH is where a defeat returns the party while Iodem waits at Gondowan
-// Passage.
+// The rooms' talk follows Colosso in the same three stages as the town, each with its own cue
+// table, and after Colosso a crowd of its own:
 //
-// The rooms' talk follows Colosso in the same three stages as the town. Each stage has its own cue
-// table (scGetCues) and, after Colosso, an actor placement table of its own.
+// - During the festival Babi is missing and the town is full of visitors, among them a tour group
+//   from Kalay that reserved only two rooms.
+// - On finals day (FLAG_BABI_SAVED) Babi has shown himself at the finals. The Spanish and Italian
+//   editions add a question about it.
+// - After Colosso (FLAG_COLOSSO_OVER) no ship sails the Karagol and the visitors are stranded.
 //
-// - During the festival Babi is missing and the town is full of visitors,
-//   among them a tour group from Kalay that reserved only two rooms.
-// - On finals day (FLAG_BABI_SAVED) Babi has shown himself at the finals.
-//   The Spanish and Italian editions add a question about it.
-// - After Colosso (FLAG_COLOSSO_OVER) no ship sails the Karagol, and the
-//   visitors are stranded. One of them says they made it to Tolbi with the
-//   party's help.
+// After Colosso each of two guest rooms plays a short scene the first time the party walks in. In
+// the one behind the passage's north-east door a woman finds something on the floor, starts at the
+// sight of the party and hides it behind the trash pile. It is a Lucky Medal, which the party can
+// then take from that barrel; she greets them afterwards, startled, and Mind Read hears her hope
+// its owner will not ask for it back. In the one behind the south-east doorway, stranded passengers
+// argue that the captain will not sail although they agreed to do whatever it takes.
 //
-// After Colosso two short scripts play, each once, on entering their rooms (scInit).
-//
-// In the upper right guest room of the inn's basement a woman finds something on the floor, starts
-// at the sight of the party and hides it behind the trash pile (scStuccoRoomsBWatchWomanHideMedal,
-// FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN). It is a Lucky Medal, which the party can then take from that
-// barrel (FLAG_STUCCO_ROOMS_B_MEDAL_TAKEN). After that she greets them, startled, and Mind Read
-// hears her hope its owner will not ask for it back.
-//
-// In the lower right one, stranded passengers argue that the captain will not sail although they
-// agreed to do whatever it takes (scStuccoRoomsBWatchPassengersArgue, an area flag).
-//
-// A man who rode the ship from Kalay with the party greets it as `the would-be warrior`. He and
+// A man who rode the ship from Kalay with the party greets it as "the would-be warrior". He and
 // ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN leave once the party has watched the passengers confront the
 // tour guide on the Tolbi docks (FLAG_TOLBI_DOCKS_TOUR_GROUP_BLAMED).
 //
@@ -58,14 +39,14 @@
 #include "field/script.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE              StuccoRoomsBEntrances[];
-extern Uint32                      StuccoRoomsBExits[];
-extern ACTOR_PLACE                 StuccoRoomsBActorPlacements[];
-extern ACTOR_PLACE                 StuccoRoomsBActorPlacementsAfterColosso[];
-extern CUE                         StuccoRoomsBTriggersFestival[];
-extern CUE                         StuccoRoomsBTriggersFinalsDay[];
-extern CUE                         StuccoRoomsBTriggersAfterColosso[];
-extern MAP_GRID_METATILE_ANIMATION StuccoRoomsBDoors[];
+extern SCENE_ENTRANCE StuccoRoomsBEntrances[];
+extern Uint32         StuccoRoomsBExits[];
+extern ACTOR_PLACE    StuccoRoomsBActorPlacements[];
+extern ACTOR_PLACE    StuccoRoomsBActorPlacementsAfterColosso[];
+extern CUE            StuccoRoomsBCuesFestival[];
+extern CUE            StuccoRoomsBCuesFinalsDay[];
+extern CUE            StuccoRoomsBCuesAfterColosso[];
+extern MAP_EDIT       StuccoRoomsBDoors[];
 
 // The placed actors, numbering the rows of the actor placement table from ACTOR_FIRST_PLACED. Both
 // tables hold the same people in the same order up to the healer, except that after Colosso
@@ -115,7 +96,7 @@ typedef enum STUCCO_ROOMS_B_ACTOR_ID
     // A young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
     ACTOR_STUCCO_ROOMS_B_INN_WORKER,
     // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR) who, after Colosso, hides the Lucky
-    // Medal she found in a barrel (FLAG_STUCCO_ROOMS_B_BARREL_LUCKY_MEDAL).
+    // Medal she found behind the trash pile (FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN).
     ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN,
     // The inn's cook (SPRITE_CHEF).
     ACTOR_STUCCO_ROOMS_B_CHEF,
@@ -169,15 +150,14 @@ typedef enum STUCCO_ROOMS_B_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN  = 202,
 } STUCCO_ROOMS_B_METATILE_BEHAVIOR;
 
-// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
-// use the numbers for their own. The stranded passengers' argument has played.
-#define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP_00
+// Set once the stranded passengers' argument has played. It is an area flag, cleared when the
+// party enters another area, so the argument plays again on a later visit to Tolbi.
+#define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP(0x00)
 
-// In every edition but the Japanese, the camera stops 8 pixels further in the inn's corridor (INN)
-// and its guest rooms, the southern pair lying east on the map (EAST_ROOM) and the northern pair
-// south of it (SOUTH_ROOM). Renders of tbs-ja and tbs-en show what it fixes: before it, the last 8
-// pixels of these rooms stayed off screen, cutting off the corridor's south openings, the southern
-// rooms' east walls and the northern rooms' doorways.
+// How far the camera goes in the inn's basement passage and its guest rooms: the southern pair lie
+// east of the passage on the map, the northern pair south of it. In every edition but the Japanese
+// it goes 8 pixels further; in the Japanese edition those last 8 pixels stay off screen, cutting
+// off the passage's south doorways, the southern rooms' east walls and the northern rooms' doors.
 #define STUCCO_ROOMS_B_INN_CAMERA_MAX_Z        WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 744, 736)
 #define STUCCO_ROOMS_B_EAST_ROOM_CAMERA_MAX_X  WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 952, 944)
 #define STUCCO_ROOMS_B_SOUTH_ROOM_CAMERA_MAX_Z WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 936, 928)
@@ -247,23 +227,20 @@ static void scStuccoRoomsBAskWhetherBabiWasMissing(Sint32 speaker)
 }
 #endif
 
-// Picks the cue table for the current point in the Colosso story.
 const CUE *scGetCues(void)
 {
     if (gmFlagGet(FLAG_COLOSSO_OVER) != 0)
     {
-        return StuccoRoomsBTriggersAfterColosso;
+        return StuccoRoomsBCuesAfterColosso;
     }
     if (gmFlagGet(FLAG_BABI_SAVED) != 0)
     {
-        return StuccoRoomsBTriggersFinalsDay;
+        return StuccoRoomsBCuesFinalsDay;
     }
-    return StuccoRoomsBTriggersFestival;
+    return StuccoRoomsBCuesFestival;
 }
 
-// Unused: leaves through TRANSITION_WINDOW, a screen transition of 24 ticks.
-//
-// No script row names it.
+// Unused: leaves the scene through a 24-tick window transition. No cue runs it.
 UNUSED static void scStuccoRoomsBExitThroughWindow(void)
 {
     FIELD_STATE *state     = FieldStateWork;
@@ -307,10 +284,10 @@ static void scStuccoRoomsBEnterDoor(void)
     syImportScriptSetExitRequest(*cue);
 }
 
-// The first time the party enters the upper right guest room of the inn's basement after Colosso,
-// through the passage's east door, a woman with fair hair finds something sparkling on the floor,
-// starts at the sight of them, and hides it behind the trash pile. It is a Lucky Medal, in the
-// barrel there (metatile (35, 52)).
+// The first time the party enters the guest room behind the north-east door of the inn's basement
+// after Colosso, a woman with fair hair finds something sparkling on the floor, starts at the sight
+// of them, and hides it behind the trash pile. It is a Lucky Medal, in the barrel there (metatile
+// (35, 52)).
 static void scStuccoRoomsBWatchWomanHideMedal(void)
 {
     ACTOR *sparkle;
@@ -320,7 +297,7 @@ static void scStuccoRoomsBWatchWomanHideMedal(void)
 
     // A sparkle on the floor where she finds it.
     fdScriptWait(40);
-    sparkle = syFieldActorCreate(SPRITE_PARTICLE, toFIXED(600), 0, toFIXED(824));
+    sparkle = scFieldActorCreate(SPRITE_PARTICLE, toFIXED(600), 0, toFIXED(824));
     fdActorSetSpriteFlags(sparkle, 0);
     fdActorSelectAnimation(sparkle, PARTICLE_ANIMATION_GROW_AND_FLICKER);
     fdScriptWait(10);
@@ -421,7 +398,7 @@ static void scStuccoRoomsBWatchPassengersArgue(void)
 }
 
 // After Colosso, sets the stranded passengers and the woman who hid the medal where they now stand,
-// and plays each guest room's short script the first time the party walks in.
+// and plays each guest room's short scene the first time the party walks in.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -444,7 +421,6 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, 560, 680);
             fdActorFaceDirection(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, FACING_WEST, 0);
         }
-        // Each short script plays once, only when entering its room.
         if (MainRoutineStateWork.entrance == STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_FROM_INN_PASSAGE)
         {
             if (fdScriptGetFlag(FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN) == 0)
@@ -698,7 +674,7 @@ static void scStuccoRoomsBTalkToHealer(Sint32 speaker)
     }
 }
 
-// An actor that squashes and stretches twice, then rests 40 ticks.
+// The waitress fuming after Colosso: she squashes and stretches twice, then rests 40 ticks.
 Sint32 StuccoRoomsBSquashStretch[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
@@ -983,7 +959,8 @@ ACTOR_PLACE StuccoRoomsBActorPlacementsAfterColosso[] = {
         568, 0, 848, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_CHEF, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         232, 0, 592, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_YOUNG_WOMAN_IN_GREEN, CONDITION_ALWAYS, (Sint32)StuccoRoomsBSquashStretch,
+    ACTOR_PLACEMENT(SPRITE_YOUNG_WOMAN_IN_GREEN, CONDITION_ALWAYS,
+        (Sint32)StuccoRoomsBSquashStretch,
         230, 0, 648, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BLUE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         864, 0, 848, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
@@ -1006,255 +983,475 @@ ACTOR_PLACE StuccoRoomsBActorPlacementsAfterColosso[] = {
     { SCENE_TABLE_END },
 };
 
-CUE StuccoRoomsBTriggersFestival[] = {
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI },
+CUE StuccoRoomsBCuesFestival[] = {
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_UNUSED_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_UNUSED_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE },
-    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTolbiIsPackedWithTouristsDuring) },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_SANCTUM_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_TO_INN_PASSAGE },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_INN },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHEAST,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHEAST_TO_INN_PASSAGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE },
+    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTolbiIsPackedWithTouristsDuring) },
     { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToHost) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsICouldntSleepAtAllLast) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheCrowdsAtTheColosseumMade) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWePaidGoodMoneyToRent) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIReallyWantToSeeColosso) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWahhhIWantToSeeColosso) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIWonderIfTheyReallyCant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsBabiWasntAtColossoAccordingTo) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWereGoingToMakeSomeMoney) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIHeardBabiIsUsingThe) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToWeaponMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToItemMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToArmorMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWereFullyBookedWithReservationsDuring) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsColossoIsTheBusiestTimeOf) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWereSoBusyRunningTheInn) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsATourGroupCameFromKalay) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWeArentGoingToGetTo) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsImNotVeryInterestedInColosso) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsOhNoWeBarelyMadeIt) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfWedGottenHereJustA) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsOnceColossoStartsWereGoingTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsItsTooLateToStartLooking) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfICouldHaveSleptLast) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHuhUhCrowdsAreADefinite) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWeGetToStayHereUntil) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIWasStubbornISaidIm) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIKeepOnCryingButDaddy) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsItsStrangeThatBabisSoldiersAre) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsItsStrangeBabiLovesColossoBut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHeJustTakesACutOf) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsNamingTheLighthouseHeBuiltAfter) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIGuessINeverWouldHave) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheyHaveSomeNiceThingsFor) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsBabiChoosesColossosVictorsToBe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheTourGroupIsFeelingCramped) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWeCantHandleTooManyMore) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsImGoingToGoToThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsThereArentEnoughBedsForThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheInnkeeperToldMeToCook) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIHaveAHeadacheJustThinking) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsEvenThoughICantEnterColosso) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfWeCouldHaveEnteredColosso) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToHealer) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIWonderHowTheTryoutsAre) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_VIAL_BARREL, FLAG_STUCCO_ROOMS_B_BARREL_VIAL, FIND_ITEM(ITEM_VIAL) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_MEDAL_BARREL, FLAG_STUCCO_ROOMS_B_BARREL_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PIZZA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsShesMakingTheWorldRenownedTolbi)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PASTA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsHeIsBoilingThePastaIt)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsItsTolbiSeafoodPastaWithLots)) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_STUCCO_ROOMS_B_INN_SIGN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsIsaacCheckedTheSignInnFull)) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsICouldntSleepAtAllLast) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheCrowdsAtTheColosseumMade) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWePaidGoodMoneyToRent) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIReallyWantToSeeColosso) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWahhhIWantToSeeColosso) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIWonderIfTheyReallyCant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsBabiWasntAtColossoAccordingTo) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWereGoingToMakeSomeMoney) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIHeardBabiIsUsingThe) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToWeaponMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToItemMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToArmorMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWereFullyBookedWithReservationsDuring) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsColossoIsTheBusiestTimeOf) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWereSoBusyRunningTheInn) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsATourGroupCameFromKalay) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWeArentGoingToGetTo) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsImNotVeryInterestedInColosso) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsOhNoWeBarelyMadeIt) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIfWedGottenHereJustA) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsOnceColossoStartsWereGoingTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsItsTooLateToStartLooking) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIfICouldHaveSleptLast) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHuhUhCrowdsAreADefinite) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWeGetToStayHereUntil) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIWasStubbornISaidIm) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIKeepOnCryingButDaddy) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsItsStrangeThatBabisSoldiersAre) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsItsStrangeBabiLovesColossoBut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHeJustTakesACutOf) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsNamingTheLighthouseHeBuiltAfter) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIGuessINeverWouldHave) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheyHaveSomeNiceThingsFor) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsBabiChoosesColossosVictorsToBe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheTourGroupIsFeelingCramped) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWeCantHandleTooManyMore) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsImGoingToGoToThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsThereArentEnoughBedsForThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheInnkeeperToldMeToCook) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIHaveAHeadacheJustThinking) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsEvenThoughICantEnterColosso) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfWeCouldHaveEnteredColosso) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToHealer) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIWonderHowTheTryoutsAre) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_VIAL_BARREL,
+      FLAG_STUCCO_ROOMS_B_BARREL_VIAL, FIND_ITEM(ITEM_VIAL) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_MEDAL_BARREL,
+      FLAG_STUCCO_ROOMS_B_BARREL_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PIZZA_OVEN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsShesMakingTheWorldRenownedTolbi)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PASTA_OVEN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsHeIsBoilingThePastaIt)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN,
+      CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsItsTolbiSeafoodPastaWithLots)) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_STUCCO_ROOMS_B_INN_SIGN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsIsaacCheckedTheSignInnFull)) },
     { CUE_TABLE_END },
 };
 
-CUE StuccoRoomsBTriggersFinalsDay[] = {
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI },
+CUE StuccoRoomsBCuesFinalsDay[] = {
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_UNUSED_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_UNUSED_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE },
-    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsSoColossoHasAlreadyReachedThe) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheFestivalScheduleWasDelayedFor) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsThatsStrangeIWonderWhatHappened) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIJustSawBabiTheTowns) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHereIAmInTolbiFor) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsImGoingToWatchTheFinals) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHoorayWereGoingToColossoNow) },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_SANCTUM_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_TO_INN_PASSAGE },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_INN },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHEAST,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHEAST_TO_INN_PASSAGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE },
+    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsSoColossoHasAlreadyReachedThe) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheFestivalScheduleWasDelayedFor) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsThatsStrangeIWonderWhatHappened) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIJustSawBabiTheTowns) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHereIAmInTolbiFor) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsImGoingToWatchTheFinals) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHoorayWereGoingToColossoNow) },
 #if BABI_FINALS_QUESTION
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBAskWhetherBabiWasMissing) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsBabiDecidedShowUpForFinals) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBAskWhetherBabiWasMissing) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsBabiDecidedShowUpForFinals) },
 #else
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWellIGuessSoSinceHes) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHuhThenTheyFoundHimIn) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWellIGuessSoSinceHes) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHuhThenTheyFoundHimIn) },
 #endif
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsBabiApparentlyHasSomeReasonFor) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIHeardBabiIsSearchingFor) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToWeaponMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToItemMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToArmorMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsOnceTheFinalsBeginEveryoneTries) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsThisYearImNotLettingAnyone) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheWifeHasACloseEye) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHmmIThoughtAllMenLoved) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheMomentIHearTheFinals) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsSoColossoIsEndingSoonIts) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheColossoFinalsAreStartingSoon) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsMaybeIllDoSomeResearchOn) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsAreWeMakingMoreMoneyNow) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsSoTheyDidExtendTheFestival) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsICantAffordToStayHere) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheAirInTheColosseumIs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfSomebodyElseWouldWatchThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsColossoIsAlreadyAtTheFinals) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsSinceWeDidntGetToSee) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsSoWhatWereBabisSoldiersDoing) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsMaybeWatchingTheTrialsIsToo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsBeforeHeStartedTheLighthouseBabi) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsBabiHasBeenMakingStrangeReferences) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheTouristsAllBuyWeaponsAnd) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsYouCouldSayTheWarriorsIn) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfMomFindsOutIWent) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsImTheOneWhoReallyWants) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsOnceThingsSettleDownImSure) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfTheMasterSlipsOutThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWeWomenAreTheOnlyOnes) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHasntTheMasterGoneToColosso) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIDontHaveAnyParticularInterest) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIWantToSeeTheFinals) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheTrialBattlesWerentQuiteLike) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToHealer) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfYoureNotInterestedInThe) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_VIAL_BARREL, FLAG_STUCCO_ROOMS_B_BARREL_VIAL, FIND_ITEM(ITEM_VIAL) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_MEDAL_BARREL, FLAG_STUCCO_ROOMS_B_BARREL_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PIZZA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsShesMakingTheWorldRenownedTolbi)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PASTA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsHeIsBoilingThePastaIt)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsItsTolbiSeafoodPastaWithLots)) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_STUCCO_ROOMS_B_INN_SIGN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsIsaacCheckedTheSignInnFull)) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsBabiApparentlyHasSomeReasonFor) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIHeardBabiIsSearchingFor) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToWeaponMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToItemMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToArmorMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsOnceTheFinalsBeginEveryoneTries) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsThisYearImNotLettingAnyone) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheWifeHasACloseEye) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHmmIThoughtAllMenLoved) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheMomentIHearTheFinals) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsSoColossoIsEndingSoonIts) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheColossoFinalsAreStartingSoon) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsMaybeIllDoSomeResearchOn) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsAreWeMakingMoreMoneyNow) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsSoTheyDidExtendTheFestival) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SLEEPLESS_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsICantAffordToStayHere) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CROWD_SICK_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheAirInTheColosseumIs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOUSE_TENANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIfSomebodyElseWouldWatchThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsColossoIsAlreadyAtTheFinals) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsSinceWeDidntGetToSee) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsSoWhatWereBabisSoldiersDoing) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsMaybeWatchingTheTrialsIsToo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsBeforeHeStartedTheLighthouseBabi) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsBabiHasBeenMakingStrangeReferences) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheTouristsAllBuyWeaponsAnd) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsYouCouldSayTheWarriorsIn) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIfMomFindsOutIWent) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsImTheOneWhoReallyWants) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsOnceThingsSettleDownImSure) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIfTheMasterSlipsOutThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWeWomenAreTheOnlyOnes) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHasntTheMasterGoneToColosso) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIDontHaveAnyParticularInterest) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIWantToSeeTheFinals) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheTrialBattlesWerentQuiteLike) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToHealer) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIfYoureNotInterestedInThe) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_VIAL_BARREL,
+      FLAG_STUCCO_ROOMS_B_BARREL_VIAL, FIND_ITEM(ITEM_VIAL) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_MEDAL_BARREL,
+      FLAG_STUCCO_ROOMS_B_BARREL_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PIZZA_OVEN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsShesMakingTheWorldRenownedTolbi)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PASTA_OVEN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsHeIsBoilingThePastaIt)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN,
+      CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsItsTolbiSeafoodPastaWithLots)) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_STUCCO_ROOMS_B_INN_SIGN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsIsaacCheckedTheSignInnFull)) },
     { CUE_TABLE_END },
 };
 
-CUE StuccoRoomsBTriggersAfterColosso[] = {
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI },
+CUE StuccoRoomsBCuesAfterColosso[] = {
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_UNUSED_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_UNUSED_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI, CONDITION_ALWAYS, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST },
-    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST, CONDITION_ALWAYS, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
-    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE },
-    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsNowThatColossoIsOverWeve) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsWeHadALotOfGuests) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_STRANDED_TRAVELER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIRentedMyHouseToA) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CAVE_RUMOR_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheTouristsAreAllInA) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIWasSoMovedByThis) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsThatLittleGuyJumpedStraightInto) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsDidYouKnowMtAlephErupted) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsMaybeAlephsEruptionCausedThoseSea) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheWarriorsSaidTheyWouldRush) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsThereWontBeManyCustomersUntil) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToWeaponMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToItemMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToArmorMerchant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIThoughtWedHaveSomeFree) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheSpectatorsFromTheEastCant) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsItsBusyAllDayEveryDay) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToMedalWoman) },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_EAST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_SOUTHEAST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_HOUSE_SOUTHWEST_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_SANCTUM_TO_TOLBI, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_SANCTUM_TO_TOLBI },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_TO_INN_PASSAGE },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_INN, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_INN },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST },
+    { CUE_EXIT, STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHEAST },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHWEST,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_NORTHEAST,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHEAST_TO_INN_PASSAGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_TO_INN_PASSAGE,
+      CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBEnterDoor) },
+    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_TO_INN_PASSAGE },
+    { CUE_EXIT, STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE, CONDITION_ALWAYS,
+      STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_TO_INN_PASSAGE },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsNowThatColossoIsOverWeve) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsWeHadALotOfGuests) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_STRANDED_TRAVELER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIRentedMyHouseToA) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CAVE_RUMOR_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheTouristsAreAllInA) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIWasSoMovedByThis) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsThatLittleGuyJumpedStraightInto) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsDidYouKnowMtAlephErupted) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsMaybeAlephsEruptionCausedThoseSea) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheWarriorsSaidTheyWouldRush) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsThereWontBeManyCustomersUntil) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToWeaponMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToItemMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToArmorMerchant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIThoughtWedHaveSomeFree) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheSpectatorsFromTheEastCant) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsItsBusyAllDayEveryDay) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToMedalWoman) },
     { CUE_TALK, ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToChef) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToWaitress) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIWentToThePortBut) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsColossoHasEndedButWeStill) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsSighMakingTheBedsHasWorn) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIdLoveAVacationButWhere) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_STRANDED_TRAVELER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsOnceTheShipsStartSailingAgain) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CAVE_RUMOR_GUEST, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIHeardOfACaveThat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheWarriorsWhoFoughtInThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsDaringAndBraveryAreNiceAnd) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheSparklingStonesThatRainedFrom) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIllBetTheMonstersWereFrightened) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsItBothersMeABitThat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsThereArentManyMerchantsAtThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsEvenWithoutTheShipsICould) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsDidAllTheWarriorsWhoFought) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsImGonnaWatchTheFinalsNext) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsSinceTheShipsArentSailingThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHeeHeeItsGreatTheInns) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsEveryoneIsWorkingOnBabiLighthouse) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBReadMedalWomanMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsGrrrIDidntGetToSee) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsHeyChefSoWhatIfYou) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsITriedGoingToTheEastern) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsYoudThinkYouCouldGetThrough) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToHealer) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsYouAllGotToSeeColosso) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToAngryPassenger) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsOnceThisGuyGetsMadTheres) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_THIRD_PASSENGER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIWonderIfThisReallyIs) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BORED_BOY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTolbiGetsSoBoringOnceThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsYoureSayingIfWeRowWe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsTheCrewIsSayingThatIf) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_THIRD_PASSENGER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsImSickOfStayingAtThis) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_BORED_BOY, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIfMomHadJustBoughtMe) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_FELLOW_PASSENGER, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsBTalkToFellowPassenger) },
-    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsIGotToSeeColossoSo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_FELLOW_PASSENGER, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsThatVoyageAcrossTheSeaWas) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN, CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsNoMatterWhatHappensImComing) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_VIAL_BARREL, FLAG_STUCCO_ROOMS_B_BARREL_VIAL, FIND_ITEM(ITEM_VIAL) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_MEDAL_BARREL, FLAG_STUCCO_ROOMS_B_BARREL_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PIZZA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsShesMakingTheWorldRenownedTolbi)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PASTA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsHeIsBoilingThePastaIt)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsItsTolbiSeafoodPastaWithLots)) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_STUCCO_ROOMS_B_INN_SIGN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsIsaacCheckedTheSignInnFull)) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_HIDDEN_MEDAL_BARREL, FLAG_STUCCO_ROOMS_B_MEDAL_TAKEN, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToWaitress) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIWentToThePortBut) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsColossoHasEndedButWeStill) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MAKESHIFT_INNKEEPER,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsSighMakingTheBedsHasWorn) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HOST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIdLoveAVacationButWhere) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_STRANDED_TRAVELER,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsOnceTheShipsStartSailingAgain) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CAVE_RUMOR_GUEST, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIHeardOfACaveThat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_FINALS_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheWarriorsWhoFoughtInThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CRYING_BOY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsDaringAndBraveryAreNiceAnd) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SOLDIER_WATCHER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheSparklingStonesThatRainedFrom) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_BABI_SKEPTIC, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIllBetTheMonstersWereFrightened) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsItBothersMeABitThat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_TRAVELING_MERCHANT,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsThereArentManyMerchantsAtThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WEAPON_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsEvenWithoutTheShipsICould) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ITEM_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsDidAllTheWarriorsWhoFought) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ARMOR_MERCHANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsImGonnaWatchTheFinalsNext) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_MASTER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsSinceTheShipsArentSailingThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_LADY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHeeHeeItsGreatTheInns) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_INN_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsEveryoneIsWorkingOnBabiLighthouse) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBReadMedalWomanMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_CHEF, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsGrrrIDidntGetToSee) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_WAITRESS, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsHeyChefSoWhatIfYou) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_LATE_ENTRANT, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsITriedGoingToTheEastern) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_SECOND_LATE_ENTRANT,
+      CONDITION_ALWAYS, MSGNO(MsgTolbiInteriorsYoudThinkYouCouldGetThrough) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToHealer) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsYouAllGotToSeeColosso) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToAngryPassenger) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsOnceThisGuyGetsMadTheres) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_THIRD_PASSENGER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIWonderIfThisReallyIs) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_BORED_BOY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTolbiGetsSoBoringOnceThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_ANGRY_PASSENGER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsYoureSayingIfWeRowWe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_PASSENGER_WIFE, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsTheCrewIsSayingThatIf) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_THIRD_PASSENGER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsImSickOfStayingAtThis) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_BORED_BOY, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIfMomHadJustBoughtMe) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_FELLOW_PASSENGER, CONDITION_ALWAYS,
+      SCRIPT_REF(scStuccoRoomsBTalkToFellowPassenger) },
+    { CUE_TALK, ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsIGotToSeeColossoSo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_FELLOW_PASSENGER, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsThatVoyageAcrossTheSeaWas) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN, CONDITION_ALWAYS,
+      MSGNO(MsgTolbiInteriorsNoMatterWhatHappensImComing) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_VIAL_BARREL,
+      FLAG_STUCCO_ROOMS_B_BARREL_VIAL, FIND_ITEM(ITEM_VIAL) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_MEDAL_BARREL,
+      FLAG_STUCCO_ROOMS_B_BARREL_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PIZZA_OVEN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsShesMakingTheWorldRenownedTolbi)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_PASTA_OVEN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsHeIsBoilingThePastaIt)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN,
+      CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgTolbiInteriorsItsTolbiSeafoodPastaWithLots)) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_STUCCO_ROOMS_B_INN_SIGN, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgTolbiInteriorsIsaacCheckedTheSignInnFull)) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_STUCCO_ROOMS_B_HIDDEN_MEDAL_BARREL,
+      FLAG_STUCCO_ROOMS_B_MEDAL_TAKEN, FIND_ITEM(ITEM_LUCKY_MEDAL) },
     { CUE_TABLE_END },
 };
 // clang-format on
 
-// A door of the rooms opening, and where each door is.
+// A wooden door of the inn's basement opening, and where each is drawn: its two metatiles on map
+// layer 2, whose rows begin at the map's row 60, over the door's step metatile, in the order of the
+// exits the doors' metatiles carry.
 Uint16 StuccoRoomsBDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(2, 123, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(4, 123, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 123, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(4, 123, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
-MAP_GRID_METATILE_ANIMATION StuccoRoomsBDoors[] = {
+MAP_EDIT StuccoRoomsBDoors[] = {
     {StuccoRoomsBDoorOpening, 24, 100},
     {StuccoRoomsBDoorOpening, 33, 100},
     {StuccoRoomsBDoorOpening, 50, 99 },

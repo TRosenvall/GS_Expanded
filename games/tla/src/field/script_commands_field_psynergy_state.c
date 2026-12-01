@@ -2,7 +2,7 @@
 // and resources, the actor pair it works on, and Mind Read's wave and palettes. Part of
 // script_commands.c.
 
-#include "battle/battle_system.h"
+#include "game/stubs.h"
 #include "text/msg_ids.h"
 #if GS_EXPANDED
 #    include "field/arc_effect.h"
@@ -87,7 +87,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
         state = RamHeapSlots->fieldEffectState;
     }
     state->ability       = abilityId;
-    state->fieldPsynergy = gmAbilityGetDirectStub(abilityId)->fieldPsynergy;
+    state->fieldPsynergy = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
     running              = event->psynergyActing;
     if (running != 0)
         return;
@@ -255,7 +255,7 @@ void fdPsynergyEnd(void)
     {
         FIELD_PARTICLE *slot = &state->particles[i];
         if (slot->active)
-            fdEffectClearOwnedSlot(slot);
+            fdParticleFree(slot);
     }
     first = FIELD_PSYNERGY_LASH;
     if (state->fieldPsynergy >= first

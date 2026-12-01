@@ -9,12 +9,12 @@
 #include "static_assert.h"
 #include "system.h"
 
-// The game flag that marks a World Map place visited, from its WORLD_MAP_PLACE.flags. The first of
-// those flags, a place's WORLD_MAP_PLACE.flags being added to it.
+// The game flags that mark each World Map place visited, counted from the first by the place's own
+// number (WORLD_MAP_PLACE.place).
 #define FLAG_PLACE_VISITED_FIRST  0x180
 #define FLAG_PLACE_VISITED(place) ((place) + FLAG_PLACE_VISITED_FIRST)
 
-// WORLD_MAP_PLACE.value's markers, besides the marker pictures 1 to 14.
+// WORLD_MAP_PLACE.markers, besides the marker pictures 1 to 14.
 typedef enum WORLD_MAP_MARKER_KIND
 {
     WORLD_MAP_MARKER_NONE = 0, // the place is not drawn
@@ -22,12 +22,15 @@ typedef enum WORLD_MAP_MARKER_KIND
     WORLD_MAP_MARKER_SHIP = 15
 } WORLD_MAP_MARKER_KIND;
 
-// A world map destination, keyed by its flag (fdWorldMapMarkPlaceVisited sets
-// FLAG_PLACE_VISITED(flag)); fdWorldMapPlacesGetTable returns them, ended by a zero flag.
+// A World Map destination, keyed by its number (fdWorldMapMarkPlaceVisited sets
+// FLAG_PLACE_VISITED(place)); fdWorldMapPlacesGetTable returns them, ended by a place 0.
 typedef struct WORLD_MAP_PLACE
 {
-    Uint8  flags;
-    Uint8  value; // its markers: low nibble, high nibble on the map screen
+    // The place's number: FLAG_PLACE_VISITED(place) marks it visited, and a zero ends the table.
+    Uint8  place;
+    // Its markers on the map screen, a nibble each: the low one is shown, the high one only while
+    // MapScreenFirstListOnly is set (fdWorldMapPlaceGetMarker).
+    Uint8  markers;
     // The actor the World Map places there (scWorldMapUpdatePlacedActors): its sprite, place in
     // pixels and facing, and the flag it is shown by (-1 always; bit 12 set: shown while the rest
     // is set, else while clear).
@@ -40,8 +43,10 @@ typedef struct WORLD_MAP_PLACE
     // area name the map screen shows for it; an entrance of -1 matches any.
     Sint16 visitScene;
     Sint16 visitEntrance;
-    Sint16 scene;    // where choosing it leads
-    Sint16 entrance; // that scene's entrance
+    // Where choosing it leads.
+    Sint16 scene;
+    // That scene's entrance.
+    Sint16 entrance;
 } WORLD_MAP_PLACE;
 
 STATIC_ASSERT(offsetof(WORLD_MAP_PLACE, visitScene) == 12);
@@ -53,8 +58,9 @@ STATIC_ASSERT(sizeof(WORLD_MAP_PLACE) == 20);
 // The step cue the actor of WorldMapPlacedActors' first place raises when touched; each next
 // place's actor raises the next.
 #define STEP_CUE_AREA_BASE      100
-// BG1's map screen image, of 256 colours: 32 by 24 tiles from char block 1 on, which it scrolls
-// through, wrapping, its map numbering them from the fifth row, where the still image starts.
+// The map screen's picture on BG1, in 256 colours: a ring of 32 by 24 tiles from char block 1 on,
+// refilled as the screen scrolls. BG1's map numbers its tiles from the ring's fifth row on, and
+// round.
 #define MAP_SCREEN_FIRST_TILE   (BG_CHAR_SIZE / TILE_SIZE_8BPP)
 #define MAP_SCREEN_TILE_ROWS    24
 #define MAP_SCREEN_MAP_START    (4 * BG_SCREEN_WIDTH)
@@ -65,9 +71,12 @@ STATIC_ASSERT(sizeof(WORLD_MAP_PLACE) == 20);
 
 // The depth the map screen's markers and cursor are drawn at.
 #define MAP_SCREEN_MARKER_DEPTH 246
+
+// The marker the map screen shows for a place: the low nibble of its markers (the high one while
+// MapScreenFirstListOnly is set, which nothing does).
 Uint32             fdWorldMapPlaceGetMarker(const WORLD_MAP_PLACE *place);
 
-// fdWorldMapUpdateAffineLines' Thumb entry and ARM code (world_map_lines_entry.s), copied to RAM to
+// fdWorldMapUpdateAffineLines' Thumb entry and ARM code (field_arm_entries.s), copied to RAM to
 // run.
 extern const Uint8 fdWorldMapUpdateAffineLinesCode[];
 

@@ -1,15 +1,15 @@
 // Inside the Gabomba Statue at Kibombo, the seven rooms of this overlay: halls of turning cogs and
 // pinions that Felix rides and hops across.
 //
-// From the statue grounds the party comes into the hall of pinions, whose turning pinions in the
-// south-west pull Felix through to the north. Above lie the room of corridors with the Bone
-// Armlet's chest, and the room of the flashing cog, where Lash on a rope stops every cog
+// From the statue grounds the party comes into the entrance hall, whose turning pinions in the
+// south-west pull Felix through to the north. Above lie the corridors room with the Bone Armlet's
+// chest, and the lower cogs room with the flashing cog, where Lash on a rope stops every cog
 // (scGabombaStatueLashRope) so that Felix can cross to the ladder up to Steel's room and the
 // mouse's room, where a mouse shows how to hop from cog to cog (scGabombaStatueMouseShowsTheWay).
-// Back in the room of the flashing cog, Pound on the two stakes beside it turns all the cogs the
-// other way (scGabombaStatuePoundStake); a pink drum in the mouse's room then drops Felix beside
-// the Venus Djinni Steel. The way on leads through the pinions of the room below the small idol's
-// chamber, up to the chamber and to the room of the arrow panels behind the statue's eyes. There
+// Back in the lower cogs room, Pound on the two stakes beside the flashing cog turns all the cogs
+// the other way (scGabombaStatuePoundStake); a pink drum in the mouse's room then drops Felix
+// beside the Venus Djinni Steel. The way on leads through the pinions of the upper cogs room below
+// the small idol's chamber, up to the chamber and to the eyes room behind the statue's eyes. There
 // the party watches the ceremony's two magical charges stick in a broken channel and mends it
 // (scGabombaStatueFocusEnergies to scGabombaStatueKradenNoticesTiming): Pound on the stake raises
 // the channel's blocks, the arrow panels turn them, and Pound sets each back in, until the blue and
@@ -18,13 +18,11 @@
 // This unit declares its own form of fdActorStartIdle, below.
 #define OWN_fdActorStartIdle
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes the actor and returns nothing.
-// One of them passes no actor.
+// Declared as these rooms' code calls it, with no parameter list and an Sint32 result, though it
+// takes the actor and returns nothing: scGabombaStatueRunCharges once calls it with no actor.
 Sint32 fdActorStartIdle();
 
 // Both stakes have been Pounded and the cogs turned the other way.
@@ -34,23 +32,27 @@ Sint32 fdActorStartIdle();
 // Kraden has said it is when the charges arrive that matters ("Maybe we need to look at when the
 // two magical charges reach the statue in the middle").
 #define FLAG_GABOMBA_TIMING_NOTICED        0x9ec
-#define FLAG_GABOMBA_FIRST_STAKE_POUNDED   0x8ce // the west stake
-#define FLAG_GABOMBA_SECOND_STAKE_POUNDED  0x8cf // the east stake
+// The west stake.
+#define FLAG_GABOMBA_FIRST_STAKE_POUNDED   0x8ce
+// The east stake.
+#define FLAG_GABOMBA_SECOND_STAKE_POUNDED  0x8cf
 // The mouse that shows the way across the cogs of its room has been seen.
 #define FLAG_GABOMBA_MOUSE_SEEN            0xa6c
 // The two magical charges reached the statue in the middle at different times.
 #define FLAG_GABOMBA_CHARGES_REACHED_APART 0x9eb
 
 // The ladder-top blocks are drawn (scGabombaStatueRestoreLadderTopBlocks).
-#define FLAG_LADDER_TOP_BLOCKS_DRAWN       FLAG_SCENE_TEMP_00
-#define FLAG_GABOMBA_FIRST_ROPE_TIED       FLAG_SCENE_TEMP_01 // by fdRopePlace
-#define FLAG_GABOMBA_SECOND_ROPE_TIED      FLAG_SCENE_TEMP_02 // by fdRopePlace
+#define FLAG_LADDER_TOP_BLOCKS_DRAWN       FLAG_SCENE_TEMP(0x00)
+// Tied by fdRopePlace.
+#define FLAG_GABOMBA_FIRST_ROPE_TIED       FLAG_SCENE_TEMP(0x01)
+// Tied by fdRopePlace.
+#define FLAG_GABOMBA_SECOND_ROPE_TIED      FLAG_SCENE_TEMP(0x02)
 // A tied rope has stopped the cogs (scGabombaStatueLashRope).
-#define FLAG_COGS_STOPPED                  FLAG_SCENE_TEMP_03
+#define FLAG_COGS_STOPPED                  FLAG_SCENE_TEMP(0x03)
 // The party has fallen in beside Steel, who can then be talked to.
-#define FLAG_LANDED_BESIDE_STEEL           FLAG_SCENE_TEMP_04
+#define FLAG_LANDED_BESIDE_STEEL           FLAG_SCENE_TEMP(0x04)
 // The offering below has been heard (scGabombaStatueHearTheOffering).
-#define FLAG_OFFERING_HEARD                FLAG_SCENE_TEMP_05
+#define FLAG_OFFERING_HEARD                FLAG_SCENE_TEMP(0x05)
 
 // The mouse that runs ahead across the cogs of its room and shows the way
 // (scGabombaStatueMouseShowsTheWay).
@@ -59,7 +61,7 @@ enum
     ACTOR_MOUSE = 39
 };
 
-// The arrows room's Kraden, who works out the channel with the party, and Akafubu, who comes up
+// The eyes room's Kraden, who works out the channel with the party, and Akafubu, who comes up
 // into the statue once the ceremony has worked (scGabombaStatueSeeHowItWorks,
 // scGabombaStatueSawEnergyFlow).
 enum
@@ -78,10 +80,10 @@ enum
 // pixel of them transparent, and the display has no sprite window they could cut.
 enum
 {
-    ACTOR_BONE_ARMLET_LADDER_TOP_BLOCK = 8
+    ACTOR_CORRIDORS_LADDER_TOP_BLOCK = 8
 };
 
-// The Elixir chest's room.
+// The lower cogs room.
 enum
 {
     ACTOR_FIRST_ROPE_POST_A = 8,
@@ -90,14 +92,14 @@ enum
     ACTOR_SECOND_ROPE_POST_B,
     ACTOR_FIRST_STAKE,
     ACTOR_SECOND_STAKE,
-    ACTOR_ELIXIR_GREEN_COGS,
-    ACTOR_ELIXIR_BLUE_COGS = 21,
+    ACTOR_LOWER_COGS_GREEN_COGS,
+    ACTOR_LOWER_COGS_BLUE_COGS = 21,
     // The blue cog that flashes until both stakes are Pounded.
-    ACTOR_FLASHING_COG     = 26,
-    ACTOR_ELIXIR_PINION_A,
-    ACTOR_ELIXIR_PINION_B,
-    ACTOR_ELIXIR_WEST_LADDER_TOP_BLOCK,
-    ACTOR_ELIXIR_EAST_LADDER_TOP_BLOCK
+    ACTOR_FLASHING_COG         = 26,
+    ACTOR_LOWER_COGS_PINION_A,
+    ACTOR_LOWER_COGS_PINION_B,
+    ACTOR_LOWER_COGS_WEST_LADDER_TOP_BLOCK,
+    ACTOR_LOWER_COGS_EAST_LADDER_TOP_BLOCK
 };
 
 // Steel's room.
@@ -124,17 +126,17 @@ enum
     ACTOR_MOUSE_PINK_DRUM_B
 };
 
-// The cogs' room.
+// The upper cogs room.
 enum
 {
-    ACTOR_COGS_ROPE_POST_A = 8,
-    ACTOR_COGS_ROPE_POST_B,
-    ACTOR_COGS_RED_COGS,
-    ACTOR_COGS_PINION_A = 12,
-    ACTOR_COGS_PINION_B
+    ACTOR_UPPER_COGS_ROPE_POST_A = 8,
+    ACTOR_UPPER_COGS_ROPE_POST_B,
+    ACTOR_UPPER_COGS_RED_COGS,
+    ACTOR_UPPER_COGS_PINION_A = 12,
+    ACTOR_UPPER_COGS_PINION_B
 };
 
-// The arrows room: the statue in the middle, where the charges must arrive, the statues holding the
+// The eyes room: the statue in the middle, where the charges must arrive, the statues holding the
 // blue and the red orb whose charges run along the channel, the stake whose Pound raises the
 // blocks, and the seven loose blocks of the channel ("It looks like the energy charge is supposed
 // to run over these blocks.").
@@ -147,7 +149,7 @@ enum
     ACTOR_CHARGE_B,
     ACTOR_CHARGE_C,
     ACTOR_CHARGE_D,
-    ACTOR_ARROWS_STAKE,
+    ACTOR_EYES_STAKE,
     ACTOR_BLOCK_A,
     ACTOR_BLOCK_B,
     ACTOR_BLOCK_C,
@@ -157,7 +159,38 @@ enum
     ACTOR_BLOCK_G
 };
 
-// The hall of pinions.
+// The eyes room's stake as fdActorSetMetatileOpen draws a mossy stone stake: standing, and sunk
+// by Pound.
+enum
+{
+    ANIM_MOSSY_STAKE_STANDING = 5,
+    ANIM_MOSSY_STAKE_SUNK
+};
+
+// The mouse's animation as it shows the way: sitting, it rears up on its hind legs now and then and
+// sits again (mouse.tsv, pictures 0, 3, 6 and 9).
+enum
+{
+    ANIM_MOUSE_SITTING_UP = 1
+};
+
+// The pointing hand's animation over the break in the channel: the hand bobs down and back,
+// pointing (pointing_hand.tsv, pictures 0 to 2 over 32 ticks).
+enum
+{
+    ANIM_HAND_POINTING = 1
+};
+
+// The charges' animations, by where the scene picks them: circling their orb statue (and as one
+// shrinks away), bursting off the channel (and as one is taken off the map), and running along it.
+enum
+{
+    ANIM_CHARGE_CIRCLING,
+    ANIM_CHARGE_BURSTING,
+    ANIM_CHARGE_RUNNING
+};
+
+// The entrance hall.
 enum
 {
     ACTOR_PINION_A = 8,
@@ -180,17 +213,19 @@ typedef enum GABOMBA_STATUE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_THIRD_LADDER_DOWN,
     METATILE_BEHAVIOR_PINION_GAP = 10,
     METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK,
-    METATILE_BEHAVIOR_MOUSE     = 77, // where the mouse pops up
+    // Where the mouse pops up.
+    METATILE_BEHAVIOR_MOUSE     = 77,
     METATILE_BEHAVIOR_GREEN_COG = 80,
     METATILE_BEHAVIOR_BLUE_COG,
     METATILE_BEHAVIOR_RED_COG,
-    METATILE_BEHAVIOR_ROLLER, // a roller: a blue pillar or a pink drum
+    // A roller: a blue pillar or a pink drum.
+    METATILE_BEHAVIOR_ROLLER,
     METATILE_BEHAVIOR_COG_END,
     // The metatile past a pink drum's south end, which no cue reads.
     METATILE_BEHAVIOR_PINK_DRUM_SOUTH_END
 } GABOMBA_STATUE_METATILE_BEHAVIOR;
 
-// The arrows room's: the panel with an arrow, and the metatiles around it that raise it again once
+// The eyes room's: the panel with an arrow, and the metatiles around it that raise it again once
 // the leader steps off.
 typedef enum GABOMBA_STATUE_ARROW_METATILE_BEHAVIOR
 {
@@ -200,7 +235,7 @@ typedef enum GABOMBA_STATUE_ARROW_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_RIGHT_ARROW
 } GABOMBA_STATUE_ARROW_METATILE_BEHAVIOR;
 
-// The cues this overlay raises: both stakes Pounded, the arrows room's stake Pounded, and the
+// The cues this overlay raises: both stakes Pounded, the eyes room's stake Pounded, and the
 // offering's clock run out.
 enum
 {
@@ -211,12 +246,11 @@ enum
 
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "scene/gabomba_statue.h"
 #include "scene/scene.h"
 #include "game/game.h"
 #include "macros.h"
-#include "field/object.h"
 #include "field/call.h"
 #include "field/map.h"
 #include "field/actor_script.h"
@@ -226,7 +260,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // Steel, the Venus Djinni waiting in Steel's room.
 enum
@@ -270,29 +304,29 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-extern SCENE_REGION GabombaStatuePinionExitRegions[];
-extern SCENE_REGION GabombaStatueBoneArmletChestExitRegions[];
-extern SCENE_REGION GabombaStatueElixirChestExitRegions[];
+extern SCENE_REGION GabombaStatueEntranceExitRegions[];
+extern SCENE_REGION GabombaStatueCorridorsExitRegions[];
+extern SCENE_REGION GabombaStatueLowerCogsExitRegions[];
 extern SCENE_REGION GabombaStatueSteelExitRegions[];
 extern SCENE_REGION GabombaStatueMouseExitRegions[];
-extern SCENE_REGION GabombaStatueCogsExitRegions[];
+extern SCENE_REGION GabombaStatueUpperCogsExitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_GABOMBA_STATUE_PINION)
-        return GabombaStatuePinionExitRegions;
-    if (scene == SCENE_GABOMBA_STATUE_BONE_ARMLET_CHEST)
-        return GabombaStatueBoneArmletChestExitRegions;
-    if (scene == SCENE_GABOMBA_STATUE_ELIXIR_CHEST)
-        return GabombaStatueElixirChestExitRegions;
+    if (scene == SCENE_GABOMBA_STATUE_ENTRANCE)
+        return GabombaStatueEntranceExitRegions;
+    if (scene == SCENE_GABOMBA_STATUE_CORRIDORS)
+        return GabombaStatueCorridorsExitRegions;
+    if (scene == SCENE_GABOMBA_STATUE_LOWER_COGS)
+        return GabombaStatueLowerCogsExitRegions;
     if (scene == SCENE_GABOMBA_STATUE_STEEL)
         return GabombaStatueSteelExitRegions;
     if (scene == SCENE_GABOMBA_STATUE_MOUSE)
         return GabombaStatueMouseExitRegions;
-    if (scene == SCENE_GABOMBA_STATUE_COGS)
-        return GabombaStatueCogsExitRegions;
+    if (scene == SCENE_GABOMBA_STATUE_UPPER_COGS)
+        return GabombaStatueUpperCogsExitRegions;
     return NULL;
 }
 
@@ -311,7 +345,7 @@ Sint32 scGabombaStatueFlashCog(ACTOR *actor)
     return 1;
 }
 
-// A room's ropes, by the index the rope functions take; the room of the flashing cog has two.
+// A room's ropes, by the index the rope functions take; the lower cogs room has two.
 enum
 {
     FIRST_ROPE,
@@ -325,7 +359,7 @@ enum
     COG_TOOTH_STEPS = 180
 };
 
-// The arrows room's channel: a grid of blocks, eleven columns by eight rows, from the map's
+// The eyes room's channel: a grid of blocks, eleven columns by eight rows, from the map's
 // metatile (19, 11). The statue in the middle, where the charges must arrive, stands on its
 // metatile (5, 3), and the two orb statues on (1, 7) and (9, 7).
 enum
@@ -373,9 +407,8 @@ typedef enum CHANNEL_PIECE
     PIECE_NORTH_EAST,
     PIECE_EAST_SOUTH_AND_WEST_NORTH, // two curves
     PIECE_SOUTH_WEST_AND_NORTH_EAST, // two curves
-    // No channel: the statues and a block with no piece on it stop a charge.
-    PIECE_STOP,
-    PIECE_SOCKET, // the hole a raised block leaves
+    PIECE_STOP,                      // no channel: statues and blocks with no piece stop a charge
+    PIECE_SOCKET,                    // the hole a raised block leaves
     PIECE_KINDS
 } CHANNEL_PIECE;
 
@@ -464,7 +497,7 @@ void          scGabombaStatueGetToothPos(ACTOR *actor, FIXED *x, FIXED *z)
 
     SET_VECTOR(pos, INTtoFIXED(actor->homeX + 16), toFIXED(16), toFIXED(actor->homeZ));
     turn = GabombaStatueCogDirection * (TRIG_TURN * 3 / 16) + angle;
-    syFieldVectorAddPolarOffset(13, turn + DEGtoANG(180), pos);
+    scFieldVectorAddPolarOffset(13, turn + DEGtoANG(180), pos);
     *x = pos[0];
     *z = pos[2];
 }
@@ -480,7 +513,7 @@ Sint32 scGabombaStatueTurnTooth(ACTOR *actor)
     actor->x.fixed       = INTtoFIXED(actor->homeX + 16);
     actor->y.fixed       = toFIXED(16);
     actor->z.fixed       = toFIXED(actor->homeZ);
-    syFieldVectorAddPolarOffset(13, angle + DEGtoANG(180), &actor->x.fixed);
+    scFieldVectorAddPolarOffset(13, angle + DEGtoANG(180), &actor->x.fixed);
     next = *phase + GabombaStatueCogDirection;
     if (next < 0)
         next = COG_TOOTH_STEPS - 1;
@@ -547,40 +580,40 @@ Sint32 scGabombaStatueCircleOwner(ACTOR *actor)
         actor->y.fixed = owner->y.fixed + toFIXED(16);
         actor->z.fixed = owner->z.fixed;
         actor->facing  = *phase << 8;
-        syFieldVectorAddPolarOffset(6, *phase << 8, &actor->x.fixed);
+        scFieldVectorAddPolarOffset(6, *phase << 8, &actor->x.fixed);
         *phase += CIRCLE_STEP;
     }
     return 1;
 }
 
 extern ACTOR_PLACE GabombaStatuePlacements[];
-extern ACTOR_PLACE GabombaStatueBoneArmletChestActorPlacements[];
-extern ACTOR_PLACE GabombaStatueElixirChestActorPlacements[];
+extern ACTOR_PLACE GabombaStatueCorridorsActorPlacements[];
+extern ACTOR_PLACE GabombaStatueLowerCogsActorPlacements[];
 extern ACTOR_PLACE GabombaStatueSteelActorPlacements[];
 extern ACTOR_PLACE GabombaStatueMouseActorPlacements[];
-extern ACTOR_PLACE GabombaStatueCogsActorPlacements[];
-extern ACTOR_PLACE GabombaStatueArrowsActorPlacements[];
-extern ACTOR_PLACE GabombaStatuePinionActorPlacements[];
+extern ACTOR_PLACE GabombaStatueUpperCogsActorPlacements[];
+extern ACTOR_PLACE GabombaStatueEyesActorPlacements[];
+extern ACTOR_PLACE GabombaStatueEntranceActorPlacements[];
 
 const Uint8       *scGetActorPlacements(void)
 {
     Sint16       scene = MainRoutineStateWork.next;
     const Uint8 *table = GabombaStatuePlacements;
 
-    if (scene == SCENE_GABOMBA_STATUE_BONE_ARMLET_CHEST)
-        table = GabombaStatueBoneArmletChestActorPlacements;
-    else if (scene == SCENE_GABOMBA_STATUE_ELIXIR_CHEST)
-        table = GabombaStatueElixirChestActorPlacements;
+    if (scene == SCENE_GABOMBA_STATUE_CORRIDORS)
+        table = GabombaStatueCorridorsActorPlacements;
+    else if (scene == SCENE_GABOMBA_STATUE_LOWER_COGS)
+        table = GabombaStatueLowerCogsActorPlacements;
     else if (scene == SCENE_GABOMBA_STATUE_STEEL)
         table = GabombaStatueSteelActorPlacements;
     else if (scene == SCENE_GABOMBA_STATUE_MOUSE)
         table = GabombaStatueMouseActorPlacements;
-    else if (scene == SCENE_GABOMBA_STATUE_COGS)
-        table = GabombaStatueCogsActorPlacements;
-    else if (scene == SCENE_GABOMBA_STATUE_ARROWS)
-        table = GabombaStatueArrowsActorPlacements;
-    else if (scene == SCENE_GABOMBA_STATUE_PINION)
-        table = GabombaStatuePinionActorPlacements;
+    else if (scene == SCENE_GABOMBA_STATUE_UPPER_COGS)
+        table = GabombaStatueUpperCogsActorPlacements;
+    else if (scene == SCENE_GABOMBA_STATUE_EYES)
+        table = GabombaStatueEyesActorPlacements;
+    else if (scene == SCENE_GABOMBA_STATUE_ENTRANCE)
+        table = GabombaStatueEntranceActorPlacements;
     return table;
 }
 
@@ -595,7 +628,7 @@ enum
 // Whether a and b are at most limit apart.
 #define DIFF_WITHIN(a, b, limit) ((a) - (b) >= 0 ? (a) - (b) <= (limit) : (b) - (a) <= (limit))
 
-// Lash on the rope by the cogs in the north-west of the room of the flashing cog, between the posts
+// Lash on the rope by the cogs in the north-west of the lower cogs room, between the posts
 // at metatiles (18, 5) and (20, 5), ties it to a tooth of the blue cog. As it pulls taut the tooth
 // rocks to a halt, and every cog in the room stops, so Felix can cross them to the ladder on the
 // east side.
@@ -614,7 +647,7 @@ void scGabombaStatueLashRope(void)
         for (i = 0; i < ROPE_STOP_TICKS; i++)
         {
             actor->sceneCount += GabombaStatueRopeStopSteps[i] * direction;
-            syWait(1);
+            sySynch(1);
         }
     }
 }
@@ -648,7 +681,7 @@ ACTOR *scGabombaStatueFindCogAhead(ACTOR *origin, Sint32 id)
 
     pos[0] = origin->x.fixed;
     pos[2] = origin->z.fixed;
-    syFieldVectorAddPolarOffset(16, origin->facing, pos);
+    scFieldVectorAddPolarOffset(16, origin->facing, pos);
     for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
         ACTOR *cog = fdActorGet(i);
@@ -674,7 +707,7 @@ void scGabombaStatueHopOffCog(ACTOR *actor, Sint32 dx, Sint32 dz, Sint32 velocit
     syImportLeaderStopMoving(actor);
     saved = *flags;
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-    syWait(6);
+    sySynch(6);
     fdScriptPlaySound(SE_JUMP);
     fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
     actor->speedLimit    = toFIXED(3);
@@ -687,7 +720,7 @@ void scGabombaStatueHopOffCog(ACTOR *actor, Sint32 dx, Sint32 dz, Sint32 velocit
     *flags = saved;
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
     fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
-    syWait(3);
+    sySynch(3);
 }
 
 // Standing on a green cog turns the leader with it.
@@ -699,7 +732,7 @@ void scGabombaStatueTurnWithCog(void)
     {
         Sint32 turn   = step * DEGtoANG(6);
         Sint32 delta  = -turn;
-        ACTOR *leader = fdActorGet(syFieldPartyGetLeaderActor());
+        ACTOR *leader = fdActorGet(scFieldPartyGetLeaderActor());
         ACTOR *near   = scGabombaStatueFindCogUnder(leader, SPRITE_GREEN_COG);
 
         if (near != NULL)
@@ -739,33 +772,35 @@ void scGabombaStatueRideBlueCog(void)
         dz   = actor->z.fixed - cog->z.fixed;
         back = -turn;
         {
-            Sint32 s = syMathSin(back);
-            Sint32 c = syCos(back);
-            x        = cog->x.fixed + syMulFX(c, dx) + syMulFX(s, dz);
-            z        = cog->z.fixed - syMulFX(s, dx) + syMulFX(c, dz);
+            Sint32 sine   = sySin(back);
+            Sint32 cosine = syCos(back);
+            x             = cog->x.fixed + syMulFX(cosine, dx) + syMulFX(sine, dz);
+            z             = cog->z.fixed - syMulFX(sine, dx) + syMulFX(cosine, dz);
         }
+        // He is carried only when the spot the cog takes him to, and the spots 30 degrees round it
+        // either way, are clear of walls.
         test.x = x + actor->velocityX;
         test.y = cog->y.fixed;
         test.z = z + actor->velocityZ;
         if (fdMapGridCheckCollision(actor, &test) == 0)
         {
-            Sint32 s, c, angle;
+            Sint32 sine, cosine, angle;
             angle  = DEGtoANG(30) - turn;
-            s      = syMathSin(angle);
-            c      = syCos(angle);
-            tx     = cog->x.fixed + syMulFX(c, dx) + syMulFX(s, dz);
-            tz     = cog->z.fixed - syMulFX(s, dx) + syMulFX(c, dz);
+            sine   = sySin(angle);
+            cosine = syCos(angle);
+            tx     = cog->x.fixed + syMulFX(cosine, dx) + syMulFX(sine, dz);
+            tz     = cog->z.fixed - syMulFX(sine, dx) + syMulFX(cosine, dz);
             test.x = tx + actor->velocityX;
             test.z = tz + actor->velocityZ;
             if (fdMapGridCheckCollision(actor, &test) == 0)
             {
-                FIXED  s, c;
+                FIXED  sine, cosine;
                 Sint32 angle;
                 angle  = back - DEGtoANG(30);
-                s      = syMathSin(angle);
-                c      = syCos(angle);
-                tx     = cog->x.fixed + syMulFX(c, dx) + syMulFX(s, dz);
-                tz     = cog->z.fixed - syMulFX(s, dx) + syMulFX(c, dz);
+                sine   = sySin(angle);
+                cosine = syCos(angle);
+                tx     = cog->x.fixed + syMulFX(cosine, dx) + syMulFX(sine, dz);
+                tz     = cog->z.fixed - syMulFX(sine, dx) + syMulFX(cosine, dz);
                 test.x = tx + actor->velocityX;
                 test.z = tz + actor->velocityZ;
                 if (fdMapGridCheckCollision(actor, &test) == 0)
@@ -787,7 +822,7 @@ void scGabombaStatueRideSlidingCog(void)
 
     if (*speed != 0)
     {
-        ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+        ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
         ACTOR *cog   = scGabombaStatueFindCogUnder(actor, SPRITE_RED_COG);
         Sint32 dx    = *speed * toFIXED(0.5);
 
@@ -832,7 +867,7 @@ void scGabombaStatueEndRide(ACTOR *actor)
     MAIN_ROUTINE_STATE *routine;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpriteFlags(actor, 0);
     actor->motionFlags = 0;
     actor->y.fixed     = toFIXED(6);
@@ -842,15 +877,15 @@ void scGabombaStatueEndRide(ACTOR *actor)
     fdActorSetAttachedEffect(routine->leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAnimation(routine->leaderActorId, ANIM_LEADER_WALK_BACKWARDS);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(routine->leaderActorId, ANIM_LEADER_ARMS_RAISED);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     for (i = 0; i < 20; i++)
     {
         actor->scaleX  -= toFIXED(3) / 256;
         actor->scaleY  -= toFIXED(3) / 256;
         actor->y.fixed -= toFIXED(3) / 2;
-        syWait(1);
+        sySynch(1);
         if (i == 10)
             fdScriptPlaySound(SE_DUST_PUFF);
         // DEAD: the loop ends before tick 20, so the screen is never taken out here; the ROM keeps
@@ -877,7 +912,7 @@ void scGabombaStatueRideRoller(void)
 
     if (GabombaStatueCogDirection == 0)
         return;
-    actor  = fdActorGet(syFieldPartyGetLeaderActor());
+    actor  = fdActorGet(scFieldPartyGetLeaderActor());
     speed  = GabombaStatueCogDirection * toFIXED(0.5);
     roller = scGabombaStatueFindCogUnder(actor, SPRITE_BLUE_PILLAR);
     if (roller != 0)
@@ -934,12 +969,12 @@ void scGabombaStatueRideRoller(void)
     if (x == 28)
     {
         scGabombaStatueEndRide(actor);
-        syFieldScriptSetExitRequest(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_A);
+        scFieldScriptSetExitRequest(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_A);
     }
     else if (x == 30)
     {
         scGabombaStatueEndRide(actor);
-        syFieldScriptSetExitRequest(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_B);
+        scFieldScriptSetExitRequest(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_B);
     }
 }
 
@@ -950,7 +985,7 @@ void scGabombaStatueHopAcrossEastOrWest(void)
 
     if (*speed != 0)
     {
-        ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+        ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
         ACTOR *found = scGabombaStatueFindCogAhead(actor, SPRITE_RED_COG);
         Sint32 dx    = *speed * toFIXED(16);
 
@@ -974,7 +1009,7 @@ void scGabombaStatueHopAcrossNorthOrSouth(void)
 
     if (*speed != 0)
     {
-        ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+        ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
         ACTOR *found = scGabombaStatueFindCogAhead(actor, SPRITE_BLUE_PILLAR);
         Sint32 dz    = *speed * toFIXED(16);
         Uint16 facing;
@@ -997,25 +1032,25 @@ void scGabombaStatueHopAcrossNorthOrSouth(void)
 void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraSetSpeed(1);
     fdActorSetPos(ACTOR_MOUSE, 328, 296);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     scFieldActorWatchAndSetScript(MainRoutineStateWork.leaderActorId, ACTOR_MOUSE);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    syScriptCameraFollowActor(ACTOR_MOUSE, 1);
-    syFieldScriptWait(30);
+    scScriptCameraFollowActor(ACTOR_MOUSE, 1);
+    scFieldScriptWait(30);
     fdActorGet(ACTOR_MOUSE)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    fdActorSetAnimation(ACTOR_MOUSE, 1);
+    fdActorSetAnimation(ACTOR_MOUSE, ANIM_MOUSE_SITTING_UP);
     fdActorWalkToAndWait(ACTOR_MOUSE, 320, 240);
     fdActorWalkToAndWait(ACTOR_MOUSE, 304, 216);
     fdActorWalkToAndWait(ACTOR_MOUSE, 280, 216);
     fdActorWalkToAndWait(ACTOR_MOUSE, 280, 184);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceActor(ACTOR_MOUSE, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptPlaySound(SE_VOICE_GIRL_C);
     {
         Sint32 emote = EMOTE_IN_FRONT | EMOTE_EXCLAMATION, ticks = 30;
@@ -1024,9 +1059,9 @@ void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
     }
     fdActorWalkToAndWait(ACTOR_MOUSE, 344, 184);
     fdActorWalkToAndWait(ACTOR_MOUSE, 344, 200);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     fdActorFaceDirection(ACTOR_MOUSE, FACING_WEST, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_JUMP);
     fdActorGet(ACTOR_MOUSE)->velocityY = toFIXED(4);
     fdActorSetSpeed(ACTOR_MOUSE, 4);
@@ -1038,12 +1073,12 @@ void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
     fdActorSetSpeed(ACTOR_MOUSE, 2);
     fdActorWalkToAndWait(ACTOR_MOUSE, 328, 152);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_JUMP);
     fdActorGet(ACTOR_MOUSE)->velocityY = toFIXED(6);
     fdActorSetSpeed(ACTOR_MOUSE, 4);
     fdActorWalkToAndWait(ACTOR_MOUSE, 360, 152);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_JUMP);
     fdActorGet(ACTOR_MOUSE)->velocityY = toFIXED(6);
     fdActorSetSpeed(ACTOR_MOUSE, 2);
@@ -1052,7 +1087,7 @@ void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
     fdActorWalkToAndWait(ACTOR_MOUSE, 376, 184);
     fdActorWalkToAndWait(ACTOR_MOUSE, 392, 200);
     fdActorWalkToAndWait(ACTOR_MOUSE, 408, 184);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_JUMP);
     fdActorGet(ACTOR_MOUSE)->velocityY = toFIXED(6);
     fdActorSetSpeed(ACTOR_MOUSE, 4);
@@ -1068,8 +1103,7 @@ void scGabombaStatueSendCharge(Sint32 id, Sint32 colorMode, Sint32 statueId, Sin
 // the ceremony outside goes on.
 typedef enum CHARGE_ARRIVAL
 {
-    // a blue and a red charge at the same moment
-    CHARGE_ARRIVAL_TOGETHER   = 0,
+    CHARGE_ARRIVAL_TOGETHER   = 0, // a blue and a red charge at the same moment
     CHARGE_ARRIVAL_BLUE_FIRST = 1, // a blue one alone, or before the red
     CHARGE_ARRIVAL_RED_FIRST  = 2, // a red one alone, or before the blue
     CHARGE_ARRIVAL_NONE       = 3
@@ -1080,7 +1114,7 @@ void scGabombaStatueResetCharge(Sint32 id)
 {
     fdActorSetPos(id, 0, 0);
     scFieldActorStop(id);
-    fdActorSetAnimation(id, 1);
+    fdActorSetAnimation(id, ANIM_CHARGE_BURSTING);
 }
 
 // Sends the four charges circling out of the orb statues, the blue statue's green-tinted and the
@@ -1097,7 +1131,7 @@ void scGabombaStatueReleaseCharges(void)
     scGabombaStatueSendCharge(
         ACTOR_CHARGE_C, SPRITE_COLOR_RED_TINT, ACTOR_RED_ORB_STATUE, DEGtoANG(90));
     scGabombaStatueSendCharge(
-        ACTOR_CHARGE_D, SPRITE_COLOR_RED_TINT, ACTOR_RED_ORB_STATUE, TRIG_TURN * 3 / 4);
+        ACTOR_CHARGE_D, SPRITE_COLOR_RED_TINT, ACTOR_RED_ORB_STATUE, DEGtoANG(270));
 }
 
 // The offering's clock has run out: Akafubu offers the jewel below ("O Great Gabomba! Please accept
@@ -1109,35 +1143,35 @@ void scGabombaStatueHearTheOffering(void)
 
     fdScriptSetFlag(FLAG_OFFERING_HEARD);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     scGabombaStatueStopClock();
-    syFieldScriptWait(40);
-    syFieldScriptSetMessageId(MsgGabombaAcceptOffering);
+    scFieldScriptWait(40);
+    scFieldScriptSetMessageId(MsgGabombaAcceptOffering);
     // "O Great Gabomba! Please accept this, our humble gift!"
     fdScriptShowMessage(ACTOR_AKAFUBU, 0);
     fdCameraMoveTo(392, CAMERA_KEEP, 256, 1);
     fdCameraWaitForArrival();
     fdScriptPlaySound(SE_SHIMMER);
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(40);
-    syWait(80);
+    sySynch(80);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId), SPRITE_COLOR_HIDDEN);
     scGabombaStatueReleaseCharges();
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeInterpolate(10);
-    syWait(20);
+    sySynch(20);
     fdScriptPlaySound(SE_PSYNERGY_START);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE), SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE), SPRITE_COLOR_WHITE);
-    syWait(8);
+    sySynch(8);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE), SPRITE_COLOR_BGR);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE), SPRITE_COLOR_NORMAL);
-    syWait(8);
+    sySynch(8);
     fdScriptPlaySound(MUS_RITUALS);
     result = scGabombaStatueRunCharges(ACTOR_CHARGE_A, 1);
     fdActorTableSnapshot();
@@ -1147,51 +1181,51 @@ void scGabombaStatueHearTheOffering(void)
     switch (result)
     {
         case CHARGE_ARRIVAL_NONE:
-            syFieldScriptSetExitRequest(
-                GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_C);
+            scFieldScriptSetExitRequest(
+                GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_C);
             break;
         case CHARGE_ARRIVAL_BLUE_FIRST:
-            syFieldScriptSetExitRequest(
-                GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_D);
+            scFieldScriptSetExitRequest(
+                GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_D);
             break;
         case CHARGE_ARRIVAL_RED_FIRST:
-            syFieldScriptSetExitRequest(
-                GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E);
+            scFieldScriptSetExitRequest(
+                GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E);
             break;
         case CHARGE_ARRIVAL_TOGETHER:
-            syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_A_B);
+            scFieldScriptSetExitRequest(GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_B);
             break;
     }
 }
 
 extern CUE   GabombaStatueCues[];
-extern CUE   GabombaStatueBoneArmletChestCues[];
-extern CUE   GabombaStatueElixirChestCues[];
+extern CUE   GabombaStatueCorridorsCues[];
+extern CUE   GabombaStatueLowerCogsCues[];
 extern CUE   GabombaStatueSteelCues[];
 extern CUE   GabombaStatueMouseCues[];
-extern CUE   GabombaStatueCogsCues[];
-extern CUE   GabombaStatueArrowsCues[];
-extern CUE   GabombaStatuePinionCues[];
+extern CUE   GabombaStatueUpperCogsCues[];
+extern CUE   GabombaStatueEyesCues[];
+extern CUE   GabombaStatueEntranceCues[];
 
 const Uint8 *scGetCues(void)
 {
     Sint16       scene = MainRoutineStateWork.next;
     const Uint8 *table = GabombaStatueCues;
 
-    if (scene == SCENE_GABOMBA_STATUE_BONE_ARMLET_CHEST)
-        table = GabombaStatueBoneArmletChestCues;
-    else if (scene == SCENE_GABOMBA_STATUE_ELIXIR_CHEST)
-        table = GabombaStatueElixirChestCues;
+    if (scene == SCENE_GABOMBA_STATUE_CORRIDORS)
+        table = GabombaStatueCorridorsCues;
+    else if (scene == SCENE_GABOMBA_STATUE_LOWER_COGS)
+        table = GabombaStatueLowerCogsCues;
     else if (scene == SCENE_GABOMBA_STATUE_STEEL)
         table = GabombaStatueSteelCues;
     else if (scene == SCENE_GABOMBA_STATUE_MOUSE)
         table = GabombaStatueMouseCues;
-    else if (scene == SCENE_GABOMBA_STATUE_COGS)
-        table = GabombaStatueCogsCues;
-    else if (scene == SCENE_GABOMBA_STATUE_ARROWS)
-        table = GabombaStatueArrowsCues;
-    else if (scene == SCENE_GABOMBA_STATUE_PINION)
-        table = GabombaStatuePinionCues;
+    else if (scene == SCENE_GABOMBA_STATUE_UPPER_COGS)
+        table = GabombaStatueUpperCogsCues;
+    else if (scene == SCENE_GABOMBA_STATUE_EYES)
+        table = GabombaStatueEyesCues;
+    else if (scene == SCENE_GABOMBA_STATUE_ENTRANCE)
+        table = GabombaStatueEntranceCues;
     return table;
 }
 
@@ -1203,7 +1237,7 @@ void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
     ACTOR       *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->motionFlags = 0;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, x, z);
@@ -1217,7 +1251,7 @@ void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
 }
 
 // A ladder down that Felix takes only when he walks into it: from the squares beside it on row,
@@ -1229,7 +1263,6 @@ void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);                            \
         Sint32 x      = FIELD_METATILE(leader->x.fixed);                                           \
         Sint32 z      = FIELD_METATILE(leader->z.fixed);                                           \
-                                                                                                   \
         if (z == row)                                                                              \
         {                                                                                          \
             if (x == westColumn && (PerWork.data & KEY_RIGHT) == 0)                                \
@@ -1244,11 +1277,11 @@ void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
         scGabombaStatueClimbDownLadder(holeX, holeZ);                                              \
     }
 
-// Felix climbs down the ladder in the north of the room of corridors, where the Mimic and the Bone
-// Armlet's chest are, at metatile (19, 11), back to the hall of pinions below, when he walks into
-// it from the west, the east or the south.
+// Felix climbs down the ladder in the north of the corridors room, where the Mimic and the Bone
+// Armlet's chest are, at metatile (19, 11), back to the entrance hall below, when he walks into it
+// from the west, the east or the south.
 DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD(
-    scGabombaStatueClimbDownBoneArmletChestLadder, 11, 18, 20, 19, 12, 312, 180)
+    scGabombaStatueClimbDownCorridorsLadder, 11, 18, 20, 19, 12, 312, 180)
 
 // The same for a ladder down with a square to walk in from on each of its four sides.
 #define DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD_FOUR(                                                 \
@@ -1258,7 +1291,6 @@ DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD(
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);                            \
         Sint32 x      = FIELD_METATILE(leader->x.fixed);                                           \
         Sint32 z      = FIELD_METATILE(leader->z.fixed);                                           \
-                                                                                                   \
         if (x == column)                                                                           \
         {                                                                                          \
             if (z == northRow && (PerWork.data & KEY_DOWN) == 0)                                   \
@@ -1276,15 +1308,13 @@ DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD(
         scGabombaStatueClimbDownLadder(holeX, holeZ);                                              \
     }
 
-// Felix climbs down the ladder in the north of the room of the rope, the stakes and the flashing
-// cog, at metatile (29, 12), back to the room of corridors below, when he walks into it from any
-// side.
+// Felix climbs down the ladder in the north of the lower cogs room, at metatile (29, 12), back to
+// the corridors room below, when he walks into it from any side.
 DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD_FOUR(
-    scGabombaStatueClimbDownElixirChestLadder, 29, 11, 13, 12, 28, 30, 472, 196)
+    scGabombaStatueClimbDownLowerCogsLadder, 29, 11, 13, 12, 28, 30, 472, 196)
 
 // Felix climbs down the ladder in the north-east of Steel's room, at metatile (33, 7), to the
-// north-east of the room of the rope and the flashing cog below, when he walks into it from the
-// west or the south.
+// north-east of the lower cogs room below, when he walks into it from the west or the south.
 void scGabombaStatueClimbDownSteelNortheastLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1304,7 +1334,7 @@ void scGabombaStatueClimbDownSteelNortheastLadder(void)
 }
 
 // Felix climbs down the ladder in the west of Steel's room, at metatile (6, 13), to the west of the
-// room of the rope and the flashing cog below, when he walks into it from any side.
+// lower cogs room below, when he walks into it from any side.
 void scGabombaStatueClimbDownSteelWestLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1329,8 +1359,7 @@ void scGabombaStatueClimbDownSteelWestLadder(void)
 }
 
 // Felix climbs down the ladder in the east of Steel's room, at metatile (42, 13), to the east of
-// the room of the rope and the flashing cog below, when he walks into it from the north, the west
-// or the south.
+// the lower cogs room below, when he walks into it from the north, the west or the south.
 void scGabombaStatueClimbDownSteelEastLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1385,14 +1414,14 @@ void scGabombaStatueClimbDownMouseEastLadder(void)
     scGabombaStatueClimbDownLadder(680, 146);
 }
 
-// Felix climbs down the ladder in the middle of the room below the small idol's chamber, at
-// metatile (27, 18), back to the mouse's room, when he walks into it from any side.
+// Felix climbs down the ladder in the middle of the upper cogs room, below the small idol's
+// chamber, at metatile (27, 18), back to the mouse's room, when he walks into it from any side.
 DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD_FOUR(
-    scGabombaStatueClimbDownCogsLadder, 27, 17, 19, 18, 26, 28, 440, 288)
+    scGabombaStatueClimbDownUpperCogsLadder, 27, 17, 19, 18, 26, 28, 440, 288)
 
-// Felix climbs down the ladder in the north-east of the room of the arrow panels, at metatile (29,
-// 9), back to the small idol's chamber below, when he walks into it from the west or the south.
-void scGabombaStatueClimbDownArrowsLadder(void)
+// Felix climbs down the ladder in the north-east of the eyes room, at metatile (29, 9), back to
+// the small idol's chamber below, when he walks into it from the west or the south.
+void scGabombaStatueClimbDownEyesLadder(void)
 {
     ACTOR       *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32       x     = FIELD_METATILE(actor->x.fixed);
@@ -1407,7 +1436,7 @@ void scGabombaStatueClimbDownArrowsLadder(void)
     state  = RamHeapSlots->fieldState;
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     leader->motionFlags = 0;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 472, 144);
@@ -1421,7 +1450,7 @@ void scGabombaStatueClimbDownArrowsLadder(void)
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
 }
 
 // Felix walks into the gap between two turning pinions, which grind and pull him through to (x, z)
@@ -1430,61 +1459,60 @@ void scGabombaStatueClimbDownArrowsLadder(void)
     void name(ACTOR *actor)                                                                        \
     {                                                                                              \
         fdScriptStart();                                                                           \
-        syFieldScriptEndLastingPsynergy(0);                                                        \
+        scFieldScriptEndLastingPsynergy(0);                                                        \
         fdScriptPlaySound(SE_GABOMBA_STATUE_HOLE);                                                 \
         fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 1.6, 1.6);              \
         fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, x, z);                            \
         fdScriptEnd();                                                                             \
     }
 
-// Walking into the gap between the pinions in the south-west of the hall of pinions, metatile (9,
+// Walking into the gap between the pinions in the south-west of the entrance hall, metatile (9,
 // 28), Felix is pulled through them to the north.
-DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(GabombaStatuePinionsCarryLeaderNorth, 152, 424)
+DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatuePinionsCarryLeaderNorth, 152, 424)
 
-// Once the cogs turn the other way, the pinions in the south-west of the hall of pinions throw
-// Felix back out to the south when he walks into their gap, and he lands with a rattle, leaning
-// back.
+// Once the cogs turn the other way, the pinions in the south-west of the entrance hall throw Felix
+// back out to the south when he walks into their gap, and he lands with a rattle, leaning back.
 void scGabombaStatuePinionsThrowLeaderSouth(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_GABOMBA_STATUE_HOLE);
     actor->motionFlags = 0;
     fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 1.6, 1.6);
     fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, 152, 488);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdScriptPlaySound(SE_RATTLE);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LEAN_BACK);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptEnd();
 }
 
-// Walking into the gap between the pinions in the north of the room of the flashing cog, metatile
-// (23, 9), Felix is pulled through them to the south.
-DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(GabombaStatueElixirPinionsCarryLeaderSouth, 376, 200)
+// Walking into the gap between the pinions in the north of the lower cogs room, metatile (23, 9),
+// Felix is pulled through them to the south.
+DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatueLowerCogsPinionsCarryLeaderSouth, 376, 200)
 
-// Once the cogs turn the other way, the pinions in the south of the room of the flashing cog,
-// metatile (24, 22), pull Felix through them to the north.
-DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(GabombaStatueElixirPinionsCarryLeaderNorth, 376, 136)
+// Once the cogs turn the other way, the pinions in the south of the lower cogs room, metatile
+// (24, 22), pull Felix through them to the north.
+DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatueLowerCogsPinionsCarryLeaderNorth, 376, 136)
 
-// Walking into the gap between the pinions in the room below the small idol's chamber, metatile
-// (27, 12), Felix is pulled through them to the south.
-DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(GabombaStatueCogsPinionsCarryLeaderSouth, 440, 248)
+// Walking into the gap between the pinions in the upper cogs room, metatile (27, 12), Felix is
+// pulled through them to the south.
+DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatueUpperCogsPinionsCarryLeaderSouth, 440, 248)
 
-// Once the cogs turn the other way, the pinions east of the first in the room below the small
-// idol's chamber, metatile (35, 13), pull Felix through them to the north.
-DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(GabombaStatueCogsPinionsCarryLeaderNorth, 440, 184)
+// Once the cogs turn the other way, the pinions east of the first in the upper cogs room, metatile
+// (35, 13), pull Felix through them to the north.
+DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatueUpperCogsPinionsCarryLeaderNorth, 440, 184)
 
 // Draws the room's ladder-top blocks, or hides them.
 void scGabombaStatueSetLadderTopBlocksDrawn(Sint32 show)
 {
-    if (MainRoutineStateWork.next == SCENE_GABOMBA_STATUE_BONE_ARMLET_CHEST)
-        scActorsSetDrawn(show, ACTOR_BONE_ARMLET_LADDER_TOP_BLOCK, 1);
-    else if (MainRoutineStateWork.next == SCENE_GABOMBA_STATUE_ELIXIR_CHEST)
-        scActorsSetDrawn(show, ACTOR_ELIXIR_WEST_LADDER_TOP_BLOCK, 2);
+    if (MainRoutineStateWork.next == SCENE_GABOMBA_STATUE_CORRIDORS)
+        scActorsSetDrawn(show, ACTOR_CORRIDORS_LADDER_TOP_BLOCK, 1);
+    else if (MainRoutineStateWork.next == SCENE_GABOMBA_STATUE_LOWER_COGS)
+        scActorsSetDrawn(show, ACTOR_LOWER_COGS_WEST_LADDER_TOP_BLOCK, 2);
 }
 
 extern Sint16 GabombaStatueStakes[];
@@ -1508,9 +1536,9 @@ void scGabombaStatueHideLadderTopBlocks(void)
 // Pound on one of the two stakes either side of the flashing cog in the south of its room,
 // metatiles (20, 30) and (24, 30), drives it into the floor. Once both are down, the cogs turn the
 // other way.
-void scGabombaStatuePoundStake(Sint32 landed, Sint32 frame)
+void scGabombaStatuePoundStake(Sint32 landed, Sint32 tick)
 {
-    fdPoundSinkTarget(GabombaStatueStakes, landed, frame);
+    fdPoundSinkTarget(GabombaStatueStakes, landed, tick);
     if (fdScriptGetFlag(FLAG_GABOMBA_FIRST_STAKE_POUNDED)
         && fdScriptGetFlag(FLAG_GABOMBA_SECOND_STAKE_POUNDED))
         FieldStateWork->raisedCue = RAISED_COGS_TURN_BACK;
@@ -1524,30 +1552,30 @@ void scGabombaStatueCogsTurnBack(void)
     ACTOR *actor = fdActorGet(ACTOR_FLASHING_COG);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syScriptCameraGetActor()->motionFlags = 0;
+    scFieldScriptEndLastingPsynergy(0);
+    scScriptCameraGetActor()->motionFlags = 0;
     fdCameraSetSpeed(0.6);
     fdCameraMoveTo(360, 0, 496, 1);
     fdCameraWaitForArrival();
     fdScriptPlaySound(SE_GABOMBA_STATUE_COGS);
     scGabombaStatueTurnCogs(0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdScriptPlaySound(SE_LEMURIAN_SHIP_LIFT_FAST);
     actor->motionFlags = 0;
     actor->y.fixed     = toFIXED(8);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     actor->y.fixed = 0;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scGabombaStatueTurnCogs(-1);
     fdScriptSetFlag(FLAG_GABOMBA_COGS_TURNED_BACK);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptEnd();
 }
 
-// Pound on the arrows room's stake raises the channel's blocks. It passes
+// Pound on the eyes room's stake raises the channel's blocks. It passes
 // scGabombaStatueRaiseBlocks no tick, so how far the stake sinks before the fist lands is left to
 // whatever that argument holds.
-void scGabombaStatuePoundArrowsStake(Sint32 landed)
+void scGabombaStatuePoundEyesStake(Sint32 landed)
 {
     scGabombaStatueRaiseBlocks(landed);
     if (landed == POUND_STAGE_LANDED)
@@ -1557,13 +1585,13 @@ void scGabombaStatuePoundArrowsStake(Sint32 landed)
 // Once the blocks have risen, the Pounded stake stands up again to a rising chime.
 void scGabombaStatueStakeStandsUp(void)
 {
-    ACTOR *actor = fdActorGet(ACTOR_ARROWS_STAKE);
+    ACTOR *actor = fdActorGet(ACTOR_EYES_STAKE);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptWait(20);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptWait(20);
     fdScriptPlaySound(SE_RISING_CHIMES);
-    fdActorSelectAnimation(actor, 5);
+    fdActorSelectAnimation(actor, ANIM_MOSSY_STAKE_STANDING);
     actor->scaleY = toFIXED(1);
     fdScriptEnd();
 }
@@ -1604,12 +1632,10 @@ void scGabombaStatueRestoreLadderTopBlocks(void)
     void name(void)                                                                                \
     {                                                                                              \
         Uint32 i;                                                                                  \
-                                                                                                   \
         for (i = 0; i < count; i++)                                                                \
         {                                                                                          \
             Sint32 id    = i + first;                                                              \
             ACTOR *actor = fdActorGet(id);                                                         \
-                                                                                                   \
             scGabombaStatueHideActor(id);                                                          \
             actor->motionFlags = 0;                                                                \
             actor->y.fixed     = toFIXED(36);                                                      \
@@ -1617,14 +1643,14 @@ void scGabombaStatueRestoreLadderTopBlocks(void)
         scGabombaStatueRestoreLadderTopBlocks();                                                   \
     }
 
-// The Bone Armlet chest's room, as it is set up: its one ladder-top block.
-DEFINE_GABOMBA_STATUE_HIDE_LADDER_TOP_BLOCKS(scGabombaStatueHideBoneArmletChestLadderTopBlock,
-                                             ACTOR_BONE_ARMLET_LADDER_TOP_BLOCK,
+// The corridors room, as it is set up: its one ladder-top block.
+DEFINE_GABOMBA_STATUE_HIDE_LADDER_TOP_BLOCKS(scGabombaStatueHideCorridorsLadderTopBlock,
+                                             ACTOR_CORRIDORS_LADDER_TOP_BLOCK,
                                              1)
 
-// The Elixir chest's room, as it is set up: its two ladder-top blocks.
-DEFINE_GABOMBA_STATUE_HIDE_LADDER_TOP_BLOCKS(scGabombaStatueHideElixirChestLadderTopBlocks,
-                                             ACTOR_ELIXIR_WEST_LADDER_TOP_BLOCK,
+// The lower cogs room, as it is set up: its two ladder-top blocks.
+DEFINE_GABOMBA_STATUE_HIDE_LADDER_TOP_BLOCKS(scGabombaStatueHideLowerCogsLadderTopBlocks,
+                                             ACTOR_LOWER_COGS_WEST_LADDER_TOP_BLOCK,
                                              2)
 
 // Each tick: while a menu or Psynergy is up, the cogs and the rope posts stand still.
@@ -1673,18 +1699,24 @@ void scGabombaStatuePauseCogsInMenus(void)
 // GabombaStatueCogShapes over the map's own entries there.
 enum
 {
-    COG_SHAPE_GREEN_COG = 116, // the green cog's own metatile
-    COG_SHAPE_TOP,             // the flat top every other cog stands on
-    COG_SHAPE_NORTHWEST,       // a blue cog's four corners
+    // The green cog's own metatile.
+    COG_SHAPE_GREEN_COG = 116,
+    // The flat top every other cog stands on.
+    COG_SHAPE_TOP,
+    // A blue cog's four corners.
+    COG_SHAPE_NORTHWEST,
     COG_SHAPE_NORTHEAST,
     COG_SHAPE_SOUTHWEST,
     COG_SHAPE_SOUTHEAST,
-    COG_SHAPE_WEST,  // a red cog's sides
+    // A red cog's sides.
+    COG_SHAPE_WEST,
     COG_SHAPE_EAST,
-    COG_SHAPE_NORTH, // a roller's sides
+    // A roller's sides.
+    COG_SHAPE_NORTH,
     COG_SHAPE_SOUTH,
     COG_SHAPE_PINK_DRUM_SOUTH_END,
-    COG_SHAPE_END,   // the metatiles beyond a red cog's or a roller's ends
+    // The metatiles beyond a red cog's or a roller's ends.
+    COG_SHAPE_END,
     COG_SHAPE_FIRST = COG_SHAPE_GREEN_COG,
     COG_SHAPE_COUNT = COG_SHAPE_END + 1 - COG_SHAPE_FIRST
 };
@@ -1716,7 +1748,7 @@ void scGabombaStatueDrawCogMetatiles(void)
     Uint32    *shapesA = (Uint32 *)map->layers[0].metatiles;
     Uint32    *shapesB = (Uint32 *)map->layers[1].metatiles;
     ACTOR     *actor;
-    Sint16    *ticks;
+    Sint16    *animationId;
     Uint32    *word;
     Uint32     i;
     Sint32     x, z, metatile, found;
@@ -1732,13 +1764,13 @@ void scGabombaStatueDrawCogMetatiles(void)
             continue;
         if (actor->spriteStorageKind != ACTOR_SPRITE_ONE)
             continue;
-        ticks = (Sint16 *)((SPR *)actor->sprite)->entries[0];
-        if (ticks == 0)
+        animationId = (Sint16 *)((SPR *)actor->sprite)->entries[0];
+        if (animationId == 0)
             continue;
         found = 0;
         x     = FIELD_METATILE(actor->x.fixed);
         z     = FIELD_METATILE(actor->z.fixed);
-        switch (*ticks)
+        switch (*animationId)
         {
             case SPRITE_GREEN_COG:
                 metatile          = x + (z << 7);
@@ -1858,15 +1890,16 @@ void scGabombaStatueFadeByDepth(void)
     REG_BLDALPHA = blend;
 }
 
-// Turns cog id by direction, its animation timers set to value.
-void scGabombaStatueSetCogTurn(Sint32 id, Sint32 direction, Sint32 value)
+// Sets the row of cogs led by id turning by direction, its current picture held for `ticks` more
+// ticks: each room gives its rows 0 to 4, so that they do not all step on the same tick.
+void scGabombaStatueSetCogTurn(Sint32 id, Sint32 direction, Sint32 ticks)
 {
     ACTOR *actor     = fdActorGet(id);
     void  *animation = actor->sprite;
 
     fdActorSelectAnimation(actor, GabombaStatueCogAnimations[(direction + 1) & 3]);
     actor->retainSpriteCache = ACTOR_COMPOSE_OFF_SCREEN;
-    fdSpriteSetAnimationTimers(animation, value);
+    fdSpriteSetAnimationTimers(animation, ticks);
 }
 
 // Sets the cogs' direction and turns every cog of the room that way.
@@ -1876,16 +1909,15 @@ void scGabombaStatueTurnCogs(Sint32 direction)
 
     GabombaStatueCogDirection = direction;
     scene                     = MainRoutineStateWork.next;
-    if (scene == SCENE_GABOMBA_STATUE_ELIXIR_CHEST)
+    if (scene == SCENE_GABOMBA_STATUE_LOWER_COGS)
     {
-        scGabombaStatueSetCogTurn(ACTOR_ELIXIR_GREEN_COGS, direction, 0);
-        scGabombaStatueSetCogTurn(ACTOR_ELIXIR_BLUE_COGS, direction, 1);
+        scGabombaStatueSetCogTurn(ACTOR_LOWER_COGS_GREEN_COGS, direction, 0);
+        scGabombaStatueSetCogTurn(ACTOR_LOWER_COGS_BLUE_COGS, direction, 1);
         scGabombaStatueSetCogTurn(ACTOR_FLASHING_COG, direction, 2);
-        if (MainRoutineStateWork.entrance
-                < GABOMBA_STATUE_ELIXIR_CHEST_FROM_GABOMBA_STATUE_STEEL_WEST
+        if (MainRoutineStateWork.entrance < GABOMBA_STATUE_LOWER_COGS_FROM_GABOMBA_STATUE_STEEL_WEST
             || MainRoutineStateWork.entrance
-                   > GABOMBA_STATUE_ELIXIR_CHEST_FROM_GABOMBA_STATUE_STEEL_EAST)
-            scGabombaStatueSetCogTurn(ACTOR_ELIXIR_PINION_A, direction, 3);
+                   > GABOMBA_STATUE_LOWER_COGS_FROM_GABOMBA_STATUE_STEEL_EAST)
+            scGabombaStatueSetCogTurn(ACTOR_LOWER_COGS_PINION_A, direction, 3);
         if (direction == 0)
             fdMapGridCopyMetatileAttributes(23, 21, 1, 3, 23, 9);
         else if (direction == -1)
@@ -1907,21 +1939,26 @@ void scGabombaStatueTurnCogs(Sint32 direction)
         scGabombaStatueSetCogTurn(ACTOR_MOUSE_BLUE_PILLAR_B, direction, 3);
         scGabombaStatueSetCogTurn(ACTOR_MOUSE_PINK_DRUM_B, direction, 4);
     }
-    else if (scene == SCENE_GABOMBA_STATUE_COGS)
+    else if (scene == SCENE_GABOMBA_STATUE_UPPER_COGS)
     {
-        scGabombaStatueSetCogTurn(ACTOR_COGS_RED_COGS, direction, 0);
-        scGabombaStatueSetCogTurn(ACTOR_COGS_PINION_A, direction, 1);
+        scGabombaStatueSetCogTurn(ACTOR_UPPER_COGS_RED_COGS, direction, 0);
+        scGabombaStatueSetCogTurn(ACTOR_UPPER_COGS_PINION_A, direction, 1);
         if (direction == 0)
             fdMapGridCopyMetatileAttributes(34, 12, 1, 3, 27, 12);
         else if (direction == -1)
             fdMapGridCopyMetatileAttributes(35, 12, 1, 3, 27, 12);
     }
-    else if (scene == SCENE_GABOMBA_STATUE_ARROWS)
+    else if (scene == SCENE_GABOMBA_STATUE_EYES)
     {
+        // The eyes room has no cogs. The charge waits off the map at (0, 0) until the offering, so
+        // this changes nothing on screen. SPRITE_ENERGY_CHARGE has only animations 0 to 3
+        // (energy_charge.tsv), and fdSpriteStartAnimation passes over a number past a sheet's
+        // count, so the charge keeps the animation it has. (In the upper cogs room actor 13 is
+        // ACTOR_UPPER_COGS_PINION_B, which no room's branch here turns.)
         fdActorSetAnimation(ACTOR_CHARGE_C, 5);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_CHARGE_C), 0);
     }
-    else if (scene == SCENE_GABOMBA_STATUE_PINION)
+    else if (scene == SCENE_GABOMBA_STATUE_ENTRANCE)
     {
         scGabombaStatueSetCogTurn(ACTOR_PINION_A, direction, 0);
         scGabombaStatueSetCogTurn(ACTOR_PINION_B, direction, 1);
@@ -1943,7 +1980,7 @@ void          scGabombaStatueSendCharge(Sint32 id, Sint32 colorMode, Sint32 stat
     ACTOR *charge = fdActorGet(id);
     ACTOR *target = fdActorGet(statueId);
 
-    fdActorSelectAnimation(charge, 0);
+    fdActorSelectAnimation(charge, ANIM_CHARGE_CIRCLING);
     fdActorStartScript(charge, GabombaStatueChargeScript);
     fdActorSetSpriteFlags(charge, 0);
     charge->motionFlags  = 0;
@@ -1975,10 +2012,10 @@ void scGabombaStatueLandFromFall(void)
     EFFECT_OPTIONS options;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     actor->y.fixed             = toFIXED(130);
     actor->gravity             = toFIXED(1) / 2;
     actor->bounce              = 0;
@@ -1988,7 +2025,7 @@ void scGabombaStatueLandFromFall(void)
     fdScriptWaitTransitionTicks();
     fdScriptPlaySound(SE_DUST_PUFF);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
     options.update      = fdEffectAdvanceMotion;
     options.startScaleX = toFIXED(4) / 5;
@@ -2001,7 +2038,7 @@ void scGabombaStatueLandFromFall(void)
         angle        = i * FACING_STEP;
         velocity[0]  = syCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = syMathSin(angle);
+        velocity[2]  = sySin(angle);
         velocity[0] += velocity[0] >> 1;
         velocity[0] += (syRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
         velocity[2] += (syRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
@@ -2011,7 +2048,8 @@ void scGabombaStatueLandFromFall(void)
                            velocity[0],
                            velocity[1],
                            velocity[2],
-                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE | 1,
+                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
+                               | EFFECT_SCRIPT_MEDIUM,
                            &options);
     }
     fdScriptPlaySound(SE_THUMP);
@@ -2020,12 +2058,12 @@ void scGabombaStatueLandFromFall(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SIT);
     fdMapGridSetShake(5, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     actor->gravity = toFIXED(1);
     actor->bounce  = toFIXED(1) / 4;
-    syWait(10);
+    sySynch(10);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptEnd();
@@ -2033,49 +2071,49 @@ void scGabombaStatueLandFromFall(void)
 
 extern Uint32 GabombaStatueLeaderFocusScript[];
 
-// Coming up the hole into the arrows room as the ceremony starts below: Akafubu calls "Focus your
+// Coming up the hole into the eyes room as the ceremony starts below: Akafubu calls "Focus your
 // energies!", and Kraden calls the party over to watch.
 void          scGabombaStatueFocusEnergies(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syScriptCameraGetActor()->motionFlags = 0;
+    scScriptCameraGetActor()->motionFlags = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(40);
-    syFieldScriptSetMessageId(MsgGabombaFocusEnergies);
+    scFieldScriptWait(40);
+    scFieldScriptSetMessageId(MsgGabombaFocusEnergies);
     // "Focus your energies!"
     fdScriptShowMessage(ACTOR_AKAFUBU, 0);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    syWait(1);
+    sySynch(1);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorSetSpeed(ACTOR_SHEBA, 0.8);
     fdActorSetSpeed(ACTOR_PIERS, 0.8);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorSetScript(ACTOR_KRADEN, GabombaStatueKradenFocusScript);
-    syWait(10);
+    sySynch(10);
     fdActorSetScript(MainRoutineStateWork.leaderActorId, GabombaStatueLeaderFocusScript);
     fdActorSetScript(ACTOR_JENNA, GabombaStatueJennaFocusScript);
     fdActorSetScript(ACTOR_PIERS, GabombaStatuePiersFocusScript);
     scFieldActorWaitForScriptEndById(ACTOR_KRADEN);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraSetSpeed(1.2);
     fdCameraMoveTo(434, CAMERA_KEEP, 286, 1);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     fdActorRunScriptAndWait(ACTOR_KRADEN, GabombaStatueKradenPointsScript);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH_NORTHEAST);
     // "Everyone! Look over here!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(434, CAMERA_KEEP, 168, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
@@ -2092,12 +2130,12 @@ void          scGabombaStatueFocusEnergies(void)
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 420, 272);
     fdActorWalkTo(ACTOR_SHEBA, 444, 272);
     fdActorWalkTo(ACTOR_JENNA, 468, 272);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(0, 0);
     fdPaletteFadeInterpolate(80);
-    syWait(80);
-    syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_B);
+    sySynch(80);
+    scFieldScriptSetExitRequest(GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_B);
 }
 
 // The party watches the orb statues' charges run along the broken channel, and is sent back down as
@@ -2107,7 +2145,7 @@ void scGabombaStatueWatchTheChargesStick(void)
     Sint32 south = FACING_SOUTH;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdActorSetPosAndFacing(MainRoutineStateWork.leaderActorId, toFIXED(348), toFIXED(312), south);
@@ -2115,22 +2153,22 @@ void scGabombaStatueWatchTheChargesStick(void)
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(432), toFIXED(312), FACING_SOUTH_SOUTHEAST);
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(448), toFIXED(312), south);
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(468), toFIXED(312), south);
-    syWait(1);
+    sySynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdScriptPlaySound(SE_SHIMMER);
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(40);
-    syWait(80);
+    sySynch(80);
     scGabombaStatueReleaseCharges();
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeInterpolate(10);
-    syWait(20);
+    sySynch(20);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -2144,10 +2182,10 @@ void scGabombaStatueWatchTheChargesStick(void)
     fdScriptPlaySound(SE_PSYNERGY_START);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE), SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE), SPRITE_COLOR_WHITE);
-    syWait(8);
+    sySynch(8);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE), SPRITE_COLOR_BGR);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE), SPRITE_COLOR_NORMAL);
-    syWait(8);
+    sySynch(8);
     fdActorGet(MainRoutineStateWork.leaderActorId)->lookTimer = (syRandomBelow(40)) + 10;
     fdActorGet(ACTOR_PIERS)->lookTimer                        = (syRandomBelow(40)) + 10;
     fdActorGet(ACTOR_JENNA)->lookTimer                        = (syRandomBelow(40)) + 10;
@@ -2160,11 +2198,11 @@ void scGabombaStatueWatchTheChargesStick(void)
     fdActorSetScript(ACTOR_KRADEN, GabombaStatueLookNorthAndWestScript);
     fdScriptPlaySound(MUS_RITUALS);
     scGabombaStatueRunCharges(ACTOR_CHARGE_A, 0);
-    syFieldScriptWait(80);
+    scFieldScriptWait(80);
     fdScriptSetFlag(FLAG_GABOMBA_MUSIC_SILENCED);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B);
+    scFieldScriptSetExitRequest(GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B);
 }
 
 extern Uint32 GabombaStatueChannelSeeds[16];
@@ -2176,7 +2214,7 @@ void          scGabombaStatueSeeHowItWorks(void)
     Sint32 piers = SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_PIERS;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorSetPosAndFacing(
         MainRoutineStateWork.leaderActorId, toFIXED(348), toFIXED(312), FACING_NORTH);
@@ -2184,16 +2222,16 @@ void          scGabombaStatueSeeHowItWorks(void)
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(432), toFIXED(312), FACING_NORTH_NORTHWEST);
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(448), toFIXED(312), FACING_NORTH);
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(468), toFIXED(312), FACING_NORTH);
-    syWait(1);
+    sySynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
-    syFieldScriptSetMessageId(MsgGabombaUnderstandsChannel);
+    scFieldScriptSetMessageId(MsgGabombaUnderstandsChannel);
     // "Ah! So that's how it works!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    syScriptCameraGetActor()->motionFlags = 0;
+    scScriptCameraGetActor()->motionFlags = 0;
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(392, CAMERA_KEEP, 292, 1);
     fdCameraWaitForArrival();
@@ -2206,7 +2244,7 @@ void          scGabombaStatueSeeHowItWorks(void)
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_SHEBA, 0);
     // "Should we reconnect the conduit so he can complete the ceremony?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_JENNA, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
         fdActorSetSpeed(ACTOR_PIERS, 2);
@@ -2318,7 +2356,7 @@ void          scGabombaStatueSeeHowItWorks(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorTableSnapshot();
-    syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH);
+    scFieldScriptSetExitRequest(GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH);
 }
 
 // Once the Gabomba has responded, Akafubu comes up into the statue, and the party tells him how it
@@ -2332,11 +2370,11 @@ void scGabombaStatueSawEnergyFlow(void)
     ACTOR *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scGabombaStatueSetUpChannelPuzzle(
         CHANNEL_ORIGIN_COLUMN, CHANNEL_ORIGIN_ROW, GabombaStatueChannelSeeds[index], ACTOR_BLOCK_A);
-    fdActorSetAnimation(ACTOR_ARROWS_STAKE, 5);
+    fdActorSetAnimation(ACTOR_EYES_STAKE, ANIM_MOSSY_STAKE_STANDING);
     fdActorSetPos(ACTOR_CHARGE_A, 0, 0);
     fdActorSetPos(ACTOR_CHARGE_B, 0, 0);
     fdActorSetPos(ACTOR_CHARGE_C, 0, 0);
@@ -2348,14 +2386,14 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetPos(ACTOR_BLOCK_E, 0, 0);
     fdActorSetPos(ACTOR_BLOCK_F, 0, 0);
     fdActorSetPos(ACTOR_BLOCK_G, 0, 0);
-    syWait(1);
+    sySynch(1);
     fdCameraMoveTo(440, CAMERA_KEEP, 182, 0);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(472), toFIXED(216), FACING_SOUTH);
     fdActorSetPosAndFacing(ACTOR_AKAFUBU, toFIXED(472), toFIXED(200), FACING_SOUTH_SOUTHEAST);
-    syWait(1);
+    sySynch(1);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -2365,7 +2403,7 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetSpeed(ACTOR_AKAFUBU, 1);
     fdActorSetScript(ACTOR_JENNA, GabombaStatueJennaWatchesScript);
     fdActorRunScriptAndWait(ACTOR_AKAFUBU, GabombaStatueAkafubuComesUpScript);
-    syFieldScriptSetMessageId(MsgGabombaSawEnergyFlow);
+    scFieldScriptSetMessageId(MsgGabombaSawEnergyFlow);
     // "Yeah, we know... We saw your magic energy flowing past us."
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHWEST, 0);
@@ -2384,8 +2422,8 @@ void scGabombaStatueSawEnergyFlow(void)
     hand               = scFieldActorCreate(SPRITE_POINTING_HAND, x, 0, z);
     hand->motionFlags |= ACTOR_FLOATS;
     fdActorSetSpriteFlags(hand, 0);
-    fdActorSelectAnimation(hand, 1);
-    syWait(1);
+    fdActorSelectAnimation(hand, ANIM_HAND_POINTING);
+    sySynch(1);
     actor         = fdActorGet(ACTOR_JENNA);
     actor->facing = syAtan(hand->z.fixed - actor->z.fixed, hand->x.fixed - actor->x.fixed);
     fdCameraMoveToFX(hand->x.fixed, -1, hand->z.fixed, 1);
@@ -2399,7 +2437,7 @@ void scGabombaStatueSawEnergyFlow(void)
     // "So we completed the circuit so that your magic energy could go where..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorSetAttachedEffect(ACTOR_AKAFUBU, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "But...if you truly did this, then why? Why did you help me?"
     fdScriptShowMessage(ACTOR_AKAFUBU, 0);
     fdActorSetPosAndFacing(
@@ -2407,7 +2445,7 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetPosAndFacing(ACTOR_PIERS, toFIXED(440), toFIXED(204), FACING_SOUTH);
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(456), toFIXED(204), FACING_SOUTH_SOUTHEAST);
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(488), toFIXED(204), FACING_SOUTH);
-    syWait(1);
+    sySynch(1);
     // "We were sort of hoping that we could take the orb if your ceremony..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 0);
@@ -2425,13 +2463,13 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "We saw a light through there, so we suspect there must be another..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(0, 0);
     fdPaletteFadeInterpolate(60);
     fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
-    syWait(60);
-    syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST);
+    sySynch(60);
+    scFieldScriptSetExitRequest(GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST);
 }
 
 // Back from a failed ceremony whose charges reached the statue in the middle apart, Kraden notices
@@ -2441,12 +2479,12 @@ void scGabombaStatueKradenNoticesTiming(void)
     scGabombaStatueStopClock();
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_KRADEN), SPRITE_COLOR_HIDDEN);
-    syWait(10);
-    syFieldScriptSetMessageId(MsgGabombaChannelTiming);
+    sySynch(10);
+    scFieldScriptSetMessageId(MsgGabombaChannelTiming);
     // "It looks like just fixing the channel should do the trick... Maybe..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syWait(1);
+    sySynch(1);
     fdScriptSetFlag(FLAG_GABOMBA_TIMING_NOTICED);
     scGabombaStatueRestartClock();
 }
@@ -2458,7 +2496,7 @@ Sint32 scInit(void)
     Sint16 scene;
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    if (MainRoutineStateWork.next != SCENE_GABOMBA_STATUE_BONE_ARMLET_CHEST)
+    if (MainRoutineStateWork.next != SCENE_GABOMBA_STATUE_CORRIDORS)
     {
         if (fdScriptGetFlag(FLAG_COGS_STOPPED))
             scGabombaStatueTurnCogs(0);
@@ -2468,41 +2506,47 @@ Sint32 scInit(void)
             scGabombaStatueTurnCogs(1);
         scGabombaStatueDrawCogMetatiles();
     }
-    fdActorGet(syFieldPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(scFieldPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     scene                                                    = MainRoutineStateWork.next;
-    if (scene == SCENE_GABOMBA_STATUE_BONE_ARMLET_CHEST)
+    if (scene == SCENE_GABOMBA_STATUE_CORRIDORS)
     {
-        scGabombaStatueInitBoneArmletChest();
+        scGabombaStatueInitCorridors();
     }
-    else if (scene == SCENE_GABOMBA_STATUE_ELIXIR_CHEST)
+    else if (scene == SCENE_GABOMBA_STATUE_LOWER_COGS)
     {
+        // The ledge at the top of the room, metatiles (15, 4) to (22, 6), takes its flags, heights
+        // and actor priorities from the map's copy at row 68 (the behaviors are 0 in both). The
+        // turning cog's 3 by 3, (20, 4) to (22, 6), becomes a block 16 pixels up with rounded
+        // corners, so Felix walking east along the ledge stops against it instead of crossing
+        // it; the second encounter zone is cleared from (17, 4) to (22, 5); and an actor there is
+        // drawn at priority 2, or 1 on the cog's top two rows.
         fdMapGridCopyMetatileAttributes(15, 68, 8, 3, 15, 4);
-        scGabombaStatueInitElixirChest();
+        scGabombaStatueInitLowerCogs();
     }
     else if (scene == SCENE_GABOMBA_STATUE_STEEL)
     {
         scGabombaStatueInitSteel();
     }
-    else if (scene == SCENE_GABOMBA_STATUE_COGS)
+    else if (scene == SCENE_GABOMBA_STATUE_UPPER_COGS)
     {
-        scGabombaStatueInitCogs();
+        scGabombaStatueInitUpperCogs();
     }
-    else if (scene == SCENE_GABOMBA_STATUE_ARROWS)
+    else if (scene == SCENE_GABOMBA_STATUE_EYES)
     {
-        scGabombaStatueInitArrows();
+        scGabombaStatueInitEyes();
     }
-    else if (scene == SCENE_GABOMBA_STATUE_PINION)
+    else if (scene == SCENE_GABOMBA_STATUE_ENTRANCE)
     {
-        scGabombaStatueInitPinion();
+        scGabombaStatueInitEntrance();
     }
     return 0;
 }
 
-// Coming into the hall of pinions from outside sets the cogs and the stakes back as they were.
+// Coming into the entrance hall from outside sets the cogs and the stakes back as they were.
 Sint32 scPrepareMap(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GABOMBA_STATUE_PINION
-        && MainRoutineStateWork.entrance == GABOMBA_STATUE_PINION_FROM_KIBOMBO_STATUE_GROUNDS
+    if (MainRoutineStateWork.next == SCENE_GABOMBA_STATUE_ENTRANCE
+        && MainRoutineStateWork.entrance == GABOMBA_STATUE_ENTRANCE_FROM_KIBOMBO_STATUE_GROUNDS
         && !fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
         fdScriptClearFlag(FLAG_GABOMBA_COGS_TURNED_BACK);
@@ -2512,10 +2556,10 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Sets up the Bone Armlet chest's room.
-void scGabombaStatueInitBoneArmletChest(void)
+// Sets up the corridors room.
+void scGabombaStatueInitCorridors(void)
 {
-    scGabombaStatueHideBoneArmletChestLadderTopBlock();
+    scGabombaStatueHideCorridorsLadderTopBlock();
 }
 
 // Places rope index between two posts, tied when its flag is set, else coiled: the script inline
@@ -2525,17 +2569,17 @@ static inline void scFieldRopePlace(Sint32 index, Sint32 flag, Sint32 firstPost,
     scGabombaStatuePlaceRope(index, flag, firstPost, secondPost);
 }
 
-// Sets up the Elixir chest's room: its pinions let go of the leader coming in from the west or the
+// Sets up the lower cogs room: its pinions let go of the leader coming in from the west or the
 // east of Steel's room, the stakes, the flashing cog raised until both are Pounded, and the two
 // ropes.
-void scGabombaStatueInitElixirChest(void)
+void scGabombaStatueInitLowerCogs(void)
 {
-    if (MainRoutineStateWork.entrance >= GABOMBA_STATUE_ELIXIR_CHEST_FROM_GABOMBA_STATUE_STEEL_WEST
+    if (MainRoutineStateWork.entrance >= GABOMBA_STATUE_LOWER_COGS_FROM_GABOMBA_STATUE_STEEL_WEST
         && MainRoutineStateWork.entrance
-               <= GABOMBA_STATUE_ELIXIR_CHEST_FROM_GABOMBA_STATUE_STEEL_EAST)
+               <= GABOMBA_STATUE_LOWER_COGS_FROM_GABOMBA_STATUE_STEEL_EAST)
     {
-        fdActorSetScript(ACTOR_ELIXIR_PINION_A, GabombaStatuePinionReleaseScript);
-        fdActorSetScript(ACTOR_ELIXIR_PINION_B, GabombaStatuePinionReleaseScript);
+        fdActorSetScript(ACTOR_LOWER_COGS_PINION_A, GabombaStatuePinionReleaseScript);
+        fdActorSetScript(ACTOR_LOWER_COGS_PINION_B, GabombaStatuePinionReleaseScript);
         fdMapGridCopyMetatileAttributes(33, 24, 3, 3, 27, 29);
     }
     scGabombaStatuePlaceSwitchActors(GabombaStatueStakes);
@@ -2549,7 +2593,7 @@ void scGabombaStatueInitElixirChest(void)
                      FLAG_GABOMBA_SECOND_ROPE_TIED,
                      ACTOR_SECOND_ROPE_POST_A,
                      ACTOR_SECOND_ROPE_POST_B);
-    scGabombaStatueHideElixirChestLadderTopBlocks();
+    scGabombaStatueHideLowerCogsLadderTopBlocks();
 }
 
 // Sets up Steel's room: its rope, and the fall in from the mouse's room.
@@ -2571,20 +2615,20 @@ void scGabombaStatueInitSteel(void)
     }
 }
 
-// Sets up the room below the small idol's chamber: its rope, coiled.
-void scGabombaStatueInitCogs(void)
+// Sets up the upper cogs room, below the small idol's chamber: its rope, coiled.
+void scGabombaStatueInitUpperCogs(void)
 {
     fdRopeInit();
     Value3((Sint32 (*)())scGabombaStatueCoilRope,
            FIRST_ROPE,
-           ACTOR_COGS_ROPE_POST_A,
-           ACTOR_COGS_ROPE_POST_B);
+           ACTOR_UPPER_COGS_ROPE_POST_A,
+           ACTOR_UPPER_COGS_ROPE_POST_B);
 }
 
 // Which of the channel's seeds this game lays it from: the letters of the leader's name added up.
 Sint32 scGabombaStatueGetPuzzleSeed(void)
 {
-    UNIT  *leader = syUnitGet(MainRoutineStateWork.leaderActorId);
+    UNIT  *leader = gmUnitGet(MainRoutineStateWork.leaderActorId);
     Sint32 sum    = 0;
     Uint32 i;
 
@@ -2593,10 +2637,8 @@ Sint32 scGabombaStatueGetPuzzleSeed(void)
     return sum & (ARRAY_COUNT(GabombaStatueChannelSeeds) - 1);
 }
 
-void scGabombaStatueCheckOfferingClock();
-
-// Sets up the arrows room: its orb statues, its charges and the channel.
-void scGabombaStatueInitArrows(void)
+// Sets up the eyes room: its orb statues, its charges and the channel.
+void scGabombaStatueInitEyes(void)
 {
     ACTOR *leader;
     Sint32 seed;
@@ -2628,10 +2670,10 @@ void scGabombaStatueInitArrows(void)
         fdActorSetPos(ACTOR_CHARGE_D, 0, 0);
         scGabombaStatueResetClock();
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdCameraMoveToFX(leader->x.fixed, -1, leader->z.fixed, 0);
         fdMapGridCenterOnFollowedPoint();
-        syWait(1);
+        sySynch(1);
         fdScriptEnd();
     }
     if (fdScriptGetFlag(FLAG_GABOMBA_SAW_HOW_IT_WORKS)
@@ -2643,9 +2685,9 @@ void scGabombaStatueInitArrows(void)
     seed = scGabombaStatueGetPuzzleSeed();
     scGabombaStatueSetUpChannelPuzzle(
         CHANNEL_ORIGIN_COLUMN, CHANNEL_ORIGIN_ROW, GabombaStatueChannelSeeds[seed], ACTOR_BLOCK_A);
-    fdActorSetAnimation(ACTOR_ARROWS_STAKE, 5);
+    fdActorSetAnimation(ACTOR_EYES_STAKE, ANIM_MOSSY_STAKE_STANDING);
     if (MainRoutineStateWork.entrance
-        == GABOMBA_STATUE_ARROWS_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_A)
+        == GABOMBA_STATUE_EYES_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_A)
     {
         scGabombaStatueWatchTheChargesStick();
         return;
@@ -2653,16 +2695,16 @@ void scGabombaStatueInitArrows(void)
     if (!fdScriptGetFlag(FLAG_GABOMBA_SAW_HOW_IT_WORKS))
     {
         if (MainRoutineStateWork.entrance
-            == GABOMBA_STATUE_ARROWS_FROM_GABOMBA_STATUE_CHAMBER_IDOL_EAST)
+            == GABOMBA_STATUE_EYES_FROM_GABOMBA_STATUE_CHAMBER_IDOL_EAST)
             scGabombaStatueFocusEnergies();
         else if (MainRoutineStateWork.entrance
-                 == GABOMBA_STATUE_ARROWS_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_A)
+                 == GABOMBA_STATUE_EYES_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_A)
             scGabombaStatueSeeHowItWorks();
     }
     if (fdScriptGetFlag(FLAG_GABOMBA_BACK_FROM_CEREMONY))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
@@ -2676,13 +2718,13 @@ void scGabombaStatueInitArrows(void)
     }
 }
 
-// Sets up the hall of pinions; coming in from outside, Retreat leads back to it.
-void scGabombaStatueInitPinion(void)
+// Sets up the entrance hall; coming in from outside, Retreat leads back to it.
+void scGabombaStatueInitEntrance(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    if (MainRoutineStateWork.entrance == GABOMBA_STATUE_PINION_FROM_KIBOMBO_STATUE_GROUNDS)
+    if (MainRoutineStateWork.entrance == GABOMBA_STATUE_ENTRANCE_FROM_KIBOMBO_STATUE_GROUNDS)
     {
-        fdScriptSetFlag(FLAG_GABOMBA_RETREAT_TO_PINION);
+        fdScriptSetFlag(FLAG_GABOMBA_RETREAT_TO_ENTRANCE);
         fdScriptClearFlag(FLAG_GABOMBA_RETREAT_TO_IDOL);
     }
 }
@@ -2706,7 +2748,7 @@ void scGabombaStatueLoadBlockPictures(void)
     void        *buf   = scMemAllocate(PIECE_KINDS * BLOCK_PICTURE_BYTES);
     Sint32       handle;
 
-    syDecompressTaggedLZ(FieldCachedTilesA, buf);
+    syDecompressTaggedLZ(FieldChannelPieceTiles, buf);
     handle = syVRAMCacheFindFreeEntry();
     syVRAMCacheLoad(handle, PIECE_KINDS * BLOCK_PICTURE_BYTES, buf);
     state->blockTileEntry = handle;
@@ -2804,6 +2846,8 @@ enum
 Sint32 scGabombaStatueLayChannel(Sint32 seed)
 {
     SCENE_STATE     *state = &SceneStateWork;
+    // n first gathers the results of the paths laid, nonzero when one of them fails, then counts
+    // the four crossings loosened.
     Sint32           row, column, n, blueShared, redShared, crossed, tries, blocksLeft, westward;
     Sint32           piece, paths;
     PUZZLE_METATILE *metatile;
@@ -2811,7 +2855,7 @@ Sint32 scGabombaStatueLayChannel(Sint32 seed)
     state->seed = seed - 1;
 retry:
     state->seed += 1;
-    RandomSeed   = state->seed;
+    RandWork     = state->seed;
     syWordsClearEntry(state, sizeof(state->metatiles));
     state->metatiles[CHANNEL_MIDDLE_STATUE_ROW][CHANNEL_MIDDLE_STATUE_COLUMN].kind = PIECE_STOP;
     state->metatiles[CHANNEL_STATUES_ROW][CHANNEL_BLUE_STATUE_COLUMN].kind         = PIECE_STOP;
@@ -3063,17 +3107,19 @@ Uint8        GabombaStatuePathMetatilePaths[32] BSS_DATA;
 extern Sint8 GabombaStatuePathSteps[];
 extern Uint8 GabombaStatuePieceJoins[];
 
-// Lays a random path of `length` metatiles across the channel from (x0, z0) to (endX, endZ), the
-// pieces it passes joined to it, backing up a step when a metatile has no free way on. Returns 0,
-// or -1 when the distance's parity rules such a path out or the search gives up.
-Sint32       scGabombaStatueLayPath(Sint32 x0,
-                                    Sint32 z0,
+// Lays a random path of `length` metatiles across the channel from (startX, startZ), heading
+// `direction`, to (endX, endZ), which it leaves by lastHeading; the pieces it passes are joined to
+// it, and each metatile is marked with the path's bit, pathBit. It backs up a step when a metatile
+// has no free way on. Returns 0, or -1 when the distance's parity rules such a path out or the
+// search gives up.
+Sint32       scGabombaStatueLayPath(Sint32 startX,
+                                    Sint32 startZ,
                                     Sint32 endX,
                                     Sint32 endZ,
                                     Sint32 length,
                                     Sint32 direction,
-                                    Sint32 last,
-                                    Sint32 bit)
+                                    Sint32 lastHeading,
+                                    Sint32 pathBit)
 {
     Uint8 *metatiles, *kinds;
     Sint32 piece;
@@ -3082,8 +3128,8 @@ Sint32       scGabombaStatueLayPath(Sint32 x0,
     Uint8  tried;
 
     length--;
-    dz    = endZ - z0;
-    spare = length - abs(endX - x0) - abs(dz);
+    dz    = endZ - startZ;
+    spare = length - abs(endX - startX) - abs(dz);
     syWordsClearEntry(GabombaStatuePathHeadings, sizeof(GabombaStatuePathHeadings));
     syWordsClearEntry(GabombaStatuePathColumns, sizeof(GabombaStatuePathColumns));
     syWordsClearEntry(GabombaStatuePathRows, sizeof(GabombaStatuePathRows));
@@ -3092,12 +3138,12 @@ Sint32       scGabombaStatueLayPath(Sint32 x0,
     syWordsClearEntry(GabombaStatuePathMetatilePaths, sizeof(GabombaStatuePathMetatilePaths));
     if (spare & 1)
         return -1;
-    x         = x0;
+    x         = startX;
     metatiles = (Uint8 *)((PUZZLE_METATILE *)&SceneStateWork);
     one       = 1;
     step      = 0;
     attempts  = 0;
-    z         = z0;
+    z         = startZ;
     while (1)
     {
         if (++attempts > PATH_ATTEMPTS_MAX)
@@ -3119,12 +3165,12 @@ Sint32       scGabombaStatueLayPath(Sint32 x0,
         tries = 0;
         while (1)
         {
-            Uint32 value;
+            Uint32 roll;
             if (++tries <= PATH_TRIES_PER_STEP)
             {
-                value   = syRandom();
+                roll    = syRandom();
                 heading = direction;
-                if (value >= PATH_KEEP_HEADING_CHANCE)
+                if (roll >= PATH_KEEP_HEADING_CHANCE)
                     heading = syRandomBelow(4);
                 tried = GabombaStatuePathTried[step];
                 if ((tried >> heading) & one)
@@ -3143,7 +3189,7 @@ Sint32       scGabombaStatueLayPath(Sint32 x0,
                         (PUZZLE_METATILE *)(metatiles
                                             + (nextZ * CHANNEL_COLUMNS + nextX)
                                                   * sizeof(PUZZLE_METATILE));
-                    if (metatile->blocked == 0 && (used = (metatile->state >> bit) & one) == 0
+                    if (metatile->blocked == 0 && (used = (metatile->state >> pathBit) & one) == 0
                         && metatile->kind != PIECE_STOP)
                     {
                         tried                        |= one << heading;
@@ -3156,7 +3202,7 @@ Sint32       scGabombaStatueLayPath(Sint32 x0,
                                 x,
                                 z,
                                 piece,
-                                ((PUZZLE_METATILE *)(metatiles + offset))->state | one << bit);
+                                ((PUZZLE_METATILE *)(metatiles + offset))->state | one << pathBit);
                         }
                         step++;
                         x         = nextX;
@@ -3187,10 +3233,10 @@ Sint32       scGabombaStatueLayPath(Sint32 x0,
 done:
 {
     Sint32 offset = (nextZ * CHANNEL_COLUMNS + nextX) * sizeof(PUZZLE_METATILE);
-    piece =
-        scGabombaStatuePickPiece(heading, last, ((PUZZLE_METATILE *)(metatiles + offset))->kind);
+    piece         = scGabombaStatuePickPiece(
+        heading, lastHeading, ((PUZZLE_METATILE *)(metatiles + offset))->kind);
     scGabombaStatueWritePiece(
-        nextX, nextZ, piece, ((PUZZLE_METATILE *)(metatiles + offset))->state | 1 << bit);
+        nextX, nextZ, piece, ((PUZZLE_METATILE *)(metatiles + offset))->state | 1 << pathBit);
 }
     return 0;
 }
@@ -3202,40 +3248,39 @@ extern Uint8 GabombaStatueTurnedPieces[];
 // the piece already there.
 Sint32       scGabombaStatuePickPiece(Sint32 enter, Sint32 leave, Sint32 existing)
 {
-    Sint32 value = GabombaStatuePieceTable[enter * 4 + leave];
+    Sint32 piece = GabombaStatuePieceTable[enter * 4 + leave];
 
-    if (existing == PIECE_EAST_WEST && value == PIECE_NORTH_SOUTH)
-        value = PIECE_CROSSING;
-    if (existing == PIECE_NORTH_SOUTH && value == PIECE_EAST_WEST)
-        value = PIECE_CROSSING;
-    if (existing == PIECE_EAST_SOUTH && value == PIECE_WEST_NORTH)
-        value = PIECE_EAST_SOUTH_AND_WEST_NORTH;
-    if (existing == PIECE_WEST_NORTH && value == PIECE_EAST_SOUTH)
-        value = PIECE_EAST_SOUTH_AND_WEST_NORTH;
-    if (existing == PIECE_NORTH_EAST && value == PIECE_SOUTH_WEST)
-        value = PIECE_SOUTH_WEST_AND_NORTH_EAST;
-    if (existing == PIECE_SOUTH_WEST && value == PIECE_NORTH_EAST)
-        value = PIECE_SOUTH_WEST_AND_NORTH_EAST;
-    return value;
+    if (existing == PIECE_EAST_WEST && piece == PIECE_NORTH_SOUTH)
+        piece = PIECE_CROSSING;
+    if (existing == PIECE_NORTH_SOUTH && piece == PIECE_EAST_WEST)
+        piece = PIECE_CROSSING;
+    if (existing == PIECE_EAST_SOUTH && piece == PIECE_WEST_NORTH)
+        piece = PIECE_EAST_SOUTH_AND_WEST_NORTH;
+    if (existing == PIECE_WEST_NORTH && piece == PIECE_EAST_SOUTH)
+        piece = PIECE_EAST_SOUTH_AND_WEST_NORTH;
+    if (existing == PIECE_NORTH_EAST && piece == PIECE_SOUTH_WEST)
+        piece = PIECE_SOUTH_WEST_AND_NORTH_EAST;
+    if (existing == PIECE_SOUTH_WEST && piece == PIECE_NORTH_EAST)
+        piece = PIECE_SOUTH_WEST_AND_NORTH_EAST;
+    return piece;
 }
 
 // Puts piece kind, with the paths state, at channel metatile (x, z).
 void scGabombaStatueWritePiece(Sint32 x, Sint32 z, Sint32 kind, Sint32 state)
 {
-
     SceneStateWork.metatiles[z][x].kind  = kind;
     SceneStateWork.metatiles[z][x].state = state;
 }
 
 // Raises the blocks over the room, their sockets open, or sets them in place: each block's actor,
 // numbered from id, stands over its metatile while it is raised.
-void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 show)
+void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised)
 {
     SCENE_STATE *state = &SceneStateWork;
     Sint32       row;
     Sint32       column;
 
-    state->blocksRaised = show;
+    state->blocksRaised = raised;
     state->firstBlock   = id;
     for (row = 0; row < CHANNEL_ROWS; row++)
     {
@@ -3251,7 +3296,7 @@ void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 show)
                     Sint32 mapZ;
                     Sint32 kind;
 
-                    if (show != 0)
+                    if (raised != 0)
                     {
                         actor->x.fixed = FIELD_METATILE_CENTER(state->originX + column);
                         actor->z.fixed = FIELD_METATILE_CENTER(state->originZ + row);
@@ -3286,23 +3331,22 @@ void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 show)
 // Turns the block at channel metatile (x, z) a quarter turn, and returns its new piece.
 Sint32 scGabombaStatueTurnBlockPiece(Sint32 x, Sint32 z, Sint32 direction)
 {
-
     SceneStateWork.metatiles[z][x].kind =
         GabombaStatueTurnedPieces[SceneStateWork.metatiles[z][x].kind * 2 + direction];
     return SceneStateWork.metatiles[z][x].kind;
 }
 
-// A step of the Pound on the arrows room's stake: it sinks, and as it ends the blocks rise.
-void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 frame)
+// A step of the Pound on the eyes room's stake: it sinks, and as it ends the blocks rise.
+void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick)
 {
-    ACTOR *actor = fdActorGet(ACTOR_ARROWS_STAKE);
+    ACTOR *actor = fdActorGet(ACTOR_EYES_STAKE);
 
-    if (frame < POUND_LAND_TICK)
+    if (tick < POUND_LAND_TICK)
         actor->scaleY += -toFIXED(31) / 256;
     if (landed == POUND_STAGE_LANDED)
     {
         scGabombaStatueSetBlocksRaised(SceneStateWork.firstBlock, 1);
-        fdActorSelectAnimation(actor, 6);
+        fdActorSelectAnimation(actor, ANIM_MOSSY_STAKE_SUNK);
         actor->scaleY = toFIXED(1);
     }
 }
@@ -3407,14 +3451,14 @@ void scGabombaStatuePressLeftArrowPanel(void)
         {
             fdScriptPlaySound(SE_GABOMBA_STATUE_ARROW);
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             scGabombaStatueSetBlockAnimation(BLOCK_ANIM_TURN_COUNTERCLOCKWISE);
             for (i = 0; i < BLOCK_TURN_TICKS; i++)
             {
                 Sint32 *offset  = &state->blocksAngle;
 
                 *offset        -= DEGtoANG(90) / BLOCK_TURN_TICKS;
-                syWait(1);
+                sySynch(1);
             }
             scGabombaStatueTurnBlocks(0);
             fdScriptEnd();
@@ -3457,14 +3501,14 @@ void scGabombaStatuePressRightArrowPanel(void)
         {
             fdScriptPlaySound(SE_GABOMBA_STATUE_ARROW);
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             scGabombaStatueSetBlockAnimation(BLOCK_ANIM_TURN_CLOCKWISE);
             for (i = 0; i < BLOCK_TURN_TICKS; i++)
             {
                 Sint32 *offset  = &state->blocksAngle;
 
                 *offset        += DEGtoANG(90) / BLOCK_TURN_TICKS;
-                syWait(1);
+                sySynch(1);
             }
             scGabombaStatueTurnBlocks(1);
             fdScriptEnd();
@@ -3502,8 +3546,8 @@ void scGabombaStatueDrawRaisedBlocks(void)
     Sint32           affine  = 0;
     SCENE_STATE     *state   = &SceneStateWork;
     SPR_VIEW        *oam     = state->oam;
-    Sint32           scrollX = syMapStateView(RamHeapSlots->mapGrid)[0] & FIELD_PIXEL_MASK;
-    Sint32           scrollZ = syMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
+    Sint32           scrollX = fdMapStateView(RamHeapSlots->mapGrid)[0] & FIELD_PIXEL_MASK;
+    Sint32           scrollZ = fdMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
     Uint16           tile    = VramCacheEntries[state->blockTileEntry].offset >> 5;
     AFFINE_TRANSFORM effect;
     Sint32           id;
@@ -3539,7 +3583,7 @@ void scGabombaStatueDrawRaisedBlocks(void)
             *p   = (tile + (kind << 3)) | OBJ_PRIORITY(2);
             if (state->blocksAngle != 0)
             {
-                oam->affineMode = 1;
+                oam->affineMode = OAM_AFFINE_ON;
                 oam->matrix     = affine;
             }
             syOAMAddSpriteAtDepthClamped(oam, depth);
@@ -3548,7 +3592,9 @@ void scGabombaStatueDrawRaisedBlocks(void)
     }
 }
 
-// Sets up the channel puzzle on entering the room, or redraws it when returning.
+// Sets up the channel puzzle on entering the eyes room: its grid from the map's metatile (x, z),
+// laid from seed, its blocks the actors from id. Coming back, it is redrawn as the party left it.
+// Returns the seed it was laid from.
 Sint32 scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 seed, Sint32 id)
 {
     SCENE_STATE *state = &SceneStateWork;
@@ -3592,35 +3638,36 @@ enum
 // read.
 void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
 {
-    Sint16      *colp     = &charge->chargeColumn;
-    Sint32       column   = *colp;
-    Sint16      *rowp     = &charge->chargeRow;
-    Sint32       row      = *rowp;
-    Uint8       *headingp = &charge->chargeHeading;
-    Sint32       heading  = *headingp;
-    Sint32       angle    = heading * DEGtoANG(90);
-    Sint32       metatile = row * CHANNEL_COLUMNS + column;
-    SCENE_STATE *state    = &SceneStateWork;
-    Sint32       piece    = state->metatiles[row][column].kind;
-    Sint32       goal     = state->metatiles[row][column].occupied;
-    Sint32       key      = CHARGE_STEP(heading, piece);
-    Sint32       d        = step - MAPGRID_METATILE_PIXELS / 2;
-    Sint32       arc      = step * (DEGtoANG(90) / CHARGE_STEPS_PER_METATILE);
-    FIXED        s        = syMathMulFX(toFIXED(8), sySin(arc));
-    FIXED        c        = syMathMulFX(toFIXED(8), syCos(arc));
+    Sint16      *savedColumn  = &charge->chargeColumn;
+    Sint32       column       = *savedColumn;
+    Sint16      *savedRow     = &charge->chargeRow;
+    Sint32       row          = *savedRow;
+    Uint8       *savedHeading = &charge->chargeHeading;
+    Sint32       heading      = *savedHeading;
+    Sint32       angle        = heading * DEGtoANG(90);
+    Sint32       metatile     = row * CHANNEL_COLUMNS + column;
+    SCENE_STATE *state        = &SceneStateWork;
+    Sint32       piece        = state->metatiles[row][column].kind;
+    Sint32       occupied     = state->metatiles[row][column].occupied;
+    Sint32       key          = CHARGE_STEP(heading, piece);
+    Sint32       fromCenter   = step - MAPGRID_METATILE_PIXELS / 2;
+    Sint32       arc          = step * (DEGtoANG(90) / CHARGE_STEPS_PER_METATILE);
+    FIXED        sine         = syMathMulFX(toFIXED(8), sySin(arc));
+    FIXED        cosine       = syMathMulFX(toFIXED(8), syCos(arc));
     Sint32       z;
     Sint32       x;
 
     x = FIELD_METATILE_CENTER(state->originX + column);
     z = FIELD_METATILE_CENTER(state->originZ + row);
-    if (goal == BLOCK_RAISED)
+    if (occupied == BLOCK_RAISED)
     {
         heading = row = column = 0;
         if (charge->chargeState == CHARGE_RUNNING)
         {
             sySoundPlay(SE_DUST_PUFF);
             fdActorStartScript(charge, GabombaStatueChargeShrinkScript);
-            charge->chargeState = goal;
+            // BLOCK_RAISED, the same number as CHARGE_LEAVING.
+            charge->chargeState = occupied;
         }
     }
     else
@@ -3630,86 +3677,86 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
             case CHARGE_STEP(HEADING_WEST, PIECE_EAST_WEST):
             case CHARGE_STEP(HEADING_WEST, PIECE_CROSSING):
                 column--;
-                x -= toFIXED(d);
+                x -= toFIXED(fromCenter);
                 break;
             case CHARGE_STEP(HEADING_EAST, PIECE_EAST_WEST):
             case CHARGE_STEP(HEADING_EAST, PIECE_CROSSING):
                 column++;
-                x += toFIXED(d);
+                x += toFIXED(fromCenter);
                 break;
             case CHARGE_STEP(HEADING_SOUTH, PIECE_NORTH_SOUTH):
             case CHARGE_STEP(HEADING_SOUTH, PIECE_CROSSING):
                 row++;
-                z += toFIXED(d);
+                z += toFIXED(fromCenter);
                 break;
             case CHARGE_STEP(HEADING_NORTH, PIECE_NORTH_SOUTH):
             case CHARGE_STEP(HEADING_NORTH, PIECE_CROSSING):
                 row--;
-                z -= toFIXED(d);
+                z -= toFIXED(fromCenter);
                 break;
             case CHARGE_STEP(HEADING_WEST, PIECE_EAST_SOUTH):
             case CHARGE_STEP(HEADING_WEST, PIECE_EAST_SOUTH_AND_WEST_NORTH):
                 row++;
                 heading = HEADING_SOUTH;
-                x       = x - s + toFIXED(8);
-                z       = z - c + toFIXED(8);
+                x       = x - sine + toFIXED(8);
+                z       = z - cosine + toFIXED(8);
                 angle   = DEGtoANG(180) - arc;
                 break;
             case CHARGE_STEP(HEADING_NORTH, PIECE_SOUTH_WEST):
             case CHARGE_STEP(HEADING_NORTH, PIECE_SOUTH_WEST_AND_NORTH_EAST):
                 column--;
                 heading = HEADING_WEST;
-                x       = x + c - toFIXED(8);
-                z       = z - s + toFIXED(8);
-                angle   = TRIG_TURN * 3 / 4 - arc;
+                x       = x + cosine - toFIXED(8);
+                z       = z - sine + toFIXED(8);
+                angle   = DEGtoANG(270) - arc;
                 break;
             case CHARGE_STEP(HEADING_EAST, PIECE_WEST_NORTH):
             case CHARGE_STEP(HEADING_EAST, PIECE_EAST_SOUTH_AND_WEST_NORTH):
                 row--;
                 heading = HEADING_NORTH;
-                x       = x + s - toFIXED(8);
-                z       = z + c - toFIXED(8);
+                x       = x + sine - toFIXED(8);
+                z       = z + cosine - toFIXED(8);
                 angle   = -arc;
                 break;
             case CHARGE_STEP(HEADING_SOUTH, PIECE_NORTH_EAST):
             case CHARGE_STEP(HEADING_SOUTH, PIECE_SOUTH_WEST_AND_NORTH_EAST):
                 column++;
                 heading = HEADING_EAST;
-                x       = x - c + toFIXED(8);
-                z       = z + s - toFIXED(8);
+                x       = x - cosine + toFIXED(8);
+                z       = z + sine - toFIXED(8);
                 angle   = DEGtoANG(90) - arc;
                 break;
             case CHARGE_STEP(HEADING_WEST, PIECE_NORTH_EAST):
             case CHARGE_STEP(HEADING_WEST, PIECE_SOUTH_WEST_AND_NORTH_EAST):
                 row--;
                 heading = HEADING_NORTH;
-                x       = x - s + toFIXED(8);
-                z       = z + c - toFIXED(8);
+                x       = x - sine + toFIXED(8);
+                z       = z + cosine - toFIXED(8);
                 angle   = arc + DEGtoANG(180);
                 break;
             case CHARGE_STEP(HEADING_SOUTH, PIECE_WEST_NORTH):
             case CHARGE_STEP(HEADING_SOUTH, PIECE_EAST_SOUTH_AND_WEST_NORTH):
                 column--;
                 heading = HEADING_WEST;
-                x       = x + c - toFIXED(8);
-                z       = z + s - toFIXED(8);
+                x       = x + cosine - toFIXED(8);
+                z       = z + sine - toFIXED(8);
                 angle   = arc + DEGtoANG(90);
                 break;
             case CHARGE_STEP(HEADING_EAST, PIECE_SOUTH_WEST):
             case CHARGE_STEP(HEADING_EAST, PIECE_SOUTH_WEST_AND_NORTH_EAST):
                 row++;
                 heading = HEADING_SOUTH;
-                x       = x + s - toFIXED(8);
-                z       = z - c + toFIXED(8);
+                x       = x + sine - toFIXED(8);
+                z       = z - cosine + toFIXED(8);
                 angle   = arc;
                 break;
             case CHARGE_STEP(HEADING_NORTH, PIECE_EAST_SOUTH):
             case CHARGE_STEP(HEADING_NORTH, PIECE_EAST_SOUTH_AND_WEST_NORTH):
                 column++;
                 heading = HEADING_EAST;
-                x       = x - c + toFIXED(8);
-                z       = z - s + toFIXED(8);
-                angle   = arc + TRIG_TURN * 3 / 4;
+                x       = x - cosine + toFIXED(8);
+                z       = z - sine + toFIXED(8);
+                angle   = arc + DEGtoANG(270);
                 break;
             case CHARGE_STEP(HEADING_EAST, PIECE_SOCKET) : heading = row = column = 0; break;
             case CHARGE_STEP(HEADING_SOUTH, PIECE_SOCKET): heading = row = column = 0; break;
@@ -3751,9 +3798,9 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
     }
     if (step == CHARGE_STEPS_PER_METATILE - 1)
     {
-        *colp     = column;
-        *rowp     = row;
-        *headingp = heading;
+        *savedColumn  = column;
+        *savedRow     = row;
+        *savedHeading = heading;
     }
     if (charge->chargeState == CHARGE_RUNNING)
     {
@@ -3789,7 +3836,7 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
     // there.
     fdActorStartIdle();
 #endif
-    fdActorSelectAnimation(actor, 2);
+    fdActorSelectAnimation(actor, ANIM_CHARGE_RUNNING);
     id                   = second;
     actor                = fdActorGet(id++);
     actor->chargeColumn  = CHANNEL_BLUE_STATUE_COLUMN + 1;
@@ -3798,7 +3845,7 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
     actor->chargeState   = CHARGE_RUNNING;
     actor->sceneWord     = 0;
     fdActorStartIdle(actor);
-    fdActorSelectAnimation(actor, 2);
+    fdActorSelectAnimation(actor, ANIM_CHARGE_RUNNING);
     actor                = fdActorGet(id++);
     actor->chargeColumn  = CHANNEL_RED_STATUE_COLUMN - 1;
     actor->chargeRow     = CHANNEL_STATUES_ROW;
@@ -3806,7 +3853,7 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
     actor->chargeState   = CHARGE_RUNNING;
     actor->sceneWord     = 0;
     fdActorStartIdle(actor);
-    fdActorSelectAnimation(actor, 2);
+    fdActorSelectAnimation(actor, ANIM_CHARGE_RUNNING);
     actor                = fdActorGet(id);
     actor->chargeColumn  = CHANNEL_RED_STATUE_COLUMN + 1;
     actor->chargeRow     = CHANNEL_STATUES_ROW;
@@ -3814,7 +3861,7 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
     actor->chargeState   = CHARGE_RUNNING;
     actor->sceneWord     = 0;
     fdActorStartIdle(actor);
-    fdActorSelectAnimation(actor, 2);
+    fdActorSelectAnimation(actor, ANIM_CHARGE_RUNNING);
     for (tries = 0; tries < CHARGE_METATILES_MAX; tries++)
     {
         done = TRUE;
@@ -3827,12 +3874,12 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
                     done = FALSE;
                 scGabombaStatueMoveCharge(actor, tick, id);
             }
-            syWait(1);
+            sySynch(1);
         }
         if (done)
             break;
     }
-    syWait(20);
+    sySynch(20);
     result = CHARGE_ARRIVAL_NONE;
     if (check)
     {
@@ -3841,31 +3888,31 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
         Uint32 blue = 0;
         Uint32 red  = 0;
         {
-            ACTOR *r = fdActorGet(first);
-            if (r->x.fixed != 0)
-                blue = r->sceneWord;
+            ACTOR *charge = fdActorGet(first);
+            if (charge->x.fixed != 0)
+                blue = charge->sceneWord;
         }
         {
-            ACTOR *r = fdActorGet(second);
-            if (r->x.fixed != 0)
+            ACTOR *charge = fdActorGet(second);
+            if (charge->x.fixed != 0)
             {
-                Uint32 value = r->sceneWord;
-                if (blue == 0 || blue > value)
-                    blue = value;
+                Uint32 ticks = charge->sceneWord;
+                if (blue == 0 || blue > ticks)
+                    blue = ticks;
             }
         }
         {
-            ACTOR *r = fdActorGet(first + 2);
-            if (r->x.fixed != 0)
-                red = r->sceneWord;
+            ACTOR *charge = fdActorGet(first + 2);
+            if (charge->x.fixed != 0)
+                red = charge->sceneWord;
         }
         {
-            ACTOR *r = fdActorGet(first + 3);
-            if (r->x.fixed != 0)
+            ACTOR *charge = fdActorGet(first + 3);
+            if (charge->x.fixed != 0)
             {
-                Uint32 value = r->sceneWord;
-                if (red == 0 || red > value)
-                    red = value;
+                Uint32 ticks = charge->sceneWord;
+                if (red == 0 || red > ticks)
+                    red = ticks;
             }
         }
         if (blue != 0)
@@ -3900,7 +3947,7 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
 }
 
 // Finds the metatile where the circuit is broken: a block with no piece on it.
-void scGabombaStatueFindBrokenMetatile(Uint32 *x_out, Uint32 *z_out)
+void scGabombaStatueFindBrokenMetatile(Uint32 *columnOut, Uint32 *rowOut)
 {
     Uint32 z;
     Uint32 x;
@@ -3914,8 +3961,8 @@ void scGabombaStatueFindBrokenMetatile(Uint32 *x_out, Uint32 *z_out)
                 && !(z == CHANNEL_STATUES_ROW
                      && (x == CHANNEL_BLUE_STATUE_COLUMN || x == CHANNEL_RED_STATUE_COLUMN)))
             {
-                *x_out = x;
-                *z_out = z;
+                *columnOut = x;
+                *rowOut    = z;
                 return;
             }
         }
@@ -3938,16 +3985,16 @@ enum
 // back each second as it ticks.
 typedef struct CLOCK_WORK
 {
-    Uint8   *tiles;  // the digit sprite sheet
-    Uint8   *digits; // the five digit pictures, as loaded
-    Uint8    old[8];
-    Uint8    now[8];
-    Uint8    digit[8];
+    Uint8   *tiles;            // the digit sprite sheet
+    Uint8   *digits;           // the five digit pictures, as loaded
+    Uint8    timeSecondAgo[8]; // MM:SS:T a second before now
+    Uint8    timeNow[8];
+    Uint8    timeShown[8];     // the time the digit pictures show
     SPR_VIEW oam[8];
     Sint32   tileEntry;
     Sint32   timer;
     Uint8    ringing;
-    Uint8    mode;
+    Uint8    shown;
 } CLOCK_WORK;
 
 // The clock's state, kept 256 bytes into the inventory snapshot's spare room.
@@ -4010,7 +4057,9 @@ Sint32 scGabombaStatueTickClock(Sint32 time)
 void scGabombaStatueDrawClock(void)
 {
     CLOCK_WORK      *clock = CLOCK_STATE;
-    Uint8           *digit = clock->digit;
+    Uint8           *digit = clock->timeShown;
+    // First the sprite sheet of digits and the place each picture is copied to; then, below, the
+    // time a second ago and the time now, digit by digit.
     Uint8           *old   = clock->tiles;
     Uint8           *now   = clock->digits;
     Uint32           tile  = VramCacheEntries[clock->tileEntry].offset >> 5;
@@ -4025,9 +4074,8 @@ void scGabombaStatueDrawClock(void)
     // shrunk out of sight (scGabombaStatueTickClock); the ones that differ from the time a second
     // before are the ones that shrink.
     scGabombaStatueFormatClock(*timer + TICKS_PER_SECOND - 10, digit);
-    scGabombaStatueFormatClock(*timer + TICKS_PER_SECOND, clock->old);
-    scGabombaStatueFormatClock(*timer, clock->now);
-    // old and now walk the sprite sheet and the pictures here, the digit lists below.
+    scGabombaStatueFormatClock(*timer + TICKS_PER_SECOND, clock->timeSecondAgo);
+    scGabombaStatueFormatClock(*timer, clock->timeNow);
     for (i = 0; i < CLOCK_SHOWN_PICTURES; i++)
     {
         syWordsCopyEntry(now,
@@ -4046,15 +4094,15 @@ void scGabombaStatueDrawClock(void)
     effect.scaleX = scale;
     effect.scaleY = scale;
     scaled        = syOAMMatrixAllocateFromTransform(&effect);
-    old           = clock->old;
-    now           = clock->now;
+    old           = clock->timeSecondAgo;
+    now           = clock->timeNow;
     for (i = 0; i < CLOCK_SHOWN_PICTURES; i++, tile += 2, oam++)
     {
         p               = (Uint32 *)oam;
         *p++            = 0;
         *p++            = OBJ_X(i * 16) | OBJ_SIZE_8X16;
         *p              = tile | OBJ_PRIORITY(1);
-        oam->affineMode = 3;
+        oam->affineMode = OAM_AFFINE_DOUBLE_SIZE;
         if (*old++ != *now++ || i == 2)
             oam->matrix = scaled;
         else
@@ -4085,7 +4133,7 @@ void scGabombaStatueCountDown(void)
 }
 
 // Starts the clock at one minute, shown or hidden.
-void scGabombaStatueStartClock(Sint32 mode)
+void scGabombaStatueStartClock(Sint32 shown)
 {
     CLOCK_WORK *clock = CLOCK_STATE;
     Uint8      *tiles;
@@ -4102,8 +4150,8 @@ void scGabombaStatueStartClock(Sint32 mode)
     clock->digits    = tiles + CLOCK_SHEET_PICTURES * CLOCK_PICTURE_BYTES;
     clock->tileEntry = syVRAMCacheFindFreeEntry();
     mnVRAMLoad(clock->tileEntry, CLOCK_SHOWN_PICTURES * CLOCK_PICTURE_BYTES, NULL);
-    clock->mode = mode;
-    if (mode)
+    clock->shown = shown;
+    if (shown)
         sySetTickEvent(scGabombaStatueCountDownShowingClock, EVENT_PASS_TICK);
     else
         sySetTickEvent(scGabombaStatueCountDown, EVENT_PASS_TICK);
@@ -4114,10 +4162,10 @@ void scGabombaStatueStopClock(void)
 {
     CLOCK_WORK *clock = CLOCK_STATE;
 
-    if (clock->mode)
-        syFieldCloseEvent(scGabombaStatueCountDownShowingClock);
+    if (clock->shown)
+        scFieldCloseEvent(scGabombaStatueCountDownShowingClock);
     else
-        syFieldCloseEvent(scGabombaStatueCountDown);
+        scFieldCloseEvent(scGabombaStatueCountDown);
 }
 
 // Starts the clock counting down from a minute.
@@ -4125,7 +4173,7 @@ void scGabombaStatueRestartClock(void)
 {
     CLOCK_WORK *clock = CLOCK_STATE;
 
-    if (clock->mode)
+    if (clock->shown)
         sySetTickEvent(scGabombaStatueCountDownShowingClock, EVENT_PASS_TICK);
     else
         sySetTickEvent(scGabombaStatueCountDown, EVENT_PASS_TICK);
@@ -4164,10 +4212,8 @@ void scGabombaStatuePlaceSwitchActors(const Uint16 *entry)
 }
 
 // Finds the current target's table row and shrinks it.
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
-
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
@@ -4255,18 +4301,18 @@ LATE_DATA const Sint32 *FieldEffectDurationScripts[] = {
 LATE_DATA Sint32 GabombaStatueCogDirection = 0;
 
 LATE_DATA Uint32 GabombaStatueLeaderFocusScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 184),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
 LATE_DATA Uint32 GabombaStatueJennaFocusScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(488, 0, 176),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(1),
@@ -4274,10 +4320,10 @@ LATE_DATA Uint32 GabombaStatueJennaFocusScript[] = {
 };
 
 LATE_DATA Uint32 GabombaStatuePiersFocusScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(456, 0, 176),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(1),
@@ -4285,10 +4331,10 @@ LATE_DATA Uint32 GabombaStatuePiersFocusScript[] = {
 };
 
 LATE_DATA Uint32 GabombaStatueKradenFocusScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(464, 0, 208),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_SET(SW_FACING, FACING_SOUTH_SOUTHWEST),
     SC_WAIT(1),
@@ -4296,12 +4342,12 @@ LATE_DATA Uint32 GabombaStatueKradenFocusScript[] = {
 };
 
 LATE_DATA Uint32 GabombaStatueKradenPointsScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(432, 0, 286),
     SC_SYNC,
     SC_MOVE(432, 0, 312),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_SET(SW_FACING, FACING_SOUTH_SOUTHEAST),
     SC_WAIT(1),
@@ -4309,15 +4355,18 @@ LATE_DATA Uint32 GabombaStatueKradenPointsScript[] = {
 };
 
 LATE_DATA Uint32 GabombaStatueLookAtChannelScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(348, 0, 312),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),
     SC_END,
 };
 
+// The party looking about as the charges run, each turning between north and north-east (or
+// north-west) by scGabombaStatueLookAround: the timer and user words are where the actor keeps
+// lookFacing and lookOtherFacing.
 LATE_DATA Sint32 GabombaStatueLookNorthAndEastScript[] = {
     SC_SET(SW_TIMER, FACING_NORTH),
     SC_SET(SW_USER_VALUE, FACING_NORTHEAST),
@@ -4333,12 +4382,12 @@ LATE_DATA Sint32 GabombaStatueLookNorthAndWestScript[] = {
 };
 
 LATE_DATA Uint32 GabombaStatueJennaWatchesScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 308),
     SC_SYNC,
     SC_MOVE(440, 0, 312),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(1),
@@ -4346,12 +4395,12 @@ LATE_DATA Uint32 GabombaStatueJennaWatchesScript[] = {
 };
 
 LATE_DATA Uint32 GabombaStatueAkafubuComesUpScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 308),
     SC_SYNC,
     SC_MOVE(460, 0, 312),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_SET(SW_FACING, FACING_SOUTH_SOUTHWEST),
     SC_WAIT(1),
@@ -4360,10 +4409,13 @@ LATE_DATA Uint32 GabombaStatueAkafubuComesUpScript[] = {
 
 // The stakes beside the flashing cog: actor, its look, and the flag Pounding it sets.
 LATE_DATA Sint16 GabombaStatueStakes[] = {
-    ACTOR_FIRST_STAKE, STAKE_MOSSY_STONE, FLAG_GABOMBA_FIRST_STAKE_POUNDED, ACTOR_SECOND_STAKE, STAKE_MOSSY_STONE, FLAG_GABOMBA_SECOND_STAKE_POUNDED, -1, 0,
+    ACTOR_FIRST_STAKE, STAKE_MOSSY_STONE, FLAG_GABOMBA_FIRST_STAKE_POUNDED,
+    ACTOR_SECOND_STAKE, STAKE_MOSSY_STONE, FLAG_GABOMBA_SECOND_STAKE_POUNDED,
+    -1, 0,
 };
 
-// The random seeds a game's channel is laid from, one picked by the leader's name (scGabombaStatueGetPuzzleSeed).
+// The random seeds a game's channel is laid from, one picked by the leader's name
+// (scGabombaStatueGetPuzzleSeed).
 LATE_DATA Uint32 GabombaStatueChannelSeeds[] = {
     36, 122, 201, 312, 431, 504,
     619, 712, 823, 908, 1054, 1121,
@@ -4375,82 +4427,132 @@ LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatuePinionExitRegions[] = {
-    {784, 16, 80, 800, 32, 96, CONDITION_ALWAYS, GABOMBA_STATUE_PINION_TO_KIBOMBO_STATUE_GROUNDS},
-    {80, 48, 368, 96, 64, 384, CONDITION_ALWAYS, GABOMBA_STATUE_PINION_TO_GABOMBA_STATUE_BONE_ARMLET_CHEST},
+LATE_DATA SCENE_REGION GabombaStatueEntranceExitRegions[] = {
+    {784, 16, 80, 800, 32, 96, CONDITION_ALWAYS, GABOMBA_STATUE_ENTRANCE_TO_KIBOMBO_STATUE_GROUNDS},
+    {80, 48, 368, 96, 64, 384, CONDITION_ALWAYS,
+     GABOMBA_STATUE_ENTRANCE_TO_GABOMBA_STATUE_CORRIDORS},
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueBoneArmletChestExitRegions[] = {
-    {464, 16, 240, 480, 32, 256, CONDITION_ALWAYS, GABOMBA_STATUE_BONE_ARMLET_CHEST_TO_GABOMBA_STATUE_ELIXIR_CHEST},
+LATE_DATA SCENE_REGION GabombaStatueCorridorsExitRegions[] = {
+    {464, 16, 240, 480, 32, 256, CONDITION_ALWAYS,
+     GABOMBA_STATUE_CORRIDORS_TO_GABOMBA_STATUE_LOWER_COGS},
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueElixirChestExitRegions[] = {
-    {528, 16, 64, 544, 32, 80, CONDITION_ALWAYS, GABOMBA_STATUE_ELIXIR_CHEST_TO_GABOMBA_STATUE_STEEL_NORTHEAST},
-    {96, 16, 160, 112, 32, 176, CONDITION_ALWAYS, GABOMBA_STATUE_ELIXIR_CHEST_TO_GABOMBA_STATUE_STEEL_WEST},
-    {672, 16, 160, 688, 32, 176, CONDITION_ALWAYS, GABOMBA_STATUE_ELIXIR_CHEST_TO_GABOMBA_STATUE_STEEL_EAST},
+LATE_DATA SCENE_REGION GabombaStatueLowerCogsExitRegions[] = {
+    {528, 16, 64, 544, 32, 80, CONDITION_ALWAYS,
+     GABOMBA_STATUE_LOWER_COGS_TO_GABOMBA_STATUE_STEEL_NORTHEAST},
+    {96, 16, 160, 112, 32, 176, CONDITION_ALWAYS,
+     GABOMBA_STATUE_LOWER_COGS_TO_GABOMBA_STATUE_STEEL_WEST},
+    {672, 16, 160, 688, 32, 176, CONDITION_ALWAYS,
+     GABOMBA_STATUE_LOWER_COGS_TO_GABOMBA_STATUE_STEEL_EAST},
     {SCENE_TABLE_END},
 };
 
 LATE_DATA SCENE_REGION GabombaStatueSteelExitRegions[] = {
-    {384, 16, 112, 400, 32, 128, CONDITION_ALWAYS, GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_NORTHWEST},
-    {96, 16, 144, 112, 32, 160, CONDITION_ALWAYS, GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_WEST},
-    {672, 16, 144, 688, 32, 160, CONDITION_ALWAYS, GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_EAST},
+    {384, 16, 112, 400, 32, 128, CONDITION_ALWAYS,
+     GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_NORTHWEST},
+    {96, 16, 144, 112, 32, 160, CONDITION_ALWAYS,
+     GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_WEST},
+    {672, 16, 144, 688, 32, 160, CONDITION_ALWAYS,
+     GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_EAST},
     {SCENE_TABLE_END},
 };
 
 LATE_DATA SCENE_REGION GabombaStatueMouseExitRegions[] = {
-    {432, 16, 448, 448, 32, 464, CONDITION_ALWAYS, GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_COGS},
+    {432, 16, 448, 448, 32, 464, CONDITION_ALWAYS,
+     GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_UPPER_COGS},
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueCogsExitRegions[] = {
-    {304, 16, 144, 320, 32, 160, CONDITION_ALWAYS, GABOMBA_STATUE_COGS_TO_GABOMBA_STATUE_CHAMBER_IDOL},
+LATE_DATA SCENE_REGION GabombaStatueUpperCogsExitRegions[] = {
+    {304, 16, 144, 320, 32, 160, CONDITION_ALWAYS,
+     GABOMBA_STATUE_UPPER_COGS_TO_GABOMBA_STATUE_CHAMBER_IDOL},
     {SCENE_TABLE_END},
 };
 
 LATE_DATA Uint32 SceneExits[] = {
-    SCENE_EXITS(GabombaStatuePinion),
-    SCENE_EXIT_UNLESS(GABOMBA_STATUE_PINION_TO_KIBOMBO_STATUE_GROUNDS, KibomboStatueGrounds, KIBOMBO_STATUE_GROUNDS_FROM_GABOMBA_STATUE_PINION, FLAG_KIBOMBO_AT_CEREMONY),
-    SCENE_EXIT_UNLESS(GABOMBA_STATUE_PINION_TO_KIBOMBO_STATUE_GROUNDS, KibomboStatueGroundsCeremony, KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_PINION, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GABOMBA_STATUE_PINION_TO_GABOMBA_STATUE_BONE_ARMLET_CHEST, GabombaStatueBoneArmletChest, GABOMBA_STATUE_BONE_ARMLET_CHEST_FROM_GABOMBA_STATUE_PINION, EXIT_FLAG_NONE),
-    SCENE_EXITS(GabombaStatueBoneArmletChest),
-    SCENE_EXIT(GABOMBA_STATUE_BONE_ARMLET_CHEST_TO_GABOMBA_STATUE_PINION, GabombaStatuePinion, GABOMBA_STATUE_PINION_FROM_GABOMBA_STATUE_BONE_ARMLET_CHEST),
-    SCENE_EXIT(GABOMBA_STATUE_BONE_ARMLET_CHEST_TO_GABOMBA_STATUE_ELIXIR_CHEST, GabombaStatueElixirChest, GABOMBA_STATUE_ELIXIR_CHEST_FROM_GABOMBA_STATUE_BONE_ARMLET_CHEST),
-    SCENE_EXITS(GabombaStatueElixirChest),
-    SCENE_EXIT(GABOMBA_STATUE_ELIXIR_CHEST_TO_GABOMBA_STATUE_BONE_ARMLET_CHEST, GabombaStatueBoneArmletChest, GABOMBA_STATUE_BONE_ARMLET_CHEST_FROM_GABOMBA_STATUE_ELIXIR_CHEST),
-    SCENE_EXIT(GABOMBA_STATUE_ELIXIR_CHEST_TO_GABOMBA_STATUE_STEEL_NORTHEAST, GabombaStatueSteel, GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_ELIXIR_CHEST_NORTHEAST),
-    SCENE_EXIT(GABOMBA_STATUE_ELIXIR_CHEST_TO_GABOMBA_STATUE_STEEL_WEST, GabombaStatueSteel, GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_ELIXIR_CHEST_WEST),
-    SCENE_EXIT(GABOMBA_STATUE_ELIXIR_CHEST_TO_GABOMBA_STATUE_STEEL_EAST, GabombaStatueSteel, GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_ELIXIR_CHEST_EAST),
+    SCENE_EXITS(GabombaStatueEntrance),
+    SCENE_EXIT_UNLESS(GABOMBA_STATUE_ENTRANCE_TO_KIBOMBO_STATUE_GROUNDS, KibomboStatueGrounds,
+                      KIBOMBO_STATUE_GROUNDS_FROM_GABOMBA_STATUE_ENTRANCE,
+                      FLAG_KIBOMBO_AT_CEREMONY),
+    SCENE_EXIT_UNLESS(GABOMBA_STATUE_ENTRANCE_TO_KIBOMBO_STATUE_GROUNDS,
+                      KibomboStatueGroundsCeremony,
+                      KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GABOMBA_STATUE_ENTRANCE_TO_GABOMBA_STATUE_CORRIDORS, GabombaStatueCorridors,
+                      GABOMBA_STATUE_CORRIDORS_FROM_GABOMBA_STATUE_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXITS(GabombaStatueCorridors),
+    SCENE_EXIT(GABOMBA_STATUE_CORRIDORS_TO_GABOMBA_STATUE_ENTRANCE, GabombaStatueEntrance,
+               GABOMBA_STATUE_ENTRANCE_FROM_GABOMBA_STATUE_CORRIDORS),
+    SCENE_EXIT(GABOMBA_STATUE_CORRIDORS_TO_GABOMBA_STATUE_LOWER_COGS, GabombaStatueLowerCogs,
+               GABOMBA_STATUE_LOWER_COGS_FROM_GABOMBA_STATUE_CORRIDORS),
+    SCENE_EXITS(GabombaStatueLowerCogs),
+    SCENE_EXIT(GABOMBA_STATUE_LOWER_COGS_TO_GABOMBA_STATUE_CORRIDORS, GabombaStatueCorridors,
+               GABOMBA_STATUE_CORRIDORS_FROM_GABOMBA_STATUE_LOWER_COGS),
+    SCENE_EXIT(GABOMBA_STATUE_LOWER_COGS_TO_GABOMBA_STATUE_STEEL_NORTHEAST, GabombaStatueSteel,
+               GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_LOWER_COGS_NORTHEAST),
+    SCENE_EXIT(GABOMBA_STATUE_LOWER_COGS_TO_GABOMBA_STATUE_STEEL_WEST, GabombaStatueSteel,
+               GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_LOWER_COGS_WEST),
+    SCENE_EXIT(GABOMBA_STATUE_LOWER_COGS_TO_GABOMBA_STATUE_STEEL_EAST, GabombaStatueSteel,
+               GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_LOWER_COGS_EAST),
     SCENE_EXITS(GabombaStatueSteel),
-    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_ELIXIR_CHEST_NORTHEAST, GabombaStatueElixirChest, GABOMBA_STATUE_ELIXIR_CHEST_FROM_GABOMBA_STATUE_STEEL_NORTHEAST),
-    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_ELIXIR_CHEST_WEST, GabombaStatueElixirChest, GABOMBA_STATUE_ELIXIR_CHEST_FROM_GABOMBA_STATUE_STEEL_WEST),
-    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_ELIXIR_CHEST_EAST, GabombaStatueElixirChest, GABOMBA_STATUE_ELIXIR_CHEST_FROM_GABOMBA_STATUE_STEEL_EAST),
-    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_NORTHWEST, GabombaStatueMouse, GABOMBA_STATUE_MOUSE_FROM_GABOMBA_STATUE_STEEL_NORTHWEST),
-    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_WEST, GabombaStatueMouse, GABOMBA_STATUE_MOUSE_FROM_GABOMBA_STATUE_STEEL_WEST),
-    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_EAST, GabombaStatueMouse, GABOMBA_STATUE_MOUSE_FROM_GABOMBA_STATUE_STEEL_EAST),
+    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_LOWER_COGS_NORTHEAST, GabombaStatueLowerCogs,
+               GABOMBA_STATUE_LOWER_COGS_FROM_GABOMBA_STATUE_STEEL_NORTHEAST),
+    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_LOWER_COGS_WEST, GabombaStatueLowerCogs,
+               GABOMBA_STATUE_LOWER_COGS_FROM_GABOMBA_STATUE_STEEL_WEST),
+    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_LOWER_COGS_EAST, GabombaStatueLowerCogs,
+               GABOMBA_STATUE_LOWER_COGS_FROM_GABOMBA_STATUE_STEEL_EAST),
+    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_NORTHWEST, GabombaStatueMouse,
+               GABOMBA_STATUE_MOUSE_FROM_GABOMBA_STATUE_STEEL_NORTHWEST),
+    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_WEST, GabombaStatueMouse,
+               GABOMBA_STATUE_MOUSE_FROM_GABOMBA_STATUE_STEEL_WEST),
+    SCENE_EXIT(GABOMBA_STATUE_STEEL_TO_GABOMBA_STATUE_MOUSE_EAST, GabombaStatueMouse,
+               GABOMBA_STATUE_MOUSE_FROM_GABOMBA_STATUE_STEEL_EAST),
     SCENE_EXITS(GabombaStatueMouse),
-    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_NORTHWEST, GabombaStatueSteel, GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_NORTHWEST),
-    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_WEST, GabombaStatueSteel, GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_WEST),
-    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_EAST, GabombaStatueSteel, GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_EAST),
-    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_COGS, GabombaStatueCogs, GABOMBA_STATUE_COGS_FROM_GABOMBA_STATUE_MOUSE),
-    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_A, GabombaStatueSteel, GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_SOUTHEAST_A),
-    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_B, GabombaStatueSteel, GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_SOUTHEAST_B),
-    SCENE_EXITS(GabombaStatueCogs),
-    SCENE_EXIT(GABOMBA_STATUE_COGS_TO_GABOMBA_STATUE_MOUSE, GabombaStatueMouse, GABOMBA_STATUE_MOUSE_FROM_GABOMBA_STATUE_COGS),
-    SCENE_EXIT(GABOMBA_STATUE_COGS_TO_GABOMBA_STATUE_CHAMBER_IDOL, GabombaStatueChamberIdol, GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_COGS),
-    SCENE_EXITS(GabombaStatueArrows),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_CHAMBER_IDOL_EAST, GabombaStatueChamberIdol, GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_ARROWS_EAST),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_A_A, GabombaStatueFace, GABOMBA_STATUE_FACE_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_A),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_B, GabombaStatueFace, GABOMBA_STATUE_FACE_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_B),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B, KibomboStatueGroundsCeremony, KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_ARROWS_NORTH_B),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH, KibomboStatueGroundsCeremony, KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_ARROWS_SOUTH),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_C, KibomboStatueGroundsCeremony, KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_CHAMBER_IDOL_NORTH),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_D, KibomboStatueGroundsCeremony, KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_ARROWS_NORTH_D),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E, KibomboStatueGroundsCeremony, KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_ARROWS_NORTH_E),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_A_B, GabombaStatueFace, GABOMBA_STATUE_FACE_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_A),
-    SCENE_EXIT(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST, GabombaStatueChamberIdol, GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_ARROWS_WEST),
+    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_NORTHWEST, GabombaStatueSteel,
+               GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_NORTHWEST),
+    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_WEST, GabombaStatueSteel,
+               GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_WEST),
+    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_EAST, GabombaStatueSteel,
+               GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_EAST),
+    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_UPPER_COGS, GabombaStatueUpperCogs,
+               GABOMBA_STATUE_UPPER_COGS_FROM_GABOMBA_STATUE_MOUSE),
+    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_A, GabombaStatueSteel,
+               GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_SOUTHEAST_A),
+    SCENE_EXIT(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_B, GabombaStatueSteel,
+               GABOMBA_STATUE_STEEL_FROM_GABOMBA_STATUE_MOUSE_SOUTHEAST_B),
+    SCENE_EXITS(GabombaStatueUpperCogs),
+    SCENE_EXIT(GABOMBA_STATUE_UPPER_COGS_TO_GABOMBA_STATUE_MOUSE, GabombaStatueMouse,
+               GABOMBA_STATUE_MOUSE_FROM_GABOMBA_STATUE_UPPER_COGS),
+    SCENE_EXIT(GABOMBA_STATUE_UPPER_COGS_TO_GABOMBA_STATUE_CHAMBER_IDOL, GabombaStatueChamberIdol,
+               GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_UPPER_COGS),
+    SCENE_EXITS(GabombaStatueEyes),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_EAST, GabombaStatueChamberIdol,
+               GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_EYES_EAST),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_A, GabombaStatueFace,
+               GABOMBA_STATUE_FACE_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_A),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_B, GabombaStatueFace,
+               GABOMBA_STATUE_FACE_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_B),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B,
+               KibomboStatueGroundsCeremony,
+               KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_B),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH,
+               KibomboStatueGroundsCeremony,
+               KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_SOUTH),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_C,
+               KibomboStatueGroundsCeremony,
+               KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_CHAMBER_IDOL_NORTH),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_D,
+               KibomboStatueGroundsCeremony,
+               KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_D),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E,
+               KibomboStatueGroundsCeremony,
+               KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_E),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_B, GabombaStatueFace,
+               GABOMBA_STATUE_FACE_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_A),
+    SCENE_EXIT(GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST, GabombaStatueChamberIdol,
+               GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_EYES_WEST),
     SCENE_EXITS_END,
 };
 
@@ -4464,111 +4566,258 @@ LATE_DATA Sint32 GabombaStatueTurnToothScript[] = {
     SC_END,
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueBoneArmletChestActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 472, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
+LATE_DATA ACTOR_PLACE GabombaStatueCorridorsActorPlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    472, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueElixirChestActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 88, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)GabombaStatueTurnToothScript, 328, 0, 88, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 536, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 488, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 488, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 72, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 72, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 168, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 248, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 248, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 520, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 552, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 88, FACING_WEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 200, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 216, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 552, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 456, 0, 488, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, (Sint32)GabombaStatueFlashCogScript, 360, 0, 488, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 352, 0, 168, FACING_WEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 400, 0, 168, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 680, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+LATE_DATA ACTOR_PLACE GabombaStatueLowerCogsActorPlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    296, 0, 88, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)GabombaStatueTurnToothScript,
+                    328, 0, 88, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    536, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    488, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    328, 0, 488, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 488, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 72, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    488, 0, 72, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    248, 0, 168, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    264, 0, 248, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    520, 0, 248, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    360, 0, 520, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 552, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    344, 0, 88, FACING_WEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    296, 0, 200, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    520, 0, 216, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    360, 0, 552, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    456, 0, 488, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, (Sint32)GabombaStatueFlashCogScript,
+                    360, 0, 488, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    352, 0, 168, FACING_WEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    400, 0, 168, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    104, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    680, 0, 168, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     {SCENE_TABLE_END},
 };
 
 LATE_DATA ACTOR_PLACE GabombaStatueSteelActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 56, 0, 168, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 152, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 200, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 120, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 216, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 632, 0, 152, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 728, 0, 264, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 56, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 168, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 248, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 168, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 712, 0, 200, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 88, 0, 184, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 264, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 296, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 664, 0, 168, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 664, 0, 248, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 216, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 248, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 632, 0, 216, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 136, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 472, 0, 248, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_STEEL), MOVEMENT_TYPE_STAND, 504, 0, 216, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    56, 0, 168, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    152, 0, 152, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    136, 0, 200, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    344, 0, 120, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    488, 0, 216, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    632, 0, 152, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    728, 0, 264, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    56, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    248, 0, 168, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    264, 0, 248, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    488, 0, 168, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    712, 0, 200, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    88, 0, 184, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    104, 0, 264, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    408, 0, 296, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    664, 0, 168, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    664, 0, 248, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    152, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    296, 0, 216, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    360, 0, 248, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    632, 0, 216, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    424, 0, 136, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    472, 0, 248, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    424, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    376, 0, 200, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_STEEL), MOVEMENT_TYPE_STAND,
+                    504, 0, 216, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 LATE_DATA ACTOR_PLACE GabombaStatueMouseActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 56, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 40, 0, 184, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 168, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 120, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 152, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 184, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 440, 0, 184, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 136, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 136, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 312, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 408, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 680, 0, 232, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 728, 0, 248, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 152, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 184, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 440, 0, 136, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 376, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 424, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 168, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 680, 0, 264, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 200, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 168, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 328, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 712, 0, 200, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 248, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 200, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 568, 0, 216, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 456, 0, 216, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 216, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_MOUSE, FLAG_GABOMBA_MOUSE_SEEN, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    56, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    40, 0, 184, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    136, 0, 168, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    312, 0, 120, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    360, 0, 152, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    360, 0, 184, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    440, 0, 184, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    488, 0, 136, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    520, 0, 136, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    344, 0, 312, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    328, 0, 408, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    680, 0, 232, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    728, 0, 248, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    72, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    312, 0, 152, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 184, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    440, 0, 136, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    328, 0, 376, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 424, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    648, 0, 168, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    680, 0, 264, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    200, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    312, 0, 200, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    520, 0, 168, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    376, 0, 328, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    712, 0, 200, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    120, 0, 248, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    152, 0, 200, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BLUE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    568, 0, 216, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    456, 0, 216, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    488, 0, 216, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_MOUSE, FLAG_GABOMBA_MOUSE_SEEN, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueCogsActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 296, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 416, 0, 216, FACING_WEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 464, 0, 216, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+LATE_DATA ACTOR_PLACE GabombaStatueUpperCogsActorPlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    312, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    360, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_RED_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    360, 0, 296, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    416, 0, 216, FACING_WEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    464, 0, 216, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     {SCENE_TABLE_END},
 };
 
@@ -4577,36 +4826,65 @@ LATE_DATA Sint32 GabombaStatueChargeScript[] = {
     SC_END,
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueArrowsActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_CARVED_FACE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ORB_PEDESTAL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 296, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ORB_PEDESTAL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 456, 0, 296, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ENERGY_CHARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ENERGY_CHARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ENERGY_CHARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ENERGY_CHARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_AKAFUBU, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 430, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+LATE_DATA ACTOR_PLACE GabombaStatueEyesActorPlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_CARVED_FACE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ORB_PEDESTAL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    328, 0, 296, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ORB_PEDESTAL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    456, 0, 296, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ENERGY_CHARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ENERGY_CHARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ENERGY_CHARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ENERGY_CHARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_CHANNEL_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 8, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_AKAFUBU, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 430, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatuePinionActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 616, 0, 288, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 616, 0, 336, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 392, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 128, 0, 456, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 456, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+LATE_DATA ACTOR_PLACE GabombaStatueEntranceActorPlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    616, 0, 288, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    616, 0, 336, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 392, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    128, 0, 456, FACING_EAST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    176, 0, 456, FACING_WEST, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     {SCENE_TABLE_END},
 };
 
@@ -4614,7 +4892,8 @@ LATE_DATA ACTOR_PLACE GabombaStatuePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// How the tooth the first rope is tied to rocks as the rope pulls taut, a step of its turn each tick.
+// How the tooth the first rope is tied to rocks as the rope pulls taut, a step of its turn each
+// tick.
 LATE_DATA Sint8 GabombaStatueRopeStopSteps[] = {
     1, 1, 1, 0, 0, 0, -1, -1,
     -1, 0, 0, 0, 1, 1, 0, 0,
@@ -4622,94 +4901,151 @@ LATE_DATA Sint8 GabombaStatueRopeStopSteps[] = {
     0, 0, 0, 0,
 };
 
-LATE_DATA CUE GabombaStatueBoneArmletChestCues[] = {
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownBoneArmletChestLadder)},
+LATE_DATA CUE GabombaStatueCorridorsCues[] = {
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownCorridorsLadder)},
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueElixirChestCues[] = {
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownElixirChestLadder)},
-    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP, CONDITION_ALWAYS, SCRIPT_REF(GabombaStatueElixirPinionsCarryLeaderSouth)},
-    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK, CONDITION_ALWAYS, SCRIPT_REF(GabombaStatueElixirPinionsCarryLeaderNorth)},
-    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_FIRST_ROPE_POST_A, FLAG_GABOMBA_FIRST_ROPE_TIED, SCRIPT_REF(scGabombaStatueLashRope)},
+LATE_DATA CUE GabombaStatueLowerCogsCues[] = {
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownLowerCogsLadder)},
+    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueLowerCogsPinionsCarryLeaderSouth)},
+    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueLowerCogsPinionsCarryLeaderNorth)},
+    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_FIRST_ROPE_POST_A, FLAG_GABOMBA_FIRST_ROPE_TIED,
+     SCRIPT_REF(scGabombaStatueLashRope)},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_SECOND_ROPE_POST_A, FLAG_GABOMBA_SECOND_ROPE_TIED, 0},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_FIRST_STAKE, FLAG_GABOMBA_FIRST_STAKE_POUNDED, SCRIPT_REF(scGabombaStatuePoundStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_SECOND_STAKE, FLAG_GABOMBA_SECOND_STAKE_POUNDED, SCRIPT_REF(scGabombaStatuePoundStake)},
-    {CUE_RAISED, RAISED_COGS_TURN_BACK, FLAG_GABOMBA_COGS_TURNED_BACK, SCRIPT_REF(scGabombaStatueCogsTurnBack)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_FIRST_STAKE,
+     FLAG_GABOMBA_FIRST_STAKE_POUNDED, SCRIPT_REF(scGabombaStatuePoundStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_SECOND_STAKE,
+     FLAG_GABOMBA_SECOND_STAKE_POUNDED, SCRIPT_REF(scGabombaStatuePoundStake)},
+    {CUE_RAISED, RAISED_COGS_TURN_BACK, FLAG_GABOMBA_COGS_TURNED_BACK,
+     SCRIPT_REF(scGabombaStatueCogsTurnBack)},
     {CUE_TABLE_END},
 };
 
 LATE_DATA CUE GabombaStatueSteelCues[] = {
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownSteelNortheastLadder)},
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_SECOND_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownSteelWestLadder)},
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_THIRD_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownSteelEastLadder)},
-    {CUE_STEP, METATILE_BEHAVIOR_GREEN_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueTurnWithCog)},
-    {CUE_STEP, METATILE_BEHAVIOR_BLUE_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideBlueCog)},
-    {CUE_STEP, METATILE_BEHAVIOR_RED_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideSlidingCog)},
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownSteelNortheastLadder)},
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_SECOND_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownSteelWestLadder)},
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_THIRD_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownSteelEastLadder)},
+    {CUE_STEP, METATILE_BEHAVIOR_GREEN_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueTurnWithCog)},
+    {CUE_STEP, METATILE_BEHAVIOR_BLUE_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueRideBlueCog)},
+    {CUE_STEP, METATILE_BEHAVIOR_RED_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueRideSlidingCog)},
     {CUE_STEP, METATILE_BEHAVIOR_ROLLER, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideRoller)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_STEEL_ROPE_POST_A, FLAG_GABOMBA_FIRST_ROPE_TIED, 0},
-    {CUE_TALK, ACTOR_STEEL, IF_FLAG_SET(FLAG_LANDED_BESIDE_STEEL), SCRIPT_REF(scGabombaStatueFightSteel)},
+    {CUE_TALK, ACTOR_STEEL, IF_FLAG_SET(FLAG_LANDED_BESIDE_STEEL),
+     SCRIPT_REF(scGabombaStatueFightSteel)},
     {CUE_TABLE_END},
 };
 
 LATE_DATA CUE GabombaStatueMouseCues[] = {
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownMouseNorthLadder)},
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_SECOND_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownMouseWestLadder)},
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_THIRD_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownMouseEastLadder)},
-    {CUE_STEP, METATILE_BEHAVIOR_GREEN_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueTurnWithCog)},
-    {CUE_STEP, METATILE_BEHAVIOR_BLUE_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideBlueCog)},
-    {CUE_STEP, METATILE_BEHAVIOR_RED_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideSlidingCog)},
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownMouseNorthLadder)},
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_SECOND_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownMouseWestLadder)},
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_THIRD_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownMouseEastLadder)},
+    {CUE_STEP, METATILE_BEHAVIOR_GREEN_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueTurnWithCog)},
+    {CUE_STEP, METATILE_BEHAVIOR_BLUE_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueRideBlueCog)},
+    {CUE_STEP, METATILE_BEHAVIOR_RED_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueRideSlidingCog)},
     {CUE_STEP, METATILE_BEHAVIOR_ROLLER, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideRoller)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
-    {CUE_STEP, METATILE_BEHAVIOR_MOUSE, FLAG_GABOMBA_MOUSE_SEEN, SCRIPT_REF(scGabombaStatueMouseShowsTheWay)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
+    {CUE_STEP, METATILE_BEHAVIOR_MOUSE, FLAG_GABOMBA_MOUSE_SEEN,
+     SCRIPT_REF(scGabombaStatueMouseShowsTheWay)},
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueCogsCues[] = {
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownCogsLadder)},
-    {CUE_STEP, METATILE_BEHAVIOR_GREEN_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueTurnWithCog)},
-    {CUE_STEP, METATILE_BEHAVIOR_BLUE_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideBlueCog)},
-    {CUE_STEP, METATILE_BEHAVIOR_RED_COG, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideSlidingCog)},
+LATE_DATA CUE GabombaStatueUpperCogsCues[] = {
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownUpperCogsLadder)},
+    {CUE_STEP, METATILE_BEHAVIOR_GREEN_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueTurnWithCog)},
+    {CUE_STEP, METATILE_BEHAVIOR_BLUE_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueRideBlueCog)},
+    {CUE_STEP, METATILE_BEHAVIOR_RED_COG, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueRideSlidingCog)},
     {CUE_STEP, METATILE_BEHAVIOR_ROLLER, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueRideRoller)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
-    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP, CONDITION_ALWAYS, SCRIPT_REF(GabombaStatueCogsPinionsCarryLeaderSouth)},
-    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK, CONDITION_ALWAYS, SCRIPT_REF(GabombaStatueCogsPinionsCarryLeaderNorth)},
-    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_COGS_ROPE_POST_A, CONDITION_ALWAYS, 0},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossEastOrWest)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_COG_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueHopAcrossNorthOrSouth)},
+    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueUpperCogsPinionsCarryLeaderSouth)},
+    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueUpperCogsPinionsCarryLeaderNorth)},
+    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_UPPER_COGS_ROPE_POST_A, CONDITION_ALWAYS, 0},
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueArrowsCues[] = {
-    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueClimbDownArrowsLadder)},
-    {CUE_STEP, METATILE_BEHAVIOR_AROUND_LEFT_ARROW, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueReleaseLeftArrowPanel)},
-    {CUE_STEP, METATILE_BEHAVIOR_LEFT_ARROW, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePressLeftArrowPanel)},
-    {CUE_STEP, METATILE_BEHAVIOR_AROUND_RIGHT_ARROW, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueReleaseRightArrowPanel)},
-    {CUE_STEP, METATILE_BEHAVIOR_RIGHT_ARROW, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePressRightArrowPanel)},
-    {CUE_RAISED, RAISED_OFFERING_HEARD, FLAG_OFFERING_HEARD, SCRIPT_REF(scGabombaStatueHearTheOffering)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_ARROWS_STAKE, FLAG_GABOMBA_RESPONDED, SCRIPT_REF(scGabombaStatuePoundArrowsStake)},
-    {CUE_RAISED, RAISED_STAKE_STANDS_UP, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatueStakeStandsUp)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_A, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePoundBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_B, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePoundBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_C, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePoundBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_D, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePoundBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_E, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePoundBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_F, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePoundBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_G, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePoundBlock)},
+LATE_DATA CUE GabombaStatueEyesCues[] = {
+    {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueClimbDownEyesLadder)},
+    {CUE_STEP, METATILE_BEHAVIOR_AROUND_LEFT_ARROW, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueReleaseLeftArrowPanel)},
+    {CUE_STEP, METATILE_BEHAVIOR_LEFT_ARROW, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePressLeftArrowPanel)},
+    {CUE_STEP, METATILE_BEHAVIOR_AROUND_RIGHT_ARROW, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueReleaseRightArrowPanel)},
+    {CUE_STEP, METATILE_BEHAVIOR_RIGHT_ARROW, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePressRightArrowPanel)},
+    {CUE_RAISED, RAISED_OFFERING_HEARD, FLAG_OFFERING_HEARD,
+     SCRIPT_REF(scGabombaStatueHearTheOffering)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_EYES_STAKE,
+     FLAG_GABOMBA_RESPONDED, SCRIPT_REF(scGabombaStatuePoundEyesStake)},
+    {CUE_RAISED, RAISED_STAKE_STANDS_UP, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatueStakeStandsUp)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_A, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePoundBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_B, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePoundBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_C, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePoundBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_D, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePoundBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_E, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePoundBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_F, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePoundBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), ACTOR_BLOCK_G, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePoundBlock)},
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatuePinionCues[] = {
-    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP, CONDITION_ALWAYS, SCRIPT_REF(GabombaStatuePinionsCarryLeaderNorth)},
-    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK, CONDITION_ALWAYS, SCRIPT_REF(scGabombaStatuePinionsThrowLeaderSouth)},
+LATE_DATA CUE GabombaStatueEntranceCues[] = {
+    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePinionsCarryLeaderNorth)},
+    {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK, CONDITION_ALWAYS,
+     SCRIPT_REF(scGabombaStatuePinionsThrowLeaderSouth)},
     {CUE_TABLE_END},
 };
 
@@ -4717,7 +5053,8 @@ LATE_DATA CUE GabombaStatueCues[] = {
     {CUE_TABLE_END},
 };
 
-// Each piece turned a quarter turn counterclockwise and clockwise, a pair a piece in CHANNEL_PIECE's order.
+// Each piece turned a quarter turn counterclockwise and clockwise, a pair a piece in
+// CHANNEL_PIECE's order.
 LATE_DATA Uint8 GabombaStatueTurnedPieces[] = {
     PIECE_NONE, PIECE_NONE,
     PIECE_EAST_WEST, PIECE_EAST_WEST,
@@ -4734,7 +5071,7 @@ LATE_DATA Uint8 GabombaStatueTurnedPieces[] = {
 };
 
 LATE_DATA Uint32 GabombaStatueChargeBurstScript[] = {
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_CHARGE_BURSTING),
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, toFIXED(5) / 128),
     SC_ADD(SW_SCALE_Y, toFIXED(5) / 128),
@@ -4749,7 +5086,7 @@ LATE_DATA Uint32 GabombaStatueChargeBurstScript[] = {
 };
 
 LATE_DATA Sint32 GabombaStatueChargeShrinkScript[] = {
-    SC_ANIMATION(0),
+    SC_ANIMATION(ANIM_CHARGE_CIRCLING),
     SC_SET(SW_SCALE_X, toFIXED(2)),
     SC_SET(SW_SCALE_Y, toFIXED(2)),
     SC_LABEL(1),

@@ -9,6 +9,8 @@
 #include "scene_ids.h"
 #include "sprite_ids.h"
 #include "static_assert.h"
+#include "types.h"
+#include "field/actor.h"
 #include "field/field_state.h"
 #include "game/character_ids.h"
 
@@ -85,8 +87,7 @@ enum
 // (-1 for none).
 typedef struct SCENE_ENTRANCE
 {
-    // The entrance number the main routine's state names; -1 ends the table.
-    Sint16 entrance;
+    Sint16 entrance;          // entrance number in main routine's state; -1 ends the table
     Sint16 requiredFlag;      // a flag that must be set, or -1 for none
     Sint16 x;                 // pixels
     Sint16 y;                 // pixels
@@ -132,34 +133,31 @@ STATIC_ASSERT(offsetof(SCENE_ENTRANCE, cameraLeft) == 14);
 // one's metatile behavior is its exit's number plus this.
 #define EXIT_METATILE_BEHAVIOR_OFFSET 50
 
-// Mode ids above the scene table's rows: the modes other than the field mode, which
+// Engine ids above the scene table's rows: the engines other than the field engine, which
 // gmMainRoutineRun runs in its place.
 enum
 {
     // Runs nothing and returns 0; nothing in the game sends the party there.
-    MODE_NONE   = 507,
+    ENGINE_NONE         = 507,
     // Lucky Wheels, from its room in Tolbi, SceneIdStuccoRoomsC (lucky_wheels.c).
-    MODE_SLOTS  = 508,
+    ENGINE_LUCKY_WHEELS = 508,
     // Lucky Dice, from its room in Tolbi, SceneIdStuccoRoomsC (lucky_dice.c).
-    MODE_DICE   = 509,
+    ENGINE_LUCKY_DICE   = 509,
     // A battle; the entrance is the formation, and the result -1 a defeat.
-    MODE_BATTLE = 510
+    ENGINE_BATTLE       = 510
 };
 
 // An exit into a battle: exit kind `exit` fights formation `group`.
-#define EXIT_TO_BATTLE(exit, group) (((Uint32)(exit) << 20) + ((Uint32)(group) << 12) + MODE_BATTLE)
+#define EXIT_TO_BATTLE(exit, group)                                                                \
+    (((Uint32)(exit) << 20) + ((Uint32)(group) << 12) + ENGINE_BATTLE)
 
 // An actor a scene places: its sprite, the condition for placing it, how it behaves, where it
 // stands and which way it faces, and how it turns to talk.
 typedef struct ACTOR_PLACE
 {
-    // The actor's sprite; 0 to 7 are the party's characters, each in its own actor slot, and -1
-    // ends the table.
-    Sint16 sprite;
-    // CONDITION_ALWAYS, a flag | CONDITION_FLAG_SET set, else the flag clear.
-    Sint16 condition;
-    // A movement type (MOVEMENT_TYPE) or an actor script, for fdActorSetMovementType.
-    Sint32 movement;
+    Sint16 sprite;     // sprite id; 0..7 are party chars (own actor slots), -1 ends table
+    Sint16 condition;  // CONDITION_ALWAYS, a flag | CONDITION_FLAG_SET set, else the flag clear
+    Sint32 movement;   // MOVEMENT_TYPE or actor script, for fdActorSetMovementType
     FIXED  x;          // 16.16 fixed-point pixels
     FIXED  y;          // 16.16 fixed-point pixels
     FIXED  z;          // 16.16 fixed-point pixels
@@ -180,24 +178,22 @@ STATIC_ASSERT(offsetof(ACTOR_PLACE, talkFacing) == 22);
 typedef enum MOVEMENT_TYPE
 {
     MOVEMENT_TYPE_STAND          = 1, // its script only ends
-    // Wanders about where it stands (SC_WANDER_HOME), within 16 pixels.
-    MOVEMENT_TYPE_WANDER         = 2,
-    // as MOVEMENT_TYPE_WANDER, within 8 pixels
-    MOVEMENT_TYPE_WANDER_NEAR    = 3,
-    MOVEMENT_TYPE_WANDER_CLOSE   = 4, // within 6 pixels, at its own speed
+    MOVEMENT_TYPE_WANDER         = 2, // wanders around home (SC_WANDER_HOME), within 16 pixels
+    MOVEMENT_TYPE_WANDER_NEAR    = 3, // as MOVEMENT_TYPE_WANDER, within 8 pixels
+    MOVEMENT_TYPE_WANDER_CLOSE   = 4, // paces without stopping, a little slower, within 6 pixels
     MOVEMENT_TYPE_FOLLOW_WATCHED = 5, // moves toward the watched actor
     MOVEMENT_TYPE_FACE_LEADER    = 6, // watches the leader and turns toward it
-    MOVEMENT_TYPE_RESET_ACTION   = 7  // MovementTypeResetActionScript
+    MOVEMENT_TYPE_RESET_ACTION   = 7  // stands with no shadow, and nothing collides with it
 } MOVEMENT_TYPE;
 
 // How a placed actor turns when the leader talks to it (fdTalkToActor). With all but
 // TALK_FACING_KEEP the leader stops and each watches the other.
 typedef enum ACTOR_TALK_FACING
 {
-    TALK_FACING_PARTY            = 0,
+    TALK_FACING_PARTY            = 0, // faces the party and stays so
     // Faces the party, then turns back to its old heading.
     TALK_FACING_PARTY_AND_BACK   = 1,
-    TALK_FACING_KEEP             = 2,
+    TALK_FACING_KEEP             = 2, // keeps its heading
     // Faces the party, then keeps turning to face the leader once the talk is over
     // (ActorFaceWatchedScript).
     TALK_FACING_PARTY_THEN_WATCH = 3
@@ -230,7 +226,7 @@ typedef struct CUE
     Uint32 kind;
     // What the cue answers: an actor id, a metatile behavior, a treasure spot id or a raised value.
     Sint16 subject;
-    // CONDITION_ALWAYS, a flag | CONDITION_FLAG_SET set, else the flag clear.
+    // CONDITION_ALWAYS, IF_FLAG_SET(flag), or a flag that must be clear.
     Sint16 condition;
     // A message below CUE_RESULT_MESSAGE_END, else a script; for an exit, the exit kind its scene's
     // exit table matches, and for an examine cue, a FIND_ value.
@@ -253,16 +249,13 @@ STATIC_ASSERT(sizeof(CUE) == 12);
 typedef enum CUE_KIND
 {
     CUE_TALK        = 0, // the A button on an actor; the subject is its id
-    // Stepping onto a metatile whose metatile behavior is the subject, when no step cue answers it;
-    // value is the exit kind.
-    CUE_EXIT        = 1,
+    CUE_EXIT        = 1, // stepping on subject metatile behavior (no step cue); value is exit kind
     CUE_STEP        = 2, // stepping onto or pushing against a metatile behavior
     CUE_EXAMINE     = 3, // the A button on what is ahead, when it is no actor
     CUE_ITEM        = 4, // an item used on a metatile or an actor
     CUE_PSYNERGY    = 5,
     CUE_RAISED      = 6, // raised by code through FIELD_STATE.raisedCue
-    // Talking to an actor Halt has stopped (fdFindActorTalkCue).
-    CUE_TALK_HALTED = 7
+    CUE_TALK_HALTED = 7  // talking to an actor Halt has stopped (fdFindActorTalkCue)
 } CUE_KIND;
 
 // An exit cue's control bits 5..4: how the leader leaves (fdRunStepCueOrExit).
@@ -292,7 +285,7 @@ typedef enum EXIT_STYLE
 // bits 15..12 (fdFindCue).
 #define CUE_FLAG_FACING         0x400
 #define STEP_CUE_WALKING        (CUE_STEP | STEP_CUE_FLAG_WALKING)
-// facing is an FACING; only its top four bits are compared.
+// facing is a FACING; only its top four bits are compared.
 #define STEP_CUE_FACING(facing) (CUE_STEP | CUE_FLAG_FACING | (facing))
 #define STEP_CUE_WALKING_INTO(facing)                                                              \
     (CUE_STEP | STEP_CUE_FLAG_WALKING | CUE_FLAG_FACING | (facing))
@@ -308,13 +301,15 @@ typedef enum PSYNERGY_PHASE
     // After a Psynergy that runs out by itself has ended: fdRunPsynergyEndScripts runs it for a use
     // with ACT_PACKED, as Cloak fades or Reveal runs out.
     PSYNERGY_PHASE_AFTER_END   = 2,
-    PSYNERGY_PHASE_BEFORE_END  = 3, // as PSYNERGY_PHASE_AFTER_END, before it
-                                    // As Reveal's colours come back (fdPsynergyEndReveal): the
-                                    // scenes hide again what Reveal showed.
+    // As PSYNERGY_PHASE_AFTER_END, before it.
+    PSYNERGY_PHASE_BEFORE_END  = 3,
+    // As Reveal's colours come back (fdPsynergyEndReveal): the scenes hide again what Reveal
+    // showed.
     PSYNERGY_PHASE_FADES       = 4,
     // A script in this phase also makes fdUsePsynergy aim the field Psynergy at the actor ahead.
     PSYNERGY_PHASE_ACTS        = 5,
-    PSYNERGY_PHASE_ANY         = 7 // fdFindPsynergyCue matches every phase
+    // fdFindPsynergyCue matches every phase.
+    PSYNERGY_PHASE_ANY         = 7
 } PSYNERGY_PHASE;
 
 // The control word of a Psynergy cue (CUE_PSYNERGY) in the given phase, as fdFindPsynergyCue
@@ -406,9 +401,8 @@ typedef enum EXAMINE
 // A mimic chest's battle, with the script's value its slot of ENCOUNTER_ZONE_MIMIC.
 #define FIND_MIMIC            0x00500000
 
-// A script as a Sound value; its address is above
-
-// CUE_RESULT_MESSAGE_END, so it is never taken for a message.
+// A script as a cue's value: its address lies above CUE_RESULT_MESSAGE_END, so it is never taken
+// for a message.
 #define SCRIPT_REF(script)    ((Uint32)(script))
 #define CUE_TABLE_END         0xffffffff
 
@@ -426,12 +420,91 @@ extern const Sint16   SceneRestartRules[];
 extern Sint32         SceneBattleBackgroundRules[];
 
 // Entrance tables more than one scene file holds, each from a part of src/scene/shared/: the
-// fallback of a cave or island scene (fallback_entrances.c) and of Kalay's
-// (kalay_fallback_entrances.c), the title's and the File Screen's (screen_entrances.c), and Sol
-// Sanctum's Elemental Star room's (sol_sanctum_star_room_entrances.c).
+// fallback of a cave or island scene (scene_entrances_default.c) and of Kalay's
+// (kalay_fallback_entrances.c), the title's and the File Screen's (scene_entrances_mapless.c), and
+// Sol Sanctum's Elemental Star room's (sol_sanctum_star_room_entrances.c).
 extern SCENE_ENTRANCE SceneFallbackEntrances[];
 extern SCENE_ENTRANCE KalayFallbackEntrances[];
 extern SCENE_ENTRANCE ScreenEntrances[];
 extern SCENE_ENTRANCE SolSanctumStarRoomEntrances[];
 
+// A scene's row in ScenesWork: its overlay's resource, its area, its scene type and its map.
+typedef struct SCENE
+{
+    // The overlay syOverlayLoad loads into OverlayArea.
+    Sint16 resourceId;
+    // The area: entering a new one clears the FLAG_AREA_TEMP(n) flags and the step counters and
+    // moves Retreat's destination; FLAG_AREA_VISITED(area) marks it visited (gmArrive).
+    Sint8  area;
+    // An SCENE_TYPE, copied to MainRoutineStateWork.sceneType: SCENE_TYPE_TOWN for towns and their
+    // rooms (53 rows: Vale, Bilibin, Kalay, Tolbi and others), SCENE_TYPE_OTHER for the rest.
+    Sint8  sceneType;
+    // The map loaded for it, copied to MainRoutineStateWork.mapId.
+    Uint16 mapIndex;
+    // 0 in every row; not read.
+    Uint16 reserved;
+} SCENE;
+
+STATIC_ASSERT(sizeof(SCENE) == 8);
+
+// A scene's exit region: the box that, while its condition holds, takes the party leader out
+// through its exit.
+typedef struct SCENE_EXIT_REGION
+{
+    Sint16 minX, minY, minZ; // pixels, inclusive; minX -1 ends the table
+    Sint16 maxX, maxY, maxZ; // pixels, exclusive
+    Sint16 condition;        // CONDITION_ALWAYS, flag | CONDITION_FLAG_SET set, else flag clear
+    Sint16 value;            // the exit kind, stored in FIELD_STATE's exit
+} SCENE_EXIT_REGION;
+
+STATIC_ASSERT(sizeof(SCENE_EXIT_REGION) == 16);
+
+// The entry table at the start of each scene overlay: its initialize function and the functions
+// returning its entrances, exits, actor placements, cues and exit regions, each behind a stub word.
+typedef struct SCENE_ENTRY_POINTS
+{
+    Uint32                   initializeStub;
+    Sint32                   (*initialize)(void);
+    Uint32                   entrancesStub;
+    const SCENE_ENTRANCE    *(*entrances)(void);
+    Uint32                   exitsStub;
+    const Uint32            *(*exits)(void);
+    Uint32                   actorPlacementsStub;
+    const ACTOR_PLACE       *(*actorPlacements)(void);
+    Uint32                   cuesStub;
+    const CUE               *(*cues)(void);
+    Uint32                   regionsStub;
+    const SCENE_EXIT_REGION *(*regions)(void);
+} SCENE_ENTRY_POINTS;
+
+STATIC_ASSERT(sizeof(SCENE_ENTRY_POINTS) == 48);
+STATIC_ASSERT(offsetof(SCENE_ENTRY_POINTS, exits) == 20);
+STATIC_ASSERT(offsetof(SCENE_ENTRY_POINTS, regions) == 44);
+
+// A position on the field.
+typedef struct FIELD_POS
+{
+    FIXED x, y, z; // 16.16 fixed-point pixels
+} FIELD_POS;
+
+STATIC_ASSERT(sizeof(FIELD_POS) == 12);
+
+// Every scene's row, by scene number (field/scenes.s).
+extern const SCENE        ScenesWork[];
+
+// The running scene's overlay, loaded into these 32 KB of EWRAM at each scene change; its code
+// opens with its 48-byte entry table.
+extern SCENE_ENTRY_POINTS OverlayArea;
+
+// The bit that marks a song in EncounterBattleMusic; encounter keys have it clear.
+#define ENCOUNTER_BATTLE_MUSIC_MARKER 0x8000
+
+// The bits of a song marker that hold the song.
+#define ENCOUNTER_BATTLE_MUSIC_MASK   0xfff
+
+// A song marker in EncounterBattleMusic: the song (a MUS_ id) with ENCOUNTER_BATTLE_MUSIC_MARKER
+// set.
+#define ENCOUNTER_BATTLE_MUSIC(song)  (ENCOUNTER_BATTLE_MUSIC_MARKER | (song))
+// The key of one battle: slot of zone (an ENCOUNTER_ZONE_ID).
+#define ENCOUNTER_KEY(zone, slot)     (((zone) << 4) + (slot))
 #endif

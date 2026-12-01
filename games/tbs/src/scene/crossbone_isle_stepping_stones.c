@@ -1,50 +1,44 @@
 // Five of the side rooms of Crossbone Isle Cave, the cave beneath Crossbone Isle.
 //
 // Each opens off one of the nine floors the cave descends through (crossbone_isle.c) through two
-// doors, east and west. The floor's east door leads in at the room's `_EAST` entrance
+// doors, east and west. The floor's east door leads in at the room's _EAST entrance
 // (CROSSBONE_ISLE_STEPPING_STONES_FROM_CROSSBONE_ISLE_FIRST_FLOOR_EAST in the first) and its west
-// door at the `_WEST` one. The exits of the same names lead back out.
+// door at the _WEST one. The exits of the same names lead back out.
 //
 // Each is a puzzle with four chests, and all five take the area name Crossbone Isle Cave. In the
 // order the party meets them:
 //
-// - SceneIdCrossboneIsleSteppingStones, off the first floor: raised squares
-//   over a pit, with four stone pillars on them. Walking into a pillar
-// jumps Isaac across it where there is a square to land on, and otherwise pushes it
-// (scCrossboneIsleSteppingStonesJumpOrPushPillar), so the pillars are
-//       moved until a line of squares leads to each chest and to the far door.
+// - SceneIdCrossboneIsleSteppingStones, off the first floor: raised squares over a pit, with four
+//   stone pillars on them. Walking into a pillar jumps Isaac across it where there is a square to
+//   land on, and otherwise pushes it (scCrossboneIsleSteppingStonesJumpOrPushPillar), so the
+//   pillars are moved until a line of squares leads to each chest and to the far door.
 //
-// - SceneIdCrossboneIsleIcePillars, off the second floor: columns lying
-//   north to south and east to west, pushed by walking into them until the
-//   way to the Mystery Blade's chest is clear.
+// - SceneIdCrossboneIsleIcePillars, off the second floor: columns lying north to south and east to
+//   west, pushed by walking into them until the way to the Mystery Blade's chest is clear.
 //
-// - SceneIdCrossboneIsleFloodgate, off the fifth floor: a cave with a stream
-//   and a floodgate across it, and logs to roll.
+// - SceneIdCrossboneIsleFloodgate, off the fifth floor: a cave with a stream and a floodgate across
+//   it, and logs to roll.
 //
-//   Searching the switch beside the floodgate
-//   (scCrossboneIsleSteppingStonesFlipWaterSwitch) closes it, so the water
-//   backs up and the logs float higher, or opens it to drain them back
-// down. The water level lasts only while the party stays
-//       (FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED, kept through a battle).
+//   Searching the switch beside the floodgate (scCrossboneIsleSteppingStonesFlipWaterSwitch) closes
+//   it, so the water backs up and the logs float higher, or opens it to drain them back down. The
+//   water level lasts only while the party stays (FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED, kept
+//   through a battle).
 //
-// - SceneIdCrossboneIsleStackedPillars, off the seventh floor, a cave of
-//   cliffs, ladders and brown pits. Its square pillars are shifted with
-// Move and lifted onto ledges with Carry, and one can stand on another; each
-//       settles after every push (scCrossboneIsleSteppingStonesMovePillar).
-// Pushed off a cliff, a pillar drops out of play.
+// - SceneIdCrossboneIsleStackedPillars, off the seventh floor, a cave of cliffs, ladders and brown
+//   pits. Its square pillars are shifted with Move and lifted onto ledges with Carry, and one can
+//   stand on another; each settles after every push (scCrossboneIsleSteppingStonesMovePillar).
+//   Pushed off a cliff, a pillar drops out of play.
 //
-// - SceneIdCrossboneIsleDragonStatue, off the eighth floor, below a stone
-//   dragon: two logs, a small boulder and three puddles that Frost freezes
-//   into pillars of ice.
+// - SceneIdCrossboneIsleDragonStatue, off the eighth floor, below a stone dragon: two logs, a small
+//   boulder and three puddles that Frost freezes into pillars of ice.
 //
-//   The puddles are by the west ladder, by the east ladder, and in front of
-//   the dragon under a white platform. Frost on that one lifts the platform
-//   on a pillar of ice, and the dragon breathes fire on the puddle by the
-//   east ladder, melting its ice. It freezes only if Isaac was not standing
-//   in it.
+//   The puddles are by the west ladder, by the east ladder, and in front of the dragon under a
+//   white platform. Frost on that one lifts the platform on a pillar of ice, and the dragon
+//   breathes fire on the puddle by the east ladder, melting its ice. It freezes only if Isaac was
+//   not standing in it.
 //
-//   Move pushes the small boulder below the logs east until it settles into
-//   the floor two steps along, for good.
+//   Move pushes the small boulder below the logs east until it settles into the floor two steps
+//   along, for good.
 //
 // The other three side rooms are in crossbone_isle_keys.c, and the ninth floor's in
 // crossbone_isle.c.
@@ -56,7 +50,7 @@
 #include "field/script_inline.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
@@ -137,18 +131,18 @@ enum
 };
 
 // The floodgate room: the water has been raised.
-#define FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED                     FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED                     FLAG_SCENE_TEMP(0x00)
 // The seventh floor's side room: the first pillar has another pushed on top of it, so Move and
 // Carry leave it be. The four pillars' flags follow from this one.
-#define FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER FLAG_SCENE_TEMP(0x00)
 // The dragon statue's room: the first puddle is frozen. The second's and third's flags follow from
 // this one.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN          FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN          FLAG_SCENE_TEMP(0x00)
 // The dragon statue's room: the leader stood on the third puddle when Frost began, so it stays
 // unfrozen.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_LEADER_ON_THIRD_PUDDLE       FLAG_SCENE_TEMP_03
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_LEADER_ON_THIRD_PUDDLE       FLAG_SCENE_TEMP(0x03)
 // The dragon statue's room: the boulder Move pushes has sunk into place at SINKING_BOULDER_COLUMN.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_BOULDER_SUNK                 FLAG_SCENE_TEMP_04
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_BOULDER_SUNK                 FLAG_SCENE_TEMP(0x04)
 
 // The map column where the dragon statue's room's boulder sinks into place.
 #define SINKING_BOULDER_COLUMN                                         16
@@ -201,15 +195,45 @@ enum
 {
     FLOODGATE_LAYER_1_COLUMN = 32,
     FLOODGATE_LAYER_2_COLUMN = 64,
+    // Where each kept water level's copy of layer 2 starts, beside its copy of layer 1 at column 0.
+    KEPT_LAYER_2_COLUMN      = 32,
     RAISED_WATER_ROW         = 32,
     DRAINED_WATER_ROW        = 64,
     STREAM_COLUMN            = 10,
     STREAM_ROW               = 19,
     // Where the stream at its other level is drawn, WATER_PANEL_SCROLL_Y below.
-    WATER_PANEL_ROW          = STREAM_ROW + 12
+    WATER_PANEL_ROW          = STREAM_ROW + 12,
+    // The notch in the cliff at the stream bed's north-east corner, metatile (24, 8): drained, a
+    // foothold 8 pixels below the ground north of it, where Isaac can stand. Raised water gives it
+    // the flat ground of the stream bed, 32 pixels below, as the metatile south of it has.
+    // Metatiles (24, 3) and (24, 4), in the cliff at the top of the map, keep the raised and
+    // drained ones.
+    // Raised, it gives Isaac nothing to do there: walking south from the ground north of it he
+    // stops at the cliff's edge, where with the water drained he steps down onto the foothold.
+    CLIFF_NOTCH_COLUMN       = 24,
+    CLIFF_NOTCH_ROW          = 8,
+    RAISED_CLIFF_NOTCH_ROW   = 3,
+    DRAINED_CLIFF_NOTCH_ROW  = 4
 };
 
 #define WATER_DISSOLVE_LINES 48
+
+// The metatile whose attributes a pillar of ice takes for its own: a top Isaac can jump onto.
+enum
+{
+    ICE_PILLAR_TOP_COLUMN = 20,
+    ICE_PILLAR_TOP_ROW    = 14
+};
+
+// The stone dragon's head, metatiles (60, 10) and (60, 11) on map layer 2: it opens its jaws wide
+// as it breathes fire, drawn from column 73, and shuts them again after, from column 72.
+enum
+{
+    DRAGON_HEAD_COLUMN      = 60,
+    DRAGON_HEAD_ROW         = 10,
+    DRAGON_JAWS_OPEN_COLUMN = 73,
+    DRAGON_JAWS_SHUT_COLUMN = 72
+};
 
 // A damped particle loses a PARTICLE_DRAG-th of its speed across the ground each tick, and a
 // PARTICLE_DRAG_Y-th of its speed up or down.
@@ -246,7 +270,7 @@ STATIC_ASSERT(offsetof(CROSSBONE_ISLE_PILLAR_METATILE, bits.shape) == 3);
 
 #include "shared/map_grid_panel.c"
 
-// Waits up to sixty ticks for landing, then stops vertical movement on the ground.
+// Lets a falling actor drop for up to sixty ticks until it lands, then sets it on the ground.
 static void scCrossboneIsleSteppingStonesSettleActorOnGround(ACTOR *actor)
 {
     Sint32 remainingTicks = 60;
@@ -270,7 +294,8 @@ static void scCrossboneIsleSteppingStonesSettleActorOnGround(ACTOR *actor)
     actor->y.fixed   = actor->groundHeight;
 }
 
-// Waits until the actor reaches the ground or height limit, then stops its descent.
+// Lets a falling actor drop for up to sixty ticks until it reaches the ground or the height limit,
+// then stops it there.
 static void scCrossboneIsleSteppingStonesStopAtGroundOrHeight(ACTOR *actor, Sint32 limit)
 {
     Sint32 remainingTicks = 60;
@@ -396,11 +421,13 @@ static Bool scCrossboneIsleSteppingStonesFloatLog(Sint32 actorId)
 
     if (width > depth)
     {
-        fdMapGridCopyMetatilesTo(70, 40, probe.pos.x + 32, probe.pos.z + 2, width, depth);
+        fdMapGridCopyMetatilesTo(
+            70, 40, probe.pos.x + FLOODGATE_LAYER_1_COLUMN, probe.pos.z + 2, width, depth);
     }
     else
     {
-        fdMapGridCopyMetatilesTo(68, 40, probe.pos.x + 32, probe.pos.z + 2, width, depth);
+        fdMapGridCopyMetatilesTo(
+            68, 40, probe.pos.x + FLOODGATE_LAYER_1_COLUMN, probe.pos.z + 2, width, depth);
     }
 
     return TRUE;
@@ -464,7 +491,7 @@ static void scCrossboneIsleSteppingStonesReadMapGridMetatile(Sint32             
 
         metatile                    += x + (y << MAPGRID_ROW_SHIFT);
         syDMAXCopy(metatile, dest, DMA_COPY_WORDS(sizeof(*metatile) / sizeof(Uint32)), REG_DMA3);
-        syDMAWait(REG_DMA3);
+        syDMAWait(DMA3);
     }
 }
 
@@ -488,8 +515,10 @@ static void scCrossboneIsleSteppingStonesSetMetatileAttributes(
 }
 
 // Lets the actor fall down the cliff south of it to the next ledge, then takes it out of play, to
-// the map's origin. Returns whether a ledge was found.
-static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Sint32 far)
+// the map's origin. Returns whether a ledge was found. The ledge holds a stand-in while the actor
+// falls: with pillarStandIn a capped pillar three metatiles down, else a crate two metatiles down.
+// Only the stacked pillars room calls it, always with a pillar.
+static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Bool pillarStandIn)
 {
     ACTOR *actor = fdActorGet(id);
     Sint32 found;
@@ -524,12 +553,12 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Sint32 f
             x = FIELD_METATILE_CENTER(FIELD_METATILE(actor->x.fixed));
             // A black, see-through crate or capped pillar stands at the ledge until the actor has
             // stopped.
-            if (far == 0)
+            if (!pillarStandIn)
             {
                 row += 2;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) + toFIXED(2);
                 y    = FIELD_METATILE_ORIGIN(top);
-                temporaryActor = scActorPrepareFX(x, y, z, SPRITE_CRATE);
+                temporaryActor = scPlaceTranslucentBlackActorFX(x, y, z, SPRITE_CRATE);
                 height         = actor->z.fixed - z + y;
             }
             else
@@ -537,7 +566,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Sint32 f
                 row += 3;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) - toFIXED(2);
                 y    = FIELD_METATILE_ORIGIN(top);
-                temporaryActor = scActorPrepareFX(x, y, z, SPRITE_CAPPED_PILLAR);
+                temporaryActor = scPlaceTranslucentBlackActorFX(x, y, z, SPRITE_CAPPED_PILLAR);
                 height         = actor->z.fixed - z + y;
             }
             found = 1;
@@ -585,15 +614,15 @@ static void scCrossboneIsleSteppingStonesSinkPillar(Sint32 index)
 UNUSED static void scCrossboneIsleSteppingStonesSpawnUnusedLeaderParticle(void)
 {
     ACTOR         *leader;
-    Sint32         cycleFrame;
+    Sint32         phase;
     FIXED          x;
     FIXED          z;
     Sint32         velocityY;
     EFFECT_OPTIONS options;
 
-    leader     = fdActorGet(ACTOR_PARTY_LEADER);
-    cycleFrame = TickCount & 3;
-    if (cycleFrame == 0)
+    leader = fdActorGet(ACTOR_PARTY_LEADER);
+    phase  = TickCount & 3;
+    if (phase == 0)
     {
         options.palette     = SPRITE_COLOR_RED_TINT;
         options.startScaleX = toFIXED(7) / 10;
@@ -606,7 +635,7 @@ UNUSED static void scCrossboneIsleSteppingStonesSpawnUnusedLeaderParticle(void)
                       z,
                       0,
                       velocityY,
-                      cycleFrame,
+                      phase,
                       EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                       &options);
     }
@@ -641,7 +670,7 @@ static Bool scCrossboneIsleSteppingStonesTryJumpAcrossPillar(void)
     jumpDirection = FACING_INDEX(leader->facing);
     fdActorStepFrom(&dest, leader, PushedActorDirectionSteps[jumpDirection]);
 #endif
-    if (syFieldActorCheckMovementCollision(leader, &dest) != 1
+    if (scFieldActorCheckMovementCollision(leader, &dest) != 1
         && scPushedActorFindAtTile(&dest, leader) == 0)
     {
 #if JUMP_LANDS_ON_CELL_CENTER
@@ -658,7 +687,7 @@ static Bool scCrossboneIsleSteppingStonesTryJumpAcrossPillar(void)
         dest.z = leader->z.fixed + step;
 #endif
         if (scPushedActorFindAtTile(&dest, leader) == 0
-            && syFieldActorCheckMovementCollision(leader, &dest) == 0)
+            && scFieldActorCheckMovementCollision(leader, &dest) == 0)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -703,10 +732,11 @@ static void scCrossboneIsleSteppingStonesUpdateDampedParticle(ACTOR *actor)
     effect->sprite->rotation += effect->spin;
 }
 
-// Sets the actor's sprite to the colour mode (SPR_COL_MODE) in the low four bits of its timer.
+// Sets the actor's sprite to the colour mode (SPR_COL_MODE) in the low four bits of its
+// scriptParameter.
 static Sint32 scCrossboneIsleSteppingStonesSetSpriteColorFromTimer(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->timer & 15);
+    fdActorSetSpriteColor(actor, actor->scriptParameter & 15);
     return 0;
 }
 
@@ -782,8 +812,8 @@ static void scCrossboneIsleSteppingStonesJumpOrPushPillar(void)
 }
 
 // Isaac walks into one of the lying columns of the second floor's side room, or a log in the fifth
-// floor's room of the floodgate, and pushes it if the way beyond is clear.
-static void scCrossboneIsleSteppingStonesPushPillar(void)
+// floor's room of the floodgate, and rolls it if the way beyond is clear.
+static void scCrossboneIsleSteppingStonesRollColumnOrLog(void)
 {
     PUSHED_ACTOR_PROBE out;
 
@@ -879,7 +909,7 @@ static void scCrossboneIsleSteppingStonesAnimateWaterLevel(void)
             STREAM_COLUMN, STREAM_ROW, 16, 5, waterRaised, STREAM_COLUMN, WATER_PANEL_ROW);
         scMapGridDrawMetatilePanel(
             STREAM_COLUMN, RAISED_WATER_ROW + STREAM_ROW, 16, 5, 1, STREAM_COLUMN, WATER_PANEL_ROW);
-        scMapGridDrawMetatilePanel(32 + STREAM_COLUMN,
+        scMapGridDrawMetatilePanel(KEPT_LAYER_2_COLUMN + STREAM_COLUMN,
                                    RAISED_WATER_ROW + STREAM_ROW,
                                    16,
                                    5,
@@ -898,7 +928,7 @@ static void scCrossboneIsleSteppingStonesAnimateWaterLevel(void)
                                    1,
                                    STREAM_COLUMN,
                                    WATER_PANEL_ROW);
-        scMapGridDrawMetatilePanel(32 + STREAM_COLUMN,
+        scMapGridDrawMetatilePanel(KEPT_LAYER_2_COLUMN + STREAM_COLUMN,
                                    DRAINED_WATER_ROW + STREAM_ROW,
                                    16,
                                    5,
@@ -920,12 +950,14 @@ static void scCrossboneIsleSteppingStonesAnimateWaterLevel(void)
     if (gmFlagGet(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED) == 0)
     {
         fdMapGridCopyMetatilesTo(0, RAISED_WATER_ROW, FLOODGATE_LAYER_1_COLUMN, 0, 32, 32);
-        fdMapGridCopyMetatilesTo(32, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
+        fdMapGridCopyMetatilesTo(
+            KEPT_LAYER_2_COLUMN, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
     }
     else
     {
         fdMapGridCopyMetatilesTo(0, DRAINED_WATER_ROW, FLOODGATE_LAYER_1_COLUMN, 0, 32, 32);
-        fdMapGridCopyMetatilesTo(32, DRAINED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
+        fdMapGridCopyMetatilesTo(
+            KEPT_LAYER_2_COLUMN, DRAINED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
     }
     sySynch(1);
     syIntFunction(IRQ_HBLANK, 0, 0);
@@ -946,7 +978,7 @@ static void scCrossboneIsleSteppingStonesFlipWaterSwitch(void)
     fdCameraSetSpeed(1);
     fdCameraMoveTo(281, CAMERA_KEEP, 432, 1);
     fdCameraWaitForMove();
-    mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
+    mnFieldMessageShow(MsgFieldFlippedSwitch, FIELD_MESSAGE_ZOOM);
     waterRaised = fdScriptGetFlag(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED);
     if (waterRaised == 0)
     {
@@ -964,7 +996,8 @@ static void scCrossboneIsleSteppingStonesFlipWaterSwitch(void)
         fdMapGridCopyMetatilesTo(65, 40, 16, 27, 2, 4);
         scCrossboneIsleSteppingStonesAnimateWaterLevel();
         scCrossboneIsleSteppingStonesFloatLogs();
-        fdMapGridCopyMetatileAttributes(24, 3, 1, 1, 24, 8);
+        fdMapGridCopyMetatileAttributes(
+            CLIFF_NOTCH_COLUMN, RAISED_CLIFF_NOTCH_ROW, 1, 1, CLIFF_NOTCH_COLUMN, CLIFF_NOTCH_ROW);
         gmFlagSet(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED);
     }
     else
@@ -987,7 +1020,8 @@ static void scCrossboneIsleSteppingStonesFlipWaterSwitch(void)
         scCrossboneIsleSteppingStonesStrandLog(ACTOR_FIRST_LOG + 5);
         scCrossboneIsleSteppingStonesStrandLog(ACTOR_FIRST_LOG + 6);
         scCrossboneIsleSteppingStonesStrandLog(ACTOR_FIRST_LOG + 7);
-        fdMapGridCopyMetatileAttributes(24, 4, 1, 1, 24, 8);
+        fdMapGridCopyMetatileAttributes(
+            CLIFF_NOTCH_COLUMN, DRAINED_CLIFF_NOTCH_ROW, 1, 1, CLIFF_NOTCH_COLUMN, CLIFF_NOTCH_ROW);
         gmFlagClear(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED);
     }
     fdScriptEnd();
@@ -1053,9 +1087,11 @@ static Sint32 scCrossboneIsleSteppingStonesSyncPriorityIfAhead(ACTOR *front, ACT
 // Isaac's layers. Otherwise a pillar just behind Isaac or another pillar is drawn no nearer than
 // it, and then the pillars just behind it no nearer than it in turn; a pillar whose top is below
 // Isaac's feet is walked over, drawn under him and not solid. A pillar none of this touches goes
-// back to the priority its place gives it. XXX: what the player would see without it; a recording
-// of Isaac walking round the stacked pillars, with this function and with it returning at once,
-// would settle it.
+// back to the priority its place gives it.
+//
+// Nothing visible happens without it: Isaac walking west past the stack at metatile (40, 11) and
+// jumping onto it, and pushing the stack at (42, 24) east off into the pit, look the same frame for
+// frame with it and with it returning at once.
 static UNREAD_RESULT scCrossboneIsleSteppingStonesUpdateActorPriority(ACTOR *actor)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1134,32 +1170,32 @@ static void scCrossboneIsleSteppingStonesSortPillarActors(void)
                        &savedActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(firstActor,
                        secondActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(&savedActor,
                        firstActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(&PillarSlots[j],
                        &savedPlacement,
                        DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(&PillarSlots[i],
                        &PillarSlots[j],
                        DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(&savedPlacement,
                        &PillarSlots[i],
                        DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             if (gmFlagGet(PillarSlots[i].flags) && !gmFlagGet(PillarSlots[j].flags))
             {
                 gmFlagClear(PillarSlots[i].flags);
@@ -1203,8 +1239,8 @@ static void scCrossboneIsleSteppingStonesMovePillar(void)
                    &ProbePosition,
                    DMA_COPY_WORDS(sizeof(ProbePosition) / sizeof(Uint32)),
                    REG_DMA3);
-        syDMAWait(REG_DMA3);
-        if (syFieldActorCheckMovementCollision(actor, &ProbePosition) == -1)
+        syDMAWait(DMA3);
+        if (scFieldActorCheckMovementCollision(actor, &ProbePosition) == -1)
         {
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         }
@@ -1220,7 +1256,7 @@ static void scCrossboneIsleSteppingStonesMovePillar(void)
             {
                 sySoundPlay(SE_STONE_GRIND);
                 actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-                scCrossboneIsleSteppingStonesLowerActorToLedge(id, 1);
+                scCrossboneIsleSteppingStonesLowerActorToLedge(id, TRUE);
                 actor->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             }
             else if (fdMapGridGetMetatileBehaviorAt(2, actor->x.fixed, actor->z.fixed)
@@ -1246,6 +1282,9 @@ static void scCrossboneIsleSteppingStonesMovePillar(void)
                                                          FIELD_METATILE(actor->x.fixed),
                                                          FIELD_METATILE(actor->z.fixed),
                                                          &PillarSlots[i].metatile);
+        // A pillar standing on the floor or higher gives its square the ground of its top: the
+        // attributes for each height are kept down the map's column 27, from row 6 for the floor,
+        // a row for each metatile above it.
         if (actor->y.fixed >= 0)
         {
             scCrossboneIsleSteppingStonesReadMapGridMetatile(
@@ -1327,22 +1366,20 @@ static void scCrossboneIsleSteppingStonesPushOrClimbDown(void)
     }
 }
 
-// Nothing visible happens when Isaac walks onto the lowest floor of the seventh floor's side room,
-// among the brown pits, for example metatile (54, 15) in its north east. The game starts the ground
-// mask on him and sets his `sceneCount`. From then on, walking on the brown floor along the raised
-// pink ground south of it, he shows only from the waist up: the ground mask covers the rest in the
-// colour of the raised ground, as if he stood behind it.
-static void scCrossboneIsleSteppingStonesStartRising(void)
+// Isaac steps onto the lowest floor of the seventh floor's side room, among the brown pits, as at
+// metatile (54, 15) in its north-east. Nothing shows at once, but from then on, walking on the
+// brown floor along the raised pink ground south of it, he shows only from the waist up: the ground
+// mask covers the rest in the colour of the raised ground, as if he stood behind it.
+static void scCrossboneIsleSteppingStonesEnterLowestFloor(void)
 {
     ACTOR *leader              = fdActorGet(ACTOR_PARTY_LEADER);
     GroundMaskStateWork->actor = leader;
     leader->sceneCount         = 1;
 }
 
-// Nothing visible happens when Isaac leaves the lowest floor of the seventh floor's side room at
-// metatile (33, 27), below the west ladders, or metatile (54, 14) in the north east. The ground
-// mask lets him go and his `sceneCount` is cleared.
-static void scCrossboneIsleSteppingStonesStopRising(void)
+// Isaac leaves the lowest floor of the seventh floor's side room, at metatile (33, 27) below the
+// west ladders or (54, 14) in the north-east, and the ground mask lets him go.
+static void scCrossboneIsleSteppingStonesLeaveLowestFloor(void)
 {
     ACTOR *leader              = fdActorGet(ACTOR_PARTY_LEADER);
 
@@ -1350,15 +1387,16 @@ static void scCrossboneIsleSteppingStonesStopRising(void)
     leader->sceneCount         = 0;
 }
 
-// Puts the frozen puddle under the leader when it is behind and below the leader.
+// A frozen puddle's update function, each tick: a pillar of ice nearer the viewer than Isaac is
+// drawn over him, unless its top is below his feet.
 static UNREAD_RESULT scCrossboneIsleSteppingStonesUpdateFrozenPuddlePriority(ACTOR *actor)
 {
-    ACTOR *reference = fdActorGet(ACTOR_PARTY_LEADER);
+    ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
 
-    if (actor->z.fixed > reference->z.fixed)
+    if (actor->z.fixed > leader->z.fixed)
     {
         actor->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
-        if (actor->y.fixed < reference->y.fixed)
+        if (actor->y.fixed < leader->y.fixed)
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
     }
 
@@ -1378,8 +1416,12 @@ static void scCrossboneIsleSteppingStonesFreezePuddle(Sint32 id)
 #else
     actor->update = (void (*)(ACTOR *))scCrossboneIsleSteppingStonesUpdateFrozenPuddlePriority;
 #endif
-    fdMapGridCopyMetatileAttributes(
-        20, 14, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
+    fdMapGridCopyMetatileAttributes(ICE_PILLAR_TOP_COLUMN,
+                                    ICE_PILLAR_TOP_ROW,
+                                    1,
+                                    1,
+                                    FIELD_METATILE(actor->x.fixed),
+                                    FIELD_METATILE(actor->z.fixed));
     gmFlagSet(FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN + id - ACTOR_FIRST_PUDDLE);
     fdActorSetScript(id, CrossboneIsleSteppingStonesIceShineScript);
     fdScriptEnd();
@@ -1436,9 +1478,9 @@ static void scCrossboneIsleSteppingStonesFrostRaisesPillar(void)
     pillar->sprite->image.priority                           = 2;
     pillar->acceleration                                     = toFIXED(2) / 5;
     pillar->speedLimit                                       = toFIXED(4) / 5;
-    syFieldActorSetMoveTargetFX(pillar, pillar->x.fixed, toFIXED(32), pillar->z.fixed);
+    scFieldActorSetMoveTargetFX(pillar, pillar->x.fixed, toFIXED(32), pillar->z.fixed);
     fdActorWaitForMoveById(ACTOR_RISING_PILLAR);
-    fdMapGridCopyMetatileAttributes(20, 14, 1, 1, 22, 16);
+    fdMapGridCopyMetatileAttributes(ICE_PILLAR_TOP_COLUMN, ICE_PILLAR_TOP_ROW, 1, 1, 22, 16);
 }
 
 // The stone dragon's fire, each tick while it breathes: flames burst from beside it towards the
@@ -1519,10 +1561,10 @@ static UNREAD_RESULT scCrossboneIsleSteppingStonesSpawnMeltParticle(ACTOR *actor
 // frozen, its ice melts away in steam, so it can be frozen again.
 static void scCrossboneIsleSteppingStonesFreezeThirdPuddle(void)
 {
-    Sint32 set;
+    Sint32 leaderOnPuddle;
 
-    set = gmFlagGet(FLAG_CROSSBONE_ISLE_DRAGON_STATUE_LEADER_ON_THIRD_PUDDLE);
-    if (set == 0)
+    leaderOnPuddle = gmFlagGet(FLAG_CROSSBONE_ISLE_DRAGON_STATUE_LEADER_ON_THIRD_PUDDLE);
+    if (leaderOnPuddle == 0)
     {
         gmFlagSet(FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN + 2);
         fdScriptStart();
@@ -1530,7 +1572,8 @@ static void scCrossboneIsleSteppingStonesFreezeThirdPuddle(void)
         fdCameraMoveTo(312, CAMERA_KEEP, 184, 1);
         fdCameraWaitForMove();
         fdScriptWait(20);
-        fdMapGridCopyMetatilesTo(73, 10, 60, 10, 1, 2);
+        fdMapGridCopyMetatilesTo(
+            DRAGON_JAWS_OPEN_COLUMN, DRAGON_HEAD_ROW, DRAGON_HEAD_COLUMN, DRAGON_HEAD_ROW, 1, 2);
         fdScriptWait(20);
         // The third puddle freezes while the frozen second puddle melts.
         sySetTickEvent(scCrossboneIsleSteppingStonesSpawnDragonFire, EVENT_PASS_TICK);
@@ -1546,7 +1589,8 @@ static void scCrossboneIsleSteppingStonesFreezeThirdPuddle(void)
 #endif
             fdActorSetAnimation(ACTOR_SECOND_PUDDLE, PUDDLE_ANIMATION_MELT);
             fdActorWaitForAnimationChange(ACTOR_SECOND_PUDDLE);
-            fdActorGet(ACTOR_SECOND_PUDDLE)->update = (void (*)(ACTOR *))set;
+            // No update function: leaderOnPuddle is 0 here.
+            fdActorGet(ACTOR_SECOND_PUDDLE)->update = (void (*)(ACTOR *))leaderOnPuddle;
             fdMapGridCopyMetatileAttributes(17, 13, 1, 1, 18, 13);
             gmFlagClear(FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN + 1);
             fdActorSetSpriteColorById(ACTOR_SECOND_PUDDLE, SPRITE_COLOR_NORMAL);
@@ -1558,7 +1602,8 @@ static void scCrossboneIsleSteppingStonesFreezeThirdPuddle(void)
         }
         syCloseEvent(scCrossboneIsleSteppingStonesSpawnDragonFire);
         fdScriptWait(20);
-        fdMapGridCopyMetatilesTo(72, 10, 60, 10, 1, 2);
+        fdMapGridCopyMetatilesTo(
+            DRAGON_JAWS_SHUT_COLUMN, DRAGON_HEAD_ROW, DRAGON_HEAD_COLUMN, DRAGON_HEAD_ROW, 1, 2);
         fdScriptWait(20);
         fdScriptEnd();
     }
@@ -1690,13 +1735,18 @@ static void scCrossboneIsleSteppingStonesRestoreFrozenPuddle(Sint32 actorId)
 #else
         actor->update = (void (*)(ACTOR *))scCrossboneIsleSteppingStonesUpdateFrozenPuddlePriority;
 #endif
-        fdMapGridCopyMetatileAttributes(
-            20, 14, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
+        fdMapGridCopyMetatileAttributes(ICE_PILLAR_TOP_COLUMN,
+                                        ICE_PILLAR_TOP_ROW,
+                                        1,
+                                        1,
+                                        FIELD_METATILE(actor->x.fixed),
+                                        FIELD_METATILE(actor->z.fixed));
         fdActorSetScript(actorId, CrossboneIsleSteppingStonesIceShineScript);
     }
 }
 
-// Uses layer 2 and installs the moving pillar's priority update function.
+// Puts one of the seventh floor's side room's pillars on layer 2, drawn in front of or behind Isaac
+// by scCrossboneIsleSteppingStonesUpdateActorPriority.
 static void scCrossboneIsleSteppingStonesInitPillarPriority(Sint32 id)
 {
     ACTOR *actor       = fdActorGet(id);
@@ -1706,22 +1756,23 @@ static void scCrossboneIsleSteppingStonesInitPillarPriority(Sint32 id)
     actor->update      = (void (*)(ACTOR *))scCrossboneIsleSteppingStonesUpdateActorPriority;
 }
 
-// Matches the leader's draw priority to a nearby pillar in front.
+// Each tick in the seventh floor's side room, Isaac standing just behind a pillar, at its height,
+// is drawn on its layers.
 static void scCrossboneIsleSteppingStonesUpdateLeaderPriority(void)
 {
-    ACTOR *hero = fdActorGet(ACTOR_PARTY_LEADER);
-    Uint32 selector;
+    ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
+    Uint32 id;
     ACTOR *actor;
 
-    for (selector = ACTOR_FIRST_PILLAR; selector <= ACTOR_FIRST_PILLAR + 3; selector++)
+    for (id = ACTOR_FIRST_PILLAR; id <= ACTOR_FIRST_PILLAR + 3; id++)
     {
-        actor = fdActorGet(selector);
-        if (hero->y.fixed / toFIXED(1) == actor->y.fixed / toFIXED(1)
-            && hero->z.fixed <= actor->z.fixed - toFIXED(8)
-            && hero->z.fixed > actor->z.fixed - toFIXED(24))
+        actor = fdActorGet(id);
+        if (leader->y.fixed / toFIXED(1) == actor->y.fixed / toFIXED(1)
+            && leader->z.fixed <= actor->z.fixed - toFIXED(8)
+            && leader->z.fixed > actor->z.fixed - toFIXED(24))
         {
-            if (hero->x.fixed - toFIXED(16) <= actor->x.fixed
-                && actor->x.fixed < hero->x.fixed + toFIXED(16))
+            if (leader->x.fixed - toFIXED(16) <= actor->x.fixed
+                && actor->x.fixed < leader->x.fixed + toFIXED(16))
             {
                 fdActorSetSpritePriority(ACTOR_PARTY_LEADER, actor->sprite->image.priority);
                 return;
@@ -1756,7 +1807,8 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.next == SCENE_CROSSBONE_ISLE_FLOODGATE)
     {
-        fdMapGridCopyMetatiles(32, 0, 64, 32, 0, 64);
+        // The drained water is the room as the map lays it: keep a copy of its two layers below it.
+        fdMapGridCopyMetatiles(FLOODGATE_LAYER_1_COLUMN, 0, 64, 32, 0, DRAINED_WATER_ROW);
         scPushedActorBlockFootprint(ACTOR_FIRST_LOG);
         scPushedActorBlockFootprint(ACTOR_FIRST_LOG + 1);
         scPushedActorBlockFootprint(ACTOR_FIRST_LOG + 2);
@@ -1768,16 +1820,23 @@ Sint32 scInit(void)
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0
             && gmFlagGet(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED) != 0)
         {
+            // Back from a battle with the water raised: the switch stays thrown and the logs float.
             fdMapGridCopyMetatilesTo(79, 34, 84, 24, 1, 2);
             fdMapGridCopyMetatilesTo(0, RAISED_WATER_ROW, FLOODGATE_LAYER_1_COLUMN, 0, 32, 32);
-            fdMapGridCopyMetatilesTo(32, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
+            fdMapGridCopyMetatilesTo(
+                KEPT_LAYER_2_COLUMN, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
             scCrossboneIsleSteppingStonesFloatLogs();
-            fdMapGridCopyMetatileAttributes(24, 3, 1, 1, 24, 8);
+            fdMapGridCopyMetatileAttributes(CLIFF_NOTCH_COLUMN,
+                                            RAISED_CLIFF_NOTCH_ROW,
+                                            1,
+                                            1,
+                                            CLIFF_NOTCH_COLUMN,
+                                            CLIFF_NOTCH_ROW);
         }
     }
     else if (MainRoutineStateWork.next == SCENE_CROSSBONE_ISLE_STACKED_PILLARS)
     {
-        fdActorCreateConfigured(584, 0, 200, SPRITE_CRATE);
+        scPlaceHiddenActor(584, 0, 200, SPRITE_CRATE);
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
         {
             fdActorGet(ACTOR_PARTY_LEADER)->sceneCount = 1;
@@ -1785,7 +1844,7 @@ Sint32 scInit(void)
         fdEffectStartGroundMask(0);
         if (fdActorGet(ACTOR_PARTY_LEADER)->sceneCount == 0)
         {
-            scCrossboneIsleSteppingStonesStopRising();
+            scCrossboneIsleSteppingStonesLeaveLowestFloor();
         }
         scCrossboneIsleSteppingStonesInitPillarPriority(ACTOR_FIRST_PILLAR);
         scCrossboneIsleSteppingStonesInitPillarPriority(ACTOR_FIRST_PILLAR + 1);
@@ -1865,7 +1924,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // The shine on a pillar of ice Frost has made of a puddle in the dragon statue's room.
 //
-// The timer carries a colour mode to scCrossboneIsleSteppingStonesSetSpriteColorFromTimer, with green and blue swapped for two ticks in every eight.
+// The scriptParameter carries a colour mode to
+// scCrossboneIsleSteppingStonesSetSpriteColorFromTimer, with green and blue swapped for two ticks
+// in every eight.
 Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {
     SC_SET(SW_TIMER, SPRITE_COLOR_RBG),
     SC_CALL(scCrossboneIsleSteppingStonesSetSpriteColorFromTimer),
@@ -1876,77 +1937,119 @@ Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The floodgate's switch flipping as scCrossboneIsleSteppingStonesFlipWaterSwitch closes the gate, and flipping back as it opens it.
+// The floodgate's switch flipping as scCrossboneIsleSteppingStonesFlipWaterSwitch closes the gate,
+// and flipping back as it opens it.
 Uint16 CrossboneIsleSteppingStonesSwitchCloseSteps[] = {
-    MAPGRID_ANIMATION_STEP(76, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(77, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(78, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(79, 34, 1, 2, 4), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(76, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(77, 34, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(78, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(79, 34, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 CrossboneIsleSteppingStonesSwitchOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(79, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(78, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(77, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(76, 34, 1, 2, 4), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(79, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(78, 34, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(77, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(76, 34, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 // The floodgate closing, and opening again.
 Uint16 CrossboneIsleSteppingStonesFloodgateCloseSteps[] = {
-    MAPGRID_ANIMATION_STEP(67, 34, 2, 5, 6), MAPGRID_ANIMATION_STEP(69, 34, 2, 5, 6), MAPGRID_ANIMATION_STEP(71, 34, 2, 5, 6), MAPGRID_ANIMATION_STEP(73, 34, 2, 5, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(67, 34, 2, 5, 6), MAP_EDIT_STEP_ROW(69, 34, 2, 5, 6),
+    MAP_EDIT_STEP_ROW(71, 34, 2, 5, 6), MAP_EDIT_STEP_ROW(73, 34, 2, 5, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 CrossboneIsleSteppingStonesFloodgateOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(71, 50, 2, 5, 6), MAPGRID_ANIMATION_STEP(69, 50, 2, 5, 6), MAPGRID_ANIMATION_STEP(67, 50, 2, 5, 6), MAPGRID_ANIMATION_STEP(65, 50, 2, 5, 6), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(71, 50, 2, 5, 6), MAP_EDIT_STEP_ROW(69, 50, 2, 5, 6),
+    MAP_EDIT_STEP_ROW(67, 50, 2, 5, 6), MAP_EDIT_STEP_ROW(65, 50, 2, 5, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The two metatiles at the floodgate's foot as it shuts.
 //
-// They show three pictures of white spray splashing up and falling, then the stream bed below the gate, left almost dry (scCrossboneIsleSteppingStonesFlipWaterSwitch's render).
+// They show three pictures of white spray splashing up and falling, then the stream bed below the
+// gate, left almost dry (scCrossboneIsleSteppingStonesFlipWaterSwitch's render).
 Uint16 CrossboneIsleSteppingStonesFloodgateFootSteps[] = {
-    MAPGRID_ANIMATION_STEP(75, 38, 2, 1, 4), MAPGRID_ANIMATION_STEP(77, 38, 2, 1, 6), MAPGRID_ANIMATION_STEP(79, 38, 2, 1, 8), MAPGRID_ANIMATION_STEP(65, 53, 2, 1, 1), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(75, 38, 2, 1, 4), MAP_EDIT_STEP_ROW(77, 38, 2, 1, 6),
+    MAP_EDIT_STEP_ROW(79, 38, 2, 1, 8), MAP_EDIT_STEP_ROW(65, 53, 2, 1, 1),
+    MAP_EDIT_STEPS_END,
 };
 
-#include "shared/fallback_entrances.c"
+#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE CrossboneIsleSteppingStonesEntrances[] = {
-    { CROSSBONE_ISLE_STEPPING_STONES_FROM_CROSSBONE_ISLE_FIRST_FLOOR_EAST, CONDITION_ALWAYS, 712, 0, 760, FACING_NORTH, 0, 560, 368, 992, 792, 0 },
-    { CROSSBONE_ISLE_STEPPING_STONES_FROM_CROSSBONE_ISLE_FIRST_FLOOR_WEST, CONDITION_ALWAYS, 600, 0, 760, FACING_NORTH, 0, 560, 368, 992, 792, 0 },
+    { CROSSBONE_ISLE_STEPPING_STONES_FROM_CROSSBONE_ISLE_FIRST_FLOOR_EAST, CONDITION_ALWAYS,
+      712, 0, 760, FACING_NORTH, 0, 560, 368, 992, 792, 0 },
+    { CROSSBONE_ISLE_STEPPING_STONES_FROM_CROSSBONE_ISLE_FIRST_FLOOR_WEST, CONDITION_ALWAYS,
+      600, 0, 760, FACING_NORTH, 0, 560, 368, 992, 792, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE CrossboneIsleIcePillarsEntrances[] = {
-    { CROSSBONE_ISLE_ICE_PILLARS_FROM_CROSSBONE_ISLE_SECOND_FLOOR_EAST, CONDITION_ALWAYS, 216, 0, 360, FACING_NORTH, 0, 32, 32, 384, 400, 0 },
-    { CROSSBONE_ISLE_ICE_PILLARS_FROM_CROSSBONE_ISLE_SECOND_FLOOR_WEST, CONDITION_ALWAYS, 104, 0, 360, FACING_NORTH, 0, 32, 32, 384, 400, 0 },
+    { CROSSBONE_ISLE_ICE_PILLARS_FROM_CROSSBONE_ISLE_SECOND_FLOOR_EAST, CONDITION_ALWAYS,
+      216, 0, 360, FACING_NORTH, 0, 32, 32, 384, 400, 0 },
+    { CROSSBONE_ISLE_ICE_PILLARS_FROM_CROSSBONE_ISLE_SECOND_FLOOR_WEST, CONDITION_ALWAYS,
+      104, 0, 360, FACING_NORTH, 0, 32, 32, 384, 400, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE CrossboneIsleFloodgateEntrances[] = {
-    { CROSSBONE_ISLE_FLOODGATE_FROM_CROSSBONE_ISLE_FIFTH_FLOOR_EAST, CONDITION_ALWAYS, 184, 0, 472, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { CROSSBONE_ISLE_FLOODGATE_FROM_CROSSBONE_ISLE_FIFTH_FLOOR_WEST, CONDITION_ALWAYS, 64, 0, 472, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
+    { CROSSBONE_ISLE_FLOODGATE_FROM_CROSSBONE_ISLE_FIFTH_FLOOR_EAST, CONDITION_ALWAYS,
+      184, 0, 472, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
+    { CROSSBONE_ISLE_FLOODGATE_FROM_CROSSBONE_ISLE_FIFTH_FLOOR_WEST, CONDITION_ALWAYS,
+      64, 0, 472, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE CrossboneIsleStackedPillarsEntrances[] = {
-    { CROSSBONE_ISLE_STACKED_PILLARS_FROM_CROSSBONE_ISLE_SEVENTH_FLOOR_EAST, CONDITION_ALWAYS, 744, 0, 520, FACING_NORTH, 0, 440, 16, 960, 544, 0 },
-    { CROSSBONE_ISLE_STACKED_PILLARS_FROM_CROSSBONE_ISLE_SEVENTH_FLOOR_WEST, CONDITION_ALWAYS, 632, 0, 520, FACING_NORTH, 0, 440, 16, 960, 544, 0 },
+    { CROSSBONE_ISLE_STACKED_PILLARS_FROM_CROSSBONE_ISLE_SEVENTH_FLOOR_EAST, CONDITION_ALWAYS,
+      744, 0, 520, FACING_NORTH, 0, 440, 16, 960, 544, 0 },
+    { CROSSBONE_ISLE_STACKED_PILLARS_FROM_CROSSBONE_ISLE_SEVENTH_FLOOR_WEST, CONDITION_ALWAYS,
+      632, 0, 520, FACING_NORTH, 0, 440, 16, 960, 544, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE CrossboneIsleDragonStatueEntrances[] = {
-    { CROSSBONE_ISLE_DRAGON_STATUE_FROM_CROSSBONE_ISLE_EIGHTH_FLOOR_EAST, CONDITION_ALWAYS, 280, 0, 488, FACING_NORTH, 0, 16, 32, 464, 528, 0 },
-    { CROSSBONE_ISLE_DRAGON_STATUE_FROM_CROSSBONE_ISLE_EIGHTH_FLOOR_WEST, CONDITION_ALWAYS, 168, 0, 488, FACING_NORTH, 0, 16, 32, 464, 528, 0 },
+    { CROSSBONE_ISLE_DRAGON_STATUE_FROM_CROSSBONE_ISLE_EIGHTH_FLOOR_EAST, CONDITION_ALWAYS,
+      280, 0, 488, FACING_NORTH, 0, 16, 32, 464, 528, 0 },
+    { CROSSBONE_ISLE_DRAGON_STATUE_FROM_CROSSBONE_ISLE_EIGHTH_FLOOR_WEST, CONDITION_ALWAYS,
+      168, 0, 488, FACING_NORTH, 0, 16, 32, 464, 528, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 CrossboneIsleSteppingStonesExits[] = {
     SCENE_EXITS(CrossboneIsleSteppingStones),
-    SCENE_EXIT(CROSSBONE_ISLE_STEPPING_STONES_TO_CROSSBONE_ISLE_FIRST_FLOOR_EAST, CrossboneIsleFirstFloor, CROSSBONE_ISLE_FIRST_FLOOR_FROM_CROSSBONE_ISLE_STEPPING_STONES_EAST),
-    SCENE_EXIT(CROSSBONE_ISLE_STEPPING_STONES_TO_CROSSBONE_ISLE_FIRST_FLOOR_WEST, CrossboneIsleFirstFloor, CROSSBONE_ISLE_FIRST_FLOOR_FROM_CROSSBONE_ISLE_STEPPING_STONES_WEST),
+    SCENE_EXIT(CROSSBONE_ISLE_STEPPING_STONES_TO_CROSSBONE_ISLE_FIRST_FLOOR_EAST,
+               CrossboneIsleFirstFloor,
+               CROSSBONE_ISLE_FIRST_FLOOR_FROM_CROSSBONE_ISLE_STEPPING_STONES_EAST),
+    SCENE_EXIT(CROSSBONE_ISLE_STEPPING_STONES_TO_CROSSBONE_ISLE_FIRST_FLOOR_WEST,
+               CrossboneIsleFirstFloor,
+               CROSSBONE_ISLE_FIRST_FLOOR_FROM_CROSSBONE_ISLE_STEPPING_STONES_WEST),
     SCENE_EXITS(CrossboneIsleIcePillars),
-    SCENE_EXIT(CROSSBONE_ISLE_ICE_PILLARS_TO_CROSSBONE_ISLE_SECOND_FLOOR_EAST, CrossboneIsleSecondFloor, CROSSBONE_ISLE_SECOND_FLOOR_FROM_CROSSBONE_ISLE_ICE_PILLARS_EAST),
-    SCENE_EXIT(CROSSBONE_ISLE_ICE_PILLARS_TO_CROSSBONE_ISLE_SECOND_FLOOR_WEST, CrossboneIsleSecondFloor, CROSSBONE_ISLE_SECOND_FLOOR_FROM_CROSSBONE_ISLE_ICE_PILLARS_WEST),
+    SCENE_EXIT(CROSSBONE_ISLE_ICE_PILLARS_TO_CROSSBONE_ISLE_SECOND_FLOOR_EAST,
+               CrossboneIsleSecondFloor,
+               CROSSBONE_ISLE_SECOND_FLOOR_FROM_CROSSBONE_ISLE_ICE_PILLARS_EAST),
+    SCENE_EXIT(CROSSBONE_ISLE_ICE_PILLARS_TO_CROSSBONE_ISLE_SECOND_FLOOR_WEST,
+               CrossboneIsleSecondFloor,
+               CROSSBONE_ISLE_SECOND_FLOOR_FROM_CROSSBONE_ISLE_ICE_PILLARS_WEST),
     SCENE_EXITS(CrossboneIsleFloodgate),
-    SCENE_EXIT(CROSSBONE_ISLE_FLOODGATE_TO_CROSSBONE_ISLE_FIFTH_FLOOR_EAST, CrossboneIsleFifthFloor, CROSSBONE_ISLE_FIFTH_FLOOR_FROM_CROSSBONE_ISLE_FLOODGATE_EAST),
-    SCENE_EXIT(CROSSBONE_ISLE_FLOODGATE_TO_CROSSBONE_ISLE_FIFTH_FLOOR_WEST, CrossboneIsleFifthFloor, CROSSBONE_ISLE_FIFTH_FLOOR_FROM_CROSSBONE_ISLE_FLOODGATE_WEST),
+    SCENE_EXIT(CROSSBONE_ISLE_FLOODGATE_TO_CROSSBONE_ISLE_FIFTH_FLOOR_EAST,
+               CrossboneIsleFifthFloor,
+               CROSSBONE_ISLE_FIFTH_FLOOR_FROM_CROSSBONE_ISLE_FLOODGATE_EAST),
+    SCENE_EXIT(CROSSBONE_ISLE_FLOODGATE_TO_CROSSBONE_ISLE_FIFTH_FLOOR_WEST,
+               CrossboneIsleFifthFloor,
+               CROSSBONE_ISLE_FIFTH_FLOOR_FROM_CROSSBONE_ISLE_FLOODGATE_WEST),
     SCENE_EXITS(CrossboneIsleStackedPillars),
-    SCENE_EXIT(CROSSBONE_ISLE_STACKED_PILLARS_TO_CROSSBONE_ISLE_SEVENTH_FLOOR_EAST, CrossboneIsleSeventhFloor, CROSSBONE_ISLE_SEVENTH_FLOOR_FROM_CROSSBONE_ISLE_STACKED_PILLARS_EAST),
-    SCENE_EXIT(CROSSBONE_ISLE_STACKED_PILLARS_TO_CROSSBONE_ISLE_SEVENTH_FLOOR_WEST, CrossboneIsleSeventhFloor, CROSSBONE_ISLE_SEVENTH_FLOOR_FROM_CROSSBONE_ISLE_STACKED_PILLARS_WEST),
+    SCENE_EXIT(CROSSBONE_ISLE_STACKED_PILLARS_TO_CROSSBONE_ISLE_SEVENTH_FLOOR_EAST,
+               CrossboneIsleSeventhFloor,
+               CROSSBONE_ISLE_SEVENTH_FLOOR_FROM_CROSSBONE_ISLE_STACKED_PILLARS_EAST),
+    SCENE_EXIT(CROSSBONE_ISLE_STACKED_PILLARS_TO_CROSSBONE_ISLE_SEVENTH_FLOOR_WEST,
+               CrossboneIsleSeventhFloor,
+               CROSSBONE_ISLE_SEVENTH_FLOOR_FROM_CROSSBONE_ISLE_STACKED_PILLARS_WEST),
     SCENE_EXITS(CrossboneIsleDragonStatue),
-    SCENE_EXIT(CROSSBONE_ISLE_DRAGON_STATUE_TO_CROSSBONE_ISLE_EIGHTH_FLOOR_EAST, CrossboneIsleEighthFloor, CROSSBONE_ISLE_EIGHTH_FLOOR_FROM_CROSSBONE_ISLE_DRAGON_STATUE_EAST),
-    SCENE_EXIT(CROSSBONE_ISLE_DRAGON_STATUE_TO_CROSSBONE_ISLE_EIGHTH_FLOOR_WEST, CrossboneIsleEighthFloor, CROSSBONE_ISLE_EIGHTH_FLOOR_FROM_CROSSBONE_ISLE_DRAGON_STATUE_WEST),
+    SCENE_EXIT(CROSSBONE_ISLE_DRAGON_STATUE_TO_CROSSBONE_ISLE_EIGHTH_FLOOR_EAST,
+               CrossboneIsleEighthFloor,
+               CROSSBONE_ISLE_EIGHTH_FLOOR_FROM_CROSSBONE_ISLE_DRAGON_STATUE_EAST),
+    SCENE_EXIT(CROSSBONE_ISLE_DRAGON_STATUE_TO_CROSSBONE_ISLE_EIGHTH_FLOOR_WEST,
+               CrossboneIsleEighthFloor,
+               CROSSBONE_ISLE_EIGHTH_FLOOR_FROM_CROSSBONE_ISLE_DRAGON_STATUE_WEST),
     SCENE_EXITS_END,
 };
 
@@ -2038,13 +2141,20 @@ CUE CrossboneIsleSteppingStonesCuesOther[] = {
 };
 
 CUE CrossboneIsleSteppingStonesCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_STEPPING_STONES_TO_CROSSBONE_ISLE_FIRST_FLOOR_EAST },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_STEPPING_STONES_TO_CROSSBONE_ISLE_FIRST_FLOOR_WEST },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BESIDE_PUSHED_ACTOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesJumpOrPushPillar) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STEPPING_STONES_ANTIDOTE, FLAG_CROSSBONE_ISLE_STEPPING_STONES_ANTIDOTE, FIND_ITEM(ITEM_ANTIDOTE) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STEPPING_STONES_NUT, FLAG_CROSSBONE_ISLE_STEPPING_STONES_NUT, FIND_ITEM(ITEM_NUT) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STEPPING_STONES_111_COINS, FLAG_CROSSBONE_ISLE_STEPPING_STONES_111_COINS, FIND_COINS(111) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STEPPING_STONES_HARD_NUT, FLAG_CROSSBONE_ISLE_STEPPING_STONES_HARD_NUT, FIND_ITEM(ITEM_HARD_NUT) },
+    { CUE_EXIT, 1, CONDITION_ALWAYS,
+      CROSSBONE_ISLE_STEPPING_STONES_TO_CROSSBONE_ISLE_FIRST_FLOOR_EAST },
+    { CUE_EXIT, 2, CONDITION_ALWAYS,
+      CROSSBONE_ISLE_STEPPING_STONES_TO_CROSSBONE_ISLE_FIRST_FLOOR_WEST },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BESIDE_PUSHED_ACTOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesJumpOrPushPillar) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STEPPING_STONES_ANTIDOTE,
+      FLAG_CROSSBONE_ISLE_STEPPING_STONES_ANTIDOTE, FIND_ITEM(ITEM_ANTIDOTE) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STEPPING_STONES_NUT,
+      FLAG_CROSSBONE_ISLE_STEPPING_STONES_NUT, FIND_ITEM(ITEM_NUT) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STEPPING_STONES_111_COINS,
+      FLAG_CROSSBONE_ISLE_STEPPING_STONES_111_COINS, FIND_COINS(111) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STEPPING_STONES_HARD_NUT,
+      FLAG_CROSSBONE_ISLE_STEPPING_STONES_HARD_NUT, FIND_ITEM(ITEM_HARD_NUT) },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR, CONDITION_ALWAYS, 0 },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR + 1, CONDITION_ALWAYS, 0 },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR + 2, CONDITION_ALWAYS, 0 },
@@ -2053,51 +2163,94 @@ CUE CrossboneIsleSteppingStonesCues[] = {
 };
 
 CUE CrossboneIsleIcePillarsCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_ICE_PILLARS_TO_CROSSBONE_ISLE_SECOND_FLOOR_EAST },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_ICE_PILLARS_TO_CROSSBONE_ISLE_SECOND_FLOOR_WEST },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BESIDE_PUSHED_ACTOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesPushPillar) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ICE_PILLARS_LUCKY_PEPPER, FLAG_CROSSBONE_ISLE_ICE_PILLARS_LUCKY_PEPPER, FIND_ITEM(ITEM_LUCKY_PEPPER) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ICE_PILLARS_MYSTERY_BLADE, FLAG_CROSSBONE_ISLE_ICE_PILLARS_MYSTERY_BLADE, FIND_ITEM(ITEM_MYSTERY_BLADE) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ICE_PILLARS_222_COINS, FLAG_CROSSBONE_ISLE_ICE_PILLARS_222_COINS, FIND_COINS(222) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ICE_PILLARS_ELIXIR, FLAG_CROSSBONE_ISLE_ICE_PILLARS_ELIXIR, FIND_ITEM(ITEM_ELIXIR) },
+    { CUE_EXIT, 1, CONDITION_ALWAYS,
+      CROSSBONE_ISLE_ICE_PILLARS_TO_CROSSBONE_ISLE_SECOND_FLOOR_EAST },
+    { CUE_EXIT, 2, CONDITION_ALWAYS,
+      CROSSBONE_ISLE_ICE_PILLARS_TO_CROSSBONE_ISLE_SECOND_FLOOR_WEST },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BESIDE_PUSHED_ACTOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesRollColumnOrLog) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ICE_PILLARS_LUCKY_PEPPER,
+      FLAG_CROSSBONE_ISLE_ICE_PILLARS_LUCKY_PEPPER, FIND_ITEM(ITEM_LUCKY_PEPPER) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ICE_PILLARS_MYSTERY_BLADE,
+      FLAG_CROSSBONE_ISLE_ICE_PILLARS_MYSTERY_BLADE, FIND_ITEM(ITEM_MYSTERY_BLADE) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ICE_PILLARS_222_COINS,
+      FLAG_CROSSBONE_ISLE_ICE_PILLARS_222_COINS, FIND_COINS(222) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_ICE_PILLARS_ELIXIR,
+      FLAG_CROSSBONE_ISLE_ICE_PILLARS_ELIXIR, FIND_ITEM(ITEM_ELIXIR) },
     { CUE_TABLE_END },
 };
 
 CUE CrossboneIsleFloodgateCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_FLOODGATE_TO_CROSSBONE_ISLE_FIFTH_FLOOR_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_FLOODGATE_TO_CROSSBONE_ISLE_FIFTH_FLOOR_WEST },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BESIDE_PUSHED_ACTOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesPushPillar) },
-    { EXAMINE_CHEST_FACING(FACING_EAST), TREASURE_SPOT_FLOODGATE_555_COINS, FLAG_CROSSBONE_ISLE_FLOODGATE_555_COINS, FIND_COINS(555) },
-    { EXAMINE_CHEST_FACING(FACING_NORTH), TREASURE_SPOT_FLOODGATE_555_COINS, FLAG_CROSSBONE_ISLE_FLOODGATE_555_COINS, FIND_COINS(555) },
-    { EXAMINE_CHEST_FACING(FACING_EAST), TREASURE_SPOT_FLOODGATE_LUCKY_MEDAL, FLAG_CROSSBONE_ISLE_FLOODGATE_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CHEST_FACING(FACING_NORTHEAST), TREASURE_SPOT_FLOODGATE_LUCKY_MEDAL, FLAG_CROSSBONE_ISLE_FLOODGATE_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_FLOODGATE_POTION, FLAG_CROSSBONE_ISLE_FLOODGATE_POTION, FIND_ITEM(ITEM_POTION) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_FLOODGATE_NINJA_GARB, FLAG_CROSSBONE_ISLE_FLOODGATE_NINJA_GARB, FIND_ITEM(ITEM_NINJA_GARB) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_FLOODGATE_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesFlipWaterSwitch) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BESIDE_PUSHED_ACTOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesRollColumnOrLog) },
+    { EXAMINE_CHEST_FACING(FACING_EAST), TREASURE_SPOT_FLOODGATE_555_COINS,
+      FLAG_CROSSBONE_ISLE_FLOODGATE_555_COINS, FIND_COINS(555) },
+    { EXAMINE_CHEST_FACING(FACING_NORTH), TREASURE_SPOT_FLOODGATE_555_COINS,
+      FLAG_CROSSBONE_ISLE_FLOODGATE_555_COINS, FIND_COINS(555) },
+    { EXAMINE_CHEST_FACING(FACING_EAST), TREASURE_SPOT_FLOODGATE_LUCKY_MEDAL,
+      FLAG_CROSSBONE_ISLE_FLOODGATE_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CHEST_FACING(FACING_NORTHEAST), TREASURE_SPOT_FLOODGATE_LUCKY_MEDAL,
+      FLAG_CROSSBONE_ISLE_FLOODGATE_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_FLOODGATE_POTION,
+      FLAG_CROSSBONE_ISLE_FLOODGATE_POTION, FIND_ITEM(ITEM_POTION) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_FLOODGATE_NINJA_GARB,
+      FLAG_CROSSBONE_ISLE_FLOODGATE_NINJA_GARB, FIND_ITEM(ITEM_NINJA_GARB) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_FLOODGATE_SWITCH, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesFlipWaterSwitch) },
     { CUE_TABLE_END },
 };
 
 CUE CrossboneIsleStackedPillarsCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_STACKED_PILLARS_TO_CROSSBONE_ISLE_SEVENTH_FLOOR_EAST },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_STACKED_PILLARS_TO_CROSSBONE_ISLE_SEVENTH_FLOOR_WEST },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_STACKED_PILLARS_PILLARS, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesJumpOrPushStackedPillar) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_STACKED_PILLARS_LADDER, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesClimbUp) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_STACKED_PILLARS_LADDER, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesPushOrClimbDown) },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_STACKED_PILLARS_LADDER, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesJumpOrPushStackedPillar) },
-    { CUE_STEP, METATILE_BEHAVIOR_STACKED_PILLARS_LOWEST_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesStartRising) },
-    { CUE_STEP, METATILE_BEHAVIOR_STACKED_PILLARS_LEAVE_LOWEST_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesStopRising) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STACKED_PILLARS_777_COINS, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_777_COINS, FIND_COINS(777) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STACKED_PILLARS_LUCKY_MEDAL, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CHEST_FACING(FACING_EAST), TREASURE_SPOT_STACKED_PILLARS_PSY_CRYSTAL, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_PSY_CRYSTAL, FIND_ITEM(ITEM_PSY_CRYSTAL) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STACKED_PILLARS_WICKED_MACE, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_WICKED_MACE, FIND_ITEM(ITEM_WICKED_MACE) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER, SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR + 1, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 1, SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR + 2, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 2, SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR + 3, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 3, SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_PILLAR, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER, SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_PILLAR + 1, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 1, SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_PILLAR + 2, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 2, SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_PILLAR + 3, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 3, SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
+    { CUE_EXIT, 1, CONDITION_ALWAYS,
+      CROSSBONE_ISLE_STACKED_PILLARS_TO_CROSSBONE_ISLE_SEVENTH_FLOOR_EAST },
+    { CUE_EXIT, 2, CONDITION_ALWAYS,
+      CROSSBONE_ISLE_STACKED_PILLARS_TO_CROSSBONE_ISLE_SEVENTH_FLOOR_WEST },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_STACKED_PILLARS_PILLARS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesJumpOrPushStackedPillar) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_STACKED_PILLARS_LADDER,
+      CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesClimbUp) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_STACKED_PILLARS_LADDER,
+      CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesPushOrClimbDown) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_STACKED_PILLARS_LADDER, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesJumpOrPushStackedPillar) },
+    { CUE_STEP, METATILE_BEHAVIOR_STACKED_PILLARS_LOWEST_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesEnterLowestFloor) },
+    { CUE_STEP, METATILE_BEHAVIOR_STACKED_PILLARS_LEAVE_LOWEST_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesLeaveLowestFloor) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STACKED_PILLARS_777_COINS,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_777_COINS, FIND_COINS(777) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STACKED_PILLARS_LUCKY_MEDAL,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CHEST_FACING(FACING_EAST), TREASURE_SPOT_STACKED_PILLARS_PSY_CRYSTAL,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_PSY_CRYSTAL, FIND_ITEM(ITEM_PSY_CRYSTAL) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STACKED_PILLARS_WICKED_MACE,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_WICKED_MACE, FIND_ITEM(ITEM_WICKED_MACE) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR + 1,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 1,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR + 2,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 2,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR + 3,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 3,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_PILLAR,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_PILLAR + 1,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 1,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_PILLAR + 2,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 2,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_PILLAR + 3,
+      FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER + 3,
+      SCRIPT_REF(scCrossboneIsleSteppingStonesMovePillar) },
     { CUE_TABLE_END },
 };
 // clang-format on

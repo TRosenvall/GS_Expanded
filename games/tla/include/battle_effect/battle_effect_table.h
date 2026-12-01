@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_BATTLE_EFFECT_TABLE_H
 #define ALCHEMY_BATTLE_EFFECT_TABLE_H
 
-// The rows and columns of the battle effects' tables, which effect_table.c fills and the effects
-// read.
+// The rows and columns of the battle effects' tables, which battle_effect_table.c fills and the
+// effects read.
 
 #include "types.h"
 
@@ -87,4 +87,4 @@ enum
     SPARK_GROUPS_MIGHTY_PRESS     // 200 sparks in one burst: Mighty Press
 };
 
-#endif                            // ALCHEMY_BATTLE_EFFECT_TABLE_H
+#endif

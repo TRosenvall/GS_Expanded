@@ -84,13 +84,13 @@ typedef enum MC_COY_PALACE_GROUNDS_METATILE_BEHAVIOR
 enum
 {
     // The palace door stands open (scMcCoyPalaceGroundsOpenDoor), until the scene is left.
-    FLAG_DOOR_OPEN                  = FLAG_SCENE_TEMP_00,
+    FLAG_DOOR_OPEN                  = FLAG_SCENE_TEMP(0x00),
     // The east guard has scolded the party for keeping McCoy waiting.
-    FLAG_GUARD_ASKED_WHERE_YOU_WERE = FLAG_SCENE_TEMP_01,
+    FLAG_GUARD_ASKED_WHERE_YOU_WERE = FLAG_SCENE_TEMP(0x01),
     // Set by Bilibin (bilibin.c) while the guards have let the party in but it has not yet entered
     // the palace. The grounds are in another area than Bilibin, so entering them clears it before
     // the guard can read it.
-    FLAG_KEEPING_MCCOY_WAITING      = FLAG_AREA_TEMP_04
+    FLAG_KEEPING_MCCOY_WAITING      = FLAG_AREA_TEMP(0x04)
 };
 
 static void scMcCoyPalaceGroundsRestoreStory(void);
@@ -233,7 +233,7 @@ static void scMcCoyPalaceGroundsTalkToEastGuard(void)
             fdScriptSetMessageId(MsgBilibinLordMccoyDifficult);
             // "Lord McCoy is a very difficult man. Be careful how you act..."
             fdScriptShowMessage(ACTOR_EAST_GUARD, 0);
-            syFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
+            scFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
                                             ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                             McCoyPalaceGroundsGuardWatchesParty);
         }
@@ -287,7 +287,7 @@ static void scMcCoyPalaceGroundsTalkToEastGuard(void)
             fdActorWalkToAndWait(ACTOR_WEST_GUARD, 328, 246);
             fdActorSetPos(ACTOR_WEST_GUARD, 0, 0);
             gmFlagSet(FLAG_MCCOY_PALACE_ADMITTED);
-            syFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
+            scFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
                                             ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                             McCoyPalaceGroundsGuardWatchesParty);
         }
@@ -364,7 +364,7 @@ static void scMcCoyPalaceGroundsRestoreStory(void)
             if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) == 0)
             {
                 fdActorSetPos(ACTOR_WEST_GUARD, 0, 0);
-                syFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
+                scFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
                                                 ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                                 McCoyPalaceGroundsGuardWatchesParty);
             }
@@ -490,9 +490,11 @@ static void scMcCoyPalaceGroundsOpenDoor(void)
 #include "shared/floating_nut.c"
 
 // clang-format off
-// The door's opening, drawn in three steps of 5 ticks each from the spare metatiles at (34, 25) to (36, 27).
+// The door's opening, drawn in three steps of 5 ticks each from the spare metatiles at (34, 25) to
+// (36, 27).
 Uint16 McCoyPalaceGroundsDoorOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(34, 25, 1, 3, 5), MAPGRID_ANIMATION_STEP(35, 25, 1, 3, 5), MAPGRID_ANIMATION_STEP(36, 25, 1, 3, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(34, 25, 1, 3, 5), MAP_EDIT_STEP_ROW(35, 25, 1, 3, 5),
+    MAP_EDIT_STEP_ROW(36, 25, 1, 3, 5), MAP_EDIT_STEPS_END,
 };
 
 // A guard turns to keep facing Isaac.
@@ -502,16 +504,22 @@ Sint32 McCoyPalaceGroundsGuardWatchesParty[] = {
 };
 
 SCENE_ENTRANCE McCoyPalaceGroundsEntrances[] = {
-    { MCCOY_PALACE_GROUNDS_FROM_BILIBIN, CONDITION_ALWAYS, 320, 0, 328, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { MCCOY_PALACE_GROUNDS_FROM_MCCOY_PALACE, CONDITION_ALWAYS, 328, 0, 272, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { MCCOY_PALACE_GROUNDS_FROM_BILIBIN, CONDITION_ALWAYS, 320, 0, 328, FACING_NORTH,
+      0, -1, -1, -1, -1, 0 },
+    { MCCOY_PALACE_GROUNDS_FROM_MCCOY_PALACE, CONDITION_ALWAYS, 328, 0, 272, FACING_SOUTH,
+      0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 McCoyPalaceGroundsExits[] = {
     SCENE_EXITS(McCoyPalaceGrounds),
     SCENE_EXIT(MCCOY_PALACE_GROUNDS_TO_BILIBIN, Bilibin, BILIBIN_FROM_MCCOY_PALACE_GROUNDS),
-    SCENE_EXIT(MCCOY_PALACE_GROUNDS_TO_MCCOY_PALACE, McCoyPalace, MCCOY_PALACE_FROM_MCCOY_PALACE_GROUNDS_WEST),
-    SCENE_EXIT(MCCOY_PALACE_GROUNDS_TO_MCCOY_PALACE_EAST, McCoyPalace, MCCOY_PALACE_FROM_MCCOY_PALACE_GROUNDS_EAST),
+    SCENE_EXIT(MCCOY_PALACE_GROUNDS_TO_MCCOY_PALACE,
+               McCoyPalace,
+               MCCOY_PALACE_FROM_MCCOY_PALACE_GROUNDS_WEST),
+    SCENE_EXIT(MCCOY_PALACE_GROUNDS_TO_MCCOY_PALACE_EAST,
+               McCoyPalace,
+               MCCOY_PALACE_FROM_MCCOY_PALACE_GROUNDS_EAST),
     SCENE_EXITS_END,
 };
 
@@ -549,34 +557,59 @@ CUE McCoyPalaceGroundsNoCues[] = {
 
 CUE McCoyPalaceGroundsCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, MCCOY_PALACE_GROUNDS_TO_BILIBIN },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), MCCOY_PALACE_GROUNDS_TO_MCCOY_PALACE, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceGroundsEnterPalace) },
-    { CUE_TALK, ACTOR_WEST_WORKER, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinTheLumberIOrderedFromKolima) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), MCCOY_PALACE_GROUNDS_TO_MCCOY_PALACE, CONDITION_ALWAYS,
+      SCRIPT_REF(scMcCoyPalaceGroundsEnterPalace) },
+    { CUE_TALK, ACTOR_WEST_WORKER, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinTheLumberIOrderedFromKolima) },
     { CUE_TALK, ACTOR_WEST_WORKER, CONDITION_ALWAYS, MSGNO(MsgBilibinNowThatTheCurseIsBroken) },
-    { CUE_TALK, ACTOR_NORTH_WORKER, FLAG_KOLIMA_CURSE_LIFTED, SCRIPT_REF(scMcCoyPalaceGroundsTalkToNorthWorker) },
-    { CUE_TALK, ACTOR_NORTH_WORKER, CONDITION_ALWAYS, MSGNO(MsgBilibinItsOverOverMilordDecidedNot) },
-    { CUE_TALK, ACTOR_LADY_MCCOY, FLAG_KOLIMA_CURSE_LIFTED, SCRIPT_REF(scMcCoyPalaceGroundsTalkToLadyMcCoy) },
+    { CUE_TALK, ACTOR_NORTH_WORKER, FLAG_KOLIMA_CURSE_LIFTED,
+      SCRIPT_REF(scMcCoyPalaceGroundsTalkToNorthWorker) },
+    { CUE_TALK, ACTOR_NORTH_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinItsOverOverMilordDecidedNot) },
+    { CUE_TALK, ACTOR_LADY_MCCOY, FLAG_KOLIMA_CURSE_LIFTED,
+      SCRIPT_REF(scMcCoyPalaceGroundsTalkToLadyMcCoy) },
     { CUE_TALK, ACTOR_LADY_MCCOY, CONDITION_ALWAYS, MSGNO(MsgBilibinHmphMyPalaceIsNotFinished) },
-    { CUE_TALK, ACTOR_WEST_GUARD, FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY, MSGNO(MsgBilibinLordMccoyIsSoUpsetAbout) },
-    { CUE_TALK, ACTOR_WEST_GUARD, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinICantTellYouAnythingElse) },
-    { CUE_TALK, ACTOR_WEST_GUARD, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceGroundsTalkToWestGuard) },
-    { CUE_TALK, ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY, SCRIPT_REF(scMcCoyPalaceGroundsTalkToEastGuard) },
-    { CUE_TALK, ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinWhatAShameHuhIGuess) },
+    { CUE_TALK, ACTOR_WEST_GUARD, FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY,
+      MSGNO(MsgBilibinLordMccoyIsSoUpsetAbout) },
+    { CUE_TALK, ACTOR_WEST_GUARD, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+      MSGNO(MsgBilibinICantTellYouAnythingElse) },
+    { CUE_TALK, ACTOR_WEST_GUARD, CONDITION_ALWAYS,
+      SCRIPT_REF(scMcCoyPalaceGroundsTalkToWestGuard) },
+    { CUE_TALK, ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY,
+      SCRIPT_REF(scMcCoyPalaceGroundsTalkToEastGuard) },
+    { CUE_TALK, ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+      MSGNO(MsgBilibinWhatAShameHuhIGuess) },
     { CUE_TALK, ACTOR_EAST_GUARD, CONDITION_ALWAYS, MSGNO(MsgBilibinICouldNeverHaveGoneTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_WORKER, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinIfThingsLikeThisAreGoing) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_WORKER, CONDITION_ALWAYS, MSGNO(MsgBilibinWedStillBeWorkingIfWe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_NORTH_WORKER, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinIAmGladIDidntKnow) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_NORTH_WORKER, CONDITION_ALWAYS, MSGNO(MsgBilibinThatWasCloseBuildingACursed) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LADY_MCCOY, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgBilibinIfAllThisTroubleWasCaused) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LADY_MCCOY, CONDITION_ALWAYS, MSGNO(MsgBilibinHeSaidHeStoppedConstructionSo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_GUARD, FLAG_MCCOY_PALACE_ADMITTED, MSGNO(MsgBilibinNoOneBelievedTheyWouldTurn) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_GUARD, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinThatBarricadeIsPrettyShabbyIt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_GUARD, CONDITION_ALWAYS, MSGNO(MsgBilibinIWillBeAReliableWarrior) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_ADMITTED, MSGNO(MsgBilibinIsThereNoOneWhoCan) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY, MSGNO(MsgBilibinLordMccoyWouldNeverHireAnyone) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinIDidntThinkTheydLetYou) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_GUARD, CONDITION_ALWAYS, MSGNO(MsgBilibinDontLeaveIsaacBeMyMentor) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_GROUNDS_WELL, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceGroundsSearchWell) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_FLOATING_NUT, FLAG_MCCOY_PALACE_GROUNDS_NUT_CAUGHT, SCRIPT_REF(scMcCoyPalaceGroundsCatchFloatingNut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_WORKER, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinIfThingsLikeThisAreGoing) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinWedStillBeWorkingIfWe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_NORTH_WORKER, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinIAmGladIDidntKnow) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_NORTH_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinThatWasCloseBuildingACursed) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LADY_MCCOY, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgBilibinIfAllThisTroubleWasCaused) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LADY_MCCOY, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinHeSaidHeStoppedConstructionSo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_GUARD, FLAG_MCCOY_PALACE_ADMITTED,
+      MSGNO(MsgBilibinNoOneBelievedTheyWouldTurn) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_GUARD, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+      MSGNO(MsgBilibinThatBarricadeIsPrettyShabbyIt) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_GUARD, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinIWillBeAReliableWarrior) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_ADMITTED,
+      MSGNO(MsgBilibinIsThereNoOneWhoCan) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_GUARD,
+      FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY, MSGNO(MsgBilibinLordMccoyWouldNeverHireAnyone) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_GUARD, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+      MSGNO(MsgBilibinIDidntThinkTheydLetYou) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_GUARD, CONDITION_ALWAYS,
+      MSGNO(MsgBilibinDontLeaveIsaacBeMyMentor) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_GROUNDS_WELL, CONDITION_ALWAYS,
+      SCRIPT_REF(scMcCoyPalaceGroundsSearchWell) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_FLOATING_NUT, FLAG_MCCOY_PALACE_GROUNDS_NUT_CAUGHT,
+      SCRIPT_REF(scMcCoyPalaceGroundsCatchFloatingNut) },
     { CUE_TABLE_END },
 };
 // clang-format on

@@ -10,84 +10,57 @@
 // Here are the rooms in story order, by the exits that lead in:
 //
 // - Isaac's house in Vale: its upper floor, where a new game begins
-//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST, from scene/file_screen.c),
-// and its ground floor, entered from Vale (COTTAGE_ROOMS_B_FROM_VALE, from
-//       Vale's VALE_TO_COTTAGE_ROOMS_B and the stormy night's
-//       VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_ISAACS_HOUSE). The stairs join the two
-//       (COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS and
-//       COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_GROUND_FLOOR).
-// - A house in Vale with two beds before a hearth, entered only on the stormy
-//   night, by either of its two doors
-//   (COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_WEST and
+//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST, from scene/file_screen.c), and its ground floor,
+//   entered from Vale (COTTAGE_ROOMS_B_FROM_VALE, from Vale's VALE_TO_COTTAGE_ROOMS_B and the
+//   stormy night's VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_ISAACS_HOUSE). The stairs join the two
+//   (COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS and
+//   COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_GROUND_FLOOR).
+// - A house in Vale with two beds before a hearth, entered only on the stormy night, by either of
+//   its two doors (COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_WEST and
 //   COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_EAST).
-// - Kraden's study, the inside of his cottage
-//   (COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_NORTH and
-//   COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, from
-//   ValeKradensCottage).
-// - Vale's inn: the innkeeper's counter on the ground floor
-//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST, from ValePlaza's
-//   VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH) and the guest room upstairs
+// - Kraden's study, the inside of his cottage (COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_NORTH and
+//   COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, from ValeKradensCottage).
+// - Vale's inn: the innkeeper's counter on the ground floor (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST,
+//   from ValePlaza's VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH) and the guest room upstairs
 //   (COTTAGE_ROOMS_B_VALE_INN_FROM_GROUND_FLOOR).
 // - Vale's forge, where the young smith works beside his mother
 //   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST).
-// - A second forge room, stocked with sacks and crates beneath weapons and a
-//   shield on its wall. Its doorway in ValePlaza opens only once the party
-//   is back from Kalay (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST).
-// - Babi's Palace, in Tolbi: the room of Babi's scholars
-//   (COTTAGE_ROOMS_B_FROM_BABI_PALACE).
+// - A second forge room, stocked with sacks and crates beneath weapons and a shield on its wall.
+//   Its doorway in ValePlaza opens only once the party is back from Kalay
+//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST).
+// - Babi's Palace, in Tolbi: the room of Babi's scholars (COTTAGE_ROOMS_B_FROM_BABI_PALACE).
 //
 // What happens in them follows the story:
 //
-// - The stormy night, three years before the journey, when a new game begins
-//   at COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST (from scene/file_screen.c,
-// or ValePlaza's VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTHEAST). The setup sets
-//       FLAG_VALE_STORM and plays scCottageRoomsBDoraWakesIsaac. Dora, Isaac's
-//       mother, wakes him because the Mt. Aleph Boulder is going to fall. She
-//       makes him take his tunic (FLAG_ISAAC_WEARS_TUNIC) and leads him
-// downstairs (COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR_WITH_DORA, to
-//       COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS_WITH_DORA). There
-//       scCottageRoomsBHurryToThePlaza plays. Kyle, Isaac's father, comes in at
-//       the front door and calls them to hurry. The candle on the table
-// flickers, flares up and goes out in a wisp of smoke. They run for the plaza, where the village
-// takes refuge, by COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WITH_DORA
-//       into ValePrologue (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA). While
-//       FLAG_VALE_STORM is set the villagers are put out of sight, lightning
-//       flashes, and COTTAGE_ROOMS_B_TO_VALE leads into the storm
-//       (ValePrologue) instead of Vale (CottageRoomsBStormExits). Kyle dies
-//       that night, as the village says later.
-// - Vale before the party leaves (FLAG_VALE_PARTY_LEFT clear): from Kraden's
-//   cottage (ValeKradensCottage's
-//   VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_MYTHRIL_BAG) the party arrives
-// at COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, inside it. There
-//       the Mythril Bag rises and wobbles before Kraden as he prepares for the
-//       visit to Sol Sanctum (vale_kradens_cottage.c).
-//       COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_SOUTH leads back out
-//       (VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_SOUTH). In a room of the inn
-//       the masked man (ACTOR_MASKED_MAN) asks "Hey... Boy... Do you have
-//       business with me?" and sends Isaac off whatever he answers. At the inn
-// the talk is of three strange travellers staying there, one of them masked, and the innkeeper
-// offers a room.
-// - After the party has left Vale (FLAG_VALE_PARTY_LEFT): the villagers talk
-//   of the eruption and of Jenna, whom the visitors kidnapped. One asks
-//   whether the masked man was Felix, Jenna's brother, and whether Jenna
-// can be trusted.
-// - Back from Kalay (FLAG_KALAY_REACHED): Dora lies ill. The innkeeper
-//   welcomes Isaac home, and a burly grey-haired man at the inn
-//   (ACTOR_MAN_ISAAC_HAS_GROWN) sees how he has grown (Vale's area
-//   flags FLAG_VALE_INNKEEPER_WELCOMED_ISAAC and
-//   FLAG_VALE_MAN_SAW_ISAAC_GROWN). Mind Read on either tells of Dora's
-//   illness (FLAG_READ_THOUGHTS_ABOUT_DORA). When Isaac visits her
-//   (FLAG_VISITED_SICK_DORA) she reminds him that he promised not to come
-//   back until his quest was done, and gets up to show she is well. She
-// stays up for that visit (FLAG_VALE_DORA_OUT_OF_BED). The setup otherwise puts
-//       her back in bed, where she dreams of Kyle.
-// - Babi's Palace (COTTAGE_ROOMS_B_FROM_BABI_PALACE, from Babi's Palace's
-//   BABI_PALACE_TO_COTTAGE_ROOMS_B, SceneIdBabiPalace), in Tolbi, whose
-// lord is Babi: a room of his scholars. They speak of Alchemy, of Kraden, Babi's favourite scholar,
-// and of the Venus Ruins under Babi Lighthouse with a
-//       long tunnel beneath them. They talk differently once the Colosso finals
-//       are over (FLAG_COLOSSO_OVER), when one asks whether the party knows
-//       Kraden. The setup does not show the area's name there.
+// - The stormy night, three years before the journey. A new game begins at
+//   COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST (also ValePlaza's
+//   VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTHEAST), where scInit sets FLAG_VALE_STORM and plays
+//   scCottageRoomsBDoraWakesIsaac: Dora, Isaac's mother, wakes him because the Mt. Aleph Boulder is
+//   going to fall, makes him take his tunic (FLAG_ISAAC_WEARS_TUNIC) and leads him downstairs.
+//   There scCottageRoomsBHurryToThePlaza plays: Kyle, Isaac's father, comes in at the front door
+//   and calls them to hurry, the candle on the table flares up and goes out in a wisp of smoke, and
+//   they run for the plaza, where the village takes refuge (ValePrologue). While FLAG_VALE_STORM is
+//   set the villagers are put out of sight, lightning flashes, and the front door leads into the
+//   storm (CottageRoomsBStormExits). Kyle dies that night, as the village says later.
+// - Vale before the party leaves. Coming in from Kraden's cottage by
+//   COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, the Mythril Bag rises and wobbles before
+//   Kraden as he prepares for the visit to Sol Sanctum (vale_kradens_cottage.c). In a room of the
+//   inn the masked man (ACTOR_MASKED_MAN) asks "Hey... Boy... Do you have business with me?" and
+//   sends Isaac off whatever he answers. The inn talks of three strange travelers staying there,
+//   one of them masked, and the innkeeper offers a room.
+// - After the party has left Vale (FLAG_VALE_PARTY_LEFT): the villagers talk of the eruption and of
+//   Jenna, whom the visitors kidnapped. One asks whether the masked man was Felix, Jenna's brother,
+//   and whether Jenna can be trusted.
+// - Back from Kalay (FLAG_KALAY_REACHED): Dora lies ill. The innkeeper welcomes Isaac home, and a
+//   burly grey-haired man at the inn (ACTOR_MAN_ISAAC_HAS_GROWN) sees how he has grown. Mind Read
+//   on either tells of Dora's illness (FLAG_READ_THOUGHTS_ABOUT_DORA). When Isaac visits her
+//   (FLAG_VISITED_SICK_DORA) she reminds him that he promised not to come back until his quest was
+//   done, and gets up to show she is well. She stays up for that visit (FLAG_VALE_DORA_OUT_OF_BED);
+//   on any later one she is back in bed, where she dreams of Kyle.
+// - Babi's Palace: a room of Babi's scholars. They speak of Alchemy, of Kraden, Babi's favorite
+//   scholar, and of the Venus Ruins under Babi Lighthouse with a long tunnel beneath them. Once the
+//   Colosso finals are over (FLAG_COLOSSO_OVER) one asks whether the party knows Kraden. The area's
+//   name is not shown there.
 //
 // The exits COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST to COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST are
 // taken by the metatile behaviors of the same numbers. They lead to the rest of Vale (ValePlaza,
@@ -100,7 +73,7 @@
 #include "field/field_blend.h"
 #include "field/field_effect.h"
 #include "field/field_psynergy_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
 
@@ -133,15 +106,23 @@ extern CUE            CottageRoomsBBabiScholarsLaterCues[];
 
 static void           scCottageRoomsBDoraWakesIsaac(void);
 static void           scCottageRoomsBHurryToThePlaza(void);
-static void           scCottageRoomsBRestoreRoomPatch(void);
+static void           scCottageRoomsBClearStoolAndJars(void);
 static void           scCottageRoomsBShowMythrilBag(void);
-static void           scCottageRoomsBSpawnEffectPair(ACTOR *actor);
+static void           scCottageRoomsBSpawnRingPair(ACTOR *actor);
 static void           scCottageRoomsBDemonstrateCatch(void);
 
 #include "shared/actor_facing.c"
 
 // Back from Kalay, Dora has got out of her sickbed on this visit to show Isaac she is well.
-#define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP_03
+#define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP(0x03)
+
+// SPRITE_FLAME_AND_SMOKE's animations (flame_and_smoke.tsv): the candle flame burning steadily, and
+// the flame flickering twice before it goes out and a wisp of smoke curls up in its place.
+typedef enum FLAME_AND_SMOKE_ANIMATION
+{
+    FLAME_AND_SMOKE_ANIMATION_BURNING  = 1,
+    FLAME_AND_SMOKE_ANIMATION_GOES_OUT = 2
+} FLAME_AND_SMOKE_ANIMATION;
 
 // The metatiles Vale's rooms answer when searched: a wooden box, jars, barrels and bookcases, the
 // books by the title their message gives; back from Kalay, a second barrel and jar, and the
@@ -204,8 +185,8 @@ typedef enum COTTAGE_ROOMS_B_ACTOR_ID
     // A woman with fair hair at the inn. "Two of those three guests staying with us have gone out."
     // Mind Read later hears "I found his wallet when I was cleaning the room..."
     ACTOR_INN_WORKER,
-    // Masked Felix (SPRITE_FELIX_MASKED, sol_sanctum_eruption.h), in a room of the inn before the
-    // party leaves Vale. "Hey... Boy... Do you have business with me?"
+    // Masked Felix (SPRITE_FELIX_MASKED, as at Sol Sanctum's eruption), in a room of the inn before
+    // the party leaves Vale. "Hey... Boy... Do you have business with me?"
     ACTOR_MASKED_MAN,
     // SPRITE_TUNIC, set beside Isaac's bed on the stormy night. Catch reaches it and Isaac puts it
     // on (FLAG_ISAAC_WEARS_TUNIC). Dora says "Don't go out without your tunic!"
@@ -254,18 +235,20 @@ typedef enum COTTAGE_ROOMS_B_BABI_SCHOLAR_ACTOR_ID
 typedef enum COTTAGE_ROOMS_B_AREA_FLAG
 {
     // Back from Kalay, the innkeeper welcomed Isaac home.
-    FLAG_VALE_INNKEEPER_WELCOMED_ISAAC = FLAG_AREA_TEMP_00,
+    FLAG_VALE_INNKEEPER_WELCOMED_ISAAC = FLAG_AREA_TEMP(0x00),
     // Back from Kalay, ACTOR_MAN_ISAAC_HAS_GROWN remarked how much Isaac has grown.
-    FLAG_VALE_MAN_SAW_ISAAC_GROWN      = FLAG_AREA_TEMP_01
+    FLAG_VALE_MAN_SAW_ISAAC_GROWN      = FLAG_AREA_TEMP(0x01)
 } COTTAGE_ROOMS_B_AREA_FLAG;
 
 // The inn number of Vale's inn (mnInnCheckIn).
-#define VALE_INN                               0
+#define VALE_INN                                0
 
 // The entrance beside Isaac's bed upstairs where the party starts again after a defeat on the
 // stormy night, from ValePrologue's VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA
 // (SceneRestartRules).
-#define COTTAGE_ROOMS_B_ISAACS_BEDSIDE_RESTART 16
+#define COTTAGE_ROOMS_B_ISAACS_BEDSIDE_RESTART  16
+// An entrance beside Isaac's bed that no exit or rule leads to.
+#define COTTAGE_ROOMS_B_UNUSED_BEDSIDE_ENTRANCE 10
 
 // The map's paused tileset animations that redraw the beds in Isaac's house: his own as he sleeps,
 // gets up and has left it, on the stormy night, and Dora's sickbed with her in it and once she has
@@ -325,7 +308,7 @@ static void scCottageRoomsBScholarAsksAboutKraden(Sint32 speakerId)
     fdScriptSetMessageId(firstMessage);
     // "You folks seem to know quite a bit about Kraden, don't you?"
     fdScriptOpenMessage(speakerId, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
     {
         fdScriptWait(10);
         fdScriptSetMessageId(firstMessage + 1);
@@ -334,6 +317,8 @@ static void scCottageRoomsBScholarAsksAboutKraden(Sint32 speakerId)
     {
         fdScriptSetMessageId(firstMessage + 2);
     }
+    // Yes: "We haven't heard from him in years... To think he was in your village!" No: "I'm
+    // shocked to hear no one knew he was from here."
     fdScriptShowMessage(speakerId, 0);
 }
 
@@ -381,12 +366,14 @@ static void scCottageRoomsBAskIsaacHisBusiness(void)
     fdScriptWait(20);
     // "Do you have business with me?"
     fdScriptOpenMessage(ACTOR_MASKED_MAN, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == NO)
     {
         FieldStateWork->msg++;
     }
     fdActorStartRepeatedMotion(ACTOR_MASKED_MAN, 1);
     fdScriptWait(20);
+    // Yes: "That's too bad, because I have no business with you. Be off!" No: "Then I suggest you
+    // stop wasting my time."
     fdScriptShowMessageThenWait(ACTOR_MASKED_MAN, 0, 4);
     fdScriptEnd();
 }
@@ -401,15 +388,17 @@ static void scCottageRoomsBAskWhetherMaskedManWasFelix(void)
     fdScriptSetMessageId(MsgValeTheMaskedManWasFelix);
     // "That masked man... He was Felix, right?"
     fdScriptOpenMessage(ACTOR_YOUNG_MAN_SAW_MASK, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
     {
-        // "It's hard to believe, but...what if Jenna was involved in..."
+        // "It's hard to believe, but...what if Jenna was involved in all this?"
         fdScriptShowMessage(ACTOR_YOUNG_MAN_SAW_MASK, 0);
     }
     else
     {
         state      = FieldStateWork;
         state->msg = state->msg + 1;
+        // "What? But didn't Jenna see his face?" Yes: "If he is her brother, maybe we shouldn't
+        // trust Jenna too much." No: "What? But that's not what you told the elders."
         fdScriptAskYesNo(ACTOR_YOUNG_MAN_SAW_MASK, 0);
     }
     fdScriptEnd();
@@ -540,7 +529,7 @@ Sint32 scInit(void)
         }
         else
         {
-            scCottageRoomsBRestoreRoomPatch();
+            scCottageRoomsBClearStoolAndJars();
         }
         fdActorSetSpritePriority(ACTOR_INNKEEPER, 1);
         if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
@@ -647,11 +636,11 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     // On a dark screen, Dora's voice: "Isaac, wake up!" "Please, dear, wake up!"
     fdMessageSetVoiceFromActor(ACTOR_DORA);
     firstMsg = MsgValeWake;
-    mnFieldMessageShowCentered(firstMsg, 1, 0);
+    mnFieldMessageShowCentered(firstMsg, CENTERED_MESSAGE_WINDOW, 0);
     fdScriptWait(40);
     fdMapGridSetShake(1, 1, 1);
     fdMessageSetVoiceFromActor(ACTOR_DORA);
-    mnFieldMessageShowCentered(firstMsg + 1, 1, 0);
+    mnFieldMessageShowCentered(firstMsg + 1, CENTERED_MESSAGE_WINDOW, 0);
     fdActorSystemResumeProjectionAndHideLayers();
     fdScriptWait(40);
     // Widen the camera bounds and reveal the lightning outside.
@@ -676,14 +665,14 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptSetMessageId(firstMsg + 2);
     // "The Mt. Aleph Boulder is going to fall!"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_DORA, 0, 60);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_DORA, 1);
     fdScriptWait(40);
     // "Come on, Isaac. We have to go-now!"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_DORA, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     // Isaac gets out of bed and jumps down beside Dora.
@@ -718,7 +707,7 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorGet(ACTOR_DORA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
-    fdActorRegisterSpriteMetadata(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
+    fdActorAddSpriteAnimation(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
     gmFlagSet(FLAG_ISAAC_WEARS_TUNIC);
     sySoundPlay(SE_RECOVERY);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_WHITE);
@@ -746,7 +735,7 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     // "Have you got everything you need?" Yes: "Good for you, Isaac."; no: "I'm sorry, but we don't
     // have time..."
     fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_DORA, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
     {
         FieldStateWork->msg++;
     }
@@ -758,21 +747,21 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorSetScript(ACTOR_DORA, CottageRoomsBDoraLeavesScript);
     fdActorSetScript(ACTOR_PARTY_LEADER, CottageRoomsBIsaacLeavesScript);
     fdScriptWait(20);
-    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 1);
+    FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     syImportScriptSetExitRequest(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR_WITH_DORA);
 }
 
-// Writes the blend registers, for the glow around the candle in Isaac's house on the stormy night.
-static inline void scSetBlendTarget(Uint32 value)
+// Sets which layers the candle's glow blends, in Isaac's house on the stormy night.
+static inline void scCottageRoomsBSetBlendControl(Uint32 value)
 {
     REG_BLDCNT = value;
 }
 
-// Writes the candle glow's blend weights.
-static inline void scSetBlendAlpha(Uint32 value)
+// Sets how strongly the candle's glow shows.
+static inline void scCottageRoomsBSetBlendWeights(Uint32 value)
 {
     REG_BLDALPHA = value;
 }
@@ -805,14 +794,11 @@ static void scCottageRoomsBHurryToThePlaza(void)
     actor->motionFlags      = 0;
     sprite->image.priority  = 1;
     fdActorSetScript(ACTOR_FLAME_AND_SMOKE, CottageRoomsBFlameShakesScript);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 1);
-    // These nine copies redraw the ground floor's metatiles on map layer 2, which begins at the
-    // map's column 60 (render probe CottageRoomsB): the room's camera box, (344..640, 272..560) in
-    // pixels, is that layer's (21..40, 17..35). Layer 2 is BG1, the layer the candle's glow below
-    // blends. XXX: what the redrawn metatiles show; a recording of the arrival by
-    // COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS_WITH_DORA with FLAG_VALE_STORM set would settle
-    // it, and the recorder's staged walk cannot make one, since the scene leaves before the player
-    // has control.
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
+    // Put the room in the dark. Nine copies take away the light it shows by day, drawn on map
+    // layer 2 (BG1), which starts at the map's column 60 and is blended over the room: the glow of
+    // the two lamps over the stairs, metatiles (83..87, 19..22), the fire in the hearth, (90..94,
+    // 20..23), and the light on the walls. A glow around the candle on the table is all that stays.
     fdMapGridCopyMetatilesTo(83, 15, 83, 19, 5, 4);
     fdMapGridCopyMetatilesTo(90, 16, 90, 20, 5, 4);
     fdMapGridCopyMetatilesTo(77, 23, 82, 23, 5, 7);
@@ -823,7 +809,7 @@ static void scCottageRoomsBHurryToThePlaza(void)
     fdMapGridCopyMetatilesTo(92, 28, 87, 23, 4, 4);
     fdMapGridCopyMetatilesTo(65, 53, 88, 24, 2, 2);
     fdBlendScriptSuspend();
-    scSetBlendTarget(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
+    scCottageRoomsBSetBlendControl(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
     IO_WRITE16(BLEND_ALPHA(12, 16), &REG_BLDALPHA);
     fdWeatherStartLightning();
     ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])->loud = 1;
@@ -883,7 +869,7 @@ ramp:
     sySynch(10);
     for (i = 0; i < BLEND_WEIGHT_MAX; i++)
     {
-        scSetBlendAlpha(BLEND_ALPHA(BLEND_WEIGHT_MAX - 1, BLEND_WEIGHT_MAX) - i);
+        scCottageRoomsBSetBlendWeights(BLEND_ALPHA(BLEND_WEIGHT_MAX - 1, BLEND_WEIGHT_MAX) - i);
         sySynch(1);
     }
     // Dora and Isaac look back, startled, then nod to each other.
@@ -915,7 +901,7 @@ ramp:
 
 // Talking to Vale's innkeeper offers a room when Isaac faces her eastwards or northwards, from in
 // front of her counter. Facing her southwards or westwards, from her own side of it, she talks
-// instead: of the three strange travellers staying at the inn, later of the eruption they caused,
+// instead: of the three strange travelers staying at the inn, later of the eruption they caused,
 // and back from Kalay she welcomes Isaac home and asks why he would stay at an inn.
 static void scCottageRoomsBTalkToInnkeeper(void)
 {
@@ -960,8 +946,9 @@ static void scCottageRoomsBTalkToInnkeeper(void)
     }
 }
 
-// Back from Kalay, the burly grey-haired man at Vale's inn remarks how much Isaac has grown, once
-// the innkeeper has welcomed him home.
+// Back from Kalay, the burly grey-haired man at Vale's inn remarks how much Isaac has grown.
+// Talking to him plays it until the innkeeper has welcomed Isaac home, and Mind Read on him plays
+// it instead of his thoughts until he has said it once.
 static void scCottageRoomsBRemarkIsaacHasGrown(void)
 {
     fdScriptStart();
@@ -1002,15 +989,14 @@ static void scCottageRoomsBReadThoughtsAboutDorasIllness(void)
 // innkeeper, then scolds him for coming back before his quest is done. She insists she has only
 // caught a cold, gets out of bed and hops about to show she is well, and sends him on his way.
 //
-// Mind Read on her starts the same visit. She is less surprised by Isaac's answers when Mind Read
-// on the innkeeper or the grey-haired man has told him of her illness
-// (FLAG_READ_THOUGHTS_ABOUT_DORA).
+// Mind Read on her starts the same visit. When Mind Read on the innkeeper or the grey-haired man
+// has told Isaac of her illness (FLAG_READ_THOUGHTS_ABOUT_DORA), she winces at each of his answers.
 static void scCottageRoomsBVisitSickDora(void)
 {
     Sint32 firstMsg;
 
     fdScriptStart();
-    // Isaac steps up to the bed. "Cough, cough! Who is it? Is it the innkeeper?"
+    // Isaac steps up to the bed.
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.6);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 569, 393);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 40);
@@ -1032,7 +1018,7 @@ static void scCottageRoomsBVisitSickDora(void)
     fdScriptWait(80);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
     fdScriptWait(40);
-    // "Isaac..." "Are you finally home? Have you completed your mission!?"
+    // "Isaac..."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 40);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
     // "Are you finally home? Have you completed your mission!?"
@@ -1042,7 +1028,7 @@ static void scCottageRoomsBVisitSickDora(void)
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorSetAnimation(ACTOR_DORA, DORA_ANIMATION_HEAD_TURNED);
     fdScriptWait(40);
-    // "You haven't, have you?" "Have you forgotten your promise, Isaac?"
+    // "You haven't, have you?"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_DORA, 1);
     fdScriptWait(20);
@@ -1052,11 +1038,9 @@ static void scCottageRoomsBVisitSickDora(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdActorSetAnimation(ACTOR_DORA, DORA_ANIMATION_HEAD_SWAYING);
-    // "You promised you wouldn't come back until your quest was complete, right?" Either reply has
-    // its own answer; she is less surprised when Mind Read has told Isaac of her illness. "You
-    // promised you wouldn't come back until your quest was..."
+    // "You promised you wouldn't come back until your quest was complete, right?"
     fdScriptOpenMessage(ACTOR_DORA, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == NO)
     {
         FieldStateWork->msg += 1;
     }
@@ -1065,14 +1049,15 @@ static void scCottageRoomsBVisitSickDora(void)
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     }
     fdScriptWait(20);
+    // Yes: "You broke your promise because you were worried about me?" No: "You were more worried
+    // about me than about keeping your promise?"
     fdScriptShowMessage(ACTOR_DORA, 0);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_SCOWL, 60);
-    // Branch on Isaac's replies and whether Mind Read revealed her illness.
     firstMsg = MsgValeWhoToldIll;
     fdScriptSetMessageId(firstMsg);
-    // "Who told you I was ill? The mayor? Or cough ...was it the..."
+    // "Who told you I was ill? The mayor? Or cough ...was it the innkeeper?"
     fdScriptOpenMessage(ACTOR_DORA, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == NO)
     {
         FieldStateWork->msg += 1;
     }
@@ -1081,12 +1066,12 @@ static void scCottageRoomsBVisitSickDora(void)
         fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     }
     fdScriptWait(20);
+    // Yes: "So you came because you were worried after hearing about me." No: "Are you telling me
+    // you were surprised to see me in bed?"
     fdScriptShowMessage(ACTOR_DORA, 0);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_SCOWL, 60);
-    // "You can't get out of your promises just because you're worried about me." "I just caught a
-    // cold." "But I'm fine now. Look!"
     fdScriptSetMessageId(firstMsg + 3);
-    // "You can't get out of your promises just because you're..."
+    // "You can't get out of your promises just because you're worried about me. Cough..."
     fdScriptShowMessage(ACTOR_DORA, 0);
     fdActorRunRepeatedMotion(ACTOR_DORA, 1);
     fdScriptWait(20);
@@ -1118,11 +1103,11 @@ static void scCottageRoomsBVisitSickDora(void)
     fdActorJump(ACTOR_DORA, 4, 20);
     fdActorJump(ACTOR_DORA, 6, 40);
     fdActorJump(ACTOR_DORA, 4, 20);
-    // "See? I'm fine!" "Don't worry about me. Go on."
+    // "See? I'm fine!"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 40);
     fdActorSetSpeed(ACTOR_DORA, 0.4);
     fdActorWalkToAndWait(ACTOR_DORA, 572, 384);
-    // "Don't worry about me. Go on. Do your best to complete your..."
+    // "Don't worry about me. Go on. Do your best to complete your quest. OK?"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(20);
@@ -1158,15 +1143,17 @@ static void scCottageRoomsBTalkToDora(void)
         fdScriptSetMessageId(msg);
         // "Unn... Ohh... Kyle... Don't go..."
         fdScriptShowMessageThenWait(ACTOR_DORA, 0, 40);
-        mnFieldMessageShow((msg + 1), 1);
+        // "I think Dora is dreaming."
+        mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
     }
     fdScriptEnd();
 }
 
-// When it is not the stormy night, puts back a two-by-two patch of the map from its spare
-// metatiles: the ground of metatiles (25, 25) to (26, 26), on the ground floor of Isaac's house,
-// and the picture of metatiles (25, 85) to (26, 86).
-static void scCottageRoomsBRestoreRoomPatch(void)
+// Takes a stool and two jars away from the floor west of the table on the ground floor of Isaac's
+// house, metatiles (25, 25) to (26, 26), leaving bare boards that can be walked over. The map has
+// them there for the stormy night, which is the only time they are seen. The boards are drawn
+// from metatiles (22, 85) to (23, 86), the upper layer's (22, 25), and the ground from (25, 15).
+static void scCottageRoomsBClearStoolAndJars(void)
 {
     fdMapGridCopyMetatilesTo(22, 85, 25, 85, 2, 2);
     fdMapGridCopyMetatileAttributes(25, 15, 2, 2, 25, 25);
@@ -1187,7 +1174,7 @@ static void scCottageRoomsBShowMythrilBag(void)
     fdActorSetPos(ACTOR_KRADEN, 480, 202);
     sySynch(1);
     fdCameraFollowActor(ACTOR_KRADEN, 1);
-    actor              = syFieldActorCreate(SPRITE_BLANK, toFIXED(328), toFIXED(2), toFIXED(195));
+    actor              = scFieldActorCreate(SPRITE_BLANK, toFIXED(328), toFIXED(2), toFIXED(195));
     actor->motionFlags = clear;
     sprite             = actor->sprite;
     actor->y.fixed     = toFIXED(5);
@@ -1198,7 +1185,7 @@ static void scCottageRoomsBShowMythrilBag(void)
     mnIconDrawItem(ITEM_MYTHRIL_BAG);
     syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 2);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_KRADEN, 1);
     fdActorWalkToAndWait(ACTOR_KRADEN, 480, 176);
@@ -1219,8 +1206,8 @@ static void scCottageRoomsBShowMythrilBag(void)
 }
 
 // An actor's update function that flashes it white every other two ticks and gives off a pair of
-// effects every sixteen ticks.
-UNUSED static void scCottageRoomsBFlashPaletteAndSpawnPair(ACTOR *actor)
+// golden rings every sixteen ticks.
+UNUSED static void scCottageRoomsBFlashWhiteAndSpawnRings(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
     {
@@ -1232,14 +1219,14 @@ UNUSED static void scCottageRoomsBFlashPaletteAndSpawnPair(ACTOR *actor)
     }
     if ((TickCount & 15) == 0)
     {
-        scCottageRoomsBSpawnEffectPair(actor);
+        scCottageRoomsBSpawnRingPair(actor);
     }
 }
 
-// An actor's update function that cycles it through its own colours and the five swaps of red,
+// An actor's update function that cycles it through its own colors and the five swaps of red,
 // green and blue (SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG), a step every other tick, and gives off
-// a pair of effects every sixteen ticks.
-static void scCottageRoomsBCyclePaletteAndSpawnPair(ACTOR *actor)
+// a pair of golden rings every sixteen ticks.
+static void scCottageRoomsBCycleColorsAndSpawnRings(ACTOR *actor)
 {
     if ((TickCount & 1) != 0)
     {
@@ -1247,7 +1234,7 @@ static void scCottageRoomsBCyclePaletteAndSpawnPair(ACTOR *actor)
     }
     if ((TickCount & 15) == 0)
     {
-        scCottageRoomsBSpawnEffectPair(actor);
+        scCottageRoomsBSpawnRingPair(actor);
     }
 }
 
@@ -1257,7 +1244,7 @@ static void scCottageRoomsBCyclePaletteAndSpawnPair(ACTOR *actor)
 
 // Gives off a pair of golden rings at an actor, moving opposite ways up and down through it, the
 // second drawn underfoot.
-static void scCottageRoomsBSpawnEffectPair(ACTOR *parent)
+static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
 {
     ACTOR              *pair[2];
     ACTOR              *child;
@@ -1268,16 +1255,16 @@ static void scCottageRoomsBSpawnEffectPair(ACTOR *parent)
 
     for (effectIndex = 0; effectIndex < 2; ++effectIndex)
     {
-        child = syFieldActorCreate(
+        child = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed);
         pair[effectIndex] = child;
         if (child != NULL)
         {
-            child->groundHeight = parent->groundHeight;
-            part                = child->sprite;
-            child->motionFlags  = 0;
-            child->timer        = 0;
-            child->watchedActor = (ACTOR_OR_EFFECT *)parent;
+            child->groundHeight    = parent->groundHeight;
+            part                   = child->sprite;
+            child->motionFlags     = 0;
+            child->scriptParameter = 0;
+            child->watchedActor    = (ACTOR_OR_EFFECT *)parent;
             if (part != NULL)
             {
                 sprite = part;
@@ -1313,14 +1300,14 @@ static void scCottageRoomsBSpawnEffectPair(ACTOR *parent)
 
 #include "shared/script_psynergy.c"
 
-// Cycles Dora's palette and gives off pairs of effects.
-UNUSED static void scCottageRoomsBCyclePaletteWithParticles(void)
+// Cycles Dora's colors and gives off pairs of golden rings.
+UNUSED static void scCottageRoomsBCycleDorasColorsWithRings(void)
 {
-    scCottageRoomsBCyclePaletteAndSpawnPair(fdActorGet(ACTOR_DORA));
+    scCottageRoomsBCycleColorsAndSpawnRings(fdActorGet(ACTOR_DORA));
 }
 
-// Cycles the tunic's palette, with no effects.
-UNUSED static void scCottageRoomsBCyclePaletteWithoutParticles(void)
+// Cycles the tunic's colors, with no rings.
+UNUSED static void scCottageRoomsBCycleTunicsColors(void)
 {
     scCycleColorModesOnOddTicks(fdActorGet(ACTOR_TUNIC));
 }
@@ -1336,28 +1323,31 @@ static void scCottageRoomsBDemonstrateCatch(void)
     fdPsynergyEnd();
 }
 
+// Dora, then Isaac, walk across the bedroom towards the stairs.
 Sint32 CottageRoomsBLeaveHouseScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(522, 0, 748),
     SC_SYNC,
     SC_MOVE(419, 0, 748),
     SC_SYNC,
     SC_MOVE(419, 0, 691),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
+// Dora goes on to the stairs and off the stage.
 Sint32 CottageRoomsBDoraLeavesScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(387, 0, 661),
     SC_SYNC,
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
+// Isaac follows Dora to the stairs and off the stage.
 Sint32 CottageRoomsBIsaacLeavesScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(408, 0, 661),
     SC_SYNC,
     SC_MOVE(387, 0, 661),
@@ -1366,54 +1356,59 @@ Sint32 CottageRoomsBIsaacLeavesScript[] = {
     SC_END,
 };
 
+// Downstairs, Dora runs from the foot of the stairs into the room.
 Sint32 CottageRoomsBDoraRunsAheadScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(468, 0, 390),
     SC_SYNC,
     SC_MOVE(508, 0, 402),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
+// Isaac runs after Dora, stopping a step behind her.
 Sint32 CottageRoomsBIsaacRunsAheadScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(431, 0, 391),
     SC_SYNC,
     SC_MOVE(468, 0, 390),
     SC_SYNC,
     SC_MOVE(486, 0, 393),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
+// As Kyle runs back out, Dora runs across the room towards the front door.
 Sint32 CottageRoomsBDoraRunsBackScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(525, 0, 414),
     SC_SYNC,
     SC_MOVE(509, 0, 442),
     SC_SYNC,
     SC_MOVE(455, 0, 450),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
+// Isaac runs after Dora, stopping beside her.
 Sint32 CottageRoomsBIsaacRunsBackScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(525, 0, 414),
     SC_SYNC,
     SC_MOVE(509, 0, 442),
     SC_SYNC,
     SC_MOVE(481, 0, 443),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
+// Dora and Isaac run out of the front door and down the path towards the plaza.
 Sint32 CottageRoomsBRunToPlazaScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(428, 0, 460),
     SC_SYNC,
     SC_MOVE(415, 0, 513),
@@ -1423,6 +1418,7 @@ Sint32 CottageRoomsBRunToPlazaScript[] = {
     SC_END,
 };
 
+// The candle flame flickers, squeezed and let out every four ticks.
 Sint32 CottageRoomsBFlameShakesScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(9) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
@@ -1433,23 +1429,24 @@ Sint32 CottageRoomsBFlameShakesScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
+// The candle flame flares up, then turns to smoke that rises 18 pixels as it shrinks away.
 Sint32 CottageRoomsBFlameRisesScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(FLAME_AND_SMOKE_ANIMATION_GOES_OUT),
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(6) / 5),
     SC_WAIT(3),
     SC_SET(SW_SCALE_X, toFIXED(4) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(4) / 5),
     SC_LABEL(1),
-    SC_ADD(SW_SCALE_X, 1310),
-    SC_ADD(SW_SCALE_Y, 1310),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 50),
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 50),
     SC_WAIT(1),
     SC_LOOP(8, SC_TO(1)),
     SC_LABEL(2),
     SC_ADD(SW_Y, -toFIXED(1) / 10),
     SC_ADD(SW_TARGET_Y, -toFIXED(1) / 10),
-    SC_ADD(SW_SCALE_X, -655),
-    SC_ADD(SW_SCALE_Y, 2621),
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 100),
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 25),
     SC_WAIT(1),
     SC_LOOP(14, SC_TO(2)),
     SC_SET(SW_Y, toFIXED(8)),
@@ -1457,15 +1454,17 @@ Sint32 CottageRoomsBFlameRisesScript[] = {
     SC_LABEL(3),
     SC_ADD(SW_Y, toFIXED(9) / 20),
     SC_ADD(SW_TARGET_Y, toFIXED(9) / 20),
-    SC_ADD(SW_SCALE_X, 65),
-    SC_ADD(SW_SCALE_Y, -1310),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 1000),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 50),
     SC_WAIT(1),
     SC_LOOP(40, SC_TO(3)),
     SC_POSITION(0, 0, 0),
-    SC_ANIMATION(1),
+    SC_ANIMATION(FLAME_AND_SMOKE_ANIMATION_BURNING),
     SC_END,
 };
 
+// Keeps Dora turned toward Isaac. Nothing reaches the two moves after the endless loop, which
+// lead from Isaac's bed to where he stands beside it in scCottageRoomsBDoraWakesIsaac.
 Sint32 CottageRoomsBDoraFacesIsaacScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
@@ -1476,12 +1475,14 @@ Sint32 CottageRoomsBDoraFacesIsaacScript[] = {
     SC_END,
 };
 
+// The Mythril Bag rises 8 pixels over 16 ticks.
 Sint32 CottageRoomsBMythrilBagRisesScript[] = {
     SC_ADD(SW_Y, toFIXED(1) / 2),
     SC_WAIT(1),
     SC_LOOP(16, SC_TOP),
 };
 
+// The Mythril Bag squashes and springs back twice.
 Sint32 CottageRoomsBMythrilBagWobblesScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 8),
@@ -1575,8 +1576,13 @@ SCENE_ENTRANCE CottageRoomsBEntrances[] = {
      328, 600,
      624, 816,
      0},
-    // Entrance 10, beside Isaac's bed, is one no exit or rule leads to.
-    {10, CONDITION_ALWAYS, 528, 0, 683, FACING_SOUTH, 0, 328, 600, 624, 816, 0},
+    {COTTAGE_ROOMS_B_UNUSED_BEDSIDE_ENTRANCE,
+     CONDITION_ALWAYS, 528,
+     0, 683,
+     FACING_SOUTH, 0,
+     328, 600,
+     624, 816,
+     0},
     {COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_WEST,
      CONDITION_ALWAYS, 705,
      0, 817,
@@ -1798,27 +1804,50 @@ ACTOR_PLACE CottageRoomsBBabiScholarsActorPlacements[] = {
 };
 
 CUE CottageRoomsBStormCues[] = {
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
     { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePrologueEast) },
-    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_HERB_BOX, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeWoodenBoxEmpty)) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FIVE_COINS_JAR, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeJarEmpty)) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ONE_COIN_BARREL, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgVaultButDidntFindAnything)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_STUDY_OF_ALCHEMY_NOTEBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeNotebookStudyOfAlchemy)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ANCIENT_LEMURIANS_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookAncientLemurians)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_FOUNTAIN_OF_TOLBI_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookFountainOfTolbi)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_ENCYCLOPEDIA_OF_ALCHEMY, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeEncyclopediaOfAlchemy)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_LEGEND_OF_ALEPH_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookLegendOfAleph)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookBeingAdept)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookTravelersEtiquette)) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePrologueEast) },
+    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_HERB_BOX, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeWoodenBoxEmpty)) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FIVE_COINS_JAR, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeJarEmpty)) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ONE_COIN_BARREL, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgVaultButDidntFindAnything)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_STUDY_OF_ALCHEMY_NOTEBOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeNotebookStudyOfAlchemy)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ANCIENT_LEMURIANS_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookAncientLemurians)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_FOUNTAIN_OF_TOLBI_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookFountainOfTolbi)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_ENCYCLOPEDIA_OF_ALCHEMY, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeEncyclopediaOfAlchemy)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_LEGEND_OF_ALEPH_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookLegendOfAleph)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookBeingAdept)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookTravelersEtiquette)) },
     { CUE_TABLE_END },
 };
 
@@ -1827,153 +1856,272 @@ CUE CottageRoomsBCues[] = {
     { CUE_TALK, ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeMySonIsStillYoungSo) },
     { CUE_TALK, ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS, MSGNO(MsgValeOneOfTheMenFromThat) },
     { CUE_TALK, ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgValeTwoOfThoseThreeGuestsStaying) },
-    { CUE_TALK, ACTOR_MASKED_MAN, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBAskIsaacHisBusiness) },
+    { CUE_TALK, ACTOR_MASKED_MAN, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBAskIsaacHisBusiness) },
     { CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBTalkToInnkeeper) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
     { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePrologueEast) },
-    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_HERB_BOX, FLAG_VALE_WOODEN_BOX_HERB, FIND_ITEM(ITEM_HERB) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FIVE_COINS_JAR, FLAG_VALE_JAR_COINS, FIND_COINS(5) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ONE_COIN_BARREL, FLAG_VALE_BARREL_COIN, FIND_COINS(1) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_STUDY_OF_ALCHEMY_NOTEBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeNotebookStudyOfAlchemy)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ANCIENT_LEMURIANS_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookAncientLemurians)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_FOUNTAIN_OF_TOLBI_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookFountainOfTolbi)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_ENCYCLOPEDIA_OF_ALCHEMY, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeEncyclopediaOfAlchemy)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_LEGEND_OF_ALEPH_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookLegendOfAleph)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookBeingAdept)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookTravelersEtiquette)) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePrologueEast) },
+    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_HERB_BOX, FLAG_VALE_WOODEN_BOX_HERB,
+      FIND_ITEM(ITEM_HERB) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FIVE_COINS_JAR, FLAG_VALE_JAR_COINS,
+      FIND_COINS(5) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ONE_COIN_BARREL, FLAG_VALE_BARREL_COIN,
+      FIND_COINS(1) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_STUDY_OF_ALCHEMY_NOTEBOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeNotebookStudyOfAlchemy)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ANCIENT_LEMURIANS_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookAncientLemurians)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_FOUNTAIN_OF_TOLBI_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookFountainOfTolbi)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_ENCYCLOPEDIA_OF_ALCHEMY, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeEncyclopediaOfAlchemy)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_LEGEND_OF_ALEPH_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookLegendOfAleph)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookBeingAdept)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookTravelersEtiquette)) },
     { CUE_TABLE_END },
 };
 
 CUE CottageRoomsBCuesAfterLeaving[] = {
     { CUE_TALK, ACTOR_YOUNG_SMITH, CONDITION_ALWAYS, MSGNO(MsgValeComeBackAsAStrongWarrior) },
     { CUE_TALK, ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeIWantedJennaToBeMy) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBAskWhetherMaskedManWasFelix) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBAskWhetherMaskedManWasFelix) },
     { CUE_TALK, ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgValeWereASmallHotelAndWe) },
     { CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBTalkToInnkeeper) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_SMITH, CONDITION_ALWAYS, MSGNO(MsgValeIWillThinkOfJennaAs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeNowThatJennaIsGoneWe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS, MSGNO(MsgValeIWonderIfFelixChangedMuch) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgValeFelixAndHisGangMustHave) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS, MSGNO(MsgValeWhoCouldHaveKnownThatMasked) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_SMITH, CONDITION_ALWAYS,
+      MSGNO(MsgValeIWillThinkOfJennaAs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS,
+      MSGNO(MsgValeNowThatJennaIsGoneWe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS,
+      MSGNO(MsgValeIWonderIfFelixChangedMuch) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgValeFelixAndHisGangMustHave) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS,
+      MSGNO(MsgValeWhoCouldHaveKnownThatMasked) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
     { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePrologueEast) },
-    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_HERB_BOX, FLAG_VALE_WOODEN_BOX_HERB, FIND_ITEM(ITEM_HERB) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FIVE_COINS_JAR, FLAG_VALE_JAR_COINS, FIND_COINS(5) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ONE_COIN_BARREL, FLAG_VALE_BARREL_COIN, FIND_COINS(1) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_STUDY_OF_ALCHEMY_NOTEBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeNotebookStudyOfAlchemy)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ANCIENT_LEMURIANS_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookAncientLemurians)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_FOUNTAIN_OF_TOLBI_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookFountainOfTolbi)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_ENCYCLOPEDIA_OF_ALCHEMY, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeEncyclopediaOfAlchemy)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_LEGEND_OF_ALEPH_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookLegendOfAleph)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookBeingAdept)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookTravelersEtiquette)) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePrologueEast) },
+    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_HERB_BOX, FLAG_VALE_WOODEN_BOX_HERB,
+      FIND_ITEM(ITEM_HERB) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FIVE_COINS_JAR, FLAG_VALE_JAR_COINS,
+      FIND_COINS(5) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ONE_COIN_BARREL, FLAG_VALE_BARREL_COIN,
+      FIND_COINS(1) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_STUDY_OF_ALCHEMY_NOTEBOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeNotebookStudyOfAlchemy)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ANCIENT_LEMURIANS_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookAncientLemurians)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_FOUNTAIN_OF_TOLBI_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookFountainOfTolbi)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_ENCYCLOPEDIA_OF_ALCHEMY, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeEncyclopediaOfAlchemy)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_LEGEND_OF_ALEPH_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookLegendOfAleph)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookBeingAdept)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookTravelersEtiquette)) },
     { CUE_TABLE_END },
 };
 
 CUE CottageRoomsBCuesAfterKalay[] = {
     { CUE_TALK, ACTOR_YOUNG_SMITH, CONDITION_ALWAYS, MSGNO(MsgValeOwItsGonnaBeYearsBefore) },
-    { CUE_TALK, ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeWelcomeHomeIsaacOhWhatHappened) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS, MSGNO(MsgValeYouTraveledAroundTheEasternEdge) },
+    { CUE_TALK, ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS,
+      MSGNO(MsgValeWelcomeHomeIsaacOhWhatHappened) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS,
+      MSGNO(MsgValeYouTraveledAroundTheEasternEdge) },
     { CUE_TALK, ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgValeArentYouGladToSeeThe) },
     { CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBTalkToInnkeeper) },
-    // XXX (no evidence): whether this row was meant to test
-
-    // FLAG_VALE_MAN_SAW_ISAAC_GROWN, as the Mind Read row does.
-    { CUE_TALK, ACTOR_MAN_ISAAC_HAS_GROWN, FLAG_VALE_INNKEEPER_WELCOMED_ISAAC, SCRIPT_REF(scCottageRoomsBRemarkIsaacHasGrown) },
+    // XXX (no evidence): whether this row was meant to test FLAG_VALE_MAN_SAW_ISAAC_GROWN, as his
+    // Mind Read row does; as written he remarks again each time until the innkeeper welcomes Isaac.
+    { CUE_TALK, ACTOR_MAN_ISAAC_HAS_GROWN, FLAG_VALE_INNKEEPER_WELCOMED_ISAAC,
+      SCRIPT_REF(scCottageRoomsBRemarkIsaacHasGrown) },
     { CUE_TALK, ACTOR_MAN_ISAAC_HAS_GROWN, CONDITION_ALWAYS, MSGNO(MsgValeYouveGrownSoMuch) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_SMITH, CONDITION_ALWAYS, MSGNO(MsgValeIPromisedIdBecomeAGreat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeThatShyGirlWithIsaacSure) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS, MSGNO(MsgValeIWonderIfIsaacWillContinue) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgValeValeWillNeverChangeSoYou) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_INNKEEPER, FLAG_VALE_INNKEEPER_WELCOMED_ISAAC, SCRIPT_REF(scCottageRoomsBTalkToInnkeeper) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBReadInnkeepersThoughts) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_MAN_ISAAC_HAS_GROWN, FLAG_VALE_MAN_SAW_ISAAC_GROWN, SCRIPT_REF(scCottageRoomsBRemarkIsaacHasGrown) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ISAAC_HAS_GROWN, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBReadThoughtsAboutDorasIllness) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_SMITH, CONDITION_ALWAYS,
+      MSGNO(MsgValeIPromisedIdBecomeAGreat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS,
+      MSGNO(MsgValeThatShyGirlWithIsaacSure) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS,
+      MSGNO(MsgValeIWonderIfIsaacWillContinue) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INN_WORKER, CONDITION_ALWAYS,
+      MSGNO(MsgValeValeWillNeverChangeSoYou) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_INNKEEPER,
+      FLAG_VALE_INNKEEPER_WELCOMED_ISAAC, SCRIPT_REF(scCottageRoomsBTalkToInnkeeper) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBReadInnkeepersThoughts) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_MAN_ISAAC_HAS_GROWN,
+      FLAG_VALE_MAN_SAW_ISAAC_GROWN, SCRIPT_REF(scCottageRoomsBRemarkIsaacHasGrown) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ISAAC_HAS_GROWN, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBReadThoughtsAboutDorasIllness) },
     { CUE_TALK, ACTOR_DORA, FLAG_VISITED_SICK_DORA, SCRIPT_REF(scCottageRoomsBVisitSickDora) },
     { CUE_TALK, ACTOR_DORA, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBTalkToDora) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_DORA, FLAG_VISITED_SICK_DORA, SCRIPT_REF(scCottageRoomsBVisitSickDora) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DORA, FLAG_VALE_DORA_OUT_OF_BED, MSGNO(MsgValeKyleWatchOutTheBoulderThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DORA, CONDITION_ALWAYS, MSGNO(MsgValeImSorryISeemedSoHarsh) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), CUE_SUBJECT_OWN_EFFECT | ACTOR_DORA,
+      FLAG_VISITED_SICK_DORA, SCRIPT_REF(scCottageRoomsBVisitSickDora) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DORA, FLAG_VALE_DORA_OUT_OF_BED,
+      MSGNO(MsgValeKyleWatchOutTheBoulderThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DORA, CONDITION_ALWAYS,
+      MSGNO(MsgValeImSorryISeemedSoHarsh) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
     { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToValePrologueEast) },
-    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_HERB_BOX, FLAG_VALE_WOODEN_BOX_HERB, FIND_ITEM(ITEM_HERB) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FIVE_COINS_JAR, FLAG_VALE_JAR_COINS, FIND_COINS(5) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ONE_COIN_BARREL, FLAG_VALE_BARREL_COIN, FIND_COINS(1) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_STUDY_OF_ALCHEMY_NOTEBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeNotebookStudyOfAlchemy)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ANCIENT_LEMURIANS_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookAncientLemurians)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_FOUNTAIN_OF_TOLBI_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookFountainOfTolbi)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_ENCYCLOPEDIA_OF_ALCHEMY, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeEncyclopediaOfAlchemy)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_LEGEND_OF_ALEPH_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookLegendOfAleph)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookBeingAdept)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookTravelersEtiquette)) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_VIAL_JAR, FLAG_VALE_JAR_VIAL, FIND_ITEM(ITEM_VIAL) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_COINS_BARREL, FLAG_VALE_BARREL_COINS, FIND_COINS(123) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_PSYNERGY_STONE, FLAG_VALE_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
+    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBExitToValePrologueEast) },
+    { EXAMINE_CUE(EXAMINE_WOODEN_BOX), METATILE_BEHAVIOR_HERB_BOX, FLAG_VALE_WOODEN_BOX_HERB,
+      FIND_ITEM(ITEM_HERB) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FIVE_COINS_JAR, FLAG_VALE_JAR_COINS,
+      FIND_COINS(5) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ONE_COIN_BARREL, FLAG_VALE_BARREL_COIN,
+      FIND_COINS(1) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_STUDY_OF_ALCHEMY_NOTEBOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeNotebookStudyOfAlchemy)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ANCIENT_LEMURIANS_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookAncientLemurians)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_FOUNTAIN_OF_TOLBI_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookFountainOfTolbi)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_ENCYCLOPEDIA_OF_ALCHEMY, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeEncyclopediaOfAlchemy)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_LEGEND_OF_ALEPH_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookLegendOfAleph)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_BEING_AN_ADEPT_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookBeingAdept)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH,
+      METATILE_BEHAVIOR_TRAVELERS_ETIQUETTE_BOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeBookTravelersEtiquette)) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_VIAL_JAR, FLAG_VALE_JAR_VIAL,
+      FIND_ITEM(ITEM_VIAL) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_COINS_BARREL, FLAG_VALE_BARREL_COINS,
+      FIND_COINS(123) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_PSYNERGY_STONE, FLAG_VALE_PSYNERGY_STONE,
+      FIND_PSYNERGY_STONE },
     { CUE_TABLE_END },
 };
 
 CUE CottageRoomsBBabiScholarsCues[] = {
-    { CUE_TALK, ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS, MSGNO(MsgBabiOriginallyThereWereAncientRuinsAt) },
+    { CUE_TALK, ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS,
+      MSGNO(MsgBabiOriginallyThereWereAncientRuinsAt) },
     { CUE_TALK, ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS, MSGNO(MsgBabiNoMatterHowManyTimesI) },
     { CUE_TALK, ACTOR_SCHOLAR_SEALED_ALCHEMY, CONDITION_ALWAYS, MSGNO(MsgBabiItIsSaidThatLongAgo) },
-    { CUE_TALK, ACTOR_SCHOLAR_VENUS_RUINS, CONDITION_ALWAYS, MSGNO(MsgBabiOriginallyTheAncientVenusRuinsLay) },
-    { CUE_TALK, ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS, MSGNO(MsgBabiBabiMakesHisScholarsPerformAll) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS, MSGNO(MsgBabiNoOneHasEverReachedThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS, MSGNO(MsgBabiStillMyExperimentsInAlchemyAre) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_SEALED_ALCHEMY, CONDITION_ALWAYS, MSGNO(MsgBabiKradensJourneyWasMeantToRevive) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_VENUS_RUINS, CONDITION_ALWAYS, MSGNO(MsgBabiTheVenusRuinsAreTheRemnants) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS, MSGNO(MsgBabiLordBabiExpectedGreatResultsFrom) },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, METATILE_BEHAVIOR_SCHOLARS_STAIRS, CONDITION_ALWAYS, COTTAGE_ROOMS_B_TO_BABI_PALACE },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_SCHOLARS_HARD_NUT_JAR, FLAG_BABI_PALACE_HARD_NUT, FIND_ITEM(ITEM_HARD_NUT) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_ENCYCLOPEDIA, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeTheresABookEntitledEncyclopediaOf)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_EXPERIMENTS_NOTEBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeTheresANotebookEntitledExperimentsIn)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_STUDY_NOTEBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeTheresANotebookEntitledStudyOf)) },
+    { CUE_TALK, ACTOR_SCHOLAR_VENUS_RUINS, CONDITION_ALWAYS,
+      MSGNO(MsgBabiOriginallyTheAncientVenusRuinsLay) },
+    { CUE_TALK, ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS,
+      MSGNO(MsgBabiBabiMakesHisScholarsPerformAll) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS,
+      MSGNO(MsgBabiNoOneHasEverReachedThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS,
+      MSGNO(MsgBabiStillMyExperimentsInAlchemyAre) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_SEALED_ALCHEMY, CONDITION_ALWAYS,
+      MSGNO(MsgBabiKradensJourneyWasMeantToRevive) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_VENUS_RUINS, CONDITION_ALWAYS,
+      MSGNO(MsgBabiTheVenusRuinsAreTheRemnants) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS,
+      MSGNO(MsgBabiLordBabiExpectedGreatResultsFrom) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, METATILE_BEHAVIOR_SCHOLARS_STAIRS, CONDITION_ALWAYS,
+      COTTAGE_ROOMS_B_TO_BABI_PALACE },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_SCHOLARS_HARD_NUT_JAR, FLAG_BABI_PALACE_HARD_NUT,
+      FIND_ITEM(ITEM_HARD_NUT) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_ENCYCLOPEDIA, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeTheresABookEntitledEncyclopediaOf)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_EXPERIMENTS_NOTEBOOK,
+      CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeTheresANotebookEntitledExperimentsIn)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_STUDY_NOTEBOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeTheresANotebookEntitledStudyOf)) },
     { CUE_TABLE_END },
 };
 
 CUE CottageRoomsBBabiScholarsLaterCues[] = {
-    { CUE_TALK, ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS, MSGNO(MsgBabiOnceBabiLighthouseIsCompleteId) },
-    { CUE_TALK, ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBScholarAsksAboutKraden) },
-    { CUE_TALK, ACTOR_SCHOLAR_SEALED_ALCHEMY, CONDITION_ALWAYS, MSGNO(MsgBabiAlchemyTeachesThatTheFourElements) },
+    { CUE_TALK, ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS,
+      MSGNO(MsgBabiOnceBabiLighthouseIsCompleteId) },
+    { CUE_TALK, ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS,
+      SCRIPT_REF(scCottageRoomsBScholarAsksAboutKraden) },
+    { CUE_TALK, ACTOR_SCHOLAR_SEALED_ALCHEMY, CONDITION_ALWAYS,
+      MSGNO(MsgBabiAlchemyTeachesThatTheFourElements) },
     { CUE_TALK, ACTOR_SCHOLAR_VENUS_RUINS, CONDITION_ALWAYS, MSGNO(MsgBabiIfTheRiddleOfTheVenus) },
-    { CUE_TALK, ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS, MSGNO(MsgBabiImSureKradenWouldStopBy) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS, MSGNO(MsgBabiTheRelationshipBetweenAlchemyAndThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS, MSGNO(MsgBabiIWantToSeeKradenAnd) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_SEALED_ALCHEMY, CONDITION_ALWAYS, MSGNO(MsgBabiTheresGotToBeAGood) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_VENUS_RUINS, CONDITION_ALWAYS, MSGNO(MsgBabiWhatSortOfUnfathomableRiddlesAre) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS, MSGNO(MsgBabiThereMustBeAReasonWhy) },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, METATILE_BEHAVIOR_SCHOLARS_STAIRS, CONDITION_ALWAYS, COTTAGE_ROOMS_B_TO_BABI_PALACE },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_SCHOLARS_HARD_NUT_JAR, FLAG_BABI_PALACE_HARD_NUT, FIND_ITEM(ITEM_HARD_NUT) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_ENCYCLOPEDIA, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeTheresABookEntitledEncyclopediaOf)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_EXPERIMENTS_NOTEBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeTheresANotebookEntitledExperimentsIn)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_STUDY_NOTEBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeTheresANotebookEntitledStudyOf)) },
+    { CUE_TALK, ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS,
+      MSGNO(MsgBabiImSureKradenWouldStopBy) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS,
+      MSGNO(MsgBabiTheRelationshipBetweenAlchemyAndThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS,
+      MSGNO(MsgBabiIWantToSeeKradenAnd) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_SEALED_ALCHEMY, CONDITION_ALWAYS,
+      MSGNO(MsgBabiTheresGotToBeAGood) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SCHOLAR_VENUS_RUINS, CONDITION_ALWAYS,
+      MSGNO(MsgBabiWhatSortOfUnfathomableRiddlesAre) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS,
+      MSGNO(MsgBabiThereMustBeAReasonWhy) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, METATILE_BEHAVIOR_SCHOLARS_STAIRS, CONDITION_ALWAYS,
+      COTTAGE_ROOMS_B_TO_BABI_PALACE },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_SCHOLARS_HARD_NUT_JAR, FLAG_BABI_PALACE_HARD_NUT,
+      FIND_ITEM(ITEM_HARD_NUT) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_ENCYCLOPEDIA, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeTheresABookEntitledEncyclopediaOf)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_EXPERIMENTS_NOTEBOOK,
+      CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeTheresANotebookEntitledExperimentsIn)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_STUDY_NOTEBOOK, CONDITION_ALWAYS,
+      FIND_MESSAGE(MSGNO(MsgValeTheresANotebookEntitledStudyOf)) },
     { CUE_TABLE_END },
 };
 // clang-format on

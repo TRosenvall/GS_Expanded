@@ -36,7 +36,7 @@ Sint32 mnInnRoomPrice(Sint32 innId)
 #endif
     for (memberIndex = 0; memberIndex < shop->partyMemberCount; memberIndex++)
     {
-        if (syUnitGet(shop->partyMemberIds[memberIndex])->hp != 0)
+        if (gmUnitGet(shop->partyMemberIds[memberIndex])->hp != 0)
             guestCount++;
     }
     return pricePerGuest * guestCount;
@@ -124,7 +124,7 @@ void mnInnPlaySleep(Sint32 roomPrice)
 
     for (memberIndex = 0; memberIndex < memberCount; memberIndex++)
     {
-        unit = syUnitGet(partyMemberIds[memberIndex]);
+        unit = gmUnitGet(partyMemberIds[memberIndex]);
         if (unit->hp != 0)
         {
             unit->hp = unit->hpMax;

@@ -99,7 +99,7 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
             scale               = syRandom() / 3 + toFIXED(1);
             djinni->scaleY      = scale;
             djinni->scaleX      = scale;
-            djinni->orbitFrame  = 100;
+            djinni->orbitTicks  = 100;
             djinni->orbitAngle  = remaining * TRIG_TURN / VENUS_JOIN_MOTES;
             djinni->update      = (OBJECT_UPDATE)fdEffectUpdateDescendingOrbitActor;
             djinni->motionFlags = 0;
@@ -201,6 +201,6 @@ void fdEffectUpdateRandomTargetParticle(FIELD_PARTICLE *effect)
     }
     else if (state == MERCURY_DROPLET_DONE)
     {
-        fdEffectClearOwnedSlot(effect);
+        fdParticleFree(effect);
     }
 }

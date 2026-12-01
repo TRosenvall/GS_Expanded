@@ -1,24 +1,23 @@
 # Glossary
 
-Plain definitions of the technical and game-specific terms used across Golden
-Sun: The Broken Seal's documentation and source code.
+This glossary gives plain definitions of the technical and game-specific terms
+used across Golden Sun: The Broken Seal's documentation and source code.
 
-Reading a decompiled Game Boy Advance game mixes three vocabularies at once:
+Reading a reconstructed Game Boy Advance game mixes three vocabularies at once:
 Golden Sun's own English and Japanese game terms, Sega's Saturn Graphics Library
 (**SGL**) naming style used across Japanese studios around 2000, and GBA
 hardware names from **GBATEK**. Some familiar words, like `event`, `trigger`,
 and `character`, mean something specific in this codebase that differs from
 modern engines.
 
-Whenever a term in the guides or source comments feels unfamiliar, look it up
-here for a short explanation and a link to the division guide that covers it in
-full.
+Each entry gives a short explanation of a term found in the guides or source
+comments, with a link to the division guide that covers it in full.
 
 ## Project & 2000-Era Studio Conventions
 
 ### Matching decompilation
 
-Reconstructed C, assembly, and editable assets (PNG, WAV, MIDI, `.po`, and
+Reconstructed C, assembly, and readable assets (PNG, WAV, MIDI, `.po`, and
 `.tsv`) that compile and link into a ROM **byte-for-byte identical** to the
 original retail cartridge, with shipped bugs and quirks kept intact
 ([Documentation home](../../games/README.md)).
@@ -40,7 +39,7 @@ uses specific words:
 
 | Period word          | Meaning in this codebase                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `mode`               | Top-level gameplay loop run by `gmMainRoutineRun` ([Mode](#mode))                                             |
+| `mode`               | A setting, as in SGL's screen, colour and TV modes and the game's `DebugMode`; never an [engine](#engine)     |
 | `event`              | Per-tick C callback in `EventBuf`, not a cutscene ([Event](#event))                                           |
 | `trigger`            | A gamepad button press, which is why scene interaction rows are called [cues](#cue-script-and-script-command) |
 | `character` / `cell` | An 8×8 hardware tile, which is why a 16×16 map square is called a [metatile](#map-and-metatile)               |
@@ -53,12 +52,12 @@ uses specific words:
 
 ### BUG, BUGFIX, and UBFIX
 
-Source markers that preserve retail behavior beside clean fixes. `/* BUG: */`
+Source markers that preserve retail behaviour beside clean fixes. `/* BUG: */`
 and `BUGFIX` keep a shipped bug beside an opt-in fix. For example, casting
-**Sleep** drops twelve sheep meant to bounce off the ground, yet a slipped check
-sends them straight through. `/* UB: */` and `UBFIX` mark C undefined behavior
-(such as an order-of-evaluation read and write in a battle effect) beside a
-clean version.
+**Sleep** drops twelve sheep meant to bounce off the ground, but a slipped check
+sends them through it. `/* UB: */` and `UBFIX` mark C undefined behaviour (such
+as an order-of-evaluation read and write in a battle effect) beside a clean
+version.
 
 ### Unused
 
@@ -66,8 +65,7 @@ Code or data present on the retail cartridge that nothing in normal gameplay
 ever reaches, such as an unreachable second version of Garet joining Isaac on
 the stormy night. Comments opening with `Unused:` explain why, and `UNUSED`
 marks unreferenced functions. Code reachable through [debug menus](#debug-menus)
-is not counted as unused. [Unused](https://alchemy.pascalpixel.com/tbs/unused)
-collects every example.
+is not counted as unused.
 
 ### Module, stub, and parts
 
@@ -80,19 +78,23 @@ One of the **14** fixed-address stretches of always-loaded Thumb code in the
 
 ## Engine & Hardware
 
-### Mode
+### Engine
 
-One complete top-level gameplay context run by `gmMainRoutineRun`: field mode
-(one scene), battle mode (`MODE_BATTLE`), Lucky Dice (`MODE_DICE`), or Lucky
-Wheels (`MODE_SLOTS`). Menus and shops are blocking functions inside field mode,
-not modes ([Engine & Runtime](engine.md#1-the-mode-loop-and-cold-starts)).
+One of the four game states `gmMainRoutineRun` runs, one at a time: the field
+engine (one scene), the battle engine (`ENGINE_BATTLE`), the Lucky Dice engine
+(`ENGINE_LUCKY_DICE`), or the Lucky Wheels engine (`ENGINE_LUCKY_WHEELS`). Each
+engine is built on the system library (`sy…`), which is a library rather than an
+engine because it has no loop of its own. Menus and shops are blocking functions
+inside the field engine, not engines
+([The system library](engine.md#1-the-engine-loop-and-cold-starts)). A `mode` is
+only ever a setting, such as a colour mode or `DebugMode`.
 
 ### Wait, tick, frame, VBlank, and slowdown
 
 - **Wait:** Calling `sySynch(n)` (`system_frame.c`), which runs `n` game ticks
   inline and returns (combining SGL's `slExecuteEvent` and `slSynch`). Only
   foreground C may call `sySynch()`.
-- **Tick:** One logical engine step (`TickCount`) inside `sySynch()`.
+- **Tick:** One logical game-loop step (`TickCount`) inside `sySynch()`.
 - **Frame and VBlank:** One ~60 Hz display refresh (`FrameCount`) ending in the
   vertical blanking interrupt (`syVBlankHandler`), which commits finished ticks,
   polls input, and runs `MixerEnter`.
@@ -105,7 +107,7 @@ not modes ([Engine & Runtime](engine.md#1-the-mode-loop-and-cold-starts)).
 A registered C callback (`EVENT` in `EventBuf`, capacity **20**) called once per
 tick by `sySynch()` (`EVENT_PASS_TICK = 0xC80`) or once per frame by
 `syVBlankHandler` (`EVENT_PASS_VBLANK = 0x480`), sorted descending by `priority`
-(modeled on SGL's `slSetEvent` family). It is _not_ a cutscene (see
+(modelled on SGL's `slSetEvent` family). It is _not_ a cutscene (see
 [Cue, script, and script command](#cue-script-and-script-command)).
 
 ### Fixed-point and angle
@@ -119,7 +121,7 @@ following Sega's SGL conventions.
 GBA Work RAM regions (GBATEK): 32 KB fast single-cycle **IWRAM** (stack, IRQs,
 hot ARM math, and audio mixer) and 256 KB slower **EWRAM** (persistent globals,
 32 KB unpacked overlay, and current map). Two linear bump allocators
-(`IwramHeap` and `EwramHeap`) wipe between modes, while **62 numbered heap
+(`IwramHeap` and `EwramHeap`) wipe between engines, while **62 numbered heap
 slots** (`HeapSlots[64]`) cache subsystem state pointers.
 
 ### Resource directory and overlay
@@ -128,7 +130,7 @@ slots** (`HeapSlots[64]`) cache subsystem state pointers.
 pointer table for compressed assets and **96 scene overlays**. Entering a scene
 unpacks one overlay into EWRAM (`0x02008000`) and patches its long branches,
 exposing a fixed 6-stub entry table (`scene/entry.s`) and a build-generated
-import table ([Engine & Runtime](engine.md#3-compressed-scene-overlays)).
+import table ([The system library](engine.md#3-compressed-scene-overlays)).
 
 ### Flash chip
 
@@ -150,7 +152,7 @@ bounds.
 
 A 128×128 grid of 16×16-pixel **metatiles** drawn across 3 GBA background layers
 (ground, walls, and roofs). Each metatile holds 2×2 tiles, a ground height
-shape, and a **metatile behavior** ID (`240+` universal; lower values
+shape, and a **metatile behaviour** ID (`240+` universal; lower values
 scene-specific)
 ([World, Scenes & Maps](world.md#maps-and-height-based-collision)).
 
@@ -173,9 +175,9 @@ distinct from an [actor script](#actor-and-actor-script) or an [event](#event).
 
 ### Field request
 
-A prioritized request recorded in `FieldStateWork` during a tick and serviced
-cleanly between ticks by `fdModeRun` (12 kinds: battle, talk, examine, step,
-menu, Psynergy, exit, and more).
+A prioritised request recorded in `FieldStateWork` during a tick and serviced
+between ticks by `fdEngineRun` (12 kinds: battle, talk, examine, step, menu,
+Psynergy, exit, and more).
 
 ### Still image and map screen
 
@@ -258,7 +260,7 @@ decoded with dynamic placeholders into a 512-entry ring buffer before typing
 
 A checksummed transfer string generated in
 [`scene/file_screen.c`](../../games/tbs/src/scene/file_screen.c) after
-completing The Broken Seal to carry your party, items, Djinn, and story flags
+completing The Broken Seal to carry the party, items, Djinn, and story flags
 into The Lost Age.
 
 ### Palette number, OAM sprite, and tileset
@@ -266,4 +268,4 @@ into The Lost Age.
 GBA display primitives: 4 background layers (`BG0–BG3`) built from 8×8 tiles in
 a **tileset**, hardware **sprites** (`OBJ` in **OAM**) showing pictures from
 vertical **sprite sheets**, and 4-bit **palette numbers** selecting one of
-sixteen 16-color palettes ([Graphics & Sound](assets.md)).
+sixteen 16-colour palettes ([Graphics & Sound](assets.md)).

@@ -1,11 +1,12 @@
-// The epilogue: the party's last words, line after line, each with the speaker's portrait in a tick
-// beside it, over the ending's images, from "Finally! We've reached Vale." (MsgFinallyWeVe) to The
-// End; then it waits for a button, or three minutes, and goes on to the file screen.
+// The epilogue: the party's last words, line after line, each speaker's portrait standing in a grey
+// and white border beside the line, over the ending's pictures, from "Finally! We've reached Vale."
+// (MsgFinallyWeVe) to The End; then it waits for a button, or three minutes, and goes on to the
+// file screen.
 
 // This unit declares its own form of mnEndingImageStart, below.
 #define OWN_mnEndingImageStart
 
-#include "scene/script_layer.h"
+#include "field/field_engine.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "menu/menu.h"
@@ -14,30 +15,31 @@
 #include "window/window.h"
 #include "field/script_inline.h"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes nothing and returns nothing.
-Sint32                                     mnEndingImageStart();
+// Called here through an old-style declaration with an Sint32 result, though the routine takes
+// nothing and returns nothing; OWN_mnEndingImageStart keeps menu.h's prototype out.
+Sint32              mnEndingImageStart();
 
-// The portrait frame's VRAM cache entry.
+// clang-format off
+// The portrait border's VRAM cache entry.
 Sint32 EpiloguePortraitFrameEntry BSS_DATA ALIGNED(16);
-// Unused: 268 bytes after the tick's entry that the epilogue never touches.
-Uint8                                      EpilogueUnusedAfterPortraitFrameEntry[268] BSS_DATA;
-// The tick drawn round each portrait, a sprite under the portrait.
-EFFECT_SPR EpiloguePortraitFrame           BSS_DATA;
-Sint32 EpilogueMessage                     BSS_DATA; // the next line to show
-Sint16 EpiloguePortraitY                   BSS_DATA; // the portrait's top, in pixels
-Sint32 EpiloguePortraitFrameTile           BSS_DATA; // the tick's first tile
-// Nonzero while a portrait is shown, and the tick drawn round it.
-Sint8 EpiloguePortraitShown                BSS_DATA;
-// the portrait's left, in pixels
-Sint16 EpiloguePortraitX BSS_DATA          ALIGNED(4);
+// Unused: 268 bytes after the border's entry that the epilogue never touches.
+Uint8 EpilogueUnusedAfterPortraitFrameEntry[268] BSS_DATA;
+// The border drawn round each portrait, a sprite under the portrait window.
+EFFECT_SPR EpiloguePortraitFrame BSS_DATA;
+Sint32 EpilogueMessage BSS_DATA; // the next line to show
+Sint16 EpiloguePortraitY BSS_DATA; // the portrait's top, in pixels
+Sint32 EpiloguePortraitFrameTile BSS_DATA; // the border's first tile
+// Nonzero while a portrait is shown, and the border drawn round it.
+Sint8 EpiloguePortraitShown BSS_DATA;
+// The portrait's left, in pixels.
+Sint16 EpiloguePortraitX BSS_DATA ALIGNED(4);
+// clang-format on
 
-// The colours of the epilogue's name panel (green_panel.s).
-extern const Uint16                        EpilogueNamePanelPalette[];
+// The colours of the portraits' border (graphics/epilogue/pal.png).
+extern const Uint16 EpilogueNamePanelPalette[];
 
-// mnEndingImageShow as the epilogue shows each of its pictures, through an inline as its waits go
-// through syFieldScriptWait (script_inline.h).
-static inline void scFieldEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
+// Shows one of the ending's pictures, panned pos pixels along it; resource 0 shows no picture.
+static inline void  scFieldEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
 {
     mnEndingImageShow(resource, map, pos);
 }
@@ -69,7 +71,7 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Each tick while a portrait is shown, draws its tick round it.
+// Each tick while a portrait is shown, draws the border round it.
 void scEpiloguePlacePortraitFrame(void)
 {
     if (EpiloguePortraitShown != 0)
@@ -97,8 +99,8 @@ CUE SceneCues[] = {
     {CUE_TABLE_END},
 };
 
-// Loads the portraits' tick, a window border round a green panel (RESOURCE_GREEN_PANEL) drawn in
-// portrait slot 0's palette, and starts scEpiloguePlacePortraitFrame.
+// Loads the portraits' border, a grey and white window border round a green panel
+// (RESOURCE_GREEN_PANEL) in the portrait palette, and starts drawing it each tick.
 void scEpilogueLoadPortraitFrame(void)
 {
     void       *buf = syHeapCallAlternatePool(syHeapAllocate, 64 * 64 / 2);
@@ -119,14 +121,14 @@ void scEpilogueLoadPortraitFrame(void)
     tileSlot  = &EpiloguePortraitFrameTile;
     value     = mnVRAMLoad(value, 64 * 64 / 2, buf);
     *tileSlot = value;
-    syFieldEffectSpriteInit(sprite, 0, 0, OBJ_SIZE_64X64, value);
+    scFieldEffectSpriteInit(sprite, 0, 0, OBJ_SIZE_64X64, value);
     sprite->depth         = OAM_DEPTH_WINDOW;
     sprite->oam.priority  = 0;
     sprite->oam.fullColor = 0;
     sprite->oam.palette   = PORTRAIT_PALETTE;
     syHeapRelease(buf);
     EpiloguePortraitShown = 0;
-    syFieldSetTickEvent(scEpiloguePlacePortraitFrame, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scEpiloguePlacePortraitFrame, EVENT_PASS_TICK);
 }
 
 // A speaker (a sprite number) or'd with this shows the line with no portrait: a voice heard from
@@ -142,7 +144,7 @@ void scEpilogueLoadPortraitFrame(void)
 #define EPILOGUE_TALL_LINE_AT_FOOT 2
 
 // Opens the epilogue's message window at tile (x, y) and, unless the speaker has
-// EPILOGUE_NO_PORTRAIT, the speaker's portrait at tile (portraitX, portraitY) with its tick round
+// EPILOGUE_NO_PORTRAIT, the speaker's portrait at tile (portraitX, portraitY) with its border round
 // it, the window lowered in mode EPILOGUE_TALL_LINE_AT_FOOT. Then it waits for the text, closes
 // both windows and waits the given ticks.
 void scEpilogueShowLineAt(Sint32 speaker,
@@ -179,8 +181,8 @@ void scEpilogueShowLineAt(Sint32 speaker,
         window->height = 0;
     }
     while (!mnMessageAllTyped())
-        syWait(1);
-    syWait(1);
+        sySynch(1);
+    sySynch(1);
     mnWindowClose(window, 2);
     if (!noPortrait)
     {
@@ -193,7 +195,7 @@ void scEpilogueShowLineAt(Sint32 speaker,
 
         do
         {
-            syWait(1);
+            sySynch(1);
         } while (--i != 0);
     }
     EpilogueMessage++;
@@ -222,7 +224,6 @@ void scEpilogueShowLine(Sint32 speaker, Sint32 pos, Sint32 ticks)
     Sint32 half;
     Sint32 noPortrait;
 
-    // Default: x, y and the portrait's column start at 0.
     portraitX  = 0;
     x          = portraitX;
     y          = portraitX;
@@ -287,12 +288,14 @@ Sint32 scInit(void)
     state->msgSpeed     = MESSAGE_SPEED_NORMAL;
     mnEndingImageStart();
     mnWindowSystemInitField();
+    // The lines are written straight over the pictures, no window tilemap uploaded round them, and
+    // a tall line is packed into fewer rows (WIN_STATE.textMode).
     windowState                    = (WIN_STATE *)RamHeapSlots->windowState;
     windowState->holdTilemapUpload = 1;
     windowState->textMode          = 1;
     EpilogueMessage                = (Sint32)MsgFinallyWeVe;
     scEpilogueLoadPortraitFrame();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scEpilogueShowLine(SPRITE_JENNA, LINE_AT_TOP, 40);
     scEpilogueShowLine(SPRITE_GARET, LINE_IN_MIDDLE, 40);
     scEpilogueShowLine(SPRITE_SHEBA, LINE_AT_TOP, 40);
@@ -313,11 +316,12 @@ Sint32 scInit(void)
     scEpilogueShowLine(SPRITE_FELIX, LINE_AT_TOP, 30);
     scEpilogueShowLine(SPRITE_GARET, LINE_IN_MIDDLE, 30);
     fdScriptPlaySound(MUS_EPILOGUE);
+    // BG2 and BG3, which hold the pictures, scroll 16 pixels up from here until the embrace.
     scroll      = BgScrollWork;
     scroll[3].y = 16;
     scroll[2].y = 16;
     scFieldEndingImageShow(RESOURCE_ENDING_CLIFF_DAY_PICTURE, RamMapMetatileBuffer, 0);
-    syFieldScriptWait(100);
+    scFieldScriptWait(100);
     scEpilogueShowLine(SPRITE_JENNAS_FATHER, LINE_AT_FOOT, 30);
     scEpilogueShowLine(SPRITE_JENNAS_MOTHER, LINE_AT_FOOT, 40);
     scEpilogueShowLine(SPRITE_ISAAC, LINE_AT_FOOT, 30);
@@ -329,12 +333,12 @@ Sint32 scInit(void)
     scEpilogueShowLine(SPRITE_JENNA, LINE_AT_FOOT, 40);
     // The image pans 120 pixels right, to the three on the cliff.
     mnEndingImageSetTargetRow(120);
-    syWait(1);
+    sySynch(1);
     mnEndingImageWaitForScroll();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // The sunset over the cliff, shown already panned to them.
     scFieldEndingImageShow(RESOURCE_ENDING_CLIFF_SUNSET_PICTURE, RamMapMetatileBuffer, 120);
-    syFieldScriptWait(120);
+    scFieldScriptWait(120);
     scEpilogueShowLine(SPRITE_JENNA, LINE_AT_FOOT, 30);
     scEpilogueShowLine(SPRITE_PIERS, LINE_AT_FOOT, 30);
     scEpilogueShowLine(SPRITE_KRADEN, LINE_AT_FOOT, 40);
@@ -368,9 +372,9 @@ Sint32 scInit(void)
     scEpilogueShowLine(EPILOGUE_NO_PORTRAIT | SPRITE_BOY_WITH_ORANGE_HAIR, LINE_AT_FOOT, 30);
     scEpilogueShowLine(SPRITE_GARET, LINE_AT_FOOT, 30);
     scFieldEndingImageShow(RESOURCE_ENDING_VILLAGERS_PICTURE_A, RamMapMetatileBuffer, 0);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(MUS_EPILOGUE_VILLAGERS);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scEpilogueShowLine(SPRITE_MAN_IN_TEAL_SHIRT, LINE_AT_FOOT, 30);
 #if LANGUAGE == LANGUAGE_GERMAN
     scEpilogueShowLine(SPRITE_MAN_IN_TEAL_SHIRT, LINE_AT_FOOT, 30);
@@ -385,9 +389,9 @@ Sint32 scInit(void)
     scEpilogueShowLine(SPRITE_KRADEN, LINE_AT_FOOT, 40);
     // The villagers' image pans 200 pixels right, to Dora by the trees.
     mnEndingImageSetTargetRow(200);
-    syWait(1);
+    sySynch(1);
     mnEndingImageWaitForScroll();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scEpilogueShowLine(SPRITE_KYLE, LINE_AT_FOOT, 20);
     scEpilogueShowLine(SPRITE_ISAAC, LINE_AT_FOOT, 40);
     scEpilogueShowLine(SPRITE_DORA, LINE_AT_FOOT, 20);
@@ -395,45 +399,45 @@ Sint32 scInit(void)
     scEpilogueShowLine(SPRITE_DORA, LINE_AT_FOOT, 40);
     // No image: the villagers fade to black before the embrace.
     scFieldEndingImageShow(0, RamMapMetatileBuffer, 0);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     scroll[3].y = 0;
     scroll[2].y = 0;
     mnEndingImageLowerTopStrip(0);
     scFieldEndingImageShow(RESOURCE_ENDING_EMBRACE_PICTURE, RamMapMetatileBuffer, 0);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     // The embrace stays until a button is pressed.
     while (PerWork.push == 0)
-        syWait(1);
+        sySynch(1);
     scFieldEndingImageShow(RESOURCE_ENDING_REUNION_PICTURE, RamMapMetatileBuffer, 0);
-    syFieldScriptWait(120);
+    scFieldScriptWait(120);
     // The reunion pans 120 pixels right, along the party.
     mnEndingImageSetTargetRow(120);
-    syWait(1);
+    sySynch(1);
     mnEndingImageWaitForScroll();
-    syFieldScriptWait(180);
+    scFieldScriptWait(180);
     scFieldEndingImageShow(RESOURCE_ENDING_SUNSET_PLAIN_PICTURE, RamMapMetatileBuffer, 0);
-    syFieldScriptWait(300);
+    scFieldScriptWait(300);
     scFieldEndingImageShow(RESOURCE_ENDING_THE_END_PICTURE, RamMapMetatileBuffer, 0);
-    syFieldScriptWait(180);
+    scFieldScriptWait(180);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     MainRoutineStateWork.msgSpeed = savedSpeed;
-    syFieldScriptWait(300);
+    scFieldScriptWait(300);
     // The End stays until a button is pressed, or for three minutes.
     count = 0;
     if (PerWork.push == 0)
     {
         do
         {
-            syWait(1);
+            sySynch(1);
             count++;
             if (count >= 3 * 60 * TICKS_PER_SECOND)
                 break;
         } while (PerWork.push == 0);
     }
     scFieldEndingImageShow(0, RamMapMetatileBuffer, 0);
-    syFieldScriptWait(60);
-    syIOWrite16(0, &REG_BLDCNT);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
+    scFieldScriptWait(60);
+    IO_WRITE16(0, &REG_BLDCNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
     syWindowLoadGraphics();
     syPrintClear();
     OamCopyEnabled = 1;

@@ -16,7 +16,8 @@ const Uint16 ScoopDugItems[16] = {
     ITEM_NUT, ITEM_NUT,
 };
 
-// Hover's glow level by tick (fdHoverGlowGetColor): 32 steps down from 31, 32 ticks of 0 and 32 steps back up.
+// Hover's glow level by tick (fdHoverGlowGetColor): 32 steps down from 31, 32 ticks of 0 and 32
+// steps back up.
 const Uint8 HoverGlowLevels[96] = {
     31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16,
     15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
@@ -28,8 +29,8 @@ const Uint8 HoverGlowLevels[96] = {
 
 // clang-format on
 
-// Sets full size, then squashes and stretches for ever, as the variant motion scripts
-// (ActorVariantScripts) do (fdSummonTabletPlayRunes).
+// Sets full size, then squashes and stretches for ever, as RepeatedSquashScript does
+// (fdSummonTabletPlayRunes).
 const Sint32 SummonTabletSquashScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),

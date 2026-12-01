@@ -76,16 +76,16 @@ void fdEffectWanderAroundAnchor(ACTOR *effect)
     effect->z.fixed += dz;
     // A small backwards drift, a 4096th of a turn a tick.
     effect->facing  += -(TRIG_TURN / 4096);
-    if (effect->turnFrame != 0)
+    if (effect->turnTicks != 0)
     {
-        effect->turnFrame--;
+        effect->turnTicks--;
         effect->facing += TRIG_TURN / 32;
     }
     else if (syRandom16Below(32) == 0)
     {
-        effect->turnFrame = syRandom16Below(16) + 8; // 8 to 23 ticks
+        effect->turnTicks = syRandom16Below(16) + 8; // 8 to 23 ticks
     }
-    if (++effect->swirlFrame == WHIRLWIND_WANDER_TICKS)
+    if (++effect->swirlTicks == WHIRLWIND_WANDER_TICKS)
         fdActorStartScriptStub(effect, FieldEffectSharedParticleScript);
 }
 
@@ -108,12 +108,12 @@ void fdEffectCircleAnchor(ACTOR *effect)
         effect->x.fixed  = anchor->x.fixed + dx;
         effect->z.fixed  = anchor->z.fixed + dz;
         effect->facing  += WHIRLWIND_ORBIT_ANGLE_STEP;
-        if (++effect->swirlFrame == WHIRLWIND_ORBIT_TICKS)
+        if (++effect->swirlTicks == WHIRLWIND_ORBIT_TICKS)
         {
             // The field engine integrates height after this update function.
             effect->update     = fdEffectWanderAroundAnchor;
-            effect->swirlFrame = 0;
-            effect->turnFrame  = 0;
+            effect->swirlTicks = 0;
+            effect->turnTicks  = 0;
             effect->gravity    = toFIXED(1) / 10;
             effect->velocityY  = toFIXED(3);
             effect->facing     = syRandom();
@@ -209,11 +209,11 @@ void fdPsynergyWhirlwind(void)
             leaf = fdActorSpawn(SPRITE_LEAF, pos.x, pos.y, pos.z);
             if (leaf != 0)
             {
-                leaf->update       = fdEffectCircleAnchor;
-                leaf->watchedActor = (ACTOR_OR_EFFECT *)orb;
-                leaf->timer        = 0;
-                leaf->userValue    = 0;
-                leaf->facing       = syRandom();
+                leaf->update          = fdEffectCircleAnchor;
+                leaf->watchedActor    = (ACTOR_OR_EFFECT *)orb;
+                leaf->scriptParameter = 0;
+                leaf->footprintSide   = 0;
+                leaf->facing          = syRandom();
             }
             sySynch(6);
         }

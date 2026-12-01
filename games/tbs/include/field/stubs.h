@@ -3,6 +3,15 @@
 
 // The field module's stub calls: actors and their sprites, movement, and the map and world map.
 
+#include "types.h"
+
+struct ACTOR;
+struct FIELD_POS;
+struct SPR;
+struct SPR_ANIMATION;
+struct SPR_PLACEMENT;
+struct SPR_SCALE;
+struct WORLD_POS;
 void          fdActorSystemConfigureStub(Sint32 mode);
 // Places a sprite for the scrolling camera and queues it, with its shadow, in a draw slot by depth
 // (fdRenderApplyProjectedPlacement). `pos` is in 16.16 pixels; an affine matrix is built when the
@@ -46,7 +55,7 @@ void          fdActorSetMoveTargetStub(struct ACTOR *actor, Sint32 x, Sint32 y, 
 void          fdActorWaitForMoveStub(void *actor);
 void          fdWorldMapLoadDefaultMetatilesAndUpdateBlockStub(void);
 void          fdMapGridPlayMapEditStub(Uint16 *steps, Sint32 destX, Uint32 destY);
-void          fdMapGridCopyMetatileTilesIndicesRectStub(
+void          fdMapGridCopyMetatileTilesRectStub(
              Sint32 srcX, Sint32 srcY, Uint32 destX, Uint32 destY, Uint32 width, Uint32 height);
 void   fdTilesetAnimationResumeStub(Uint32 channelIndex);
 void   fdTilesetAnimationPauseStub(Uint32 channelIndex);
@@ -54,7 +63,7 @@ void   fdBlendScriptResumeStub(void);
 void   fdBlendScriptSuspendStub(void);
 Sint32 fdMapGridGetTerrainHeightStub(Sint32 layer, Sint32 x, Sint32 y);
 Sint32 fdMapGridGetMetatileBehaviorAtStub(Sint32 layer, Sint32 x, Sint32 y);
-void   fdMapGridCopyMetatileTilesMetatilesRectStub(
+void   fdMapGridCopyMetatileRectStub(
       Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY);
 void fdMapGridCopyMetatileAttributeRectStub(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY);
@@ -69,7 +78,7 @@ void   fdMapGridWaitForShakeToSettleStub(void);
 void   fdActorSystemSuspendProjectionAndShowSpritesStub(void);
 void   fdActorSystemResumeProjectionAndHideLayersStub(void);
 Sint32 fdMapGridIsWallAtStub(struct WORLD_POS *pos);
-void   fdActorRegisterSpriteMetadataStub(struct ACTOR *actor, Sint32 animationId);
+void   fdActorAddSpriteAnimationStub(struct ACTOR *actor, Sint32 animationId);
 void   fdWorldMapStartStillImageStub(void);
 void   fdWorldMapLoadAreaGraphicsStub(void);
 void   fdActorSetSpriteColorModeStub(struct ACTOR *actor, Uint32 colorMode);

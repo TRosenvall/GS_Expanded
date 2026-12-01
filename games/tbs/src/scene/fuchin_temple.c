@@ -7,59 +7,48 @@
 // Two scenes hold four areas, by their area names. In each, story flags pick where the people stand
 // and which script plays on entry.
 //
-// - Fuchin Temple (SceneIdFuchinTempleGrounds), outside: a path from the
-//   World Map in the south (FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP) climbs
-//   beside a pool and waterfall to the temple, a blue-roofed hall at the
-// top, with a traveling healer by its door and a Psynergy Stone to its east. A
-//       defeat anywhere here returns the party to
-//       FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT, in front of the healer.
+// - Fuchin Temple (SceneIdFuchinTempleGrounds), outside: a path from the World Map in the south
+//   (FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP) climbs beside a pool and waterfall to the temple, a
+//   blue-roofed hall at the top, with a traveling healer by its door and a Psynergy Stone to its
+//   east. A defeat anywhere here returns the party to FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT, in front
+//   of the healer.
 //
-//       A monk stands on a tall stump in the pool, in front of the falls,
-//       guarding the grotto behind them. Once Nyunpa has set his test
-//       (FLAG_NYUNPA_TEST_ACCEPTED) the monk leaps aside to the next stump
-//       (FLAG_FUCHIN_FALLS_GROTTO_OPENED), and the grotto leads into Fuchin
-// Falls Cave (FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE).
+//   A monk stands on a tall stump in the pool, in front of the falls, guarding the grotto behind
+//   them. Once Nyunpa has set his test (FLAG_NYUNPA_TEST_ACCEPTED) the monk leaps aside to the next
+//   stump (FLAG_FUCHIN_FALLS_GROTTO_OPENED), and the grotto leads into Fuchin Falls Cave
+//   (FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE). Back out with the Orb of Force
+//   (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND), he sends the party on to Nyunpa
+//   (FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST).
 //
-//       Back out with the Orb of Force (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND),
-// he sends the party on to Nyunpa (FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST).
+// - Lacquer rooms A (SceneIdLacquerRoomsA), a rooms map drawn in red lacquer. Each is a camera box
+//   of its own, chosen by the entrance the party comes in by. In story order, by the exits that
+//   lead in:
 //
-// - Lacquer rooms A (SceneIdLacquerRoomsA), a rooms map drawn in red
-//   lacquer. Each is a camera box of its own, chosen by the entrance the
-//   party comes in by. In story order, by the exits that lead in:
-//       - Fuchin Temple (by LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS or the
-//         default entrance), inside, where Nyunpa meditates on a dais with the
-//         sign of yin and yang.
-//         - Mind Read on him offers the test (scFuchinTempleNyunpaOffersTest,
-//           again after FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED).
-//         - Back with the Orb, scInit plays his lesson on Ki
-//           (scFuchinTempleNyunpaTeachesKi, FLAG_NYUNPA_TAUGHT_FORCE).
-//         - Once Mogall Forest has set FLAG_NYUNPA_ENLIGHTENED he sits withered
-//           (ANIM_NYUNPA_WITHERED) and Mind Read hears his last wish.
-//       - Xian (by LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN and
-//         LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE), Master Feh's kung fu school.
-//         The area-name rules give the name Xian only at
-//         LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN, and scInit hides the
-//         name at both.
-//         - Force from the white line on the floor fells the tree trunk the
-//           students train on (scFuchinTempleForceTree). The first time,
-// Feizhi and Feh come out and she leaves to find Hsu (FLAG_FEIZHI_WENT_TO_HSU),
-//               which unlocks LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE.
-//         - Feh then waits to see Isaac's Chi (FLAG_FEH_WAITS_TO_SEE_CHI, or
-//           FLAG_FEH_CHI_DEMONSTRATION_DECLINED after two refusals). Seeing
-// the tree fall from the line, he names it Ki (FLAG_FEH_SAW_KI).
-//         - Moving the tree with Move or by hand only sets
-//           FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL.
-//         - Once Hsu is known to be trapped (FLAG_XIAN_HEARD_HSU_TRAPPED),
-//           scGetActorPlacements removes the tree and two students.
-//         - LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN leads out into Xian.
-//       - Lama Temple (by LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE), the
-// room in which Master Hama meditates.
-//         - The first visit plays her lesson
-//           (scFuchinTempleRunHamasRevealLesson). In it she gives Ivan
-// Reveal and leaves with Feizhi to free Hsu, setting FLAG_XIAN_HEARD_HSU_TRAPPED.
-//         - Until FLAG_HSU_RESCUED, Hama and the boy monk in her room are away.
-//         - LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE leads back into Lama
-//           Temple.
+//   - Fuchin Temple (by LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS or the default entrance),
+//     inside, where Nyunpa meditates on a dais with the sign of yin and yang. Mind Read on him
+//     offers the test (scFuchinTempleNyunpaOffersTest, again after
+//     FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED). Back with the Orb, scInit plays his lesson on Ki
+//     (scFuchinTempleNyunpaTeachesKi, FLAG_NYUNPA_TAUGHT_FORCE). Once Mogall Forest has set
+//     FLAG_NYUNPA_ENLIGHTENED he sits withered (ANIM_NYUNPA_WITHERED) and Mind Read hears his last
+//     wish.
+//
+//   - Xian (by LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN and LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE),
+//     Master Feh's kung fu school. The area-name rules give the name Xian only at
+//     LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN, and scInit hides the name at both. Force from the
+//     white line on the floor fells the tree trunk the students train on (scFuchinTempleForceTree).
+//     The first time, Feizhi and Feh come out and she leaves to find Hsu (FLAG_FEIZHI_WENT_TO_HSU),
+//     which unlocks LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE. Feh then waits to see Isaac's Chi
+//     (FLAG_FEH_WAITS_TO_SEE_CHI, or FLAG_FEH_CHI_DEMONSTRATION_DECLINED after two refusals).
+//     Seeing the tree fall from the line, he names it Ki (FLAG_FEH_SAW_KI). Moving the tree with
+//     Move or by hand only sets FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL. Once Hsu is known to
+//     be trapped (FLAG_XIAN_HEARD_HSU_TRAPPED), scGetActorPlacements removes the tree and two
+//     students. LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN leads out into Xian.
+//
+//   - Lama Temple (by LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE), the room in which Master Hama
+//     meditates. The first visit plays her lesson (scFuchinTempleRunHamasRevealLesson). In it she
+//     gives Ivan Reveal and leaves with Feizhi to free Hsu, setting FLAG_XIAN_HEARD_HSU_TRAPPED.
+//     Until FLAG_HSU_RESCUED, Hama and the boy monk in her room are away.
+//     LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE leads back into Lama Temple.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -85,7 +74,7 @@ extern ACTOR_PLACE    FuchinTempleActorPlacementsFromLamaTemple[];
 extern CUE            FuchinTempleGroundsCues[];
 extern CUE            FuchinTempleCues[];
 extern CUE            FuchinTempleCuesFromLamaTemple[];
-extern Sint32         FuchinTempleShotScript[];
+extern Sint32         FuchinTempleCrescentScript[];
 
 // The metatiles outside the temple and in its rooms that run scripts.
 enum
@@ -124,9 +113,9 @@ enum
 // Fuchin Temple's area temp flags last until the party enters another area.
 
 // The party refused Nyunpa's test, so talking to him offers it again.
-#define FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED     FLAG_AREA_TEMP_00
+#define FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED     FLAG_AREA_TEMP(0x00)
 // Feh's students saw the training tree fall, but not to Chi from the line.
-#define FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL FLAG_AREA_TEMP_01
+#define FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL FLAG_AREA_TEMP(0x01)
 
 // The placed actors outside Fuchin Temple (FuchinTempleGrounds), numbered in the order of
 // FuchinTempleGroundsActorPlacements.
@@ -217,20 +206,20 @@ static void scFuchinTempleAnimateRevealLesson(void);
 
 // The Psynergy Stone outside the temple has been taken. It refills once the party enters another
 // area.
-#define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP_50
+#define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP(0x50)
 
 // A script step that takes the actor's shadow and other sprite flags away.
-static Sint32 scFuchinTempleClearScriptedActorSpriteFlags(ACTOR *interpreter)
+static Sint32 scFuchinTempleClearScriptedActorSpriteFlags(ACTOR *actor)
 {
-    fdActorSetSpriteFlags(interpreter, 0);
+    fdActorSetSpriteFlags(actor, 0);
     return 0;
 }
 
 // Turns an actor toward the party leader, each tick, while Feh's school waits to see Isaac's Chi.
 static UNREAD_RESULT scFuchinTempleFaceLeader(ACTOR *actor)
 {
-    ACTOR *player = fdActorGet(ACTOR_PARTY_LEADER);
-    actor->facing = syAtan(player->z.fixed - actor->z.fixed, player->x.fixed - actor->x.fixed);
+    ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
+    actor->facing = syAtan(leader->z.fixed - actor->z.fixed, leader->x.fixed - actor->x.fixed);
 #if !FIX_FUNCTION_SIGNATURES
     return 0;
 #endif
@@ -409,6 +398,7 @@ static void scFuchinTempleMonkLetsPartyIntoGrotto(void)
                   &options);
     fdScriptWait(30);
     fdPlayQueuedMusic();
+    // The stump he left is a stepping stone now.
     fdMapGridCopyMetatileAttributes(10, 24, 1, 1, 10, 22);
     gmFlagSet(FLAG_FUCHIN_FALLS_GROTTO_OPENED);
     fdScriptEnd();
@@ -453,12 +443,13 @@ static void scFuchinTempleMonkAsksWhetherTestIsDone(void)
 // down: Nyunpa offers him the test of the grotto beneath the falls.
 static void scFuchinTempleNyunpaOffersTest(void)
 {
-    Sint32 alreadyDeclinedTrial;
+    Sint32 declinedBefore;
 
     fdScriptStart();
-    // Revisit an earlier refusal, or introduce the offer through Mind Read.
-    alreadyDeclinedTrial = gmFlagGet(FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED);
-    if (alreadyDeclinedTrial != 0)
+    // After a refusal Nyunpa simply rises and asks again; the first time, he feels Isaac's Mind
+    // Read and questions him before he offers the test.
+    declinedBefore = gmFlagGet(FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED);
+    if (declinedBefore != 0)
     {
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 168, 504);
         fdScriptWait(5);
@@ -483,7 +474,7 @@ static void scFuchinTempleNyunpaOffersTest(void)
         fdScriptWait(5);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
         sySoundPlay(SE_JUMP);
-        fdActorGet(ACTOR_NYUNPA)->paused    = alreadyDeclinedTrial;
+        fdActorGet(ACTOR_NYUNPA)->paused    = declinedBefore;
         fdActorGet(ACTOR_NYUNPA)->velocityY = toFIXED(8);
         fdActorSetAnimation(ACTOR_NYUNPA, ANIM_STAND);
         fdScriptWait(30);
@@ -636,43 +627,34 @@ static void scFuchinTempleStudentWelcomesToSchool(void)
 static void scFuchinTempleTalkToJumpingStudent(void)
 {
     fdScriptStart();
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->paused = 0;
-
     while (fdActorGet(ACTOR_JUMPING_STUDENT)->y.fixed > 0)
     {
         sySynch(1);
     }
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->y.fixed   = 0;
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->targetY   = ACTOR_NO_TARGET;
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->velocityY = 0;
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->paused    = 1;
-
     fdActorFaceActor(ACTOR_JUMPING_STUDENT, ACTOR_PARTY_LEADER, 0);
-
     if (gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED) != 0)
     {
+        // "Hsu did not practice jumping enough. He could have dodged..."
         fdScriptSetMessageId(MsgXianHsuDidNotPracticeJumping);
     }
     else if (gmFlagGet(FLAG_FEH_SAW_KI) != 0)
     {
+        // "Lama Temple is far west. It is in Lamakan Desert. Master Hsu went there..."
         fdScriptSetMessageId(MsgXianLamaTempleFarWestIn);
     }
     else
     {
+        // "Flexibility and jumping are very important in kung fu."
         fdScriptSetMessageId(MsgXianFlexibilityJumpingVeryImportantIn);
     }
-
     fdScriptShowMessage(ACTOR_JUMPING_STUDENT, 0);
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->facing = FACING_SOUTH;
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->paused = 0;
-
     fdActorSetScript(ACTOR_JUMPING_STUDENT, FuchinTempleJumpingStudentScript);
     fdScriptEnd();
 }
@@ -950,15 +932,13 @@ static void scFuchinTempleStudentWalksAroundTree(void)
 // What the student by the tree explains (scFuchinTempleStudentExplainsChiRules).
 typedef enum FUCHIN_TEMPLE_CHI_RULE
 {
-    // Psynergy felled the tree, but not from the line.
-    FUCHIN_TEMPLE_CHI_NOT_FROM_LINE  = 0,
+    FUCHIN_TEMPLE_CHI_NOT_FROM_LINE  = 0, // Psynergy felled the tree, but not from the line
     FUCHIN_TEMPLE_CHI_PUSHED_BY_HAND = 1, // Isaac pushed it over by hand
-                                          // Praise for a warrior Feh has already seen.
-    FUCHIN_TEMPLE_CHI_SEEN_BEFORE    = 2
+    FUCHIN_TEMPLE_CHI_SEEN_BEFORE    = 2  // praise for a warrior Feh has already seen
 } FUCHIN_TEMPLE_CHI_RULE;
 
-// The student by the tree explains the rules, as `mode`, an enum FUCHIN_TEMPLE_CHI_RULE, says, and
-// sets the trunk up again.
+// The student by the tree explains the rule the party broke, or praises Isaac (mode, a
+// FUCHIN_TEMPLE_CHI_RULE), and sets the trunk up again.
 static void scFuchinTempleStudentExplainsChiRules(Sint32 mode)
 {
     Sint32 rulesMsg;
@@ -1141,6 +1121,7 @@ static void scFuchinTempleForceTree(void)
     fdCameraMoveToActorById(ACTOR_TRAINING_TREE_TARGET, 1);
     fdCameraWaitForArrival();
 
+    // Short of the white line, at z 209 or nearer the tree, the cast does not count.
     if (leader->z.part[0].integer <= 209)
     {
         if (gmFlagGet(FLAG_FEIZHI_WENT_TO_HSU) == 0 || gmFlagGet(FLAG_FEH_SAW_KI) != 0)
@@ -1217,7 +1198,6 @@ static void scFuchinTempleFeizhiLeavesForHsu(void)
     fdActorWalkToAndWait(ACTOR_MESSENGER_STUDENT, 308, 272);
     fdScriptWait(1);
     actor                = fdActorGet(ACTOR_MESSENGER_STUDENT);
-
     actor->steeringFlags = ACTOR_FACES_MOTION | actor->steeringFlags;
     // "Ya! What happened!? The door opened on its own!"
     fdScriptShowMessageThenWait(ACTOR_MESSENGER_STUDENT, 0, 50);
@@ -1796,14 +1776,15 @@ static void scFuchinTempleSpawnGrottoEntryParticle(void)
 {
     EFFECT_OPTIONS options;
     ACTOR         *leader;
-    Sint32         paletteDraw;
+    Sint32         colorRoll;
     Sint32         fallSpeed;
 
     leader          = fdActorGet(ACTOR_PARTY_LEADER);
 
+    // One drop in seven is tinted.
     options.palette = SPRITE_COLOR_WHITE;
-    paletteDraw     = syRandomBelow(7);
-    if ((paletteDraw & 7) == 0)
+    colorRoll       = syRandomBelow(7);
+    if ((colorRoll & 7) == 0)
         options.palette = SPRITE_COLOR_BRG;
 
     options.startScaleX = toFIXED(7) / 10;
@@ -2741,13 +2722,13 @@ Sint32 scInit(void)
                 trainingTree->scaleY            = toFIXED(1) / 2;
                 trainingTree->collisionFlags   |= ACTOR_NOT_TARGETED;
                 trainingTree->sprite->rotation  = DEGtoANG(180);
+                // With the tree gone, its metatile (14, 10) is floor like the one south of it.
                 fdMapGridCopyMetatileAttributes(14, 11, 1, 1, 14, 10);
             }
-            // A crate painted solid black and translucent, over the lattice door to Feh's house
-            // (LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE). The school's render is the same with and
-            // without it; drawn plain, it covers the door. XXX (no evidence): why it is there;
-            // nothing the player sees shows what it was for.
-            fdActorPrepare(304, 24, 224, SPRITE_CRATE);
+            // A crate drawn solid black and translucent over the lattice door to Feh's house
+            // (LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE), which changes nothing the player sees.
+            // XXX (no evidence): what it was for; nothing on screen shows it.
+            scPlaceTranslucentBlackActor(304, 24, 224, SPRITE_CRATE);
             fdActorSetAnimation(ACTOR_KICKING_STUDENT, ANIM_STUDENT_KICKS);
             fdActorSetAnimation(ACTOR_PUNCHING_STUDENT, ANIM_STUDENT_PUNCHES);
         }
@@ -2773,8 +2754,10 @@ Sint32 scInit(void)
             && gmFlagGet(FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND)
             && !gmFlagGet(FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST))
         {
+            // Back out with the Orb, the stump beside the monk asks about the test.
             fdMapGridCopyMetatileAttributes(10, 84, 1, 1, 10, 24);
         }
+        // Once the monk has leapt aside, the stump he stood on is a stepping stone.
         if (gmFlagGet(FLAG_FUCHIN_FALLS_GROTTO_OPENED))
         {
             fdActorSetPos(ACTOR_FALLS_MONK, 152, 392);
@@ -2805,7 +2788,7 @@ static void scFuchinTempleStartMindReadDemonstration(Sint32 caster, Sint32 targe
 static void scFuchinTempleFinishMindReadDemonstration(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_FINISH);
+    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_END_MIND_READ);
     fdPsynergyStopCasterUpdate();
 }
 
@@ -2815,18 +2798,18 @@ static void scFuchinTempleSpawnNyunpasParticles(void)
 {
     EFFECT_OPTIONS options;
     ACTOR         *nyunpa;
-    Uint32         shotIndex;
+    Uint32         crescentIndex;
 
     nyunpa               = fdActorGet(ACTOR_NYUNPA);
     options.priority     = 1;
     options.type         = SPRITE_CRESCENT;
-    options.script       = FuchinTempleShotScript;
+    options.script       = FuchinTempleCrescentScript;
     options.targetScaleX = toFIXED(7) / 2;
     options.targetScaleY = toFIXED(3) / 2;
-    for (shotIndex = 0; shotIndex < 8; shotIndex++)
+    for (crescentIndex = 0; crescentIndex < 8; crescentIndex++)
     {
         fdScriptWait(10);
-        if (shotIndex & 1)
+        if (crescentIndex & 1)
         {
             sySoundPlay(SE_PSYNERGY_START);
         }
@@ -2845,15 +2828,15 @@ static void scFuchinTempleSpawnNyunpasParticles(void)
 
 // Hama's and Ivan's update function during the Reveal lesson: they glow, drawn red and blue in turn
 // every two ticks.
-static void scFuchinTempleGlowRedAndBlue(ACTOR *updated)
+static void scFuchinTempleGlowRedAndBlue(ACTOR *actor)
 {
     if ((TickCount >> 1) & 1)
     {
-        fdActorSetSpriteColor(updated, SPRITE_COLOR_RED_TINT);
+        fdActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
     }
     else
     {
-        fdActorSetSpriteColor(updated, SPRITE_COLOR_BLUE_TINT);
+        fdActorSetSpriteColor(actor, SPRITE_COLOR_BLUE_TINT);
     }
 }
 
@@ -2866,9 +2849,9 @@ static void scFuchinTempleAnimateRevealLesson(void)
 {
     EFFECT_OPTIONS options;
     ACTOR         *hama;
-    Uint32         particleIndex;
-    FIXED          particleX;
-    FIXED          particleY;
+    Uint32         sparkleIndex;
+    FIXED          sparkleX;
+    FIXED          sparkleY;
     Sint32         riseSpeed;
 
     sySoundPlay(SE_PSYNERGY_SPARKLE);
@@ -2885,17 +2868,17 @@ static void scFuchinTempleAnimateRevealLesson(void)
     options.priority = 1;
     options.palette  = SPRITE_COLOR_RBG;
     options.type     = SPRITE_SPARKLE;
-    for (particleIndex = 0; particleIndex < REVEAL_LESSON_SPARKLES; particleIndex++)
+    for (sparkleIndex = 0; sparkleIndex < REVEAL_LESSON_SPARKLES; sparkleIndex++)
     {
-        if ((particleIndex & 3) == 0)
+        if ((sparkleIndex & 3) == 0)
         {
             sySoundPlay(SE_GLITTER);
         }
-        particleX = hama->x.fixed + toFIXED(syRandomBelow(48)) - toFIXED(12);
-        particleY = hama->y.fixed + toFIXED(syRandomBelow(32)) - toFIXED(16);
+        sparkleX  = hama->x.fixed + toFIXED(syRandomBelow(48)) - toFIXED(12);
+        sparkleY  = hama->y.fixed + toFIXED(syRandomBelow(32)) - toFIXED(16);
         riseSpeed = syRandomBelow(4) * (toFIXED(1) / 2) + toFIXED(1) / 2;
-        fdEffectSpawn(particleX,
-                      particleY,
+        fdEffectSpawn(sparkleX,
+                      sparkleY,
                       hama->z.fixed,
                       0,
                       riseSpeed,
@@ -2968,19 +2951,19 @@ Sint32 FuchinTempleHiddenSpriteScript[] = {
 // (scFuchinTempleEnterTemple), and the door Feh and Feizhi come out of in Master Feh's school,
 // opening and closing behind them.
 Uint16 FuchinTempleTempleDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEP(63, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
+    MAP_EDIT_STEP_ROW(63, 46, 3, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 FuchinTempleFehsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(62, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(64, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(62, 19, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(64, 19, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 FuchinTempleFehsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(62, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(60, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(62, 19, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(60, 19, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
@@ -3108,7 +3091,8 @@ ACTOR_PLACE FuchinTempleActorPlacements[] = {
         120, 0, 200, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_YOUTH_WITH_TIED_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         152, 0, 152, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_YOUTH_WITH_TIED_HAIR, CONDITION_IN_VIEW, (Sint32)FuchinTempleJumpingStudentScript,
+    ACTOR_PLACEMENT(SPRITE_YOUTH_WITH_TIED_HAIR, CONDITION_IN_VIEW,
+        (Sint32)FuchinTempleJumpingStudentScript,
         120, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_YOUTH_WITH_TIED_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         176, 0, 168, FACING_EAST, TALK_FACING_PARTY, 0),
@@ -3149,153 +3133,288 @@ ACTOR_PLACE FuchinTempleActorPlacementsFromLamaTemple[] = {
 };
 
 CUE FuchinTempleGroundsCues[] = {
-    { CUE_EXIT, METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_ROAD, CONDITION_ALWAYS, FUCHIN_TEMPLE_GROUNDS_TO_WORLD_MAP },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FUCHIN_TEMPLE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleEnterTemple) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_GROTTO, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleEnterWaterfallGrotto) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_MONK_ASKS, FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST, SCRIPT_REF(scFuchinTempleMonkAsksWhetherTestIsDone) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_FROM_KOLIMA, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleTheFuchinTempleIsAPleasant) },
-    { CUE_TALK, ACTOR_FALLS_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleOhIsaacWhatTookYouSo) },
-    { CUE_TALK, ACTOR_BOY_MONK_READING_OMENS, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleAhhhMasterNyunpaHeHasPassed) },
-    { CUE_TALK, ACTOR_WORRIED_BOY_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleMasterNyunpaHasWastedAwayAt) },
-    { CUE_TALK, ACTOR_ADMIRING_BOY_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), SCRIPT_REF(scFuchinTempleBoyMonkSpeaksOfNyunpa) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_FROM_KOLIMA, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleYoungManFromKolimaAsksAboutBridge) },
+    { CUE_EXIT, METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_ROAD, CONDITION_ALWAYS,
+      FUCHIN_TEMPLE_GROUNDS_TO_WORLD_MAP },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FUCHIN_TEMPLE_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleEnterTemple) },
+    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_GROTTO, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleEnterWaterfallGrotto) },
+    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_MONK_ASKS, FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST,
+      SCRIPT_REF(scFuchinTempleMonkAsksWhetherTestIsDone) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_FROM_KOLIMA, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED),
+      MSGNO(MsgFuchinTempleTheFuchinTempleIsAPleasant) },
+    { CUE_TALK, ACTOR_FALLS_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED),
+      MSGNO(MsgFuchinTempleOhIsaacWhatTookYouSo) },
+    { CUE_TALK, ACTOR_BOY_MONK_READING_OMENS, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED),
+      MSGNO(MsgFuchinTempleAhhhMasterNyunpaHeHasPassed) },
+    { CUE_TALK, ACTOR_WORRIED_BOY_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED),
+      MSGNO(MsgFuchinTempleMasterNyunpaHasWastedAwayAt) },
+    { CUE_TALK, ACTOR_ADMIRING_BOY_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED),
+      SCRIPT_REF(scFuchinTempleBoyMonkSpeaksOfNyunpa) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_FROM_KOLIMA, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleYoungManFromKolimaAsksAboutBridge) },
     // Unused: a copy of the row above, which always answers first.
-    { CUE_TALK, ACTOR_YOUNG_MAN_FROM_KOLIMA, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleYoungManFromKolimaAsksAboutBridge) },
-    { CUE_TALK, ACTOR_FALLS_MONK, FLAG_NYUNPA_TEST_ACCEPTED, MSGNO(MsgFuchinTempleOmOmBlueLightsInThe) },
-    { CUE_TALK, ACTOR_FALLS_MONK, FLAG_FUCHIN_FALLS_GROTTO_OPENED, SCRIPT_REF(scFuchinTempleMonkLetsPartyIntoGrotto) },
-    { CUE_TALK, ACTOR_FALLS_MONK, FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND, MSGNO(MsgFuchinTempleTheTestOfFuchinFallsIs) },
-    { CUE_TALK, ACTOR_FALLS_MONK, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleMasterNyunpaIsWaitingForYou) },
-    { CUE_TALK, ACTOR_BOY_MONK_READING_OMENS, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleGemsFromTheSkyBlueLights) },
-    { CUE_TALK, ACTOR_WORRIED_BOY_MONK, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleNyunpaHasNotEatenInDays) },
-    { CUE_TALK, ACTOR_ADMIRING_BOY_MONK, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleBoyMonkSpeaksOfNyunpa) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_FROM_KOLIMA, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleYoungManFromKolimaAsksAboutBridge) },
+    { CUE_TALK, ACTOR_FALLS_MONK, FLAG_NYUNPA_TEST_ACCEPTED,
+      MSGNO(MsgFuchinTempleOmOmBlueLightsInThe) },
+    { CUE_TALK, ACTOR_FALLS_MONK, FLAG_FUCHIN_FALLS_GROTTO_OPENED,
+      SCRIPT_REF(scFuchinTempleMonkLetsPartyIntoGrotto) },
+    { CUE_TALK, ACTOR_FALLS_MONK, FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND,
+      MSGNO(MsgFuchinTempleTheTestOfFuchinFallsIs) },
+    { CUE_TALK, ACTOR_FALLS_MONK, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleMasterNyunpaIsWaitingForYou) },
+    { CUE_TALK, ACTOR_BOY_MONK_READING_OMENS, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleGemsFromTheSkyBlueLights) },
+    { CUE_TALK, ACTOR_WORRIED_BOY_MONK, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleNyunpaHasNotEatenInDays) },
+    { CUE_TALK, ACTOR_ADMIRING_BOY_MONK, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleBoyMonkSpeaksOfNyunpa) },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleTalkToHealer) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_FUCHIN_TEMPLE_PSYNERGY_STONE, FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_FROM_KOLIMA, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleGemsFallingFromTheSkyMountains) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleIKnewMasterNyunpaWasFasting) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_MONK_READING_OMENS, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleMasterNyunpaReachedEnlightenmentDuringHis) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_BOY_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleMasterNyunpaIsNothingButSkin) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ADMIRING_BOY_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleHeCantLeaveUsYetHe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_FROM_KOLIMA, FLAG_FUCHIN_TEMPLE_VISITOR_HEARD_BRIDGE_OPEN, MSGNO(MsgFuchinTempleIBeginningToThinkIllBe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_FROM_KOLIMA, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleIDontFeelSafeGoingHome) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, FLAG_NYUNPA_TEST_ACCEPTED, MSGNO(MsgFuchinTempleManyStarsFellFromTheSky) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, FLAG_FUCHIN_FALLS_GROTTO_OPENED, MSGNO(MsgFuchinTempleCanSuchYoungWarriorsEndureThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND, MSGNO(MsgFuchinTempleCanSuchYoungWarriorsEndureThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleTheWarriorsHaveMasteredTheSecrets) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_MONK_READING_OMENS, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleThereIsNoPointInTraining) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_BOY_MONK, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleICantImagineFastingItGets) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ADMIRING_BOY_MONK, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleIWillTrainToBecomeA) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleSinceImHereIdLikeTo) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_FUCHIN_TEMPLE_PSYNERGY_STONE,
+      FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_FROM_KOLIMA,
+      IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleGemsFallingFromTheSkyMountains) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED),
+      MSGNO(MsgFuchinTempleIKnewMasterNyunpaWasFasting) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_MONK_READING_OMENS,
+      IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED),
+      MSGNO(MsgFuchinTempleMasterNyunpaReachedEnlightenmentDuringHis) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_BOY_MONK,
+      IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleMasterNyunpaIsNothingButSkin) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ADMIRING_BOY_MONK,
+      IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTempleHeCantLeaveUsYetHe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_FROM_KOLIMA,
+      FLAG_FUCHIN_TEMPLE_VISITOR_HEARD_BRIDGE_OPEN, MSGNO(MsgFuchinTempleIBeginningToThinkIllBe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_FROM_KOLIMA, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleIDontFeelSafeGoingHome) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, FLAG_NYUNPA_TEST_ACCEPTED,
+      MSGNO(MsgFuchinTempleManyStarsFellFromTheSky) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, FLAG_FUCHIN_FALLS_GROTTO_OPENED,
+      MSGNO(MsgFuchinTempleCanSuchYoungWarriorsEndureThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND,
+      MSGNO(MsgFuchinTempleCanSuchYoungWarriorsEndureThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FALLS_MONK, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleTheWarriorsHaveMasteredTheSecrets) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_MONK_READING_OMENS, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleThereIsNoPointInTraining) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WORRIED_BOY_MONK, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleICantImagineFastingItGets) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ADMIRING_BOY_MONK, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleIWillTrainToBecomeA) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleSinceImHereIdLikeTo) },
     { CUE_TABLE_END },
 };
 
 CUE FuchinTempleCues[] = {
-    { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleLeaveTemple) },
-    { CUE_EXIT, METATILE_BEHAVIOR_FEHS_SCHOOL_SOUTH_DOOR, CONDITION_ALWAYS, LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FEHS_SCHOOL_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleOpenLockedDoor) },
+    { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleLeaveTemple) },
+    { CUE_EXIT, METATILE_BEHAVIOR_FEHS_SCHOOL_SOUTH_DOOR, CONDITION_ALWAYS,
+      LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FEHS_SCHOOL_HOUSE_DOOR,
+      CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleOpenLockedDoor) },
     { CUE_TALK, ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTemple) },
-    { CUE_TALK, ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_TAUGHT_FORCE), MSGNO(MsgFuchinTempleUseThisEnergyToFindThe) },
-    { CUE_TALK, ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_TEST_ACCEPTED), MSGNO(MsgFuchinTempleSpeakToTheMonkStandingBeneath) },
-    { CUE_TALK, ACTOR_NYUNPA, IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED), SCRIPT_REF(scFuchinTempleNyunpaOffersTest) },
+    { CUE_TALK, ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_TAUGHT_FORCE),
+      MSGNO(MsgFuchinTempleUseThisEnergyToFindThe) },
+    { CUE_TALK, ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_TEST_ACCEPTED),
+      MSGNO(MsgFuchinTempleSpeakToTheMonkStandingBeneath) },
+    { CUE_TALK, ACTOR_NYUNPA, IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED),
+      SCRIPT_REF(scFuchinTempleNyunpaOffersTest) },
     { CUE_TALK, ACTOR_NYUNPA, CONDITION_ALWAYS, MSGNO(MsgXianNyunpaMeditates) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), SCRIPT_REF(scFuchinTempleReadNyunpasLastWish) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_TAUGHT_FORCE), MSGNO(MsgFuchinTempleNowThatIHavePassedMy) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_TEST_ACCEPTED), SCRIPT_REF(scFuchinTempleNyunpaFeelsMindRead) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_NYUNPA, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleNyunpaOffersTest) },
-    { CUE_TALK, ACTOR_WELCOMING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleThisIsMasterFehsKungFu) },
-    { CUE_TALK, ACTOR_KICKING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleBouldersOvercameHsuKungFuShould) },
-    { CUE_TALK, ACTOR_PUNCHING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), SCRIPT_REF(scFuchinTempleStudentAsksAboutAltin) },
-    { CUE_TALK, ACTOR_JUMPING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), SCRIPT_REF(scFuchinTempleTalkToJumpingStudent) },
-    { CUE_TALK, ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleFeizhiPredictedHsusDangerHerProphecy) },
-    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleHsuIsRestingFeizhiIsWatching) },
-    { CUE_TALK, ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTemplePracticeEveryoneChiHasItsLimits) },
-    { CUE_TALK, ACTOR_WELCOMING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleWarriorYouAreGreatYouHave) },
-    { CUE_TALK, ACTOR_KICKING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleEveryoneWantsToLearnTheChi) },
-    { CUE_TALK, ACTOR_PUNCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleConcentrateEnergyIntoTheHandsAnd) },
-    { CUE_TALK, ACTOR_JUMPING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), SCRIPT_REF(scFuchinTempleTalkToJumpingStudent) },
-    { CUE_TALK, ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleIDidNotThinkMuchOf) },
-    { CUE_TALK, ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleWhereDidFeizhiGoIAm) },
-    { CUE_TALK, ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleMasterHsuIsLateICan) },
-    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleIWillLearnChiIWill) },
-    { CUE_TALK, ACTOR_FEH, IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL), MSGNO(MsgFuchinTempleWarriorUseYourChiFromThe) },
-    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL), MSGNO(MsgFuchinTempleWarriorPleaseUseYourChiFrom) },
-    { CUE_TALK, ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleWarriorLetMeSeeYourChi) },
-    { CUE_TALK, ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleFeizhiIsGoneItIsDangerous) },
-    { CUE_TALK, ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleFeizhiIsStrongerThanSheLooks) },
-    { CUE_TALK, ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleWarriorShowUsYourChiLike) },
-    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleWarriorThatWasGreatButMaster) },
-    { CUE_TALK, ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), SCRIPT_REF(scFuchinTempleFehAsksToSeeChi) },
-    { CUE_TALK, ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleFeizhiIsGoneItIsDangerousOutside) },
-    { CUE_TALK, ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleFeizhiIsStrongerThanSheLooksShe) },
-    { CUE_TALK, ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleIKnowWhyYouCanUse) },
-    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleWarriorChiIsAGreatPower) },
-    { CUE_TALK, ACTOR_WELCOMING_STUDENT, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleStudentWelcomesToSchool) },
-    { CUE_TALK, ACTOR_KICKING_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleStrongKicksAreVeryImportantKick) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED),
+      SCRIPT_REF(scFuchinTempleReadNyunpasLastWish) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_TAUGHT_FORCE),
+      MSGNO(MsgFuchinTempleNowThatIHavePassedMy) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_NYUNPA,
+      IF_FLAG_SET(FLAG_NYUNPA_TEST_ACCEPTED), SCRIPT_REF(scFuchinTempleNyunpaFeelsMindRead) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_NYUNPA,
+      CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleNyunpaOffersTest) },
+    { CUE_TALK, ACTOR_WELCOMING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED),
+      MSGNO(MsgFuchinTempleThisIsMasterFehsKungFu) },
+    { CUE_TALK, ACTOR_KICKING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED),
+      MSGNO(MsgFuchinTempleBouldersOvercameHsuKungFuShould) },
+    { CUE_TALK, ACTOR_PUNCHING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED),
+      SCRIPT_REF(scFuchinTempleStudentAsksAboutAltin) },
+    { CUE_TALK, ACTOR_JUMPING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED),
+      SCRIPT_REF(scFuchinTempleTalkToJumpingStudent) },
+    { CUE_TALK, ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED),
+      MSGNO(MsgFuchinTempleFeizhiPredictedHsusDangerHerProphecy) },
+    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED),
+      MSGNO(MsgFuchinTempleHsuIsRestingFeizhiIsWatching) },
+    { CUE_TALK, ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTemplePracticeEveryoneChiHasItsLimits) },
+    { CUE_TALK, ACTOR_WELCOMING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleWarriorYouAreGreatYouHave) },
+    { CUE_TALK, ACTOR_KICKING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleEveryoneWantsToLearnTheChi) },
+    { CUE_TALK, ACTOR_PUNCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleConcentrateEnergyIntoTheHandsAnd) },
+    { CUE_TALK, ACTOR_JUMPING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      SCRIPT_REF(scFuchinTempleTalkToJumpingStudent) },
+    { CUE_TALK, ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleIDidNotThinkMuchOf) },
+    { CUE_TALK, ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleWhereDidFeizhiGoIAm) },
+    { CUE_TALK, ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleMasterHsuIsLateICan) },
+    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleIWillLearnChiIWill) },
+    { CUE_TALK, ACTOR_FEH, IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL),
+      MSGNO(MsgFuchinTempleWarriorUseYourChiFromThe) },
+    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL),
+      MSGNO(MsgFuchinTempleWarriorPleaseUseYourChiFrom) },
+    { CUE_TALK, ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI),
+      MSGNO(MsgFuchinTempleWarriorLetMeSeeYourChi) },
+    { CUE_TALK, ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI),
+      MSGNO(MsgFuchinTempleFeizhiIsGoneItIsDangerous) },
+    { CUE_TALK, ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI),
+      MSGNO(MsgFuchinTempleFeizhiIsStrongerThanSheLooks) },
+    { CUE_TALK, ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI),
+      MSGNO(MsgFuchinTempleWarriorShowUsYourChiLike) },
+    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI),
+      MSGNO(MsgFuchinTempleWarriorThatWasGreatButMaster) },
+    { CUE_TALK, ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      SCRIPT_REF(scFuchinTempleFehAsksToSeeChi) },
+    { CUE_TALK, ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      MSGNO(MsgFuchinTempleFeizhiIsGoneItIsDangerousOutside) },
+    { CUE_TALK, ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      MSGNO(MsgFuchinTempleFeizhiIsStrongerThanSheLooksShe) },
+    { CUE_TALK, ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      MSGNO(MsgFuchinTempleIKnowWhyYouCanUse) },
+    { CUE_TALK, ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      MSGNO(MsgFuchinTempleWarriorChiIsAGreatPower) },
+    { CUE_TALK, ACTOR_WELCOMING_STUDENT, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleStudentWelcomesToSchool) },
+    { CUE_TALK, ACTOR_KICKING_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleStrongKicksAreVeryImportantKick) },
     { CUE_TALK, ACTOR_PUNCHING_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleIWantToLearnSoI) },
-    { CUE_TALK, ACTOR_JUMPING_STUDENT, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleTalkToJumpingStudent) },
-    { CUE_TALK, ACTOR_PROUD_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleEveryoneInXianCanDoMartial) },
-    { CUE_TALK, ACTOR_WATCHING_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleJustListeningDoesNotMakeOne) },
-    { CUE_TALK, ACTOR_TREE_STUDENT, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleStudentAsksAboutFeh) },
-    { CUE_TALK, ACTOR_MESSENGER_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleMasterFehIsVeryBusyHe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTemplePeaceHasReturnedToXianBut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KICKING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleNoMatterHowMuchYouPractice) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PUNCHING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleTheMonstersAreVeryLargeStriking) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JUMPING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleWhenABoulderFallsJumpRepeat) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleWhereDidFeizhiGainThePower) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleMasterFehIsVeryWorriedAbout) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleCanSuchAYoungWarriorReally) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleYourChiIsFuchinTemplesHow) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KICKING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleIDontCareWhichChiIt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PUNCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleMasterHamasChiCanShatterBoulders) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JUMPING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleFollowSilkRoadStraightPassThrough) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleWarriorYouUseWeaponsAndChi) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleFeizhiIsNotInTheFeh) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleFeizhiWorriesOnlyAboutMasterHsu) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI), MSGNO(MsgFuchinTempleLearningChiIsVeryHardMaster) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEH, IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL), MSGNO(MsgFuchinTempleWarriorTheRulesRequireYouTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL), MSGNO(MsgFuchinTempleSoCloseWarriorUseChiFrom) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleWarriorShowMeYourChiI) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleFeizhiIKnowIKnowHow) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleMyKickAndPunchAreVery) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleShowUsYourChiNowDo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleIAmShockedThatThisWarrior) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleIWantToSeeTheChi) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleFeizhiIKnowHowYouFeel) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleMyKickAndPunchAreVeryLoud) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleWarriorShowMeYourChiNow) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleWarriorDoNotHideYourChi) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleWarriorsFightWithWeaponsKungFu) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KICKING_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTemplePracticingKicksHurtsMyFeetVery) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PUNCHING_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleThatPunchWasGoodYouSurprise) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JUMPING_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleIMoveTooQuicklyYouCant) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PROUD_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleWarriorsCameToLearnTheFeh) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleGreatKickKickFromTheHip) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleYouAreTheWarriorsWhoCame) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleMasterFehIsTalkingWithFeizhi) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_EAST_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTemplePushTreeByHand) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_EAST_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTemplePushTreeByHand) },
-    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_WEST_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTemplePushTreeByHand) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_WEST_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTemplePushTreeByHand) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TRAINING_TREE, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleMoveTree) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_TRAINING_TREE_TARGET, CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleForceTree) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_FEHS_SCHOOL_ANTIDOTE_BARREL, FLAG_FUCHIN_TEMPLE_ANTIDOTE_BARREL, FIND_ITEM(ITEM_ANTIDOTE) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FUCHIN_TEMPLE_UNICORN_RING_JAR, FLAG_FUCHIN_TEMPLE_UNICORN_RING_JAR, FIND_ITEM(ITEM_UNICORN_RING) },
+    { CUE_TALK, ACTOR_JUMPING_STUDENT, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleTalkToJumpingStudent) },
+    { CUE_TALK, ACTOR_PROUD_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleEveryoneInXianCanDoMartial) },
+    { CUE_TALK, ACTOR_WATCHING_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleJustListeningDoesNotMakeOne) },
+    { CUE_TALK, ACTOR_TREE_STUDENT, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleStudentAsksAboutFeh) },
+    { CUE_TALK, ACTOR_MESSENGER_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleMasterFehIsVeryBusyHe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_STUDENT,
+      IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTemplePeaceHasReturnedToXianBut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KICKING_STUDENT,
+      IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleNoMatterHowMuchYouPractice) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PUNCHING_STUDENT,
+      IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED),
+      MSGNO(MsgFuchinTempleTheMonstersAreVeryLargeStriking) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JUMPING_STUDENT,
+      IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleWhenABoulderFallsJumpRepeat) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT,
+      IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleWhereDidFeizhiGainThePower) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT,
+      IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MSGNO(MsgFuchinTempleMasterFehIsVeryWorriedAbout) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleCanSuchAYoungWarriorReally) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleYourChiIsFuchinTemplesHow) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KICKING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleIDontCareWhichChiIt) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PUNCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleMasterHamasChiCanShatterBoulders) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JUMPING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleFollowSilkRoadStraightPassThrough) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PROUD_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleWarriorYouUseWeaponsAndChi) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleFeizhiIsNotInTheFeh) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleFeizhiWorriesOnlyAboutMasterHsu) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT, IF_FLAG_SET(FLAG_FEH_SAW_KI),
+      MSGNO(MsgFuchinTempleLearningChiIsVeryHardMaster) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEH,
+      IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL),
+      MSGNO(MsgFuchinTempleWarriorTheRulesRequireYouTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT,
+      IF_FLAG_SET(FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL),
+      MSGNO(MsgFuchinTempleSoCloseWarriorUseChiFrom) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEH, IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI),
+      MSGNO(MsgFuchinTempleWarriorShowMeYourChiI) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PROUD_STUDENT,
+      IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleFeizhiIKnowIKnowHow) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT,
+      IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleMyKickAndPunchAreVery) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_STUDENT,
+      IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleShowUsYourChiNowDo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT,
+      IF_FLAG_SET(FLAG_FEH_WAITS_TO_SEE_CHI), MSGNO(MsgFuchinTempleIAmShockedThatThisWarrior) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEH,
+      IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED), MSGNO(MsgFuchinTempleIWantToSeeTheChi) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PROUD_STUDENT,
+      IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      MSGNO(MsgFuchinTempleFeizhiIKnowHowYouFeel) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT,
+      IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      MSGNO(MsgFuchinTempleMyKickAndPunchAreVeryLoud) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_STUDENT,
+      IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      MSGNO(MsgFuchinTempleWarriorShowMeYourChiNow) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT,
+      IF_FLAG_SET(FLAG_FEH_CHI_DEMONSTRATION_DECLINED),
+      MSGNO(MsgFuchinTempleWarriorDoNotHideYourChi) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WELCOMING_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleWarriorsFightWithWeaponsKungFu) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KICKING_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTemplePracticingKicksHurtsMyFeetVery) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PUNCHING_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleThatPunchWasGoodYouSurprise) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_JUMPING_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleIMoveTooQuicklyYouCant) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PROUD_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleWarriorsCameToLearnTheFeh) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WATCHING_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleGreatKickKickFromTheHip) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TREE_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleYouAreTheWarriorsWhoCame) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MESSENGER_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleMasterFehIsTalkingWithFeizhi) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_EAST_SOUTH,
+      CONDITION_ALWAYS, SCRIPT_REF(scFuchinTemplePushTreeByHand) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_EAST_SOUTH,
+      CONDITION_ALWAYS, SCRIPT_REF(scFuchinTemplePushTreeByHand) },
+    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_WEST_NORTH,
+      CONDITION_ALWAYS, SCRIPT_REF(scFuchinTemplePushTreeByHand) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_FEHS_SCHOOL_TREE_WEST_NORTH,
+      CONDITION_ALWAYS, SCRIPT_REF(scFuchinTemplePushTreeByHand) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TRAINING_TREE, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleMoveTree) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_TRAINING_TREE_TARGET, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinTempleForceTree) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_FEHS_SCHOOL_ANTIDOTE_BARREL,
+      FLAG_FUCHIN_TEMPLE_ANTIDOTE_BARREL, FIND_ITEM(ITEM_ANTIDOTE) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_FUCHIN_TEMPLE_UNICORN_RING_JAR,
+      FLAG_FUCHIN_TEMPLE_UNICORN_RING_JAR, FIND_ITEM(ITEM_UNICORN_RING) },
     { CUE_TABLE_END },
 };
 
 CUE FuchinTempleCuesFromLamaTemple[] = {
-    { CUE_EXIT, METATILE_BEHAVIOR_HAMAS_ROOM_SOUTH_DOOR, CONDITION_ALWAYS, LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE },
-    { CUE_TALK, ACTOR_HAMAS_BOY_MONK, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleMasterHamaIsMeditatingAskingFor) },
-    { CUE_TALK, ACTOR_HAMA, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleTheFutureHoldsManyHardshipsBut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HAMAS_BOY_MONK, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleIDoNotThinkMasterHama) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HAMA, CONDITION_ALWAYS, MSGNO(MsgFuchinTempleICannotSeeYourFutureClearly) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_HAMAS_ROOM_COINS_JAR, FLAG_HAMAS_ROOM_COINS_JAR, FIND_COINS(6) },
+    { CUE_EXIT, METATILE_BEHAVIOR_HAMAS_ROOM_SOUTH_DOOR, CONDITION_ALWAYS,
+      LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE },
+    { CUE_TALK, ACTOR_HAMAS_BOY_MONK, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleMasterHamaIsMeditatingAskingFor) },
+    { CUE_TALK, ACTOR_HAMA, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleTheFutureHoldsManyHardshipsBut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HAMAS_BOY_MONK, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleIDoNotThinkMasterHama) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HAMA, CONDITION_ALWAYS,
+      MSGNO(MsgFuchinTempleICannotSeeYourFutureClearly) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_HAMAS_ROOM_COINS_JAR, FLAG_HAMAS_ROOM_COINS_JAR,
+      FIND_COINS(6) },
     { CUE_TABLE_END },
 };
 // clang-format on
 
 // One of Nyunpa's crescents (scFuchinTempleSpawnNyunpasParticles): it rises facing north for 45
 // ticks, then is put away.
-Sint32 FuchinTempleShotScript[] = {
+Sint32 FuchinTempleCrescentScript[] = {
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(44),
     SC_WAIT(1),

@@ -15,25 +15,24 @@
 // interrupt's copies of them.
 typedef struct SCREEN_TRANSITION_DISPLAY
 {
-    // The map grid state's view, shake and script (WORLD_MAP_VIEW's); no transition reads them.
+    // The map grid state's followed point, screen shake and treasure spots
+    // (MAP_GRID_SCROLL_STATE's); no transition reads them.
     Sint32 *origin;
     Sint32  shakeX, shakeY, shakeDecay;
-    Uint8  *script;
+    Uint8  *markers;
     // Display control bits ORed into DISPCNT; fdScreenTransitionHideBackgrounds clears those of
     // backgrounds 1 to 3.
     Uint16  dispcnt;
-    // The map grid state's fields from fadeStep to its window rows (WORLD_MAP_VIEW's); no
-    // transition reads them.
+    // The rest of the map grid state, from wideTiles to the world map's window rows
+    // (WORLD_MAP_VIEW's windowTop); no transition reads it.
     Uint8   viewState[234];
     // Scanlines: where the screen goes blank, below the screen (CENTER_LINE_HIDDEN_FIRST) while it
     // is wholly shown.
     Uint16  firstLine;
     // Scanlines: where the screen shows again, CENTER_LINE_HIDDEN_SECOND while it is wholly shown.
     Uint16  secondLine;
-    // scanlines; firstLine as the HBlank interrupt reads it
-    Uint16  irqFirstLine;
-    // scanlines; secondLine as the HBlank interrupt reads it
-    Uint16  irqSecondLine;
+    Uint16  irqFirstLine;  // firstLine as the HBlank interrupt reads it
+    Uint16  irqSecondLine; // secondLine as the HBlank interrupt reads it
     // Where the HBlank interrupt is in the tick, an enum SCREEN_TRANSITION_IRQ_PHASE.
     Uint16  irqPhase;
 } SCREEN_TRANSITION_DISPLAY;
@@ -57,9 +56,9 @@ typedef struct WINDOW_BUFFER
 // line, the dissolve's solid tile, and the transition's shape and progress.
 typedef struct SCREEN_TRANSITION_STATE
 {
-    // Window edges, two pages: WININ and WINOUT, then a WIN0H and WIN1H pair, each (left << 8 |
-    // right), for each of the 160 lines.
-    Uint16 pages[2][322];
+    // Window edges, two pages laid out as WINDOW_BUFFER: WININ and WINOUT, then a WIN0H and WIN1H
+    // pair, each (left << 8 | right), for each of the 160 lines.
+    Uint16 pages[2][2 + DISPLAY_HEIGHT * 2];
 
     // The dissolve's solid tile, one 8 by 8 tile of 4-bit pixels: as words, or as bytes of two
     // pixels each, which the dissolve sets two at a time.
@@ -69,7 +68,7 @@ typedef struct SCREEN_TRANSITION_STATE
         Uint8  solidTilePixels[32];
     };
 
-    // The window transition's shape, an WINDOW_TRANSITION_MODE, which
+    // The window transition's shape, a WINDOW_TRANSITION_MODE, which
     // fdScreenTransitionUpdateScanlineTable draws.
     Uint16 mode;
     // The progress, moved from start to end over duration ticks: 0 is the screen covered,
@@ -78,18 +77,24 @@ typedef struct SCREEN_TRANSITION_STATE
     // 16.16 fixed-point pixels: the centre of Reveal's rippling ellipse (WINDOW_TRANSITION_RIPPLE),
     // the leader's place on the map.
     FIXED  centerX;
-    FIXED  centerY; // as centerX: the leader's z less its height
+    // As centerX: the leader's z less its height.
+    FIXED  centerY;
     // The layers shown inside the window: WININ, or WINOUT in the modes that swap the two.
     Sint16 insideLayers;
     // The layers shown outside it, BG0 alone when a transition starts: WINOUT, or WININ in the
     // modes that swap the two.
     Sint16 outsideLayers;
     Uint8  unused;
-    Uint8  page;     // the pages entry shown; the next is built in the other
-    Sint8  start;    // the value's first step
-    Sint8  end;      // the value's last step
-    Sint8  duration; // ticks; 0 when the value is not moving
-    Sint8  step;     // ticks
+    // The pages entry shown; the next is built in the other.
+    Uint8  page;
+    // The value's first step.
+    Sint8  start;
+    // The value's last step.
+    Sint8  end;
+    // Ticks; 0 when the value is not moving.
+    Sint8  duration;
+    // Ticks.
+    Sint8  step;
     // The mode taken when the value reaches its end; 0 ends the transition.
     Sint8  nextMode;
 } SCREEN_TRANSITION_STATE;

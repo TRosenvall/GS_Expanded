@@ -49,7 +49,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
     SCRIPT_COMMAND_WORLD_SAND       = 34,
     SCRIPT_COMMAND_HOVER            = 35,
     SCRIPT_COMMAND_WALK             = 36,
-    SCRIPT_COMMAND_KEY_COUNT        = 37,
+    SCRIPT_COMMAND_CHECK_KEYS       = 37,
     SCRIPT_COMMAND_RELEASE          = 38,
     SCRIPT_COMMAND_ANIMATION        = 39,
     SCRIPT_COMMAND_NOP              = 40,
@@ -64,15 +64,15 @@ typedef enum ACTOR_SCRIPT_COMMAND
     SCRIPT_COMMAND_COUNT            = 49
 } ACTOR_SCRIPT_COMMAND;
 
-// Each command's brief says what the actor does when the script reaches it.
-
 // Mark label n, a jump's destination.
 #define SC_LABEL(n)          (Sint32)(0x80000000 | (n) << 16)
 // Name label n as a jump's destination; fdActorScriptFindLabel matches it with SC_LABEL(n) without
 // bit 30.
 #define SC_TO(n)             (Sint32)(0xc0000000 | (n) << 16)
-#define SC_TOP               0     // Name the script's start as a jump's destination.
-#define SC_FOREVER           65535 // Give SC_LOOP a count that never runs out.
+// Name the script's start as a jump's destination.
+#define SC_TOP               0
+// Give SC_LOOP a count that never runs out.
+#define SC_FOREVER           65535
 
 // Wait n ticks, this one the first.
 #define SC_WAIT(n)           SCRIPT_COMMAND_WAIT, (n)
@@ -118,106 +118,118 @@ typedef enum ACTOR_SCRIPT_COMMAND
 #define SC_FLAG_ON(f)                 SCRIPT_COMMAND_FLAG_ON, (f)
 #define SC_FLAG_OFF(f)                SCRIPT_COMMAND_FLAG_OFF, (f)
 #define SC_FLAG_REV(f)                SCRIPT_COMMAND_FLAG_REV, (f)
-// Write v to work value w.
+// Set the actor's value w (an ACTOR_SCRIPT_VALUE) to v.
 #define SC_SET(w, v)                  SCRIPT_COMMAND_SET, (w), (v)
-// Add v to work value w.
+// Add v to the actor's value w.
 #define SC_ADD(w, v)                  SCRIPT_COMMAND_ADD, (w), (v)
-// Test whether work value w equals v.
+// Test whether the actor's value w equals v, for SC_IF.
 #define SC_CMP(w, v)                  SCRIPT_COMMAND_CMP, (w), (v)
 // Set the speed limit, in pixels a tick: SC_SPEED(0.8).
 #define SC_SPEED(speed)               SC_SET(SW_SPEED, toFIXED(speed))
 // Set the acceleration, in pixels a tick per tick.
 #define SC_ACCELERATION(acceleration) SC_SET(SW_ACCELERATION, toFIXED(acceleration))
+// One bounce: the actor squashes a quarter wider and an eighth shorter, then stretches back in
+// three steps, 10 ticks in all.
+#define SC_SQUASH_BOUNCE                                                                           \
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 4), SC_ADD(SW_SCALE_Y, toFIXED(1) / 8), SC_WAIT(2),           \
+        SC_ADD(SW_SCALE_X, toFIXED(1) / 8), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 16), SC_WAIT(2),      \
+        SC_ADD(SW_SCALE_X, toFIXED(1) / 16), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), SC_WAIT(2),     \
+        SC_ADD(SW_SCALE_X, toFIXED(1) / 16), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), SC_WAIT(4)
 
-// The leader's controls, one a movement mode: each runs every tick until the mode changes. Walk or
-// run on the field by the direction pad.
-#define SC_PLAYER                     SCRIPT_COMMAND_PLAYER
+// The leader's controls: each moves the leader for one tick, and the leader's script loops on one
+// (ActorPlayerScript). Walk or run on the field by the direction pad.
+#define SC_PLAYER           SCRIPT_COMMAND_PLAYER
 // Walk on the World Map by the direction pad.
-#define SC_WORLD                      SCRIPT_COMMAND_WORLD
+#define SC_WORLD            SCRIPT_COMMAND_WORLD
 // Climb a wall 8 pixels at a time by the direction pad.
-#define SC_KEYS                       SCRIPT_COMMAND_KEYS
+#define SC_KEYS             SCRIPT_COMMAND_KEYS
 // Cross a rope.
-#define SC_ROPE                       SCRIPT_COMMAND_ROPE
+#define SC_ROPE             SCRIPT_COMMAND_ROPE
 // Cross a tightrope.
-#define SC_TIGHTROPE                  SCRIPT_COMMAND_TIGHTROPE
+#define SC_TIGHTROPE        SCRIPT_COMMAND_TIGHTROPE
 // Move as sand (the Sand Psynergy).
-#define SC_SAND                       SCRIPT_COMMAND_SAND
+#define SC_SAND             SCRIPT_COMMAND_SAND
 // Sail the ship on a map.
-#define SC_SAIL                       SCRIPT_COMMAND_SAIL
+#define SC_SAIL             SCRIPT_COMMAND_SAIL
 // Sail the ship on the World Map.
-#define SC_WORLD_SAIL                 SCRIPT_COMMAND_WORLD_SAIL
+#define SC_WORLD_SAIL       SCRIPT_COMMAND_WORLD_SAIL
 // Fly the ship on the World Map.
-#define SC_WORLD_FLY                  SCRIPT_COMMAND_WORLD_FLY
+#define SC_WORLD_FLY        SCRIPT_COMMAND_WORLD_FLY
 // Move as sand on the World Map.
-#define SC_WORLD_SAND                 SCRIPT_COMMAND_WORLD_SAND
+#define SC_WORLD_SAND       SCRIPT_COMMAND_WORLD_SAND
 // Hover over what lies below (the Hover Psynergy).
-#define SC_HOVER                      SCRIPT_COMMAND_HOVER
+#define SC_HOVER            SCRIPT_COMMAND_HOVER
 // Walk at one pace, a pixel a tick whatever the keys.
-#define SC_WALK                       SCRIPT_COMMAND_WALK
-// Check the configured keys and go on.
-#define SC_KEY_COUNT                  SCRIPT_COMMAND_KEY_COUNT
+#define SC_WALK             SCRIPT_COMMAND_WALK
+// Answer the menu, examine and shortcut keys the player has set (fdCheckConfiguredKeys), then go
+// on.
+#define SC_CHECK_KEYS       SCRIPT_COMMAND_CHECK_KEYS
 
 // Release the actor and its sprites.
-#define SC_RELEASE                    SCRIPT_COMMAND_RELEASE
+#define SC_RELEASE          SCRIPT_COMMAND_RELEASE
 // Switch the sprites to animation v.
-#define SC_ANIMATION(v)               SCRIPT_COMMAND_ANIMATION, (v)
+#define SC_ANIMATION(v)     SCRIPT_COMMAND_ANIMATION, (v)
 // Skip operand v.
-#define SC_NOP(v)                     SCRIPT_COMMAND_NOP, (v)
+#define SC_NOP(v)           SCRIPT_COMMAND_NOP, (v)
 // Play sound n.
-#define SC_SE(n)                      SCRIPT_COMMAND_SE, (n)
+#define SC_SE(n)            SCRIPT_COMMAND_SE, (n)
 // Play sound n if the actor is in the camera's view.
-#define SC_SE_IN_VIEW(n)              SCRIPT_COMMAND_SE_IN_VIEW, (n)
+#define SC_SE_IN_VIEW(n)    SCRIPT_COMMAND_SE_IN_VIEW, (n)
 // Continue in another script.
-#define SC_GOTO(script)               SCRIPT_COMMAND_GOTO, (Sint32)(script)
+#define SC_GOTO(script)     SCRIPT_COMMAND_GOTO, (Sint32)(script)
 // Hide the sprites (ACTOR_SPRITE_NONE).
-#define SC_HIDE_SPRITES               SCRIPT_COMMAND_HIDE_SPRITES
+#define SC_HIDE_SPRITES     SCRIPT_COMMAND_HIDE_SPRITES
 // Show one sprite (ACTOR_SPRITE_ONE).
-#define SC_SHOW_SPRITE                SCRIPT_COMMAND_SHOW_SPRITE
+#define SC_SHOW_SPRITE      SCRIPT_COMMAND_SHOW_SPRITE
 // Call fn with the actor each tick until it returns zero.
-#define SC_CALL(fn)                   SCRIPT_COMMAND_CALL, (Sint32)(fn)
+#define SC_CALL(fn)         SCRIPT_COMMAND_CALL, (Sint32)(fn)
 // Follow the watched actor with the camera, keeping the view in the room's bounds.
-#define SC_CAMERA_IN_BOUNDS           SCRIPT_COMMAND_CAMERA_IN_BOUNDS
+#define SC_CAMERA_IN_BOUNDS SCRIPT_COMMAND_CAMERA_IN_BOUNDS
 // Move toward (x, z) at the same height.
-#define SC_MOVE_XZ(x, z)              SCRIPT_COMMAND_MOVE_XZ, toFIXED(x), toFIXED(z)
+#define SC_MOVE_XZ(x, z)    SCRIPT_COMMAND_MOVE_XZ, toFIXED(x), toFIXED(z)
 
-// The work values SC_SET, SC_ADD and SC_CMP name.
+// The values of an actor SC_SET, SC_ADD and SC_CMP reach, each a field of ACTOR, numbered by their
+// place in ActorScriptOperandHandlerTable. Number 4 reaches the facing as well, 23 the scene word
+// and 24 the sprite; no script uses those three.
 typedef enum ACTOR_SCRIPT_VALUE
 {
-    SW_SCRIPT            = 0,
-    SW_CURSOR            = 1,
-    SW_FACING            = 3,
-    SW_X                 = 5,
-    SW_Y                 = 6,
-    SW_Z                 = 7,
-    SW_RADIUS            = 8,
-    SW_SCALE_X           = 9,
-    SW_SCALE_Y           = 10,
+    SW_SCRIPT            = 0, // ACTOR.script, the script it runs
+    SW_CURSOR            = 1, // ACTOR.scriptCursor, in words
+    // Sets or tests the facing as SW_FACING does: the operand table gives both one handler.
+    SW_FACING_DUPLICATE  = 2,
+    SW_FACING            = 3,  // ACTOR.facing, in 1/65536 turns
+    SW_X                 = 5,  // ACTOR.x, 16.16 fixed-point pixels
+    SW_Y                 = 6,  // ACTOR.y
+    SW_Z                 = 7,  // ACTOR.z
+    SW_RADIUS            = 8,  // ACTOR.radius, its collision radius in pixels
+    SW_SCALE_X           = 9,  // ACTOR.scaleX, toFIXED(1) full size
+    SW_SCALE_Y           = 10, // ACTOR.scaleY
     // Sets or tests the Y scale as SW_SCALE_Y does: the operand table gives both one handler.
     SW_SCALE_Y_DUPLICATE = 11,
-    SW_VELOCITY_X        = 12,
-    SW_VELOCITY_Y        = 13,
-    SW_VELOCITY_Z        = 14,
-    SW_SPEED             = 15,
-    SW_ACCELERATION      = 16,
-    SW_TARGET_X          = 17,
-    SW_TARGET_Y          = 18,
-    SW_TARGET_Z          = 19,
-    SW_BOUNCE            = 20,
-    SW_GRAVITY           = 21,
-    SW_GROUND            = 22,
+    SW_VELOCITY_X        = 12, // ACTOR.velocityX, 16.16 fixed-point pixels a tick
+    SW_VELOCITY_Y        = 13, // ACTOR.velocityY
+    SW_VELOCITY_Z        = 14, // ACTOR.velocityZ
+    SW_SPEED             = 15, // ACTOR.speedLimit, 16.16 fixed-point pixels a tick
+    SW_ACCELERATION      = 16, // ACTOR.acceleration, 16.16 fixed-point pixels a tick per tick
+    SW_TARGET_X          = 17, // ACTOR.targetX, 16.16 fixed-point pixels or ACTOR_NO_TARGET
+    SW_TARGET_Y          = 18, // ACTOR.targetY
+    SW_TARGET_Z          = 19, // ACTOR.targetZ
+    SW_BOUNCE            = 20, // ACTOR.bounce, the share of its falling speed kept on landing
+    SW_GRAVITY           = 21, // ACTOR.gravity, 16.16 fixed-point pixels a tick per tick
+    SW_GROUND            = 22, // ACTOR.groundHeight, 16.16 fixed-point pixels
     // ACTOR.spriteStorageKind: ACTOR_SPRITE_NONE hides its sprite and ACTOR_SPRITE_ONE shows it
     // again.
     SW_SPRITE_KIND       = 25,
-    SW_MOTION            = 26,
-    SW_ARRIVAL           = 27,
-    SW_RESULT            = 28,
-    SW_SNAP              = 29,
-    SW_COLLISION         = 30,
-    SW_STEERING          = 31,
-    SW_PAUSED            = 32,
-    SW_REPEAT            = 33,
-    SW_WAIT              = 34,
-    // ACTOR.timer, the parameter an actor script reads.
+    SW_MOTION            = 26, // ACTOR.motionFlags, ACTOR_MOTION_FLAG bits
+    SW_ARRIVAL           = 27, // ACTOR.arrivalAxis, an ARRIVAL_AXIS
+    SW_RESULT            = 28, // ACTOR.conditionResult, the last test, read by SC_IF
+    SW_SNAP              = 29, // ACTOR.snapToTarget: nonzero lands it exactly on its target
+    SW_COLLISION         = 30, // ACTOR.collisionFlags, ACTOR_COLLISION_FLAG bits
+    SW_STEERING          = 31, // ACTOR.steeringFlags, ACTOR_STEERING_FLAG bits
+    SW_PAUSED            = 32, // ACTOR.paused: nonzero stops its motion and script
+    SW_REPEAT            = 33, // ACTOR.repeatCount, SC_LOOP's count
+    SW_WAIT              = 34, // ACTOR.wait, SC_WAIT's ticks left
+    // ACTOR.timer, the parameter the actor's script reads (a follow distance or an angle to face).
     SW_TIMER             = 35,
     // ACTOR.userValue, scene scratch: a script sets it for the scene code that reads or waits on
     // it.
@@ -225,9 +237,13 @@ typedef enum ACTOR_SCRIPT_VALUE
     // ACTOR.watchedActor: a fireball's path sets it to the function the fireball calls when it
     // crashes (scActorRollAndCrumble).
     SW_WATCHED_ACTOR     = 37,
+    // ACTOR.update, the function the motion update calls with the actor each tick before its
+    // script; SC_SET(SW_HOOK, 0) stops it.
     SW_HOOK              = 38,
-    SW_SCENE_COUNTER     = 39, // ACTOR.sceneCount, scene code's own byte
-    SW_SCENE_BYTE        = 40  // ACTOR.sceneByte, scene code's own byte
+    // ACTOR.sceneCount, a tick count scene code keeps for itself (a bobbing actor's).
+    SW_SCENE_COUNTER     = 39,
+    // ACTOR.sceneByte, a byte scene code keeps for itself (a countdown, or a block's blocking).
+    SW_SCENE_BYTE        = 40
 } ACTOR_SCRIPT_VALUE;
 
 #endif

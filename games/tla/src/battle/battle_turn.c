@@ -46,10 +46,12 @@ void btCameraSetCommandView(Sint32 verticalOffset)
     SET_VECTOR(eyeOffset, 0, 0, camera->distance);
     syCalcPoint(eyeOffset, (Sint32 *)camera);
 
+    // The near plane at four thirds of 969 pixels, the far plane at twice that.
     result = syDivFX(toFIXED(969), toFIXED(3) / 4);
     sySetScreenDist(0, result, toFIXED(1938));
 
-    // While the view is busy, btCameraSetRange leaves BG1's scroll alone.
+    // The background at twice its size about the screen's middle, 8 pixels down. While the view is
+    // busy, btCameraSetRange leaves BG1's scroll alone.
     ProjectionWork.centerY = verticalOffset + BATTLE_PROJECTION_CENTER_Y;
     view->busy             = 1;
     btCameraSetRange(toFIXED(120), toFIXED(118 - verticalOffset), 0, 8 << 8, toFIXED(2));
@@ -69,7 +71,7 @@ void btUnitResetGuardLevels(void)
     {
         UNIT *unit;
 
-        unit              = syUnitGet(unitIds[unitIndex]);
+        unit              = gmUnitGet(unitIds[unitIndex]);
         unit->defendLevel = 0;
         gmUnitCalculateStub(unitIds[unitIndex]);
     }
@@ -77,7 +79,7 @@ void btUnitResetGuardLevels(void)
 
 // Rolls whether the party gets away: 50 percent, 20 more for each failed attempt, and 5 for each
 // level the party's average is above the enemies'. A party that struck first always gets away, and
-// no one from a battle that forbids it. Returns 1 when the party gets away.
+// none ever leaves a battle that cannot be fled. Returns 1 when the party gets away.
 Sint32 btFleeCheckSuccess(void)
 {
     Bool          escaped;
@@ -101,14 +103,14 @@ Sint32 btFleeCheckSuccess(void)
         livingCount = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, livingUnits);
         for (unitIndex = 0; unitIndex < livingCount; unitIndex++)
         {
-            levelTotal += syUnitGet((Sint32)livingUnits[unitIndex])->level;
+            levelTotal += gmUnitGet((Sint32)livingUnits[unitIndex])->level;
         }
         chance      += levelTotal * FLEE_CHANCE_PER_LEVEL / livingCount;
         livingCount  = btUnitListLiving(BATTLE_SIDE_MASK_ENEMIES, livingUnits);
         levelTotal   = 0;
         for (unitIndex = 0; unitIndex < livingCount; unitIndex++)
         {
-            levelTotal += syUnitGet((Sint32)livingUnits[unitIndex])->level;
+            levelTotal += gmUnitGet((Sint32)livingUnits[unitIndex])->level;
         }
         chance -= levelTotal * FLEE_CHANCE_PER_LEVEL / livingCount;
         if ((chance > 0)
@@ -183,9 +185,10 @@ Sint32 btBuildEnemyActions(BATTLE_ACTION_RECORD *entries)
     for (i = 0; i < unitCount; i++)
     {
         Sint32 unitId = unitIds[i];
-        UNIT  *unit   = syUnitGet(unitId);
+        UNIT  *unit   = gmUnitGet(unitId);
         Sint32 copyIndex;
 
+        // A unit that acts more than once a turn takes its later actions at a share of its Agility.
         for (copyIndex = 0; copyIndex < unit->actionsPerTurn; copyIndex++)
         {
             BATTLE_ACTION_RECORD *entry = &entries[entryCount];
@@ -267,9 +270,9 @@ void btActionOrderSort(BATTLE_ACTION_RECORD *entries, Sint32 count)
         {
             ABILITY_DEFINITION *action;
 
-            // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-            syUnitGet(entry->unitId);
-            action = gmAbilityGetDirectStub(gmDjinnGetAbilityIdStub(
+            // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+            gmUnitGet(entry->unitId);
+            action = gmAbilityGetDefinitionStub(gmDjinnGetAbilityIdStub(
                 DJINN_COMMAND_ELEMENT(entry->param), DJINN_COMMAND_INDEX(entry->param)));
             // These Djinn act ahead of the turn order.
             if (action->effect == ABILITY_EFFECT_SHIELD || action->effect == ABILITY_EFFECT_BREATH
@@ -426,6 +429,8 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
         return 0;
     }
 
+    // Both consoles must sort the two sides' actions alike: priorities are made even on the first
+    // console and odd on the second, so that no action of one ties an action of the other.
     for (index = 0; index < count; index++)
     {
         BATTLE_ACTION_RECORD *action = &actions[index];
@@ -452,7 +457,7 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
             state->count = count;
             state->check = gmBattleRandomStub();
             IRQ_LOCK(saved);
-            SET_RANDOM_SEED(state->seed = RandomSeed);
+            SET_RANDOM_SEED(state->seed = RandWork);
             IRQ_UNLOCK(saved);
             if (btLinkBattleSendActions() < 0 || btLinkBattleReceiveActions() < 0)
                 goto fail;
@@ -563,7 +568,7 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
     btCameraSetCommandView(0);
     mnBattleMessageCloseStub();
 
-    // Ally commands (unavailable when enemies strike first).
+    // The party's commands, none when the enemies strike first.
     if (*firstStrike != FIRST_STRIKE_ENEMIES)
     {
         count = btBuildUnitActions(actions);
@@ -578,7 +583,7 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
         count = 0;
     }
 
-    // Link opponent or enemy actions.
+    // The link opponent's actions, or the enemies'.
     if (RamHeapSlots->battleState->isLink != 0)
     {
         received = btAppendLinkedActions(actions, count);
@@ -610,7 +615,7 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
         {
             if (action->command == COMMAND_DEFEND || action->command == COMMAND_TOTAL_DEFENSE)
             {
-                unit = syUnitGet(action->unitId);
+                unit = gmUnitGet(action->unitId);
                 unit->defendLevel =
                     action->command == COMMAND_DEFEND ? DEFEND_NORMAL : DEFEND_TOTAL;
             }
@@ -663,4 +668,30 @@ Sint32 btFindUnitPlace(Uint32 unitId)
         if (listedUnit != BATTLE_UNIT_REMOVED && listedUnit == unitId)
             return placeIndex | PLACE_ENEMY;
     }
+}
+
+// A party member's attack effect, staged by id range (EFFECT_BY_ID_RANGE): ATTACK_EFFECT_SLASH for
+// Isaac, Garet, Felix, Jenna and Piers, ATTACK_EFFECT_WAVE for Ivan, Mia and Sheba, as their
+// BattleSprites rows give, any other none.
+Sint32 btUnitGetPartyAttackEffect(Sint32 characterId)
+{
+    Sint32 effect = 0;
+
+    switch (characterId)
+    {
+        case ISAAC: effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_SLASH; break;
+        case GARET: effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_SLASH; break;
+        case IVAN : effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_WAVE; break;
+        case MIA  : effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_WAVE; break;
+        case FELIX:
+        case JENNA:
+        case PIERS: effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_SLASH; break;
+        case SHEBA: effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_WAVE; break;
+    }
+    return effect;
+}
+
+// Called by btRun at the start of every turn; does nothing.
+void btTurnStartNoOperation(void)
+{
 }

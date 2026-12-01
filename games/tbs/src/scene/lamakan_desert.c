@@ -136,11 +136,11 @@ typedef enum LAMAKAN_DESERT_METATILE_BEHAVIOR
 {
     // An oasis's water, in the patches Reveal shows.
     METATILE_BEHAVIOR_LAMAKAN_DESERT_OASIS        = 20,
-    // sand, where each moving tick adds heat
+    // Sand, where each tick Isaac moves adds heat.
     METATILE_BEHAVIOR_LAMAKAN_DESERT_SAND         = 21,
-    // by an Ant Lion's pit, under Reveal too
+    // The sand beside an Ant Lion's pit, also shown by Reveal.
     METATILE_BEHAVIOR_LAMAKAN_DESERT_PIT          = 22,
-    // sand that carries the leader south
+    // A river of sand, which carries Isaac south.
     METATILE_BEHAVIOR_LAMAKAN_DESERT_SLOPE        = 30,
     // The way out of the corridor behind the Manticore onto the World Map, at its west end,
     // metatile (8, 19).
@@ -152,19 +152,19 @@ typedef enum LAMAKAN_DESERT_METATILE_BEHAVIOR
 
 enum
 {
-    // FLAG_SCENE_TEMP_00: a bath, a pit or the Manticore is under way.
-    FLAG_DESERT_SCRIPT_RUNNING = FLAG_SCENE_TEMP_00,
-    // FLAG_SCENE_TEMP_01: Reveal shows the pits.
-    FLAG_SECRETS_REVEALED      = FLAG_SCENE_TEMP_01,
+    // A bath, a pit or the Manticore is under way.
+    FLAG_DESERT_SCRIPT_RUNNING = FLAG_SCENE_TEMP(0x00),
+    // Reveal shows the desert's secrets.
+    FLAG_SECRETS_REVEALED      = FLAG_SCENE_TEMP(0x01),
     // The heat gauge has passed a quarter, where the first complaints come.
-    FLAG_HEAT_QUARTER          = FLAG_AREA_TEMP_00,
-    FLAG_HEAT_HALF             = FLAG_AREA_TEMP_01,
-    FLAG_HEAT_THREE_QUARTERS   = FLAG_AREA_TEMP_02,
+    FLAG_HEAT_QUARTER          = FLAG_AREA_TEMP(0x00),
+    FLAG_HEAT_HALF             = FLAG_AREA_TEMP(0x01),
+    FLAG_HEAT_THREE_QUARTERS   = FLAG_AREA_TEMP(0x02),
     // Who has complained since the gauge last passed a mark: one per party member, in the order of
     // their actors.
-    FLAG_GARET_COMPLAINED      = FLAG_AREA_TEMP_03,
-    FLAG_IVAN_COMPLAINED       = FLAG_AREA_TEMP_04,
-    FLAG_MIA_COMPLAINED        = FLAG_AREA_TEMP_05
+    FLAG_GARET_COMPLAINED      = FLAG_AREA_TEMP(0x03),
+    FLAG_IVAN_COMPLAINED       = FLAG_AREA_TEMP(0x04),
+    FLAG_MIA_COMPLAINED        = FLAG_AREA_TEMP(0x05)
 };
 
 // The actors, numbered in the order of each scene's actor placements from ACTOR_FIRST_PLACED.
@@ -182,12 +182,20 @@ enum
     ACTOR_SMOG      = ACTOR_LAST_PIT + 1
 };
 
+// The monsters the pits and the Manticore set on the party, by their slots of
+// ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN.
+enum
+{
+    ENCOUNTER_SLOT_ANT_LION  = 4,
+    ENCOUNTER_SLOT_MANTICORE = 5
+};
+
 // The desert's two Psynergy Stones, area temp flags. Each is back once the party has left Lamakan
 // Desert.
 enum
 {
-    FLAG_LAMAKAN_DESERT_FIRST_PSYNERGY_STONE  = FLAG_AREA_TEMP_50,
-    FLAG_LAMAKAN_DESERT_SECOND_PSYNERGY_STONE = FLAG_AREA_TEMP_51
+    FLAG_LAMAKAN_DESERT_FIRST_PSYNERGY_STONE  = FLAG_AREA_TEMP(0x50),
+    FLAG_LAMAKAN_DESERT_SECOND_PSYNERGY_STONE = FLAG_AREA_TEMP(0x51)
 };
 
 // A secret of the east and Smog scenes is a 4-by-2 patch of the map grid. On entry each is saved to
@@ -408,7 +416,7 @@ const CUE *scGetCues(void)
 // Reveal wears off, and the desert's secrets sink under the sand again.
 static UNREAD_RESULT scRevealHideSecrets(void)
 {
-    Sint32 markerId;
+    Sint32 spot;
 
     gmFlagClear(FLAG_SECRETS_REVEALED);
     if (MainRoutineStateWork.next == SCENE_LAMAKAN_DESERT_EAST)
@@ -451,14 +459,18 @@ static UNREAD_RESULT scRevealHideSecrets(void)
         fdMapGridCopyMetatilesLayered(69, 99, 4, 2, 8, 16);
         fdMapGridCopyMetatilesLayered(69, 99, 4, 2, 6, 20);
         fdMapGridCopyMetatilesLayered(69, 99, 4, 2, 10, 23);
+        // Their ground is sand's again.
         fdMapGridCopyMetatileAttributes(69, 99, 4, 2, 8, 14);
         fdMapGridCopyMetatileAttributes(69, 99, 4, 2, 6, 18);
         fdMapGridCopyMetatileAttributes(69, 99, 4, 1, 6, 20);
         fdMapGridCopyMetatileAttributeRect(69, 99, 4, 2, 10, 21);
+        // The sandfalls, drawn on the upper layer (the map's rows from 32), and the slopes' heads
+        // at row 5.
         fdMapGridCopyMetatiles(0, 121, 5, 7, 8, 32);
         fdMapGridCopyMetatiles(0, 121, 5, 7, 43, 32);
         fdMapGridCopyMetatiles(6, 120, 3, 1, 9, 5);
         fdMapGridCopyMetatiles(9, 120, 3, 1, 44, 5);
+        // The ground before the west passage.
         fdMapGridCopyMetatileAttributes(9, 0, 3, 3, 9, 6);
     }
     fdActorSetPos(ACTOR_MANTICORE, 0, 0);
@@ -467,9 +479,9 @@ static UNREAD_RESULT scRevealHideSecrets(void)
     fdActorSetPos(ACTOR_FIRST_PIT + 2, 0, 0);
     fdActorSetPos(ACTOR_LAST_PIT, 0, 0);
     fdActorSetPos(ACTOR_SMOG, 0, 0);
-    for (markerId = TREASURE_SPOT_VULCAN_AXE; markerId <= TREASURE_SPOT_MINT; markerId++)
+    for (spot = TREASURE_SPOT_VULCAN_AXE; spot <= TREASURE_SPOT_MINT; spot++)
     {
-        fdTreasureSpotSetActorPos(markerId, 0, 0);
+        fdTreasureSpotSetActorPos(spot, 0, 0);
     }
     if (MainRoutineStateWork.next != SCENE_LAMAKAN_DESERT_CAVE)
     {
@@ -524,20 +536,20 @@ static UNREAD_RESULT scRevealShowSecrets(void)
     }
     else if (MainRoutineStateWork.next == SCENE_LAMAKAN_DESERT_MANTICORE)
     {
-        // The three secrets come back from their spare patches. The sandfalls part and the slopes
-        // lead into the passages; in the west one the Manticore stands
-        // (METATILE_BEHAVIOR_LAMAKAN_DESERT_MANTICORE), and a wall closes it until the Manticore is
-        // beaten.
+        // The three secrets come back from their spare patches.
         fdMapGridCopyMetatiles(64, 124, 4, 4, 8, 14);
         fdMapGridCopyMetatiles(68, 124, 4, 4, 6, 18);
         fdMapGridCopyMetatileAttributes(68, 124, 4, 1, 6, 20);
         fdMapGridCopyMetatiles(72, 124, 4, 4, 10, 21);
+        // The parted sandfalls, and the slopes' heads opening into the passages.
         fdMapGridCopyMetatiles(10, 121, 5, 7, 8, 32);
         fdMapGridCopyMetatiles(5, 121, 5, 7, 43, 32);
         fdMapGridCopyMetatiles(0, 120, 3, 1, 9, 5);
         fdMapGridCopyMetatiles(3, 120, 3, 1, 44, 5);
         fdActorSetPos(ACTOR_MANTICORE, 168, 92);
         fdActorSetPos(ACTOR_FIRST_PIT, 128, 316);
+        // The ground before the west passage raises the Manticore, and until it is beaten a wall
+        // closes the passage's head.
         fdMapGridCopyMetatileAttributes(6, 0, 3, 3, 9, 6);
         if (gmFlagGet(FLAG_LAMAKAN_MANTICORE_BEATEN) == 0)
         {
@@ -564,7 +576,8 @@ static void scLamakanDesertFightManticore(void)
     fdScriptSetAfterBattleDestination(SCENE_LAMAKAN_DESERT_MANTICORE,
                                       LAMAKAN_DESERT_MANTICORE_AFTER_FIGHT_MANTICORE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 5);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_MANTICORE);
 }
 
 // As Lamakan Desert's heat gauge passes a quarter, a half and three quarters, Garet, Ivan or Mia,
@@ -644,8 +657,8 @@ static void scHeatGaugeRaiseQuarterCues(void)
     }
 }
 
-// The distance in whole pixels from a position (x, height, z) to an oasis (x, z), walking both a
-// coordinate at a time.
+// The distance in whole pixels across the ground from a position (x, height, z) to an oasis's
+// middle (x, z).
 static Sint32 scLamakanDesertPixelsToOasis(const Sint32 *pos, const Sint32 *oasis)
 {
     Sint32 dx            = FIXEDtoINT(*oasis++ - *pos++);
@@ -720,7 +733,7 @@ static void scLamakanDesertBatheInOasis(void)
 
     // Hop the leader into the middle of the oasis before draining the heat gauge.
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
-    syFieldActorSetMoveTargetFX(
+    scFieldActorSetMoveTargetFX(
         fdActorGet(ACTOR_PARTY_LEADER), oases[nearest], 0, oases[nearest + 1]);
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY = toFIXED(6);
     sySoundPlay(SE_JUMP);
@@ -813,6 +826,7 @@ static void scHeatGaugeCountStep(void)
     FIXED          dx;
     FIXED          z;
     Sint32         phase;
+
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     state = FieldStateWork;
     if (actor->targetX == ACTOR_NO_TARGET)
@@ -947,7 +961,8 @@ static void scLamakanDesertFallIntoPit(void)
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_PARTY_LEADER)->update         = NULL;
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 4);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_ANT_LION);
 }
 
 // On a river of sand in Lamakan Desert's third scene, the sand carries Isaac south, about a
@@ -976,7 +991,7 @@ static void scLamakanDesertSlipDownSand(void)
     probePos.x = actor->x.fixed;
     probePos.y = actor->y.fixed;
     probePos.z = actor->z.fixed + toFIXED(3) / 2;
-    hit        = syFieldActorCheckMovementCollision(actor, &probePos);
+    hit        = scFieldActorCheckMovementCollision(actor, &probePos);
     phase      = TickCount & 4;
     if (phase == 0)
     {
@@ -994,7 +1009,7 @@ static void scLamakanDesertSlipDownSand(void)
     if (hit < 0)
     {
         fdActorSetAttachedEffect(id, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             actor, actor->x.fixed, actor->y.fixed, actor->z.fixed + toFIXED(8));
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         fdActorWaitForMove(actor);
@@ -1010,7 +1025,7 @@ static void scLamakanDesertSlipDownSand(void)
     probePos.x = actor->x.fixed;
     probePos.y = actor->y.fixed;
     probePos.z = actor->z.fixed + toFIXED(8);
-    hit        = syFieldActorCheckMovementCollision(actor, &probePos);
+    hit        = scFieldActorCheckMovementCollision(actor, &probePos);
     if (hit > 0)
     {
         return;
@@ -1018,7 +1033,7 @@ static void scLamakanDesertSlipDownSand(void)
     probePos.x = actor->x.fixed + toFIXED(57) / 10;
     probePos.y = actor->y.fixed;
     probePos.z = actor->z.fixed + toFIXED(57) / 10;
-    hit        = syFieldActorCheckMovementCollision(actor, &probePos);
+    hit        = scFieldActorCheckMovementCollision(actor, &probePos);
     if (hit > 0)
     {
         return;
@@ -1026,7 +1041,7 @@ static void scLamakanDesertSlipDownSand(void)
     probePos.x = actor->x.fixed - toFIXED(57) / 10;
     probePos.y = actor->y.fixed;
     probePos.z = actor->z.fixed + toFIXED(57) / 10;
-    hit        = syFieldActorCheckMovementCollision(actor, &probePos);
+    hit        = scFieldActorCheckMovementCollision(actor, &probePos);
     if (hit > 0)
     {
         return;
@@ -1074,7 +1089,7 @@ static void scLamakanDesertMeetManticore(void)
     backward.x                                     = 0;
     backward.y                                     = 0;
     backward.z                                     = 0;
-    syFieldVectorAddPolarOffset(-16, fdActorGet(ACTOR_PARTY_LEADER)->facing, &backward);
+    scFieldVectorAddPolarOffset(-16, fdActorGet(ACTOR_PARTY_LEADER)->facing, &backward);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(
@@ -1347,7 +1362,7 @@ static void scHeatGaugeDraw(void)
 // Loads the gauge's tiles, claims VRAM for them and starts drawing it.
 void scHeatGaugeStart(void)
 {
-    syFieldDecompressTaggedLZ(HeatGaugeTiles, HeatGaugeTileBuffer);
+    scFieldDecompressTaggedLZ(HeatGaugeTiles, HeatGaugeTileBuffer);
     HeatGaugeVramSlot = syVRAMCacheFindFreeEntry();
     syVRAMCacheLoad(HeatGaugeVramSlot, HEAT_GAUGE_TILE_BYTES, 0);
     HeatGaugeShown = 0;
@@ -1356,9 +1371,9 @@ void scHeatGaugeStart(void)
 }
 
 // While held (1), the gauge stays on screen.
-static void scHeatGaugeSetHeld(Uint16 value)
+static void scHeatGaugeSetHeld(Uint16 held)
 {
-    HeatGaugeHeld = value;
+    HeatGaugeHeld = held;
 }
 
 // Lamakan Desert keeps its duration scripts with its read-only data.
@@ -1400,54 +1415,77 @@ SCENE_ENTRANCE LamakanDesertEntrancesOther[] = {
 
 SCENE_ENTRANCE LamakanDesertEastEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 256, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { LAMAKAN_DESERT_EAST_FROM_WORLD_MAP, CONDITION_ALWAYS, 984, 0, 952, FACING_WEST, 0, 0, 0, 1016, 1016, 0 },
-    { LAMAKAN_DESERT_EAST_FROM_LAMAKAN_DESERT_SMOG, CONDITION_ALWAYS, 400, 0, 24, FACING_SOUTH, 0, 0, 0, 1016, 1016, 0 },
+    { LAMAKAN_DESERT_EAST_FROM_WORLD_MAP, CONDITION_ALWAYS, 984, 0, 952, FACING_WEST, 0, 0, 0, 1016,
+      1016, 0 },
+    { LAMAKAN_DESERT_EAST_FROM_LAMAKAN_DESERT_SMOG, CONDITION_ALWAYS, 400, 0, 24, FACING_SOUTH, 0,
+      0, 0, 1016, 1016, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE LamakanDesertSmogEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 256, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { LAMAKAN_DESERT_SMOG_FROM_LAMAKAN_DESERT_EAST, CONDITION_ALWAYS, 912, 0, 1000, FACING_NORTH, 0, 0, 0, 1016, 1016, 0 },
-    { LAMAKAN_DESERT_SMOG_FROM_LAMAKAN_DESERT_MANTICORE, CONDITION_ALWAYS, 24, 0, 584, FACING_EAST, 0, 0, 0, 1016, 1016, 0 },
+    { LAMAKAN_DESERT_SMOG_FROM_LAMAKAN_DESERT_EAST, CONDITION_ALWAYS, 912, 0, 1000, FACING_NORTH, 0,
+      0, 0, 1016, 1016, 0 },
+    { LAMAKAN_DESERT_SMOG_FROM_LAMAKAN_DESERT_MANTICORE, CONDITION_ALWAYS, 24, 0, 584, FACING_EAST,
+      0, 0, 0, 1016, 1016, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE LamakanDesertManticoreEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 256, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_SMOG, CONDITION_ALWAYS, 1511, 0, 104, FACING_WEST, 0, 0, 8, 1528, 504, 0 },
-    { LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_EAST, CONDITION_ALWAYS, 727, 0, 104, FACING_SOUTH, 0, 0, 8, 1528, 504, 0 },
-    { LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_SOUTH, CONDITION_ALWAYS, 599, 0, 296, FACING_SOUTH, 0, 0, 8, 1528, 504, 0 },
-    { LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_WEST, CONDITION_ALWAYS, 167, 0, 120, FACING_SOUTH, 0, 0, 8, 1528, 504, 0 },
-    { LAMAKAN_DESERT_MANTICORE_AFTER_FIGHT_MANTICORE, CONDITION_ALWAYS, 167, 0, 136, FACING_NORTH, 0, 0, 8, 1528, 504, 0 },
+    { LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_SMOG, CONDITION_ALWAYS, 1511, 0, 104,
+      FACING_WEST, 0, 0, 8, 1528, 504, 0 },
+    { LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_EAST, CONDITION_ALWAYS, 727, 0, 104,
+      FACING_SOUTH, 0, 0, 8, 1528, 504, 0 },
+    { LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_SOUTH, CONDITION_ALWAYS, 599, 0, 296,
+      FACING_SOUTH, 0, 0, 8, 1528, 504, 0 },
+    { LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_WEST, CONDITION_ALWAYS, 167, 0, 120,
+      FACING_SOUTH, 0, 0, 8, 1528, 504, 0 },
+    { LAMAKAN_DESERT_MANTICORE_AFTER_FIGHT_MANTICORE, CONDITION_ALWAYS, 167, 0, 136, FACING_NORTH,
+      0, 0, 8, 1528, 504, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE LamakanDesertCaveEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 424, 0, 824, FACING_WEST, 0, -1, -1, -1, -1, 0 },
-    { LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_SOUTH, CONDITION_ALWAYS, 424, 0, 968, FACING_NORTH, 0, 304, 560, 624, 1024, 0 },
-    { LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_EAST, CONDITION_ALWAYS, 552, 0, 776, FACING_NORTH, 0, 304, 560, 624, 1024, 0 },
-    { LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_WEST, CONDITION_ALWAYS, 440, 0, 312, FACING_NORTH, 0, 32, 16, 496, 320, 0 },
-    { LAMAKAN_DESERT_CAVE_FROM_WORLD_MAP, CONDITION_ALWAYS, 136, 0, 296, FACING_NORTH, 0, 32, 16, 496, 320, 0 },
+    { LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_SOUTH, CONDITION_ALWAYS, 424, 0, 968,
+      FACING_NORTH, 0, 304, 560, 624, 1024, 0 },
+    { LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_EAST, CONDITION_ALWAYS, 552, 0, 776,
+      FACING_NORTH, 0, 304, 560, 624, 1024, 0 },
+    { LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_WEST, CONDITION_ALWAYS, 440, 0, 312,
+      FACING_NORTH, 0, 32, 16, 496, 320, 0 },
+    { LAMAKAN_DESERT_CAVE_FROM_WORLD_MAP, CONDITION_ALWAYS, 136, 0, 296, FACING_NORTH, 0, 32, 16,
+      496, 320, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 LamakanDesertExits[] = {
     SCENE_EXITS(LamakanDesertEast),
     SCENE_EXIT(LAMAKAN_DESERT_EAST_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_LAMAKAN_DESERT_EAST),
-    SCENE_EXIT(LAMAKAN_DESERT_EAST_TO_LAMAKAN_DESERT_SMOG, LamakanDesertSmog, LAMAKAN_DESERT_SMOG_FROM_LAMAKAN_DESERT_EAST),
+    SCENE_EXIT(LAMAKAN_DESERT_EAST_TO_LAMAKAN_DESERT_SMOG, LamakanDesertSmog,
+               LAMAKAN_DESERT_SMOG_FROM_LAMAKAN_DESERT_EAST),
     SCENE_EXITS(LamakanDesertSmog),
-    SCENE_EXIT(LAMAKAN_DESERT_SMOG_TO_LAMAKAN_DESERT_EAST, LamakanDesertEast, LAMAKAN_DESERT_EAST_FROM_LAMAKAN_DESERT_SMOG),
-    SCENE_EXIT(LAMAKAN_DESERT_SMOG_TO_LAMAKAN_DESERT_MANTICORE, LamakanDesertManticore, LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_SMOG),
+    SCENE_EXIT(LAMAKAN_DESERT_SMOG_TO_LAMAKAN_DESERT_EAST, LamakanDesertEast,
+               LAMAKAN_DESERT_EAST_FROM_LAMAKAN_DESERT_SMOG),
+    SCENE_EXIT(LAMAKAN_DESERT_SMOG_TO_LAMAKAN_DESERT_MANTICORE, LamakanDesertManticore,
+               LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_SMOG),
     SCENE_EXITS(LamakanDesertManticore),
-    SCENE_EXIT(LAMAKAN_DESERT_MANTICORE_TO_LAMAKAN_DESERT_SMOG, LamakanDesertSmog, LAMAKAN_DESERT_SMOG_FROM_LAMAKAN_DESERT_MANTICORE),
-    SCENE_EXIT(LAMAKAN_DESERT_MANTICORE_TO_LAMAKAN_DESERT_CAVE_EAST, LamakanDesertCave, LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_EAST),
-    SCENE_EXIT(LAMAKAN_DESERT_MANTICORE_TO_LAMAKAN_DESERT_CAVE_SOUTH, LamakanDesertCave, LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_SOUTH),
-    SCENE_EXIT(LAMAKAN_DESERT_MANTICORE_TO_LAMAKAN_DESERT_CAVE_WEST, LamakanDesertCave, LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_WEST),
+    SCENE_EXIT(LAMAKAN_DESERT_MANTICORE_TO_LAMAKAN_DESERT_SMOG, LamakanDesertSmog,
+               LAMAKAN_DESERT_SMOG_FROM_LAMAKAN_DESERT_MANTICORE),
+    SCENE_EXIT(LAMAKAN_DESERT_MANTICORE_TO_LAMAKAN_DESERT_CAVE_EAST, LamakanDesertCave,
+               LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_EAST),
+    SCENE_EXIT(LAMAKAN_DESERT_MANTICORE_TO_LAMAKAN_DESERT_CAVE_SOUTH, LamakanDesertCave,
+               LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_SOUTH),
+    SCENE_EXIT(LAMAKAN_DESERT_MANTICORE_TO_LAMAKAN_DESERT_CAVE_WEST, LamakanDesertCave,
+               LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_WEST),
     SCENE_EXITS(LamakanDesertCave),
-    SCENE_EXIT(LAMAKAN_DESERT_CAVE_TO_LAMAKAN_DESERT_MANTICORE_EAST, LamakanDesertManticore, LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_EAST),
-    SCENE_EXIT(LAMAKAN_DESERT_CAVE_TO_LAMAKAN_DESERT_MANTICORE_SOUTH, LamakanDesertManticore, LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_SOUTH),
+    SCENE_EXIT(LAMAKAN_DESERT_CAVE_TO_LAMAKAN_DESERT_MANTICORE_EAST, LamakanDesertManticore,
+               LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_EAST),
+    SCENE_EXIT(LAMAKAN_DESERT_CAVE_TO_LAMAKAN_DESERT_MANTICORE_SOUTH, LamakanDesertManticore,
+               LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_SOUTH),
     SCENE_EXIT(LAMAKAN_DESERT_CAVE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_LAMAKAN_DESERT_CAVE),
-    SCENE_EXIT(LAMAKAN_DESERT_CAVE_TO_LAMAKAN_DESERT_MANTICORE_WEST, LamakanDesertManticore, LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_WEST),
+    SCENE_EXIT(LAMAKAN_DESERT_CAVE_TO_LAMAKAN_DESERT_MANTICORE_WEST, LamakanDesertManticore,
+               LAMAKAN_DESERT_MANTICORE_FROM_LAMAKAN_DESERT_CAVE_WEST),
     SCENE_EXITS_END,
 };
 
@@ -1487,7 +1525,9 @@ ACTOR_PLACE LamakanDesertManticoreActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-// The four scenes' one cue table. Its exit rows keep their numbers: each takes the exit of that number in whichever scene the party is in, which is a different way out in each (LAMAKAN_DESERT_EAST_TO_WORLD_MAP, LAMAKAN_DESERT_SMOG_TO_LAMAKAN_DESERT_EAST and the others).
+// The four scenes' one cue table. Its exit rows keep their numbers: each takes the exit of that
+// number in whichever scene the party is in, which is a different way out in each
+// (LAMAKAN_DESERT_EAST_TO_WORLD_MAP, LAMAKAN_DESERT_SMOG_TO_LAMAKAN_DESERT_EAST and the others).
 CUE LamakanDesertCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, 1 },
     { CUE_EXIT, 2, CONDITION_ALWAYS, 2 },
@@ -1497,30 +1537,51 @@ CUE LamakanDesertCues[] = {
     { CUE_EXIT, 6, CONDITION_ALWAYS, 2 },
     { CUE_EXIT, 7, CONDITION_ALWAYS, 3 },
     { CUE_EXIT, 8, CONDITION_ALWAYS, 4 },
-    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_TO_WORLD_MAP, CONDITION_ALWAYS, SCRIPT_REF(scLamakanDesertLeaveForTheWorldMap) },
-    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_OASIS, FLAG_DESERT_SCRIPT_RUNNING, SCRIPT_REF(scLamakanDesertBatheInOasis) },
-    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_SAND, CONDITION_ALWAYS, SCRIPT_REF(scHeatGaugeCountStep) },
-    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_PIT, FLAG_DESERT_SCRIPT_RUNNING, SCRIPT_REF(scLamakanDesertFallIntoPit) },
-    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_SLOPE, CONDITION_ALWAYS, SCRIPT_REF(scLamakanDesertSlipDownSand) },
-    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_MANTICORE, CONDITION_ALWAYS, SCRIPT_REF(scLamakanDesertMeetManticore) },
-    { CUE_TALK, ACTOR_MANTICORE, FLAG_LAMAKAN_MANTICORE_BEATEN, SCRIPT_REF(scLamakanDesertFightManticore) },
+    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_TO_WORLD_MAP, CONDITION_ALWAYS,
+      SCRIPT_REF(scLamakanDesertLeaveForTheWorldMap) },
+    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_OASIS, FLAG_DESERT_SCRIPT_RUNNING,
+      SCRIPT_REF(scLamakanDesertBatheInOasis) },
+    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_SAND, CONDITION_ALWAYS,
+      SCRIPT_REF(scHeatGaugeCountStep) },
+    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_PIT, FLAG_DESERT_SCRIPT_RUNNING,
+      SCRIPT_REF(scLamakanDesertFallIntoPit) },
+    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_SLOPE, CONDITION_ALWAYS,
+      SCRIPT_REF(scLamakanDesertSlipDownSand) },
+    { CUE_STEP, METATILE_BEHAVIOR_LAMAKAN_DESERT_MANTICORE, CONDITION_ALWAYS,
+      SCRIPT_REF(scLamakanDesertMeetManticore) },
+    { CUE_TALK, ACTOR_MANTICORE, FLAG_LAMAKAN_MANTICORE_BEATEN,
+      SCRIPT_REF(scLamakanDesertFightManticore) },
     { CUE_TALK, ACTOR_SMOG, CONDITION_ALWAYS, SCRIPT_REF(scLamakanDesertTalkToSmog) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_VULCAN_AXE, FLAG_LAMAKAN_DESERT_VULCAN_AXE, FIND_ITEM(ITEM_VULCAN_AXE) },
-    { EXAMINE_CUE(EXAMINE_SILENT), TREASURE_SPOT_FIRST_PSYNERGY_STONE, FLAG_LAMAKAN_DESERT_FIRST_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_LUCKY_PEPPER, FLAG_LAMAKAN_DESERT_LUCKY_PEPPER, FIND_ITEM(ITEM_LUCKY_PEPPER) },
-    { EXAMINE_CUE(EXAMINE_SILENT), TREASURE_SPOT_SECOND_PSYNERGY_STONE, FLAG_LAMAKAN_DESERT_SECOND_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_777_COINS, FLAG_LAMAKAN_DESERT_777_COINS, FIND_COINS(777) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_POTION, FLAG_LAMAKAN_DESERT_POTION, FIND_ITEM(ITEM_POTION) },
-    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_MINT, FLAG_LAMAKAN_DESERT_MINT, FIND_ITEM(ITEM_MINT) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scRevealShowSecrets) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scRevealHideSecrets) },
-    { CUE_RAISED, LAMAKAN_DESERT_RAISED_HEAT_QUARTER, FLAG_SECRETS_REVEALED, SCRIPT_REF(scLamakanDesertComplainAboutHeat) },
-    { CUE_RAISED, LAMAKAN_DESERT_RAISED_HEAT_HALF, FLAG_SECRETS_REVEALED, SCRIPT_REF(scLamakanDesertComplainAboutHeat) },
-    { CUE_RAISED, LAMAKAN_DESERT_RAISED_HEAT_THREE_QUARTERS, FLAG_SECRETS_REVEALED, SCRIPT_REF(scLamakanDesertComplainAboutHeat) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_VULCAN_AXE, FLAG_LAMAKAN_DESERT_VULCAN_AXE,
+      FIND_ITEM(ITEM_VULCAN_AXE) },
+    { EXAMINE_CUE(EXAMINE_SILENT), TREASURE_SPOT_FIRST_PSYNERGY_STONE,
+      FLAG_LAMAKAN_DESERT_FIRST_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_LUCKY_PEPPER, FLAG_LAMAKAN_DESERT_LUCKY_PEPPER,
+      FIND_ITEM(ITEM_LUCKY_PEPPER) },
+    { EXAMINE_CUE(EXAMINE_SILENT), TREASURE_SPOT_SECOND_PSYNERGY_STONE,
+      FLAG_LAMAKAN_DESERT_SECOND_PSYNERGY_STONE, FIND_PSYNERGY_STONE },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_777_COINS, FLAG_LAMAKAN_DESERT_777_COINS,
+      FIND_COINS(777) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_POTION, FLAG_LAMAKAN_DESERT_POTION,
+      FIND_ITEM(ITEM_POTION) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_MINT, FLAG_LAMAKAN_DESERT_MINT,
+      FIND_ITEM(ITEM_MINT) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS,
+      SCRIPT_REF(scRevealShowSecrets) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS,
+      SCRIPT_REF(scRevealHideSecrets) },
+    { CUE_RAISED, LAMAKAN_DESERT_RAISED_HEAT_QUARTER, FLAG_SECRETS_REVEALED,
+      SCRIPT_REF(scLamakanDesertComplainAboutHeat) },
+    { CUE_RAISED, LAMAKAN_DESERT_RAISED_HEAT_HALF, FLAG_SECRETS_REVEALED,
+      SCRIPT_REF(scLamakanDesertComplainAboutHeat) },
+    { CUE_RAISED, LAMAKAN_DESERT_RAISED_HEAT_THREE_QUARTERS, FLAG_SECRETS_REVEALED,
+      SCRIPT_REF(scLamakanDesertComplainAboutHeat) },
     { CUE_STEP, TREASURE_SPOT_VULCAN_AXE, CONDITION_ALWAYS, SCRIPT_REF(scHeatGaugeCountStep) },
-    { CUE_STEP, TREASURE_SPOT_FIRST_PSYNERGY_STONE, CONDITION_ALWAYS, SCRIPT_REF(scHeatGaugeCountStep) },
+    { CUE_STEP, TREASURE_SPOT_FIRST_PSYNERGY_STONE, CONDITION_ALWAYS,
+      SCRIPT_REF(scHeatGaugeCountStep) },
     { CUE_STEP, TREASURE_SPOT_LUCKY_PEPPER, CONDITION_ALWAYS, SCRIPT_REF(scHeatGaugeCountStep) },
-    { CUE_STEP, TREASURE_SPOT_SECOND_PSYNERGY_STONE, CONDITION_ALWAYS, SCRIPT_REF(scHeatGaugeCountStep) },
+    { CUE_STEP, TREASURE_SPOT_SECOND_PSYNERGY_STONE, CONDITION_ALWAYS,
+      SCRIPT_REF(scHeatGaugeCountStep) },
     { CUE_STEP, TREASURE_SPOT_UNDER_SMOG, CONDITION_ALWAYS, SCRIPT_REF(scHeatGaugeCountStep) },
     { CUE_STEP, TREASURE_SPOT_777_COINS, CONDITION_ALWAYS, SCRIPT_REF(scHeatGaugeCountStep) },
     { CUE_STEP, TREASURE_SPOT_POTION, CONDITION_ALWAYS, SCRIPT_REF(scHeatGaugeCountStep) },
@@ -1529,10 +1590,11 @@ CUE LamakanDesertCues[] = {
 };
 // clang-format on
 
-// The gauge: how full it is (0 to HEAT_GAUGE_LEVELS), how much of it is on the screen (0 to 2, 8
-// pixels a step), and the level it drains from once the heat strikes.
+// How full the heat gauge is, 0 to HEAT_GAUGE_LEVELS.
 Sint16 HeatGaugeLevel = 0;
 
+// How much of the gauge is on the screen, 0 to 2, 8 pixels a step.
 Sint16 HeatGaugeShown = 0;
 
+// Once the heat strikes, the level the gauge drains from, 8 a tick.
 Sint16 HeatGaugeFlash = 0;

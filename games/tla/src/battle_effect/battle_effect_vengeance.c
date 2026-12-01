@@ -19,10 +19,12 @@ typedef enum GEYSER_MODE
 // Vengeance: the archer's flaming arrows.
 
 #define VENGEANCE_TICKS            124
-// arrows shot, one every VENGEANCE_SHOT_INTERVAL
+// Arrows shot, one every VENGEANCE_SHOT_INTERVAL ticks.
 #define VENGEANCE_ARROWS           7
-#define VENGEANCE_FIRST_SHOT       22 // the first arrow's turn
-#define VENGEANCE_SHOT_INTERVAL    12 // ticks between one arrow's turn and the next
+// The first arrow's turn.
+#define VENGEANCE_FIRST_SHOT       22
+// Ticks between one arrow's turn and the next.
+#define VENGEANCE_SHOT_INTERVAL    12
 // The ticks from an arrow's turn to its flight, while it rests on the drawn bow (the first rests
 // there from the start); then the string is at rest until the next arrow's turn.
 #define VENGEANCE_NOCK_TICKS       4
@@ -70,7 +72,7 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
-    Sint32               frame;
+    Sint32               tick;
     BATTLE_CAMERA       *camera;
     // The plain blitter and the flipped one.
     DRAW_RECTANGLE       draw[2];
@@ -166,11 +168,11 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
     speed       = toFIXED(16);
     ticks       = VENGEANCE_TICKS;
 
-    for (frame = 0; frame != ticks; frame++)
+    for (tick = 0; tick != ticks; tick++)
     {
         camera = RamHeapSlots->cameraState;
         btEffectPosProjectScaledBattler(args->targets[0], &targetScreen);
-        if (frame <= 31)
+        if (tick <= 31)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
@@ -181,11 +183,11 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
                 camera->yaw += VENGEANCE_CAMERA_TURN;
             }
         }
-        if (frame >= ticks - BLEND_WEIGHT_MAX)
+        if (tick >= ticks - BLEND_WEIGHT_MAX)
         {
-            REG_BLDALPHA = BLEND_ALPHA(ticks - frame - 1, BLEND_WEIGHT_MAX);
+            REG_BLDALPHA = BLEND_ALPHA(ticks - tick - 1, BLEND_WEIGHT_MAX);
         }
-        if (frame == 0)
+        if (tick == 0)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
@@ -216,6 +218,7 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
                 {
                     strikes = 1;
                 }
+                // z: whether the arrow strikes the target or flies past it.
                 arrow->z         = strikes;
                 arrow->velocityY = (syRandom() & TRIG_ANGLE_MASK) - DEGtoANG(180);
                 arrow->velocityZ = 0;
@@ -224,7 +227,7 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
         }
 
         // The archer slides in, her window following.
-        if (frame <= 24)
+        if (tick <= 24)
         {
             REG_BG2X = -(FIXEDtoINT(backgroundX)) << 8;
             if (args->side == EFFECT_SIDE_ENEMIES)
@@ -251,13 +254,12 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
 
         // The bow is drawn until the first shot and while each arrow is nocked.
         loosed       = 0;
-        if (frame >= VENGEANCE_FIRST_SHOT + VENGEANCE_ARROWS * VENGEANCE_SHOT_INTERVAL)
+        if (tick >= VENGEANCE_FIRST_SHOT + VENGEANCE_ARROWS * VENGEANCE_SHOT_INTERVAL)
         {
             loosed = 1;
         }
-        else if (frame >= VENGEANCE_FIRST_SHOT
-                 && (frame - VENGEANCE_FIRST_SHOT) % VENGEANCE_SHOT_INTERVAL
-                        >= VENGEANCE_NOCK_TICKS)
+        else if (tick >= VENGEANCE_FIRST_SHOT
+                 && (tick - VENGEANCE_FIRST_SHOT) % VENGEANCE_SHOT_INTERVAL >= VENGEANCE_NOCK_TICKS)
         {
             loosed = 1;
         }
@@ -306,12 +308,12 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != VENGEANCE_ARROWS; i++)
         {
             arrow = &state->particles[i];
-            if (frame < i * VENGEANCE_SHOT_INTERVAL + VENGEANCE_FIRST_SHOT
-                && (frame >= VENGEANCE_FIRST_SHOT || i != 0))
+            if (tick < i * VENGEANCE_SHOT_INTERVAL + VENGEANCE_FIRST_SHOT
+                && (tick >= VENGEANCE_FIRST_SHOT || i != 0))
             {
                 continue;
             }
-            if (frame >= i * VENGEANCE_SHOT_INTERVAL + VENGEANCE_FIRST_SHOT + VENGEANCE_NOCK_TICKS
+            if (tick >= i * VENGEANCE_SHOT_INTERVAL + VENGEANCE_FIRST_SHOT + VENGEANCE_NOCK_TICKS
                 && arrow->variant == 0)
             {
                 arrow->x -= arrow->velocityX;
@@ -352,8 +354,12 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
                     {
                         // Each arrow pushes the target further back: to 110 percent of its place,
                         // ten more for each arrow before.
-                        btEffectStartActorMotion(
-                            args->targets[0], 1, toFIXED(2), toFIXED(8), toFIXED(2), i * 10 + 110);
+                        btEffectStartActorMotion(args->targets[0],
+                                                 TRUE,
+                                                 toFIXED(2),
+                                                 toFIXED(8),
+                                                 toFIXED(2),
+                                                 i * 10 + 110);
                         sySoundPlayStub(SE_IMPACT);
                     }
                     btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
@@ -522,12 +528,14 @@ typedef struct SHEARS
 #define LIFE_SHEAR_ORANGE_BLADE_WIDTH  128
 #define LIFE_SHEAR_ORANGE_BLADE_HEIGHT 32
 #define LIFE_SHEAR_FLAME               (LIFE_SHEAR_ORANGE_BLADE + PICTURE_BYTES(LIFE_SHEAR_ORANGE_BLADE))
-// Where her striking picture stands on the canvas on the enemies' side, and how far she glides to
-// it; on the party's side both are mirrored.
+// Where her striking picture stands on the canvas on the enemies' side; on the party's side it is
+// mirrored.
 #define LIFE_SHEAR_STRIKE_X            64
 // The shears' scale until they tumble away, and the flash's as it starts.
 #define LIFE_SHEAR_SHEARS_SCALE        45536
 #define LIFE_SHEAR_FLASH_SCALE         85536
+// The shears' roll as they wait above the target, about 40 degrees.
+#define LIFE_SHEAR_START_ROLL          (-7216)
 // How far the flash's four flames are turned, beyond their quarter turns.
 #define LIFE_SHEAR_FLASH_ANGLE         22096
 
@@ -547,7 +555,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
     FIXED                womanX;
     FIXED                womanY;
     Sint32               speed;
-    Sint32               frame;
+    Sint32               tick;
     SHEARS              *shears;
     Sint32               i;
 
@@ -580,30 +588,30 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
     speed  = 0;
     btEffectPosProjectScaledBattler(args->targets[0], &target);
 
-    for (frame = 0; frame != LIFE_SHEAR_TICKS; frame++)
+    for (tick = 0; tick != LIFE_SHEAR_TICKS; tick++)
     {
         Sint32 x;
         Sint32 shift;
         Sint32 phase;
         Sint32 scale;
         Sint32 timer;
-        Sint32 width = 7;
+        Sint32 logWidth = 7;
 
-        shift        = 0;
-        if (frame == 0)
+        shift           = 0;
+        if (tick == 0)
         {
             sySoundPlayStub(SE_CURSE_FALL);
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
                 state->particles[0].x = toFIXED(32);
                 state->particles[0].y = -toFIXED(64);
-                state->particles[0].z = -7216;
+                state->particles[0].z = LIFE_SHEAR_START_ROLL;
             }
             else
             {
                 state->particles[0].x = -toFIXED(32);
                 state->particles[0].y = -toFIXED(64);
-                state->particles[0].z = -7216;
+                state->particles[0].z = LIFE_SHEAR_START_ROLL;
             }
             state->particles[0].velocityZ = 0;
             state->particles[0].variant   = 0;
@@ -619,7 +627,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 speed  = -toFIXED(15);
             }
         }
-        if (frame > 61)
+        if (tick > 61)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
@@ -647,7 +655,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
             x     = 0;
         }
         REG_BG2X = -x << 8;
-        if ((Uint32)(frame - 24) <= 39)
+        if ((Uint32)(tick - 24) <= 39)
         {
             x = args->side == EFFECT_SIDE_ENEMIES
                   ? LIFE_SHEAR_STRIKE_X
@@ -663,7 +671,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
-                x = frame * 2 + 16;
+                x = tick * 2 + 16;
                 if (x > LIFE_SHEAR_STRIKE_X)
                 {
                     x = LIFE_SHEAR_STRIKE_X;
@@ -671,7 +679,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
             }
             else
             {
-                x = 57 - frame * 2;
+                x = 57 - tick * 2;
                 if (x <= 8)
                 {
                     x = 9;
@@ -685,7 +693,8 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                     LIFE_SHEAR_WOMAN_HEIGHT);
         }
 
-        // The shears' path: still, a backswing from timer 24 and the strike at 33.
+        // The shears' path, in a loop over their one pair: still, a backswing from timer 24 and the
+        // strike at 33.
         for (i = 0; i != 1; i++)
         {
             shears = &((SHEARS *)state->particles)[i];
@@ -718,9 +727,9 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 shears->velocityY = 0;
             }
             // From tick 64 they tumble away, turning faster each tick.
-            if (frame > 63)
+            if (tick > 63)
             {
-                Sint32 tumble      = (frame - 64) * (TRIG_TURN / 512);
+                Sint32 tumble      = (tick - 64) * (TRIG_TURN / 512);
 
                 shears->velocityY -= toFIXED(1) / 4;
                 if (tumble > TRIG_TURN / 64)
@@ -749,7 +758,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
             RENDER_MODEL *model    = btRenderAllocateModelList(1);
             Sint32        shade    = 0;
 
-            phase                  = frame - LIFE_SHEAR_SNIP_TICK;
+            phase                  = tick - LIFE_SHEAR_SNIP_TICK;
             if (phase == -4)
             {
                 sySoundPlayStub(SE_POWER_UP);
@@ -764,16 +773,16 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
             }
             // The blades close from tick 44, shut just after the snip, and part a little again.
             timer = state->particles[0].variant;
-            if ((Uint32)(frame - 44) <= 13)
+            if ((Uint32)(tick - 44) <= 13)
             {
                 state->particles[0].velocityZ++;
             }
             if (timer >= 0)
             {
                 scale = LIFE_SHEAR_SHEARS_SCALE;
-                if (frame > 63)
+                if (tick > 63)
                 {
-                    scale = scale - (frame - 64) * (toFIXED(1) / 128);
+                    scale = scale - (tick - 64) * (toFIXED(1) / 128);
                 }
                 if (scale > 0)
                 {
@@ -791,7 +800,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                     syMatrixScaleUniform(scale);
                     texture.logHeight = 5;
                     texture.pixels    = LIFE_SHEAR_ORANGE_BLADE;
-                    texture.logWidth  = width;
+                    texture.logWidth  = logWidth;
                     model->mesh       = LifeShearOrangeBladeMesh;
                     syPushMatrix();
                     syRotZ((sySin(state->particles[0].velocityZ * (TRIG_TURN / 32)) >> 3)
@@ -800,7 +809,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                     btRenderDrawModelList(model);
                     syPopMatrix();
                     model->mesh       = LifeShearPaleBladeMesh;
-                    texture.logWidth  = width;
+                    texture.logWidth  = logWidth;
                     texture.logHeight = 6;
                     texture.pixels    = LIFE_SHEAR_PALE_BLADE;
                     syRotZ(DEGtoANG(45)
@@ -814,7 +823,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 if ((Uint32)phase <= 7)
                 {
                     scale =
-                        LIFE_SHEAR_FLASH_SCALE - (frame - LIFE_SHEAR_SNIP_TICK) * (toFIXED(1) / 8);
+                        LIFE_SHEAR_FLASH_SCALE - (tick - LIFE_SHEAR_SNIP_TICK) * (toFIXED(1) / 8);
                     syInitMatrix();
                     if (args->side == EFFECT_SIDE_ENEMIES)
                     {
@@ -876,9 +885,12 @@ void btEffectRunDjinnStorm(BATTLE_EFFECT_PARM *args)
 }
 
 #define GEYSER_TICKS            54
-#define GEYSER_DRAW_TICKS       40  // the column is drawn
-#define GEYSER_PEAK_TICK        20  // the result phase starts
-#define GEYSER_DROP_COUNT       512 // drops in PARTICLES, used in a ring
+// The column shows for GEYSER_DRAW_TICKS; at GEYSER_PEAK_TICK the target hops back and the battle
+// shows the damage.
+#define GEYSER_DRAW_TICKS       40
+#define GEYSER_PEAK_TICK        20
+// Drops in PARTICLES, used in a ring.
+#define GEYSER_DROP_COUNT       512
 // The drops that burst on the first tick, and Djinn Storm's that follow each tick to tick 23; Djinn
 // Blast's are fewer.
 #define GEYSER_BURST            200
@@ -903,7 +915,7 @@ static inline void btGeyserCopyPalette(const void *palette)
 // sine and 200 drops burst at once. Djinn Storm's column keeps widening and fades from tick 32,
 // with 200 drops and 16 more each tick to tick 23; Djinn Blast's is thin, with 100 drops and 2 more
 // each tick. Theirs also step the palette through the Mercury, Mars and Jupiter Djinn's. At tick 20
-// the target is knocked back and the result phase starts.
+// the target hops back and the battle shows the damage.
 void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     MODEL_TEXTURE        texture;
@@ -915,7 +927,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
     PARTICLE            *drop;
     RENDER_MODEL        *column;
     void                *vertices;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
     Sint32               count;
     Sint32               scale;
@@ -944,16 +956,16 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btGeyserCopyPalette(syResourceGetTableEntry(RESOURCE_BLAST_SHEET));
         }
 
-        for (frame = 0; frame != GEYSER_TICKS; frame++)
+        for (tick = 0; tick != GEYSER_TICKS; tick++)
         {
             // The geyser follows the targets' midpoint while it rises.
-            if (frame < GEYSER_PEAK_TICK)
+            if (tick < GEYSER_PEAK_TICK)
                 btEffectGetTargetsMidpoint(&midpoint);
-            if (frame == 0)
+            if (tick == 0)
                 sySoundPlayStub(SE_CLATTER);
-            if (frame == 0)
+            if (tick == 0)
                 state->shakeFrame = 16;
-            if (frame == GEYSER_PEAK_TICK)
+            if (tick == GEYSER_PEAK_TICK)
             {
                 state->shakeFrame = 8;
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -961,7 +973,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
 
             // The first tick clears every drop.
-            if (frame == 0)
+            if (tick == 0)
             {
                 spawned = 0;
                 // UB: the lives are cleared through one Sint32 pointer stepped a whole drop at a
@@ -991,11 +1003,11 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 for (i = 0; i != 3; i++)
                 {
-                    if (frame >= 8)
+                    if (tick >= 8)
                     {
-                        if (frame < 20)
+                        if (tick < 20)
                             btEffectStepPaletteToResource(RESOURCE_MERCURY_DJINN_SHEET);
-                        else if (frame < 32)
+                        else if (tick < 32)
                             btEffectStepPaletteToResource(RESOURCE_MARS_DJINN_SHEET);
                         else
                             btEffectStepPaletteToResource(RESOURCE_JUPITER_DJINN_SHEET);
@@ -1007,18 +1019,18 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             count = 0;
             if (mode == GEYSER_DJINN_BLAST)
             {
-                if (frame == 0)
+                if (tick == 0)
                     count = DJINN_BLAST_BURST;
-                if (frame >= 1 && frame < 24)
+                if (tick >= 1 && tick < 24)
                     count = DJINN_BLAST_STREAM;
             }
             else
             {
-                if (frame == 0)
+                if (tick == 0)
                     count = GEYSER_BURST;
                 if (mode == GEYSER_DJINN_STORM || mode == GEYSER_DJINN_BLAST)
                 {
-                    if (frame >= 1 && frame < 24)
+                    if (tick >= 1 && tick < 24)
                         count = GEYSER_STREAM;
                 }
             }
@@ -1074,15 +1086,15 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
 
             // The column, for the first 40 ticks.
-            if (frame < GEYSER_DRAW_TICKS)
+            if (tick < GEYSER_DRAW_TICKS)
             {
                 vertices          = syHeapAllocateEWRAM(512);
                 column            = btRenderAllocateModelList(1);
                 texture.logWidth  = 5;
                 texture.logHeight = 5;
                 texture.pixels    = state->sheet;
-                column->scrollU   = (frame << 2) & 31;
-                column->scrollV   = (frame << 1) & 31;
+                column->scrollU   = (tick << 2) & 31;
+                column->scrollV   = (tick << 1) & 31;
                 syInitMatrix();
                 syTranslate(INTtoFIXED(midpoint.x / 2 - CANVAS_SIZE / 2), -toFIXED(16), 0);
                 syRotX(GEYSER_TILT);
@@ -1090,28 +1102,28 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (mode == GEYSER_PURGATORY)
                 {
                     // Up on a sine in 16 ticks, held, and down again from tick 24.
-                    if (frame < 16)
-                        scale = sySin(frame * (TRIG_TURN / 64));
-                    else if (frame < 24)
+                    if (tick < 16)
+                        scale = sySin(tick * (TRIG_TURN / 64));
+                    else if (tick < 24)
                         scale = toFIXED(1);
                     else
-                        scale = sySin(frame * (TRIG_TURN / 64) - DEGtoANG(45));
+                        scale = sySin(tick * (TRIG_TURN / 64) - DEGtoANG(45));
                     shade = MODEL_SHADE_INVISIBLE / 2;
                 }
                 else if (mode == GEYSER_DJINN_STORM)
                 {
                     // Wider every tick.
-                    scale = frame * (toFIXED(1) / 16);
+                    scale = tick * (toFIXED(1) / 16);
                     shade = MODEL_SHADE_INVISIBLE / 2;
-                    if (frame > 31)
-                        shade = 224 - (frame << 3);
+                    if (tick > 31)
+                        shade = 224 - (tick << 3);
                 }
                 else
                 {
                     scale = toFIXED(1) / 4;
                     shade = MODEL_SHADE_INVISIBLE / 2;
-                    if (frame > 31)
-                        shade = 224 - (frame << 3);
+                    if (tick > 31)
+                        shade = 224 - (tick << 3);
                 }
                 column->kind     = MODEL_SHADED_ADDITIVE;
                 column->shade    = shade;
@@ -1146,8 +1158,10 @@ void btEffectRunMysticCall(BATTLE_EFFECT_PARM *args)
     btEffectRunStarSwarm(args, STAR_SWARM_MYSTIC_CALL);
 }
 
-#define STARS_PER_TARGET  64                     // each target's slice of PARTICLES
-#define STAR_TOTAL        (6 * STARS_PER_TARGET) // six targets' slices
+// Each target's slice of PARTICLES.
+#define STARS_PER_TARGET  64
+// Six targets' slices.
+#define STAR_TOTAL        (6 * STARS_PER_TARGET)
 // The stars of each target's swarm.
 #define DJINN_STUN_STARS  16
 #define MYSTIC_CALL_STARS 48
@@ -1165,19 +1179,19 @@ void btEffectRunMysticCall(BATTLE_EFFECT_PARM *args)
 // stars burst from a point that rises out of it, each turning about the point on one of four axes
 // and drawn smaller the deeper it is, and from tick 24 they are pulled back into the point, each
 // one gone once it has arrived. The palette steps through the Mercury, Mars and Jupiter Djinn's.
-// Djinn Stun: 16 stars a target, the target flashes as its swarm starts, and the effect lasts eight
-// ticks a target more than 38. Mystic Call: 48 stars, a flash at the start and 55 ticks later, 72
-// ticks in all.
+// Djinn Stun: 16 stars a target, the target flashes as its swarm starts, and the effect lasts 38
+// ticks and eight more for each target. Mystic Call: 48 stars, a flash at the start and 55 ticks
+// later, 72 ticks in all.
 void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
     void                *canvas = RamHeapSlots->battleCanvas;
     DRAW_RECTANGLE       draw[2];
-    Sint32               member;
+    Sint32               target;
     Uint8               *sparkPictures = RamHeapSlots->battleSheet;
     Sint32               ticks;
     BATTLE_CAMERA       *camera;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
     SCREEN_POINT         screen;
 
@@ -1196,13 +1210,13 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
-    for (frame = 0; frame != ticks; frame++)
+    for (tick = 0; tick != ticks; tick++)
     {
         camera = RamHeapSlots->cameraState;
 
         // The first tick sets each target's point on it, rising, and every star at its point with a
         // random push across the floor.
-        if (frame == 0)
+        if (tick == 0)
         {
             for (i = 0; i != args->targetCount; i++)
             {
@@ -1246,44 +1260,44 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // Two palette steps a tick from tick 8.
         for (i = 0; i != 2; i++)
         {
-            if (frame >= 8)
+            if (tick >= 8)
             {
-                if (frame < 20)
+                if (tick < 20)
                     btEffectStepPaletteToResource(RESOURCE_MERCURY_DJINN_SHEET);
-                else if (frame < 32)
+                else if (tick < 32)
                     btEffectStepPaletteToResource(RESOURCE_MARS_DJINN_SHEET);
                 else
                     btEffectStepPaletteToResource(RESOURCE_JUPITER_DJINN_SHEET);
             }
         }
 
-        for (member = 0; member != args->targetCount; member++)
+        for (target = 0; target != args->targetCount; target++)
         {
-            PARTICLE *point      = &state->particles[member];
-            Sint32    startFrame = member;
+            PARTICLE *point     = &state->particles[target];
+            Sint32    startTick = target;
             Sint32    starCount;
 
-            startFrame *= 8;
-            starCount   = DJINN_STUN_STARS;
+            startTick *= 8;
+            starCount  = DJINN_STUN_STARS;
             if (mode != STAR_SWARM_DJINN_STUN)
                 starCount = MYSTIC_CALL_STARS;
-            if (frame == startFrame)
+            if (tick == startTick)
             {
                 if (mode == STAR_SWARM_DJINN_STUN)
                     btEffectTintBattler(
-                        args->targets[member], SPRITE_COLOR_WHITE, POSE_DAMAGE, member, 16);
+                        args->targets[target], SPRITE_COLOR_WHITE, POSE_DAMAGE, target, 16);
                 else
                     btEffectTintBattler(
-                        args->targets[member], SPRITE_COLOR_WHITE, TINT_KEEP, member, 16);
+                        args->targets[target], SPRITE_COLOR_WHITE, TINT_KEEP, target, 16);
             }
-            if (frame == startFrame + 55 && mode != STAR_SWARM_DJINN_STUN)
+            if (tick == startTick + 55 && mode != STAR_SWARM_DJINN_STUN)
                 btEffectTintBattler(
-                    args->targets[member], SPRITE_COLOR_WHITE, TINT_KEEP, member, 16);
+                    args->targets[target], SPRITE_COLOR_WHITE, TINT_KEEP, target, 16);
 
             // The swarm turns about its point, which rises from tick 4.
             syInitMatrix();
             syLookAtLoad(camera->eye, camera->focus);
-            if (frame >= startFrame + 4 && startFrame < 44)
+            if (tick >= startTick + 4 && startTick < 44)
                 btParticleAdvanceWithGravity3D(point, PARTICLE_DAMPING_NONE, 0);
             syMatrixTranslateVector(&point->x);
 
@@ -1291,21 +1305,21 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // swarm.
             for (i = 0; i != starCount; i++)
             {
-                PARTICLE *star = &PARTICLES[member * STARS_PER_TARGET + i];
+                PARTICLE *star = &PARTICLES[target * STARS_PER_TARGET + i];
 
-                if (frame >= i / 8 + startFrame && star->variant == 0)
+                if (tick >= i / 8 + startTick && star->variant == 0)
                 {
                     Sint32 size;
 
                     syPushMatrix();
-                    switch ((member + i) & 3)
+                    switch ((target + i) & 3)
                     {
-                        case 0: syRotY(frame * (i + 8) * (TRIG_TURN / 2048)); break;
-                        case 1: syRotX(-frame * (i + 8) * (TRIG_TURN / 2048)); break;
-                        case 2: syRotZ(-frame * (i + 8) * (TRIG_TURN / 2048)); break;
+                        case 0: syRotY(tick * (i + 8) * (TRIG_TURN / 2048)); break;
+                        case 1: syRotX(-tick * (i + 8) * (TRIG_TURN / 2048)); break;
+                        case 2: syRotZ(-tick * (i + 8) * (TRIG_TURN / 2048)); break;
                         case 3:
-                            syRotX(-frame * (i + 8) * (TRIG_TURN / 2048));
-                            syRotZ(-frame * (i + 8) * (TRIG_TURN / 2048));
+                            syRotX(-tick * (i + 8) * (TRIG_TURN / 2048));
+                            syRotZ(-tick * (i + 8) * (TRIG_TURN / 2048));
                             break;
                     }
                     btEffectPosProjectPoint(&star->x, &screen);
@@ -1323,7 +1337,7 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     // The pull back into the point; a star within four pixels of it across the
                     // floor is gone.
-                    if (frame >= i / 8 + 24)
+                    if (tick >= i / 8 + 24)
                     {
                         Sint32 dx        = -star->x >> 7;
                         Sint32 dy        = -star->y >> 7;
@@ -1382,14 +1396,13 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 {
     void                *canvas = RamHeapSlots->battleCanvas;
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
-    // LEFTOVER(frame): draw[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // LEFTOVER(frame): draw[1], the idle half of the pair; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       draw[2];
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
     PARTICLE            *bubble;
 
-    // Each tick the transfer event copies the canvas and clears it.
+    // Each tick the transfer event copies the canvas to the screen and fades it by half.
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
@@ -1400,10 +1413,10 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_BLUE_BEAM_SHEET), SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_BUBBLE_ANIMATION_SHEET, state->sheet, 0, 0);
 
-    for (frame = 0; frame != BUBBLE_TICKS; frame++)
+    for (tick = 0; tick != BUBBLE_TICKS; tick++)
     {
         // The first tick scatters every bubble below the bottom left.
-        if (frame == 0)
+        if (tick == 0)
         {
             PARTICLE *spawn = BUBBLES;
 
@@ -1445,7 +1458,7 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         // The targets flash in turn from tick 18; the first hit lets the battle show the damage.
         for (i = 0; i != args->targetCount; i++)
         {
-            if (frame == i * 8 + 18)
+            if (tick == i * 8 + 18)
             {
                 if (i == 0)
                 {
@@ -1485,7 +1498,6 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
             Sint32 b_ = (lift) - t_ / GRADIENT_BLUE_LINES + GRADIENT_BLUE_LIFT;                    \
             Sint32 g_ = (lift) - t_ / GRADIENT_GREEN_LINES + GRADIENT_GREEN_LIFT;                  \
             Sint32 r_ = (lift) - t_ / GRADIENT_RED_LINES;                                          \
-                                                                                                   \
             if (b_ < 0)                                                                            \
                 b_ = 0;                                                                            \
             if (b_ > RGB_LEVEL_MAX)                                                                \
@@ -1515,7 +1527,6 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         Uint8  w_   = CoatlicuePictureWidths[n];                                                   \
         Sint32 x_   = (x) - (w_ >> 1);                                                             \
         Uint8  h_   = CoatlicuePictureHeights[n];                                                  \
-                                                                                                   \
         blit[0](canvas, src_, x_, (y) - (h_ >> 1), w_, h_);                                        \
     } while (0)
 
@@ -1524,7 +1535,6 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
     do                                                                                             \
     {                                                                                              \
         Sint32 n_ = (p)->z;                                                                        \
-                                                                                                   \
         {                                                                                          \
             Uint8 *src_ = state->sheet + COATLICUE_BUBBLE_PICTURES + CoatlicuePictures[n_];        \
             Sint32 x0_  = FIXED_INTEGER_PART((p)->x);                                              \
@@ -1532,7 +1542,6 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
             Sint32 x_   = x0_ - (w_ >> 1);                                                         \
             Sint32 y_   = FIXED_INTEGER_PART((p)->y);                                              \
             Uint8  h_   = CoatlicuePictureHeights[n_];                                             \
-                                                                                                   \
             blit[0](canvas, src_, x_, y_ - (h_ >> 1), w_, h_);                                     \
         }                                                                                          \
         btParticleAdvanceWithGravity2D(p, 63, -toFIXED(1) / 4);                                    \
@@ -1561,8 +1570,8 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 #define COATLICUE_COLUMNS             3
 #define COATLICUE_SPRITE_SIZE         32
 #define COATLICUE_BUBBLE_COUNT        384
-// The bubbles of the cloud scattered at tick 310, the only ones drawn from tick 360, and after them
-// those of the stream from tick 274, one a tick.
+// The bubbles of the cloud scattered at COATLICUE_SCATTER_TICK, the only ones drawn once the cloud
+// forms, and after them those of the stream from the cog's swell, one a tick.
 #define COATLICUE_CLOUD_BUBBLES       80
 #define COATLICUE_STREAM_BUBBLES      24
 // A bubble of the cloud is drawn at its kind's own picture at this depth, six pictures smaller for
@@ -1573,11 +1582,28 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 // state's particles.
 #define COATLICUE_BURSTS              9
 #define COATLICUE_BURST_BUBBLES       7
-// Pressing A or B whitens the canvas over these ticks and ends the summon.
+// Pressing A or B up to COATLICUE_LAST_SKIP_TICK whitens the canvas over COATLICUE_SKIP_TICKS and
+// ends the summon.
 #define COATLICUE_SKIP_TICKS          18
+#define COATLICUE_LAST_SKIP_TICK      581
 // The canvas's level as it flashes.
 #define COATLICUE_FLASH_LEVEL         47
-// The backdrop's brightness at its flare, from tick 300.
+// Coatlicue comes in: a white flash the tick before the cog swells, her cyan silhouette from
+// COATLICUE_SILHOUETTE_TICK and her figure placed from COATLICUE_FIGURE_TICK. From
+// COATLICUE_FLARE_TICK the backdrop flares to COATLICUE_BACKDROP_FLARE, settling back from
+// COATLICUE_SETTLE_TICK, while her colours go white, pale cyan from COATLICUE_PALE_TICK and her own
+// from COATLICUE_OWN_COLORS_TICK. She drifts down for COATLICUE_DRIFT_TICKS from
+// COATLICUE_DRIFT_TICK, and her colours brighten from COATLICUE_BRIGHTEN_TICK.
+#define COATLICUE_SILHOUETTE_TICK     282
+#define COATLICUE_FIGURE_TICK         292
+#define COATLICUE_FLARE_TICK          300
+#define COATLICUE_SCATTER_TICK        COATLICUE_COG_FADE_TICK
+#define COATLICUE_SETTLE_TICK         312
+#define COATLICUE_PALE_TICK           316
+#define COATLICUE_OWN_COLORS_TICK     338
+#define COATLICUE_DRIFT_TICK          396
+#define COATLICUE_DRIFT_TICKS         112
+#define COATLICUE_BRIGHTEN_TICK       520
 #define COATLICUE_BACKDROP_FLARE      14
 // How far the cog and the fire ring lean back, the cog at last COATLICUE_TILT_MIN; and how far the
 // cog is rolled while it spins up.
@@ -1598,15 +1624,33 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 // The cog's glows about her each grow to full size over 22 ticks.
 #define COATLICUE_GLOW_GROWTH         (toFIXED(1) / 22)
 // The cloud of bubbles is drawn squashed: about 0.85 of its size across, 0.69 high and 0.42 deep.
-// Flung away at COATLICUE_FLING_TICK, it stretches across from a 16th of its width by
-// COATLICUE_FLING_STRETCH a tick.
+// The bubbles gather into it at COATLICUE_CLOUD_TICK; it spins from COATLICUE_SPIN_TICK, narrows
+// from COATLICUE_NARROW_TICK to nothing across at COATLICUE_FLIP_TICK, where it flips over as the
+// fire ring flashes about her, and at COATLICUE_FLING_TICK she leaves and it is flung away,
+// stretching across from a 16th of its width by COATLICUE_FLING_STRETCH a tick.
 #define COATLICUE_CLOUD_WIDTH_SCALE   55536
 #define COATLICUE_CLOUD_HEIGHT_SCALE  45536
 #define COATLICUE_CLOUD_DEPTH_SCALE   27768
+#define COATLICUE_CLOUD_TICK          360
+#define COATLICUE_SPIN_TICK           454
+#define COATLICUE_SWIRL_TICK          (COATLICUE_SPIN_TICK + 12)
+#define COATLICUE_NARROW_TICK         486
+#define COATLICUE_FLIP_TICK           518
 #define COATLICUE_FLING_TICK          540
 #define COATLICUE_FLING_STRETCH       1500
-// The fire ring's flashes at CoatlicueRingTicks, as it shines at CoatlicueFlashTicks, the cog's
-// glows at CoatlicueGlowTicks, and the two coils of scaled water.
+// The cloud hangs this many pixels below its place until it spins, and once flipped 16.
+#define COATLICUE_CLOUD_DROP          80
+#define COATLICUE_FLIPPED_DROP        16
+// The fire ring's flashes at CoatlicueRingTicks, as it shines at CoatlicueFlashTicks (the ticks
+// COATLICUE_FLASH_TICK, COATLICUE_FLASH_GAP apart, each with its sound), the cog's glows at
+// CoatlicueGlowTicks, and the two coils of scaled water.
+#define COATLICUE_FLASH_TICK          498
+#define COATLICUE_FLASH_GAP           5
+// Nothing of the fire ring or the glows comes before its first flash, CoatlicueRingTicks' first;
+// each flash or shine lasts COATLICUE_RING_TICKS, each glow COATLICUE_GLOW_TICKS.
+#define COATLICUE_FIRST_RING_TICK     81
+#define COATLICUE_RING_TICKS          10
+#define COATLICUE_GLOW_TICKS          100
 #define COATLICUE_RINGS               4
 #define COATLICUE_FLASHES             3
 #define COATLICUE_GLOWS               3
@@ -1616,10 +1660,12 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 #define COATLICUE_FLASH_SHADE_STEP    16
 #define COATLICUE_COILS               2
 // Each coil leans forward by COATLICUE_COIL_TILT as it starts, the second at
-// COATLICUE_SECOND_COIL_START, and leans back COATLICUE_COIL_TILT_SPEED a tick.
+// COATLICUE_SECOND_COIL_START, and leans back COATLICUE_COIL_TILT_SPEED a tick. The second sweeps
+// in from 48 pixels left a pixel a tick from COATLICUE_COIL_SWEEP_TICK, to 16 pixels left.
 #define COATLICUE_COIL_TILT           3000
 #define COATLICUE_COIL_TILT_SPEED     22
 #define COATLICUE_SECOND_COIL_START   82
+#define COATLICUE_COIL_SWEEP_TICK     128
 // From COATLICUE_COIL_SHRINK_TICK the coils shrink away a 16th a tick from
 // COATLICUE_COIL_SHRINK_SCALE, the second from COATLICUE_SECOND_COIL_EXTRA more, each gone below a
 // quarter.
@@ -1646,16 +1692,15 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE *state;
     Uint8               *sprites;
     Uint8               *cellBuf = MapGridMetatileBuffer;
-    // LEFTOVER(frame): blit[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // LEFTOVER(frame): blit[1], the idle half of the pair; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       blit[2];
-    POINT2_D             grid;
+    VECTOR2              grid;
     Sint32               skip;
     Uint16              *table;
     Sint32               tick;
     Sint32               i;
     Sint32               k;
-    Sint32               y;
+    Sint32               bandX;
     Sint32               lift;
     Sint32               color;
     Sint32               scale;
@@ -1682,11 +1727,12 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     btEffectFillWhiteBand();
     state->transferMode = CANVAS_COPY;
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
-    y = -80;
+    // The white band sweeps in over the battle, four pixels a tick.
+    bandX = -80;
     for (tick = 0; tick != 27; tick++)
     {
-        y        += 4;
-        REG_BG2X  = y << 8;
+        bandX    += 4;
+        REG_BG2X  = bandX << 8;
         EFFECT_PRESENT_CANVAS(state);
     }
     zero = 0;
@@ -1753,7 +1799,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     {
         // A 128th of a turn a tick.
         spin = ((tick - 1) << 9) + TRIG_TURN / 128;
-        if ((PerWork.repeat & (KEY_A | KEY_B)) && tick <= 581 && skip == 0)
+        if ((PerWork.repeat & (KEY_A | KEY_B)) && tick <= COATLICUE_LAST_SKIP_TICK && skip == 0)
         {
             skip = 1;
         }
@@ -1761,10 +1807,10 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         if (skip > 0)
         {
             Sint32 *value = &state->transferValue;
-            Sint32  v     = CANVAS_FILL_WORD(skip) << 2;
+            Sint32  fill  = CANVAS_FILL_WORD(skip) << 2;
 
-            *value        = v;
-            if (v > CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST))
+            *value        = fill;
+            if (fill > CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST))
             {
                 *value = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST);
             }
@@ -1788,55 +1834,60 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             grid.y = toFIXED(36);
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
         }
-        if (tick == 82)
+        // The canvas flashes as the second coil comes in and as the cog of light appears, and each
+        // step after has its sound: the cog swelling, the cloud scattering, her colours paling,
+        // the cloud's spin, the fire ring's three flashes about her, her colours brightening and
+        // her leaving.
+        if (tick == COATLICUE_SECOND_COIL_START)
         {
             syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(COATLICUE_FLASH_LEVEL));
             sySoundPlayStub(SE_PSYNERGY_START);
         }
-        if (tick == 210)
+        if (tick == COATLICUE_COG_TICK)
         {
             syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(COATLICUE_FLASH_LEVEL));
             sySoundPlayStub(SE_PSYNERGY_START);
         }
-        if (tick == 274)
+        if (tick == COATLICUE_COG_SWELL_TICK)
         {
             sySoundPlayStub(SE_DJINNI_SET);
         }
-        if (tick == 310)
+        if (tick == COATLICUE_SCATTER_TICK)
         {
             sySoundPlayStub(SE_CURSE_FALL);
         }
-        if (tick == 316)
+        if (tick == COATLICUE_PALE_TICK)
         {
             sySoundPlayStub(SE_CAST);
         }
-        if (tick == 466)
+        if (tick == COATLICUE_SWIRL_TICK)
         {
             sySoundPlayStub(SE_SWIRL);
         }
-        if (tick == 498)
+        if (tick == COATLICUE_FLASH_TICK)
         {
             sySoundPlayStub(SE_CAST);
         }
-        if (tick == 503)
+        if (tick == COATLICUE_FLASH_TICK + COATLICUE_FLASH_GAP)
         {
             sySoundPlayStub(SE_CAST);
         }
-        if (tick == 508)
+        if (tick == COATLICUE_FLASH_TICK + 2 * COATLICUE_FLASH_GAP)
         {
             sySoundPlayStub(SE_CAST);
         }
-        if (tick == 520)
+        if (tick == COATLICUE_BRIGHTEN_TICK)
         {
             sySoundPlayStub(SE_POWER_UP);
         }
-        if (tick == 540)
+        if (tick == COATLICUE_FLING_TICK)
         {
             sySoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
         }
-        // The backdrop brightens a level every 32 ticks until it is 8 up; it flares from tick 300,
-        // settles back from 312, and brightens from 540. DEAD: tick never reaches 1999999, so the
-        // test always passes; the ROM keeps its load and compare.
+        // The backdrop brightens a level every 32 ticks until it is 8 up; it flares from
+        // COATLICUE_FLARE_TICK, settles back from COATLICUE_SETTLE_TICK, and brightens from the
+        // fling. DEAD: tick never reaches 1999999, so the test always passes; the ROM keeps its
+        // load and compare.
         if (tick <= 1999999)
         {
             Uint16 *row        = state->backdropLines;
@@ -1851,21 +1902,21 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             {
                 *row++ = color;
             }
-            if (tick > 539)
+            if (tick >= COATLICUE_FLING_TICK)
             {
-                brightness = (tick - 540) / 2 + 8;
+                brightness = (tick - COATLICUE_FLING_TICK) / 2 + 8;
             }
-            else if (tick > 311)
+            else if (tick >= COATLICUE_SETTLE_TICK)
             {
-                brightness = COATLICUE_BACKDROP_FLARE - (tick - 312) / 4;
+                brightness = COATLICUE_BACKDROP_FLARE - (tick - COATLICUE_SETTLE_TICK) / 4;
                 if (brightness <= 7)
                 {
                     brightness = 8;
                 }
             }
-            else if (tick > 299)
+            else if (tick >= COATLICUE_FLARE_TICK)
             {
-                brightness += (tick - 300) / 2;
+                brightness += (tick - COATLICUE_FLARE_TICK) / 2;
                 if (brightness > COATLICUE_BACKDROP_FLARE)
                 {
                     brightness = COATLICUE_BACKDROP_FLARE;
@@ -1874,12 +1925,15 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             i = BATTLE_VIEW_TOP - 1;
             FILL_GRADIENT(row, i, brightness, color);
         }
-        // From tick 282 every sprite colour is one cyan, brightening: her silhouette.
-        if ((Uint32)(tick - 282) <= 17)
+        // From COATLICUE_SILHOUETTE_TICK to the flare every sprite colour is one cyan, brightening:
+        // her silhouette. Green starts at level 14 and rises a level every two ticks, blue at 29
+        // and a level a tick.
+        if ((Uint32)(tick - COATLICUE_SILHOUETTE_TICK)
+            <= COATLICUE_FLARE_TICK - 1 - COATLICUE_SILHOUETTE_TICK)
         {
-            Sint32  green = (tick - 282) / 2 + 14;
+            Sint32  green = (tick - COATLICUE_SILHOUETTE_TICK) / 2 + 14;
             Uint16 *dest  = (Uint16 *)OBJ_PLTT;
-            Sint32  blue  = tick - 253;
+            Sint32  blue  = tick - (COATLICUE_SILHOUETTE_TICK - 29);
             Uint32  color;
 
             if (green > RGB_LEVEL_MAX)
@@ -1897,10 +1951,10 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 *dest++ = color;
             }
         }
-        // From tick 300 every sprite colour steps two levels a tick toward Coatlicue's own, lifted
-        // by redLift, greenLift and blueLift: first to white, then to a pale cyan, then to her
-        // colours.
-        if (tick > 299)
+        // From the flare every sprite colour steps two levels a tick toward Coatlicue's own, lifted
+        // by redLift, greenLift and blueLift: first to white, from COATLICUE_PALE_TICK to a pale
+        // cyan, and from COATLICUE_OWN_COLORS_TICK to her colours.
+        if (tick >= COATLICUE_FLARE_TICK)
         {
             Uint16 *src       = syResourceGetTableEntry(RESOURCE_COATLICUE_TILES);
             Uint16 *dest      = (Uint16 *)OBJ_PLTT;
@@ -1908,13 +1962,13 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             Sint32  greenLift = RGB_LEVEL_MAX;
             Sint32  blueLift  = 15;
 
-            if (tick > 315)
+            if (tick >= COATLICUE_PALE_TICK)
             {
                 redLift   = 4;
                 greenLift = 12;
                 blueLift  = 16;
             }
-            if (tick > 337)
+            if (tick >= COATLICUE_OWN_COLORS_TICK)
             {
                 redLift   = 0;
                 greenLift = 0;
@@ -1980,10 +2034,10 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 *dest = RGB(red, green, blue);
             }
         }
-        // From tick 520 her colours brighten, red fastest and blue slowest.
-        if (tick > 519)
+        // From COATLICUE_BRIGHTEN_TICK her colours brighten, red fastest and blue slowest.
+        if (tick >= COATLICUE_BRIGHTEN_TICK)
         {
-            Sint32  lift = tick - 520;
+            Sint32  lift = tick - COATLICUE_BRIGHTEN_TICK;
             Uint16 *src  = syResourceGetTableEntry(RESOURCE_COATLICUE_TILES);
             Uint16 *dest = (Uint16 *)OBJ_PLTT;
             Sint32  half;
@@ -2015,22 +2069,24 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 *dest = RGB(red, green, blue);
             }
         }
-        // Her figure, twelve sprites, from tick 292: back in place at 360, it drifts a quarter
-        // pixel a tick from 396 to 507 and moves off 16 pixels a tick from 540.
-        if ((Uint32)(tick - 292) <= 253)
+        // Her figure, twelve sprites, from COATLICUE_FIGURE_TICK: back in place as the cloud forms,
+        // it drifts down a quarter pixel a tick for COATLICUE_DRIFT_TICKS from COATLICUE_DRIFT_TICK
+        // and moves off 16 pixels a tick from the fling, drawn for five ticks more.
+        if ((Uint32)(tick - COATLICUE_FIGURE_TICK)
+            <= COATLICUE_FLING_TICK + 5 - COATLICUE_FIGURE_TICK)
         {
             figureScale  = CoatlicueUnitScale;
             placement[1] = toFIXED(255);
             placement[3] = zero;
-            if (tick == 360)
+            if (tick == COATLICUE_CLOUD_TICK)
             {
                 grid.y = toFIXED(36);
             }
-            if ((Uint32)(tick - 396) <= 111)
+            if ((Uint32)(tick - COATLICUE_DRIFT_TICK) <= COATLICUE_DRIFT_TICKS - 1)
             {
                 grid.y += toFIXED(1) / 4;
             }
-            if (tick > 539)
+            if (tick >= COATLICUE_FLING_TICK)
             {
                 grid.y += toFIXED(16);
             }
@@ -2042,12 +2098,12 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     state->sprites[i], placement, (Sint32 *)&figureScale, 0);
             }
         }
-        // The stream, from tick 274.
+        // The stream, from the cog's swell.
         {
-            Sint32 d = tick - 274;
-            if ((Uint32)d <= COATLICUE_STREAM_BUBBLES - 1)
+            Sint32 age = tick - COATLICUE_COG_SWELL_TICK;
+            if ((Uint32)age <= COATLICUE_STREAM_BUBBLES - 1)
             {
-                PARTICLE *bubble = &(&BUBBLES[COATLICUE_CLOUD_BUBBLES])[d];
+                PARTICLE *bubble = &(&BUBBLES[COATLICUE_CLOUD_BUBBLES])[age];
                 {
                     Sint32 x  = INTtoFIXED((syRandom() & 15) + 52);
 
@@ -2060,8 +2116,8 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 bubble->variant   = BUBBLE_FLOATING;
             }
         }
-        // The cloud, at tick 310.
-        if (tick == 310)
+        // The cloud, scattered as the cog fades.
+        if (tick == COATLICUE_SCATTER_TICK)
         {
             PARTICLE *bubble = BUBBLES;
 
@@ -2095,9 +2151,8 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        // Until tick 360 the bubbles rise on the canvas; then the cloud's turn as one body, which
-        // spins from 454, flips at 518 and is flung up at 540.
-        if (tick <= 359)
+        // Until the cloud forms the bubbles rise on the canvas; then the cloud turns as one body.
+        if (tick < COATLICUE_CLOUD_TICK)
         {
             bubble = BUBBLES;
 
@@ -2113,44 +2168,44 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         {
             syInitMatrix();
             syTranslate(0, 0, toFIXED(256));
-            if (tick > 539)
+            if (tick >= COATLICUE_FLING_TICK)
             {
                 syScale(tick * COATLICUE_FLING_STRETCH
                             - (COATLICUE_FLING_TICK * COATLICUE_FLING_STRETCH - toFIXED(1) / 16),
                         toFIXED(1),
                         toFIXED(1));
             }
-            else if (tick > 517)
+            else if (tick >= COATLICUE_FLIP_TICK)
             {
                 syScale(0, 0, toFIXED(1));
             }
-            else if (tick > 485)
+            else if (tick >= COATLICUE_NARROW_TICK)
             {
-                Sint32 scale = 518 * (toFIXED(1) / 32) - tick * (toFIXED(1) / 32);
+                Sint32 scale = COATLICUE_FLIP_TICK * (toFIXED(1) / 32) - tick * (toFIXED(1) / 32);
 
                 syScale(scale, scale, toFIXED(1));
             }
-            if (tick > 539)
+            if (tick >= COATLICUE_FLING_TICK)
             {
                 syRotY(tick * (TRIG_TURN / 64));
             }
-            else if (tick > 517)
+            else if (tick >= COATLICUE_FLIP_TICK)
             {
                 syRotY(TRIG_TURN);
                 syRotX(DEGtoANG(180));
             }
-            else if (tick > 453)
+            else if (tick >= COATLICUE_SPIN_TICK)
             {
                 // A 64th of a turn a tick, rocking as it turns.
-                Sint32 a = (tick - 454) << 10;
+                Sint32 turn = (tick - COATLICUE_SPIN_TICK) << 10;
 
-                syRotY(a);
-                syRotX(sySin(a) >> 3);
+                syRotY(turn);
+                syRotX(sySin(turn) >> 3);
             }
             syScale(COATLICUE_CLOUD_WIDTH_SCALE,
                     COATLICUE_CLOUD_HEIGHT_SCALE,
                     COATLICUE_CLOUD_DEPTH_SCALE);
-            if (tick == 360)
+            if (tick == COATLICUE_CLOUD_TICK)
             {
                 PARTICLE *bubble;
 
@@ -2174,7 +2229,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     bubble->velocityZ = syRandom();
                 }
             }
-            if (tick == 540)
+            if (tick == COATLICUE_FLING_TICK)
             {
                 PARTICLE *bubble = BUBBLES;
 
@@ -2190,7 +2245,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 
                 for (i = 0; i != COATLICUE_CLOUD_BUBBLES; i++, bubble++)
                 {
-                    Sint32 n;
+                    Sint32 picture;
 
                     if (bubble->variant < 0)
                     {
@@ -2198,51 +2253,56 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     }
                     btEffectPosProjectPoint(bubble, &bubbleScreen);
                     bubbleScreen.depth =
-                        FIXED_INTEGER_PART(syScreenPointCoordinates(&bubbleScreen)[2])
+                        FIXED_INTEGER_PART(fdScreenPointCoordinates(&bubbleScreen)[2])
                         - COATLICUE_CLOUD_NEAR_DEPTH;
-                    n = bubbleScreen.depth * 6 / COATLICUE_CLOUD_DEPTH_STEP
-                      + CoatlicuePictureBias[bubble->variant];
-                    if (n < 0)
+                    picture = bubbleScreen.depth * 6 / COATLICUE_CLOUD_DEPTH_STEP
+                            + CoatlicuePictureBias[bubble->variant];
+                    if (picture < 0)
                     {
-                        n = 0;
+                        picture = 0;
                     }
-                    if (n > BUBBLE_PICTURE_COUNT - 1)
+                    if (picture > BUBBLE_PICTURE_COUNT - 1)
                     {
-                        n = BUBBLE_PICTURE_COUNT - 1;
+                        picture = BUBBLE_PICTURE_COUNT - 1;
                     }
                     {
-                        Sint32 x = FIXED_INTEGER_PART(syScreenPointCoordinates(&bubbleScreen)[0]);
+                        Sint32 x = FIXED_INTEGER_PART(fdScreenPointCoordinates(&bubbleScreen)[0]);
 
                         bubbleScreen.y =
-                            FIXED_INTEGER_PART(syScreenPointCoordinates(&bubbleScreen)[1]);
+                            FIXED_INTEGER_PART(fdScreenPointCoordinates(&bubbleScreen)[1]);
                         bubbleScreen.x = x + 60;
                     }
-                    if (tick > 539)
+                    // The cloud hangs COATLICUE_CLOUD_DROP pixels low, rises a pixel a tick as it
+                    // spins, and from the fling sweeps down the screen 16 pixels a tick.
+                    if (tick >= COATLICUE_FLING_TICK)
                     {
-                        bubbleScreen.y = bubbleScreen.y + (tick << 4) - 8608;
+                        bubbleScreen.y =
+                            bubbleScreen.y + (tick << 4) - (COATLICUE_FLING_TICK - 2) * 16;
                     }
-                    else if (tick > 517)
+                    else if (tick >= COATLICUE_FLIP_TICK)
                     {
-                        bubbleScreen.y = bubbleScreen.y + 16;
+                        bubbleScreen.y = bubbleScreen.y + COATLICUE_FLIPPED_DROP;
                     }
-                    else if (tick <= 453)
+                    else if (tick < COATLICUE_SPIN_TICK)
                     {
-                        bubbleScreen.y = bubbleScreen.y + 80;
+                        bubbleScreen.y = bubbleScreen.y + COATLICUE_CLOUD_DROP;
                     }
                     else
                     {
-                        bubbleScreen.y = bubbleScreen.y - tick + 534;
+                        bubbleScreen.y =
+                            bubbleScreen.y - tick + (COATLICUE_SPIN_TICK + COATLICUE_CLOUD_DROP);
                     }
                     if (bubble->variant <= 1)
                     {
-                        BLIT_BUBBLE(COATLICUE_BUBBLE_PICTURES, n, bubbleScreen.x, bubbleScreen.y);
+                        BLIT_BUBBLE(
+                            COATLICUE_BUBBLE_PICTURES, picture, bubbleScreen.x, bubbleScreen.y);
                     }
                     else
                     {
                         BLIT_BUBBLE(
-                            COATLICUE_DIM_BUBBLE_PICTURES, n, bubbleScreen.x, bubbleScreen.y);
+                            COATLICUE_DIM_BUBBLE_PICTURES, picture, bubbleScreen.x, bubbleScreen.y);
                     }
-                    if (tick <= 453 || tick >= i / 16 + 540)
+                    if (tick < COATLICUE_SPIN_TICK || tick >= i / 16 + COATLICUE_FLING_TICK)
                     {
                         bubble->y += bubble->velocityY;
                     }
@@ -2257,47 +2317,47 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 
             for (i = 0; i != COATLICUE_BURST_BUBBLES; i++)
             {
-                PARTICLE *step = &state->particles[k * COATLICUE_BURST_BUBBLES + i];
+                PARTICLE *rising = &state->particles[k * COATLICUE_BURST_BUBBLES + i];
 
                 if (state->particles[k * COATLICUE_BURST_BUBBLES + COATLICUE_BURST_BUBBLES - 1]
                         .variant
                     >= 0)
                 {
-                    Sint32 n = BUBBLE_PICTURE_COUNT - 1 - FIXED_INTEGER_PART(step->z);
-                    Sint32 x = FIXEDtoINT(
-                        step->x
+                    Sint32 picture = BUBBLE_PICTURE_COUNT - 1 - FIXED_INTEGER_PART(rising->z);
+                    Sint32 x       = FIXEDtoINT(
+                        rising->x
                         + (sySin((tick - (i % COATLICUE_BURST_BUBBLES) * 8) * (TRIG_TURN / 64))
                            << 2));
 
                     if (i == 0)
                     {
-                        top = step->y;
+                        top = rising->y;
                     }
-                    if (n < 0)
+                    if (picture < 0)
                     {
-                        n = 0;
+                        picture = 0;
                     }
                     {
-                        Uint8 *src =
-                            state->sheet + COATLICUE_DIM_BUBBLE_PICTURES + CoatlicuePictures[n];
-                        Uint8  w  = CoatlicuePictureWidths[n];
-                        Sint32 x0 = x - (w >> 1);
-                        Sint32 y0 = FIXEDtoINT(top);
-                        Uint8  h  = CoatlicuePictureHeights[n];
+                        Uint8 *src = state->sheet + COATLICUE_DIM_BUBBLE_PICTURES
+                                   + CoatlicuePictures[picture];
+                        Uint8  width  = CoatlicuePictureWidths[picture];
+                        Sint32 left   = x - (width >> 1);
+                        Sint32 topY   = FIXEDtoINT(top);
+                        Uint8  height = CoatlicuePictureHeights[picture];
 
-                        blit[0](canvas, src, x0, y0 - (h >> 1), w, h);
+                        blit[0](canvas, src, left, topY - (height >> 1), width, height);
                     }
-                    btParticleAdvanceWithGravity3D(step, PARTICLE_DAMPING_NONE, 0);
-                    if (step->z < 0)
+                    btParticleAdvanceWithGravity3D(rising, PARTICLE_DAMPING_NONE, 0);
+                    if (rising->z < 0)
                     {
-                        step->z = zero;
+                        rising->z = zero;
                     }
                     if (i == COATLICUE_BURST_BUBBLES - 1
-                        && step->y < -toFIXED(CoatlicuePictureHeights[n]))
+                        && rising->y < -toFIXED(CoatlicuePictureHeights[picture]))
                     {
-                        step->variant = -1;
+                        rising->variant = -1;
                     }
-                    top = top + step->z + toFIXED(8);
+                    top = top + rising->z + toFIXED(8);
                 }
             }
         }
@@ -2313,14 +2373,15 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             texture.logHeight = 7;
             model->mesh       = BattleEffectLargeSquareMesh;
             model->vertices   = verts;
-            // The cog, from tick 210: it rises and grows as it fades in, spinning, then from 274
-            // rises and swells again, leaning back, and from 310 fades away.
+            // The cog: it rises and grows as it fades in, spinning, then from its swell rises and
+            // swells again, leaning back, and from COATLICUE_COG_FADE_TICK fades away over eight
+            // ticks.
             cogTick           = tick - COATLICUE_COG_TICK;
-            if ((Uint32)cogTick <= 107)
+            if ((Uint32)cogTick <= COATLICUE_COG_FADE_TICK + 7 - COATLICUE_COG_TICK)
             {
                 Sint32 pitch;
 
-                rise  = tick * (toFIXED(3) / 8) - toFIXED(315) / 4;
+                rise  = tick * (toFIXED(3) / 8) - COATLICUE_COG_TICK * (toFIXED(3) / 8);
                 pitch = COATLICUE_TILT;
                 if (rise > toFIXED(24))
                 {
@@ -2333,7 +2394,8 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 }
                 if (tick >= COATLICUE_COG_SWELL_TICK)
                 {
-                    rise = tick * (toFIXED(1) / 2) - toFIXED(113);
+                    rise = tick * (toFIXED(1) / 2)
+                         - (COATLICUE_COG_SWELL_TICK * (toFIXED(1) / 2) - toFIXED(24));
                     if (rise > toFIXED(32))
                     {
                         rise = toFIXED(32);
@@ -2374,30 +2436,32 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 64);
                 btRenderDrawModelList(model);
             }
-            // A white flash from tick 273, four levels dimmer each tick.
-            if ((Uint32)(tick - 273) <= 7 && skip == 0)
+            // A white flash the tick before the swell, four levels dimmer each tick, brings her in.
+            if ((Uint32)(tick - (COATLICUE_COG_SWELL_TICK - 1)) <= 7 && skip == 0)
             {
-                Sint32  d = tick - 273;
+                Sint32  age = tick - (COATLICUE_COG_SWELL_TICK - 1);
                 Sint32 *value;
 
                 state->transferMode = CANVAS_COPY_AND_CLEAR;
                 value               = &state->transferValue;
-                *value = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST) - (CANVAS_FILL_WORD(d) << 2);
+                *value = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST) - (CANVAS_FILL_WORD(age) << 2);
             }
-            if (tick == 281 && skip == 0)
+            if (tick == COATLICUE_COG_SWELL_TICK + 7 && skip == 0)
             {
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
             }
-            // The fire ring, from tick 274, growing and spinning, fading from 294.
-            if ((Uint32)(tick - 274) <= 27)
+            // The fire ring, from the swell, growing from a quarter of its size and spinning,
+            // fading over eight ticks as the coils shrink.
+            if ((Uint32)(tick - COATLICUE_COG_SWELL_TICK)
+                <= COATLICUE_COIL_SHRINK_TICK + 7 - COATLICUE_COG_SWELL_TICK)
             {
-                scale          = (tick - 266) * (toFIXED(1) / 32);
+                scale          = (tick - (COATLICUE_COG_SWELL_TICK - 8)) * (toFIXED(1) / 32);
                 texture.pixels = cellBuf;
                 model->kind    = MODEL_SHADED_ADDITIVE;
                 shade          = 0;
-                if (tick > 293)
+                if (tick >= COATLICUE_COIL_SHRINK_TICK)
                 {
-                    shade = (294 - tick) << 3;
+                    shade = (COATLICUE_COIL_SHRINK_TICK - tick) << 3;
                 }
                 model->shade = shade;
                 syInitMatrix();
@@ -2410,38 +2474,38 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             }
             // The fire ring flashes outward for ten ticks from each of its ticks, the last two
             // about her.
-            if (tick > 80)
+            if (tick >= COATLICUE_FIRST_RING_TICK)
             {
                 for (i = 0; i != COATLICUE_RINGS; i++)
                 {
                     Sint32 startTick = CoatlicueRingTicks[i];
 
-                    if (tick > startTick && tick < startTick + 10)
+                    if (tick > startTick && tick < startTick + COATLICUE_RING_TICKS)
                     {
-                        Sint32 d;
+                        Sint32 age;
 
                         texture.pixels = MapGridMetatileBuffer;
                         shade          = MODEL_SHADE_INVISIBLE / 4;
-                        d              = tick - startTick;
+                        age            = tick - startTick;
                         model->kind    = MODEL_SHADED_MAX;
                         model->shade   = shade;
                         syInitMatrix();
-                        scale = d * (toFIXED(1) / 8);
+                        scale = age * (toFIXED(1) / 8);
                         if (i > 1)
                         {
                             Sint32 rise = -toFIXED(44);
 
-                            // From tick 540 they move off with her.
-                            if (tick > 539)
+                            // From the fling they move off with her.
+                            if (tick >= COATLICUE_FLING_TICK)
                             {
-                                rise += INTtoFIXED((tick - 539) * 16);
+                                rise += INTtoFIXED((tick - (COATLICUE_FLING_TICK - 1)) * 16);
                             }
                             syTranslate(-toFIXED(4), rise, 0);
                             syScale(scale, scale, scale);
                         }
                         else
                         {
-                            syScale(scale, d * (toFIXED(1) / 4), scale);
+                            syScale(scale, age * (toFIXED(1) / 4), scale);
                         }
                         syRotX(DEGtoANG(90));
                         syRotY(tick * (TRIG_TURN / 128));
@@ -2452,7 +2516,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             }
             // At each of its flash ticks the canvas flashes and the fire ring shines about her,
             // shrinking, turned a quarter more each time.
-            if (tick > 80)
+            if (tick >= COATLICUE_FIRST_RING_TICK)
             {
                 for (i = 0; i != COATLICUE_FLASHES; i++)
                 {
@@ -2461,13 +2525,14 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         syWordsFillEntry(
                             canvas, CANVAS_BYTES, CANVAS_FILL_WORD(COATLICUE_FLASH_LEVEL));
                     }
-                    if (tick > CoatlicueFlashTicks[i] && tick < CoatlicueFlashTicks[i] + 10)
+                    if (tick > CoatlicueFlashTicks[i]
+                        && tick < CoatlicueFlashTicks[i] + COATLICUE_RING_TICKS)
                     {
-                        Sint32 d       = tick - CoatlicueFlashTicks[i];
-                        scale          = toFIXED(5) / 4 - d * (toFIXED(1) / 8);
+                        Sint32 age     = tick - CoatlicueFlashTicks[i];
+                        scale          = toFIXED(5) / 4 - age * (toFIXED(1) / 8);
                         texture.pixels = cellBuf;
                         model->kind    = MODEL_SHADED_ADDITIVE;
-                        shade          = d * COATLICUE_FLASH_SHADE_STEP + COATLICUE_FLASH_SHADE;
+                        shade          = age * COATLICUE_FLASH_SHADE_STEP + COATLICUE_FLASH_SHADE;
                         if (shade > 0)
                         {
                             shade = 0;
@@ -2485,7 +2550,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 }
             }
             // The cog glows about her from each of its glow ticks, growing.
-            if (tick > 80)
+            if (tick >= COATLICUE_FIRST_RING_TICK)
             {
                 // UB: the loop reads three glow ticks from a table of one; the two after it are the
                 // coils' bytes, read as ticks 20992 and 4096, which never come.
@@ -2498,7 +2563,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 #endif
                     Sint32 startTick = CoatlicueGlowTicks[i];
 
-                    if (tick > startTick && tick < startTick + 100)
+                    if (tick > startTick && tick < startTick + COATLICUE_GLOW_TICKS)
                     {
                         rise  = -toFIXED(44);
                         scale = (tick - startTick) * COATLICUE_GLOW_GROWTH;
@@ -2511,10 +2576,11 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         model->kind    = MODEL_SHADED_MAX;
                         model->shade   = shade;
                         syInitMatrix();
-                        // From tick 540 it moves off with her.
-                        if (tick > 539)
+                        // From the fling it moves off with her.
+                        if (tick >= COATLICUE_FLING_TICK)
                         {
-                            rise = INTtoFIXED((tick - 539) * 16) - toFIXED(44);
+                            rise =
+                                INTtoFIXED((tick - (COATLICUE_FLING_TICK - 1)) * 16) - toFIXED(44);
                         }
                         syTranslate(-toFIXED(4), rise, 0);
                         syScale(scale, scale / 2, scale);
@@ -2526,8 +2592,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 }
             }
             // The coils, bands of scaled water about her: each grows from its start, the second
-            // sweeping in from the left and fading in; from tick 210 they shrink with the cog's
-            // rise, from 274 swell and fade, and from 294 shrink away.
+            // sweeping in from the left and fading in; from COATLICUE_COG_TICK they shrink with the
+            // cog's rise, from its swell swell and fade, and from COATLICUE_COIL_SHRINK_TICK fade
+            // back in as they shrink away.
             texture.logWidth  = 7;
             texture.logHeight = 4;
             texture.pixels    = state->sheet + COATLICUE_SCALES;
@@ -2550,20 +2617,20 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     {
                         scale = CoatlicueCoilMaxScales[i];
                     }
-                    if (tick > 209)
+                    if (tick >= COATLICUE_COG_TICK)
                     {
                         scale -= cogTick * CoatlicueCoilGrowth[i];
                     }
                     syInitMatrix();
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    if (tick > 273)
+                    if (tick >= COATLICUE_COG_SWELL_TICK)
                     {
-                        scale = scale + (tick - 274) * (toFIXED(1) / 8);
+                        scale = scale + (tick - COATLICUE_COG_SWELL_TICK) * (toFIXED(1) / 8);
                     }
                     syMatrixScaleUniform(scale);
                     if (i == 0)
                     {
-                        if (tick > 209)
+                        if (tick >= COATLICUE_COG_TICK)
                         {
                             Sint32 distance = cogTick;
 
@@ -2580,9 +2647,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     {
                         Sint32 x = -48;
 
-                        if (tick > 127)
+                        if (tick >= COATLICUE_COIL_SWEEP_TICK)
                         {
-                            x = tick - 176;
+                            x = tick - (COATLICUE_COIL_SWEEP_TICK + 48);
                         }
                         if (x > -16)
                         {
@@ -2590,9 +2657,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         }
                         syTranslate(toFIXED(x), 0, 0);
                         syRotZ(CoatlicueCoilRolls[i] + (tick << 8));
-                        if (tick > 209)
+                        if (tick >= COATLICUE_COG_TICK)
                         {
-                            syRotZ((tick - 210) * (TRIG_TURN / 256));
+                            syRotZ((tick - COATLICUE_COG_TICK) * (TRIG_TURN / 256));
                         }
                         shade = ((tick - CoatlicueCoilStarts[i]) << 2) + MODEL_SHADE_INVISIBLE;
                         if (shade > MODEL_SHADE_INVISIBLE / 4)
@@ -2600,22 +2667,24 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                             shade = MODEL_SHADE_INVISIBLE / 4;
                         }
                     }
-                    if (tick > 273)
+                    if (tick >= COATLICUE_COG_SWELL_TICK)
                     {
-                        shade = 1080 - (tick << 2);
+                        shade = (COATLICUE_COG_SWELL_TICK * 4 + MODEL_SHADE_INVISIBLE / 4)
+                              - (tick << 2);
                         if (i == 0)
                         {
-                            syRotZ((274 - tick) * (TRIG_TURN / 64));
+                            syRotZ((COATLICUE_COG_SWELL_TICK - tick) * (TRIG_TURN / 64));
                         }
                         else
                         {
-                            syRotZ((tick - 274) * (TRIG_TURN / 128));
+                            syRotZ((tick - COATLICUE_COG_SWELL_TICK) * (TRIG_TURN / 128));
                         }
                     }
                 }
                 else
                 {
-                    shade = (tick << 2) - (i << 3) - 1240;
+                    shade = (tick << 2) - (i << 3)
+                          - (COATLICUE_COIL_SHRINK_TICK * 4 - MODEL_SHADE_INVISIBLE);
                     if (shade > MODEL_SHADE_INVISIBLE / 4)
                     {
                         shade = MODEL_SHADE_INVISIBLE / 4;
@@ -2833,6 +2902,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 #undef LIFE_SHEAR_STRIKE_X
 #undef LIFE_SHEAR_SHEARS_SCALE
 #undef LIFE_SHEAR_FLASH_SCALE
+#undef LIFE_SHEAR_START_ROLL
 #undef LIFE_SHEAR_FLASH_ANGLE
 #undef GEYSER_TICKS
 #undef GEYSER_DRAW_TICKS
@@ -2917,3 +2987,27 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 #undef COATLICUE_WASH_COGS
 #undef COATLICUE_WASH_BLUE
 #undef COATLICUE_TICKS
+#undef COATLICUE_LAST_SKIP_TICK
+#undef COATLICUE_SILHOUETTE_TICK
+#undef COATLICUE_FIGURE_TICK
+#undef COATLICUE_FLARE_TICK
+#undef COATLICUE_SCATTER_TICK
+#undef COATLICUE_SETTLE_TICK
+#undef COATLICUE_PALE_TICK
+#undef COATLICUE_OWN_COLORS_TICK
+#undef COATLICUE_DRIFT_TICK
+#undef COATLICUE_DRIFT_TICKS
+#undef COATLICUE_BRIGHTEN_TICK
+#undef COATLICUE_CLOUD_TICK
+#undef COATLICUE_SPIN_TICK
+#undef COATLICUE_SWIRL_TICK
+#undef COATLICUE_NARROW_TICK
+#undef COATLICUE_FLIP_TICK
+#undef COATLICUE_CLOUD_DROP
+#undef COATLICUE_FLIPPED_DROP
+#undef COATLICUE_FLASH_TICK
+#undef COATLICUE_FLASH_GAP
+#undef COATLICUE_FIRST_RING_TICK
+#undef COATLICUE_RING_TICKS
+#undef COATLICUE_GLOW_TICKS
+#undef COATLICUE_COIL_SWEEP_TICK

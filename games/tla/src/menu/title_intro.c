@@ -3,14 +3,13 @@
 // `Book Two` between them, drops through the clouds into white, and scrolls down the lighthouse in
 // its valley while a gull flies off towards it and `The Lost Age` comes into focus.
 //
-// The gull's ticks and path are logo.c; the prompt's levels and the fade's channel curves are
-// title_intro_tables.c.
+// The gull's pictures and path, the prompt's levels and the fade's channel curves are tables in
+// this file.
 
 #include "sounds.h"
 #include "edition.h"
 #include "macros.h"
 #include "window/window.h"
-#include "graphics/resource.h"
 #include "graphics/palette_buffers.h"
 #include "field/actor.h"
 #include "resource_ids.h"
@@ -49,10 +48,8 @@ typedef struct TITLE_SCROLL
     Uint16 *cursor; // the map entry of the row's first tile
     Uint16  tile;   // that tile's number
     Sint16  scroll; // pixels scrolled since the last row was copied
-    // Going down, the VRAM row the next copy fills; going back up, the rows left to pass before the
-    // next copy.
-    Uint16  rows;
-    Uint32  ticks; // ticks each step waits
+    Uint16  rows;   // down: next VRAM row to fill; back up: rows left to pass before next copy
+    Uint32  ticks;  // ticks each step waits
 } TITLE_SCROLL;
 
 // An OAM entry's attributes 0 to 2, as the title's logo pieces are written.
@@ -89,13 +86,10 @@ typedef enum TITLE_LOGO_PHASE
 // and the countdowns to the fade to white and back that the scroll down starts.
 typedef struct TITLE_LOGO_STATE
 {
-    Sint16 phase; // TITLE_LOGO_PHASE
-    // Where the gull's tick starts in TitleIntroGullPictures; in the zoom, the logo's blend weight.
-    Sint16 frame;
-    // Ticks left of the gull's tick; in the zoom, ticks since it began.
-    Sint16 timer;
-    // Where the gull's step starts in TitleIntroGullPath; in the zoom, the logo's scale.
-    Sint16 step;
+    Sint16 phase;     // TITLE_LOGO_PHASE
+    Sint16 frame;     // gull picture start in TitleIntroGullPictures; in zoom, logo's blend weight
+    Sint16 timer;     // ticks left of the gull's picture; in the zoom, ticks since it began
+    Sint16 step;      // gull step start in TitleIntroGullPath; in the zoom, the logo's scale
     Sint16 delay;     // ticks left of the gull's step
     Sint16 toWhite;   // scroll steps until the fade to white; 0 when none
     Sint16 fromWhite; // scroll steps until the fade back; 0 when none
@@ -120,18 +114,17 @@ typedef struct TITLE_SCREEN_STATE
     INTRO_SPR sprites[8];
 } TITLE_SCREEN_STATE;
 
-void               mnTitlePaletteFadeSetCurrent(Sint32 tint, Sint32 selectedPalettes);
-extern const Uint8 TitlePromptBlendLevels[];
-extern Uint16      TitlePaletteFadeChannelCurve[];
-extern Uint16      TitlePaletteFadeChannelCurveLight[];
-extern Uint16      TitlePaletteFadeChannelCurveContrast[];
-Sint32             mnTitlePaletteFadeClampChannel(Sint32 value);
-Sint32             mnTitlePaletteFadeClampShiftedChannel(Sint32 value);
+void          mnTitlePaletteFadeSetCurrent(Sint32 tint, Sint32 selectedPalettes);
+extern Uint16 TitlePaletteFadeChannelCurve[];
+extern Uint16 TitlePaletteFadeChannelCurveLight[];
+extern Uint16 TitlePaletteFadeChannelCurveContrast[];
+Sint32        mnTitlePaletteFadeClampChannel(Sint32 value);
+Sint32        mnTitlePaletteFadeClampShiftedChannel(Sint32 value);
 
 // The intro's tiles, in 16 colours: the far clouds in character block 0, the near clouds in block
-// 1, each 256 by 128 pixels, and the cards' text in block
-// 2. The text is `Camelot presents`, three rows in these editions and two in
-// the others, then `Golden Sun` on three and `Book Two` on two.
+// 1, each 256 by 128 pixels, and the cards' text in block 2. The text is `Camelot presents`, on
+// three rows in German, Spanish and Italian and two in the others, then `Golden Sun` on three and
+// `Book Two` on two.
 #define CLOUD_ROWS 16
 #if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_ITALIAN
 #    define PRESENTS_ROWS 3
@@ -214,6 +207,9 @@ Bool mnTitleRunScrollStep(TITLE_SCROLL_STEP *step)
      step.mask[3]  = (bg2DxMask),                                                                  \
      mnTitleRunScrollStep(&step))
 
+// The dark red the clouds and cards fade from and to between them.
+#define INTRO_DARK_RED     RGB(2, 0, 0)
+
 // The near clouds' and the far clouds' blend weights over each other; the plunge raises both from
 // the near clouds' to full.
 #define CLOUD_FRONT_WEIGHT 11
@@ -228,7 +224,7 @@ typedef enum CLOUDS_PASS
     CLOUD_AFTER_CARDS   = 2
 } CLOUDS_PASS;
 
-// Shows the two layers of clouds and runs one pass's scroll steps over them (an CLOUDS_PASS),
+// Shows the two layers of clouds and runs one pass's scroll steps over them (a CLOUDS_PASS),
 // fading in from dark red, at once on the first pass; returns 0 when a key cuts it short.
 Bool mnTitleIntroScrollClouds(Sint32 pass)
 {
@@ -286,7 +282,7 @@ Bool mnTitleIntroScrollClouds(Sint32 pass)
     {
         mnTitlePaletteFadeInit();
     }
-    mnTitlePaletteFadeSetCurrent(RGB(2, 0, 0), PALETTES_ALL);
+    mnTitlePaletteFadeSetCurrent(INTRO_DARK_RED, PALETTES_ALL);
     mnTitlePaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON;
     if (pass == CLOUD_BEFORE_CARDS)
@@ -323,7 +319,7 @@ Bool mnTitleIntroScrollClouds(Sint32 pass)
         if (!TITLE_STEP(20, -1, 0, 1, 0, 3, 0, 1, 0))
             return FALSE;
         // ...and darken to red as they go, before "Camelot presents".
-        mnTitlePaletteFadeSetTarget(RGB(2, 0, 0), PALETTES_ALL);
+        mnTitlePaletteFadeSetTarget(INTRO_DARK_RED, PALETTES_ALL);
         mnTitlePaletteFadeStart(60);
         if (!TITLE_STEP(60, -1, 0, 1, 0, 3, 0, 1, 0))
             return FALSE;
@@ -347,7 +343,7 @@ Bool mnTitleIntroScrollClouds(Sint32 pass)
         if (!TITLE_STEP(60, -1, -1, 0, -2, 15, 1, 0, 0))
             return FALSE;
         // ...and darken to red, before "Golden Sun Book Two".
-        mnTitlePaletteFadeSetTarget(RGB(2, 0, 0), PALETTES_ALL);
+        mnTitlePaletteFadeSetTarget(INTRO_DARK_RED, PALETTES_ALL);
         mnTitlePaletteFadeStart(60);
         if (!TITLE_STEP(60, -1, -1, 0, -2, 15, 1, 0, 0))
             return FALSE;
@@ -434,7 +430,7 @@ Bool mnTitleIntroShowPresentsCard(void)
     mnTitlePaletteFadeStart(40);
     if (mnTitleWaitOrPress(150))
         return FALSE;
-    mnTitlePaletteFadeSetTarget(RGB(2, 0, 0), PALETTES_ALL);
+    mnTitlePaletteFadeSetTarget(INTRO_DARK_RED, PALETTES_ALL);
     mnTitlePaletteFadeStart(40);
     if (mnTitleWaitOrPress(60))
         return FALSE;
@@ -512,7 +508,7 @@ Bool mnTitleIntroShowBookTwoCard(void)
     }
     if (mnTitleWaitOrPress(150))
         return FALSE;
-    mnTitlePaletteFadeSetTarget(RGB(2, 0, 0), PALETTES_ALL);
+    mnTitlePaletteFadeSetTarget(INTRO_DARK_RED, PALETTES_ALL);
     mnTitlePaletteFadeStart(40);
     if (mnTitleWaitOrPress(60))
         return FALSE;
@@ -657,8 +653,8 @@ void mnTitlePlaceLogoPiece(Sint32 tile, Sint32 x, Uint32 y)
 #define LOGO_MATRIX_START Q_8_8(0.625)
 #define LOGO_MATRIX_REST  Q_8_8(1)
 
-// The fields of a gull tick in TitleIntroGullPictures: its first tile, its rows of GULL_COLUMNS 8x8
-// sprites, the ticks it shows for and its offset.
+// The fields of a gull picture in TitleIntroGullPictures: its first tile, its rows of GULL_COLUMNS
+// 8x8 sprites, the ticks it shows for and its offset.
 typedef enum GULL_PICTURE_FIELD
 {
     GULL_PICTURE_TILE,
@@ -679,16 +675,169 @@ typedef enum GULL_STEP_FIELD
     GULL_STEP_FIELDS
 } GULL_STEP_FIELD;
 
-// The gull's ticks are 64 pixels wide, eight 8x8 sprites to a row, and the path places the middle
-// of its first tick, 28 pixels in.
+// The gull's pictures are 64 pixels wide, eight 8x8 sprites to a row, and the path places the
+// middle of its first picture, 28 pixels in.
 #define GULL_COLUMNS  8
 #define GULL_CENTER_X 28
-// The tiles the gull's ticks draw from: 108 rows of eight. Its sheet's 109th row is blank and is
+// The tiles the gull's pictures draw from: 108 rows of eight. Its sheet's 109th row is blank and is
 // not copied.
 #define GULL_TILES    (108 * GULL_COLUMNS)
 
-extern Sint16 TitleIntroGullPictures[];
-extern Sint16 TitleIntroGullPath[];
+// The gull's ticks, rows of five: a first tile, a count of columns, a duration in ticks and an x
+// and y offset. The animation steps a row at a time and stops at the row whose first value is -1.
+// clang-format off
+const Sint16 TitleIntroGullPictures[] = {
+       0, 3, 3,  0,  0,
+      24, 4, 3,  0, -4,
+      56, 4, 3,  0,  1,
+      88, 5, 3,  0, -2,
+     128, 4, 3,  0,  1,
+     160, 4, 3,  0, -4,
+     192, 5, 3,  0, -4,
+     232, 5, 4,  0, -4,
+     272, 5, 4,  0, -4,
+     312, 5, 4,  0, -4,
+     352, 5, 4,  0, -4,
+     392, 3, 4,  0,  4,
+     416, 4, 4,  0,  0,
+     448, 4, 4,  0,  0,
+     480, 4, 6,  0,  0,
+     512, 4, 6,  0,  0,
+     544, 4, 6,  0,  0,
+     576, 4, 6,  0,  0,
+     608, 4, 8,  0,  0,
+     640, 3, 8,  0,  0,
+     664, 3, 8,  0,  0,
+     688, 2, 8,  0,  0,
+     704, 2, 6,  0,  0,
+     720, 2, 6,  0,  0,
+     736, 2, 6,  0,  0,
+     752, 2, 3,  0,  0,
+     768, 2, 3,  0,  0,
+     784, 2, 3,  0,  0,
+     800, 1, 2,  0,  0,
+     808, 1, 2,  0,  0,
+     816, 1, 2,  0,  0,
+     824, 1, 1,  0,  0,
+     832, 1, 1,  0,  0,
+     840, 1, 1,  0,  0,
+     848, 1, 1,  0,  0,
+     856, 1, 1,  0,  0,
+    -1, -1, -1,
+};
+
+// The gull's path, rows of three: an x and y position and a duration in ticks,
+// ending in a row of -1.
+const Sint16 TitleIntroGullPath[] = {
+    101, 150, 1,
+    103, 150, 1,
+    105, 149, 1,
+    107, 149, 1,
+    109, 149, 1,
+    111, 148, 1,
+    113, 148, 1,
+    115, 147, 1,
+    117, 147, 1,
+    119, 147, 1,
+    120, 146, 1,
+    122, 146, 1,
+    124, 145, 1,
+    126, 145, 1,
+    127, 144, 1,
+    129, 144, 1,
+    131, 143, 1,
+    132, 143, 1,
+    134, 142, 1,
+    136, 141, 1,
+    137, 140, 1,
+    139, 140, 1,
+    140, 139, 1,
+    142, 138, 1,
+    143, 137, 1,
+    145, 136, 1,
+    146, 136, 1,
+    148, 135, 1,
+    149, 134, 1,
+    151, 133, 1,
+    152, 132, 1,
+    153, 131, 1,
+    154, 130, 1,
+    156, 128, 1,
+    157, 127, 1,
+    158, 126, 1,
+    158, 124, 1,
+    159, 123, 1,
+    160, 121, 1,
+    161, 120, 1,
+    162, 118, 1,
+    162, 116, 1,
+    163, 115, 1,
+    163, 113, 1,
+    164, 111, 1,
+    164, 109, 1,
+    164, 108, 1,
+    165, 106, 1,
+    165, 104, 1,
+    165, 103, 1,
+    165, 101, 1,
+    165,  99, 1,
+    165,  98, 1,
+    165,  96, 1,
+    165,  95, 1,
+    165,  94, 1,
+    165,  92, 1,
+    165,  91, 1,
+    165,  90, 1,
+    164,  88, 1,
+    164,  87, 1,
+    163,  86, 1,
+    163,  85, 1,
+    162,  84, 1,
+    162,  83, 1,
+    161,  82, 1,
+    160,  81, 2,
+    159,  80, 1,
+    158,  80, 1,
+    157,  79, 1,
+    156,  79, 1,
+    155,  78, 1,
+    154,  78, 1,
+    153,  78, 1,
+    152,  77, 1,
+    151,  77, 1,
+    150,  77, 1,
+    149,  77, 1,
+    148,  76, 1,
+    147,  76, 1,
+    146,  76, 1,
+    145,  76, 1,
+    144,  76, 1,
+    143,  76, 1,
+    142,  75, 1,
+    140,  75, 1,
+    139,  75, 1,
+    138,  75, 1,
+    136,  75, 1,
+    135,  75, 1,
+    134,  75, 1,
+    133,  75, 1,
+    131,  75, 1,
+    130,  75, 1,
+    129,  75, 1,
+    128,  75, 1,
+    127,  75, 1,
+    125,  75, 1,
+    124,  75, 2,
+     -1,  -1, -1,
+};
+
+// The "Press Start" prompt's blend weight over the title screen through its pulse of a second: up
+// over 16 ticks, held, and down over the last 16.
+// clang-format on
+const Uint8 TitlePromptBlendLevels[TICKS_PER_SECOND] = {
+    1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16, 16, 16, 16, 16,
+    16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
+    16, 16, 16, 16, 15, 14, 13, 12, 11, 10, 9,  8,  7,  6,  5,  4,  3,  2,  1,  0};
 
 // Unpacks a picture of `The Lost Age`, its three pieces, into sprite tiles.
 #define LOAD_LOGO_TILES(id)                                                                        \
@@ -811,11 +960,17 @@ void mnTitleIntroUpdateLogo(void)
                 REG_BLDALPHA = BLEND_ALPHA(logo->frame, BLEND_WEIGHT_MAX);
             }
             if (logo->timer == 8)
-                LOAD_LOGO_TILES(RESOURCE_SUBTITLE_B)
+            {
+                LOAD_LOGO_TILES(RESOURCE_SUBTITLE_B);
+            }
             else if (logo->timer == 16)
-                LOAD_LOGO_TILES(RESOURCE_SUBTITLE_C)
+            {
+                LOAD_LOGO_TILES(RESOURCE_SUBTITLE_C);
+            }
             else if (logo->timer == 24)
-                LOAD_LOGO_TILES(RESOURCE_SUBTITLE_D)
+            {
+                LOAD_LOGO_TILES(RESOURCE_SUBTITLE_D);
+            }
         }
     }
 }
@@ -974,7 +1129,7 @@ Sint32 mnTitleIntroRun(Sint32 unused)
     Uint8  cpuLoad;
     Sint32 result;
 
-    syIOWrite8(CpuLoadDisplayEnabled, &cpuLoad);
+    IO_WRITE8(CpuLoadDisplayEnabled, &cpuLoad);
     syPrintClear();
     syVRAMCacheReset();
     sySynch(1);
@@ -1277,7 +1432,7 @@ Sint32 mnTitleShowPublisherLogo(Sint32 mode)
 #define CAMELOT_FLAG_PICTURE_BYTES (16 * TILE_SIZE_8BPP)
 #define CAMELOT_FLAG_BYTES         (13 * TILE_SIZE_8BPP)
 
-// Shows the Camelot logo for two seconds, cycling its four ticks of tiles. A or Start ends it
+// Shows the Camelot logo for two seconds, cycling the four pictures of its flag. A or Start ends it
 // early.
 Sint32 mnTitleShowCamelotLogo(void)
 {
@@ -1346,13 +1501,13 @@ void mnTitleAfterIntroNoOperation(void)
 // the current components to the target (nothing when `ticks` is not positive).
 void mnTitlePaletteFadeCalculateSteps(Sint16 *current, Sint16 *target, Sint16 *step, Sint32 ticks)
 {
-    Sint32 n;
+    Sint32 i;
     Sint32 from;
     Sint32 to;
 
     if (ticks > 0)
     {
-        for (n = 0; n < TITLE_PALETTE_FADE_CHANNELS; n++)
+        for (i = 0; i < TITLE_PALETTE_FADE_CHANNELS; i++)
         {
             from  = *current;
             to    = *target;
@@ -1411,7 +1566,7 @@ void mnTitlePaletteFadeUpdate(void)
 }
 
 // Tints 512 source colours into destination components (three per colour, each in the high bits of
-// a halfword). An PALETTE_TINT picks the tint: a colour below PALETTE_TINT_FROM_SOURCE fills every
+// a halfword). A PALETTE_TINT picks the tint: a colour below PALETTE_TINT_FROM_SOURCE fills every
 // colour with it; PALETTE_TINT_FROM_SOURCE takes that colour from source[0]; PALETTE_TINT_NONE to
 // PALETTE_TINT_WARM_DARK are the whole-palette filters; the CUSTOM, BLEND and SPLIT flags carry a
 // colour in their low bits; anything else is the address of components to copy. `selectedPalettes`
@@ -1492,7 +1647,7 @@ void mnTitlePaletteFadeBuildColors(Uint32 tint, Uint16 *src, Uint16 *dest, Sint3
                     *dest++ = TitlePaletteFadeChannelCurveLight[red];
                 }
                 break;
-            // The same as PALETTE_TINT_WARM_DARK below, where the field's fade warms more.
+            // Exactly as PALETTE_TINT_WARM_DARK below; the field's own fade makes that one warmer.
             case PALETTE_TINT_WARM:
                 for (colorIndex = 0; colorIndex < colorCount; colorIndex++)
                 {
@@ -1694,7 +1849,7 @@ void mnTitlePaletteFadeBuildColors(Uint32 tint, Uint16 *src, Uint16 *dest, Sint3
     }
     else
     {
-        // past the background colours' components
+        // The sprite colours' components start past the background colours'.
         if (selectedPalettes == PALETTES_OBJECTS)
             tint += 3 * BG_PLTT_SIZE;
         syDMAXCopy((const void *)tint, dest, DMA_COPY_WORDS((colorCount * 6) >> 2), REG_DMA3);
@@ -1787,3 +1942,22 @@ Sint32 mnTitlePaletteFadeClampShiftedChannel(Sint32 value)
         value = RGB_LEVEL_MAX << COMPONENT_SHIFT;
     return value;
 }
+
+// Each curve maps a colour channel's level (0 to 31) to a palette fade component, a level shifted
+// up 10 bits; this one ends at 31 << 10.
+Uint16 TitlePaletteFadeChannelCurve[32] = {0,     524,   1071,  1643,  2240,  2863,  3513,  4191,
+                                           4898,  5635,  6403,  7202,  8035,  8901,  9803,  10740,
+                                           11715, 12729, 13783, 14877, 16014, 17195, 18422, 19694,
+                                           21015, 22386, 23808, 25283, 26812, 28397, 30041, 31744};
+
+// The lighter curve, which lifts the dark and middle channels.
+Uint16 TitlePaletteFadeChannelCurveLight[32] = {
+    0,     613,   1247,  1902,  2580,  3281,  4005,  4753,  5526,  6324,  7148,
+    7999,  8876,  9782,  10716, 11680, 12674, 13699, 14755, 15843, 16965, 18121,
+    19312, 20538, 21801, 23101, 24440, 25818, 27237, 28697, 30199, 31744};
+
+// The contrast curve, which darkens the low channels and reaches full at 25.
+Uint16 TitlePaletteFadeChannelCurveContrast[32] = {
+    0,     360,   759,   1201,  1689,  2226,  2817,  3466,  4178,  4957,  5808,
+    6738,  7752,  8856,  10058, 11365, 12784, 14325, 15996, 17806, 19767, 21888,
+    24183, 26662, 29340, 31744, 31744, 31744, 31744, 31744, 31744, 31744};

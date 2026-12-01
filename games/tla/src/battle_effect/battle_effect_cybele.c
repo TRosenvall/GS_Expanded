@@ -1,10 +1,8 @@
-// The Cybele summon. Part of battle_effect.c.
+// The Cybele summon, and a routine nothing calls that opens and closes a tiled canvas. Part of
+// battle_effect.c.
 
-#include "field/object.h"
-#include "window/screens.h"
-
-// Writes the canvas's tile map for BG2, then closes the canvas layer.
-UNUSED void btEffectInitTilemapAndFlushQueue(void)
+// Opens the canvas layer on BG2, tiled across its map, and closes it again at once.
+UNUSED void btEffectOpenAndCloseTiledCanvas(void)
 {
     btEffectStartTiledCanvas(BGCNT_PRIORITY(1));
     btEffectEndCanvasLayer();
@@ -14,17 +12,23 @@ UNUSED void btEffectInitTilemapAndFlushQueue(void)
 // The first target lands on its spreading ring, sixteen ticks after it is dropped; the others
 // follow.
 #define CYBELE_LANDING_TICK      302
+#define CYBELE_DROP_TICK         (CYBELE_LANDING_TICK - 16)
 
 // Where the blast pictures start in state->sheet, after the yellow ring's.
 #define CYBELE_BLAST_PICTURES    5760
-#define CYBELE_VINES             16 // vines, from state->particles[0]
+// Vines, from state->particles[0].
+#define CYBELE_VINES             16
 #define CYBELE_SPARKS            16
 #define CYBELE_THORNS            16
 #define CYBELE_CHIPS             48
-#define CYBELE_FIRST_SPARK       16 // the first spark in state->particles
-#define CYBELE_FIRST_THORN       32 // the first thorn in state->particles
-#define CYBELE_FIRST_CHIP        16 // the first chip in state->particles
-#define CYBELE_DUST_PICTURE      6  // the dust cloud in CybeleBlastPictures
+// The first spark in state->particles.
+#define CYBELE_FIRST_SPARK       16
+// The first thorn in state->particles.
+#define CYBELE_FIRST_THORN       32
+// The first chip in state->particles.
+#define CYBELE_FIRST_CHIP        16
+// The dust cloud in CybeleBlastPictures.
+#define CYBELE_DUST_PICTURE      6
 #define CYBELE_SPRITES           8
 // The left and right sprites of Cybele's middle row, her mouth, which take the poses of
 // CybeleObjectPoses as it opens and shuts.
@@ -87,7 +91,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
     Uint8               *canvas;
-    Sint32               frame;
+    Sint32               tick;
     FIXED                cybeleX = toFIXED(128);
     FIXED                height;
     FIXED                speed;
@@ -115,10 +119,10 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
             Sint32 b    = syRandom() & (CANVAS_SIZE - 1);
             Uint8 *to   = &order[i * CANVAS_SIZE + b];
             Uint8 *from = &order[i * CANVAS_SIZE + a];
-            Uint8  t    = *to;
+            Uint8  swap = *to;
 
             *to         = *from;
-            *from       = t;
+            *from       = swap;
         }
     }
 
@@ -172,30 +176,30 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
 
     height = -toFIXED(64);
     speed  = 0;
-    for (frame = 0; frame != CYBELE_TICKS; frame++)
+    for (tick = 0; tick != CYBELE_TICKS; tick++)
     {
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
         // A or B skips the vines straight to the drop.
-        if ((PerWork.repeat & (KEY_A | KEY_B)) != 0 && frame > 190 && frame <= 285)
+        if ((PerWork.repeat & (KEY_A | KEY_B)) != 0 && tick > 190 && tick < CYBELE_DROP_TICK)
         {
             syWordsClearEntry(canvas, CANVAS_BYTES);
-            frame = 286;
+            tick = CYBELE_DROP_TICK;
         }
-        if (frame == 224)
+        if (tick == 224)
             state->transferMode = CANVAS_COPY;
         EFFECT_VIEW_FROM_CAMERA(camera);
         // Cybele lands; the screen shakes and the targets flinch.
-        if (frame == 31)
+        if (tick == 31)
         {
             state->shakeFrame = 8;
             sySoundPlayStub(SE_GATE_MOVE);
             EFFECT_FOR_EACH_TARGET(i, args)
             btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_BOUNCE);
         }
-        if (frame == 72)
+        if (tick == 72)
             sySoundPlayStub(SE_WHOOSH);
-        if (frame == 140)
+        if (tick == 140)
             sySoundPlayStub(SE_SWITCH_MECHANISM);
 
         // Cybele settles, and her mouth opens as the thorns fly and shuts again.
@@ -204,9 +208,9 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         if (height > toFIXED(64))
             height = toFIXED(64);
         btEffectPlaceFormationSprites(SUMMON_FORMATION_CYBELE, cybeleX, height);
-        if (frame >= 48 && frame <= 96)
+        if (tick >= 48 && tick <= 96)
         {
-            Sint32 pose = (frame - 48) / 24 % 3;
+            Sint32 pose = (tick - 48) / 24 % 3;
 
             fdSpriteStartAnimationStub(state->sprites[CYBELE_MOUTH_LEFT],
                                        CybeleObjectPoses[pose * 2]);
@@ -215,15 +219,15 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         }
 
         // Thorns fly from her mouth to the ground.
-        if (frame >= 72 && frame <= 127)
+        if (tick >= 72 && tick <= 127)
         {
             for (i = 0; i != CYBELE_THORNS; i++)
             {
                 PARTICLE *thorn = &state->particles[CYBELE_FIRST_THORN + i];
 
-                if (frame >= i + 72 && thorn->y < toFIXED(104))
+                if (tick >= i + 72 && thorn->y < toFIXED(104))
                 {
-                    Sint32 pictureIndex = (frame + i) / 4 % 5;
+                    Sint32 pictureIndex = (tick + i) / 4 % 5;
                     Sint32 x            = FIXED_INTEGER_PART(thorn->x);
                     Sint32 y            = FIXEDtoINT(thorn->y);
                     Uint8 *picture      = state->sheet + CybeleThornPictures[pictureIndex];
@@ -238,7 +242,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        if (frame == 128)
+        if (tick == 128)
         {
             for (i = 0; i != CYBELE_CHIPS; i++)
             {
@@ -254,7 +258,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         }
 
         // Grow the vines, shaking the screen while they grow.
-        phase = frame - 128;
+        phase = tick - 128;
         if (phase >= 0 && phase <= CYBELE_VINE_TICKS)
         {
             rise = phase;
@@ -352,7 +356,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                     chip->x         += chip->velocityX;
                     chip->y         += chip->velocityY;
                     chip->velocityY += toFIXED(1) / 4;
-                    if ((chip->y < 0 || chip->y > toFIXED(120)) && frame <= 159)
+                    if ((chip->y < 0 || chip->y > toFIXED(120)) && tick <= 159)
                     {
                         chip->x         = toFIXED(syRandom() % 96);
                         chip->y         = INTtoFIXED((syRandom() & 7) + 88);
@@ -365,7 +369,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         }
 
         // The colours fade to grey.
-        if (frame >= 224 && frame <= 247 && (frame & 3) == 0)
+        if (tick >= 224 && tick <= 247 && (tick & 3) == 0)
         {
             Uint16 *color = (Uint16 *)BG_PLTT;
 
@@ -422,16 +426,16 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                         draw[0](canvas, picture, spark->x - half, spark->y - half, size, size);
                     }
                     spark->variant++;
-                    if (frame <= 199 && spark->variant == 5)
+                    if (tick <= 199 && spark->variant == 5)
                         spark->variant = -(syRandom() & 7);
                 }
             }
         }
 
         // The canvas dissolves pixel by pixel from the top.
-        if (frame > 232)
+        if (tick > 232)
         {
-            Sint32 row = frame * 2 - 496;
+            Sint32 row = tick * 2 - 496;
 
             for (i = 0; i != CYBELE_DISSOLVE_BAND; i++)
             {
@@ -467,37 +471,37 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         }
 
         // The vines lift the targets.
-        if (frame >= 161 && frame <= 223)
+        if (tick >= 161 && tick <= 223)
         {
             EFFECT_FOR_EACH_TARGET(i, args)
             {
-                if (frame > i * 8 + 160)
+                if (tick > i * 8 + 160)
                 {
                     BATTLE_OBJECT *slot   = btObjectGetStub(args->targets[i]);
                     MOTION_OBJECT *target = slot->object;
-                    void          *record;
-                    Sint32         n;
+                    void          *sprite;
+                    Sint32         part;
 
                     target->y += toFIXED(8);
                     if (target->y > toFIXED(128))
                         target->y = toFIXED(128);
                     target->verticalMotionStrength = 0;
-                    for (n = 0; (record = btActorGetSpriteStub(slot->object, n)) != 0; n++)
-                        fdSpriteStartAnimationStub(record, POSE_DAMAGE);
+                    for (part = 0; (sprite = btActorGetSpriteStub(slot->object, part)) != 0; part++)
+                        fdSpriteStartAnimationStub(sprite, POSE_DAMAGE);
                 }
             }
         }
         // The targets drop.
         EFFECT_FOR_EACH_TARGET(i, args)
         {
-            if (frame == i * 5 + CYBELE_LANDING_TICK - 16)
+            if (tick == i * 5 + CYBELE_DROP_TICK)
             {
                 MOTION_OBJECT *target          = btObjectGetStub(args->targets[i])->object;
 
                 target->y                      = toFIXED(96);
                 target->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
             }
-            if (frame == i * 5 + CYBELE_LANDING_TICK)
+            if (tick == i * 5 + CYBELE_LANDING_TICK)
             {
                 btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
                 sySoundPlayStub(SE_HEAVY_IMPACT);
@@ -505,7 +509,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        if (frame == CYBELE_LANDING_TICK)
+        if (tick == CYBELE_LANDING_TICK)
         {
             EFFECT_RELEASE_BLITTERS();
             btResourceLoadAndDecompress(RESOURCE_YELLOW_RING_SHEET, state->sheet, 1, 0);
@@ -515,8 +519,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
             draw[0] = RamHeapSlots->ramCode;
             EFFECT_LOAD_BLITTER(
                 HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
-            // ramCodePaired, reached from the slot before it.
-            draw[1]    = (DRAW_RECTANGLE) * (&RamHeapSlots->unusedAfterCanvasMap + 1);
+            // FAKEMATCH(temporary): ramCodePaired read through its own address.
+            draw[1]    = *(DRAW_RECTANGLE *)&RamHeapSlots->ramCodePaired;
             REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
             REG_BG2PA  = Q_8_8(0.5);
             REG_BG2X   = 0;
@@ -538,15 +542,15 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
             }
         }
         // Each target lands on a spreading ring.
-        if (frame >= CYBELE_LANDING_TICK)
+        if (tick >= CYBELE_LANDING_TICK)
         {
             EFFECT_FOR_EACH_TARGET(i, args)
             {
                 Sint32 start = i * 4 + CYBELE_LANDING_TICK;
 
-                if (frame >= start && frame < i * 4 + CYBELE_LANDING_TICK + 12)
+                if (tick >= start && tick < i * 4 + CYBELE_LANDING_TICK + 12)
                 {
-                    Sint32         pictureIndex = (frame - start) / 2;
+                    Sint32         pictureIndex = (tick - start) / 2;
                     MOTION_OBJECT *target       = btObjectGetStub(args->targets[i])->object;
 
                     point[0]                    = target->x;
@@ -567,7 +571,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                             CYBELE_RING_HALF_WIDTH,
                             CYBELE_RING_HALF_HEIGHT);
                 }
-                if (frame >= start + 6)
+                if (tick >= start + 6)
                 {
                     for (j = 0; j != CYBELE_TARGET_DUST_DRAWN; j++)
                     {
@@ -595,9 +599,9 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        if (frame <= 127)
+        if (tick <= 127)
             btCameraShake(4, 16);
-        else if (frame < CYBELE_LANDING_TICK)
+        else if (tick < CYBELE_LANDING_TICK)
             btCameraShake(4, 4);
         else
             btCameraShake(4, 8);
@@ -615,6 +619,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
 
 #undef CYBELE_TICKS
 #undef CYBELE_LANDING_TICK
+#undef CYBELE_DROP_TICK
 #undef CYBELE_BLAST_PICTURES
 #undef CYBELE_VINES
 #undef CYBELE_SPARKS

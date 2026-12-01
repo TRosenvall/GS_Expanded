@@ -4,8 +4,7 @@
 // The animations of a rope's or tightrope's post (SPRITE_TIGHTROPE_POST).
 typedef enum POST_ANIMATION
 {
-    // the rope winding round the post, then ANIM_POST_TIED
-    ANIM_POST_TIE   = 2,
+    ANIM_POST_TIE   = 2, // the rope winding round the post, then ANIM_POST_TIED
     ANIM_POST_UNTIE = 3, // the rope unwinding, then the bare post
     ANIM_POST_TIED  = 4  // the rope wound round the post
 } POST_ANIMATION;
@@ -69,8 +68,8 @@ void fdRopeDraw(void)
     Sint32           prevZ   = 0;
     Sint32           started = 0;
     MAP_STATE       *map     = RamHeapSlots->mapGrid;
-    Sint32           viewX   = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32           viewZ   = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32           viewX   = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32           viewZ   = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     Sint32           originY = map->origin[1];
     AFFINE_TRANSFORM transform;
     ROPE_NODE       *node;
@@ -314,7 +313,7 @@ void fdRopeSwingBetween(Sint32 index, Sint32 from, Sint32 to, FIXED height)
                        height);
 }
 
-// VIEW(ropes): routine syAtan as returning Sint16; system/system.h has it return Sint32.
+// VIEW(ropes): routine syAtan as returning Sint16; system.h has it return Sint32.
 extern Sint16 syTrigAtanHalfword(Sint32 x, Sint32 y);
 
 // Lays a rope's nodes along the line between two points again, bowed by half a sine height pixels
@@ -876,8 +875,8 @@ void fdTightropeDraw(void)
     Sint32           started = 0;
     Uint32           tile    = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
     MAP_STATE       *map     = RamHeapSlots->mapGrid;
-    Sint32           viewX   = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32           viewZ   = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32           viewX   = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32           viewZ   = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     Sint32           originY = map->origin[1];
     AFFINE_TRANSFORM transform;
 
@@ -1531,8 +1530,8 @@ void fdHangingVineDraw(void)
     Uint32             tiles  = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
     Sint32             prevZ  = 0;
     MAP_STATE         *map    = RamHeapSlots->mapGrid;
-    Sint32             viewX  = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32             viewZ  = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32             viewX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32             viewZ  = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     Sint32             height = map->origin[1];
     AFFINE_TRANSFORM   transform;
     HANGING_VINE_LINK *link;

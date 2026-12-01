@@ -28,7 +28,7 @@ void scDustScatter(Sint32 spread)
             if (spread != 0)
             {
                 effect->velocity.x = syMulFX(syCos(i * DEGtoANG(45)), toFIXED(6) / 5);
-                effect->velocity.z = syMathSin(i * DEGtoANG(45));
+                effect->velocity.z = sySin(i * DEGtoANG(45));
             }
             else
             {
@@ -39,7 +39,7 @@ void scDustScatter(Sint32 spread)
             effect->spin       = syRandomBelow(512) - (TRIG_TURN / 256);
             effect->scaleRateX = -toFIXED(1) / 32;
             effect->scaleRateY = -(toFIXED(3) / 128);
-            effect->update     = fdEffectAdvanceMotionAtLeaderPriority;
+            effect->update     = scEffectAdvanceMotionAtLeaderPriority;
         }
     }
 }

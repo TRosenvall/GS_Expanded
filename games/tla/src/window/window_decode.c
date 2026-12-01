@@ -13,10 +13,6 @@ typedef struct ARTICLE_TABLE
     Uint8 *text[ARTICLE_KINDS];
 } ARTICLE_TABLE;
 
-extern const ARTICLE_TABLE ArticleTable;
-#if (LANGUAGE == LANGUAGE_SPANISH)
-extern const ARTICLE_TABLE ArticleIndefinite;
-#endif
 #if (LANGUAGE == LANGUAGE_FRENCH)
 // The German "de" articles, elided and whole, copied whole (articles.c).
 typedef struct DE_ARTICLES
@@ -31,24 +27,34 @@ extern const struct DE_ARTICLES TextDeArticles;
 // into decoded text.
 enum
 {
-    MESSAGE_END                    = 0, // kept as TEXT_END: the window stays open
-    MESSAGE_PAGE_BREAK             = 1, // kept as TEXT_PAGE
-    // kept as TEXT_WAIT_KEY: a button closes the window
+    // Kept as TEXT_END: the window stays open.
+    MESSAGE_END                    = 0,
+    // Kept as TEXT_PAGE.
+    MESSAGE_PAGE_BREAK             = 1,
+    // Kept as TEXT_WAIT_KEY: a button closes the window.
     MESSAGE_END_WAIT               = 2,
-    MESSAGE_LINE_BREAK             = 3,  // kept as TEXT_NEWLINE
-    MESSAGE_TEXT_COLOR             = 8,  // kept with its operand as TEXT_COLOR
-    MESSAGE_TEXT_EFFECT            = 9,  // kept with its operand as TEXT_OUTLINE
-    MESSAGE_LINE_SPACING           = 10, // kept with its operand as TEXT_LINE_SPACING
-    // XXX (no evidence): what codes 11, 12 and 14 mean; every reader skips each with its operands
-    // (one, one and two), and only one message uses one of them (12, in
-    // MsgLemuriaRoomsWhatInWhatsWithAll), so nothing the game shows tells them apart. German: a
-    // counted noun; Italian: a gender ending; Spanish and French: the plural suffix
+    // Kept as TEXT_NEWLINE.
+    MESSAGE_LINE_BREAK             = 3,
+    // Kept with its operand as TEXT_COLOR.
+    MESSAGE_TEXT_COLOR             = 8,
+    // Kept with its operand as TEXT_OUTLINE.
+    MESSAGE_TEXT_EFFECT            = 9,
+    // Kept with its operand as TEXT_LINE_SPACING.
+    MESSAGE_LINE_SPACING           = 10,
+    // Kept with its operand as TEXT_UNUSED_11.
+    MESSAGE_UNUSED_11              = 11,
+    // Kept with its operand as TEXT_UNUSED_12.
+    MESSAGE_UNUSED_12              = 12,
+    // German: a counted noun; Italian: a gender ending; Spanish and French: the plural suffix
     MESSAGE_LOCALIZED_WORD         = 13,
+    // Kept with its two operands as TEXT_UNUSED_14.
+    MESSAGE_UNUSED_14              = 14,
     // Kept with its operand as TEXT_WINDOW_ANIMATION: the window animation to run.
     MESSAGE_WINDOW_EFFECT          = 15,
     // The name of the unit MainRoutineStateWork.leaderActorId names.
     MESSAGE_PROTAGONIST_NAME       = 16,
-    MESSAGE_ACTOR_NAME             = 17, // the name of the unit its operand names
+    // The name of the unit its operand names.
+    MESSAGE_ACTOR_NAME             = 17,
     // The argument codes write out the next message argument of their kind (MESSAGE_ARGUMENT_).
     MESSAGE_ARGUMENT_ACTOR_NAME    = 18,
     MESSAGE_ARGUMENT_CLASS_NAME    = 19,
@@ -88,7 +94,7 @@ enum
 #define ENTRY_WIDE_GAP         TEXT_MARK_VOICED
 // The codes a wide gap follows: the Japanese font's upper half, codes 128 to
 // 255, its kana (from を, code 0x86), to 256, its first kanji (神,
-// charmap_tla_ja.tsv).
+// charmap_ja.tsv).
 #define WIDE_GAP_FIRST         128
 #define WIDE_GAP_LAST          256
 // Halting speech breaks off with three dots at a space, or after this many codes.
@@ -107,8 +113,10 @@ enum
 // The operand of an item, class or name code: how its name is written.
 typedef enum ARTICLE_FORM
 {
-    ARTICLE_FORM_BARE       = 0, // the name alone
-    ARTICLE_FORM_ARTICLE    = 1, // with its article in front
+    // The name alone.
+    ARTICLE_FORM_BARE       = 0,
+    // With its article in front.
+    ARTICLE_FORM_ARTICLE    = 1,
     // English: the plural ending after it; elsewhere the article, and for an item its plural name
     ARTICLE_FORM_PLURAL     = 2,
     // The article while the last number was -1, 0 or 1, else as ARTICLE_FORM_PLURAL
@@ -694,7 +702,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             writePos = nextPos;
                             break;
                         case MESSAGE_PROTAGONIST_NAME:
-                            nameBytes  = syUnitGet(MainRoutineStateWork.leaderActorId)->name;
+                            nameBytes  = gmUnitGet(MainRoutineStateWork.leaderActorId)->name;
                             nameOutput = name;
                             i          = 0;
                             do
@@ -710,7 +718,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                         case MESSAGE_ARGUMENT_ACTOR_NAME:
                             articleForm = decode(&reader) - 1;
                             nameBytes =
-                                (syUnitGet(mnMessageArgumentLookup(MESSAGE_ARGUMENT_ACTOR, clear)))
+                                (gmUnitGet(mnMessageArgumentLookup(MESSAGE_ARGUMENT_ACTOR, clear)))
                                     ->name;
                             nameOutput = name;
                             j          = 0;
@@ -726,7 +734,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             break;
                         case MESSAGE_ACTOR_NAME:
                             argument   = decode(&reader) - 1;
-                            nameBytes  = syUnitGet(argument)->name;
+                            nameBytes  = gmUnitGet(argument)->name;
                             nameOutput = name;
                             j          = 0;
                             do
@@ -741,7 +749,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             break;
                         case MESSAGE_ACTOR_NAME_START:
                             argument   = decode(&reader) - 1;
-                            unit       = syUnitGet(argument);
+                            unit       = gmUnitGet(argument);
                             length     = decode(&reader);
                             nameBytes  = unit->name;
                             nameOutput = name;
@@ -1152,7 +1160,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                                 mnMessageAppendArticleName(mode, name, writePos, entry, 0, 0, 0);
                             break;
                         case MESSAGE_PROTAGONIST_NAME:
-                            nameBytes  = syUnitGet(MainRoutineStateWork.leaderActorId)->name;
+                            nameBytes  = gmUnitGet(MainRoutineStateWork.leaderActorId)->name;
                             nameOutput = name;
                             i          = 0;
                             do
@@ -1167,7 +1175,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME:
                             unit =
-                                syUnitGet(mnMessageArgumentLookup(MESSAGE_ARGUMENT_ACTOR, clear));
+                                gmUnitGet(mnMessageArgumentLookup(MESSAGE_ARGUMENT_ACTOR, clear));
                             if (state->battleMode != WINDOW_FIELD
                                 && (unit->enemyId == ENEMY_MYSTERY_MAN
                                     || unit->enemyId == ENEMY_MYSTERY_WOMAN))
@@ -1197,7 +1205,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             break;
                         case MESSAGE_ACTOR_NAME:
                             argument   = decode(&reader) - 1;
-                            nameBytes  = syUnitGet(argument)->name;
+                            nameBytes  = gmUnitGet(argument)->name;
                             nameOutput = name;
                             j          = 0;
                             do
@@ -1212,7 +1220,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             break;
                         case MESSAGE_ACTOR_NAME_START:
                             argument   = decode(&reader) - 1;
-                            unit       = syUnitGet(argument);
+                            unit       = gmUnitGet(argument);
                             length     = decode(&reader);
                             nameBytes  = unit->name;
                             nameOutput = name;

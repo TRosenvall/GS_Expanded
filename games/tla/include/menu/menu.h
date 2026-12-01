@@ -8,8 +8,9 @@
 #include "types.h"
 #include "edition.h"
 
-// The item menu's sort orders (MenuListOrder*): one byte per group, an item type, with
-// LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with LIST_ORDER_END.
+// The item menu's sort orders (MenuListOrderItemsFirst and the three after it): one byte per group,
+// an item type, with LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with
+// LIST_ORDER_END.
 #define LIST_ORDER_TYPE_MASK 0x7f
 #define LIST_ORDER_EQUIPPED  0x80
 #define LIST_ORDER_END       255
@@ -22,11 +23,11 @@ typedef enum LIST_SORT
     LIST_SORT_EQUIPPED_THEN_ITEMS     = 0,
     // The equipped items, the other equipment, then the rest (MenuListOrderEquippedThenEquipment).
     LIST_SORT_EQUIPPED_THEN_EQUIPMENT = 1,
-    LIST_SORT_EQUIPMENT_FIRST =
-        2, // MenuListOrderEquipmentFirst
-           // The items that are not equipment first (MenuListOrderItemsFirst).
-    LIST_SORT_ITEMS_FIRST = 3,
-    LIST_SORT_COUNT       = 4
+    // The equipment first (MenuListOrderEquipmentFirst).
+    LIST_SORT_EQUIPMENT_FIRST         = 2,
+    // The items that are not equipment first (MenuListOrderItemsFirst).
+    LIST_SORT_ITEMS_FIRST             = 3,
+    LIST_SORT_COUNT                   = 4
 } LIST_SORT;
 
 // The rows a page of the item and Psynergy lists shows.
@@ -51,7 +52,9 @@ extern Sint8       MenuTopEntryCommandByPosition[];
 extern Sint8       MenuTopEntryPositionByCommand[];
 // `L`, before a level in the file list (screens_save.c).
 extern const Uint8 StatusMenuLevelLetterString[];
+// Moves the 32 entry icons off screen before a screen lays them out again.
 void               mnHideEntryIcons(void);
+struct ABILITY_DEFINITION;
 
 struct WINDOW;
 struct WINDOW_SPR;
@@ -60,7 +63,8 @@ struct DJINN_MENU_BACKDROP;
 // The down arrow from the class now to the class an equipment would give (backdrop.4bpp), which
 // mnWatchStart blinks every four ticks at CLASS_CHANGE_ARROW_TILE.
 extern Uint8       MenuClassChangeArrowTile[];
-void               mnDjinnMenuDrawPage(struct DJINN_MENU_BACKDROP *backdrop, Sint32 first);
+// Routines the menus and the window module call of each other and of the field and game modules.
+void               mnDjinnMenuDrawPage(struct DJINN_MENU_BACKDROP *backdrop, Sint32 page);
 void               fdScriptFinishScreenTransitionStub(void);
 void               mnItemMenuArrangeCategoryItemIcons(Uint16 *items);
 void               mnItemMenuDrawEquippedItemNames(Sint32 window, Uint16 *items);
@@ -85,9 +89,6 @@ typedef enum CREDITS_MODE
     // The expanded build's, added to a staff credits mode: B or Start ends them.
     CREDITS_MODE_SKIPPABLE   = 0x100
 } CREDITS_MODE;
-
-struct WINDOW;
-struct WINDOW_SPR;
 
 // The menu module's functions in the order of its stub table. The field menu's Item screen: choose
 // a party member, one of their items and a command. Owns the menu state while it runs and frees it
@@ -119,11 +120,12 @@ void   mnIconShow(struct WINDOW_SPR *icon);
 // the field tiles and palettes the backdrop saved. Returns 1, which makes the field menu open
 // again.
 Sint32 mnDjinnMenuRun(void);
-// Describes item in window with the entry's own count, through mnItemMenuDrawItemDetailsWithCount.
+// Describes `item` in `window` with the entry's own count, through
+// mnItemMenuDrawItemDetailsWithCount.
 void   mnItemMenuDrawItemDetails(Sint32 window, Sint32 item);
 // Describes an item (an inventory entry) in window, one 8-pixel row a line: its equip bonuses and
 // effects, a curse, the Psynergy it bestows, its uses and its count, or failing all of these
-// whether it is rare or important. count is the count to show, which only Japanese reads;
+// whether it is rare or important. `count` is the count to show, which only Japanese reads;
 // mnItemMenuDrawItemDetails passes -1, the entry's own.
 void   mnItemMenuDrawItemDetailsWithCount(Sint32 window, Sint32 item, Sint32 count);
 // Lends HIGHLIGHT_PALETTE to the element icons: copies the first sprite palette, the icons'
@@ -148,15 +150,15 @@ void   mnDjinnFiguresInitTopRow(void);
 void   mnDjinnFiguresReleaseTopRow(void);
 // Shows the Djinn figures of the top row (nonzero) or hides them (0).
 void   mnDjinnFiguresSetShown(Sint32 shown);
-// Replaces Djinn figure index with a Djinni of element kind (DjinnFiguresSpriteIds) playing
-// animation.
+// Replaces Djinn figure `index` with a Djinni of element `kind` (DjinnFiguresSpriteIds) playing
+// `animation`.
 void   mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 kind, Sint32 animation);
-// Moves Djinn figure index to screen pixel (x, y), if it exists.
+// Moves Djinn figure `index` to screen pixel (x, y), if it exists.
 void   mnDjinnFiguresSetSlotPos(Sint32 index, Sint32 x, Sint32 y);
-// Turns Djinn figure index to face facing (FACING), if it exists.
+// Turns Djinn figure `index` to face `facing` (FACING), if it exists.
 void   mnDjinnFiguresSetSlotFacing(Sint32 index, Sint32 facing);
-// Sets Djinn figure index's scale, if it exists: positive grows towards full size, negative holds
-// at its size.
+// Sets Djinn figure `index`'s scale, if it exists: a positive scale grows towards full size, a
+// negative one holds at its size.
 void   mnDjinnFiguresSetSlotPhase(Sint32 index, Sint32 scale);
 
 // The title module's functions in the order of its stub table. Shows the title screen from white:
@@ -174,8 +176,7 @@ void   mnTitleBeforeLogosNoOperation(void);
 // seconds and fades out, faster once skipped. Returns -1 when A or Start skipped it.
 Sint32 mnTitleShowPublisherLogo(Sint32 mode);
 // Shows the Camelot logo for two seconds, cycling its four ticks of tiles. A or Start ends it
-// early. A unit whose ROM code is compiled against another form defines OWN_mnTitleShowCamelotLogo
-// and declares that form itself.
+// early. A file that declares it in another form defines OWN_mnTitleShowCamelotLogo.
 #ifndef OWN_mnTitleShowCamelotLogo
 Sint32 mnTitleShowCamelotLogo(void);
 #endif
@@ -194,8 +195,7 @@ void mnCreditsStopCrawlSprites(void);
 #endif
 // Starts the ending's images (the epilogue scene calls it first): resets the event table and the
 // scroll, adds mnEndingImageScroll, sets up BG2, BG3 and blending, and builds the border strips. A
-// unit whose ROM code is compiled against another form defines OWN_mnEndingImageStart and declares
-// that form itself.
+// file that declares it in another form defines OWN_mnEndingImageStart.
 #ifndef OWN_mnEndingImageStart
 void mnEndingImageStart(void);
 #endif
@@ -205,13 +205,14 @@ void mnEndingImageStart(void);
 // the heap (the fill word marks the second block's tiles), and queues the resource's 128-colour
 // palette. Then it copies the map at position into the tilemap (CopyScrollMap), flips the block and
 // restarts the fade-in counter.
-void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos);
+void   mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos);
 // Sets the row the ending's scrolling image moves to, in pixels from its top, at most
 // EndingImageSpeed a tick.
-void mnEndingImageSetTargetRow(Uint16 row);
+void   mnEndingImageSetTargetRow(Uint16 row);
 // Waits, for at most 300 ticks, until the scroll reaches its row.
-void mnEndingImageWaitForScroll(void);
+void   mnEndingImageWaitForScroll(void);
 // Moves the top strip's eight sprites to y 120 when enable is set, and to y 0 otherwise.
-void mnEndingImageLowerTopStrip(Sint32 enable);
+void   mnEndingImageLowerTopStrip(Sint32 enable);
+Sint32 mnBattleClassifyEntryKind(const struct ABILITY_DEFINITION *entry);
 
 #endif

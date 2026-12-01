@@ -1,7 +1,15 @@
-@ Why assembly: its Thumb entry switches to ARM within its body (add r1, pc,
-@ #4; bx r1), a mode switch inside a function; the ARM blocks use fp (r11) as
-@ a channel volume, the multiplier in mul, not a frame pointer, and
-@ push {r4, ip} saves without lr.
+@ Why SoundMainRAM is assembly:
+@ Line 21, add r1, pc, #4: alchemy-gcc and old_agbcc print no Thumb adr. The ARM code its bx r1
+@ enters (lines 25-46) is not shown to be assembly; C still to be written.
+@ Why the code from .Lclear is assembly:
+@ Line 101, tst r0, r6: neither alchemy-gcc nor old_agbcc prints Thumb tst. In its ARM part,
+@ line 342, ldrsbne r0, [r3, r9]!: GCC 2.95.2 has no ldrsb with register writeback.
+@ Why .Lnext_channel is assembly:
+@ Line 374, pop {r0, r1, r2, r3, r4, r5, r6, r7}: alchemy-gcc and old_agbcc never pop r0-r2 with
+@ r4-r7.
+@ Why MixerCallViaR3 is assembly:
+@ Not shown to be assembly; C still to be written.
+	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb
 	.global SoundMainRAM
@@ -13,9 +21,7 @@ SoundMainRAM:
 	add	r1, pc, #4
 	bx	r1
 @ Never run: .arm pads to a word; bx r1 enters the ARM code after it.
-AlchemyUncreditedMixer1:
 	.arm
-AlchemyUncreditedEndMixer1:
 	cmp	r4, #2
 	addeq	r7, r0, #848
 	addne	r7, r5, r8
@@ -76,7 +82,7 @@ AlchemyUncreditedEndMixer1:
 	ldr	r0, [sp, #20]
 	cmp	r0, #0
 	beq .Lchannel_status
-	ldr	r1, [pc, #16]
+	ldr	r1, .Lvcount
 	ldrb	r1, [r1, #0]
 	cmp	r1, #160
 	bcs .Lline_known
@@ -86,9 +92,8 @@ AlchemyUncreditedEndMixer1:
 	bcc .Lchannel_status
 	b .Lexit
 @ Never run: a zero halfword after b that word-aligns the pool word.
-AlchemyUncreditedMixer2:
 	.2byte	0x0000
-AlchemyUncreditedEndMixer2:
+.Lvcount:
 	.4byte	0x04000006
 .Lchannel_status:
 	ldrb	r6, [r4, #0]
@@ -213,9 +218,7 @@ AlchemyUncreditedEndMixer2:
 	add	r0, pc, #4
 	bx	r0
 @ Never run: .arm pads to a word; bx r0 enters the ARM code after it.
-AlchemyUncreditedMixer3:
 	.arm
-AlchemyUncreditedEndMixer3:
 	str	r8, [sp]
 	ldrb	sl, [r4, #10]
 	ldrb	fp, [r4, #11]
@@ -365,7 +368,7 @@ AlchemyUncreditedEndMixer3:
 	b .Lchannel
 .Lexit:
 	ldr	r0, [sp, #24]
-	ldr	r3, [pc, #16]
+	ldr	r3, .Lsignature
 	str	r3, [r0, #0]
 	add	sp, #28
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
@@ -380,4 +383,4 @@ MixerCallViaR3:
 	bx	r3
 	.align 2
 .Lsignature:
-	.4byte 0x68736d53
+	.4byte ID_NUMBER

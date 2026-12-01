@@ -1,23 +1,25 @@
-// The main routine and scene changes: exits, returns from a mode, entering a scene. As The Broken
-// Seal's main_routine.c, in the same order; in module 04 it follows the field mode's picture
-// decoders.
+// The main routine and scene changes: exits, returns from an engine, entering a scene. As The
+// Broken Seal's main_routine.c, in the same order; in module 04 it follows the field engine's
+// picture decoders.
 
-// This unit declares its own form of fdModeRun, below.
-#define OWN_fdModeRun
+// This unit declares its own form of fdEngineRun, below.
+#define OWN_fdEngineRun
 
 #include "flags.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/scene_tables.h"
 #include "sounds.h"
 #include "battle/battle_unit.h"
 #include "field/field.h"
 #include "game/stubs.h"
 #include "field/lucky_dice_stubs.h"
+#include "field/lucky_wheels_stubs.h"
+#include "field/super_lucky_dice_stubs.h"
 #include "window/stubs.h"
 
 // The ROM's caller here is compiled against this form, which takes the entrance where the
 // definition takes nothing.
-Sint32 fdModeRun(Sint32 entrance);
+Sint32 fdEngineRun(Sint32 entrance);
 // The scene overlay's exit table: a header word holding a scene id, then that scene's exits, one
 // packed word each (and a flag word after it when EXIT_HAS_FLAG is set). Scene id SCENE_EXITS_END
 // ends the exits of a scene and the whole table.
@@ -27,8 +29,8 @@ Sint32 fdModeRun(Sint32 entrance);
 #define EXIT_DEFAULT_SCENE_MASK 0x1ff
 
 // Chooses the scene and entrance to go to when the party leaves the current scene. exitId is the
-// kind of exit fdModeRun ended on; the scene's exit table gives the first exit of that kind (or of
-// any kind) whose flag, if it has one, is not set. As The Broken Seal's, where a flag word of -1
+// kind of exit fdEngineRun ended on; the scene's exit table gives the first exit of that kind (or
+// of any kind) whose flag, if it has one, is not set. As The Broken Seal's, where a flag word of -1
 // also takes the exit.
 void gmTakeExit(Sint32 exitId)
 {
@@ -103,23 +105,23 @@ void gmTakeExit(Sint32 exitId)
     }
 }
 
-// Chooses where the game continues after a mode other than the field mode (see gmMainRoutineRun).
-// `result` is its result: BATTLE_OUTCOME_LOST when the party was defeated, which revives the leader
-// with 1 HP and returns to the story battle's defeat point (fdScriptSetDefeatDestination,
-// defeatScene) or, when none is set, to the restart point, usually the last Sanctum
-// (fdSetRestartPoint, restartScene); the world map is then told the scene was left
+// Chooses where the game continues after an engine other than the field engine (see
+// gmMainRoutineRun). `result` is its result: BATTLE_OUTCOME_LOST when the party was defeated, which
+// revives the leader with 1 HP and returns to the story battle's defeat point
+// (fdScriptSetDefeatDestination, defeatScene) or, when none is set, to the restart point, usually
+// the last Sanctum (fdSetRestartPoint, restartScene); the world map is then told the scene was left
 // (fdWorldMapSetReturnLeavingScene). As The Broken Seal's, with no childhood healing.
-void gmReturnFromMode(Sint32 result)
+void gmReturnFromEngine(Sint32 result)
 {
     UNIT  *unit;
     Sint16 sceneId;
     Sint16 entrance;
 
-    MainRoutineStateWork.modeResult = result;
+    MainRoutineStateWork.engineResult = result;
     if (result == BATTLE_OUTCOME_LOST)
     {
         // Revive the leader before choosing the restart point.
-        unit = syUnitGet(MainRoutineStateWork.leaderActorId);
+        unit = gmUnitGet(MainRoutineStateWork.leaderActorId);
         if (unit->hp == 0)
         {
             unit->hp = 1;
@@ -184,7 +186,7 @@ Sint32 gmGetArea(Sint32 sceneId)
 }
 
 // Returns the scene's attributes, the last halfword of its ScenesWork row, which The Broken Seal
-// leaves 0; the field mode splits it into two nibbles.
+// leaves 0; the field engine splits it into two nibbles.
 Sint16 gmFieldGetSceneAttributes(Sint32 sceneId)
 {
     return ScenesWork[sceneId].attributes;
@@ -195,18 +197,16 @@ Sint16 gmFieldGetSceneAttributes(Sint32 sceneId)
 enum
 {
     MINIGAME_PALETTE_FIRST = 14, // BG palette 14
-    // palettes 14 and 15: 2 x 16 colours x 2 bytes
-    MINIGAME_PALETTE_BYTES = 64
+    MINIGAME_PALETTE_BYTES = 64  // palettes 14 and 15: 2 x 16 colours x 2 bytes
 };
 
-// Runs a minigame's mode, preserving BG palettes 14 and 15 in a 64-byte syHeapAllocate copy freed
-// afterwards, and stores its start function's result for gmReturnFromMode. The Broken Seal writes
+// Runs a minigame's engine, preserving BG palettes 14 and 15 in a 64-byte syHeapAllocate copy freed
+// afterwards, and stores its start function's result for gmReturnFromEngine. The Broken Seal writes
 // the same as an inline function for each minigame.
 #define MAIN_ROUTINE_RUN_MINIGAME(start)                                                           \
     {                                                                                              \
         void *palette = (void *)&BG_PLTT_COLOR(MINIGAME_PALETTE_FIRST, 0);                         \
         void *saved   = syHeapAllocate(MINIGAME_PALETTE_BYTES);                                    \
-                                                                                                   \
         syDMAXCopy(palette, saved, DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4), REG_DMA3);          \
         entrance = start(entrance);                                                                \
         syDMAXCopy(saved, palette, DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4), REG_DMA3);          \
@@ -220,9 +220,9 @@ enum
 // stands on the summit while B is held, and the staff credits' opening follows.
 #define DEBUG_MT_ALEPH_START         1
 
-// The main routine: runs one mode after another and never returns. start, a GAME_START, chooses the
-// first scene. As The Broken Seal's, with this game's four debug starts, rendering re-enabled after
-// DMA 0 stops, and three minigames, Super Lucky Dice the third.
+// The main routine: runs one engine after another and never returns. start, a GAME_START, chooses
+// the first scene. As The Broken Seal's, with this game's four debug starts, rendering re-enabled
+// after DMA 0 stops, and three minigames, Super Lucky Dice the third.
 void gmMainRoutineRun(Sint32 start)
 {
     const SCENE *table;
@@ -287,19 +287,22 @@ void gmMainRoutineRun(Sint32 start)
         // chosen from the main routine's state, and no overlay is loaded.
 #if GS_EXPANDED
         // Book 1's scenes go on past these numbers (tools/gs-book1/gen_ids.py steps over them).
-        if (MainRoutineStateWork.next >= MODE_SUPER_DICE && MainRoutineStateWork.next <= MODE_BATTLE)
+        if (MainRoutineStateWork.next >= ENGINE_SUPER_LUCKY_DICE
+            && MainRoutineStateWork.next <= ENGINE_BATTLE)
 #else
-        if (MainRoutineStateWork.next >= MODE_SUPER_DICE)
+        if (MainRoutineStateWork.next >= ENGINE_SUPER_LUCKY_DICE)
 #endif
         {
             switch (MainRoutineStateWork.next)
             {
-                case MODE_BATTLE    : entrance = btRunStub(entrance); break;
-                case MODE_DICE      : MAIN_ROUTINE_RUN_MINIGAME(fdLuckyDiceStartStub); break;
-                case MODE_SLOTS     : MAIN_ROUTINE_RUN_MINIGAME(fdLuckyWheelsStartStub); break;
-                case MODE_SUPER_DICE: MAIN_ROUTINE_RUN_MINIGAME(fdSuperLuckyDiceStartStub); break;
+                case ENGINE_BATTLE      : entrance = btRunStub(entrance); break;
+                case ENGINE_LUCKY_DICE  : MAIN_ROUTINE_RUN_MINIGAME(fdLuckyDiceStartStub); break;
+                case ENGINE_LUCKY_WHEELS: MAIN_ROUTINE_RUN_MINIGAME(fdLuckyWheelsStartStub); break;
+                case ENGINE_SUPER_LUCKY_DICE:
+                    MAIN_ROUTINE_RUN_MINIGAME(fdSuperLuckyDiceStartStub);
+                    break;
             }
-            gmReturnFromMode(entrance);
+            gmReturnFromEngine(entrance);
             continue;
         }
 
@@ -318,7 +321,7 @@ void gmMainRoutineRun(Sint32 start)
         else if (MainRoutineStateWork.returnMusic != -1)
         {
             // Back where the party was: resume the music saved when the Pause menu last opened
-            // (field/field_mode_run.c).
+            // (field/field_engine_run.c).
             sySoundPlayStub(MainRoutineStateWork.returnMusic);
         }
         else
@@ -327,7 +330,7 @@ void gmMainRoutineRun(Sint32 start)
         }
         MainRoutineStateWork.mapId = record->mapIndex;
         gmLoadOverlay(0);
-        entrance = fdModeRun(entrance);
+        entrance = fdEngineRun(entrance);
         gmTakeExit(entrance);
     }
 }

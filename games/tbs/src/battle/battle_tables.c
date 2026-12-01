@@ -5,7 +5,6 @@
 #include "sprite_ids.h"
 #include "battle/battle.h"
 #include "battle/weapon_kind.h"
-#include "game/character.h"
 
 // Unused: a word no code names, at the head of the tables; The Lost Age's is 17.
 const Uint32 BattleTablesUnusedWord           = 16;
@@ -64,6 +63,8 @@ const Uint16 BattleUnitWeaponAnimationsJenna[] = {
     [WEAPON_KIND_NONE]        = SPRITE_WEAPON_JENNA_STAFF,
 };
 
+// The party's four places, (x, z) in pixels from the battlefield's centre, then a column of six at
+// x -80 that nothing reads; the enemies are laid out by btPlacementLayoutEnemies instead.
 const Sint8 BattlePlacementSpots[] = {
     80, 48,
     80, 16,
@@ -100,9 +101,3 @@ const Sint32 RangeFalloffSummonDamage[]       = {100, 70, 40, 30, 20, 10};
 const Sint32 RangeFalloffEnemyDamage[]        = {100, 50, 30, 10, 10, 10};
 const Sint32 RangeFalloffHealPp[]             = {100, 80, 60, 40, 20, 10};
 const Sint32 RangeFalloffEffectDamage[]       = {100, 50, 30, 10, 10, 10};
-
-const Uint8  BattleAIActionWeights[3][8]      = {
-    [ACTION_STRATEGY_EVEN]           = {32,  32, 32, 32, 32, 32, 32, 32},
-    [ACTION_STRATEGY_FALLING]        = {53,  47, 41, 35, 29, 23, 17, 11},
-    [ACTION_STRATEGY_FIRST_FAVOURED] = {113, 56, 31, 20, 14, 10, 7,  5 },
-};

@@ -1,8 +1,10 @@
-// Auto battle: the actions it builds and plays, without the command menu. Part of battle.c.
+// Auto battle, the battle test menu's mode (FLAG_AUTO_BATTLE, set by btDebugBattleRunMenu): no
+// command menu opens, every unit attacks in action order, and each action is played by the simpler
+// routines here instead of battle_staging.c's. Part of battle.c.
 
 #include "battle_internal.h"
 
-// Auto battle: gives every living unit a plain attack and sorts them into action order. Returns how
+// Gives every living unit a plain attack and sorts them into action order. Returns how
 // many actions there are.
 Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
 {
@@ -79,7 +81,7 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
 // Unused: turns the camera while L or R is held.
 DEFINE_ADJUST_CAMERA(btCameraAdjustByShoulderKeys)
 
-// Auto battle: plays one action, a defeated target replaced by a living unit of its side. Returns 1
+// Plays one action, a defeated target replaced by a living unit of its side. Returns 1
 // when the party got away, -1 when the unit is down.
 Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
 {
@@ -122,6 +124,8 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
         case COMMAND_ATTACK:
         default:
         {
+            // FAKEMATCH(temporary): a second view, read again for this case; as the routine's own
+            // view.
             BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
             view->keepRange               = 0;
             btAutoBattleRunAttackOrItem(action);
@@ -149,7 +153,7 @@ Sint32 btObjectIsValidId(Uint32 unitId)
     return -1;
 }
 
-// Auto battle: the party tries to run, and gets away 15 times in 16. Returns 1 when it got away.
+// The party tries to run, and gets away 15 times in 16. Returns TRUE when it got away.
 Bool btFleePlayRun(BATTLE_ACTION *action)
 {
     Sint16 partyMembers[UNIT_MAX];
@@ -157,7 +161,6 @@ Bool btFleePlayRun(BATTLE_ACTION *action)
     Sint32 memberSlot;
 
     (void)action;
-    // Flee unless a roll below 16 comes up 0, 15 in 16.
     if (syRandom16Below(16) != 0)
     {
         partySize = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, partyMembers);
@@ -173,8 +176,7 @@ Bool btFleePlayRun(BATTLE_ACTION *action)
     return FALSE;
 }
 
-// Auto battle: shows that a standing unit is defending. The message is `<unit> is defending`.
-// Returns -1 for an invalid unit id, 0 otherwise.
+// Shows "<unit> is defending!" for a standing unit. Returns -1 for an invalid unit id, 0 otherwise.
 Sint32 btAutoBattleShowDefend(const BATTLE_ACTION *action)
 {
     Sint32 unitId;
@@ -197,12 +199,12 @@ Sint32 btAutoBattleShowDefend(const BATTLE_ACTION *action)
     return 0;
 }
 
-// Auto battle: casts Psynergy, the caster's side fading out while its effect plays on the target
-// side.
+// Casts Psynergy: the caster's side fades out while the effect, run as a summon is
+// (btEffectRunSummon), plays over the target's side.
 Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
 {
     Uint16               visibleUnits[UNIT_MAX];
-    BATTLE_STAGING_STATE context;
+    BATTLE_STAGING_STATE state;
     Sint32               unitId;
     Sint32               targetId;
     Uint32               sideStart;
@@ -296,22 +298,22 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
     visibleUnits[livingCount] = BATTLE_UNIT_LIST_END;
     btObjectSpawnObjectsForList(visibleUnits, 0);
 
-    context.effect.kind = action->param;
-    context.effect.user = unitId;
+    state.effect.kind = action->param;
+    state.effect.user = unitId;
     for (index = 0; index != livingCount; index++)
     {
-        context.effect.targets[index] = visibleUnits[index];
+        state.effect.targets[index] = visibleUnits[index];
     }
-    context.effect.targetCount = livingCount;
+    state.effect.targetCount = livingCount;
     if (targetId >= 0 && targetId <= ALLY_MAX)
     {
-        context.effect.side = EFFECT_SIDE_PARTY;
+        state.effect.side = EFFECT_SIDE_PARTY;
     }
     else
     {
-        context.effect.side = EFFECT_SIDE_ENEMIES;
+        state.effect.side = EFFECT_SIDE_ENEMIES;
     }
-    btEffectRunSummonStub(&context.effect);
+    btEffectRunSummonStub(&state.effect);
 
     // Bring every unit back and fade the caster's side in.
     sySynch(10);
@@ -385,7 +387,7 @@ Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION *input)
     return 0;
 }
 
-// Auto battle: an attack or an item, played on the first living unit of the target's side.
+// An attack or an item, played on the first living unit of the target's side.
 Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
 {
     BATTLE_STAGING_STATE     state;
@@ -440,7 +442,7 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
         state.effect.targetCount = 1;
     }
 
-    // Keep each target's sprite entries' parameters for the effect.
+    // Save each target's sprite colour modes, all but its last entry's, before the effect.
     for (targetIndex = 0; targetIndex != state.effect.targetCount; targetIndex++)
     {
         SPR   *sprite = btObjectGet(state.effect.targets[targetIndex])->actor->sprite;
@@ -450,7 +452,9 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
             state.savedAnimationParams[targetIndex][entryIndex] =
                 sprite->entries[entryIndex]->colorMode;
     }
-    // The four elements' pillars in turn, then the blow.
+    // Four pillars of light rise in turn at the attacker's feet, in Venus's yellow, Mercury's blue,
+    // Mars's red and Jupiter's violet, motes spiralling up each while the target flashes white;
+    // then the blow.
     state.effect.kind    = ELEMENT_VENUS;
     state.effect.variant = 0;
     btEffectRunElementPillarStub(&state.effect);
@@ -472,7 +476,8 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
 }
 
 // Unused auto battle damage: takes damage HP from a unit and shows it, with "A bitter blow!" or "A
-// critical hit!" first when showMsg is set.
+// critical hit!" first when showMsg is set. Nothing reads context; a null one is pointed at four
+// zeroed bytes of the routine's own.
 void btAutoBattleApplyDamage(Uint32 unitId, Sint32 damage, Sint32 showMsg, Uint8 *context)
 {
     Uint8          localContext[4];

@@ -1,7 +1,7 @@
 // Moving actors by the direction pad: the party's keys, crossing a rope or a tightrope, and moving
 // as Sand, on a map and on the world map. Part of field.c.
 
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/map.h"
 
 // SPRITE_SAND_RIPPLE's animations, the leader as Sand: the mound of sand shifting as it moves, and
@@ -13,18 +13,18 @@
 // (SPRITE_DUST_CLOUD).
 #define SAND_PUFF_ANIMATION_THIN     1
 #define DUST_CLOUD_ANIMATION_SCATTER 2
+// Ticks between the puffs the leader leaves while he moves as Sand (actor->sandPuffTimer).
+#define SAND_PUFF_INTERVAL           5
+// How near, in pixels, the node the leader steps to on a rope or tightrope lies to his step. The
+// offsets are cut to 8.8 fixed point first, so syMulFX of one with itself gives whole pixels
+// squared.
+#define ROPE_STEP_REACH              32
 
-// Whether the actor can step 8 pixels toward angle: probe is set to the step's place and tested
-// against the map.
-#define STEP_IS_CLEAR(actor, probe, angle)                                                         \
-    (SET_POSITION(probe, (actor)->x.fixed, (actor)->y.fixed, (actor)->z.fixed),                    \
-     syVectorAddPolarOffset(toFIXED(8), angle, probe),                                             \
-     !fdMapGridCheckCollision(actor, probe))
 // Sets probe to the place 8 pixels toward angle from an actor climbing a wall, the step's depth
 // turned into height.
 #define SET_CLIMB_STEP(probe, actor, angle)                                                        \
     (SET_POSITION(probe, (actor)->x.fixed, 0, 0),                                                  \
-     syVectorAddPolarOffset(toFIXED(8), angle, probe),                                             \
+     syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, probe),                                     \
      (probe)->y = (actor)->y.fixed - (probe)->z,                                                   \
      (probe)->z = (actor)->z.fixed)
 // Whether an actor climbing a wall can step 8 pixels toward angle.
@@ -75,11 +75,11 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
         }
         collisionFlags = 0;
         SET_POSITION(&pos, 0, 0, 0);
-        syVectorAddPolarOffset(toFIXED(8), angle, &pos);
+        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         pos.x  += actor->x.fixed;
         deltaZ  = pos.z;
         if (deltaZ < 0)
-            actor->facing = TRIG_TURN * 3 / 4;
+            actor->facing = DEGtoANG(270);
         if (deltaZ > 0)
             actor->facing = DEGtoANG(90);
         pos.y        = actor->y.fixed - pos.z;
@@ -165,7 +165,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     ROPE_WORK   *rope;
     Sint32       bestDistance;
     Sint32       animationSpeed;
-    Sint32       speed;
+    FIXED        mirror;
     ROPE_NODE   *best;
     ROPE_NODE   *node;
     ROPE_SLOT   *slot;
@@ -177,9 +177,9 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     FIELD_STATE *state;
 
     sprite              = actor->sprite;
-    // The rope slot, read by its number.
+    // The rope, in its heap slot.
     rope                = HEAP_SLOT_AT(RamHeapSlots, HEAP_SLOT_ROPE);
-    speed               = toFIXED(1);
+    mirror              = toFIXED(1);
     collisionFlags      = 0;
     actor->speedLimit   = toFIXED(1) / 2;
     actor->acceleration = toFIXED(1) / 2;
@@ -194,7 +194,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     {
         animationSpeed = ANIM_STEP_NORMAL;
         SET_POSITION(&pos, 0, 0, 0);
-        syVectorAddPolarOffset(toFIXED(8), angle, &pos);
+        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         pos.x        += actor->x.fixed;
         pos.y         = actor->y.fixed - pos.z;
         pos.z         = actor->z.fixed;
@@ -206,7 +206,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
         {
             collisionFlags = PLAYER_STEP_BLOCKED_BY_MAP;
             state          = RamHeapSlots->fieldState;
-            goto report;
+            goto record_step;
         }
         for (count = 0; count < ROPE_NODE_COUNT; count++, node++)
         {
@@ -217,7 +217,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
                 Sint32 dz       = (pos.z - node->z) >> 8;
                 Sint32 distance = syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
 
-                if (distance <= 32 * 32 && bestDistance > distance)
+                if (distance <= ROPE_STEP_REACH * ROPE_STEP_REACH && bestDistance > distance)
                 {
                     bestDistance = distance;
                     best         = node;
@@ -231,23 +231,25 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     }
     else
     {
+        // The leader's sprite is mirrored and turned to hang along the rope between its two
+        // posts.
         slot   = &rope->slots[best->slot - 1];
         first  = fdActorGetByIdStub(slot->first);
         second = fdActorGetByIdStub(slot->second);
         if (first->x.fixed > second->x.fixed)
-            speed = -speed;
+            mirror = -mirror;
         first  = fdActorGetByIdStub(slot->first);
         second = fdActorGetByIdStub(slot->second);
         if (first->y.fixed > second->y.fixed)
         {
-            speed = -speed;
-            turn  = TRIG_TURN * 3 / 4;
+            mirror = -mirror;
+            turn   = DEGtoANG(270);
         }
         else
         {
             turn = DEGtoANG(90);
         }
-        actor->scaleX = speed;
+        actor->scaleX = mirror;
         if (best->x == actor->x.fixed && best->y == actor->y.fixed && best->z == actor->z.fixed)
         {
             collisionFlags = PLAYER_STEP_BLOCKED_BY_MAP;
@@ -264,7 +266,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
         }
     }
     state = RamHeapSlots->fieldState;
-report:
+record_step:
     if (state != NULL)
     {
         if (collisionFlags & PLAYER_STEP_BLOCKED)
@@ -290,18 +292,6 @@ report:
     }
     actor->scriptCursor++;
     return 1;
-}
-
-// Turns the actor toward angle, at most a sixteenth of a turn.
-static inline void TurnToward(ACTOR *actor, Uint16 angle)
-{
-    Sint16 delta = angle - actor->facing;
-
-    if (delta > TRIG_TURN / 16)
-        delta = TRIG_TURN / 16;
-    if (delta < -(TRIG_TURN / 16))
-        delta = -(TRIG_TURN / 16);
-    actor->facing += delta;
 }
 
 // SC_TIGHTROPE (LEADER_MOVEMENT_TIGHTROPE): fdActorCrossRope on a tightrope, which the leader
@@ -338,8 +328,8 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
     else
     {
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(toFIXED(8), angle, &pos);
-        // The tightrope slot, read by its number.
+        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
+        // The tightrope, in its heap slot.
         tightrope    = HEAP_SLOT_AT(RamHeapSlots, HEAP_SLOT_TIGHTROPE);
         point        = tightrope->nodes;
         best         = NULL;
@@ -360,7 +350,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
                     Sint32 dz       = (pos.z - point->z) >> 8;
                     Sint32 distance = syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
 
-                    if (distance <= 32 * 32 && bestDistance > distance)
+                    if (distance <= ROPE_STEP_REACH * ROPE_STEP_REACH && bestDistance > distance)
                     {
                         bestDistance = distance;
                         best         = point;
@@ -417,7 +407,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
         actor->velocityY = 0;
         actor->velocityZ = 0;
         if (collisionFlags & PLAYER_STEP_BLOCKED)
-            TurnToward(actor, angle);
+            fdTurnToward(actor, angle);
         actor->y.fixed = pos.y;
     }
     else
@@ -425,7 +415,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
         actor->y.fixed = pos.y;
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
         if (actor->x.fixed == pos.x && actor->z.fixed == pos.z)
-            TurnToward(actor, angle);
+            fdTurnToward(actor, angle);
     }
     actor->scriptCursor++;
     return 1;
@@ -450,7 +440,7 @@ void fdSandJitterGrain(ACTOR *actor)
 
 // Whether the player ends Sand: when the Select, A or Start keys are pressed, plays SE_MENU_CANCEL
 // where the leader is blocked (fdActorCheckBlockedStub), and otherwise, while FLAG_SAND_CANNOT_END
-// is clear, asks for Sand again (ABILITY_SAND, packed) and returns 1.
+// is clear, asks for Sand again (ABILITY_SAND, packed), which ends it, and returns TRUE.
 Bool fdSandCheckEndKeys(ACTOR *actor)
 {
     FIELD_STATE *state   = RamHeapSlots->fieldState;
@@ -486,7 +476,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
 {
     POS    pos;
     POS    testPos;
-    Sint16 angleOffsets[10];
+    Sint16 headingsToTry[10];
     POS    spawn;
     Sint32 collision;
     Sint32 heading;
@@ -498,9 +488,6 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
     Sint32 metatileZ;
     Sint32 angleIndex;
     Sint32 count;
-    // FAKEMATCH(temporary): wakeTimer, a pointer to actor->wakeTimer; as the
-    // * field by name.
-    Uint8 *wakeTimer;
     ACTOR *effect;
     SPR   *sprite;
 
@@ -525,7 +512,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             FIXED topZ = metatileZ - toFIXED(8);
 
             if (fdMapGridCheckCollisionAt(actor->x.fixed, topZ, actor->layer, actor->groundHeight)
-                == 2)
+                == COLLISION_IMPASSABLE)
             {
                 actor->y.fixed -= toFIXED(1);
             }
@@ -592,7 +579,8 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             actor->velocityY = -actor->velocityZ;
             actor->velocityZ = 0;
         }
-        // Every 16th tick, a grain of sand drops beside the climber.
+        // Every 16th tick, a grain of sand drops beside the climber, up to 3 pixels to either side
+        // (syRandom's 0 to 65535 times 6 is up to 6 pixels in 16.16).
         if ((TickCount & 15) == 0)
         {
             SET_POSITION(&spawn,
@@ -625,7 +613,6 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
     }
     else
     {
-
         // On foot.
         collision           = 0;
         actor->speedLimit   = toFIXED(1);
@@ -638,38 +625,44 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
         else
         {
             SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(toFIXED(8), (Uint16)angle, &pos);
+            syVectorAddPolarOffset(FIELD_PROBE_RADIUS, (Uint16)angle, &pos);
             if (DebugMode != 0 && (PerWork.data & KEY_L))
             {
                 heading = (Sint16)angle;
             }
             else if (!fdMapGridCheckCollision(actor, &pos)
-                     && STEP_IS_CLEAR(actor, &testPos, (Uint16)angle + FIELD_PROBE_ANGLE)
-                     && STEP_IS_CLEAR(actor, &testPos, (Uint16)angle - FIELD_PROBE_ANGLE)
-                     && STEP_IS_CLEAR(actor, &testPos, (Uint16)angle + DEGtoANG(45))
-                     && STEP_IS_CLEAR(actor, &testPos, (Uint16)angle - DEGtoANG(45)))
+                     && SIDE_PROBES_CLEAR(fdMapGridCheckCollision,
+                                          actor,
+                                          FIELD_PROBE_RADIUS,
+                                          (Uint16)angle,
+                                          &testPos))
             {
                 heading = (Sint16)angle;
             }
             else
             {
-                Uint16 direction      = angle;
+                Uint16 direction       = angle;
 
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction + DEGtoANG(45);
-                angleOffsets[count++] = direction - DEGtoANG(45);
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE * 3;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction + DEGtoANG(45);
+                headingsToTry[count++] = direction - DEGtoANG(45);
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE * 3;
                 for (angleIndex = 0; angleIndex < count; angleIndex++)
                 {
-                    heading = angleOffsets[angleIndex];
-                    if (STEP_IS_CLEAR(actor, &pos, (Uint16)heading)
-                        && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading + FIELD_PROBE_ANGLE)
-                        && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading - FIELD_PROBE_ANGLE)
-                        && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading + DEGtoANG(45))
-                        && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading - DEGtoANG(45)))
-                        goto counted;
+                    heading = headingsToTry[angleIndex];
+                    if (PROBE_CLEAR(fdMapGridCheckCollision,
+                                    actor,
+                                    FIELD_PROBE_RADIUS,
+                                    (Uint16)heading,
+                                    &pos)
+                        && SIDE_PROBES_CLEAR(fdMapGridCheckCollision,
+                                             actor,
+                                             FIELD_PROBE_RADIUS,
+                                             (Uint16)heading,
+                                             &testPos))
+                        goto record_step;
                 }
                 SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
                 collision |= PLAYER_STEP_BLOCKED_BY_MAP;
@@ -679,7 +672,8 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                     metatileX = (pos.x & FIELD_METATILE_MASK) + toFIXED(8);
                     metatileZ = (pos.z & FIELD_METATILE_MASK) - toFIXED(8);
 
-                    if (fdMapGridIsClimbableMetatileStub(metatileX, metatileZ, 2))
+                    if (fdMapGridIsClimbableMetatileStub(
+                            metatileX, metatileZ, MAPGRID_LAYER_OVERHEAD))
                     {
                         actor->motionFlags  = 0;
                         actor->y.fixed     += toFIXED(1);
@@ -698,7 +692,8 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                     metatileZ = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(24);
 
                     if (fdMapGridGetTerrainHeight(actor->layer, metatileX, metatileZ) < y
-                        && fdMapGridIsClimbableMetatileStub(metatileX, metatileZ, 2))
+                        && fdMapGridIsClimbableMetatileStub(
+                            metatileX, metatileZ, MAPGRID_LAYER_OVERHEAD))
                     {
                         actor->motionFlags = 0;
                         fdActorSetMoveTarget(
@@ -714,7 +709,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                 }
             }
         }
-    counted:
+    record_step:
     {
         FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -736,19 +731,8 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             actor->velocityX = 0;
             actor->velocityZ = 0;
             if (collision & PLAYER_STEP_BLOCKED)
-            {
-                Sint32 difference;
-                Uint16 turn = angle;
-
-                difference  = (Sint16)(turn - actor->facing);
-                if (difference > FIELD_BLOCKED_TURN_MAX)
-                    difference = FIELD_BLOCKED_TURN_MAX;
-                if (difference < -FIELD_BLOCKED_TURN_MAX)
-                    difference = -FIELD_BLOCKED_TURN_MAX;
-                actor->facing += difference;
-            }
-            wakeTimer  = &actor->wakeTimer;
-            *wakeTimer = 0;
+                fdTurnToward(actor, angle);
+            actor->sandPuffTimer = 0;
         }
         else
         {
@@ -760,12 +744,16 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             actor->velocityX = 0;
             actor->velocityZ = 0;
             syVectorAddPolarOffset(speed, (Uint16)heading, (POS *)&actor->velocityX);
-            wakeTimer = &actor->wakeTimer;
-            if (*wakeTimer != 0)
-                (*wakeTimer)--;
+            if (actor->sandPuffTimer != 0)
+                actor->sandPuffTimer--;
+            // FAKEMATCH(dead): an empty once-only block after the decrement; as the decrement
+            // alone.
+            do
+            {
+            } while (0);
         }
         // While the leader moves, a puff of sand is left behind every fifth tick.
-        if (actor->wakeTimer == 0 && collision == 0)
+        if (actor->sandPuffTimer == 0 && collision == 0)
         {
             effect = fdActorCreate(
                 SPRITE_SAND_PUFF, actor->x.fixed, actor->y.fixed, actor->z.fixed - toFIXED(2));
@@ -773,9 +761,9 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             {
                 effect->groundHeight = actor->groundHeight;
                 sprite               = effect->sprite;
-                fdActorStartScript(effect, ActorWakeScript);
+                fdActorStartScript(effect, ActorSandPuffScript);
                 effect->priorityFlags = ACTOR_PRIORITY_OWN_DEPTH;
-                effect->wakeFrame     = 100;
+                effect->puffDepth     = 100;
                 effect->motionFlags   = 0;
                 sySoundPlayStub(SE_SAND_MOVE);
                 if (sprite != NULL)
@@ -788,7 +776,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                     sprite->image.priority = 2;
                     sprite->image.priority = state->sandTrailPriority;
                 }
-                *wakeTimer = 5;
+                actor->sandPuffTimer = SAND_PUFF_INTERVAL;
             }
         }
         fdSandCheckEndKeys(actor);
@@ -801,28 +789,27 @@ done:
 // SC_WORLD_SAND (LEADER_MOVEMENT_WORLD_SAND): the leader as sand on the world map (the Sand
 // Psynergy). Moves him on the world map by the direction pad at a fixed pace (faster while L
 // repeats), trying six turned headings when the way is blocked, as fdActorMoveOnWorldMap does;
-// records the held keys in the script state and leaves a puff of sand (SPRITE_SAND_PUFF) behind it
+// records the held keys in the field state and leaves a puff of sand (SPRITE_SAND_PUFF) behind it
 // every fifth tick it moves.
 Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
 {
     POS             pos;
     POS             leftPos;
     POS             rightPos;
-    Sint16          angleOffsets[22];
+    Sint16          headingsToTry[22];
     Sint32          collision;
     Sint32          angle;
     Uint16          direction;
     Sint32          angleIndex;
     Sint32          count;
-    Sint32          difference;
     Sint32          terrainCollision;
     FIXED           speed;
     Sint32          targetCameraYaw;
     WORLD_MAP_VIEW *camera;
     Sint32          yawStep;
     PLAYER_SPR     *playerSprite;
-    ACTOR          *ripple;
-    PLAYER_SPR     *rippleSprite;
+    ACTOR          *puff;
+    PLAYER_SPR     *puffSprite;
     FIELD_STATE    *state;
 
     collision           = 0;
@@ -843,7 +830,7 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
     else
     {
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(toFIXED(8), direction, &pos);
+        syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
         if (DebugMode != 0 && (PerWork.data & KEY_L))
         {
             // FAKEMATCH(dead): direction takes angle, which it already holds
@@ -854,34 +841,36 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
         else
         {
             SET_POSITION(&leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(toFIXED(8), direction + DEGtoANG(30), &leftPos);
+            syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
             SET_POSITION(&rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(toFIXED(8), direction - DEGtoANG(30), &rightPos);
+            syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
             if ((fdWorldMapIsWalkable(actor, &pos) | fdWorldMapIsWalkable(actor, &leftPos)
                  | fdWorldMapIsWalkable(actor, &rightPos))
                 != 0)
             {
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction + DEGtoANG(45);
-                angleOffsets[count++] = direction - DEGtoANG(45);
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE * 3;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction + DEGtoANG(45);
+                headingsToTry[count++] = direction - DEGtoANG(45);
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE * 3;
                 for (angleIndex = 0; angleIndex < count; angleIndex++)
                 {
-                    direction = angleOffsets[angleIndex];
+                    direction = headingsToTry[angleIndex];
                     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(8), direction, &pos);
+                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
                     SET_POSITION(&leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(8), direction + DEGtoANG(30), &leftPos);
+                    syVectorAddPolarOffset(
+                        WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
                     SET_POSITION(&rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(8), direction - DEGtoANG(30), &rightPos);
+                    syVectorAddPolarOffset(
+                        WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
                     if ((fdWorldMapIsWalkable(actor, &pos) | fdWorldMapIsWalkable(actor, &leftPos)
                          | fdWorldMapIsWalkable(actor, &rightPos))
                         == 0)
                     {
                         angle = (Sint16)direction;
-                        goto update_object;
+                        goto record_step;
                     }
                 }
                 collision |= PLAYER_STEP_BLOCKED_BY_MAP;
@@ -889,7 +878,7 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
         }
     }
 
-update_object:
+record_step:
     state = RamHeapSlots->fieldState;
     if (state != NULL)
     {
@@ -909,17 +898,9 @@ update_object:
         actor->velocityX = 0;
         actor->velocityZ = 0;
         if ((collision & PLAYER_STEP_BLOCKED) != 0)
-        {
-            direction  = angle;
-            difference = (Sint16)(direction - actor->facing);
-            if (difference > FIELD_BLOCKED_TURN_MAX)
-                difference = FIELD_BLOCKED_TURN_MAX;
-            if (difference < -FIELD_BLOCKED_TURN_MAX)
-                difference = -FIELD_BLOCKED_TURN_MAX;
-            actor->facing += difference;
-        }
-        actor->wakeTimer = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+            fdTurnToward(actor, angle);
+        actor->sandPuffTimer = 0;
+        actor->userValue     = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -929,8 +910,8 @@ update_object:
         actor->velocityX = 0;
         actor->velocityZ = 0;
         syVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
-        if (actor->wakeTimer != 0)
-            actor->wakeTimer--;
+        if (actor->sandPuffTimer != 0)
+            actor->sandPuffTimer--;
     }
 
     camera          = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -953,27 +934,27 @@ update_object:
         else
             playerSprite->secondLayer->priority = SPRITE_LAYER_NOT_DRAWN;
     }
-    if (actor->wakeTimer == 0 && collision == 0)
+    if (actor->sandPuffTimer == 0 && collision == 0)
     {
-        ripple = fdActorCreate(
+        puff = fdActorCreate(
             SPRITE_SAND_PUFF, actor->x.fixed, actor->y.fixed, actor->z.fixed - toFIXED(2));
-        if (ripple != NULL)
+        if (puff != NULL)
         {
-            ripple->groundHeight = actor->groundHeight;
-            rippleSprite         = ripple->sprite;
-            fdActorStartScript(ripple, ActorWakeScript);
-            ripple->priorityFlags = ACTOR_PRIORITY_OWN_DEPTH;
-            ripple->wakeFrame     = 100;
-            ripple->motionFlags   = 0;
-            if (rippleSprite != NULL)
+            puff->groundHeight = actor->groundHeight;
+            puffSprite         = puff->sprite;
+            fdActorStartScript(puff, ActorSandPuffScript);
+            puff->priorityFlags = ACTOR_PRIORITY_OWN_DEPTH;
+            puff->puffDepth     = 100;
+            puff->motionFlags   = 0;
+            if (puffSprite != NULL)
             {
-                fdSpriteStartAnimation(rippleSprite, SAND_PUFF_ANIMATION_THIN);
-                rippleSprite->flags    = 0;
+                fdSpriteStartAnimation(puffSprite, SAND_PUFF_ANIMATION_THIN);
+                puffSprite->flags    = 0;
                 // DEAD: overwritten by the next line; the ROM keeps its mask and OR.
-                rippleSprite->priority = 2;
-                rippleSprite->priority = 1;
+                puffSprite->priority = 2;
+                puffSprite->priority = 1;
             }
-            actor->wakeTimer = 5;
+            actor->sandPuffTimer = SAND_PUFF_INTERVAL;
         }
     }
     fdSandCheckEndKeys(actor);
@@ -981,6 +962,5 @@ update_object:
     return 1;
 }
 
-#undef STEP_IS_CLEAR
 #undef SET_CLIMB_STEP
 #undef CLIMB_STEP_IS_CLEAR

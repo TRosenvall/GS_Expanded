@@ -1,21 +1,20 @@
 // The World Map's tilt: each line of the screen draws the flat map at its own scale and turn, so
 // the ground seems to stretch away to a horizon. An ARM function, as The Broken Seal's
 // fdWorldMapUpdateAffineLines: its caller copies the function from fdWorldMapUpdateAffineLinesCode
-// (world_map_lines_entry.s) into a heap slot and enters it in Thumb from there, so its stub
-// fdMatrixCallInThumb (world_map_lines_call_thumb.s) travels with it.
+// (field_arm_entries.s) into a heap slot and enters it in Thumb from there, so its stub
+// fdMatrixCallInThumb (field_arm_entries.s) travels with it.
 
 #include "types.h"
 #include "fixed_math.h"
 #include "system/mul_fx.h"
 #include "system/globals.h"
-#include "system/vector3.h"
 #include "field/world_map_affine.h"
 #include "system/asm.h"
 
 // A 16.16 value in the 8.8 fixed point of the affine registers, rounded toward zero, and an 8.8
 // value back in 16.16.
 #define FIXEDtoQ_8_8(value) ((value) / (toFIXED(1) / Q_8_8(1)))
-#define syQ88toFIXED(value) ((value) * (toFIXED(1) / Q_8_8(1)))
+#define Q_8_8toFIXED(value) ((value) * (toFIXED(1) / Q_8_8(1)))
 
 // Calls the Thumb function whose address is in ip with (x, y) from this ARM code and returns its
 // result: here the stub table's arctangent, for the camera's yaw, called from the asm below by
@@ -82,14 +81,13 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             affinePc         = FIXEDtoQ_8_8(syMulFXArm(widthScale, sinYaw));
             line->pc         = affinePc;
             affine->pc       = affinePc;
-            // FAKEMATCH(dead): the projection's centre read through its taken
-            // * address.
+            // FAKEMATCH(dead): the projection's centre read through its taken address.
             centerX          = *&ProjectionWork.centerX;
             // UB: affine coefficients can be negative, and shifting a negative value left is
             // undefined; UBFIX multiplies.
 #if FIX_UNDEFINED_SHIFT
-            horizontalOffset = syQ88toFIXED(horizontalOffset) * centerX;
-            depthOffset      = syQ88toFIXED((Sint16)affinePc) * -centerX;
+            horizontalOffset = Q_8_8toFIXED(horizontalOffset) * centerX;
+            depthOffset      = Q_8_8toFIXED((Sint16)affinePc) * -centerX;
 #else
             horizontalOffset = (horizontalOffset << 8) * centerX;
             depthOffset      = ((Sint16)affinePc << 8) * -centerX;
@@ -137,4 +135,4 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
 }
 
 #undef FIXEDtoQ_8_8
-#undef syQ88toFIXED
+#undef Q_8_8toFIXED

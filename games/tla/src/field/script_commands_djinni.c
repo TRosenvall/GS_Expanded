@@ -302,7 +302,7 @@ void fdDjinnJoinParty(Sint32 actor, Sint32 element, Sint32 djinni)
 // (pendingDjinni from DJINNI_BATTLE_SCRIPT_FIRST, one for each Djinni, FLAG_KEEP_PARTY_POSITION
 // set, the battle over) the scene's actor placed for that Djinni (condition = its flag) goes back
 // to its placement's position, or 32 pixels north of the leader when the script has DJINN_NO_HOP
-// set, and stands. fdModeRun calls it as it rebuilds the scene, only while a script is still
+// set, and stands. fdEngineRun calls it as it rebuilds the scene, only while a script is still
 // pending after fdDjinnResolvePending's first call, that is after a won battle; the second call
 // then makes this actor join the party.
 void fdDjinnRestoreActorAfterBattle(void)
@@ -319,7 +319,7 @@ void fdDjinnRestoreActorAfterBattle(void)
         flags  = scene & DJINN_NO_HOP;
         scene &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
         if (scene - DJINNI_BATTLE_SCRIPT_FIRST <= ELEMENT_COUNT * DJINN_PER_ELEMENT
-            && party->modeResult > 0)
+            && party->engineResult > 0)
         {
             Sint32 *leaderId;
 
@@ -357,7 +357,7 @@ void fdDjinnRestoreActorAfterBattle(void)
     }
 }
 
-// Settles a pending Djinni battle as a scene loads, from the battle's result in modeResult (the
+// Settles a pending Djinni battle as a scene loads, from the battle's result in engineResult (the
 // enemies defeated, BATTLE_OUTCOME_FLED when the party fled, -1 when it lost), as The Broken
 // Seal's; a mimic chest's script (CONDITION_FLAG_SET) falls through to the clear.
 void fdDjinnResolvePending(Sint32 shown)
@@ -375,7 +375,7 @@ void fdDjinnResolvePending(Sint32 shown)
             if (flag < DJINNI_BATTLE_SCRIPT_FIRST
                 || flag > DJINNI_BATTLE_SCRIPT_FIRST + ELEMENT_COUNT * DJINN_PER_ELEMENT)
                 return;
-            if (state->modeResult > 0 && state->modeResult != BATTLE_OUTCOME_FLED)
+            if (state->engineResult > 0 && state->engineResult != BATTLE_OUTCOME_FLED)
                 return;
             syGameFlagSet(flag - (DJINNI_BATTLE_SCRIPT_FIRST - FLAG_DJINN_HIDING_FIRST));
             *pending = kind;
@@ -383,7 +383,7 @@ void fdDjinnResolvePending(Sint32 shown)
         }
         else if (kind == CONDITION_FLAG_SET)
         {
-            if (state->modeResult > 0 && state->modeResult != BATTLE_OUTCOME_FLED)
+            if (state->engineResult > 0 && state->engineResult != BATTLE_OUTCOME_FLED)
                 syGameFlagSet(flag);
         }
         else
@@ -396,7 +396,7 @@ void fdDjinnResolvePending(Sint32 shown)
             && flag <= DJINNI_BATTLE_SCRIPT_FIRST + ELEMENT_COUNT * DJINN_PER_ELEMENT)
         {
             flag &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
-            if (state->modeResult > 0)
+            if (state->engineResult > 0)
             {
                 Sint32 djinn   = flag - DJINNI_BATTLE_SCRIPT_FIRST;
                 Sint32 element = djinn / DJINN_PER_ELEMENT;
@@ -455,7 +455,7 @@ void fdEffectReleaseSlots(void)
     {
         slot = &scene->particles[i];
         if (slot->active != 0)
-            fdEffectClearOwnedSlot(slot);
+            fdParticleFree(slot);
     }
     syHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
     sySynch(1);
@@ -523,7 +523,7 @@ void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle)
     }
     else if (particle->state == DJINNI_LIGHT_DONE)
     {
-        fdEffectClearOwnedSlot(particle);
+        fdParticleFree(particle);
     }
     pos.x = particle->originX;
     pos.z = particle->originZ;

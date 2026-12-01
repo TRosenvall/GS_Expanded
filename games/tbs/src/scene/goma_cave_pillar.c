@@ -75,8 +75,7 @@ typedef enum GOMA_CAVE_PILLAR_ACTOR_ID
     //
     // It is a crate drawn solid black (SPRITE_COLOR_BLACK) and translucent at sprite priority 2,
     // behind the floor, and ahead of the stump in the sprite list. So where it covers the stump the
-    // player sees the floor. Moved away in a render of the fall, the stump shows over the floor
-    // instead.
+    // player sees the floor.
     //
     // It waits in the room's corner until the stump teeters at the edge, and goes back there once
     // the stump has fallen.
@@ -102,7 +101,15 @@ enum
     METATILE_BEHAVIOR_GOMA_CAVE_JUMP_TO_PILLAR = 20
 };
 
-// The cue the man's timer raises once Forge has joined the party (scGomaCavePillarWatchForgeJoin).
+// The chest with the Lucky Medal, on the ledge east of the west pillar: the map's second treasure
+// spot.
+enum
+{
+    TREASURE_SPOT_GOMA_CAVE_LUCKY_MEDAL = TREASURE_SPOT_FIRST_ID + 1
+};
+
+// The cue the man's scriptParameter raises once Forge has joined the party
+// (scGomaCavePillarWatchForgeJoin).
 typedef enum GOMA_CAVE_PILLAR_RAISED_CUE
 {
     RAISED_FORGE_JOINED = 99
@@ -123,8 +130,8 @@ static void scGomaCavePillarFightForge(void)
 static void scGomaCavePillarUpdateFragment(ACTOR *fragment)
 {
     // scGomaCavePillarSpawnFragment keeps the two rates in speedLimit and acceleration, and the
-    // plane in userValue.
-    Sint16 plane = fragment->userValue;
+    // plane in footprintSide.
+    Sint16 plane = fragment->footprintSide;
 
     switch (plane)
     {
@@ -177,20 +184,20 @@ static void scGomaCavePillarSpawnFragment(
 
     leader   = fdActorGet(ACTOR_PARTY_LEADER);
     table    = GomaCavePillarFragmentScripts;
-    fragment = syFieldActorCreate(SPRITE_DUST_PUFF, x, y, z);
+    fragment = scFieldActorCreate(SPRITE_DUST_PUFF, x, y, z);
     if (fragment == NULL)
         return;
     sprite = fragment->sprite;
     fdActorSelectAnimation(fragment, FRAGMENT_KIND(style + 1));
     fdActorStartScript(fragment, table.script[FRAGMENT_KIND(style)]);
     fdActorSetSpriteColor(fragment, FRAGMENT_COLOR(style));
-    fragment->motionFlags  = 0;
-    sprite->flags          = 0;
-    fragment->update       = scGomaCavePillarUpdateFragment;
-    fragment->speedLimit   = firstRate;
-    fragment->acceleration = secondRate;
-    fragment->userValue    = place;
-    priority               = FRAGMENT_PRIORITY(place);
+    fragment->motionFlags   = 0;
+    sprite->flags           = 0;
+    fragment->update        = scGomaCavePillarUpdateFragment;
+    fragment->speedLimit    = firstRate;
+    fragment->acceleration  = secondRate;
+    fragment->footprintSide = place;
+    priority                = FRAGMENT_PRIORITY(place);
     switch (priority)
     {
         case 0: sprite->image.priority = leader->sprite->image.priority; break;
@@ -261,12 +268,12 @@ static inline void scGomaCavePillarDropStumpFragment(void)
     FIXED  fixedX;
     FIXED  fixedZ;
     ACTOR *heightSrc;
-    ACTOR *xSrc;
+    ACTOR *stump;
     Sint32 randomX, style, speedBand, fallingSpeed;
 
-    xSrc          = fdActorGet(ACTOR_STUMP);
+    stump         = fdActorGet(ACTOR_STUMP);
     randomX       = syRandomNext();
-    fixedX        = xSrc->x.fixed;
+    fixedX        = stump->x.fixed;
     fixedX       += toFIXED((Uint32)randomX * 12 >> 16);
     heightSrc     = fdActorGetById(ACTOR_STUMP);
     fixedZ        = fdActorGet(ACTOR_STUMP)->z.fixed;
@@ -299,7 +306,7 @@ Sint32      GomaCavePillarWitnessTicks;
 // of the pond room below (FLAG_GOMA_CAVE_STUMP_FELL).
 //
 // Short of the edge, Move pushes it a step and the script has nothing to do. A black crate
-// (`ACTOR_MASK_FOR_STUMP`) is moved in front of the edge while it falls, so the stump seems to drop
+// (ACTOR_MASK_FOR_STUMP) is moved in front of the edge while it falls, so the stump seems to drop
 // behind the floor.
 static void scGomaCavePillarPushStumpOver(void)
 {
@@ -352,7 +359,8 @@ static void scGomaCavePillarPushStumpOver(void)
         scGomaCavePillarSpawnFragment(
             fixedX, heightSrc->y.fixed, fixedZ, 0, fallingSpeed, style, PLANE_XY);
         fdScriptWait(20);
-        // It lands below; the shake dies down before the map grid metatiles change.
+        // It lands below. Once the shake has died down, the squares either side of the narrow gap
+        // at metatile (22, 12) become ones Isaac jumps across it from.
         sySoundPlay(SE_CAST);
         fdMapGridSetShake(5, 5, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -465,7 +473,7 @@ static void scGomaCavePillarJumpGapWest(void)
     target.x         = fdActorGet(ACTOR_PARTY_LEADER)->x.fixed - toFIXED(32);
     target.y         = fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
     target.z         = fdActorGet(ACTOR_PARTY_LEADER)->z.fixed;
-    if (syFieldActorCheckMovementCollision(leader, &target) == 0)
+    if (scFieldActorCheckMovementCollision(leader, &target) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -494,15 +502,15 @@ const CUE *scGetCues(void)
 }
 
 // Back from a won battle with Forge, the man who fought it winces, fidgets and shakes his head
-// while the Djinni joins the party, then raises `RAISED_FORGE_JOINED`.
+// while the Djinni joins the party, then raises RAISED_FORGE_JOINED.
 static void scGomaCavePillarWatchForgeJoin(void)
 {
     FIELD_STATE *state;
-    Sint32       frame;
+    Sint32       ticks;
 
     state = FieldStateWork;
-    frame = ++GomaCavePillarWitnessTicks;
-    switch (frame)
+    ticks = ++GomaCavePillarWitnessTicks;
+    switch (ticks)
     {
         case 60:
             fdActorFaceDirection(ACTOR_WITNESS, FACING_SOUTHEAST, 0);
@@ -562,8 +570,8 @@ Sint32 scInit(void)
     {
         scGomaCavePillarCopyWestPillarMetatiles(18);
     }
-    // The metatiles scGomaCavePillarPushStumpOver copies as it sets the flag, copied again on each
-    // arrival.
+    // With the stump gone, the narrow gap at metatile (22, 12) can be jumped across, as
+    // scGomaCavePillarPushStumpOver left it.
     if (gmFlagGet(FLAG_GOMA_CAVE_STUMP_FELL) != 0)
     {
         fdActorSetPos(ACTOR_STUMP, 0, 0);
@@ -575,10 +583,11 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.entrance == GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_EAST
             || MainRoutineStateWork.entrance == GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_EAST)
         {
-            // On layer 2, and a 65,536th of a pixel below the ground of its socket, where it stays
-            // (render probe scene GomaCavePillar --entrance 2: y -0.0000153), too little to see.
-            // XXX: what the drop changes, if anything; a probe of this arrival without this one
-            // line would settle it, and the recorder can skip only a whole function.
+            // Its top becomes a stepping stone between the ledges: it goes on layer 2, drawn under
+            // Isaac's feet, a 65,536th of a pixel below the ground of its socket. The drop shows
+            // nothing: the pillar looks as it does when the party comes in on the west side.
+            // XXX (no evidence): whether the drop changes how Isaac crosses its top; only a build
+            // without it would show that.
             fdActorGet(ACTOR_EAST_PILLAR)->layer = 2;
             fdActorGet(ACTOR_EAST_PILLAR)->y.fixed--;
             fdActorGet(ACTOR_EAST_PILLAR)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -641,53 +650,89 @@ Sint32 GomaCavePillarFragmentScriptLong[] = {
 
 SCENE_ENTRANCE GomaCavePillarEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_WEST, CONDITION_ALWAYS, 88, 0, 184, FACING_SOUTH, 0, 8, 8, 728, 504, 0 },
-    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_EAST, CONDITION_ALWAYS, 584, 0, 184, FACING_SOUTH, 0, 8, 8, 728, 504, 0 },
-    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_EAST, CONDITION_ALWAYS, 520, 0, 232, FACING_SOUTH, 0, 8, 8, 728, 504, 0 },
-    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_WEST, CONDITION_ALWAYS, 232, 0, 184, FACING_SOUTH, 0, 8, 8, 728, 504, 0 },
-    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_SOUTH, CONDITION_ALWAYS, 536, 0, 408, FACING_SOUTH, 0, 8, 8, 728, 504, 0 },
+    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_WEST, CONDITION_ALWAYS, 88, 0, 184, FACING_SOUTH,
+        0, 8, 8, 728, 504, 0 },
+    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_EAST, CONDITION_ALWAYS, 584, 0, 184, FACING_SOUTH,
+        0, 8, 8, 728, 504, 0 },
+    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_EAST, CONDITION_ALWAYS, 520, 0, 232, FACING_SOUTH,
+        0, 8, 8, 728, 504, 0 },
+    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_WEST, CONDITION_ALWAYS, 232, 0, 184, FACING_SOUTH,
+        0, 8, 8, 728, 504, 0 },
+    { GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_SOUTH, CONDITION_ALWAYS, 536, 0, 408, FACING_SOUTH,
+        0, 8, 8, 728, 504, 0 },
     { ENTRANCE_STUMP_FALL, CONDITION_ALWAYS, 376, 0, 200, FACING_SOUTH, 0, 8, 8, 728, 504, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 GomaCavePillarExits[] = {
     SCENE_EXITS(GomaCavePillar),
-    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_STREAM_WEST, GomaCaveStream, GOMA_CAVE_STREAM_FROM_GOMA_CAVE_PILLAR_WEST),
-    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_WEST, GomaCavePond, GOMA_CAVE_POND_FROM_GOMA_CAVE_PILLAR_WEST),
-    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_SOUTH, GomaCavePond, GOMA_CAVE_POND_FROM_GOMA_CAVE_PILLAR_SOUTH),
-    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_EAST, GomaCavePond, GOMA_CAVE_POND_FROM_GOMA_CAVE_PILLAR_EAST),
-    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_STREAM_EAST, GomaCaveStream, GOMA_CAVE_STREAM_FROM_GOMA_CAVE_PILLAR_EAST),
+    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_STREAM_WEST,
+               GomaCaveStream,
+               GOMA_CAVE_STREAM_FROM_GOMA_CAVE_PILLAR_WEST),
+    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_WEST,
+               GomaCavePond,
+               GOMA_CAVE_POND_FROM_GOMA_CAVE_PILLAR_WEST),
+    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_SOUTH,
+               GomaCavePond,
+               GOMA_CAVE_POND_FROM_GOMA_CAVE_PILLAR_SOUTH),
+    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_EAST,
+               GomaCavePond,
+               GOMA_CAVE_POND_FROM_GOMA_CAVE_PILLAR_EAST),
+    SCENE_EXIT(GOMA_CAVE_PILLAR_TO_GOMA_CAVE_STREAM_EAST,
+               GomaCaveStream,
+               GOMA_CAVE_STREAM_FROM_GOMA_CAVE_PILLAR_EAST),
     SCENE_EXITS_END,
 };
 
 ACTOR_PLACE GomaCavePillarActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 104, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 384, 0, 192, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 584, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_CRATE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_FORGE), MOVEMENT_TYPE_STAND, 664, 0, 216, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_ORANGE, FLAG_GOMA_CAVE_WITNESS_LEFT, MOVEMENT_TYPE_STAND, 628, 0, 184, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        328, 0, 104, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        384, 0, 192, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        584, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_CRATE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_FORGE), MOVEMENT_TYPE_STAND,
+        664, 0, 216, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_ORANGE, FLAG_GOMA_CAVE_WITNESS_LEFT, MOVEMENT_TYPE_STAND,
+        628, 0, 184, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 CUE GomaCavePillarCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5, CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_STREAM_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_SOUTH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 8, CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_EAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_STREAM_EAST },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, ACTOR_EAST_PILLAR, FLAG_GOMA_CAVE_EAST_PILLAR_IN_PLACE, SCRIPT_REF(scGomaCavePillarPushEastPillar) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_GOMA_CAVE_JUMP_TO_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scGomaCavePillarJumpGapWest) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5,
+        CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_STREAM_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6,
+        CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7,
+        CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_SOUTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 8,
+        CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_POND_EAST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9,
+        CONDITION_ALWAYS, GOMA_CAVE_PILLAR_TO_GOMA_CAVE_STREAM_EAST },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, ACTOR_EAST_PILLAR,
+        FLAG_GOMA_CAVE_EAST_PILLAR_IN_PLACE, SCRIPT_REF(scGomaCavePillarPushEastPillar) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_GOMA_CAVE_JUMP_TO_PILLAR,
+        CONDITION_ALWAYS, SCRIPT_REF(scGomaCavePillarJumpGapWest) },
     { CUE_TALK, ACTOR_FORGE, CONDITION_ALWAYS, SCRIPT_REF(scGomaCavePillarFightForge) },
-    { CUE_TALK, ACTOR_WITNESS, FLAG_DJINNI_HIDING(DJINNI_FORGE), MSGNO(MsgVaultDidYouSeeSomethingStrangeOver) },
+    { CUE_TALK, ACTOR_WITNESS,
+        FLAG_DJINNI_HIDING(DJINNI_FORGE), MSGNO(MsgVaultDidYouSeeSomethingStrangeOver) },
     { CUE_TALK, ACTOR_WITNESS, CONDITION_ALWAYS, MSGNO(MsgVaultHmmmItMustBeHidingSomewhere) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WITNESS, FLAG_DJINNI_HIDING(DJINNI_FORGE), MSGNO(MsgVaultItJustWhackedMeInThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WITNESS, CONDITION_ALWAYS, MSGNO(MsgVaultIKnowitsKindItllBeBack) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scGomaCavePillarMoveWestPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP, FLAG_GOMA_CAVE_STUMP_FELL, SCRIPT_REF(scGomaCavePillarPushStumpOver) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_PILLAR, FLAG_GOMA_CAVE_EAST_PILLAR_IN_PLACE, SCRIPT_REF(scGomaCavePillarMoveEastPillar) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 101, FLAG_GOMA_CAVE_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { CUE_RAISED, RAISED_FORGE_JOINED, CONDITION_ALWAYS, SCRIPT_REF(scGomaCavePillarWitnessCheersForgeCaught) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WITNESS,
+        FLAG_DJINNI_HIDING(DJINNI_FORGE), MSGNO(MsgVaultItJustWhackedMeInThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WITNESS,
+        CONDITION_ALWAYS, MSGNO(MsgVaultIKnowitsKindItllBeBack) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_PILLAR,
+        CONDITION_ALWAYS, SCRIPT_REF(scGomaCavePillarMoveWestPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP,
+        FLAG_GOMA_CAVE_STUMP_FELL, SCRIPT_REF(scGomaCavePillarPushStumpOver) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_PILLAR,
+        FLAG_GOMA_CAVE_EAST_PILLAR_IN_PLACE, SCRIPT_REF(scGomaCavePillarMoveEastPillar) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_GOMA_CAVE_LUCKY_MEDAL,
+        FLAG_GOMA_CAVE_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { CUE_RAISED, RAISED_FORGE_JOINED,
+        CONDITION_ALWAYS, SCRIPT_REF(scGomaCavePillarWitnessCheersForgeCaught) },
     { CUE_TABLE_END },
 };
 // clang-format on

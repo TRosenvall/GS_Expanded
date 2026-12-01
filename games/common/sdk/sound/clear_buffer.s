@@ -1,56 +1,59 @@
 @ MPlayMain and ply_note here are weak names. The Broken Seal's driver runs
 @ them from here. The Lost Age links its own pair from its mplay_main.s,
 @ which take the names, and keeps these bytes in the cartridge unreferenced.
+@ The functions are MusicPlayer2000's, checked against pret's public m4a_1.s, and the names are
+@ pret's; pret leaves ld_r3_tp_adr_i's second entry, ld_r3_tp_adr_i_r2 (ply_port enters it with
+@ the address already in r2), unnamed. ChnVolSetAsm reads the channel in r4 and the track in r5
+@ without an argument move or save.
+@ RealClearChain, ply_pend, clear_modM and ld_r3_tp_adr_i_unchecked are C (real_clear_chain.c,
+@ ply_pend.c, modulation_helpers.c): the link places them after SoundMainBTM, ply_patt and
+@ ply_endtie, and the functions after each follow from the sections .text.ply_fine,
+@ .text.ply_rept and .text.ply_lfos.
 @ Why SoundMainBTM is assembly:
-@ Four stmia r0! of zero registers have no paired load/copy; r4 is saved
-@ through ip.
-@ Why RealClearChain to ply_fine are assembly:
-@ Assembly of the SDK's MusicPlayer2000 library (public pret m4a_1.s:
-@ RealClearChain, with ply_fine after it). Credited as the SDK's library
-@ code, not on a handwritten-instruction claim: both functions are ordinary
-@ Thumb, and neither carries an instruction-level tell.
-@ Why MPlayJumpTableCopy to ply_port are assembly:
-@ Assembly of the SDK's MusicPlayer2000 library (public pret m4a_1.s:
-@ ply_pend and the ply_ commands around it). ply_pend is ordinary Thumb,
-@ credited as the SDK's library code, not on a handwritten-instruction claim.
-@ Its neighbours in this file do carry instruction-level tells:
-@ MPlayJumpTableCopy and the setter entries keep the return address with
-@ mov ip, lr across a bl and return with bx ip, never saving lr;
-@ ldrb_r3_r2 falls through into chk_adr_r2, which returns the decoded byte in
-@ r3 and preserves r0 with push {r0} / pop {r0}. The names are pret's; pret
-@ leaves ld_r3_tp_adr_i's second entry, ld_r3_tp_adr_i_r2 (ply_port enters it
-@ with the address already in r2), unnamed.
-@ Why m4aSoundVSync to call_r3 are assembly:
-@ DMA timer branches on carry from lsls; the dispatcher of MPlayMain in the
-@ SDK's sound library and the call-via-r3 entry share the complete
-@ MusicPlayer2000 assembly file.
+@ Line 67, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
+@ Why ply_fine is assembly:
+@ Line 88, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Why MPlayJumpTableCopy is assembly:
+@ Line 119, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Why ldrb_r3_r2 is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into chk_adr_r2.
+@ Why chk_adr_r2 is assembly:
+@ Line 129, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
+@ function's arguments.
+@ Why ld_r3_tp_adr_i is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into
+@ ld_r3_tp_adr_i_r2.
+@ Why ld_r3_tp_adr_i_r2 is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it jumps to chk_adr_r2.
+@ Why ply_goto is assembly:
+@ Not shown to be assembly; C still to be written.
+@ Why ply_patt is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it jumps to ply_goto and
+@ ply_fine.
+@ Why ply_rept is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it enters ply_goto midway.
+@ Why ply_prio to ply_port are assembly:
+@ Each returns with bx ip (lines 235, 249, 261, 286, 299, 313, 326, 338, 347,
+@ 364, 377 and 390): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Why m4aSoundVSync is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it shares a pool word with
+@ MPlayMain.
+@ Why MPlayMain is assembly:
+@ Line 490, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Why call_r3 is assembly:
+@ Not shown to be assembly; C still to be written.
 @ Why TrackStop is assembly:
-@ MusicPlayer2000 TrackStop, checked against pret's public
-@ m4a_1.s. This ordinary Thumb function is assembly of the SDK's sound
-@ library, not claimed handwritten game code.
+@ Line 785, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ChnVolSetAsm is assembly:
-@ Caller supplies the channel in r4 and track in r5; the function reads them
-@ without an argument move or save. Equivalent MusicPlayer2000
-@ ChnVolSetAsm is public in pret m4a_1.s.
+@ Not shown to be assembly; C still to be written.
 @ Why ply_note is assembly:
-@ MusicPlayer2000 ply_note, checked against pret's public m4a_1.s.
-@ The stack frame and r8-r11 save/restore match the SDK's sound library; this
-@ is the SDK's code rather than a handwritten game-code assertion.
+@ Line 894, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_endtie is assembly:
-@ push saves r4/r5 without lr; ply_endtie of the SDK's MusicPlayer2000
-@ library.
-@ Why clear_modM is assembly:
-@ Assembly of the SDK's MusicPlayer2000 library (public pret m4a_1.s:
-@ clear_modM). Credited as the SDK's library code, not on a
-@ handwritten-instruction claim: the function is ordinary Thumb, and it is
-@ the only one in this file.
-@ Why ld_r3_tp_adr_i_unchecked is assembly:
-@ MusicPlayer2000's ld_r3_tp_adr_i_unchecked takes track in r1 and returns
-@ the decoded byte in r3 while updating r2/r3, rather than a standard r0
-@ return.
-@ Why ply_lfos to ply_mod are assembly:
-@ Both nested-call entries return through ip saved from lr rather than a
-@ procedure-standard return.
+@ Line 1151, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Why ply_lfos and ply_mod are assembly:
+@ Each returns with bx ip (lines 1181 and 1194): alchemy-gcc and old_agbcc bx only to lr or
+@ r0-r3.
+	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb
 	.global SoundMainBTM
@@ -67,34 +70,10 @@ SoundMainBTM:
 	stmia	r0!, {r1, r2, r3, r4}
 	mov	r4, ip
 	bx	lr
-AlchemyUncreditedClearBuffer1:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer1:
-.syntax unified
+
+	.section .text.ply_fine,"ax",%progbits
 	.thumb
-	.global RealClearChain
-	.thumb_func
-RealClearChain:
-	ldr	r3, [r0, #44]
-	cmp	r3, #0
-	beq.n	.Ldetach_done
-	ldr	r1, [r0, #52]
-	ldr	r2, [r0, #48]
-	cmp	r2, #0
-	beq.n	.Ldetach_head
-	str	r1, [r2, #52]
-	b.n	.Ldetach_next
-.Ldetach_head:
-	str	r1, [r3, #32]
-.Ldetach_next:
-	cmp	r1, #0
-	beq.n	.Ldetach_clear
-	str	r2, [r1, #48]
-.Ldetach_clear:
-	movs	r1, #0
-	str	r1, [r0, #44]
-.Ldetach_done:
-	bx	lr
 	.global ply_fine
 	.thumb_func
 ply_fine:
@@ -123,11 +102,7 @@ ply_fine:
 	pop	{r4, r5}
 	pop	{r0}
 	bx	r0
-AlchemyUncreditedClearBuffer2:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer2:
-.syntax unified
-	.thumb
 	.global MPlayJumpTableCopy
 	.thumb_func
 MPlayJumpTableCopy:
@@ -142,13 +117,11 @@ MPlayJumpTableCopy:
 	subs	r1, #1
 	bgt.n	.Lload_entry
 	bx	ip
-AlchemyUncreditedClearBuffer3:
 	.2byte 0
 
 	.global ldrb_r3_r2
 	.thumb_func
 ldrb_r3_r2:
-AlchemyUncreditedEndClearBuffer3:
 	ldrb	r3, [r2, #0]
 	.global chk_adr_r2
 	.thumb_func
@@ -181,13 +154,11 @@ ld_r3_tp_adr_i_r2:
 	str	r3, [r1, #64]
 	ldrb	r3, [r2, #0]
 	b.n	chk_adr_r2
-AlchemyUncreditedClearBuffer4:
 	.2byte 0
 
 .global ply_goto
 	.thumb_func
 ply_goto:
-AlchemyUncreditedEndClearBuffer4:
 	push	{lr}
 .Lgoto_jump:
 	ldr	r2, [r1, #64]
@@ -222,25 +193,10 @@ ply_patt:
 	b.n	ply_goto
 .Lpattern_full:
 	b.n	ply_fine
-AlchemyUncreditedClearBuffer5:
 	.2byte 0
 
-.global ply_pend
-	.thumb_func
-ply_pend:
-AlchemyUncreditedEndClearBuffer5:
-	ldrb	r2, [r1, #2]
-	cmp	r2, #0
-	beq.n	.Lpattern_return
-	subs	r2, #1
-	strb	r2, [r1, #2]
-	lsls	r2, r2, #2
-	adds	r3, r1, r2
-	ldr	r2, [r3, #68]
-	str	r2, [r1, #64]
-.Lpattern_return:
-	bx	lr
-
+	.section .text.ply_rept,"ax",%progbits
+	.thumb
 	.global ply_rept
 	.thumb_func
 ply_rept:
@@ -268,24 +224,20 @@ ply_rept:
 	str	r2, [r1, #64]
 	pop	{r0}
 	bx	r0
-AlchemyUncreditedClearBuffer6:
 	.2byte 0
 
 .global ply_prio
 	.thumb_func
 ply_prio:
-AlchemyUncreditedEndClearBuffer6:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	strb	r3, [r1, #29]
 	bx	ip
 
-AlchemyUncreditedClearBuffer7:
 	.balign 4, 0
 .global ply_tempo
 	.thumb_func
 ply_tempo:
-AlchemyUncreditedEndClearBuffer7:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	lsls	r3, r3, #1
@@ -308,12 +260,10 @@ ply_keysh:
 	strb	r3, [r1, #0]
 	bx	ip
 
-AlchemyUncreditedClearBuffer8:
 	.balign 4, 0
 .global ply_voice
 	.thumb_func
 ply_voice:
-AlchemyUncreditedEndClearBuffer8:
 	mov	ip, lr
 	ldr	r2, [r1, #64]
 	ldrb	r3, [r2, #0]
@@ -335,12 +285,10 @@ AlchemyUncreditedEndClearBuffer8:
 	str	r3, [r1, #44]
 	bx	ip
 
-AlchemyUncreditedClearBuffer9:
 	.balign 4, 0
 .global ply_vol
 	.thumb_func
 ply_vol:
-AlchemyUncreditedEndClearBuffer9:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	strb	r3, [r1, #18]
@@ -350,12 +298,10 @@ AlchemyUncreditedEndClearBuffer9:
 	strb	r3, [r1, #0]
 	bx	ip
 
-AlchemyUncreditedClearBuffer10:
 	.balign 4, 0
 .global ply_pan
 	.thumb_func
 ply_pan:
-AlchemyUncreditedEndClearBuffer10:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	subs	r3, #64
@@ -391,23 +337,19 @@ ply_bendr:
 	strb	r3, [r1, #0]
 	bx	ip
 
-AlchemyUncreditedClearBuffer11:
 	.balign 4, 0
 .global ply_lfodl
 	.thumb_func
 ply_lfodl:
-AlchemyUncreditedEndClearBuffer11:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	strb	r3, [r1, #27]
 	bx	ip
 
-AlchemyUncreditedClearBuffer12:
 	.balign 4, 0
 .global ply_modt
 	.thumb_func
 ply_modt:
-AlchemyUncreditedEndClearBuffer12:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	ldrb	r0, [r1, #24]
@@ -441,20 +383,19 @@ ply_port:
 	ldr	r2, [r1, #64]
 	ldrb	r3, [r2, #0]
 	adds	r2, #1
-	ldr	r0, [pc, #8]
+	ldr	r0, .Lport_io_base
 	adds	r0, r0, r3
 	bl	ld_r3_tp_adr_i_r2
 	strb	r3, [r0, #0]
 	bx	ip
+.Lport_io_base:
 	.4byte 0x04000060
-.syntax unified
-	.thumb
 	.global m4aSoundVSync
 	.thumb_func
 m4aSoundVSync:
-	ldr r0, [pc, #680]
+	ldr r0, .Lmplay_sound_info
 	ldr r0, [r0, #0]
-	ldr r2, [pc, #680]
+	ldr r2, .Lmplay_ident
 	ldr r3, [r0, #0]
 	subs r3, r3, r2
 	cmp r3, #1
@@ -465,17 +406,17 @@ m4aSoundVSync:
 	bgt .Ltimer_done
 	ldrb r1, [r0, #11]
 	strb r1, [r0, #4]
-	ldr r2, [pc, #40]
+	ldr r2, .Lvsync_dma_base
 	ldr r1, [r2, #8]
 	lsls r1, r1, #7
 	bcc .Ltimer_second
-	ldr r1, [pc, #36]
+	ldr r1, .Lvsync_dma_stop
 	str r1, [r2, #8]
 .Ltimer_second:
 	ldr r1, [r2, #20]
 	lsls r1, r1, #7
 	bcc .Ltimer_restart
-	ldr r1, [pc, #24]
+	ldr r1, .Lvsync_dma_stop
 	str r1, [r2, #20]
 .Ltimer_restart:
 	movs r1, #4
@@ -488,19 +429,15 @@ m4aSoundVSync:
 	strh r1, [r2, #22]
 .Ltimer_done:
 	bx lr
-AlchemyUncreditedClearBuffer13:
 	.balign 4, 0
-	.global m4aSoundVSync_Pool
-m4aSoundVSync_Pool:
-AlchemyUncreditedEndClearBuffer13:
+.Lvsync_dma_base:
 	.4byte 0x040000bc
+.Lvsync_dma_stop:
 	.4byte 0x84400004
-.syntax unified
-	.thumb
 	.weak MPlayMain
 	.thumb_func
 MPlayMain:
-	ldr	r2, [pc, #608]
+	ldr	r2, .Lmplay_ident
 	ldr	r3, [r0, #52]
 	cmp	r2, r3
 	beq.n	.Lident_matches
@@ -528,7 +465,7 @@ MPlayMain:
 	bge.n	.L2
 	b.n	.L3
 .L2:
-	ldr	r0, [pc, #552]
+	ldr	r0, .Lmplay_sound_info
 	ldr	r0, [r0, #0]
 	mov	r8, r0
 	adds	r0, r7, #0
@@ -643,7 +580,7 @@ MPlayMain:
 	beq.n	.L17
 	b.n	.L12
 .L16:
-	ldr	r0, [pc, #336]
+	ldr	r0, .Lmplay_clock_table
 	subs	r1, #128
 	adds	r1, r1, r0
 	ldrb	r0, [r1, #0]
@@ -819,7 +756,7 @@ MPlayMain:
 	adds	r5, r5, r0
 	bgt.n	.L37
 .L3:
-	ldr	r0, [pc, #24]
+	ldr	r0, .Lmplay_ident
 	str	r0, [r7, #52]
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
 	mov	r8, r0
@@ -831,14 +768,13 @@ MPlayMain:
 	.global call_r3
 call_r3:
 	bx	r3
-AlchemyUncreditedClearBuffer14:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer14:
+.Lmplay_clock_table:
 	.4byte ClockTable
-	.4byte 0x03007ff0
-	.4byte 0x68736d53
-.syntax unified
-	.thumb
+.Lmplay_sound_info:
+	.4byte SOUND_INFO_PTR
+.Lmplay_ident:
+	.4byte ID_NUMBER
 	.global TrackStop
 	.thumb_func
 TrackStop:
@@ -860,7 +796,7 @@ TrackStop:
 	movs	r3, #7
 	ands	r0, r3
 	beq.n	.Lstop_note_off
-	ldr	r3, [pc, #28]
+	ldr	r3, .Lstop_sound_info
 	ldr	r3, [r3, #0]
 	ldr	r3, [r3, #44]
 	bl	call_r3
@@ -877,12 +813,9 @@ TrackStop:
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-AlchemyUncreditedClearBuffer15:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer15:
-	.4byte	0x03007ff0
-.syntax unified
-	.thumb
+.Lstop_sound_info:
+	.4byte	SOUND_INFO_PTR
 	.global ChnVolSetAsm
 	.thumb_func
 ChnVolSetAsm:
@@ -912,8 +845,6 @@ ChnVolSetAsm:
 .L_tail1:
 	strb	r0, [r4, #3]
 	bx	lr
-.syntax unified
-	.thumb
 	.weak ply_note
 	.thumb_func
 ply_note:
@@ -926,10 +857,10 @@ ply_note:
 	sub	sp, #24
 	str	r1, [sp, #0]
 	adds	r5, r2, #0
-	ldr	r1, [pc, #484]
+	ldr	r1, .Lnote_sound_info
 	ldr	r1, [r1, #0]
 	str	r1, [sp, #4]
-	ldr	r1, [pc, #480]
+	ldr	r1, .Lnote_clock_table
 	adds	r0, r0, r1
 	ldrb	r0, [r0, #0]
 	strb	r0, [r5, #4]
@@ -1190,13 +1121,11 @@ ply_note:
 	mov	fp, r3
 	pop	{r0}
 	bx	r0
-AlchemyUncreditedClearBuffer16:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer16:
-	.4byte	0x03007ff0
+.Lnote_sound_info:
+	.4byte	SOUND_INFO_PTR
+.Lnote_clock_table:
 	.4byte	ClockTable
-.syntax unified
-	.thumb
 	.global ply_endtie
 	.thumb_func
 ply_endtie:
@@ -1237,45 +1166,8 @@ ply_endtie:
 .Lrelease_done:
 	pop	{r4, r5}
 	bx	lr
-.syntax unified
+	.section .text.ply_lfos,"ax",%progbits
 	.thumb
-	.global clear_modM
-	.thumb_func
-clear_modM:
-	movs	r2, #0
-	strb	r2, [r1, #22]
-	strb	r2, [r1, #26]
-	ldrb	r2, [r1, #24]
-	cmp	r2, #0
-	bne.n	.Lclear_mod_volume
-	movs	r2, #12
-	b.n	.Lclear_mod_flags
-.Lclear_mod_volume:
-	movs	r2, #3
-.Lclear_mod_flags:
-	ldrb	r3, [r1, #0]
-	orrs	r3, r2
-	strb	r3, [r1, #0]
-	bx	lr
-AlchemyUncreditedClearBuffer17:
-	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer17:
-.syntax unified
-	.section .text.command_byte_reader,"ax",%progbits
-	.thumb
-
-.global ld_r3_tp_adr_i_unchecked
-.thumb_func
-ld_r3_tp_adr_i_unchecked:
-	ldr	r2, [r1, #64]
-	adds	r3, r2, #1
-	str	r3, [r1, #64]
-	ldrb	r3, [r2, #0]
-	bx	lr
-.syntax unified
-	.section .text.command_byte_setters,"ax",%progbits
-	.thumb
-
 	.global ply_lfos
 	.thumb_func
 ply_lfos:
@@ -1287,10 +1179,8 @@ ply_lfos:
 	bl	clear_modM
 .Llfo_speed_done:
 	bx	ip
-AlchemyUncreditedClearBuffer18:
 	.balign 4, 0
 
-AlchemyUncreditedEndClearBuffer18:
 	.global ply_mod
 	.thumb_func
 ply_mod:
@@ -1302,6 +1192,4 @@ ply_mod:
 	bl	clear_modM
 .Lmodulation_done:
 	bx	ip
-AlchemyUncreditedClearBuffer19:
 	.2byte 0
-AlchemyUncreditedEndClearBuffer19:

@@ -1,5 +1,6 @@
-// The battle's screen transitions: the mosaic fade to black, and the rows of tiles that close in,
-// with the HBlank scroll they run on. Part of battle.c.
+// How the screen goes into a battle: the mosaic fade to black, then the curtain that opens from the
+// middle of the screen as the camera swings round to the party, or the Doom Dragon's shattering
+// opening; and the zoomed background's maps and HBlank scroll they show. Part of battle.c.
 
 // The curtain's first tile in BG character block 1.
 #define TRANSITION_CURTAIN_FIRST_TILE 128
@@ -27,6 +28,13 @@
 #define TRANSITION_TURN_SPEED         360
 #define TRANSITION_START_YAW                                                                       \
     (TRIG_TURN + DEGtoANG(45) - TRANSITION_OPEN_TICKS * TRANSITION_TURN_SPEED)
+
+// Copies BattleTransitionCurtainTiles' tile n - 1, by DMA, into the curtain's tile n.
+#define COPY_CURTAIN_TILE(n)                                                                       \
+    syDMAXCopy(BattleTransitionCurtainTiles + ((n) - 1) * TILE_SIZE_4BPP,                          \
+               CURTAIN_TILE(n),                                                                    \
+               DMA_COPY_WORDS(TILE_SIZE_4BPP / 4),                                                 \
+               REG_DMA3)
 
 // REG_MOSAIC's largest block size, 16 pixels: each of its sizes is a four-bit field holding the
 // size less one.
@@ -145,7 +153,7 @@ void btTransitionBuildFlatTilemap(Sint32 *dest)
 }
 
 // Copies this tick's BG2CNT word and starts the HBlank DMA of the BG2 lines and the affine block,
-// while the background view is in mode 2.
+// while the battle background is zoomed.
 void btBackgroundShowZoomedPage(void)
 {
     BATTLE_AFFINE_HDMA *records;
@@ -155,7 +163,7 @@ void btBackgroundShowZoomedPage(void)
     {
         records = RamHeapSlots->battleScanlines;
         record  = records->lines[records->page];
-        syIOWrite16(record[0], &REG_BG2CNT);
+        IO_WRITE16(record[0], &REG_BG2CNT);
         syDMAXCopy(record + 1, (void *)&REG_BG2CNT, DMA_HBLANK_HALFWORD_PER_LINE, &REG_DMA0SAD);
         syDMAXCopy(&records->affine, (void *)&REG_BG2PA, DMA_COPY_WORDS(4), REG_DMA3);
     }
@@ -182,21 +190,21 @@ void btTransitionAdvanceOpening(void)
     Sint32         scroll;
     BATTLE_CAMERA *camera;
     Uint32        *timer;
-    Uint32         frame;
+    Uint32         tick;
     Uint32         next;
 
     timer  = (Uint32 *)RamHeapSlots->battleEntryTimer;
-    frame  = *timer;
+    tick   = *timer;
     camera = (BATTLE_CAMERA *)RamHeapSlots->cameraState;
     // BG0's top band rolls down from tick 20 to tick 52.
-    scroll = 52 - frame;
+    scroll = 52 - tick;
     if (scroll > TRANSITION_BG0_BAND)
         scroll = TRANSITION_BG0_BAND;
     if (scroll < 0)
         scroll = 0;
     BgScrollWork[0].y = scroll;
-    if (frame <= TRANSITION_OPEN_TICKS)
-        camera->yaw = frame * TRANSITION_TURN_SPEED + TRANSITION_START_YAW;
+    if (tick <= TRANSITION_OPEN_TICKS)
+        camera->yaw = tick * TRANSITION_TURN_SPEED + TRANSITION_START_YAW;
     next = (*timer = *timer + 1);
     if (next <= TRANSITION_OPEN_TICKS)
     {
@@ -211,23 +219,23 @@ void btTransitionAdvanceOpening(void)
 void btTransitionDrawRows(void)
 {
     Uint32  column;
-    Sint32  transitionFrame;
+    Sint32  tick;
     Sint32  tileEntry;
     Uint32  tileRow;
     Uint16 *tilemap;
 
-    transitionFrame = *(Sint32 *)RamHeapSlots->battleEntryTimer;
-    if (transitionFrame >= 0 && transitionFrame < TRANSITION_OPEN_TICKS)
+    tick = *(Sint32 *)RamHeapSlots->battleEntryTimer;
+    if (tick >= 0 && tick < TRANSITION_OPEN_TICKS)
     {
-        tileEntry = (7 & transitionFrame) + TRANSITION_CURTAIN_ENTRY(1);
-        tileRow   = TRANSITION_CURTAIN_MIDDLE_ROW - transitionFrame / 8;
+        tileEntry = (7 & tick) + TRANSITION_CURTAIN_ENTRY(1);
+        tileRow   = TRANSITION_CURTAIN_MIDDLE_ROW - tick / 8;
         tilemap = (Uint16 *)BG_SCREEN_BLOCK(TRANSITION_CURTAIN_SCREEN) + tileRow * BG_SCREEN_WIDTH;
         for (column = 0; column != BG_SCREEN_WIDTH; column++)
             tilemap[column] = tileEntry;
 
         // The lower half: the same tile flipped vertically.
         tileEntry |= TILE_VFLIP;
-        tileRow    = transitionFrame / 8 + TRANSITION_CURTAIN_MIDDLE_ROW;
+        tileRow    = tick / 8 + TRANSITION_CURTAIN_MIDDLE_ROW;
         if (tileRow <= TRANSITION_CURTAIN_LAST_ROW)
         {
             tilemap =
@@ -241,67 +249,50 @@ void btTransitionDrawRows(void)
 // Clears BG0's scroll from the line the VCount interrupt fires on.
 void btTransitionResetBg0Scroll(void)
 {
-    syIOWrite16(0, &REG_BG0VOFS);
+    IO_WRITE16(0, &REG_BG0VOFS);
 }
 
-// Opens the battle against formation kind with enemyCount enemies: the curtain opening, then the
-// enemies announced (Karst and Agatio's battles wait a second instead); for the Doom Dragon's the
-// shattering opening over the Serpent's stars.
-void btTransitionRun(Sint32 enemyCount, Sint32 kind)
+// Opens the battle against formation formationId with enemyCount enemies: the curtain opening, then
+// the enemies announced (Karst and Agatio's battles wait a second instead); for the Doom Dragon's
+// the shattering opening over the Serpent's stars.
+void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
 {
     BATTLE_PRESENTATION_STATE state;
-    Uint16                    owners[UNIT_MAX];
+    Uint16                    partyIds[UNIT_MAX];
     Uint16                    shown[UNIT_MAX];
     Sint32                   *timer;
     BATTLE_STATE             *battle;
-    BATTLE_BACKGROUND_STATE  *view;
+    BATTLE_BACKGROUND_STATE  *battleBg;
     HEAP_SLOTS               *heap;
-    Sint32                    ownerCount;
+    Sint32                    partyCount;
     Sint32                    count;
     Uint32                    i;
 
-    heap  = RamHeapSlots;
-    view  = heap->battleBg;
-    timer = syHeapSlotAllocate(HEAP_SLOT_BATTLE_ENTRY_TIMER, 4);
-    if ((Uint32)(kind - FORMATION_DOOM_DRAGON_A)
+    heap     = RamHeapSlots;
+    battleBg = heap->battleBg;
+    timer    = syHeapSlotAllocate(HEAP_SLOT_BATTLE_ENTRY_TIMER, 4);
+    if ((Uint32)(formationId - FORMATION_DOOM_DRAGON_A)
         > FORMATION_DOOM_DRAGON_C - FORMATION_DOOM_DRAGON_A)
     {
         Sint32 y;
 
-        syDMAXCopy(BattleTransitionCurtainTiles, CURTAIN_TILE(1), DMA_COPY_WORDS(8), REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 1 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(2),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 2 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(3),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 3 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(4),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 4 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(5),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 5 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(6),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 6 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(7),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        view->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
-        view->busy          = 0;
-        view->mode          = BATTLE_BACKGROUND_FIXED;
-        REG_DISPCNT         = DISPCNT_MODE_1;
+        // The curtain's picture, its tiles 1 to 7 (tile 0 is its solid colour, tile 8 clear).
+        COPY_CURTAIN_TILE(1);
+        COPY_CURTAIN_TILE(2);
+        COPY_CURTAIN_TILE(3);
+        COPY_CURTAIN_TILE(4);
+        COPY_CURTAIN_TILE(5);
+        COPY_CURTAIN_TILE(6);
+        COPY_CURTAIN_TILE(7);
+        battleBg->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
+        battleBg->busy          = 0;
+        battleBg->mode          = BATTLE_BACKGROUND_FIXED;
+        REG_DISPCNT             = DISPCNT_MODE_1;
         IWRAM_FILL_WORDS(CURTAIN_TILE(0), TILE_SIZE_4BPP, PIXELS_4BPP(TRANSITION_CURTAIN_COLOR));
         IWRAM_FILL_WORDS(CURTAIN_TILE(8), TILE_SIZE_4BPP, 0);
-        REG_BG1CNT  = BGCNT_CHAR_BASE(1) | BGCNT_SCREEN_BASE(TRANSITION_CURTAIN_SCREEN);
-        REG_BG0CNT |= BGCNT_PRIORITY(2);
-        view->mode  = BATTLE_BACKGROUND_ZOOMED;
+        REG_BG1CNT      = BGCNT_CHAR_BASE(1) | BGCNT_SCREEN_BASE(TRANSITION_CURTAIN_SCREEN);
+        REG_BG0CNT     |= BGCNT_PRIORITY(2);
+        battleBg->mode  = BATTLE_BACKGROUND_ZOOMED;
         // A closed curtain: solid rows 0 to TRANSITION_CURTAIN_LAST_ROW, clear below.
         {
             Uint16 *map = (Uint16 *)BG_SCREEN_BLOCK(TRANSITION_CURTAIN_SCREEN);
@@ -322,10 +313,11 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
         // BG0 starts scrolled up by its band, and BG1 at the same 32 lines,
         // BATTLE_BACKGROUND_SCROLL_Y.
         y                 = TRANSITION_BG0_BAND;
-        BgScrollWork[1].x = 8;
+        BgScrollWork[1].x = 8; // the fixed background's pan, as btCameraSetRange keeps it
         BgScrollWork[0].y = y;
         BgScrollWork[1].y = y;
         sySynch(1);
+        // Both windows cover the battle view above the status window, lines 0 to 135.
         REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
         REG_WIN0V = WIN_RANGE(0, 136);
         REG_WIN1H = WIN_RANGE(0, DISPLAY_WIDTH);
@@ -350,9 +342,9 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
         syIOWriteQueueClearBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(2));
         syIOWriteQueueSetBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(0));
         // Karst and Agatio's battles open with no announcement.
-        if ((Uint32)(kind - FORMATION_KARST_AND_AGATIO_A)
+        if ((Uint32)(formationId - FORMATION_KARST_AND_AGATIO_A)
                 <= FORMATION_KARST_AND_AGATIO_C - FORMATION_KARST_AND_AGATIO_A
-            || kind == FORMATION_KARST_AND_AGATIO_VS_ISAAC)
+            || formationId == FORMATION_KARST_AND_AGATIO_VS_ISAAC)
             sySynch(60);
         else
             btIntroAnnounceEncounter(enemyCount);
@@ -363,18 +355,18 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
     }
     else
     {
-        battle               = heap->battleState;
-        view->bg1ScrollMode  = BATTLE_BACKGROUND_FIXED;
-        view->busy           = 0;
+        battle                   = heap->battleState;
+        battleBg->bg1ScrollMode  = BATTLE_BACKGROUND_FIXED;
+        battleBg->busy           = 0;
         // Against the Doom Dragon the party, reserves too, is drawn at seven tenths of its size for
         // the rest of the battle; nothing sets it back.
-        ownerCount           = btPartyPrepareMembers(owners);
-        ownerCount          += btPartyPrepareReserveOwners(owners + ownerCount);
-        for (i = 0; i != ownerCount; i++)
+        partyCount               = btPartyPrepareMembers(partyIds);
+        partyCount              += btPartyPrepareReserveOwners(partyIds + partyCount);
+        for (i = 0; i != partyCount; i++)
         {
-            Sint32         id           = owners[i];
+            Sint32         id           = partyIds[i];
             BATTLE_OBJECT *battleObject = btObjectGet(id);
-            Uint16         enemyId      = syUnitGet(id)->enemyId;
+            Uint16         enemyId      = gmUnitGet(id)->enemyId;
 
             if (enemyId != ENEMY_FUSION_DRAGON && enemyId != ENEMY_DOOM_DRAGON_A
                 && enemyId != ENEMY_DOOM_DRAGON_E && enemyId != ENEMY_DOOM_DRAGON_H)
@@ -387,7 +379,8 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
         {
             Sint32  background = RESOURCE_SERPENT_STARS_BACKDROP;
             Uint16 *slot       = &battle->bg;
-            Sint32  start      = 0;
+            // The transition timer is set back to its first tick, 0, once the opening is over.
+            Sint32  firstTick  = 0;
 
             *slot              = background;
             // The enemies alone take part in the shattering opening.
@@ -396,7 +389,7 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
             btActorSpawnObjectsForList(state.actors, 0);
             btEffectRunShatteringOpeningStub(&state);
             btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL);
-            *timer = start;
+            *timer = firstTick;
         }
         syIntFunction(IRQ_VCOUNT, TRANSITION_BG0_BAND, btTransitionResetBg0Scroll);
         sySynch(1);

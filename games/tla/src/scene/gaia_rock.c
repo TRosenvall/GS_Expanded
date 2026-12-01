@@ -3,37 +3,37 @@
 //
 // The path from the world map runs north under stone arches to the cliffs, where a dark cave mouth
 // leads into the rock (gaia_rock_inside.c); the way up is outside. On the first cliffs
-// (SceneIdGaiaRockSusa) Felix pushes a stone pillar west along a ledge until it drops into a gap
-// and bridges it (scGaiaRockFinishMovingPillar), climbs walls of handholds and rides slides, and
-// sees a stone statue blow whirlwinds at a hanging vine to set it swinging. Whirlwind on another
-// vine, over a gap, swings him across, and a second pillar Moved east off the ledge beyond drops
-// into a notch below. On the next cliffs (SceneIdGaiaRockStatueSpots) more statues blow at vines,
-// and on a great wall of handholds three stone faces lie in wait: when Felix climbs onto one it
-// bursts out under him and knocks him off the holds (scGaiaRockClimbOntoLowestStoneFace). Beyond, a
+// (SceneIdGaiaRockEntrance) Felix pushes a stone pillar west along a ledge until it drops into a
+// gap and bridges it (scGaiaRockFinishMovingPillar), climbs walls of handholds and rides slides,
+// and sees a stone statue blow whirlwinds at a hanging vine to set it swinging. Whirlwind on
+// another vine, over a gap, swings him across, and a second pillar Moved east off the ledge beyond
+// drops into a notch below. On the next cliffs (SceneIdGaiaRockCliffs) more statues blow at vines,
+// and on a great wall of handholds three stone heads lie in wait: when Felix climbs onto one it
+// bursts out under him and knocks him off the holds (scGaiaRockClimbOntoLowestStoneHead). Beyond, a
 // pillar slides in a slot, and on the mesa past it Reveal shows the Dancing Idol on an altar ringed
 // by pillars (scGaiaRockRevealIdol), for Uzume in Izumo. Once the party has fought the Serpent
 // inside, they come out to find Susa lying worn out by the cave mouth, and he asks whether they
 // will tell Kushinada they slew it (scGaiaRockSusaAsksAboutTheSerpent).
 
-#include "scene/script_layer.h"
-#include "shared/gaia_rock.h"
-#include "field/field_mode.h"
+#include "scene/gaia_rock.h"
+#include "field/field_engine.h"
 #include "game/game.h"
-// Set once Susa has said he only needs rest ("I'm not dying... I'm just so tired...").
-#define FLAG_SUSA_RESTED 0xa61
 #include "edition.h"
 #include "field/script_inline.h"
 #include "field/call.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/hanging_vine.h"
 #include "field/map_grid.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-// The first cliffs, from the world map's path to the cave mouth (SceneIdGaiaRockSusa): the eight
-// hanging vines, the two pillars Moved into the gaps, the statue that blows whirlwinds, a
-// whirlwind's row parked off the map (the whirlwinds the statue blows are spawned), and Susa, who
-// lies by the cave mouth after the Serpent ("Kushinada's safe... She's safe! Nothing else
+// Set once Susa has said he only needs rest ("I'm not dying... I'm just so tired...").
+#define FLAG_SUSA_RESTED 0xa61
+
+// The first cliffs, from the world map's path to the cave mouth (SceneIdGaiaRockEntrance): the
+// eight hanging vines, the two pillars Moved into the gaps, the statue that blows whirlwinds, a
+// whirlwind that never leaves the map's corner (the statue spawns the ones it blows), and Susa,
+// who lies by the cave mouth after the Serpent ("Kushinada's safe... She's safe! Nothing else
 // matters.").
 enum
 {
@@ -45,14 +45,14 @@ enum
     ACTOR_SUSA
 };
 
-// The next cliffs, with the great wall of handholds (SceneIdGaiaRockStatueSpots): seven hanging
-// vines, two statues that blow wind, and the three stone faces that burst out of the wall under
+// The next cliffs, with the great wall of handholds (SceneIdGaiaRockCliffs): seven hanging
+// vines, two statues that blow wind, and the three stone heads that burst out of the wall under
 // Felix.
 enum
 {
-    ACTOR_FIRST_RISING_STATUE = ACTOR_FIRST_VINE + 9,
-    ACTOR_SECOND_RISING_STATUE,
-    ACTOR_THIRD_RISING_STATUE
+    ACTOR_LOWEST_STONE_HEAD = ACTOR_FIRST_VINE + 9,
+    ACTOR_MIDDLE_STONE_HEAD,
+    ACTOR_HIGHEST_STONE_HEAD
 };
 
 // The top, with the altar's mesa (SceneIdGaiaRockDancingIdol): the pillar that slides in its slot,
@@ -64,27 +64,28 @@ enum
     ACTOR_DANCING_IDOL
 };
 
-// Set once each stone face has burst out of the great wall, so that it stays out until the party
+// Set once each stone head has burst out of the great wall, so that it stays out until the party
 // enters another area.
-#define FLAG_FIRST_STATUE_RISEN    FLAG_AREA_TEMP_00
-#define FLAG_SECOND_STATUE_RISEN   FLAG_AREA_TEMP_01
-#define FLAG_THIRD_STATUE_RISEN    FLAG_AREA_TEMP_02
+#define FLAG_LOWEST_STONE_HEAD_OUT  FLAG_AREA_TEMP(0x00)
+#define FLAG_MIDDLE_STONE_HEAD_OUT  FLAG_AREA_TEMP(0x01)
+#define FLAG_HIGHEST_STONE_HEAD_OUT FLAG_AREA_TEMP(0x02)
 
 // The two pillars Moved into the gaps: each stands sunk into its gap, its top level with the ledge
 // it was Moved along, for good.
-#define FLAG_FIRST_PILLAR_DROPPED  0x920
-#define FLAG_SECOND_PILLAR_DROPPED 0x921
+#define FLAG_FIRST_PILLAR_DROPPED   0x920
+#define FLAG_SECOND_PILLAR_DROPPED  0x921
 
 // The metatile behaviors of the cue tables.
 typedef enum GAIA_ROCK_METATILE_BEHAVIOR
 {
-    // The tufts of weeds below the cliff east of the cave mouth, which Cyclone blows away.
+    // On the first cliffs, the tufts of weeds below the cliff east of the cave mouth, which Cyclone
+    // blows away.
     METATILE_BEHAVIOR_CAVE_MOUTH_WEEDS  = 20,
-    // The great wall's three trap holds, lowest first, in its overhead layer
+    // On the next cliffs, the great wall's three trap holds, lowest first, in its overhead layer
     // (scGaiaRockCueWallMetatile reads them as Felix climbs).
-    METATILE_BEHAVIOR_LOWEST_STONE_FACE = 20,
-    METATILE_BEHAVIOR_MIDDLE_STONE_FACE,
-    METATILE_BEHAVIOR_HIGHEST_STONE_FACE,
+    METATILE_BEHAVIOR_LOWEST_STONE_HEAD = 20,
+    METATILE_BEHAVIOR_MIDDLE_STONE_HEAD,
+    METATILE_BEHAVIOR_HIGHEST_STONE_HEAD,
     // The path just south of where Susa lies by the cave mouth.
     METATILE_BEHAVIOR_PAST_SUSA = 42
 } GAIA_ROCK_METATILE_BEHAVIOR;
@@ -95,21 +96,32 @@ typedef enum GAIA_ROCK_METATILE_BEHAVIOR
 // two wind statues in the east. A passage's exit and the entrance it leads to.
 typedef enum GAIA_ROCK_PASSAGE
 {
-    GAIA_ROCK_SUSA_CLIFFS_TO_CAVE_MOUTH = 2,
-    GAIA_ROCK_SUSA_CAVE_MOUTH_TO_CLIFFS,
-    GAIA_ROCK_SUSA_CLIFFS_FROM_CAVE_MOUTH = 2,
-    GAIA_ROCK_SUSA_CAVE_MOUTH_FROM_CLIFFS,
-    GAIA_ROCK_STATUE_SPOTS_VINES_TO_WALL = 2,
-    GAIA_ROCK_STATUE_SPOTS_WALL_TO_VINES,
-    GAIA_ROCK_STATUE_SPOTS_VINES_FROM_WALL = 2,
-    GAIA_ROCK_STATUE_SPOTS_WALL_FROM_VINES
+    GAIA_ROCK_ENTRANCE_CLIFFS_TO_CAVE_MOUTH = 2,
+    GAIA_ROCK_ENTRANCE_CAVE_MOUTH_TO_CLIFFS,
+    GAIA_ROCK_ENTRANCE_CLIFFS_FROM_CAVE_MOUTH = 2,
+    GAIA_ROCK_ENTRANCE_CAVE_MOUTH_FROM_CLIFFS,
+    GAIA_ROCK_CLIFFS_VINES_TO_WALL = 2,
+    GAIA_ROCK_CLIFFS_WALL_TO_VINES,
+    GAIA_ROCK_CLIFFS_VINES_FROM_WALL = 2,
+    GAIA_ROCK_CLIFFS_WALL_FROM_VINES
 } GAIA_ROCK_PASSAGE;
 
 // Whether the party arrives on the next cliffs' great wall side: by its passage, or down from the
 // mesa (the entrance after it).
 #define ARRIVES_AT_GREAT_WALL()                                                                    \
-    (MainRoutineStateWork.entrance >= GAIA_ROCK_STATUE_SPOTS_WALL_FROM_VINES                       \
-     && MainRoutineStateWork.entrance <= GAIA_ROCK_STATUE_SPOTS_WALL_FROM_VINES + 1)
+    (MainRoutineStateWork.entrance >= GAIA_ROCK_CLIFFS_WALL_FROM_VINES                             \
+     && MainRoutineStateWork.entrance <= GAIA_ROCK_CLIFFS_WALL_FROM_VINES + 1)
+
+// Susa's sheet's animation lying on his back, worn out.
+#define ANIM_SUSA_LYING_DOWN 5
+
+// The whirlwind sheet's animations: spinning, and spinning a while longer before it breaks up and
+// vanishes.
+enum
+{
+    ANIM_WHIRLWIND_SPIN_AWAY = 1,
+    ANIM_WHIRLWIND_SPIN
+};
 
 // The whirlwind's circling leaves.
 enum
@@ -119,19 +131,19 @@ enum
 
 struct ACTOR;
 
-extern SCENE_REGION   GaiaRockSusaExitRegions[];
-extern SCENE_REGION   GaiaRockStatueSpotsExitRegions[];
+extern SCENE_REGION   GaiaRockEntranceExitRegions[];
+extern SCENE_REGION   GaiaRockCliffsExitRegions[];
 
 void                  scStoneHeadBurstOut(Sint32 id, Sint32 flag);
 
 extern ACTOR_PLACE    GaiaRockPlacements[];
-extern ACTOR_PLACE    GaiaRockSusaActorPlacements[];
+extern ACTOR_PLACE    GaiaRockEntranceActorPlacements[];
 
-extern ACTOR_PLACE    GaiaRockStatueSpotsActorPlacements[];
+extern ACTOR_PLACE    GaiaRockCliffsActorPlacements[];
 extern ACTOR_PLACE    GaiaRockDancingIdolActorPlacements[];
 
-extern CUE            GaiaRockSusaCues[];
-extern CUE            GaiaRockStatueSpotsCues[];
+extern CUE            GaiaRockEntranceCues[];
+extern CUE            GaiaRockCliffsCues[];
 extern CUE            GaiaRockCues[];
 extern Uint32         GaiaRockLeafScript[];
 
@@ -152,10 +164,10 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 
 const SCENE_REGION *scGetExitRegions(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_SUSA)
-        return GaiaRockSusaExitRegions;
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_STATUE_SPOTS)
-        return GaiaRockStatueSpotsExitRegions;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_ENTRANCE)
+        return GaiaRockEntranceExitRegions;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_CLIFFS)
+        return GaiaRockCliffsExitRegions;
     return 0;
 }
 
@@ -166,52 +178,52 @@ const Uint32 *scGetExits(void)
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_SUSA)
-        return GaiaRockSusaActorPlacements;
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_STATUE_SPOTS)
-        return GaiaRockStatueSpotsActorPlacements;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_ENTRANCE)
+        return GaiaRockEntranceActorPlacements;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_CLIFFS)
+        return GaiaRockCliffsActorPlacements;
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_DANCING_IDOL)
         return GaiaRockDancingIdolActorPlacements;
     return GaiaRockPlacements;
 }
 
 // Climbing the great wall of handholds, Felix reaches the lowest of its three trap holds, near the
-// middle of the wall: a stone face bursts out of the rock under him in a shower of stones, and he
-// flails and loses his hold on the wall: he is left standing on the face, and when the player
+// middle of the wall: a stone head bursts out of the rock under him in a shower of stones, and he
+// flails and loses his hold on the wall: he is left standing on the head, and when the player
 // climbs on he drops off it, facing out, down the wall to its foot. The hold is metatile (111, 50)
-// of the wall's overhead layer, drawn at (47, 50); the face stays out, and the hold is solid rock,
+// of the wall's overhead layer, drawn at (47, 50); the head stays out, and the hold is solid rock,
 // until the party enters another area.
-void scGaiaRockClimbOntoLowestStoneFace(void)
+void scGaiaRockClimbOntoLowestStoneHead(void)
 {
-    scStoneHeadBurstOut(ACTOR_FIRST_RISING_STATUE, FLAG_FIRST_STATUE_RISEN);
+    scStoneHeadBurstOut(ACTOR_LOWEST_STONE_HEAD, FLAG_LOWEST_STONE_HEAD_OUT);
 }
 
-// As scGaiaRockClimbOntoLowestStoneFace, for the middle trap hold, a little higher and to the east:
+// As scGaiaRockClimbOntoLowestStoneHead, for the middle trap hold, a little higher and to the east:
 // metatile (113, 42) of the overhead layer, drawn at (49, 42).
-void scGaiaRockClimbOntoMiddleStoneFace(void)
+void scGaiaRockClimbOntoMiddleStoneHead(void)
 {
-    scStoneHeadBurstOut(ACTOR_SECOND_RISING_STATUE, FLAG_SECOND_STATUE_RISEN);
+    scStoneHeadBurstOut(ACTOR_MIDDLE_STONE_HEAD, FLAG_MIDDLE_STONE_HEAD_OUT);
 }
 
-// As scGaiaRockClimbOntoLowestStoneFace, for the highest trap hold, a little west of the middle
+// As scGaiaRockClimbOntoLowestStoneHead, for the highest trap hold, a little west of the middle
 // one: metatile (112, 33) of the overhead layer, drawn at (48, 33).
-void scGaiaRockClimbOntoHighestStoneFace(void)
+void scGaiaRockClimbOntoHighestStoneHead(void)
 {
-    scStoneHeadBurstOut(ACTOR_THIRD_RISING_STATUE, FLAG_THIRD_STATUE_RISEN);
+    scStoneHeadBurstOut(ACTOR_HIGHEST_STONE_HEAD, FLAG_HIGHEST_STONE_HEAD_OUT);
 }
 
-// The Japanese edition lets a pillar land with no sound, through the function of Taopo Swamp and
-// the Kibombo Mountains, which tests for landing before it counts the tick down; the later editions
-// take the Ankohl Ruins' function and play SE_BOOM as it lands.
+// A pillar that drops into its gap lands silently in the Japanese edition, and with a boom
+// (SE_BOOM) in the later ones.
 #if !GAIA_ROCK_PILLAR_LANDS_WITH_BOOM
-#    include "shared/actor_wait_to_land.h"
+#    include "shared/actor_wait_to_land.c"
+
 #else
-#    include "shared/actor_wait_to_land_with_snd.h"
+#    include "shared/actor_wait_to_land_with_snd.c"
 #endif
 
-// Nothing visible happens as Felix's Move takes hold of the stone pillar on the west ledge of the
-// first cliffs, standing at metatile (7, 27); the game changes one metatile of the map's lower half
-// beside it so that it can slide. scGaiaRockFinishMovingPillar changes it back.
+// As Felix's Move takes hold of the stone pillar on the west ledge of the first cliffs, standing at
+// metatile (7, 27), the map's metatile beside it, in the map's lower half, is freed so that the
+// pillar can slide; scGaiaRockFinishMovingPillar sets it back.
 void scGaiaRockStartMovingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(7, 90, 1, 1, 8, 91);
@@ -228,7 +240,7 @@ void scGaiaRockStartMovingPillar(void)
 // that Felix can walk across. The pillar on the ledge past the swinging vine, at metatile (37, 46),
 // once Moved east off the ledge's end drops onto the ledge below, and one Move more sets it for
 // good in the notch where a grey block shows, metatile (40, 46), its top a square Felix hops
-// across. (The walkthrough says to Move it to the left; the game takes it east.)
+// across.
 void scGaiaRockFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -259,18 +271,18 @@ void scGaiaRockFinishMovingPillar(Sint32 unused, Sint32 id)
     }
 }
 
-// Nothing visible happens as Felix starts to push or Move the stone pillar at the east edge of the
-// summit where he arrives, which slides north and south in its slot (metatiles (13, 14) to (13,
-// 18)); the game frees the slot's metatile under it so that it can slide.
+// Felix starts to push or Move the stone pillar at the east edge of the top, where he arrives,
+// which slides north and south in its slot (metatiles (13, 14) to (13, 18)): the slot's metatile
+// under it is freed so that it can slide.
 void scGaiaRockStartPushingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(
         13, 18, 1, 1, 13, FIELD_METATILE(fdActorGet(ACTOR_PUSHED_PILLAR)->z.fixed));
 }
 
-// Nothing visible happens when the pillar in its slot at the east edge of the first summit stops;
-// the game makes its metatile a square Felix hops across, so that he can jump over the pillar's
-// top. Moved to the slot's south end, metatile (13, 18), it opens the way on to the altar.
+// The pillar in its slot at the east edge of the top stops, and its metatile becomes a square
+// Felix hops across, so that he can jump over the pillar's top. Moved to the slot's south end,
+// metatile (13, 18), it opens the way on to the altar.
 void scGaiaRockFinishPushingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(
@@ -286,7 +298,7 @@ void scGaiaRockFinishPushingPillar(void)
 // overhead layer shows here.
 void scGaiaRockCycloneBlowsAwayWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(110, 64, 14, 12, 110, 47, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(110, 64, 14, 12, 110, 47, 1);
 }
 
 // Casting Reveal at the top of the cliffs shows the Dancing Idol standing on the altar, on the mesa
@@ -294,15 +306,15 @@ void scGaiaRockCycloneBlowsAwayWeeds(void)
 void scGaiaRockRevealIdol(void)
 {
     ACTOR *actor = fdActorGet(FIELD_TREASURE_ACTOR);
-    Sint32 done;
+    Sint32 taken;
 
     if (actor == NULL)
         return;
-    done = fdScriptGetFlag(FLAG_DANCING_IDOL_TAKEN);
-    if (done == 0)
+    taken = fdScriptGetFlag(FLAG_DANCING_IDOL_TAKEN);
+    if (taken == 0)
     {
         fdActorSetPos(FIELD_TREASURE_ACTOR, 657, 246);
-        actor->motionFlags = done;
+        actor->motionFlags = taken;
         actor->y.fixed     = toFIXED(80);
     }
 }
@@ -348,12 +360,13 @@ void scGaiaRockSusaAsksAboutTheSerpent(void)
     if (fdScriptGetFlag(FLAG_SERPENT_SLAIN))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId(MsgYouReGoing);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId(MsgYouReGoing);
+        // He squashes and springs back once where he lies before he asks.
         scFieldActorStartRepeatedMotion(ACTOR_SUSA, 1);
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         fdScriptAskYesNo(ACTOR_SUSA, 0);
-        fdScriptSetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE);
+        fdScriptSetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT);
         fdScriptEnd();
     }
 }
@@ -362,14 +375,14 @@ void scGaiaRockSusaAsksAboutTheSerpent(void)
 // you're going to Izumo, tell my sister that I'm still alive."; after, he asks again.
 void scGaiaRockTalkToSusa(void)
 {
-    if (fdScriptGetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE))
+    if (fdScriptGetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
     {
-        syFieldScriptSetMessageId(MsgYouReGoing);
+        scFieldScriptSetMessageId(MsgYouReGoing);
         fdScriptAskYesNo(ACTOR_SUSA, 0);
     }
     else
     {
-        syFieldScriptSetMessageId(MsgIfYouRe);
+        scFieldScriptSetMessageId(MsgIfYouRe);
         // "If you're going to Izumo, tell my sister that I'm still alive."
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
@@ -380,15 +393,15 @@ void scGaiaRockTalkToSusa(void)
 // She's safe!" after.
 void scGaiaRockMindReadSusa(void)
 {
-    if (fdScriptGetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE))
+    if (fdScriptGetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
     {
-        syFieldScriptSetMessageId(MsgKushinadaSSafe);
+        scFieldScriptSetMessageId(MsgKushinadaSSafe);
         // "Kushinada's safe... She's safe! Nothing else matters."
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
     else
     {
-        syFieldScriptSetMessageId(MsgIReallyGot);
+        scFieldScriptSetMessageId(MsgIReallyGot);
         // "I really got worked over, but as long as Kushinada's safe, it was..."
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
@@ -396,10 +409,10 @@ void scGaiaRockMindReadSusa(void)
 
 const CUE *scGetCues(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_SUSA)
-        return GaiaRockSusaCues;
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_STATUE_SPOTS)
-        return GaiaRockStatueSpotsCues;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_ENTRANCE)
+        return GaiaRockEntranceCues;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_CLIFFS)
+        return GaiaRockCliffsCues;
     return GaiaRockCues;
 }
 
@@ -407,7 +420,8 @@ const CUE *scGetCues(void)
 // unsigned and the update taking the leaf.
 typedef struct ORBIT_EFFECT
 {
-    Uint8                unused[6]; // the script and its cursor, not read here
+    // The script and its cursor, not read here.
+    Uint8                unused[6];
     Uint16               facing;
     Sint32               x;
     Sint32               y;
@@ -420,7 +434,8 @@ typedef struct ORBIT_EFFECT
     Sint32               gravity;
     Uint8                unusedAfterGravity[24];
     Uint16               timer;
-    Sint16               pause; // ACTOR.userValue
+    // ACTOR.userValue.
+    Sint16               pause;
     struct ORBIT_EFFECT *watchedActor;
     void                 (*update)(struct ORBIT_EFFECT *);
 } ORBIT_EFFECT;
@@ -437,7 +452,7 @@ void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
     radius          = syRandom() + toFIXED(2);
     angle           = effect->facing;
     dx              = syMulFX(radius, syCos(angle));
-    dz              = syMulFX(radius, syMathSin(angle));
+    dz              = syMulFX(radius, sySin(angle));
     effect->x      += dx;
     effect->z      += dz;
     effect->facing -= TRIG_TURN / 4096;
@@ -473,7 +488,7 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
             pos[1] = src->y + i * (toFIXED(4) / 5) + toFIXED(4);
             pos[2] = src->z;
             radius = syRandom();
-            syFieldVectorAddPolarOffsetFX(radius * 5 + toFIXED(3), syRandom(), pos);
+            scFieldVectorAddPolarOffsetFX(radius * 5 + toFIXED(3), syRandom(), pos);
             effect = (ORBIT_EFFECT *)Value4(
                 (Sint32 (*)())fdActorSpawn, SPRITE_LEAF, pos[0], pos[1], pos[2]);
             if (effect != NULL)
@@ -494,7 +509,7 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
 }
 
 // The hanging vine of actor id, or NULL: this overlay's copy of fdHangingVineFindSlot.
-static inline HANGING_VINE_SLOT *FindSlot(Sint32 id)
+static inline HANGING_VINE_SLOT *scGaiaRockFindVineSlot(Sint32 id)
 {
     HANGING_VINE_WORK *state = HANGING_VINE_STATE;
     HANGING_VINE_SLOT *found = NULL;
@@ -514,7 +529,7 @@ static inline HANGING_VINE_SLOT *FindSlot(Sint32 id)
 // The statue's whirlwind reaches the vine beside it and starts it swinging.
 void scGaiaRockWhirlwindBlowsVine(void)
 {
-    HANGING_VINE_SLOT *slot = FindSlot(ACTOR_FIRST_VINE);
+    HANGING_VINE_SLOT *slot = scGaiaRockFindVineSlot(ACTOR_FIRST_VINE);
 
     slot->phase             = DEGtoANG(90);
     slot->swing             = TRIG_TURN / 1024;
@@ -523,7 +538,7 @@ void scGaiaRockWhirlwindBlowsVine(void)
 // The statue's whirlwind swings the vine beside it wider.
 void scGaiaRockWhirlwindBlowsVineHarder(void)
 {
-    HANGING_VINE_SLOT *slot  = FindSlot(ACTOR_FIRST_VINE);
+    HANGING_VINE_SLOT *slot  = scGaiaRockFindVineSlot(ACTOR_FIRST_VINE);
 
     slot->phase              = DEGtoANG(90);
     slot->swing             += TRIG_TURN / 512;
@@ -549,7 +564,7 @@ void scGaiaRockStatueBlowsWind(void)
             actor->scaleX        = toFIXED(1) / 2;
             actor->scaleY        = toFIXED(1) / 10;
             actor->priorityFlags = phase;
-            fdActorSelectAnimation(actor, 2);
+            fdActorSelectAnimation(actor, ANIM_WHIRLWIND_SPIN);
             scFieldActorSetMoveTargetFX(
                 actor, actor->x.fixed - toFIXED(32), actor->y.fixed, actor->z.fixed);
             fdActorStartScript(actor, GaiaRockWindScript);
@@ -559,23 +574,27 @@ void scGaiaRockStatueBlowsWind(void)
 }
 
 // The transition Gaia Rock opens with: the window's shape in the Japanese edition, an interlaced
-// wipe from it.
+// wipe in the later ones.
 #if !REVISED_ENTRANCE_TRANSITIONS
 #    define SCREEN_EFFECT SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE)
 #else
 #    define SCREEN_EFFECT SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE)
 #endif
 
+// Sets up whichever of the three areas is being entered: on the first cliffs the vines, the
+// statue's whirlwinds, the pillars where they were left and Susa after the Serpent; on the next
+// cliffs the vines and the stone heads already out; at the top, the Dancing Idol kept hidden for
+// Reveal and the pillar in its slot.
 Sint32 scInit(void)
 {
     ACTOR       *actor;
     FIELD_STATE *state;
 
     FieldStateWork->transition                              = SCREEN_EFFECT;
-    MainRoutineStateWork.retreatScene                       = SCENE_GAIA_ROCK_SUSA;
-    MainRoutineStateWork.retreatEntrance                    = GAIA_ROCK_SUSA_FROM_WORLD_MAP;
+    MainRoutineStateWork.retreatScene                       = SCENE_GAIA_ROCK_ENTRANCE;
+    MainRoutineStateWork.retreatEntrance                    = GAIA_ROCK_ENTRANCE_FROM_WORLD_MAP;
     fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_SUSA)
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_ENTRANCE)
     {
         sySetEvent((Sint32)scGaiaRockStatueBlowsWind, EVENT_PASS_TICK);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE, 1);
@@ -618,32 +637,34 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatileAttributes(38, 46, 1, 1, 39, 46);
             }
         }
-        if (syGameFlagGet(FLAG_SERPENT_SLAIN) && !syGameFlagGet(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE))
+        if (syGameFlagGet(FLAG_SERPENT_SLAIN) && !syGameFlagGet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
         {
             fdActorSetPos(ACTOR_SUSA, 798, 800);
             // He lies across metatiles (49, 49) and (50, 49), in front of the sapling by the cave
             // mouth; both take the wall of metatile (53, 52), so that no one walks over him.
             fdMapCopyMetatileAttributeRect(53, 52, 1, 1, 49, 49);
             fdMapCopyMetatileAttributeRect(53, 52, 1, 1, 50, 49);
-            fdActorSetAnimationById(ACTOR_SUSA, 5);
+            fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_LYING_DOWN);
             if (!fdScriptGetFlag(FLAG_SUSA_RESTED))
             {
                 fdScriptStartScreenTransition();
                 fdScriptWaitTransitionTicks();
+                // He squashes and springs back three times where he lies, and twice more when he
+                // has spoken.
                 scFieldActorStartRepeatedMotion(ACTOR_SUSA, 3);
                 fdCameraMoveToActorById(ACTOR_SUSA, 1);
-                syFieldScriptWait(30);
-                syFieldScriptSetMessageId((Sint32)MsgIMNot);
+                scFieldScriptWait(30);
+                scFieldScriptSetMessageId((Sint32)MsgIMNot);
                 // "I'm not dying... I'm just so tired... I'm going to lie down for a..."
                 fdScriptShowMessage(ACTOR_SUSA, 0);
                 scFieldActorStartRepeatedMotion(ACTOR_SUSA, 2);
-                syFieldScriptWait(30);
+                scFieldScriptWait(30);
                 fdScriptSetFlag(FLAG_SUSA_RESTED);
                 fdScriptEnd();
             }
         }
     }
-    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_STATUE_SPOTS)
+    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_CLIFFS)
     {
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE, 1);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE + 1, 1);
@@ -656,17 +677,17 @@ Sint32 scInit(void)
         {
             scGaiaRockStartWallCues();
         }
-        if (syGameFlagGet(FLAG_FIRST_STATUE_RISEN))
+        if (syGameFlagGet(FLAG_LOWEST_STONE_HEAD_OUT))
         {
-            scStoneHeadPlace(ACTOR_FIRST_RISING_STATUE, toFIXED(764), -toFIXED(391), toFIXED(424));
+            scStoneHeadPlace(ACTOR_LOWEST_STONE_HEAD, toFIXED(764), -toFIXED(391), toFIXED(424));
         }
-        if (syGameFlagGet(FLAG_SECOND_STATUE_RISEN))
+        if (syGameFlagGet(FLAG_MIDDLE_STONE_HEAD_OUT))
         {
-            scStoneHeadPlace(ACTOR_SECOND_RISING_STATUE, toFIXED(789), -toFIXED(248), toFIXED(424));
+            scStoneHeadPlace(ACTOR_MIDDLE_STONE_HEAD, toFIXED(789), -toFIXED(248), toFIXED(424));
         }
-        if (syGameFlagGet(FLAG_THIRD_STATUE_RISEN))
+        if (syGameFlagGet(FLAG_HIGHEST_STONE_HEAD_OUT))
         {
-            scStoneHeadPlace(ACTOR_THIRD_RISING_STATUE, toFIXED(778), -toFIXED(119), toFIXED(424));
+            scStoneHeadPlace(ACTOR_HIGHEST_STONE_HEAD, toFIXED(778), -toFIXED(119), toFIXED(424));
         }
     }
     else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_DANCING_IDOL)
@@ -686,9 +707,14 @@ Sint32 scInit(void)
     return 0;
 }
 
+// Arriving on the great wall's side of the next cliffs, sets back the far layer of sky and hills,
+// which scrolls a quarter as fast as the view, so that it shows behind the wall as it does behind
+// the vines. That side's views lie 512 pixels east of the vines' side's in the map's picture, and
+// lower down: the layer is set a quarter of 512 west, and 216 pixels (a quarter of 864) above the
+// 1312 its map gives it.
 Sint32 scPrepareMap(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_STATUE_SPOTS && ARRIVES_AT_GREAT_WALL())
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_CLIFFS && ARRIVES_AT_GREAT_WALL())
     {
         MAP_LAYER *layer = fdMapGridGetLayer(1);
 
@@ -700,9 +726,8 @@ Sint32 scPrepareMap(void)
 
 #include "shared/gaia_rock_cue_wall_metatile.c"
 
-#include "shared/stone_head_place.h"
-
-#include "shared/stone_head_burst_out.h"
+#include "shared/stone_head_place.c"
+#include "shared/stone_head_burst_out.c"
 
 // Starts scGaiaRockCueWallMetatile each tick.
 void scGaiaRockStartWallCues(void)
@@ -716,32 +741,42 @@ SCENE_ENTRANCE SceneEntrances[] = {
 };
 
 // clang-format off
-SCENE_REGION GaiaRockSusaExitRegions[] = {
-    {771, -28, 484, 779, -20, 492, CONDITION_ALWAYS, GAIA_ROCK_SUSA_CLIFFS_TO_CAVE_MOUTH},
-    {771, 180, 707, 779, 188, 715, CONDITION_ALWAYS, GAIA_ROCK_SUSA_CAVE_MOUTH_TO_CLIFFS},
+SCENE_REGION GaiaRockEntranceExitRegions[] = {
+    {771, -28, 484, 779, -20, 492, CONDITION_ALWAYS, GAIA_ROCK_ENTRANCE_CLIFFS_TO_CAVE_MOUTH},
+    {771, 180, 707, 779, 188, 715, CONDITION_ALWAYS, GAIA_ROCK_ENTRANCE_CAVE_MOUTH_TO_CLIFFS},
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION GaiaRockStatueSpotsExitRegions[] = {
-    {195, 296, 323, 203, 304, 331, CONDITION_ALWAYS, GAIA_ROCK_STATUE_SPOTS_VINES_TO_WALL},
-    {707, -554, 452, 715, -546, 460, CONDITION_ALWAYS, GAIA_ROCK_STATUE_SPOTS_WALL_TO_VINES},
+SCENE_REGION GaiaRockCliffsExitRegions[] = {
+    {195, 296, 323, 203, 304, 331, CONDITION_ALWAYS, GAIA_ROCK_CLIFFS_VINES_TO_WALL},
+    {707, -554, 452, 715, -546, 460, CONDITION_ALWAYS, GAIA_ROCK_CLIFFS_WALL_TO_VINES},
     {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(GaiaRockSusa),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_SUSA_TO_GAIA_ROCK_STATUE_SPOTS, GaiaRockStatueSpots, GAIA_ROCK_STATUE_SPOTS_FROM_GAIA_ROCK_SUSA, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_SUSA_CLIFFS_TO_CAVE_MOUTH, GaiaRockSusa, GAIA_ROCK_SUSA_CAVE_MOUTH_FROM_CLIFFS, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_SUSA_CAVE_MOUTH_TO_CLIFFS, GaiaRockSusa, GAIA_ROCK_SUSA_CLIFFS_FROM_CAVE_MOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_SUSA_TO_GAIA_ROCK_INSIDE_FIRST_ALTAR, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_SUSA, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_SUSA_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_GAIA_ROCK_SUSA, EXIT_FLAG_NONE),
-    SCENE_EXITS(GaiaRockStatueSpots),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_SUSA, GaiaRockSusa, GAIA_ROCK_SUSA_FROM_GAIA_ROCK_STATUE_SPOTS, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_STATUE_SPOTS_VINES_TO_WALL, GaiaRockStatueSpots, GAIA_ROCK_STATUE_SPOTS_WALL_FROM_VINES, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_STATUE_SPOTS_WALL_TO_VINES, GaiaRockStatueSpots, GAIA_ROCK_STATUE_SPOTS_VINES_FROM_WALL, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_DANCING_IDOL, GaiaRockDancingIdol, GAIA_ROCK_DANCING_IDOL_FROM_GAIA_ROCK_STATUE_SPOTS, EXIT_FLAG_NONE),
+    SCENE_EXITS(GaiaRockEntrance),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_ENTRANCE_TO_GAIA_ROCK_CLIFFS, GaiaRockCliffs,
+                      GAIA_ROCK_CLIFFS_FROM_GAIA_ROCK_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_ENTRANCE_CLIFFS_TO_CAVE_MOUTH, GaiaRockEntrance,
+                      GAIA_ROCK_ENTRANCE_CAVE_MOUTH_FROM_CLIFFS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_ENTRANCE_CAVE_MOUTH_TO_CLIFFS, GaiaRockEntrance,
+                      GAIA_ROCK_ENTRANCE_CLIFFS_FROM_CAVE_MOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_ENTRANCE_TO_GAIA_ROCK_INSIDE_ENTRANCE, GaiaRockInsideEntrance,
+                      GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_GAIA_ROCK_ENTRANCE,
+                      EXIT_FLAG_NONE),
+    SCENE_EXITS(GaiaRockCliffs),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_CLIFFS_TO_GAIA_ROCK_ENTRANCE, GaiaRockEntrance,
+                      GAIA_ROCK_ENTRANCE_FROM_GAIA_ROCK_CLIFFS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_CLIFFS_VINES_TO_WALL, GaiaRockCliffs,
+                      GAIA_ROCK_CLIFFS_WALL_FROM_VINES, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_CLIFFS_WALL_TO_VINES, GaiaRockCliffs,
+                      GAIA_ROCK_CLIFFS_VINES_FROM_WALL, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_CLIFFS_TO_GAIA_ROCK_DANCING_IDOL, GaiaRockDancingIdol,
+                      GAIA_ROCK_DANCING_IDOL_FROM_GAIA_ROCK_CLIFFS, EXIT_FLAG_NONE),
     SCENE_EXITS(GaiaRockDancingIdol),
-    SCENE_EXIT_UNLESS(GAIA_ROCK_DANCING_IDOL_TO_GAIA_ROCK_STATUE_SPOTS, GaiaRockStatueSpots, GAIA_ROCK_STATUE_SPOTS_FROM_GAIA_ROCK_DANCING_IDOL, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAIA_ROCK_DANCING_IDOL_TO_GAIA_ROCK_CLIFFS, GaiaRockCliffs,
+                      GAIA_ROCK_CLIFFS_FROM_GAIA_ROCK_DANCING_IDOL, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -754,49 +789,89 @@ ACTOR_PLACE GaiaRockPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GaiaRockSusaActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 472, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 488, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 824, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1000, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 664, 0, 456, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 936, 0, 456, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, (Sint32)GaiaRockPillarScript, 120, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 295, 0, 442, FACING_WEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WHIRLWIND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, (Sint32)GaiaRockPillarScript, 600, 0, 744, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SUSA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+ACTOR_PLACE GaiaRockEntranceActorPlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    264, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    248, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    136, 0, 472, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 488, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    824, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    1000, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    664, 0, 456, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    936, 0, 456, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, (Sint32)GaiaRockPillarScript,
+                    120, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    295, 0, 442, FACING_WEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WHIRLWIND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, (Sint32)GaiaRockPillarScript,
+                    600, 0, 744, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SUSA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GaiaRockStatueSpotsActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 904, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 344, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 344, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 184, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 456, 0, 392, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 744, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 808, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_HEAD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_HEAD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_HEAD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+ACTOR_PLACE GaiaRockCliffsActorPlacements[] = {
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    904, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    408, 0, 344, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    264, 0, 344, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    392, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    312, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    184, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    456, 0, 392, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    744, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    808, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_HEAD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_HEAD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_HEAD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE GaiaRockDancingIdolActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 680, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 712, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 680, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 632, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 600, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 632, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_ALTAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 656, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_DOLL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    216, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    680, 0, 216, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    712, 0, 248, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    680, 0, 280, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    632, 0, 280, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    600, 0, 248, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    632, 0, 216, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_ALTAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    656, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_DOLL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -805,13 +880,17 @@ CUE GaiaRockUnusedCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GaiaRockSusaCues[] = {
-    {CUE_EXIT, GAIA_ROCK_SUSA_TO_GAIA_ROCK_STATUE_SPOTS, CONDITION_ALWAYS, GAIA_ROCK_SUSA_TO_GAIA_ROCK_STATUE_SPOTS},
-    {CUE_EXIT, GAIA_ROCK_SUSA_TO_GAIA_ROCK_INSIDE_FIRST_ALTAR, CONDITION_ALWAYS, GAIA_ROCK_SUSA_TO_GAIA_ROCK_INSIDE_FIRST_ALTAR},
-    {CUE_EXIT, GAIA_ROCK_SUSA_TO_WORLD_MAP, CONDITION_ALWAYS, GAIA_ROCK_SUSA_TO_WORLD_MAP},
-    {CUE_STEP, METATILE_BEHAVIOR_PAST_SUSA, FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE, SCRIPT_REF(scGaiaRockSusaAsksAboutTheSerpent)},
+CUE GaiaRockEntranceCues[] = {
+    {CUE_EXIT, GAIA_ROCK_ENTRANCE_TO_GAIA_ROCK_CLIFFS, CONDITION_ALWAYS,
+     GAIA_ROCK_ENTRANCE_TO_GAIA_ROCK_CLIFFS},
+    {CUE_EXIT, GAIA_ROCK_ENTRANCE_TO_GAIA_ROCK_INSIDE_ENTRANCE, CONDITION_ALWAYS,
+     GAIA_ROCK_ENTRANCE_TO_GAIA_ROCK_INSIDE_ENTRANCE},
+    {CUE_EXIT, GAIA_ROCK_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS, GAIA_ROCK_ENTRANCE_TO_WORLD_MAP},
+    {CUE_STEP, METATILE_BEHAVIOR_PAST_SUSA, FLAG_SUSA_ASKED_ABOUT_THE_SERPENT,
+     SCRIPT_REF(scGaiaRockSusaAsksAboutTheSerpent)},
     {CUE_TALK, ACTOR_SUSA, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockTalkToSusa)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSA, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockMindReadSusa)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSA, CONDITION_ALWAYS,
+     SCRIPT_REF(scGaiaRockMindReadSusa)},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 1, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 2, CONDITION_ALWAYS, 0},
@@ -820,20 +899,30 @@ CUE GaiaRockSusaCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 5, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 6, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 7, CONDITION_ALWAYS, 0},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_CAVE_MOUTH_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockCycloneBlowsAwayWeeds)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_PILLAR, FLAG_FIRST_PILLAR_DROPPED, SCRIPT_REF(scGaiaRockStartMovingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR, FLAG_FIRST_PILLAR_DROPPED, SCRIPT_REF(scGaiaRockFinishMovingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_PILLAR, FLAG_SECOND_PILLAR_DROPPED, SCRIPT_REF(scGaiaRockFinishMovingPillar)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     METATILE_BEHAVIOR_CAVE_MOUTH_WEEDS, CONDITION_ALWAYS,
+     SCRIPT_REF(scGaiaRockCycloneBlowsAwayWeeds)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_PILLAR,
+     FLAG_FIRST_PILLAR_DROPPED, SCRIPT_REF(scGaiaRockStartMovingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR, FLAG_FIRST_PILLAR_DROPPED,
+     SCRIPT_REF(scGaiaRockFinishMovingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_PILLAR, FLAG_SECOND_PILLAR_DROPPED,
+     SCRIPT_REF(scGaiaRockFinishMovingPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockFinishMovingPillar)},
     {CUE_TABLE_END},
 };
 
-CUE GaiaRockStatueSpotsCues[] = {
-    {CUE_EXIT, GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_SUSA, CONDITION_ALWAYS, GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_SUSA},
-    {CUE_EXIT, GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_DANCING_IDOL, CONDITION_ALWAYS, GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_DANCING_IDOL},
-    {CUE_STEP, METATILE_BEHAVIOR_LOWEST_STONE_FACE, FLAG_FIRST_STATUE_RISEN, SCRIPT_REF(scGaiaRockClimbOntoLowestStoneFace)},
-    {CUE_STEP, METATILE_BEHAVIOR_MIDDLE_STONE_FACE, FLAG_SECOND_STATUE_RISEN, SCRIPT_REF(scGaiaRockClimbOntoMiddleStoneFace)},
-    {CUE_STEP, METATILE_BEHAVIOR_HIGHEST_STONE_FACE, FLAG_THIRD_STATUE_RISEN, SCRIPT_REF(scGaiaRockClimbOntoHighestStoneFace)},
+CUE GaiaRockCliffsCues[] = {
+    {CUE_EXIT, GAIA_ROCK_CLIFFS_TO_GAIA_ROCK_ENTRANCE, CONDITION_ALWAYS,
+     GAIA_ROCK_CLIFFS_TO_GAIA_ROCK_ENTRANCE},
+    {CUE_EXIT, GAIA_ROCK_CLIFFS_TO_GAIA_ROCK_DANCING_IDOL, CONDITION_ALWAYS,
+     GAIA_ROCK_CLIFFS_TO_GAIA_ROCK_DANCING_IDOL},
+    {CUE_STEP, METATILE_BEHAVIOR_LOWEST_STONE_HEAD, FLAG_LOWEST_STONE_HEAD_OUT,
+     SCRIPT_REF(scGaiaRockClimbOntoLowestStoneHead)},
+    {CUE_STEP, METATILE_BEHAVIOR_MIDDLE_STONE_HEAD, FLAG_MIDDLE_STONE_HEAD_OUT,
+     SCRIPT_REF(scGaiaRockClimbOntoMiddleStoneHead)},
+    {CUE_STEP, METATILE_BEHAVIOR_HIGHEST_STONE_HEAD, FLAG_HIGHEST_STONE_HEAD_OUT,
+     SCRIPT_REF(scGaiaRockClimbOntoHighestStoneHead)},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 1, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 2, CONDITION_ALWAYS, 0},
@@ -845,14 +934,19 @@ CUE GaiaRockStatueSpotsCues[] = {
 };
 
 CUE GaiaRockCues[] = {
-    {CUE_EXIT, GAIA_ROCK_DANCING_IDOL_TO_GAIA_ROCK_STATUE_SPOTS, CONDITION_ALWAYS, GAIA_ROCK_DANCING_IDOL_TO_GAIA_ROCK_STATUE_SPOTS},
+    {CUE_EXIT, GAIA_ROCK_DANCING_IDOL_TO_GAIA_ROCK_CLIFFS, CONDITION_ALWAYS,
+     GAIA_ROCK_DANCING_IDOL_TO_GAIA_ROCK_CLIFFS},
     {CUE_TALK, ACTOR_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockCheckAltar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PUSHED_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockStartPushingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PUSHED_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockFinishPushingPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PUSHED_PILLAR,
+     CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockStartPushingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PUSHED_PILLAR, CONDITION_ALWAYS,
+     SCRIPT_REF(scGaiaRockFinishPushingPillar)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockStartPushingPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockFinishPushingPillar)},
-    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockRevealIdol)},
-    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockHideIdol)},
+    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS,
+     SCRIPT_REF(scGaiaRockRevealIdol)},
+    {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS,
+     SCRIPT_REF(scGaiaRockHideIdol)},
     {CUE_TABLE_END},
 };
 
@@ -868,7 +962,7 @@ Sint32 GaiaRockWindScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(17) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(13) / 10),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_WHIRLWIND_SPIN_AWAY),
     SC_WAIT(6),
     SC_CALL(scGaiaRockWhirlwindBlowsVine),
     SC_WAIT(2),

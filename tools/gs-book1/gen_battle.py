@@ -132,7 +132,7 @@ def element_presets():
     """The Broken Seal's names for the element presets, as {name: number}. The
     two games' preset tables are the same row for row through The Broken
     Seal's 44, so a row keeps its number."""
-    return enum_values(TBS / "include/game/enemy_element_preset.h", "ENEMY_ELEMENT_PRESET_ID")
+    return enum_values(TBS / "include/game/character.h", "ENEMY_ELEMENT_PRESET_ID")
 
 
 def abilities():
@@ -150,11 +150,12 @@ def shop_stock():
     """Book 1's shops: The Broken Seal's stock table, its items by number (the
     two games number the items they share alike)."""
     items = enum_values(TBS / "include/item_ids.h", "ITEM_ID")
-    text = (TBS / "src/shop/shop_stock.c").read_text()
+    text = (TBS / "src/shop/shop_tables.c").read_text()
     body = text[text.index("StockTable[SHOP_STOCK_ROWS][SHOP_STOCK_COLUMNS] = {"):]
     body = body[body.index("{") + 1:body.index("\n};")]
     body = re.sub(r"\bITEM_\w+", lambda m: str(items[m.group(0)]), body)
-    rows = int(re.search(r"SHOP_STOCK_ROWS\s*=\s*(\d+)", text).group(1))
+    rows = int(re.search(r"SHOP_STOCK_ROWS\s*=\s*(\d+)",
+                         (TBS / "src/shop/shop_internal.h").read_text()).group(1))
     write(OUT / "include/b1_shop_stock.inc",
           "/* Book 1's shop stock, written by tools/gs-book1/gen_battle.py: do not edit. */\n"
           + body + "\n")
@@ -214,7 +215,7 @@ def main():
     lines += ["#endif", ""]
     write(OUT / "include/b1_ability_ids.h", "\n".join(lines))
     zones = re.findall(r"\b(ENCOUNTER_ZONE_\w+)\s*=\s*(\d+)",
-                       (TBS / "include/field/field_mode.h").read_text())
+                       (TBS / "include/field/field_engine.h").read_text())
     lines = [
         "/* The Broken Seal's encounter zones by its own numbers, the rows of Book",
         " * 1's zone table, written by tools/gs-book1/gen_battle.py: do not edit. */",

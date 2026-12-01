@@ -61,12 +61,12 @@ void gmInventorySnapshotSave(void)
             secondShortcut = MainRoutineStateWork.secondShortcut;
             for (unitId = ISAAC; unitId <= MIA; unitId++)
             {
-                unit = syUnitGet(unitId);
+                unit = gmUnitGet(unitId);
                 for (slot = 0; slot < INVENTORY_SLOTS; slot++)
                     *save++ = unit->inventory[slot];
                 for (slot = 0; slot < INVENTORY_SLOTS; slot++)
                 {
-                    if (gmItemGetDirect(unit->inventory[slot])->type != ITEM_TYPE_PSYNERGY)
+                    if (gmItemGetDefinition(unit->inventory[slot])->type != ITEM_TYPE_PSYNERGY)
                         unit->inventory[slot] = 0;
                 }
                 inventory = (Sint16 *)unit->inventory;
@@ -96,12 +96,12 @@ void gmInventorySnapshotSave(void)
         // Save each inventory before dropping what the Trial Road takes away.
         for (unitId = FELIX; unitId <= PIERS; unitId++)
         {
-            unit = syUnitGet(unitId);
+            unit = gmUnitGet(unitId);
             for (slot = 0; slot < INVENTORY_SLOTS; slot++)
                 *save++ = unit->inventory[slot];
             for (slot = 0; slot < INVENTORY_SLOTS; slot++)
             {
-                ITEM_DEFINITION *item = gmItemGetDirect(unit->inventory[slot]);
+                ITEM_DEFINITION *item = gmItemGetDefinition(unit->inventory[slot]);
 
                 // ITEM_TYPE_WEAPON to ITEM_TYPE_HELM, as one unsigned test: boots, shirts, rings
                 // and the rest are kept.
@@ -151,7 +151,7 @@ void gmInventorySnapshotRestore(void)
         {
             for (unitId = ISAAC; unitId <= MIA; unitId++)
             {
-                Uint16 *dest = syUnitGet(unitId)->inventory;
+                Uint16 *dest = gmUnitGet(unitId)->inventory;
                 Sint32  slot;
 
                 for (slot = 0; slot < INVENTORY_SLOTS; slot++)
@@ -177,7 +177,7 @@ void gmInventorySnapshotRestore(void)
     {
         for (unitId = FELIX; unitId <= PIERS; unitId++)
         {
-            Uint16 *dest = syUnitGet(unitId)->inventory;
+            Uint16 *dest = gmUnitGet(unitId)->inventory;
             Sint32  slot;
 
             for (slot = 0; slot < INVENTORY_SLOTS; slot++)

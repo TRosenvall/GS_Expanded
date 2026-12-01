@@ -6,10 +6,16 @@ is closed and checked in the emulator.
 
 ## Base
 
-Synced with upstream `main` at `19a7f1907d` (2026-11-27), after its repo-wide
-restyle. Since that sync, the opening was replayed from the bedroom to the
-first steps outside and Isaac's starting menu rechecked; "Three years
-later..." and Vale's plaza were not replayed.
+Synced with upstream `main` at `2506829bc8` (2026-11-30, playtest 63), a merge of 932 commits that
+renamed files, functions and fields in both games and moved the compilers to a sibling repository
+(`alchemy-gcc`, installed into `tools/alchemy-gcc`). After it the generated Book 1 files were
+compared with the ones from before: the song map, sprite rows, portraits, shop stock, enemy rows,
+flags and maps are the same but for upstream's renames. Checked in the emulator: the File Screen
+with a finished Book 1 file, Extras, Code and Battle's notes; the hand-off into Book 2's opening;
+the prologue, Vale, Tolbi, Goma Cave, Kolima Forest and the World Map; the Venus Djinni joining on
+the World Map; the pause and Psynergy menus; one random battle in Kolima Forest, fought and won.
+Not replayed: any scripted battle, Colosso, the lighthouses, the ship, the ending, the arena, or
+anything in Book 2 past its opening.
 
 - **The plain build reads `games/book1`:** `map_resources.s`, `scenes.s`,
   `resource_directory.s` and `scales.c` include generated Book 1 files under

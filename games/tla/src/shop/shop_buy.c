@@ -75,7 +75,7 @@ next_page:
         if (redraw != 0)
         {
             itemId          = stockIds[selectionIndex];
-            stockDefinition = gmItemGetDirectStub(itemId);
+            stockDefinition = gmItemGetDefinitionStub(itemId);
             mnCursorPlace(stockWindow, selectionIndex % SHOP_STOCK_PAGE_ITEMS * 32 - 8, 8);
             shop->cursorFrame = 4;
             mnShopDrawStock(stockWindow, selectionIndex);
@@ -110,7 +110,7 @@ next_page:
             // stockCount, which the loop's top reloads, holds the item shown.
             stockCount     = stockIds[selectionIndex];
             held           = gmPartyInventoryCountItemStub(stockCount);
-            heldDefinition = gmItemGetDirectStub(stockCount);
+            heldDefinition = gmItemGetDefinitionStub(stockCount);
 #else
             heldItem = stockIds[selectionIndex];
             held     = gmPartyInventoryCountItemStub(heldItem);
@@ -150,7 +150,7 @@ next_page:
 
     shop->selectedItem = shop->stockItemIds[selected];
     mnShopShowKeeperMessage((Sint32)MsgWhoGetsThis);
-    selectedDefinition          = gmItemGetDirectStub(shop->selectedItem);
+    selectedDefinition          = gmItemGetDefinitionStub(shop->selectedItem);
     quantity                    = 1;
     unitId                      = 0;
     repromptRecipient           = FALSE;
@@ -314,7 +314,7 @@ void mnShopDrawStock(WINDOW *window, Sint32 selected)
                  pageSlot++, stockIndex++)
             {
                 itemId      = itemIds[stockIndex];
-                item        = gmItemGetDirectStub(itemId);
+                item        = gmItemGetDefinitionStub(itemId);
                 icon        = mnWindowSpriteCreateLoadedStub(itemId, 1, window, pageSlot * 32, 0);
                 icon->depth = OAM_DEPTH_FRONT - 3;
                 if (stockIndex == selected)
@@ -408,8 +408,6 @@ draw:
 #undef SHOP_PRICE_NUMBER_X
 #undef SHOP_PRICE_LABEL_X
 
-void mnWindowSpriteClearListStub(void *window);
-
 // Shows `msg`, an item's description, in the help window; a NULL window is ignored. The Japanese
 // release clears the window and waits a tick; the others redraw the window's saved rectangle.
 void mnShopDrawMessage(WINDOW *window, Sint32 msg)
@@ -486,8 +484,8 @@ void mnShopDrawParty(WINDOW *window, Sint32 selected, Sint32 itemId)
 void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
 {
     SHOP_STATE      *shop           = RamHeapSlots->menuState;
-    UNIT            *unit           = syUnitGet(unitId);
-    ITEM_DEFINITION *item           = gmItemGetDirectStub(itemId);
+    UNIT            *unit           = gmUnitGet(unitId);
+    ITEM_DEFINITION *item           = gmItemGetDefinitionStub(itemId);
     Sint32           replacedItemId = -1;
     Sint32           previewSlot;
     Sint32           savedEntry;
@@ -498,7 +496,7 @@ void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
     if (window == 0)
         return;
     mnWindowSpritePrepareForRedrawStub(window);
-    if (!gmItemCanUnitEquipDirectStub(unitId, itemId))
+    if (!gmItemCanUnitEquipStub(unitId, itemId))
     {
         mnTextDrawMessageStub(MsgShopCannotEquip, window, 8, 24);
         return;
@@ -517,7 +515,7 @@ void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
         {
             for (index = 0; index < INVENTORY_SLOTS; index++)
             {
-                if (gmItemGetDirectStub(unit->inventory[index])->type == ITEM_TYPE_PSYNERGY)
+                if (gmItemGetDefinitionStub(unit->inventory[index])->type == ITEM_TYPE_PSYNERGY)
                     break;
             }
             if (index == INVENTORY_SLOTS)
@@ -571,7 +569,7 @@ void mnShopDrawCarriedItem(WINDOW *window, Sint32 unitId, Sint32 itemId)
     UNIT  *unit;
     Sint32 slot;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (window != 0)
     {
         mnWindowSpritePrepareForRedrawStub(window);
@@ -605,8 +603,8 @@ Sint32 mnShopSelectBuyCount(Sint32 unitId, Sint32 itemId)
     Sint32           result;
 
     shop   = RamHeapSlots->menuState;
-    unit   = syUnitGet(unitId);
-    item   = gmItemGetDirectStub(itemId);
+    unit   = gmUnitGet(unitId);
+    item   = gmItemGetDefinitionStub(itemId);
     result = 1;
     if (item->flags & ITEM_STACKABLE)
     {
@@ -789,7 +787,7 @@ void mnShopBuyDone(Sint32 unitId, Sint32 itemId, Sint32 quantity)
     Sint32           lastAddedSlot;
     ITEM_DEFINITION *item;
 
-    item          = gmItemGetDirectStub(itemId);
+    item          = gmItemGetDefinitionStub(itemId);
     lastAddedSlot = 0;
     replacedSlot  = gmInventoryFindEquippedStub(unitId, item->type);
     sySoundPlayStub(SE_SHOP_PURCHASE);
@@ -811,22 +809,22 @@ void mnShopBuyDone(Sint32 unitId, Sint32 itemId, Sint32 quantity)
 Bool mnShopConfirmEquip(Sint32 unitId, Sint32 slot)
 {
     SHOP_STATE      *shop   = RamHeapSlots->menuState;
-    UNIT            *unit   = syUnitGet(unitId);
+    UNIT            *unit   = gmUnitGet(unitId);
     Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    ITEM_DEFINITION *item   = gmItemGetDirectStub(itemId);
+    ITEM_DEFINITION *item   = gmItemGetDefinitionStub(itemId);
     Sint32           replacedSlot;
     WINDOW          *itemWindow;
 
     if (unit->inventory[slot] & INVENTORY_EQUIPPED)
         return FALSE;
 
-    if (gmItemCanUnitEquipDirectStub(unitId, itemId) == 0)
+    if (gmItemCanUnitEquipStub(unitId, itemId) == 0)
         return FALSE;
 
     replacedSlot = gmInventoryFindEquippedStub(unitId, item->type);
     if (replacedSlot != -1)
     {
-        ITEM_DEFINITION *oldInfo = gmItemGetDirectStub(unit->inventory[replacedSlot]);
+        ITEM_DEFINITION *oldInfo = gmItemGetDefinitionStub(unit->inventory[replacedSlot]);
 
         if (oldInfo->flags & ITEM_CANNOT_UNEQUIP)
             return FALSE;
@@ -864,17 +862,17 @@ Bool mnShopSellOld(Sint32 unitId, Sint32 slot)
     UNIT  *unit;
     Sint32 itemId;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (slot == -1)
     {
         return FALSE;
     }
     itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    if (gmItemGetDirectStub(itemId)->type == ITEM_TYPE_PSYNERGY)
+    if (gmItemGetDefinitionStub(itemId)->type == ITEM_TYPE_PSYNERGY)
     {
         return FALSE;
     }
-    if (gmItemGetDirectStub(itemId)->flags & ITEM_INDISPENSABLE)
+    if (gmItemGetDefinitionStub(itemId)->flags & ITEM_INDISPENSABLE)
     {
         return FALSE;
     }
@@ -888,9 +886,9 @@ Sint32 mnShopSalePrice(Sint32 inventoryEntry)
 {
     Sint32 salePrice;
 
-    salePrice = gmItemGetDirectStub(inventoryEntry)->price;
+    salePrice = gmItemGetDefinitionStub(inventoryEntry)->price;
 
-    if (gmItemGetDirectStub(inventoryEntry)->flags & ITEM_INDISPENSABLE)
+    if (gmItemGetDefinitionStub(inventoryEntry)->flags & ITEM_INDISPENSABLE)
     {
         salePrice = 0;
     }

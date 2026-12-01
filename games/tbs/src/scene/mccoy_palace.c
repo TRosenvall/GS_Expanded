@@ -56,7 +56,7 @@ extern CUE            McCoyPalaceCues[];
 
 // The palace's people and the treasure room's chests, numbering McCoyPalaceActorPlacements' rows
 // from ACTOR_FIRST_PLACED. Each note gives what they say before the reward, then after it.
-typedef enum MC_COY_PALACE_ACTOR_ID
+typedef enum MCCOY_PALACE_ACTOR_ID
 {
     // A burly grey-haired man who points the way to McCoy. "If you want to see Lord McCoy, follow
     // the red carpet." Later: "The people of Bilibin will never forget your bravery."
@@ -98,11 +98,11 @@ typedef enum MC_COY_PALACE_ACTOR_ID
     ACTOR_POTION_CHEST,
     ACTOR_PSY_CRYSTAL_CHEST,
     ACTOR_WATER_OF_LIFE_CHEST
-} MC_COY_PALACE_ACTOR_ID;
+} MCCOY_PALACE_ACTOR_ID;
 
 // The metatiles the cues answer besides the exits, whose metatile behaviors are their exits'
 // numbers.
-typedef enum MC_COY_PALACE_METATILE_BEHAVIOR
+typedef enum MCCOY_PALACE_METATILE_BEHAVIOR
 {
     // The row just in front of the four reward chests, metatiles (38, 46) to (41, 46), copied there
     // from (42, 55) to (45, 55) when the chests are brought out.
@@ -125,41 +125,41 @@ typedef enum MC_COY_PALACE_METATILE_BEHAVIOR
     // The west bedroom's bookcase, metatiles (9, 3) to (10, 4), with the list of McCoy's gifts to
     // his wife.
     METATILE_BEHAVIOR_MCCOY_PALACE_BOOKCASE                = 201
-} MC_COY_PALACE_METATILE_BEHAVIOR;
+} MCCOY_PALACE_METATILE_BEHAVIOR;
 
 // The palace's doors swing open by the map's tileset animations, which each scene entry pauses so
 // every door is drawn shut; walking through any door runs both a moment.
-typedef enum MC_COY_PALACE_DOOR_ANIMATION
+typedef enum MCCOY_PALACE_DOOR_ANIMATION
 {
     // McCoy's door at the top of the red carpet, four tiles across.
     MCCOY_PALACE_MCCOYS_DOOR_ANIMATION   = 1,
     // The two bedroom doors in Lady McCoy's room, two tiles across.
     MCCOY_PALACE_BEDROOM_DOORS_ANIMATION = 2
-} MC_COY_PALACE_DOOR_ANIMATION;
+} MCCOY_PALACE_DOOR_ANIMATION;
 
 // The palace's temporary flags. The scene temp flags last until the party leaves the palace's
 // scene, the area temp flags until it leaves McCoy's Palace.
 enum
 {
     // The captain has opened McCoy's door, so walking through it is silent.
-    FLAG_MCCOYS_DOOR_OPEN         = FLAG_SCENE_TEMP_00,
+    FLAG_MCCOYS_DOOR_OPEN         = FLAG_SCENE_TEMP(0x00),
     // The party is choosing its reward among the four chests.
-    FLAG_CHOOSING_REWARD          = FLAG_SCENE_TEMP_02,
+    FLAG_CHOOSING_REWARD          = FLAG_SCENE_TEMP(0x02),
     // The chest the reward was taken from, which then searches as empty.
-    FLAG_TOOK_VIAL                = FLAG_SCENE_TEMP_10,
-    FLAG_TOOK_POTION              = FLAG_SCENE_TEMP_11,
-    FLAG_TOOK_PSY_CRYSTAL         = FLAG_SCENE_TEMP_12,
-    FLAG_TOOK_WATER_OF_LIFE       = FLAG_SCENE_TEMP_13,
+    FLAG_TOOK_VIAL                = FLAG_SCENE_TEMP(0x10),
+    FLAG_TOOK_POTION              = FLAG_SCENE_TEMP(0x11),
+    FLAG_TOOK_PSY_CRYSTAL         = FLAG_SCENE_TEMP(0x12),
+    FLAG_TOOK_WATER_OF_LIFE       = FLAG_SCENE_TEMP(0x13),
     // The old man has praised the party once. He then warns of the holy tree.
-    FLAG_OLD_MAN_HAS_PRAISED      = FLAG_AREA_TEMP_02,
+    FLAG_OLD_MAN_HAS_PRAISED      = FLAG_AREA_TEMP(0x02),
     // Mind Read has heard the old man's first thought.
-    FLAG_OLD_MAN_THOUGHTS_READ    = FLAG_AREA_TEMP_03,
+    FLAG_OLD_MAN_THOUGHTS_READ    = FLAG_AREA_TEMP(0x03),
     // McCoy has had the captain see the party out after the first audience.
-    FLAG_CAPTAIN_SEEING_PARTY_OUT = FLAG_AREA_TEMP_21,
+    FLAG_CAPTAIN_SEEING_PARTY_OUT = FLAG_AREA_TEMP(0x21),
     // McCoy has had the captain take the party to the treasure room, until it takes a reward.
-    FLAG_REWARD_OFFERED           = FLAG_AREA_TEMP_22,
+    FLAG_REWARD_OFFERED           = FLAG_AREA_TEMP(0x22),
     // The captain has seen the party off with its reward.
-    FLAG_PARTY_SEEN_OFF           = FLAG_AREA_TEMP_33
+    FLAG_PARTY_SEEN_OFF           = FLAG_AREA_TEMP(0x33)
 };
 
 static void scMcCoyPalaceClaimReward(Sint32 chestActorId, Sint32 itemId, Sint32 chestFlag);
@@ -753,13 +753,13 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
         // The captain announces the warriors before they enter the audience.
         fdScriptSetMessageId(MsgBilibinMatter);
         // "What's the matter, then?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorRunRepeatedMotion(ACTOR_CAPTAIN, 2);
         // "Sir! Some new warriors have just arrived in the palace!"
         fdScriptShowMessageThenWait(ACTOR_CAPTAIN, 0, 20);
         fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 1);
         // "New warriors, yeh say?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
         fdScriptWait(40);
         fdActorShowEmote(ACTOR_LORD_MCCOY, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
@@ -767,7 +767,7 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0);
         fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 1);
         // "These warriors... Did yeh get a good look at 'em?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorSetAttachedEffect(ACTOR_CAPTAIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         fdActorFaceDirection(ACTOR_CAPTAIN, FACING_SOUTH_SOUTHEAST, 10);
@@ -819,17 +819,20 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 20);
         fdActorJump(ACTOR_LORD_MCCOY, 2, 20);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_WEST_SOUTHWEST, 10);
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        // "Hey... Are these the ones yeh were talking about?"
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorFaceDirection(ACTOR_CAPTAIN, FACING_EAST_SOUTHEAST, 10);
         fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 40);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_WEST_SOUTHWEST, 10);
         fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        // "They're but children!"
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorSetAttachedEffect(ACTOR_CAPTAIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 20);
         fdActorShowEmote(ACTOR_LORD_MCCOY, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
+        // "And yeh expect me tae believe yeh can save Kolima?"
         fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0);
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
@@ -841,7 +844,7 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
     declined:
         fdScriptSetMessageId(MsgBilibinTooYoungForTheJob);
         // "Bah! Yeh're too young. Yeh cannae handle the job."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorFaceDirection(ACTOR_CAPTAIN, FACING_SOUTH_SOUTHEAST, 0);
         fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
         // "Yeh can leave now..."
@@ -961,7 +964,7 @@ accepted:
     fdActorMoveToAndWait(ACTOR_BARRICADE_KEY, 894, 668);
     fdScriptWait(40);
     // "Here. This key'll get yeh past the barricades tae the east..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -991,7 +994,7 @@ accepted:
     // Garet gets over his anger before McCoy dismisses the party.
     fdScriptSetMessageId(MsgBilibinWellDontLet);
     // "Well, don't let him get to you. We'll just have to prove we..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
@@ -1009,7 +1012,7 @@ accepted:
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     // "Hey, Ivan! You... You don't look too enthusiastic."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 20);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
@@ -1020,7 +1023,7 @@ accepted:
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     // "What? Yeah, of course we do!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 10);
     fdActorStartRepeatedMotion(ACTOR_GARET, 1);
     // "You know we do, right, Isaac?"
@@ -1044,12 +1047,12 @@ accepted:
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     fdScriptSetMessageId(MsgBilibinWellSGoing);
     // "Well, if Isaac's going, I guess I'm in, too."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 1);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     // "At least we all agree on something!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
@@ -1069,13 +1072,13 @@ accepted:
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_WEST_SOUTHWEST, 20);
     // "They call themselves warriors...but they're naught but wee..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     fdActorSetAnimation(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     // "Aye, these are desperate times, but I cannae send such wee..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorJump(ACTOR_BARRICADE_KEY, 6, 0);
     actor = fdActorGet(ACTOR_LORD_MCCOY);
     if (actor != NULL)
@@ -1096,31 +1099,31 @@ accepted:
     fdScriptShowMessageThenWait(ACTOR_CAPTAIN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "We cannae give up hope on our other champions!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     fdScriptWait(20);
     // "But... But what about us?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
     fdActorFaceDirection(ACTOR_CAPTAIN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     // "We cannae send yeh intae certain doom."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);
     // "What if we said that we were going east anyway?"
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 10);
     fdActorSetAnimation(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     // "Yeh can go once things have settled down."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     // "But that means... you're not going to let us go?"
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "Ach, it's fer yer own good, lad."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
@@ -1134,13 +1137,13 @@ accepted:
     fdActorFaceDirection(ACTOR_CAPTAIN, FACING_EAST_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
     fdScriptWait(20);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_PARTY_LEADER, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_GARET, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_IVAN, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_MIA, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
     fdActorSetSpeed(ACTOR_CAPTAIN, 0.6);
     fdActorWalkToAndWait(ACTOR_CAPTAIN, 852, 646);
@@ -1158,7 +1161,7 @@ accepted:
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_CAPTAIN, ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER, McCoyPalaceTurnTowardWatched);
     fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
     actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1375,7 +1378,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     }
     fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 3);
     // "So, yeh're the wee--I mean, brave--lads I met before!" or "...lads who saved Kolima..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
     if (advanceAlternateReply != 0)
     {
         FieldStateWork->msg++;
@@ -1421,7 +1424,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     fdScriptWait(20);
     // "Isaac and company..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
 
@@ -1469,7 +1472,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     }
 
     scMcCoyPalaceFaceCompanionsForAudience();
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_CAPTAIN, 1);
     // McCoy explains his caution and offers a choice from the treasury. His first line names the
     // captain as its speaker, so it shows without McCoy's portrait.
@@ -1482,13 +1485,13 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_WEST, 40);
     fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 2);
     // "I want tae show my appreciation for yer help..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     scMcCoyPalaceFaceCompanionsForAudience();
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_LORD_MCCOY, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     // "I relied oan my money, but I forgot about my people's needs."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
@@ -1496,13 +1499,13 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "Yeh reminded me of my duties."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorShowEmote(ACTOR_LORD_MCCOY, EMOTE_IN_FRONT | EMOTE_SMILE, 60);
     // "As lord of these lands, I will do my best for everyone's behalf."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHEAST, 10);
     // "Isaac, it would honor me greatly if yeh'd accept a wee token of my gratitude."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "I could give it tae yeh here, but would yeh no' rather choose it yerself?" Yes: "Very well.
     // Yeh can choose somethin' that'll help yeh along yer way." No: "Words are nae enough tae
@@ -1517,7 +1520,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
         advanceAlternateReply = 0;
     }
     scMcCoyPalaceFaceCompanionsForAudience();
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     if (advanceAlternateReply != 0)
     {
         FieldStateWork->msg++;
@@ -1535,7 +1538,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHEAST, 20);
     fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 1);
     // "Many thanks tae yeh, and tae yer companions, as well!!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "Visit me anytime! Yeh'll always find a warm hearth here!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
@@ -1571,7 +1574,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdActorSetPos(ACTOR_MIA, 0, 0);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_PARTY_LEADER, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
     fdActorWalkToAndWait(ACTOR_CAPTAIN, 852, 646);
     fdActorWalkToAndWait(ACTOR_CAPTAIN, 852, 666);
@@ -2016,12 +2019,15 @@ ACTOR_PLACE McCoyPalaceActorPlacements[] = {
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    // Garet, Ivan and Mia, in the party's own slots, brought out for the audiences with McCoy.
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
+    // The ten chests of Bilibin's treasury behind the barred gate, a row of four and two rows of
+    // three, shown off and never reached.
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_IN_VIEW, MOVEMENT_TYPE_RESET_ACTION,
         616, 0, 616, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_IN_VIEW, MOVEMENT_TYPE_RESET_ACTION,
@@ -2059,11 +2065,14 @@ CUE McCoyPalaceCues[] = {
     { CUE_EXIT, 6, CONDITION_ALWAYS, MCCOY_PALACE_ENTRANCE_ROOM_TO_TREASURE_ROOM },
     { CUE_EXIT, 7, CONDITION_ALWAYS, MCCOY_PALACE_ENTRANCE_ROOM_TO_NORTHWEST_LANDING },
     { CUE_EXIT, 8, CONDITION_ALWAYS, MCCOY_PALACE_ENTRANCE_ROOM_TO_NORTHEAST_LANDING },
-    { STEP_CUE_FACING(FACING_NORTH), MCCOY_PALACE_ENTRANCE_ROOM_TO_MCCOYS_ROOM, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceWalkThroughDoor) },
+    { STEP_CUE_FACING(FACING_NORTH), MCCOY_PALACE_ENTRANCE_ROOM_TO_MCCOYS_ROOM, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceWalkThroughDoor) },
     { CUE_EXIT, 10, CONDITION_ALWAYS, MCCOY_PALACE_LADY_MCCOYS_ROOM_TO_ENTRANCE_ROOM_WEST },
     { CUE_EXIT, 11, CONDITION_ALWAYS, MCCOY_PALACE_LADY_MCCOYS_ROOM_TO_ENTRANCE_ROOM_EAST },
-    { STEP_CUE_FACING(FACING_NORTH), MCCOY_PALACE_LADY_MCCOYS_ROOM_TO_WEST_BEDROOM, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceWalkThroughDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), MCCOY_PALACE_LADY_MCCOYS_ROOM_TO_EAST_BEDROOM, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceWalkThroughDoor) },
+    { STEP_CUE_FACING(FACING_NORTH), MCCOY_PALACE_LADY_MCCOYS_ROOM_TO_WEST_BEDROOM,
+        CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceWalkThroughDoor) },
+    { STEP_CUE_FACING(FACING_NORTH), MCCOY_PALACE_LADY_MCCOYS_ROOM_TO_EAST_BEDROOM,
+        CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceWalkThroughDoor) },
     { CUE_EXIT, 14, CONDITION_ALWAYS, MCCOY_PALACE_SOUTHWEST_LANDING_TO_ENTRANCE_ROOM },
     { CUE_EXIT, 15, CONDITION_ALWAYS, MCCOY_PALACE_SOUTHWEST_LANDING_TO_SOUTHWEST_TOWER },
     { CUE_EXIT, 16, CONDITION_ALWAYS, MCCOY_PALACE_SOUTHEAST_LANDING_TO_SOUTHEAST_TOWER },
@@ -2080,62 +2089,116 @@ CUE McCoyPalaceCues[] = {
     { CUE_EXIT, 27, CONDITION_ALWAYS, MCCOY_PALACE_SOUTHEAST_TOWER_TO_SOUTHEAST_LANDING },
     { CUE_EXIT, 28, CONDITION_ALWAYS, MCCOY_PALACE_TREASURE_ROOM_TO_ENTRANCE_ROOM },
     { CUE_EXIT, 29, CONDITION_ALWAYS, MCCOY_PALACE_MCCOYS_ROOM_TO_ENTRANCE_ROOM },
-    { CUE_TALK, ACTOR_VILLAGER_FOLLOW_RED_CARPET, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinIfYouWantToSeeLord) },
-    { CUE_TALK, ACTOR_VILLAGER_FOLLOW_RED_CARPET, CONDITION_ALWAYS, MSGNO(MsgBilibinThePeopleOfBilibinWillNever) },
-    { CUE_TALK, ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinMakeSureYouDontOffendLord) },
-    { CUE_TALK, ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY, CONDITION_ALWAYS, MSGNO(MsgBilibinIHeardYouReceivedASpectacular) },
-    { CUE_TALK, ACTOR_VILLAGER_ASKING_ABOUT_KOLIMA_FOREST, FLAG_MCCOY_PALACE_REWARD_TAKEN, SCRIPT_REF(scMcCoyPalaceAskAboutGoingToKolima) },
-    { CUE_TALK, ACTOR_VILLAGER_ASKING_ABOUT_KOLIMA_FOREST, CONDITION_ALWAYS, MSGNO(MsgBilibinLadyMccoyIsQuiteUpsetThat) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_PROTECT_OLD_TREE, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinIAlwaysBelievedThatTheOld) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_PROTECT_OLD_TREE, CONDITION_ALWAYS, MSGNO(MsgBilibinThingsAreLookingGrimSouthOf) },
-    { CUE_TALK, ACTOR_VILLAGER_LADY_MCCOYS_ROOM, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinThisIsLadyMccoysRoomSo) },
-    { CUE_TALK, ACTOR_VILLAGER_LADY_MCCOYS_ROOM, CONDITION_ALWAYS, MSGNO(MsgBilibinMiladyWasVeryUpsetWhenShe) },
-    { CUE_TALK, ACTOR_VILLAGER_MILADYS_BEAUTY, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinMiladyWasRenownedFarAndWide) },
-    { CUE_TALK, ACTOR_VILLAGER_MILADYS_BEAUTY, CONDITION_ALWAYS, MSGNO(MsgBilibinForOnceMilordDidntLetLady) },
-    { CUE_TALK, ACTOR_VILLAGER_IN_MILADYS_NIGHTGOWN, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinOhSomedayIWantToSleep) },
-    { CUE_TALK, ACTOR_VILLAGER_IN_MILADYS_NIGHTGOWN, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceTalkToWomanInMiladysNightgown) },
-    { CUE_TALK, ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY, MSGNO(MsgBilibinYouCanSeeKolimaPrettyWell) },
-    { CUE_TALK, ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinHeyIfYouCantDoThe) },
-    { CUE_TALK, ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceTalkToOldManPraisingTheWarriors) },
-    { CUE_TALK, ACTOR_SOLDIER_WATCHING_KOLIMA, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinHmmItSeemsTheCurseOf) },
-    { CUE_TALK, ACTOR_SOLDIER_WATCHING_KOLIMA, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceTalkToSoldierWatchingKolima) },
+    { CUE_TALK, ACTOR_VILLAGER_FOLLOW_RED_CARPET, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinIfYouWantToSeeLord) },
+    { CUE_TALK, ACTOR_VILLAGER_FOLLOW_RED_CARPET, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinThePeopleOfBilibinWillNever) },
+    { CUE_TALK, ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinMakeSureYouDontOffendLord) },
+    { CUE_TALK, ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinIHeardYouReceivedASpectacular) },
+    { CUE_TALK, ACTOR_VILLAGER_ASKING_ABOUT_KOLIMA_FOREST, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        SCRIPT_REF(scMcCoyPalaceAskAboutGoingToKolima) },
+    { CUE_TALK, ACTOR_VILLAGER_ASKING_ABOUT_KOLIMA_FOREST, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinLadyMccoyIsQuiteUpsetThat) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_PROTECT_OLD_TREE, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinIAlwaysBelievedThatTheOld) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_PROTECT_OLD_TREE, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinThingsAreLookingGrimSouthOf) },
+    { CUE_TALK, ACTOR_VILLAGER_LADY_MCCOYS_ROOM, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinThisIsLadyMccoysRoomSo) },
+    { CUE_TALK, ACTOR_VILLAGER_LADY_MCCOYS_ROOM, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinMiladyWasVeryUpsetWhenShe) },
+    { CUE_TALK, ACTOR_VILLAGER_MILADYS_BEAUTY, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinMiladyWasRenownedFarAndWide) },
+    { CUE_TALK, ACTOR_VILLAGER_MILADYS_BEAUTY, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinForOnceMilordDidntLetLady) },
+    { CUE_TALK, ACTOR_VILLAGER_IN_MILADYS_NIGHTGOWN, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinOhSomedayIWantToSleep) },
+    { CUE_TALK, ACTOR_VILLAGER_IN_MILADYS_NIGHTGOWN, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceTalkToWomanInMiladysNightgown) },
+    { CUE_TALK, ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY,
+        MSGNO(MsgBilibinYouCanSeeKolimaPrettyWell) },
+    { CUE_TALK, ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinHeyIfYouCantDoThe) },
+    { CUE_TALK, ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceTalkToOldManPraisingTheWarriors) },
+    { CUE_TALK, ACTOR_SOLDIER_WATCHING_KOLIMA, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinHmmItSeemsTheCurseOf) },
+    { CUE_TALK, ACTOR_SOLDIER_WATCHING_KOLIMA, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceTalkToSoldierWatchingKolima) },
     { CUE_TALK, ACTOR_CAPTAIN, CONDITION_ALWAYS, MSGNO(MsgBilibinYouMaySelectASingleItem) },
-    { CUE_TALK, ACTOR_SOLDIER_SHOWING_THE_REWARD, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceTalkToSoldierShowingTheReward) },
-    { CUE_TALK, ACTOR_LORD_MCCOY, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinSorryLadsButKolimasFutureIs) },
+    { CUE_TALK, ACTOR_SOLDIER_SHOWING_THE_REWARD, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceTalkToSoldierShowingTheReward) },
+    { CUE_TALK, ACTOR_LORD_MCCOY, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinSorryLadsButKolimasFutureIs) },
     { CUE_TALK, ACTOR_LORD_MCCOY, CONDITION_ALWAYS, MSGNO(MsgBilibinYehveTaughtMeThatICannae) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_FOLLOW_RED_CARPET, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinHowManyTimesDoIHave) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_FOLLOW_RED_CARPET, CONDITION_ALWAYS, MSGNO(MsgBilibinIFeelSorryForTheWarriors) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinTheyShouldNeverHaveLetSuch) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY, CONDITION_ALWAYS, MSGNO(MsgBilibinIWonderWhatKindOfTreasure) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ASKING_ABOUT_KOLIMA_FOREST, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinSendingTheseChildrenToKolimaForest) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ASKING_ABOUT_KOLIMA_FOREST, CONDITION_ALWAYS, MSGNO(MsgBilibinIWishShedJustStopWhining) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_PROTECT_OLD_TREE, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinIShouldntHaveSaidAnythingWhen) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_PROTECT_OLD_TREE, CONDITION_ALWAYS, MSGNO(MsgBilibinTheydBeGuaranteedAGoodLife) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_LADY_MCCOYS_ROOM, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinOfAllTheNerveComingInto) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_LADY_MCCOYS_ROOM, CONDITION_ALWAYS, MSGNO(MsgBilibinICanTellWhenShesUpset) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_MILADYS_BEAUTY, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinWillIEverFindSomeoneTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_MILADYS_BEAUTY, CONDITION_ALWAYS, MSGNO(MsgBilibinSometimesAMansJustGottaPut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_IN_MILADYS_NIGHTGOWN, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinOhNoThisNightgownHasA) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_IN_MILADYS_NIGHTGOWN, CONDITION_ALWAYS, MSGNO(MsgBilibinTheHoleInThisNightgownIs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY, MSGNO(MsgBilibinLordMccoyHasntComeHereFor) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinItsAToughThingBeingSo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceReadOldMansThoughtsOnTheWarriors) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_WATCHING_KOLIMA, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinKolimaForestUsedToBeSo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_WATCHING_KOLIMA, CONDITION_ALWAYS, MSGNO(MsgBilibinACourageousWarriorWouldntThinkTwice) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_CAPTAIN, CONDITION_ALWAYS, MSGNO(MsgBilibinTheseCourageousWarriorsDeserveToReceive) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_SHOWING_THE_REWARD, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceReadRewardSoldiersThoughts) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LORD_MCCOY, FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinThereIsNothingMoreToTalk) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LORD_MCCOY, CONDITION_ALWAYS, MSGNO(MsgBilibinButICannaeFiggerOutHow) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_VIAL_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceSearchVialChest) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_POTION_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceSearchPotionChest) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_PSY_CRYSTAL_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceSearchPsyCrystalChest) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_WATER_OF_LIFE_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceSearchWaterOfLifeChest) },
-    { CUE_STEP, METATILE_BEHAVIOR_MCCOY_PALACE_BEFORE_REWARD_CHESTS, FLAG_PARTY_SEEN_OFF, SCRIPT_REF(scMcCoyPalaceCaptainSeesPartyOff) },
-    { CUE_STEP, METATILE_BEHAVIOR_MCCOY_PALACE_FOOT_OF_TREASURE_STAIRS, FLAG_PARTY_SEEN_OFF, SCRIPT_REF(scMcCoyPalaceCaptainAsksPartyToChoose) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_MCCOY_PALACE_ELIXIR_BARREL, FLAG_MCCOY_PALACE_BARREL_ELIXIR, FIND_ITEM(ITEM_ELIXIR) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_MCCOY_PALACE_SMOKE_BOMB_BARREL, FLAG_MCCOY_PALACE_BARREL_SMOKE_BOMB, FIND_ITEM(ITEM_SMOKE_BOMB) },
-    { EXAMINE_CUE(EXAMINE_WARDROBE), METATILE_BEHAVIOR_MCCOY_PALACE_WARDROBE, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgBilibinTheresASilkNegligeeIsaacPut)) },
-    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_MCCOY_PALACE_BOOKCASE, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgBilibinTheresASheetOfPaperTitled)) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_FOLLOW_RED_CARPET,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinHowManyTimesDoIHave) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_FOLLOW_RED_CARPET, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinIFeelSorryForTheWarriors) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinTheyShouldNeverHaveLetSuch) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinIWonderWhatKindOfTreasure) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ASKING_ABOUT_KOLIMA_FOREST,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinSendingTheseChildrenToKolimaForest) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ASKING_ABOUT_KOLIMA_FOREST,
+        CONDITION_ALWAYS, MSGNO(MsgBilibinIWishShedJustStopWhining) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_PROTECT_OLD_TREE,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinIShouldntHaveSaidAnythingWhen) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_PROTECT_OLD_TREE, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinTheydBeGuaranteedAGoodLife) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_LADY_MCCOYS_ROOM,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinOfAllTheNerveComingInto) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_LADY_MCCOYS_ROOM, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinICanTellWhenShesUpset) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_MILADYS_BEAUTY,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinWillIEverFindSomeoneTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_MILADYS_BEAUTY, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinSometimesAMansJustGottaPut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_IN_MILADYS_NIGHTGOWN,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinOhNoThisNightgownHasA) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_IN_MILADYS_NIGHTGOWN, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinTheHoleInThisNightgownIs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_PRAISING_THE_WARRIORS,
+        FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY, MSGNO(MsgBilibinLordMccoyHasntComeHereFor) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_PRAISING_THE_WARRIORS,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinItsAToughThingBeingSo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_PRAISING_THE_WARRIORS, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceReadOldMansThoughtsOnTheWarriors) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_WATCHING_KOLIMA,
+        FLAG_MCCOY_PALACE_REWARD_TAKEN, MSGNO(MsgBilibinKolimaForestUsedToBeSo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_WATCHING_KOLIMA, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinACourageousWarriorWouldntThinkTwice) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_CAPTAIN, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinTheseCourageousWarriorsDeserveToReceive) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SOLDIER_SHOWING_THE_REWARD, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceReadRewardSoldiersThoughts) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LORD_MCCOY, FLAG_MCCOY_PALACE_REWARD_TAKEN,
+        MSGNO(MsgBilibinThereIsNothingMoreToTalk) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_LORD_MCCOY, CONDITION_ALWAYS,
+        MSGNO(MsgBilibinButICannaeFiggerOutHow) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_VIAL_CHEST, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceSearchVialChest) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_POTION_CHEST, CONDITION_ALWAYS,
+        SCRIPT_REF(scMcCoyPalaceSearchPotionChest) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_PSY_CRYSTAL_CHEST,
+        CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceSearchPsyCrystalChest) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MCCOY_PALACE_WATER_OF_LIFE_CHEST,
+        CONDITION_ALWAYS, SCRIPT_REF(scMcCoyPalaceSearchWaterOfLifeChest) },
+    { CUE_STEP, METATILE_BEHAVIOR_MCCOY_PALACE_BEFORE_REWARD_CHESTS, FLAG_PARTY_SEEN_OFF,
+        SCRIPT_REF(scMcCoyPalaceCaptainSeesPartyOff) },
+    { CUE_STEP, METATILE_BEHAVIOR_MCCOY_PALACE_FOOT_OF_TREASURE_STAIRS, FLAG_PARTY_SEEN_OFF,
+        SCRIPT_REF(scMcCoyPalaceCaptainAsksPartyToChoose) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_MCCOY_PALACE_ELIXIR_BARREL,
+        FLAG_MCCOY_PALACE_BARREL_ELIXIR, FIND_ITEM(ITEM_ELIXIR) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_MCCOY_PALACE_SMOKE_BOMB_BARREL,
+        FLAG_MCCOY_PALACE_BARREL_SMOKE_BOMB, FIND_ITEM(ITEM_SMOKE_BOMB) },
+    { EXAMINE_CUE(EXAMINE_WARDROBE), METATILE_BEHAVIOR_MCCOY_PALACE_WARDROBE, CONDITION_ALWAYS,
+        FIND_MESSAGE(MSGNO(MsgBilibinTheresASilkNegligeeIsaacPut)) },
+    { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_MCCOY_PALACE_BOOKCASE, CONDITION_ALWAYS,
+        FIND_MESSAGE(MSGNO(MsgBilibinTheresASheetOfPaperTitled)) },
     { CUE_TABLE_END },
 };
 // clang-format on

@@ -37,7 +37,8 @@ HAND_WRITTEN = {"Title"}
 # Areas the engine itself tests for, which Book 1 shares.
 SHARED_AREAS = {"AREA_TITLE_SCREEN", "AREA_CLEAR_DATA", "AREA_WORLD_MAP"}
 # The Broken Seal's scene types, 1 and 2, as The Lost Age names them.
-SCENE_TYPES = {"1": "SCENE_TYPE_OTHER", "2": "SCENE_TYPE_TOWN"}
+SCENE_TYPES = {"1": "SCENE_TYPE_OTHER", "2": "SCENE_TYPE_TOWN",
+               "SCENE_TYPE_OTHER": "SCENE_TYPE_OTHER", "SCENE_TYPE_TOWN": "SCENE_TYPE_TOWN"}
 
 
 def write(path, text):
@@ -298,6 +299,26 @@ def book1_music():
             re.findall(r"^#define ((?:MUS|SE)_\w+) (\d+)$", path.read_text(), re.M)}
 
 
+def song_rows(path):
+    """A song table's rows in order, as (header, player): a .rept block's rows
+    are written out as many times as it repeats them."""
+    rows = []
+    repeat = None
+    for line in path.read_text().split("\n"):
+        m = re.match(r"\t\.rept (\d+)", line)
+        if m:
+            repeat = (int(m.group(1)), [])
+            continue
+        if line.startswith("\t.endr"):
+            rows += repeat[1] * repeat[0]
+            repeat = None
+            continue
+        m = re.match(r"\tsong (\w+), (\d+)", line)
+        if m:
+            (repeat[1] if repeat else rows).append((m.group(1), m.group(2)))
+    return rows
+
+
 def sound_aliases():
     """The Broken Seal's tunes that The Lost Age kept under another name:
     {The Broken Seal's name: The Lost Age's}, from the notes in its sounds.h
@@ -399,7 +420,7 @@ def rules(areas, placed):
     # own. A tune this build lacks is 0, which leaves the engine's own choice
     # (with Isaac in front, The Broken Seal's battle theme).
     zone = dict(re.findall(r"\b(ENCOUNTER_ZONE_\w+)\s*=\s*(\d+)",
-                           (TBS / "include/field/field_mode.h").read_text()))
+                           (TBS / "include/field/field_engine.h").read_text()))
     out += ["\t.balign 4", "\t.global Book1EncounterBattleMusic", "Book1EncounterBattleMusic:"]
     text = (TBS / "src/field/battle_music.c").read_text()
     text = re.sub(r"//[^\n]*", "", text)

@@ -8,8 +8,8 @@
 // telling how Isaac picked Crossbone Isle clean. The people's tables change at those two points
 // (FLAG_BRIGGS_CAUGHT and FLAG_ALHAFRA_MAST_CLEARED).
 
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "game/game.h"
 #include "macros.h"
 #include "scene/scene.h"
@@ -18,6 +18,12 @@
 #include "edition.h"
 #include "field/actor_script.h"
 #include "shop/shop.h"
+#include "text/msg_ids.h"
+
+// The old couple's heads and shoulders, drawn again over the crates they stand in front of
+// (scAlhafraRoomsDrawFirstGuestSprite, scAlhafraRoomsDrawSecondGuestSprite).
+EFFECT_SPR AlhafraRoomsSecondGuestSprite BSS_DATA ALIGNED(16);
+EFFECT_SPR AlhafraRoomsFirstGuestSprite BSS_DATA  ALIGNED(16);
 
 // Talks each person gives once, the first time spoken to.
 #define FLAG_GUESTS_ASKED_FOR_TEA 0x8b1
@@ -25,12 +31,41 @@
 
 // Set, once the mast is cleared, when Felix comes into the rooms east of x 512 on the map; only
 // then are the sailors of the Crossbone Isle tale placed.
-#define FLAG_ENTERED_IN_THE_EAST  FLAG_SCENE_TEMP_00
+#define FLAG_ENTERED_IN_THE_EAST  FLAG_SCENE_TEMP(0x00)
 
-EFFECT_SPR AlhafraRoomsSecondGuestSprite BSS_DATA ALIGNED(16);
-EFFECT_SPR AlhafraRoomsFirstGuestSprite BSS_DATA  ALIGNED(16);
+// The metatile behaviours the step and examine cues answer, by their behaviour in the map.
+enum
+{
+    // Across the inn's upstairs room, metatiles (28, 19) to (28, 21): Felix meets Alex.
+    METATILE_BEHAVIOR_MEET_ALEX        = 30,
+    // Across Alex's old room, metatiles (31, 19) to (31, 22): the sailors' tale.
+    METATILE_BEHAVIOR_SAILORS_TALE     = 31,
+    // The stoves and the oven, by what is cooking on them: seasonal veggies with lamb, metatile
+    // (5, 4); a seafood pie, metatiles (4, 18) and (5, 18); a seafood soup, metatile (23, 4); and
+    // Alhafra's famous broiled lobster, metatiles (46, 4) and (47, 4).
+    METATILE_BEHAVIOR_VEGGIES_AND_LAMB = 214,
+    METATILE_BEHAVIOR_SEAFOOD_PIE      = 215,
+    METATILE_BEHAVIOR_SEAFOOD_SOUP     = 216,
+    METATILE_BEHAVIOR_BROILED_LOBSTER  = 217,
+    // Unused: no metatile of the map has it. Its row tells of a seafood stew.
+    METATILE_BEHAVIOR_SEAFOOD_STEW     = 200
+};
 
-const SCENE_ENTRANCE                             *scGetEntrances(void)
+// The ways between the east building's rooms: from its hall into the small back room with a bed
+// and out again, from the room upstairs into the family's room behind it and out, and up the
+// hall's stairs to the room upstairs and down. A way's exit and the entrance it leads to share its
+// number.
+typedef enum ALHAFRA_ROOMS_WAY
+{
+    WAY_OUT_OF_THE_BACK_ROOM = 20,
+    WAY_INTO_THE_BACK_ROOM,
+    WAY_OUT_OF_THE_FAMILYS_ROOM,
+    WAY_INTO_THE_FAMILYS_ROOM,
+    WAY_DOWN_THE_STAIRS,
+    WAY_UP_THE_STAIRS
+} ALHAFRA_ROOMS_WAY;
+
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -44,8 +79,6 @@ const Uint32 *scGetExits(void)
 {
     return SceneExits;
 }
-
-#include "text/msg_ids.h"
 
 // Alhafra's houses' people, numbering the rows of all three placement tables: the same row is the
 // same person in each, put out of sight (-56, -56) while away. The tables part only in their last
@@ -115,6 +148,7 @@ extern ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[];
 extern CUE         AlhafraRoomsCues[];
 extern CUE         AlhafraRoomsCuesOnceBriggsIsCaught[];
 extern CUE         AlhafraRoomsCuesOnceTheMastIsCleared[];
+extern Uint32      AlhafraRoomsTravelersWalkOffScript[];
 
 // The houses' people: before Briggs is caught, after, and once the mast is cleared.
 const ACTOR_PLACE *scGetActorPlacements(void)
@@ -133,39 +167,39 @@ void scAlhafraRoomsMeetAlex(void)
 {
     fdScriptSetFlag(FLAG_ALHAFRA_MET_ALEX);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsSoYouveFinallyCome);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsSoYouveFinallyCome);
     fdCameraMoveToActorById(ACTOR_ALEX, 1);
     fdActorWalkToAndWait(ACTOR_FELIX, 452, 335);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdCameraWaitForArrival();
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "So, you've finally come."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I had suspected we might run into each other again, since we both..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "Unfortunately, the only boat this town possesses has already been sold."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I will be resting here in Alhafra a bit longer. I have traveled long..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Perhaps we can get along at least until we both depart."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH, 0);
-    syFieldScriptWait(20);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scFieldScriptWait(20);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdScriptEnd();
 }
@@ -240,7 +274,7 @@ void scAlhafraRoomsTalkToPriest(Sint32 actor)
 void scAlhafraRoomsTalkToHostess(Sint32 actor)
 {
     fdActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsAughWithAllTheseDemanding);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsAughWithAllTheseDemanding);
     // "Augh! With all these demanding houseguests, I feel like I've lost..."
     fdScriptShowMessage(actor, 0);
 }
@@ -251,51 +285,51 @@ void scAlhafraRoomsGuestsAskForTea(void)
 {
     fdScriptSetFlag(FLAG_GUESTS_ASKED_FOR_TEA);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 152, 328);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsArentYouThirstyMyDear);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsArentYouThirstyMyDear);
     fdActorFaceDirection(ACTOR_DEMANDING_GUEST, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Aren't you thirsty, my dear?"
-    syFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUEST, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUEST, 0, 10);
     fdActorFaceDirection(ACTOR_DEMANDING_GUESTS_WIFE, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_DEMANDING_GUESTS_WIFE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Oh, you're right, dear. I am!"
-    syFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUESTS_WIFE, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUESTS_WIFE, 0, 10);
     fdActorSetSpeed(ACTOR_DEMANDING_GUEST, 0.5);
     fdActorWalkByAndWait(ACTOR_DEMANDING_GUEST, -32, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Sorry to bother you, but we'd like some tea."
-    syFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUEST, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUEST, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_HOSTESS, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_HOSTESS, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_HOSTESS, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Are you talking to me?!"
-    syFieldScriptShowMessageThenWait(ACTOR_HOSTESS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_HOSTESS, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_DEMANDING_GUEST, 3);
     fdActorSetAttachedEffect(ACTOR_DEMANDING_GUEST,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_DEMANDING_GUESTS_WIFE, 3);
     fdActorSetAttachedEffect(ACTOR_DEMANDING_GUESTS_WIFE,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorRunRepeatedMotion(ACTOR_HOSTESS, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_HOSTESS, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If you want tea, you can go right ahead and fix it yourself!"
-    syFieldScriptShowMessageThenWait(ACTOR_HOSTESS, 0, 10);
-    syFieldScriptWait(10);
+    scFieldScriptShowMessageThenWait(ACTOR_HOSTESS, 0, 10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_DEMANDING_GUEST, 152, 312);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_DEMANDING_GUESTS_WIFE, ANIM_SHAKE_HEAD);
     fdActorSetAnimationAndWait(ACTOR_DEMANDING_GUEST, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_DEMANDING_GUEST, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_DEMANDING_GUESTS_WIFE, FACING_SOUTH, 0);
     fdScriptEnd();
@@ -305,7 +339,7 @@ void scAlhafraRoomsGuestsAskForTea(void)
 void scAlhafraRoomsTalkToDemandingGuest(Sint32 actor)
 {
     fdActorFaceEachOther(actor, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWellISayItSeems);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWellISayItSeems);
     // "Well! I say! It seems the lady of the house is no lady at all!"
     fdScriptShowMessage(actor, 0);
     fdActorFaceDirection(ACTOR_DEMANDING_GUEST, FACING_SOUTH_SOUTHEAST, 0);
@@ -315,7 +349,7 @@ void scAlhafraRoomsTalkToDemandingGuest(Sint32 actor)
 void scAlhafraRoomsReadAlexsMind(Sint32 unused, Sint32 actor)
 {
     fdActorFaceEachOther(actor, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsReallyIDoWishYou);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsReallyIDoWishYou);
     // "Really, I do wish you would quit using your Mind Read on me... Trust..."
     fdScriptShowMessage(actor, 0);
     fdActorFaceDirection(actor, FACING_NORTHEAST, 0);
@@ -326,10 +360,10 @@ void scAlhafraRoomsReadAlexsMind(Sint32 unused, Sint32 actor)
 void scAlhafraRoomsHostTellsOfRepairs(Sint32 actor)
 {
     fdScriptSetFlag(FLAG_HOST_TOLD_OF_REPAIRS);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWeveAllStartedWorkingTogether);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWeveAllStartedWorkingTogether);
     // "We've all started working together to repair the houses!"
     fdScriptShowMessage(actor, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Oooh... Not much longer, and then I can kick these folks out of my..."
     fdScriptShowMessage(actor, 0);
@@ -340,19 +374,19 @@ void scAlhafraRoomsAlexHearsOfBriggs(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraRoomsSoIHearYouCaught;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     // "So, I hear you caught Briggs..." Yes: "Mia, a young girl from my clan, was very kind, much
     // like you are..." No: "You have no need to hide such fine exploits from me. Working hard..."
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -389,10 +423,6 @@ Sint32 scAlhafraRoomsDrawSecondGuestSprite(ACTOR *guest)
     return 0;
 }
 
-// The Japanese edition sets no FLAG_ENTERED_IN_THE_EAST by the leader's position and places neither
-// sailor of the Crossbone Isle tale.
-#if CROSSBONE_TALE_NEEDS_EAST_ENTRY
-
 // Sets up the houses: the old couple's second sprites, and once the mast is cleared the two sailors
 // in Alex's room.
 Sint32 scInit(void)
@@ -420,6 +450,8 @@ Sint32 scInit(void)
     fdActorGet(ACTOR_DEMANDING_GUESTS_WIFE)->update = scAlhafraRoomsDrawSecondGuestSprite;
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
     {
+// The Japanese edition leaves the sailors where their rows place them whichever way Felix came in.
+#if CROSSBONE_TALE_NEEDS_EAST_ENTRY
         if (fdActorGet(MainRoutineStateWork.leaderActorId)->x.fixed >= toFIXED(512))
             fdScriptSetFlag(FLAG_ENTERED_IN_THE_EAST);
         else
@@ -436,55 +468,14 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_ALEX, 0, 0);
             fdActorSetPos(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 0);
         }
-    }
-    else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
-    {
-        if (fdScriptGetFlag(FLAG_CHAMPA_MET_ALEX))
-            fdActorSetPos(ACTOR_ALEX, 0, 0);
-    }
-    else
-    {
-        scFieldActorSetSpritePriority(ACTOR_CHILD_MISSING_MEAT, 2);
-        scFieldActorSetSpritePriority(ACTOR_WOMAN_ON_THE_CRAMMED_ROOMS, 3);
-        scFieldActorSetSpritePriority(ACTOR_CHILD_COOPED_UP, 2);
-        scFieldActorSetSpritePriority(ACTOR_MAN_ANGRY_AT_THE_MAYOR, 3);
-    }
-    return 0;
-}
 #else
-
-// Sets up the houses and the old couple's second sprites.
-Sint32 scInit(void)
-{
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    fdActorGet(ACTOR_INNKEEPER)->collisionFlags |= ACTOR_NEAR_TALK;
-    fdActorGet(ACTOR_INNKEEPER)->collisionFlags |= ACTOR_NEAR_PSYNERGY;
-    scFieldActorSetSpritePriority(ACTOR_PRIEST, 3);
-    scFieldActorSetSpritePriority(ACTOR_ALEX, 3);
-    scFieldActorSetSpritePriority(ACTOR_DEMANDING_GUEST, 3);
-    scFieldActorSetSpritePriority(ACTOR_DEMANDING_GUESTS_WIFE, 3);
-    fdFadeOverlayFillTiles(0);
-    Call4((void (*)())fdEffectSpriteInitWithFadeOverlay,
-          (Sint32)&AlhafraRoomsFirstGuestSprite,
-          8,
-          15,
-          OBJ_SIZE_16X16);
-    Call4((void (*)())fdEffectSpriteInitWithFadeOverlay,
-          (Sint32)&AlhafraRoomsSecondGuestSprite,
-          8,
-          15,
-          OBJ_SIZE_16X16);
-    AlhafraRoomsSecondGuestSprite.scaleY            = toFIXED(3) / 2;
-    fdActorGet(ACTOR_DEMANDING_GUEST)->update       = scAlhafraRoomsDrawFirstGuestSprite;
-    fdActorGet(ACTOR_DEMANDING_GUESTS_WIFE)->update = scAlhafraRoomsDrawSecondGuestSprite;
-    if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
-    {
         if (!fdScriptGetFlag(FLAG_ISAAC_CLEARED_CROSSBONE_ISLE)
             || fdScriptGetFlag(FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE))
         {
             fdActorSetPos(ACTOR_ALEX, 0, 0);
             fdActorSetPos(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 0);
         }
+#endif
     }
     else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
     {
@@ -500,14 +491,11 @@ Sint32 scInit(void)
     }
     return 0;
 }
-#endif
 
 Sint32 scPrepareMap(void)
 {
     return 0;
 }
-
-extern Uint32 AlhafraRoomsTravelersWalkOffScript[];
 
 // In a game carried over from Golden Sun in which Isaac beat Deadbeard, Felix walks into Alex's old
 // room upstairs in the inn after the mast is cleared (metatiles (31, 19) to (31, 22)) and overhears
@@ -517,7 +505,7 @@ extern Uint32 AlhafraRoomsTravelersWalkOffScript[];
 // It runs while FLAG_ISAAC_CLEARED_CROSSBONE_ISLE is set and sets
 // FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE; outside the Japanese edition, only when Felix came in from
 // the east of the map (FLAG_ENTERED_IN_THE_EAST).
-void          scAlhafraRoomsOverhearCrossboneIsleTale(void)
+void scAlhafraRoomsOverhearCrossboneIsleTale(void)
 {
     if (fdScriptGetFlag(FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE))
         return;
@@ -528,70 +516,70 @@ void          scAlhafraRoomsOverhearCrossboneIsleTale(void)
 #endif
     fdScriptSetFlag(FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsLegendsSaidThatCrossboneIsle);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsLegendsSaidThatCrossboneIsle);
     fdActorWalkToAndWait(ACTOR_FELIX, 504, 328);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_WEST);
     fdCameraMoveTo(408, CAMERA_KEEP, 328, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Legends said that Crossbone Isle could be found in the middle of..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorShowEmote(ACTOR_SAILOR_EAGER_TO_JOIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Ah... Crossbone Isle... Wait, did you say "could"? Is it not there..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorShowEmote(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Well, it's still there, but there's no point in going. Someone..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorShowEmote(ACTOR_SAILOR_EAGER_TO_JOIN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "What, he took all the treasure?"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Yeah. And apparently, he even defeated the ancient ghost pirate..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     scFieldActorJump(ACTOR_SAILOR_EAGER_TO_JOIN, 6, 15);
     scFieldActorJump(ACTOR_SAILOR_EAGER_TO_JOIN, 6, 23);
     // "What about the stories that if you beat the ghost pirate, you..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Well, you see, that means that Isaac is our leader now."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorShowEmote(ACTOR_SAILOR_EAGER_TO_JOIN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Wow... just like that? I'll bet he's pretty tough."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "No doubt. But you know, he must be a reliable guy, too..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_EAGER_TO_JOIN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You think?"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "You'd have to be to beat that ghost. That's why we're looking for..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_EAGER_TO_JOIN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If he's looking for a pirate crew, he can count me in!"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, FACING_SOUTH_SOUTHEAST);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_EAGER_TO_JOIN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 1);
     fdActorSetSpeed(ACTOR_SAILOR_EAGER_TO_JOIN, 1);
     scFieldActorSetSpritePriority(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 2);
     scFieldActorSetSpritePriority(ACTOR_SAILOR_EAGER_TO_JOIN, 2);
-    syScriptCameraFollowActor(ACTOR_SAILOR_EAGER_TO_JOIN, 1);
+    scScriptCameraFollowActor(ACTOR_SAILOR_EAGER_TO_JOIN, 1);
     fdActorWalkTo(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 394, 342);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkTo(ACTOR_SAILOR_EAGER_TO_JOIN, 450, 346);
     scFieldActorWaitForMoveById(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE);
     fdActorWalkTo(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 450, 346);
@@ -609,13 +597,13 @@ void          scAlhafraRoomsOverhearCrossboneIsleTale(void)
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, FACING_EAST);
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -16);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetScript(ACTOR_SAILOR_EAGER_TO_JOIN, AlhafraRoomsTravelersWalkOffScript);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetScript(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, AlhafraRoomsTravelersWalkOffScript);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_SAILOR_EAGER_TO_JOIN);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     scFieldActorSetSpritePriority(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 3);
     scFieldActorSetSpritePriority(ACTOR_SAILOR_EAGER_TO_JOIN, 3);
     scFieldActorWaitForScriptEndById(ACTOR_SAILOR_EAGER_TO_JOIN);
@@ -626,7 +614,7 @@ void          scAlhafraRoomsOverhearCrossboneIsleTale(void)
     scFieldActorWaitForScriptEndById(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE);
     fdActorSetPos(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 0);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptEnd();
 }
 
@@ -646,118 +634,221 @@ Uint32 AlhafraRoomsTravelersWalkOffScript[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(AlhafraRooms),
-    SCENE_EXIT_UNLESS(1, Alhafra, 1, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, Alhafra, 2, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(5, Alhafra, 5, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(6, Alhafra, 6, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(7, Alhafra, 7, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(20, AlhafraRooms, 20, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(21, AlhafraRooms, 21, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(22, AlhafraRooms, 22, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(23, AlhafraRooms, 23, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(24, AlhafraRooms, 24, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(25, AlhafraRooms, 25, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_NORTH,
+                      Alhafra,
+                      ALHAFRA_FROM_ALHAFRA_ROOMS_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_SOUTH,
+                      Alhafra,
+                      ALHAFRA_FROM_ALHAFRA_ROOMS_SOUTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_NORTHWEST,
+                      Alhafra,
+                      ALHAFRA_FROM_ALHAFRA_ROOMS_NORTHWEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_EAST,
+                      Alhafra,
+                      ALHAFRA_FROM_ALHAFRA_ROOMS_EAST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_WEST,
+                      Alhafra,
+                      ALHAFRA_FROM_ALHAFRA_ROOMS_WEST,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_OUT_OF_THE_BACK_ROOM,
+                      AlhafraRooms,
+                      WAY_OUT_OF_THE_BACK_ROOM,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_INTO_THE_BACK_ROOM, AlhafraRooms, WAY_INTO_THE_BACK_ROOM, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_OUT_OF_THE_FAMILYS_ROOM,
+                      AlhafraRooms,
+                      WAY_OUT_OF_THE_FAMILYS_ROOM,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_INTO_THE_FAMILYS_ROOM,
+                      AlhafraRooms,
+                      WAY_INTO_THE_FAMILYS_ROOM,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_DOWN_THE_STAIRS, AlhafraRooms, WAY_DOWN_THE_STAIRS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_UP_THE_STAIRS, AlhafraRooms, WAY_UP_THE_STAIRS, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
 ACTOR_PLACE ActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 160, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 184, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 104, FACING_WEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 344, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 88, 0, 312, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 312, FACING_SOUTHEAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 312, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 664, 0, 84, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 152, FACING_EAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 120, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 840, 0, 280, FACING_SOUTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_COOK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 762, 0, 84, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 864, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 712, 0, 136, FACING_EAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 744, 0, 152, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 728, 0, 112, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 568, 0, 520, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 584, 0, 536, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 552, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 544, 0, 544, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 568, 0, 344, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 552, 0, 360, FACING_WEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_ALEX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 312, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        488, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        160, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        184, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        72, 0, 104, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        72, 0, 344, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        88, 0, 312, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        152, 0, 312, FACING_SOUTHEAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        176, 0, 312, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        664, 0, 84, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        648, 0, 152, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        648, 0, 120, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        840, 0, 280, FACING_SOUTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_COOK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        762, 0, 84, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        864, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        712, 0, 136, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        744, 0, 152, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        728, 0, 112, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        568, 0, 520, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        584, 0, 536, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        504, 0, 552, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        544, 0, 544, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        568, 0, 344, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        552, 0, 360, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_ALEX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        376, 0, 312, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AlhafraRoomsActorPlacementsOnceBriggsIsCaught[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 160, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 184, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 104, FACING_WEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 344, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 88, 0, 312, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 312, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 312, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 664, 0, 84, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 152, FACING_EAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 120, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 864, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_COOK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 762, 0, 84, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, -56, 0, -56, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 712, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 512, 0, 536, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 552, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_ALEX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 312, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        488, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        160, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        184, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        72, 0, 104, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        72, 0, 344, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        88, 0, 312, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        152, 0, 312, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        176, 0, 312, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        664, 0, 84, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        648, 0, 152, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        648, 0, 120, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        864, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_COOK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        762, 0, 84, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        -56, 0, -56, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        712, 0, 136, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        512, 0, 536, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        504, 0, 552, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_ALEX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        376, 0, 312, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 160, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 184, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 104, FACING_WEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 344, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 88, 0, 312, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 312, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 312, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 664, 0, 84, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 152, FACING_EAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 120, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 864, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_COOK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 762, 0, 84, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, -56, 0, -56, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 712, 0, 136, FACING_EAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 512, 0, 536, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 552, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_RED_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 316, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_IN_BLUE_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 344, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        488, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        160, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        184, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        72, 0, 104, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        72, 0, 344, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        88, 0, 312, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        152, 0, 312, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        176, 0, 312, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        664, 0, 84, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        648, 0, 152, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        648, 0, 120, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        864, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_COOK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        762, 0, 84, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
+        -56, 0, -56, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        712, 0, 136, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_NORTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        -56, 0, -56, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        512, 0, 536, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        504, 0, 552, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_RED_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        376, 0, 316, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_IN_BLUE_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 344, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on
 
 CUE AlhafraRoomsCues[] = {
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 20, CONDITION_ALWAYS, 20},
-    {CUE_EXIT, 21, CONDITION_ALWAYS, 21},
-    {CUE_EXIT, 22, CONDITION_ALWAYS, 22},
-    {CUE_EXIT, 23, CONDITION_ALWAYS, 23},
-    {CUE_EXIT, 24, CONDITION_ALWAYS, 24},
-    {CUE_EXIT, 25, CONDITION_ALWAYS, 25},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     1, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     2, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_SOUTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     5, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTHWEST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_EAST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_WEST},
+    {CUE_EXIT, 20, CONDITION_ALWAYS, WAY_OUT_OF_THE_BACK_ROOM},
+    {CUE_EXIT, 21, CONDITION_ALWAYS, WAY_INTO_THE_BACK_ROOM},
+    {CUE_EXIT, 22, CONDITION_ALWAYS, WAY_OUT_OF_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 23, CONDITION_ALWAYS, WAY_INTO_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 24, CONDITION_ALWAYS, WAY_DOWN_THE_STAIRS},
+    {CUE_EXIT, 25, CONDITION_ALWAYS, WAY_UP_THE_STAIRS},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToItemMerchant)},
@@ -768,21 +859,23 @@ CUE AlhafraRoomsCues[] = {
      ACTOR_PRIEST, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToPriest)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     214, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_VEGGIES_AND_LAMB, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsSeasonalVeggiesBoilingWithSome))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     215, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_PIE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThereIsASeafoodPie))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     216, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_SOUP, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItLooksLikeSomeKind))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     217, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_BROILED_LOBSTER, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItsAlhafrasFamousBroiledLobsterits))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_STEW, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThatSeafoodStewHasAn))},
-    {CUE_STEP, 30, FLAG_ALHAFRA_MET_ALEX, SCRIPT_REF(scAlhafraRoomsMeetAlex)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_MEET_ALEX, FLAG_ALHAFRA_MET_ALEX,
+     SCRIPT_REF(scAlhafraRoomsMeetAlex)},
     {CUE_TALK,
      ACTOR_WOMAN_ANGRY_AT_THE_SALE, CONDITION_ALWAYS,
      MSGNO(MsgAlhafraRoomsIDontCareIfIt)},
@@ -917,17 +1010,23 @@ CUE AlhafraRoomsCues[] = {
 };
 
 CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 20, CONDITION_ALWAYS, 20},
-    {CUE_EXIT, 21, CONDITION_ALWAYS, 21},
-    {CUE_EXIT, 22, CONDITION_ALWAYS, 22},
-    {CUE_EXIT, 23, CONDITION_ALWAYS, 23},
-    {CUE_EXIT, 24, CONDITION_ALWAYS, 24},
-    {CUE_EXIT, 25, CONDITION_ALWAYS, 25},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     1, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     2, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_SOUTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     5, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTHWEST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_EAST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_WEST},
+    {CUE_EXIT, 20, CONDITION_ALWAYS, WAY_OUT_OF_THE_BACK_ROOM},
+    {CUE_EXIT, 21, CONDITION_ALWAYS, WAY_INTO_THE_BACK_ROOM},
+    {CUE_EXIT, 22, CONDITION_ALWAYS, WAY_OUT_OF_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 23, CONDITION_ALWAYS, WAY_INTO_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 24, CONDITION_ALWAYS, WAY_DOWN_THE_STAIRS},
+    {CUE_EXIT, 25, CONDITION_ALWAYS, WAY_UP_THE_STAIRS},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToItemMerchant)},
@@ -938,19 +1037,19 @@ CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
      ACTOR_PRIEST, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToPriest)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     214, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_VEGGIES_AND_LAMB, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsSeasonalVeggiesBoilingWithSome))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     215, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_PIE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThereIsASeafoodPie))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     216, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_SOUP, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItLooksLikeSomeKind))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     217, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_BROILED_LOBSTER, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItsAlhafrasFamousBroiledLobsterits))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_STEW, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThatSeafoodStewHasAn))},
     {CUE_TALK,
      ACTOR_WOMAN_EYEING_THE_WARRIOR, IF_FLAG_SET(FLAG_CHAMPA_MET_ALEX),
@@ -1051,17 +1150,23 @@ CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
 };
 
 CUE AlhafraRoomsCuesOnceTheMastIsCleared[] = {
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 20, CONDITION_ALWAYS, 20},
-    {CUE_EXIT, 21, CONDITION_ALWAYS, 21},
-    {CUE_EXIT, 22, CONDITION_ALWAYS, 22},
-    {CUE_EXIT, 23, CONDITION_ALWAYS, 23},
-    {CUE_EXIT, 24, CONDITION_ALWAYS, 24},
-    {CUE_EXIT, 25, CONDITION_ALWAYS, 25},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     1, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     2, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_SOUTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     5, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTHWEST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_EAST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_WEST},
+    {CUE_EXIT, 20, CONDITION_ALWAYS, WAY_OUT_OF_THE_BACK_ROOM},
+    {CUE_EXIT, 21, CONDITION_ALWAYS, WAY_INTO_THE_BACK_ROOM},
+    {CUE_EXIT, 22, CONDITION_ALWAYS, WAY_OUT_OF_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 23, CONDITION_ALWAYS, WAY_INTO_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 24, CONDITION_ALWAYS, WAY_DOWN_THE_STAIRS},
+    {CUE_EXIT, 25, CONDITION_ALWAYS, WAY_UP_THE_STAIRS},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToItemMerchant)},
@@ -1072,22 +1177,22 @@ CUE AlhafraRoomsCuesOnceTheMastIsCleared[] = {
      ACTOR_PRIEST, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToPriest)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     214, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_VEGGIES_AND_LAMB, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsSeasonalVeggiesBoilingWithSome))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     215, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_PIE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThereIsASeafoodPie))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     216, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_SOUP, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItLooksLikeSomeKind))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     217, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_BROILED_LOBSTER, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItsAlhafrasFamousBroiledLobsterits))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_STEW, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThatSeafoodStewHasAn))},
     {CUE_STEP,
-     31, IF_FLAG_SET(FLAG_ISAAC_CLEARED_CROSSBONE_ISLE),
+     METATILE_BEHAVIOR_SAILORS_TALE, IF_FLAG_SET(FLAG_ISAAC_CLEARED_CROSSBONE_ISLE),
      SCRIPT_REF(scAlhafraRoomsOverhearCrossboneIsleTale)},
     {CUE_TALK,
      ACTOR_WOMAN_ANGRY_AT_THE_SALE, CONDITION_ALWAYS,

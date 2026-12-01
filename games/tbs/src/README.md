@@ -1,34 +1,36 @@
 # Codebase Map (`games/tbs/src/`)
 
-This map walks through the source tree of Golden Sun: The Broken Seal and points
-you straight to the code behind every part of the game.
+This page is a guide to the `games/tbs/src/` folder of the Alchemy project. It
+describes the source tree of Golden Sun: The Broken Seal and locates the code
+behind every part of the game.
 
 Everything that makes up the game lives under `games/tbs/`. Inside it, `src/`
 holds the C source, assembly routines, maps, and graphics, while `include/`
-holds shared headers. Localized dialogue and UI copy live in `text/`, and
+holds shared headers. Localised dialogue and UI copy live in `text/`, and
 `sound/` holds the MIDI songs and WAV samples.
 
-If you want to trace something you see on screen back to code, start with the
-quick lookup guide right below. From there, the directory table breaks down all
-thirteen folders under `src/`, and the last section explains how the build packs
-them into modules and overlays.
+The first section below is a lookup guide for tracing anything seen on screen
+back to its code. The directory table then covers all thirteen folders under
+`src/`, and the last section explains how the build packs them into modules and
+overlays.
 
 ## Finding the code for something in the game
 
-**Start from the text.** Every line the game displays has a unique symbol that
-leads straight to the code showing it:
+**The text is the starting point.** Every line the game displays has a unique
+symbol that leads to the code showing it:
 
-1. Search [`../text/en.po`](../text/en.po) for a few words of the line. Its
-   `msgctxt` entry gives its symbol, such as `MsgValeYouGuysAreSoLuckyGaret`.
-2. Grep `games/tbs/src/` for that symbol, and you'll land directly in the scene
-   or UI file that uses it (for example, [`scene/vale.c`](scene/vale.c)):
+1. A search of [`../text/en.po`](../text/en.po) for a few words of the line
+   finds its `msgctxt` entry, which gives its symbol, such as
+   `MsgValeYouGuysAreSoLuckyGaret`.
+2. A search of `games/tbs/src/` for that symbol finds the scene or UI file that
+   uses it (for example, [`scene/vale.c`](scene/vale.c)):
 
    ```c
    { CUE_TALK, ACTOR_GARETS_SISTER, CONDITION_ALWAYS, MSGNO(MsgValeYouGuysAreSoLuckyGaret) },
    ```
 
-That trick works for dialogue, menus, item descriptions, and battle messages
-alike. For everything else:
+The method applies equally to dialogue, menus, item descriptions, and battle
+messages. For everything else:
 
 | To find                                                  | Open                                                                                                             |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -42,32 +44,32 @@ alike. For everything else:
 | A map's tiles, heights, or chests                        | `src/map/<place>/` (`grid_*.tsv`, `spots.tsv`)                                                                   |
 | Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h` |
 
-To read the game in execution order from power-on, start at `syInit` in
+Execution order from power-on begins at `syInit` in
 [`system/system_start_up.c`](system/system_start_up.c), which hands off to
 `gmMainRoutineRun` in [`game/main_routine.c`](game/main_routine.c).
 
 ## Directory map
 
-| Folder                                      | Division                                            | Owns                                                                                                                                                                         |
-| ------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`system/`](system/README.md)               | [Engine & Runtime](../../../docs/tbs/engine.md)     | Boot, `sySynch()`, 20-slot events, heaps, OAM and VRAM caches, matrices, decompressors, overlays, flash saving, link cable, ROM header, resource directory, and IWRAM mixer  |
-| [`game/`](game/README.md)                   | [RPG Data & Rules](../../../docs/tbs/rpg-data.md)   | `gmMainRoutineRun`, all 7 RPG data tables, `UNIT` stat recalculation, classes, Djinn, levels, 4,096 game flags, rare counters, and shared combat math                        |
-| [`field/`](field/README.md)                 | [World, Scenes & Maps](../../../docs/tbs/world.md)  | `fdModeRun`, 12 field requests, 64 actors and `SC_*` scripts, collision, field Psynergy, the World Map, random encounters, Lucky Dice, and Lucky Wheels                      |
-| [`scene/`](scene/README.md)                 | [World, Scenes & Maps](../../../docs/tbs/world.md)  | 93 gameplay scene overlays (`entry.s` 6-stub table), cues, exits, entrances, cutscenes, Title, File Screen, Clear Data passwords, and Battle Arena                           |
-| [`map/`](map/README.md)                     | [World, Scenes & Maps](../../../docs/tbs/world.md)  | 182 `.tsv` metatile map folders, height shapes, treasure spots, tileset animations, and blends                                                                               |
-| [`battle/`](battle/README.md)               | [Battle & Effects](../../../docs/tbs/battle.md)     | `btRun`, 380 formations, turn order, two-phase enemy AI, action building, staging, and resolution, playback queue, zoomed backgrounds, spoils, auto-battle, and link battles |
-| [`battle_effect/`](battle_effect/README.md) | [Battle & Effects](../../../docs/tbs/battle.md)     | 128×128 brightness canvas, palette ramps, VBlank trail decay, blitters, motes, and weapon, Psynergy, Djinni, and summon animations                                           |
-| [`window/`](window/README.md)               | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | `mnWindowSystemUpdate` (12 JA, 8 intl windows), Huffman decoding, text typing and render backends, Pause menu, save UI, and shared battle and debug screens                  |
-| [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | Call-stack field menu (Psynergy, Djinn, Item, Status), live-copy Djinn preview, Flint tutorial, `title_intro.c`, and `credits.c`                                             |
-| [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | Weapon, armor, and item shops (`shop_stock.c`), sanctums, inns, and the full-pack item picker                                                                                |
-| [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tbs/assets.md)     | Indexed PNGs and `.tsv` tables for sprites, monsters, tilesets, battle backgrounds, effects, fonts, and UI                                                                   |
-| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tbs/assets.md)     | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs (over `games/common/sdk/sound/` and `games/tbs/sound/`)                                                    |
-| [`debug/`](debug/README.md)                 | [Debugging & Modding](../../../docs/tbs/modding.md) | 3 debug overlays covering 10 test rooms (`TEST0`–`TEST7`, `GET_ITEM`, `MENU`)                                                                                                |
+| Folder                                      | Division                                           | Owns                                                                                                                                                                         |
+| ------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`system/`](system/README.md)               | [The system library](../../../docs/tbs/engine.md)  | Boot, `sySynch()`, 20-slot events, heaps, OAM and VRAM caches, matrices, decompressors, overlays, flash saving, link cable, ROM header, resource directory, and IWRAM mixer  |
+| [`game/`](game/README.md)                   | [RPG Data & Rules](../../../docs/tbs/rpg-data.md)  | `gmMainRoutineRun`, all 7 RPG data tables, `UNIT` stat recalculation, classes, Djinn, levels, 4,096 game flags, rare counters, and shared combat math                        |
+| [`field/`](field/README.md)                 | [World, Scenes & Maps](../../../docs/tbs/world.md) | `fdEngineRun`, 12 field requests, 64 actors and `SC_*` scripts, collision, field Psynergy, the World Map, random encounters, Lucky Dice, and Lucky Wheels                    |
+| [`scene/`](scene/README.md)                 | [World, Scenes & Maps](../../../docs/tbs/world.md) | 93 gameplay scene overlays (`entry.s` 6-stub table), cues, exits, entrances, cutscenes, Title, File Screen, Clear Data passwords, and Battle Arena                           |
+| [`map/`](map/README.md)                     | [World, Scenes & Maps](../../../docs/tbs/world.md) | 182 `.tsv` metatile map folders, height shapes, treasure spots, tileset animations, and blends                                                                               |
+| [`battle/`](battle/README.md)               | [Battle & Effects](../../../docs/tbs/battle.md)    | `btRun`, 380 formations, turn order, two-phase enemy AI, action building, staging, and resolution, playback queue, zoomed backgrounds, spoils, auto-battle, and link battles |
+| [`battle_effect/`](battle_effect/README.md) | [Battle & Effects](../../../docs/tbs/battle.md)    | 128×128 brightness canvas, palette ramps, VBlank trail decay, blitters, motes, and weapon, Psynergy, Djinni, and summon animations                                           |
+| [`window/`](window/README.md)               | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | `mnWindowSystemUpdate` (12 JA, 8 intl windows), Huffman decoding, text typing and render backends, Pause menu, save UI, and shared battle and debug screens                  |
+| [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | Call-stack field menu (Psynergy, Djinn, Item, Status), live-copy Djinn preview, Flint tutorial, `title_intro.c`, and `credits.c`                                             |
+| [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | Weapon, armour, and item shops (`shop_stock.c`), sanctums, inns, and the full-pack item picker                                                                               |
+| [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tbs/assets.md)    | Indexed PNGs and `.tsv` tables for sprites, monsters, tilesets, battle backgrounds, effects, fonts, and UI                                                                   |
+| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tbs/assets.md)    | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs (over `games/common/sdk/sound/` and `games/tbs/sound/`)                                                    |
+| [`debug/`](debug/README.md)                 | [Debug Mode](../../../docs/tbs/debug.md)           | 3 debug overlays covering 10 test rooms (`TEST0`–`TEST7`, `GET_ITEM`, `MENU`)                                                                                                |
 
 ## How the files are cut
 
 - **14 resident modules (`ld_script.ld`):** Always-mapped Thumb code sits at
-  fixed ROM addresses so modules can grow without shifting their neighbors.
+  fixed ROM addresses so modules can grow without shifting their neighbours.
   Small modules live beside related code. For instance, the title intro and
   credits are standalone modules inside `menu/`. Cross-module calls jump through
   8-byte `*Stub` thunks (`stubs.s`), except module 0 (`system/`), which resident
@@ -88,7 +90,7 @@ To read the game in execution order from power-on, start at `syInit` in
   audio mixing, and decompression.
 - **Compilers and naming:** Thumb C compiles with Alchemy GCC (`xgcc -O2`, a
   July 2000 GCC 2.96 snapshot) and `-fcall-used-r4`. ARM C compiles with GCC
-  2.95.2, and Nintendo SDK files in
+  2.95.2, and the reconstructed flash and audio routines in
   [`games/common/sdk/`](../../common/sdk/README.md) use `old_agbcc`. Functions
   take two-letter owner prefixes (`sy`, `gm`, `fd`, `sc`, `bt`, `mn`, `db`),
   types are `UPPER_SNAKE_CASE`, globals are `PascalCase`, and locals and fields

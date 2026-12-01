@@ -10,7 +10,7 @@
 // its top makes a bridge (FLAG_GOMA_CAVE_ENTRANCE_EAST_PILLAR_IN_PLACE).
 //
 // On the column by the cave, Move on the ivy-bound stump makes Garet say their Psynergy can't free
-// it. Once the thieves in Vault are jailed (FLAG_VAULT_THIEVES_JAILED), Ivan comes up instead,
+// it. Once the thieves in Vault are jailed (FLAG_VAULT_THIEVES_JAILED), Ivan then comes up,
 // blows the ivy off with Whirlwind and joins the party with the Shaman's Rod
 // (FLAG_GOMA_CAVE_IVAN_JOINED). Move then sends the stump leaping off the column into the pool
 // under the waterfall, where it sinks until only its top shows and can be jumped across
@@ -269,8 +269,7 @@ Sint32 scInit(void)
 
 // Isaac casts Move on the ivy-bound stump in front of the cave's mouth. Garet shakes his head:
 // "It's no use. Our Psynergy isn't strong enough to free that stump." Once the thieves in Vault are
-// jailed, Ivan comes up from the east instead, blows the ivy off with Whirlwind and joins the
-// party.
+// jailed, Ivan then comes up from the east, blows the ivy off with Whirlwind and joins the party.
 static void scGomaCaveEntranceIvanJoins(void)
 {
     ACTOR *leader;
@@ -560,20 +559,20 @@ static void scGomaCaveEntranceWhirlwindOnStumpIvy(void)
 // item; after SHAMANS_ROD_TRIES tries a slot is emptied by force.
 static void scGomaCaveEntranceGiveShamansRod(void)
 {
-    UNIT            *member;
-    ITEM_DEFINITION *item;
-    Sint32           tries;
-    Sint32           i;
-    Sint32           id = ITEM_SHAMANS_ROD;
-    member              = gmUnitGet(IVAN);
-    tries               = 0;
+    UNIT                  *member;
+    const ITEM_DEFINITION *item;
+    Sint32                 tries;
+    Sint32                 i;
+    Sint32                 id = ITEM_SHAMANS_ROD;
+    member                    = gmUnitGet(IVAN);
+    tries                     = 0;
 retry:
     if (++tries > SHAMANS_ROD_TRIES)
     {
 #if SHAMANS_ROD_SPARES_INDISPENSABLE_ITEMS
         for (i = 0; i <= INVENTORY_SLOTS - 1; i++)
         {
-            item = gmItemGetDirect(member->inventory[i]);
+            item = gmItemGetDefinition(member->inventory[i]);
             if (item->flags != ITEM_INDISPENSABLE)
             {
                 gmInventoryDiscard(IVAN, i);
@@ -588,7 +587,7 @@ retry:
     {
         for (i = 0; i <= INVENTORY_SLOTS - 1; i++)
         {
-            item = gmItemGetDirect(member->inventory[i]);
+            item = gmItemGetDefinition(member->inventory[i]);
             if (item->type == ITEM_TYPE_WEAPON)
             {
                 gmInventoryDiscard(IVAN, i);
@@ -597,7 +596,7 @@ retry:
         }
         for (i = 0; i <= INVENTORY_SLOTS - 1; i++)
         {
-            item = gmItemGetDirect(member->inventory[i]);
+            item = gmItemGetDefinition(member->inventory[i]);
             if (item->type == ITEM_TYPE_NONE && (item->flags & ITEM_INDISPENSABLE) == 0
                 && item->useType == ITEM_USE_CONSUMED)
             {
@@ -682,7 +681,8 @@ ACTOR_PLACE GomaCaveEntranceActorPlacements[] = {
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_IVY, FLAG_GOMA_CAVE_IVAN_JOINED, MOVEMENT_TYPE_RESET_ACTION,
         191, 0, 194, FACING_NORTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_IVY, FLAG_GOMA_CAVE_ENTRANCE_IVY_BLOWN_AWAY, (Sint32)GomaCaveEntranceTallIvyScript,
+    ACTOR_PLACEMENT(SPRITE_IVY, FLAG_GOMA_CAVE_ENTRANCE_IVY_BLOWN_AWAY,
+        (Sint32)GomaCaveEntranceTallIvyScript,
         200, 0, 168, FACING_NORTH, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
@@ -690,13 +690,20 @@ ACTOR_PLACE GomaCaveEntranceActorPlacements[] = {
 CUE GomaCaveEntranceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, GOMA_CAVE_ENTRANCE_TO_GOMA_CAVE_STREAM },
     { CUE_EXIT, 2, CONDITION_ALWAYS, GOMA_CAVE_ENTRANCE_TO_WORLD_MAP },
-    { STEP_CUE_WALKING_INTO(FACING_EAST), CUE_PUSH_WEST_PILLAR_EAST, CONDITION_ALWAYS, SCRIPT_REF(scGomaCaveEntrancePushWestPillar) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), CUE_PUSH_WEST_PILLAR_WEST, CONDITION_ALWAYS, SCRIPT_REF(scGomaCaveEntrancePushWestPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP, FLAG_GOMA_CAVE_IVAN_JOINED, SCRIPT_REF(scGomaCaveEntranceIvanJoins) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP, FLAG_GOMA_CAVE_ENTRANCE_STUMP_MOVED, SCRIPT_REF(scGomaCaveEntranceMoveStump) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scGomaCaveEntranceMoveWestPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_PILLAR, FLAG_GOMA_CAVE_ENTRANCE_EAST_PILLAR_IN_PLACE, SCRIPT_REF(scGomaCaveEntranceMoveEastPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY, FLAG_GOMA_CAVE_ENTRANCE_IVY_BLOWN_AWAY, SCRIPT_REF(scGomaCaveEntranceBlowAwayIvy) },
+    { STEP_CUE_WALKING_INTO(FACING_EAST), CUE_PUSH_WEST_PILLAR_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scGomaCaveEntrancePushWestPillar) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST), CUE_PUSH_WEST_PILLAR_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scGomaCaveEntrancePushWestPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP, FLAG_GOMA_CAVE_IVAN_JOINED,
+      SCRIPT_REF(scGomaCaveEntranceIvanJoins) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP, FLAG_GOMA_CAVE_ENTRANCE_STUMP_MOVED,
+      SCRIPT_REF(scGomaCaveEntranceMoveStump) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scGomaCaveEntranceMoveWestPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_PILLAR,
+      FLAG_GOMA_CAVE_ENTRANCE_EAST_PILLAR_IN_PLACE, SCRIPT_REF(scGomaCaveEntranceMoveEastPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_IVY, FLAG_GOMA_CAVE_ENTRANCE_IVY_BLOWN_AWAY,
+      SCRIPT_REF(scGomaCaveEntranceBlowAwayIvy) },
     { CUE_TABLE_END },
 };
 // clang-format on

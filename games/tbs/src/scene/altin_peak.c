@@ -55,7 +55,7 @@
 #include "debug/debug.h"
 #include "field/script_inline.h"
 #include "field/field_effect.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/frost_glint.h"
 #include "text/msg_ids.h"
@@ -128,12 +128,12 @@ extern FIXED                         AltinPeakCartSpeeds[];
 
 // The rail switches by the forks, each set once flipped from its first position; they are area temp
 // flags, kept until the party leaves the mine.
-#define FLAG_ALTIN_PEAK_SECOND_WATER_BEAST_ROOM_SWITCH FLAG_AREA_TEMP_23
-#define FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH  FLAG_AREA_TEMP_25
-#define FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH               FLAG_AREA_TEMP_26
-#define FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH             FLAG_AREA_TEMP_27
+#define FLAG_ALTIN_PEAK_SECOND_WATER_BEAST_ROOM_SWITCH FLAG_AREA_TEMP(0x23)
+#define FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH  FLAG_AREA_TEMP(0x25)
+#define FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH               FLAG_AREA_TEMP(0x26)
+#define FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH             FLAG_AREA_TEMP(0x27)
 
-// The metatile behaviours the rooms' cue tables answer, besides their exits and chests. Each is a
+// The metatile behaviors the rooms' cue tables answer, besides their exits and chests. Each is a
 // metatile of the map named here.
 typedef enum ALTIN_PEAK_CUE_METATILE
 {
@@ -221,7 +221,7 @@ static void scAltinPeakDrainAfterSecondBeast(void);
 static void scAltinPeakDrainAfterThirdBeast(void);
 static void scAltinPeakCelebrateHydrosVictory(void);
 static void scAltinPeakUpdateFrostPillarPriority(void);
-static void scAltinPeakMarkActorTerrainMetatile(Sint32 actorId);
+static void scAltinPeakWallOffPuddle(Sint32 actorId);
 static void scAltinPeakRollCart(Sint32 id, Sint32 heading);
 static void scAltinPeakStartPaletteAnimation(void);
 
@@ -235,6 +235,13 @@ enum
 {
     ENTRANCE_ROOM_START   = 98,
     ENTRANCE_AFTER_BATTLE = 99
+};
+
+// The mine's battles, by their slots in ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN.
+enum
+{
+    ENCOUNTER_SLOT_LIVING_STATUE = 2, // each water beast
+    ENCOUNTER_SLOT_HYDROS_STATUE = 3
 };
 
 // The rooms' actors, from their actor placements.
@@ -290,7 +297,7 @@ enum
     // boulder stands almost where the junction places its own boulder, (536, 636).
     ACTOR_UNUSED_SPRITZ_ROOM_BOULDER,
     // The Mercury Djinni, placed until it has joined.
-    ACTOR_SPRITZ = 14
+    ACTOR_SPRITZ
 };
 
 // The junction's boulder.
@@ -334,14 +341,14 @@ enum
 enum
 {
     // Frost has frozen the room's first puddle.
-    FLAG_ALTIN_PEAK_PUDDLE_FROZEN        = FLAG_SCENE_TEMP_00,
+    FLAG_ALTIN_PEAK_PUDDLE_FROZEN        = FLAG_SCENE_TEMP(0x00),
     // Frost has frozen the puddle in the gap of the first water beast's cave, or the second puddle
     // of Spritz's room.
-    FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN = FLAG_SCENE_TEMP_01,
+    FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN = FLAG_SCENE_TEMP(0x01),
     // Frost has frozen the third puddle of Spritz's room.
-    FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN  = FLAG_SCENE_TEMP_04,
+    FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN  = FLAG_SCENE_TEMP(0x04),
     // Garet has come out at the falling-rock sign and struck the wall.
-    FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS = FLAG_SCENE_TEMP_05
+    FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS = FLAG_SCENE_TEMP(0x05)
 };
 
 // Talking to Spritz, the Mercury Djinni waiting in its big room of the mine, starts its battle;
@@ -353,8 +360,8 @@ static void scAltinPeakTalkToDjinni(void)
 
 #include "shared/actor_facing.c"
 
-// Update function of the falling boulder's shadow: it stays under the boulder, on the ground 12
-// pixels down, while the boulder bounces.
+// The falling boulder's shadow keeps under it, on the ground 12 pixels down, while the boulder
+// bounces.
 static UNREAD_RESULT scAltinPeakShadowFollowBoulder(ACTOR *follower)
 {
     ACTOR *actor      = fdActorGet(ACTOR_FALLING_BOULDER);
@@ -367,8 +374,8 @@ static UNREAD_RESULT scAltinPeakShadowFollowBoulder(ACTOR *follower)
 #endif
 }
 
-// Actor script function for a piece of flying rock debris. It moves by its velocity, grows by its z
-// velocity and falls under its gravity.
+// Each tick of a piece of the crash's debris: it flies by its velocity and drops under its gravity,
+// swelling by its z velocity as though it flew toward the screen.
 static Sint32 scAltinPeakFlyDebris(ACTOR *actor)
 {
     FIXED  rise;
@@ -530,7 +537,7 @@ static void scAltinPeakRideCart(Sint32 cartId)
         ((ABS(cart->y.fixed - leader->y.fixed) >> QUARTER_PIXEL_SHIFT) << QUARTER_PIXEL_SHIFT)
         + toFIXED(4);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAP);
-    syFieldActorSetMoveTargetFX(leader, cart->x.fixed, cart->y.fixed, cart->z.fixed);
+    scFieldActorSetMoveTargetFX(leader, cart->x.fixed, cart->y.fixed, cart->z.fixed);
     sySynch(10);
     leader->sprite->image.priority = 3;
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
@@ -554,7 +561,8 @@ static void scAltinPeakFightFirstWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_FIRST_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
 // Talking to the second water beast at the lake, or reading its mind, starts its battle, as the
@@ -563,7 +571,8 @@ static void scAltinPeakFightSecondWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_SECOND_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
 // Talking to the third water beast, or reading its mind, starts its battle, as the first one's
@@ -572,7 +581,8 @@ static void scAltinPeakFightThirdWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_THIRD_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
 // Move on the stone pillar in Spritz's room, in the channel below the ladder (first at metatile
@@ -884,7 +894,7 @@ static void scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles(void)
 // the switch." Its red arrow, first pointing west over the fork below it, turns east, and the mine
 // cart takes the other branch.
 //
-// The walkthrough's way to the second beast is to make the arrow point east and then ride the cart.
+// The way to the second beast is to point the arrow east and then ride the cart.
 static void scAltinPeakFlipSecondWaterBeastRoomSwitch(void)
 {
     fdScriptStart();
@@ -1127,13 +1137,13 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     ACTOR *leader;
     ACTOR *boulder;
     ACTOR *shadow;
-    ACTOR *rock;
+    ACTOR *standingLog;
     ACTOR *actor;
 
-    leader  = fdActorGet(ACTOR_PARTY_LEADER);
-    boulder = fdActorGet(ACTOR_FALLING_BOULDER);
-    shadow  = fdActorGet(ACTOR_BOULDER_SHADOW);
-    rock    = fdActorGet(ACTOR_STANDING_LOG);
+    leader      = fdActorGet(ACTOR_PARTY_LEADER);
+    boulder     = fdActorGet(ACTOR_FALLING_BOULDER);
+    shadow      = fdActorGet(ACTOR_BOULDER_SHADOW);
+    standingLog = fdActorGet(ACTOR_STANDING_LOG);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdCameraSetSpeed(1);
@@ -1166,9 +1176,9 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     sySoundPlay(SE_STONE_RUMBLE);
     fdMapGridSetShake(4, 2, 1);
     fdScriptWait(20);
-    rock->x.fixed          += toFIXED(14);
-    rock->y.fixed          -= toFIXED(8);
-    rock->sprite->rotation  = TRIG_TURN * 3 / 4;
+    standingLog->x.fixed          += toFIXED(14);
+    standingLog->y.fixed          -= toFIXED(8);
+    standingLog->sprite->rotation  = TRIG_TURN * 3 / 4;
     sySoundPlay(SE_TREMOR);
     fdMapGridSetShake(1, 1, 1);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
@@ -1178,7 +1188,7 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 0);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2.5);
-    leader->timer = 0;
+    leader->scriptParameter = 0;
     fdActorSetScript(ACTOR_PARTY_LEADER, AltinPeakLeaderFleePath);
     if (gmFlagGet(FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS) != 0)
     {
@@ -1190,17 +1200,17 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdScriptWait(boulderDelay);
     fdActorSetSpritePriority(ACTOR_FALLING_BOULDER, 1);
     fdActorSetSpeed(ACTOR_FALLING_BOULDER, 1.585);
-    boulder->timer = 0;
+    boulder->scriptParameter = 0;
     fdActorSetScript(ACTOR_FALLING_BOULDER, AltinPeakBoulderPath);
     do
     {
         sySynch(1);
-    } while (leader->timer == 0);
+    } while (leader->scriptParameter == 0);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, 0);
     do
     {
         sySynch(1);
-    } while (boulder->timer == 0);
+    } while (boulder->scriptParameter == 0);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
@@ -1316,11 +1326,7 @@ static void scAltinPeakReadFallingRockSign(void)
         fdActorGet(ACTOR_GARET)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkToAndWait(ACTOR_GARET, 792, 120);
         fdScriptWait(1);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_GARET);
-
-            actor->steeringFlags = ACTOR_FACES_MOTION | actor->steeringFlags;
-        }
+        fdActorGet(ACTOR_GARET)->steeringFlags |= ACTOR_FACES_MOTION;
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdScriptWait(80);
         sySoundPlay(SE_RUMBLE);
@@ -1339,6 +1345,7 @@ static void scAltinPeakReadFallingRockSign(void)
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 20);
         fdActorStartRepeatedMotion(ACTOR_GARET, 2);
+        // "...I have a bad feeling about this. Run, Isaac! Now!"
         fdScriptShowMessageThenWait(ACTOR_GARET, 0, 10);
         fdActorSetSpeed(ACTOR_GARET, 2.5);
         fdActorSetAnimation(ACTOR_GARET, ANIM_LEADER_RUN);
@@ -1435,12 +1442,12 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
 {
     ACTOR *beast = updated;
 
-    // userValue holds the ticks left of the landing's shake, timer counts the ticks of the hop, and
-    // the effect's countdown is set while the beast is in the air, so that it lands with one
-    // splash.
-    if (beast->userValue != 0)
+    // footprintSide holds the ticks left of the landing's shake, scriptParameter counts the ticks
+    // of the hop, and the effect's countdown is set while the beast is in the air, so that it lands
+    // with one splash.
+    if (beast->footprintSide != 0)
     {
-        if (--beast->userValue == 1)
+        if (--beast->footprintSide == 1)
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     }
     if (beast->velocityY == 0)
@@ -1454,7 +1461,7 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
                 sySoundPlay(SE_SPLASH);
                 ((FIELD_EFFECT *)updated)->countdown = 0;
                 // Four ticks of shake.
-                beast->userValue                     = 4;
+                beast->footprintSide                 = 4;
                 fdMapGridSetShake(1, 0, 1);
             }
             beast->y.fixed = beast->groundHeight;
@@ -1465,15 +1472,15 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
     {
         beast->paused = 0;
     }
-    if (beast->timer == 0)
+    if (beast->scriptParameter == 0)
     {
         sySoundPlay(SE_JUMP);
         ((FIELD_EFFECT *)updated)->countdown = 1;
         fdActorSelectAnimation(updated, WATER_BEAST_ANIMATION_LEAP);
         beast->velocityY = toFIXED(3);
     }
-    if (++beast->timer == WATER_BEAST_HOP_PERIOD)
-        beast->timer = 0;
+    if (++beast->scriptParameter == WATER_BEAST_HOP_PERIOD)
+        beast->scriptParameter = 0;
 }
 
 // The beast lands with a splash, shaking the screen by amplitude pixels for holdTicks.
@@ -1509,8 +1516,8 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(295, 32, 212, 1);
     ((FIELD_EFFECT *)beast)->countdown = 0;
-    beast->timer                       = 0;
-    beast->userValue                   = 0;
+    beast->scriptParameter             = 0;
+    beast->footprintSide               = 0;
     beast->gravity                     = toFIXED(2) / 5;
     beast->update                      = scAltinPeakUpdateBeastHops;
     fdActorSetSpeed(ACTOR_FIRST_WATER_BEAST, 1.2);
@@ -1531,8 +1538,8 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_SOUTH_SOUTHEAST, 40);
     fdCameraMoveTo(334, CAMERA_KEEP, 244, 1);
     ((FIELD_EFFECT *)beast)->countdown = 0;
-    beast->timer                       = 0;
-    beast->userValue                   = 0;
+    beast->scriptParameter             = 0;
+    beast->footprintSide               = 0;
     beast->update                      = scAltinPeakUpdateBeastHops;
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 320, 232);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 340, 262);
@@ -1557,8 +1564,8 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_WEST, 40);
     fdCameraMoveTo(304, CAMERA_KEEP, 215, 1);
     ((FIELD_EFFECT *)beast)->countdown = 0;
-    beast->timer                       = 0;
-    beast->userValue                   = 0;
+    beast->scriptParameter             = 0;
+    beast->footprintSide               = 0;
     beast->update                      = scAltinPeakUpdateBeastHops;
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 329, 219);
     beast->update = 0;
@@ -1601,7 +1608,7 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdCameraSetSpeed(4.8);
     fdCameraMoveWithinMapBounds(leader->x.fixed, leader->y.fixed, leader->z.fixed, 1);
     fdCameraWaitForMove();
-    syFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
+    scFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     AltinPeakFaceLeaderScript);
     gmFlagSet(FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP);
@@ -1635,8 +1642,8 @@ static void scAltinPeakFirstBeastHopsAway(void)
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(128, 64, 202, 1);
     ((FIELD_EFFECT *)actor)->countdown = 0;
-    actor->timer                       = 0;
-    actor->userValue                   = 0;
+    actor->scriptParameter             = 0;
+    actor->footprintSide               = 0;
     actor->gravity                     = toFIXED(2) / 5;
     actor->update                      = scAltinPeakUpdateBeastHops;
     fdActorSetSpeed(ACTOR_FIRST_WATER_BEAST, 1.2);
@@ -1665,8 +1672,8 @@ static void scAltinPeakFirstBeastHopsAway(void)
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_SOUTH_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_EAST, 40);
     ((FIELD_EFFECT *)actor)->countdown = 0;
-    actor->timer                       = 0;
-    actor->userValue                   = 0;
+    actor->scriptParameter             = 0;
+    actor->footprintSide               = 0;
     actor->update                      = scAltinPeakUpdateBeastHops;
     fdActorSetSpeed(ACTOR_FIRST_WATER_BEAST, 1.2);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 120, 215);
@@ -1696,7 +1703,7 @@ static void scAltinPeakFirstBeastHopsAway(void)
 }
 
 // Sets up the room being entered, with what the party has done there put back and its water as low
-// as the drains have left it. Returns 0.
+// as the drains have left it.
 Sint32 scInit(void)
 {
     FieldStateWork->transition =
@@ -1803,7 +1810,7 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
         fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->y.fixed     = toFIXED(32);
         fdMapGridCopyMetatileAttributes(2, 0, 1, 1, 18, 13);
         fdActorSetPos(ACTOR_FIRST_WATER_BEAST, 260, 215);
-        syFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
+        scFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
                                         ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                         AltinPeakFaceLeaderScript);
     }
@@ -1813,7 +1820,7 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
         fdActorSetPos(ACTOR_FIRST_WATER_BEAST, 0, 0);
         fdMapGridCopyMetatileAttributes(0, 0, 1, 2, 3, 14);
         grid->flags &= ~DISPCNT_BG1_ON;
-        scAltinPeakMarkActorTerrainMetatile(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE);
+        scAltinPeakWallOffPuddle(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE);
         if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
         {
             fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
@@ -1822,7 +1829,7 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
             actor->y.fixed        = 0;
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         }
-        scAltinPeakMarkActorTerrainMetatile(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
+        scAltinPeakWallOffPuddle(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
         if (gmFlagGet(FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN) != 0)
         {
             fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE,
@@ -1896,6 +1903,14 @@ static void scAltinPeakRestoreSouthEntranceRoom(void)
     }
 }
 
+// Draws an actor under the party, as a frozen puddle's ice pillar is once Isaac can stand on it.
+static inline void scAltinPeakDrawUnderParty(Sint32 actorId)
+{
+    ACTOR *actor         = fdActorGet(actorId);
+
+    actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
+}
+
 // Sets up the third water beast's room: back from its battle, the drain; before it, the beast
 // spitting water; the frozen puddle; and the switch.
 static void scAltinPeakRestoreThirdWaterBeastRoom(void)
@@ -1922,15 +1937,12 @@ static void scAltinPeakRestoreThirdWaterBeastRoom(void)
             scAltinPeakStartSpitting(748, 8, 280, FACING_WEST);
         }
     }
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(23, 13, 1, 1, 25, 13);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
     }
     if (gmFlagGet(FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH) != 0)
     {
@@ -1957,7 +1969,7 @@ static void scAltinPeakRestorePoolRoom(void)
             fdActorSetPos(ACTOR_CART, 358, 104);
         }
     }
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_POOL_ROOM_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_POOL_ROOM_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
     {
         pillar = fdActorGet(ACTOR_POOL_ROOM_PUDDLE);
@@ -1991,35 +2003,26 @@ static void scAltinPeakRestoreSpritzRoom(void)
     actor = fdActorGet(ACTOR_SPRITZ_ROOM_PUDDLE);
     fdActorSetSpriteFlags(actor, 0);
     scAltinPeakSettleSpritzRoomPillar();
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_SPRITZ_ROOM_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 26, 26);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_PUDDLE);
     }
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 17, 10);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
     }
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 26, 15);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     }
     sySetTickEvent(scAltinPeakUpdateFrostPillarPriority, EVENT_PASS_TICK);
     // The metatiles scAltinPeakFlipSpritzRoomSwitch copies as it sets the flag, redrawn on arrival.
@@ -2152,15 +2155,15 @@ static void scAltinPeakDriftSpit(ACTOR *spit)
     switch (AltinPeakSpitDirection)
     {
         case FACING_EAST:
-            spit->x.fixed +=
-                spit->timer * (toFIXED(1) / 16) + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
+            spit->x.fixed += spit->scriptParameter * (toFIXED(1) / 16)
+                           + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
             break;
         case FACING_WEST:
-            spit->x.fixed -=
-                spit->timer * (toFIXED(1) / 16) + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
+            spit->x.fixed -= spit->scriptParameter * (toFIXED(1) / 16)
+                           + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
             break;
     }
-    if (spit->timer <= 3)
+    if (spit->scriptParameter <= 3)
     {
         switch (AltinPeakSpitDirection)
         {
@@ -2176,18 +2179,17 @@ static void scAltinPeakDriftSpit(ACTOR *spit)
         spit->scaleX  += toFIXED(3) / 100;
         spit->scaleY  += toFIXED(3) / 100;
     }
-    if (syRandomBelow(spit->timer) == 0)
+    if (syRandomBelow(spit->scriptParameter) == 0)
         fdActorSetSpriteColor(spit, SPRITE_COLOR_WHITE);
-    if (spit->timer != 0)
-        spit->timer -= 2;
+    if (spit->scriptParameter != 0)
+        spit->scriptParameter -= 2;
     else
-        spit->timer = (syRandomBelow(5)) * 2 + 2;
+        spit->scriptParameter = (syRandomBelow(5)) * 2 + 2;
     if (--((FIELD_EFFECT *)spit)->countdown == 0)
         fdActorRelease(spit);
 }
 
-// Event while a beast spits: every fourth tick a drop of spit starts from its spout, living 20
-// ticks.
+// While a beast spits, a drop of spit starts from its spout every fourth tick and lives 20 ticks.
 static void scAltinPeakSpawnSpit(void)
 {
     ACTOR *spit;
@@ -2198,8 +2200,11 @@ static void scAltinPeakSpawnSpit(void)
         SPRITE_DUST_PUFF, AltinPeakSpitOrigin[0], AltinPeakSpitOrigin[1], AltinPeakSpitOrigin[2]);
     if (spit == NULL)
         return;
-    spit->timer                       = 30;
-    spit->userValue                   = 1;
+    // The drop's first drift, in sixteenths of a pixel a tick; scAltinPeakDriftSpit slows it by
+    // two each tick.
+    spit->scriptParameter             = 30;
+    // DEAD: nothing reads a drop's footprintSide; the ROM keeps the store.
+    spit->footprintSide               = 1;
     ((FIELD_EFFECT *)spit)->countdown = 20;
     scAltinPeakInitSpit(spit);
     ((FIELD_EFFECT *)spit)->update = scAltinPeakDriftSpit;
@@ -2217,8 +2222,8 @@ static void scAltinPeakStartSpittingFX(FIXED x, FIXED y, FIXED z, Sint32 facing)
     sySetTickEvent(scAltinPeakSpawnSpit, EVENT_PASS_TICK);
 }
 
-// Event while the boulder crashes into the doorway: every third tick a piece of rock of random size
-// flies up from the crash and falls, and every ninth a crash or a clatter sounds.
+// While the boulder crashes into the doorway, a piece of rock of random size flies up from the
+// crash every third tick and falls, and a crash or a clatter sounds every ninth.
 static void scAltinPeakSpawnDebris(void)
 {
     ACTOR *debris;
@@ -2226,7 +2231,7 @@ static void scAltinPeakSpawnDebris(void)
 
     if (TickCount % 3 == 0)
     {
-        debris = syFieldActorCreate(
+        debris = scFieldActorCreate(
             SPRITE_ROCK, toFIXED(syRandomBelow(48)) + toFIXED(765), -toFIXED(64), toFIXED(608));
         if (debris != NULL)
         {
@@ -2238,7 +2243,7 @@ static void scAltinPeakSpawnDebris(void)
                     sySoundPlay(SE_CLATTER);
             }
             debris->motionFlags = 0;
-            scale               = (syRandomBelow(32768)) + toFIXED(3) / 10;
+            scale               = syRandomBelow(toFIXED(1) / 2) + toFIXED(3) / 10;
             debris->gravity     = toFIXED(2) / 5;
             debris->scaleY      = scale;
             debris->scaleX      = scale;
@@ -2349,11 +2354,11 @@ static void scAltinPeakDrainAfterThirdBeast(void)
     fdScriptEnd();
 }
 
-// Event while the statue wakes. A rumble (SE_STONE_RUMBLE) plays every second.
+// While the Hydros Statue wakes, the floor rumbles (SE_STONE_RUMBLE) once a second.
 static void scAltinPeakPlayHydrosRumble(void)
 {
     AltinPeakRumbleTicks++;
-    if (AltinPeakRumbleTicks == 60)
+    if (AltinPeakRumbleTicks == TICKS_PER_SECOND)
     {
         sySoundPlay(SE_STONE_RUMBLE);
         AltinPeakRumbleTicks = 0;
@@ -2384,10 +2389,11 @@ static void scAltinPeakStartHydrosBattle(void)
     fdActorWaitForMoveById(ACTOR_STATUE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_HYDROS_STATUE, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 3);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_HYDROS_STATUE);
 }
 
-// Event while the statue sinks. It flickers white and grey, every other tick.
+// As the Hydros Statue sinks it flickers, white and grey by turns, two ticks each.
 static void scAltinPeakFlickerStatue(void)
 {
     if (((TickCount >> 1) & 1) != 0)
@@ -2549,7 +2555,7 @@ UNUSED static void scAltinPeakRequestPsynergy(void)
     FieldStateWork->psynergy = FIELD_PSYNERGY(FELIX, ABILITY_FROST);
 }
 
-// Event in Spritz's room: while Isaac stands higher than 48 pixels, the ice pillar of the
+// In Spritz's room, while Isaac stands higher than 48 pixels, the ice pillar of the
 // north-west puddle is drawn under the party and the one north of the rails further back.
 static void scAltinPeakUpdateFrostPillarPriority(void)
 {
@@ -2566,7 +2572,7 @@ static void scAltinPeakUpdateFrostPillarPriority(void)
 
 // Lets the party pass through a puddle's actor and makes its map metatile a wall instead, until
 // Frost gives the metatile a hop square.
-static void scAltinPeakMarkActorTerrainMetatile(Sint32 actorId)
+static void scAltinPeakWallOffPuddle(Sint32 actorId)
 {
     ACTOR *actor;
 
@@ -2588,13 +2594,11 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
 
     sySoundPlay(SE_STOP_ACTION_SE);
     sySoundPlay(SE_CRUNCH);
-    x                    = actor->x.fixed & FIELD_METATILE_MASK;
-    centerZ              = toFIXED(8);
-    z                    = actor->z.fixed & FIELD_METATILE_MASK;
-    actor->acceleration  = toFIXED(2);
-    x                   += centerZ;
-    centerZ             += z;
-    syFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, centerZ);
+    x                   = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+    z                   = actor->z.fixed & FIELD_METATILE_MASK;
+    centerZ             = z + toFIXED(8);
+    actor->acceleration = toFIXED(2);
+    scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, centerZ);
     fdActorWaitForMove(actor);
     actor->layer     = 0;
     actor->x.fixed   = x;
@@ -2618,7 +2622,7 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
     leader->z.fixed                = centerZ;
     leader->sprite->image.priority = 0;
     fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
-    syFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z + toFIXED(24));
+    scFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z + toFIXED(24));
     leader->facing = FACING_SOUTH;
     sySynch(20);
     leader->sprite->image.priority = 2;
@@ -2626,7 +2630,7 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
 }
 
 // Unused: does nothing, and nothing calls it.
-UNUSED static void scAltinPeakReservedNoOperation(void)
+UNUSED static void scAltinPeakUnusedNoOperation(void)
 {
 }
 
@@ -2637,22 +2641,22 @@ static void scAltinPeakTurnCartRight(ACTOR *actor)
     Sint32    angle;
     Sint32    x;
     Sint32    z;
-    Sint32    turnFrame;
+    Sint32    turnTick;
 
     angle = FACING_QUARTER(actor->facing + DEGtoANG(90));
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syFieldVectorAddPolarOffset(24, angle, &pos);
+    scFieldVectorAddPolarOffset(24, angle, &pos);
     x      = (pos.x + toFIXED(8)) & FIELD_METATILE_MASK;
     z      = (pos.z + toFIXED(8)) & FIELD_METATILE_MASK;
     angle += DEGtoANG(180);
     fdActorSelectAnimation(actor, MINE_CART_ANIMATION_TURN_RIGHT);
     sySoundPlay(SE_CART_TURN);
-    for (turnFrame = 0; turnFrame < 16; turnFrame++)
+    for (turnTick = 0; turnTick < 16; turnTick++)
     {
         angle += TRIG_TURN / 64;
         pos.x  = x;
         pos.z  = z;
-        syFieldVectorAddPolarOffset(24, angle, &pos);
+        scFieldVectorAddPolarOffset(24, angle, &pos);
         actor->x.fixed = pos.x;
         actor->z.fixed = pos.z;
         actor->facing  = angle + DEGtoANG(90);
@@ -2668,22 +2672,22 @@ static void scAltinPeakTurnCartLeft(ACTOR *actor)
     Sint32    angle;
     Sint32    x;
     Sint32    z;
-    Sint32    turnFrame;
+    Sint32    turnTick;
 
     angle = FACING_QUARTER(actor->facing - DEGtoANG(90));
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syFieldVectorAddPolarOffset(24, angle, &pos);
+    scFieldVectorAddPolarOffset(24, angle, &pos);
     x      = (pos.x + toFIXED(8)) & FIELD_METATILE_MASK;
     z      = (pos.z + toFIXED(8)) & FIELD_METATILE_MASK;
     angle += DEGtoANG(180);
     fdActorSelectAnimation(actor, MINE_CART_ANIMATION_TURN_LEFT);
     sySoundPlay(SE_CART_TURN);
-    for (turnFrame = 0; turnFrame < 16; turnFrame++)
+    for (turnTick = 0; turnTick < 16; turnTick++)
     {
         angle -= TRIG_TURN / 64;
         pos.x  = x;
         pos.z  = z;
-        syFieldVectorAddPolarOffset(24, angle, &pos);
+        scFieldVectorAddPolarOffset(24, angle, &pos);
         actor->x.fixed = pos.x;
         actor->z.fixed = pos.z;
         actor->facing  = angle - DEGtoANG(90);
@@ -2704,7 +2708,7 @@ enum
 // SE_CART_ROLL follow as its countdown runs out.
 static void scAltinPeakStartCartCountdown(ACTOR *actor)
 {
-    actor->userValue = CART_COUNTDOWN_TICKS;
+    actor->footprintSide = CART_COUNTDOWN_TICKS;
     sySoundPlay(SE_STOP_ACTION_SE);
 }
 
@@ -2714,32 +2718,32 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
 {
     Sint32    angle = TRIG_TURN * 3 / 4;
     FIXED     speed;
-    FIELD_POS position;
+    FIELD_POS pos;
     FIXED     ahead;
     FIXED     behind;
 
     angle &= actor->facing;
     speed  = actor->y.fixed / toFIXED(1);
-    speed  = AltinPeakCartSpeeds[actor->timer - speed + 16];
-    if (actor->userValue != 0)
+    speed  = AltinPeakCartSpeeds[actor->scriptParameter - speed + 16];
+    if (actor->footprintSide != 0)
     {
-        if (--actor->userValue == CART_COUNTDOWN_TURN)
+        if (--actor->footprintSide == CART_COUNTDOWN_TURN)
         {
             sySoundPlay(SE_CART_TURN);
         }
-        if (actor->userValue == 0)
+        if (actor->footprintSide == 0)
         {
             sySoundPlay(SE_CART_ROLL);
         }
     }
-    SET_POSITION(&position, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syFieldVectorAddPolarOffsetFX(syMulFX(speed, toFIXED(3) / 4), angle, &position);
-    actor->x.fixed = position.x;
-    actor->z.fixed = position.z;
-    ahead          = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z);
-    syFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &position);
-    behind = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z);
-    if (actor->userValue <= CART_COUNTDOWN_TURN)
+    SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    scFieldVectorAddPolarOffsetFX(syMulFX(speed, toFIXED(3) / 4), angle, &pos);
+    actor->x.fixed = pos.x;
+    actor->z.fixed = pos.z;
+    ahead          = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
+    scFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &pos);
+    behind = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
+    if (actor->footprintSide <= CART_COUNTDOWN_TURN)
     {
         if (ahead == behind)
         {
@@ -2756,7 +2760,7 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
     }
 }
 
-// The metatile behaviours that mark the mine cart's route, on the overhead layer (map rows 64 and
+// The metatile behaviors that mark the mine cart's route, on the overhead layer (map rows 64 and
 // up): its turns, a countdown before a turn, and its stop.
 typedef enum ALTIN_PEAK_METATILE_BEHAVIOR
 {
@@ -2778,7 +2782,7 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
 {
     ACTOR    *actor  = fdActorGet(id);
     ACTOR    *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    FIELD_POS position;
+    FIELD_POS pos;
     Sint32    directionIndex;
 
     fdScriptStart();
@@ -2788,12 +2792,11 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
     }
     for (directionIndex = 0; directionIndex <= 3; directionIndex++)
     {
-        position.x = actor->x.fixed;
-        position.y = actor->y.fixed;
-        position.z = actor->z.fixed;
-        syFieldVectorAddPolarOffset(16, heading, &position);
-        if (fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z)
-            == actor->y.fixed)
+        pos.x = actor->x.fixed;
+        pos.y = actor->y.fixed;
+        pos.z = actor->z.fixed;
+        scFieldVectorAddPolarOffset(16, heading, &pos);
+        if (fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z) == actor->y.fixed)
         {
             break;
         }
@@ -2810,17 +2813,17 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
     fdCameraFollowActor(id, 1);
     fdCameraWaitForMove();
     fdCameraSetSpeed(16);
-    actor->facing       = heading;
-    actor->speedLimit   = toFIXED(2);
-    actor->acceleration = toFIXED(1) / 20;
-    actor->paused       = 0;
-    actor->timer        = actor->y.fixed / toFIXED(1);
-    actor->userValue    = 0;
-    position.x          = actor->x.fixed;
-    position.y          = actor->y.fixed;
-    position.z          = actor->z.fixed;
-    syFieldVectorAddPolarOffset(24, heading, &position);
-    syFieldActorSetMoveTargetFX(actor, position.x, actor->y.fixed, position.z);
+    actor->facing          = heading;
+    actor->speedLimit      = toFIXED(2);
+    actor->acceleration    = toFIXED(1) / 20;
+    actor->paused          = 0;
+    actor->scriptParameter = actor->y.fixed / toFIXED(1);
+    actor->footprintSide   = 0;
+    pos.x                  = actor->x.fixed;
+    pos.y                  = actor->y.fixed;
+    pos.z                  = actor->z.fixed;
+    scFieldVectorAddPolarOffset(24, heading, &pos);
+    scFieldActorSetMoveTargetFX(actor, pos.x, actor->y.fixed, pos.z);
     fdActorWaitForMove(actor);
     sySoundPlay(SE_CART_ROLL);
     // The route metatiles select turns, a countdown sound, and the destination.
@@ -2846,7 +2849,7 @@ arrived:
     fdScriptEnd();
 }
 
-// Event that cycles the water's palette colors through AltinPeakPaletteScript.
+// Each tick of the water's colour cycle, through AltinPeakPaletteScript.
 static void scAltinPeakStepPaletteAnimation(void)
 {
     // The palette cycle borrows RGB555 colours from the palette fade's source palette; each step
@@ -2855,17 +2858,17 @@ static void scAltinPeakStepPaletteAnimation(void)
 
     if (AltinPeakPaletteHold <= 0)
     {
-        Sint32 frame;
+        Sint32 colorOffset;
 
     next:
-        frame = AltinPeakPaletteScript[AltinPeakPaletteStep++];
-        if (frame == -1)
+        colorOffset = AltinPeakPaletteScript[AltinPeakPaletteStep++];
+        if (colorOffset == -1)
         {
             AltinPeakPaletteStep = 0;
             goto next;
         }
         AltinPeakPaletteHold  = AltinPeakPaletteScript[AltinPeakPaletteStep++];
-        palette              += frame;
+        palette              += colorOffset;
         syDMAXCopy(palette, (void *)&BG_PLTT_COLOR(0, 3), DMA_COPY_HALFWORDS(9), REG_DMA3);
     }
     AltinPeakPaletteHold--;
@@ -2880,7 +2883,8 @@ static void scAltinPeakStartPaletteAnimation(void)
 }
 
 // clang-format off
-// The water's palette cycle. It is pairs of a color offset and the ticks it holds, repeating from the top at -1.
+// The water's palette cycle: pairs of a colour offset and the ticks it holds, repeating from the
+// top at -1.
 Sint8 AltinPeakPaletteScript[] = {
     3, 16,
     2, 32,
@@ -2895,16 +2899,18 @@ Sint32 AltinPeakFaceLeaderScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The puddle that appears by the west ladder as the first drain lowers the water grows to full size over 108 ticks.
+// The puddle that appears by the west ladder as the first drain lowers the water grows from a tenth
+// of its size to nearly full, by a 120th a tick over 108 ticks.
 Sint32 AltinPeakPuddleGrowScript[] = {
-    SC_ADD(SW_SCALE_X, 546),
-    SC_ADD(SW_SCALE_Y, 546),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 120),
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 120),
     SC_WAIT(1),
     SC_LOOP(108, SC_TOP),
     SC_END,
 };
 
-// The falling boulder rolls straight down the passage, over the bends Isaac runs round, and marks its arrival.
+// The falling boulder rolls straight down the passage, over the bends Isaac runs round, and marks
+// its arrival.
 Sint32 AltinPeakBoulderPath[] = {
     SC_MOVE(786, 0, 220),
     SC_SYNC,
@@ -2920,7 +2926,8 @@ Sint32 AltinPeakBoulderPath[] = {
     SC_END,
 };
 
-// The party leader flees down the winding path ahead of the boulder, marks the arrival, steps aside and turns round.
+// The party leader flees down the winding path ahead of the boulder, marks the arrival, steps aside
+// and turns round.
 Sint32 AltinPeakLeaderFleePath[] = {
     SC_ANIMATION(ANIM_LEADER_RUN),
     SC_MOVE(804, 0, 140),
@@ -2976,7 +2983,7 @@ Sint32 AltinPeakLeaderFleePath[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_LABEL(1),
-    SC_ADD(SW_FACING, 1024),
+    SC_ADD(SW_FACING, TRIG_TURN / 64),
     SC_LOOP(24, SC_TO(1)),
     SC_END,
 };
@@ -3019,10 +3026,11 @@ Sint32 AltinPeakMiaScript[] = {
     SC_END,
 };
 
-// The Hydros statue and its shadow flatten into the floor over 60 ticks.
+// The Hydros statue and its shadow flatten into the floor: over 60 ticks they squash to a sixteenth
+// of their height and spread an eighth wider, then move to (0, 0, 0).
 Sint32 AltinPeakStatueSinkScript[] = {
-    SC_ADD(SW_SCALE_X, 128),
-    SC_ADD(SW_SCALE_Y, -1024),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 512),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 64),
     SC_WAIT(1),
     SC_LOOP(60, SC_TOP),
     SC_POSITION(0, 0, 0),
@@ -3041,181 +3049,295 @@ Sint32 AltinPeakRejoinScript[] = {
 };
 
 SCENE_ENTRANCE AltinPeakEntrancesOther[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakFirstWaterBeastEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_FIRST_WATER_BEAST_FROM_ALTIN, CONDITION_ALWAYS, 456, 0, 520, FACING_NORTH, 0, 0, 56, 506, 530, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_FIRST_WATER_BEAST_FROM_ALTIN, CONDITION_ALWAYS,
+     456, 0, 520, FACING_NORTH, 0, 0, 56, 506, 530, 0},
     {ENTRANCE_ROOM_START, CONDITION_ALWAYS, 456, 0, 488, FACING_NORTH, 0, 0, 56, 506, 530, 0},
     {ENTRANCE_AFTER_BATTLE, CONDITION_ALWAYS, 104, 0, 232, FACING_SOUTH, 0, 0, 56, 506, 530, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakRailTunnelEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS, 248, 0, 464, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SECOND_WATER_BEAST, CONDITION_ALWAYS, 56, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
+     248, 0, 464, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SECOND_WATER_BEAST, CONDITION_ALWAYS,
+     56, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakSecondWaterBeastEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_SECOND_WATER_BEAST_FROM_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS, 488, 0, 560, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_FROM_CHEST_ROOM, CONDITION_ALWAYS, 664, 0, 380, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_FROM_LAKE, CONDITION_ALWAYS, 904, 0, 214, FACING_NORTH, 0, 842, 40, 1016, 248, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_SECOND_WATER_BEAST_FROM_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS,
+     488, 0, 560, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_FROM_CHEST_ROOM, CONDITION_ALWAYS,
+     664, 0, 380, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_FROM_LAKE, CONDITION_ALWAYS,
+     904, 0, 214, FACING_NORTH, 0, 842, 40, 1016, 248, 0},
     {ENTRANCE_ROOM_START, CONDITION_ALWAYS, 488, 0, 560, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {ENTRANCE_AFTER_BATTLE, CONDITION_ALWAYS, 320, 0, 472, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakSouthEntranceEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN, CONDITION_ALWAYS, 248, 0, 498, FACING_NORTH, 0, 24, 0, 648, 560, 0},
-    {ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_FROM_FLOODED_CHAMBER, CONDITION_ALWAYS, 119, 0, 108, FACING_SOUTH, 0, 24, 0, 648, 560, 0},
-    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS, 567, 0, 105, FACING_SOUTH, 0, 24, 0, 648, 560, 0},
-    {ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_FROM_TUNNEL, CONDITION_ALWAYS, 887, 0, 798, FACING_NORTH, 0, 712, 568, 960, 860, 0},
-    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN_PEAK_POOL, CONDITION_ALWAYS, 791, 0, 679, FACING_SOUTH, 0, 712, 560, 960, 860, 0},
-    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_WEST, CONDITION_ALWAYS, 88, 0, 840, FACING_NORTH, 0, 32, 704, 272, 864, 0},
-    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_EAST, CONDITION_ALWAYS, 216, 0, 840, FACING_NORTH, 0, 32, 704, 272, 864, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN, CONDITION_ALWAYS,
+     248, 0, 498, FACING_NORTH, 0, 24, 0, 648, 560, 0},
+    {ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_FROM_FLOODED_CHAMBER, CONDITION_ALWAYS,
+     119, 0, 108, FACING_SOUTH, 0, 24, 0, 648, 560, 0},
+    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS,
+     567, 0, 105, FACING_SOUTH, 0, 24, 0, 648, 560, 0},
+    {ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_FROM_TUNNEL, CONDITION_ALWAYS,
+     887, 0, 798, FACING_NORTH, 0, 712, 568, 960, 860, 0},
+    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN_PEAK_POOL, CONDITION_ALWAYS,
+     791, 0, 679, FACING_SOUTH, 0, 712, 560, 960, 860, 0},
+    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_WEST, CONDITION_ALWAYS,
+     88, 0, 840, FACING_NORTH, 0, 32, 704, 272, 864, 0},
+    {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_EAST, CONDITION_ALWAYS,
+     216, 0, 840, FACING_NORTH, 0, 32, 704, 272, 864, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakThirdWaterBeastEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_THIRD_WATER_BEAST_FROM_ALTIN_PEAK_POOL, CONDITION_ALWAYS, 585, 0, 501, FACING_NORTH, 0, 0, 0, 798, 530, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_THIRD_WATER_BEAST_FROM_ALTIN_PEAK_POOL, CONDITION_ALWAYS,
+     585, 0, 501, FACING_NORTH, 0, 0, 0, 798, 530, 0},
     {ENTRANCE_ROOM_START, CONDITION_ALWAYS, 585, 0, 501, FACING_NORTH, 0, 0, 0, 798, 530, 0},
     {ENTRANCE_AFTER_BATTLE, CONDITION_ALWAYS, 747, 0, 258, FACING_SOUTH, 0, 0, 0, 798, 530, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakPoolEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS, 568, 0, 348, FACING_NORTH, 0, 0, 0, 798, 530, 0},
-    {ALTIN_PEAK_POOL_NORTH_FROM_SOUTHWEST, CONDITION_ALWAYS, 295, 0, 95, FACING_SOUTH, 0, 0, 0, 798, 530, 0},
-    {ALTIN_PEAK_POOL_SOUTHWEST_FROM_NORTH, CONDITION_ALWAYS, 442, 0, 774, FACING_NORTH, 0, 0, 530, 512, 948, 0},
-    {ALTIN_PEAK_POOL_SOUTHWEST_FROM_SOUTHEAST, CONDITION_ALWAYS, 72, 0, 870, FACING_NORTH, 0, 0, 530, 512, 948, 0},
-    {ALTIN_PEAK_POOL_SOUTHEAST_FROM_SOUTHWEST, CONDITION_ALWAYS, 918, 0, 712, FACING_SOUTH, 0, 520, 570, 992, 786, 0},
-    {ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_THIRD_WATER_BEAST, CONDITION_ALWAYS, 615, 0, 684, FACING_SOUTH, 0, 520, 570, 992, 786, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
+     568, 0, 348, FACING_NORTH, 0, 0, 0, 798, 530, 0},
+    {ALTIN_PEAK_POOL_NORTH_FROM_SOUTHWEST, CONDITION_ALWAYS,
+     295, 0, 95, FACING_SOUTH, 0, 0, 0, 798, 530, 0},
+    {ALTIN_PEAK_POOL_SOUTHWEST_FROM_NORTH, CONDITION_ALWAYS,
+     442, 0, 774, FACING_NORTH, 0, 0, 530, 512, 948, 0},
+    {ALTIN_PEAK_POOL_SOUTHWEST_FROM_SOUTHEAST, CONDITION_ALWAYS,
+     72, 0, 870, FACING_NORTH, 0, 0, 530, 512, 948, 0},
+    {ALTIN_PEAK_POOL_SOUTHEAST_FROM_SOUTHWEST, CONDITION_ALWAYS,
+     918, 0, 712, FACING_SOUTH, 0, 520, 570, 992, 786, 0},
+    {ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_THIRD_WATER_BEAST, CONDITION_ALWAYS,
+     615, 0, 684, FACING_SOUTH, 0, 520, 570, 992, 786, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakSpritzEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS, 72, 0, 502, FACING_NORTH, 0, 0, 0, 820, 568, 0},
-    {ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS, 152, 0, 174, FACING_SOUTH, 0, 0, 0, 820, 568, 0},
-    {ALTIN_PEAK_SPRITZ_FROM_ALTIN, CONDITION_ALWAYS, 264, 0, 890, FACING_NORTH, 0, 144, 720, 384, 908, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
+     72, 0, 502, FACING_NORTH, 0, 0, 0, 820, 568, 0},
+    {ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS,
+     152, 0, 174, FACING_SOUTH, 0, 0, 0, 820, 568, 0},
+    {ALTIN_PEAK_SPRITZ_FROM_ALTIN, CONDITION_ALWAYS,
+     264, 0, 890, FACING_NORTH, 0, 144, 720, 384, 908, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakJunctionEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS, 392, 0, 116, FACING_SOUTH, 0, 0, 0, 830, 564, 0},
-    {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_NORTH, CONDITION_ALWAYS, 40, 0, 116, FACING_NORTH, 0, 0, 0, 830, 564, 0},
-    {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_WEST_EXIT, CONDITION_ALWAYS, 520, 0, 616, FACING_SOUTH, 0, 244, 564, 1024, 1024, 0},
-    {ALTIN_PEAK_JUNCTION_FROM_ALTIN, CONDITION_ALWAYS, 408, 0, 970, FACING_NORTH, 0, 244, 564, 1024, 1024, 0},
-    {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_SOUTH, CONDITION_ALWAYS, 951, 0, 791, FACING_SOUTH, 0, 244, 564, 1024, 1024, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS,
+     392, 0, 116, FACING_SOUTH, 0, 0, 0, 830, 564, 0},
+    {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_NORTH, CONDITION_ALWAYS,
+     40, 0, 116, FACING_NORTH, 0, 0, 0, 830, 564, 0},
+    {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_WEST_EXIT, CONDITION_ALWAYS,
+     520, 0, 616, FACING_SOUTH, 0, 244, 564, 1024, 1024, 0},
+    {ALTIN_PEAK_JUNCTION_FROM_ALTIN, CONDITION_ALWAYS,
+     408, 0, 970, FACING_NORTH, 0, 244, 564, 1024, 1024, 0},
+    {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_SOUTH, CONDITION_ALWAYS,
+     951, 0, 791, FACING_SOUTH, 0, 244, 564, 1024, 1024, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakFallingRocksEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS, 361, 0, 309, FACING_NORTH, 0, 0, 0, 524, 816, 0},
-    {ALTIN_PEAK_FALLING_ROCKS_WEST_FROM_EAST, CONDITION_ALWAYS, 89, 0, 749, FACING_NORTH, 0, 0, 0, 524, 816, 0},
-    {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_JUNCTION_SOUTH, CONDITION_ALWAYS, 728, 0, 717, FACING_NORTH, 0, 618, 0, 990, 854, 0},
-    {ALTIN_PEAK_FALLING_ROCKS_EAST_FROM_WEST, CONDITION_ALWAYS, 935, 0, 493, FACING_SOUTH, 0, 618, 0, 990, 854, 0},
-    {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_JUNCTION_NORTH, CONDITION_ALWAYS, 791, 0, 566, FACING_SOUTH, 0, 618, 0, 990, 854, 0},
-    {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_HYDROS_STATUE, CONDITION_ALWAYS, 792, 16, 577, FACING_SOUTH, 0, 618, 0, 998, 854, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS,
+     361, 0, 309, FACING_NORTH, 0, 0, 0, 524, 816, 0},
+    {ALTIN_PEAK_FALLING_ROCKS_WEST_FROM_EAST, CONDITION_ALWAYS,
+     89, 0, 749, FACING_NORTH, 0, 0, 0, 524, 816, 0},
+    {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_JUNCTION_SOUTH, CONDITION_ALWAYS,
+     728, 0, 717, FACING_NORTH, 0, 618, 0, 990, 854, 0},
+    {ALTIN_PEAK_FALLING_ROCKS_EAST_FROM_WEST, CONDITION_ALWAYS,
+     935, 0, 493, FACING_SOUTH, 0, 618, 0, 990, 854, 0},
+    {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_JUNCTION_NORTH, CONDITION_ALWAYS,
+     791, 0, 566, FACING_SOUTH, 0, 618, 0, 990, 854, 0},
+    {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_HYDROS_STATUE, CONDITION_ALWAYS,
+     792, 16, 577, FACING_SOUTH, 0, 618, 0, 998, 854, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakHydrosStatueEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_HYDROS_STATUE_FROM_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS, 88, 4, 424, FACING_SOUTH, 0, 0, 0, 448, 524, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_HYDROS_STATUE_FROM_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS,
+     88, 4, 424, FACING_SOUTH, 0, 0, 0, 448, 524, 0},
     {ENTRANCE_ROOM_START, CONDITION_ALWAYS, 88, 4, 424, FACING_SOUTH, 0, 0, 0, 448, 524, 0},
     {ENTRANCE_AFTER_BATTLE, CONDITION_ALWAYS, 328, 0, 118, FACING_NORTH, 0, 0, 0, 448, 524, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakWestExitEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_PEAK_WEST_EXIT_FROM_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS, 408, 0, 517, FACING_NORTH, 0, 0, 0, 540, 590, 0},
-    {ALTIN_PEAK_WEST_EXIT_TUNNEL_FROM_CHEST_ROOM, CONDITION_ALWAYS, 198, 0, 336, FACING_SOUTH, 0, 0, 0, 540, 590, 0},
-    {ALTIN_PEAK_WEST_EXIT_CHEST_ROOM_FROM_TUNNEL, CONDITION_ALWAYS, 568, 0, 136, FACING_NORTH, 0, 480, 15, 684, 180, 0},
-    {ALTIN_PEAK_WEST_EXIT_FROM_WORLD_MAP, CONDITION_ALWAYS, 73, 0, 190, FACING_NORTH, 0, 0, 0, 540, 590, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ALTIN_PEAK_WEST_EXIT_FROM_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
+     408, 0, 517, FACING_NORTH, 0, 0, 0, 540, 590, 0},
+    {ALTIN_PEAK_WEST_EXIT_TUNNEL_FROM_CHEST_ROOM, CONDITION_ALWAYS,
+     198, 0, 336, FACING_SOUTH, 0, 0, 0, 540, 590, 0},
+    {ALTIN_PEAK_WEST_EXIT_CHEST_ROOM_FROM_TUNNEL, CONDITION_ALWAYS,
+     568, 0, 136, FACING_NORTH, 0, 480, 15, 684, 180, 0},
+    {ALTIN_PEAK_WEST_EXIT_FROM_WORLD_MAP, CONDITION_ALWAYS,
+     73, 0, 190, FACING_NORTH, 0, 0, 0, 540, 590, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_EXIT_REGION AltinPeakFallingRocksRegions[] = {
 #if !ALTIN_LADDER_AND_TRET_VINE_EXITS_ENLARGED
-    {790, -106, 575, 794, -102, 579, CONDITION_ALWAYS, 6},
-    {788, -108, 579, 796, -100, 587, CONDITION_ALWAYS, 6},
+    {790, -106, 575, 794, -102, 579, CONDITION_ALWAYS,
+     ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_HYDROS_STATUE},
+    {788, -108, 579, 796, -100, 587, CONDITION_ALWAYS,
+     ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_HYDROS_STATUE},
 #else
-    {784, -116, 572, 800, -100, 588, CONDITION_ALWAYS, 6},
+    {784, -116, 572, 800, -100, 588, CONDITION_ALWAYS,
+     ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_HYDROS_STATUE},
 #endif
     {SCENE_TABLE_END},
 };
 
 SCENE_EXIT_REGION AltinPeakHydrosStatueRegions[] = {
 #if !ALTIN_LADDER_AND_TRET_VINE_EXITS_ENLARGED
-    {84, 38, 420, 92, 46, 428, CONDITION_ALWAYS, 1},
+    {84, 38, 420, 92, 46, 428, CONDITION_ALWAYS,
+     ALTIN_PEAK_HYDROS_STATUE_TO_ALTIN_PEAK_FALLING_ROCKS},
 #else
-    {80, 34, 416, 96, 50, 432, CONDITION_ALWAYS, 1},
+    {80, 34, 416, 96, 50, 432, CONDITION_ALWAYS,
+     ALTIN_PEAK_HYDROS_STATUE_TO_ALTIN_PEAK_FALLING_ROCKS},
 #endif
     {SCENE_TABLE_END},
 };
 
 Uint32 AltinPeakExits[] = {
     SCENE_EXITS(AltinPeakFirstWaterBeast),
-    SCENE_EXIT(ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN, Altin, ALTIN_FROM_ALTIN_PEAK_FIRST_WATER_BEAST),
+    SCENE_EXIT(ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN,
+               Altin,
+               ALTIN_FROM_ALTIN_PEAK_FIRST_WATER_BEAST),
     SCENE_EXITS(AltinPeakRailTunnel),
-    SCENE_EXIT(ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SOUTH_ENTRANCE, AltinPeakSouthEntrance, ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN_PEAK_RAIL_TUNNEL),
-    SCENE_EXIT(ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SECOND_WATER_BEAST, AltinPeakSecondWaterBeast, ALTIN_PEAK_SECOND_WATER_BEAST_FROM_ALTIN_PEAK_RAIL_TUNNEL),
+    SCENE_EXIT(ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SOUTH_ENTRANCE,
+               AltinPeakSouthEntrance,
+               ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN_PEAK_RAIL_TUNNEL),
+    SCENE_EXIT(ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SECOND_WATER_BEAST,
+               AltinPeakSecondWaterBeast,
+               ALTIN_PEAK_SECOND_WATER_BEAST_FROM_ALTIN_PEAK_RAIL_TUNNEL),
     SCENE_EXITS(AltinPeakSecondWaterBeast),
-    SCENE_EXIT(ALTIN_PEAK_SECOND_WATER_BEAST_TO_ALTIN_PEAK_RAIL_TUNNEL, AltinPeakRailTunnel, ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SECOND_WATER_BEAST),
-    SCENE_EXIT(ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_TO_CHEST_ROOM, AltinPeakSecondWaterBeast, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_FROM_LAKE),
-    SCENE_EXIT(ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE, AltinPeakSecondWaterBeast, ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_FROM_CHEST_ROOM),
+    SCENE_EXIT(ALTIN_PEAK_SECOND_WATER_BEAST_TO_ALTIN_PEAK_RAIL_TUNNEL,
+               AltinPeakRailTunnel,
+               ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SECOND_WATER_BEAST),
+    SCENE_EXIT(ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_TO_CHEST_ROOM,
+               AltinPeakSecondWaterBeast,
+               ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_FROM_LAKE),
+    SCENE_EXIT(ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE,
+               AltinPeakSecondWaterBeast,
+               ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_FROM_CHEST_ROOM),
     SCENE_EXITS(AltinPeakSouthEntrance),
     SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN, Altin, ALTIN_FROM_ALTIN_PEAK_SOUTH_ENTRANCE),
-    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_TO_FLOODED_CHAMBER, AltinPeakSouthEntrance, ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_FROM_TUNNEL),
-    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_RAIL_TUNNEL, AltinPeakRailTunnel, ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE),
-    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_TO_TUNNEL, AltinPeakSouthEntrance, ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_FROM_FLOODED_CHAMBER),
-    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_POOL, AltinPeakPool, ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE),
-    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_WEST, AlpineCrossing, ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_WEST),
-    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_EAST, AlpineCrossing, ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_EAST),
+    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_TO_FLOODED_CHAMBER,
+               AltinPeakSouthEntrance,
+               ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_FROM_TUNNEL),
+    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_RAIL_TUNNEL,
+               AltinPeakRailTunnel,
+               ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE),
+    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_TO_TUNNEL,
+               AltinPeakSouthEntrance,
+               ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_FROM_FLOODED_CHAMBER),
+    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_POOL,
+               AltinPeakPool,
+               ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE),
+    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_WEST,
+               AlpineCrossing,
+               ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_WEST),
+    SCENE_EXIT(ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_EAST,
+               AlpineCrossing,
+               ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_EAST),
     SCENE_EXITS(AltinPeakThirdWaterBeast),
-    SCENE_EXIT(ALTIN_PEAK_THIRD_WATER_BEAST_TO_ALTIN_PEAK_POOL, AltinPeakPool, ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_THIRD_WATER_BEAST),
+    SCENE_EXIT(ALTIN_PEAK_THIRD_WATER_BEAST_TO_ALTIN_PEAK_POOL,
+               AltinPeakPool,
+               ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_THIRD_WATER_BEAST),
     SCENE_EXITS(AltinPeakPool),
-    SCENE_EXIT(ALTIN_PEAK_POOL_TO_ALTIN_PEAK_SOUTH_ENTRANCE, AltinPeakSouthEntrance, ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN_PEAK_POOL),
-    SCENE_EXIT(ALTIN_PEAK_POOL_NORTH_TO_SOUTHWEST, AltinPeakPool, ALTIN_PEAK_POOL_SOUTHWEST_FROM_NORTH),
-    SCENE_EXIT(ALTIN_PEAK_POOL_SOUTHWEST_TO_NORTH, AltinPeakPool, ALTIN_PEAK_POOL_NORTH_FROM_SOUTHWEST),
-    SCENE_EXIT(ALTIN_PEAK_POOL_SOUTHWEST_TO_SOUTHEAST, AltinPeakPool, ALTIN_PEAK_POOL_SOUTHEAST_FROM_SOUTHWEST),
-    SCENE_EXIT(ALTIN_PEAK_POOL_SOUTHEAST_TO_SOUTHWEST, AltinPeakPool, ALTIN_PEAK_POOL_SOUTHWEST_FROM_SOUTHEAST),
-    SCENE_EXIT(ALTIN_PEAK_POOL_TO_ALTIN_PEAK_THIRD_WATER_BEAST, AltinPeakThirdWaterBeast, ALTIN_PEAK_THIRD_WATER_BEAST_FROM_ALTIN_PEAK_POOL),
+    SCENE_EXIT(ALTIN_PEAK_POOL_TO_ALTIN_PEAK_SOUTH_ENTRANCE,
+               AltinPeakSouthEntrance,
+               ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN_PEAK_POOL),
+    SCENE_EXIT(ALTIN_PEAK_POOL_NORTH_TO_SOUTHWEST,
+               AltinPeakPool,
+               ALTIN_PEAK_POOL_SOUTHWEST_FROM_NORTH),
+    SCENE_EXIT(ALTIN_PEAK_POOL_SOUTHWEST_TO_NORTH,
+               AltinPeakPool,
+               ALTIN_PEAK_POOL_NORTH_FROM_SOUTHWEST),
+    SCENE_EXIT(ALTIN_PEAK_POOL_SOUTHWEST_TO_SOUTHEAST,
+               AltinPeakPool,
+               ALTIN_PEAK_POOL_SOUTHEAST_FROM_SOUTHWEST),
+    SCENE_EXIT(ALTIN_PEAK_POOL_SOUTHEAST_TO_SOUTHWEST,
+               AltinPeakPool,
+               ALTIN_PEAK_POOL_SOUTHWEST_FROM_SOUTHEAST),
+    SCENE_EXIT(ALTIN_PEAK_POOL_TO_ALTIN_PEAK_THIRD_WATER_BEAST,
+               AltinPeakThirdWaterBeast,
+               ALTIN_PEAK_THIRD_WATER_BEAST_FROM_ALTIN_PEAK_POOL),
     SCENE_EXITS(AltinPeakSpritz),
-    SCENE_EXIT(ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_JUNCTION, AltinPeakJunction, ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_SPRITZ),
-    SCENE_EXIT(ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_FALLING_ROCKS, AltinPeakFallingRocks, ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_SPRITZ),
+    SCENE_EXIT(ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_JUNCTION,
+               AltinPeakJunction,
+               ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_SPRITZ),
+    SCENE_EXIT(ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_FALLING_ROCKS,
+               AltinPeakFallingRocks,
+               ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_SPRITZ),
     SCENE_EXIT(ALTIN_PEAK_SPRITZ_TO_ALTIN, Altin, ALTIN_FROM_ALTIN_PEAK_SPRITZ),
     SCENE_EXITS(AltinPeakJunction),
-    SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_SPRITZ, AltinPeakSpritz, ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_JUNCTION),
-    SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_FALLING_ROCKS_NORTH, AltinPeakFallingRocks, ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_JUNCTION_NORTH),
-    SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_WEST_EXIT, AltinPeakWestExit, ALTIN_PEAK_WEST_EXIT_FROM_ALTIN_PEAK_JUNCTION),
+    SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_SPRITZ,
+               AltinPeakSpritz,
+               ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_JUNCTION),
+    SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_FALLING_ROCKS_NORTH,
+               AltinPeakFallingRocks,
+               ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_JUNCTION_NORTH),
+    SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_WEST_EXIT,
+               AltinPeakWestExit,
+               ALTIN_PEAK_WEST_EXIT_FROM_ALTIN_PEAK_JUNCTION),
     SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN, Altin, ALTIN_FROM_ALTIN_PEAK_JUNCTION),
-    SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_FALLING_ROCKS_SOUTH, AltinPeakFallingRocks, ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_JUNCTION_SOUTH),
+    SCENE_EXIT(ALTIN_PEAK_JUNCTION_TO_ALTIN_PEAK_FALLING_ROCKS_SOUTH,
+               AltinPeakFallingRocks,
+               ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_JUNCTION_SOUTH),
     SCENE_EXITS(AltinPeakFallingRocks),
-    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_SPRITZ, AltinPeakSpritz, ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_FALLING_ROCKS),
-    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_WEST_TO_EAST, AltinPeakFallingRocks, ALTIN_PEAK_FALLING_ROCKS_EAST_FROM_WEST),
-    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_JUNCTION_SOUTH, AltinPeakJunction, ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_SOUTH),
-    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_EAST_TO_WEST, AltinPeakFallingRocks, ALTIN_PEAK_FALLING_ROCKS_WEST_FROM_EAST),
-    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_JUNCTION_NORTH, AltinPeakJunction, ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_NORTH),
-    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_HYDROS_STATUE, AltinPeakHydrosStatue, ALTIN_PEAK_HYDROS_STATUE_FROM_ALTIN_PEAK_FALLING_ROCKS),
+    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_SPRITZ,
+               AltinPeakSpritz,
+               ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_FALLING_ROCKS),
+    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_WEST_TO_EAST,
+               AltinPeakFallingRocks,
+               ALTIN_PEAK_FALLING_ROCKS_EAST_FROM_WEST),
+    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_JUNCTION_SOUTH,
+               AltinPeakJunction,
+               ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_SOUTH),
+    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_EAST_TO_WEST,
+               AltinPeakFallingRocks,
+               ALTIN_PEAK_FALLING_ROCKS_WEST_FROM_EAST),
+    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_JUNCTION_NORTH,
+               AltinPeakJunction,
+               ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_NORTH),
+    SCENE_EXIT(ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_HYDROS_STATUE,
+               AltinPeakHydrosStatue,
+               ALTIN_PEAK_HYDROS_STATUE_FROM_ALTIN_PEAK_FALLING_ROCKS),
     SCENE_EXITS(AltinPeakHydrosStatue),
-    SCENE_EXIT(ALTIN_PEAK_HYDROS_STATUE_TO_ALTIN_PEAK_FALLING_ROCKS, AltinPeakFallingRocks, ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_HYDROS_STATUE),
+    SCENE_EXIT(ALTIN_PEAK_HYDROS_STATUE_TO_ALTIN_PEAK_FALLING_ROCKS,
+               AltinPeakFallingRocks,
+               ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_HYDROS_STATUE),
     SCENE_EXITS(AltinPeakWestExit),
-    SCENE_EXIT(ALTIN_PEAK_WEST_EXIT_TO_ALTIN_PEAK_JUNCTION, AltinPeakJunction, ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_WEST_EXIT),
-    SCENE_EXIT(ALTIN_PEAK_WEST_EXIT_TUNNEL_TO_CHEST_ROOM, AltinPeakWestExit, ALTIN_PEAK_WEST_EXIT_CHEST_ROOM_FROM_TUNNEL),
-    SCENE_EXIT(ALTIN_PEAK_WEST_EXIT_CHEST_ROOM_TO_TUNNEL, AltinPeakWestExit, ALTIN_PEAK_WEST_EXIT_TUNNEL_FROM_CHEST_ROOM),
+    SCENE_EXIT(ALTIN_PEAK_WEST_EXIT_TO_ALTIN_PEAK_JUNCTION,
+               AltinPeakJunction,
+               ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_WEST_EXIT),
+    SCENE_EXIT(ALTIN_PEAK_WEST_EXIT_TUNNEL_TO_CHEST_ROOM,
+               AltinPeakWestExit,
+               ALTIN_PEAK_WEST_EXIT_CHEST_ROOM_FROM_TUNNEL),
+    SCENE_EXIT(ALTIN_PEAK_WEST_EXIT_CHEST_ROOM_TO_TUNNEL,
+               AltinPeakWestExit,
+               ALTIN_PEAK_WEST_EXIT_TUNNEL_FROM_CHEST_ROOM),
     SCENE_EXIT(ALTIN_PEAK_WEST_EXIT_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_ALTIN_PEAK_WEST_EXIT),
     SCENE_EXITS_END,
 };
@@ -3225,93 +3347,102 @@ ACTOR_PLACE AltinPeakActorPlacementsOther[] = {
 };
 
 ACTOR_PLACE AltinPeakFirstWaterBeastActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 216, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 216, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WATER_BEAST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 336, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        152, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        296, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WATER_BEAST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        296, 0, 336, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AltinPeakSecondWaterBeastActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 312, FACING_EAST,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WATER_BEAST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 464, FACING_WEST,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 888, 0, 172, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        216, 0, 312, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WATER_BEAST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        248, 0, 464, FACING_WEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        888, 0, 172, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AltinPeakThirdWaterBeastActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 536, 0, 296, FACING_EAST,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 216, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WATER_BEAST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 759, 0, 285, FACING_WEST,
-        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        536, 0, 296, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        408, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WATER_BEAST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        759, 0, 285, FACING_WEST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AltinPeakPoolActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 712, 0, 184, FACING_EAST,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 696, 0, 664, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        712, 0, 184, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        696, 0, 664, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AltinPeakSpritzActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 408, FACING_EAST,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 424, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 424, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 168, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 248, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 632, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_SPRITZ), MOVEMENT_TYPE_STAND, 56, 0, 392, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        264, 0, 408, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        424, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        408, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        280, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        424, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        520, 0, 632, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_SPRITZ), MOVEMENT_TYPE_STAND,
+        56, 0, 392, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AltinPeakJunctionActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 536, 0, 636, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        536, 0, 636, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AltinPeakFallingRocksActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 784, 0, 80, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION, 784, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION, 774, 0, 76, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION, 774, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SIGNPOST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION, 792, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        784, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLANK_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
+        784, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
+        774, 0, 76, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
+        774, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SIGNPOST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
+        792, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AltinPeakHydrosStatueActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_HYDROS_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 84, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 88, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_HYDROS_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        328, 0, 84, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLANK_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        328, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE AltinPeakWestExitActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 280, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 328, FACING_SOUTH,
-        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        200, 0, 328, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -3320,105 +3451,156 @@ CUE AltinPeakCuesOther[] = {
 };
 
 CUE AltinPeakFirstWaterBeastCues[] = {
-    {CUE_EXIT, ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN, CONDITION_ALWAYS, ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN},
-    {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_FIRST_BEAST, FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP, SCRIPT_REF(scAltinPeakShowFirstBeastRoute)},
-    {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_EAST_LEDGE_BY_GAP, FLAG_ALTIN_PEAK_FIRST_BEAST_HOPPED_AWAY, SCRIPT_REF(scAltinPeakFirstBeastHopsAway)},
-    {CUE_TALK, ACTOR_FIRST_WATER_BEAST, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFightFirstWaterBeast)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_FIRST_WATER_BEAST, CONDITION_ALWAYS,
-        SCRIPT_REF(scAltinPeakFightFirstWaterBeast)},
+    {CUE_EXIT, ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN, CONDITION_ALWAYS,
+     ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN},
+    {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_FIRST_BEAST,
+     FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP, SCRIPT_REF(scAltinPeakShowFirstBeastRoute)},
+    {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_EAST_LEDGE_BY_GAP,
+     FLAG_ALTIN_PEAK_FIRST_BEAST_HOPPED_AWAY, SCRIPT_REF(scAltinPeakFirstBeastHopsAway)},
+    {CUE_TALK, ACTOR_FIRST_WATER_BEAST, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakFightFirstWaterBeast)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_FIRST_WATER_BEAST,
+     CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFightFirstWaterBeast)},
     {CUE_TABLE_END},
 };
 
 CUE AltinPeakFirstWaterBeastCuesDrained[] = {
-    {CUE_EXIT, ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN, CONDITION_ALWAYS, ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE, FLAG_ALTIN_PEAK_PUDDLE_FROZEN,
-        SCRIPT_REF(scAltinPeakFreezeFirstWaterBeastRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE, FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN, SCRIPT_REF(scAltinPeakFreezeFirstWaterBeastRoomSecondPuddle)},
+    {CUE_EXIT, ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN, CONDITION_ALWAYS,
+     ALTIN_PEAK_FIRST_WATER_BEAST_TO_ALTIN},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE,
+     FLAG_ALTIN_PEAK_PUDDLE_FROZEN, SCRIPT_REF(scAltinPeakFreezeFirstWaterBeastRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE,
+     FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN,
+     SCRIPT_REF(scAltinPeakFreezeFirstWaterBeastRoomSecondPuddle)},
     {CUE_TABLE_END},
 };
 
 CUE AltinPeakRailTunnelCues[] = {
-    {CUE_EXIT, ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS, ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SOUTH_ENTRANCE},
-    {CUE_EXIT, ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SECOND_WATER_BEAST, CONDITION_ALWAYS, ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SECOND_WATER_BEAST},
+    {CUE_EXIT, ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
+     ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SOUTH_ENTRANCE},
+    {CUE_EXIT, ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SECOND_WATER_BEAST, CONDITION_ALWAYS,
+     ALTIN_PEAK_RAIL_TUNNEL_TO_ALTIN_PEAK_SECOND_WATER_BEAST},
     {CUE_TABLE_END},
 };
 
 CUE AltinPeakSecondWaterBeastCues[] = {
-    {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_TO_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS, ALTIN_PEAK_SECOND_WATER_BEAST_TO_ALTIN_PEAK_RAIL_TUNNEL},
-    {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_TO_CHEST_ROOM, CONDITION_ALWAYS, ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_TO_CHEST_ROOM},
-    {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE, CONDITION_ALWAYS, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE},
+    {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_TO_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS,
+     ALTIN_PEAK_SECOND_WATER_BEAST_TO_ALTIN_PEAK_RAIL_TUNNEL},
+    {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_TO_CHEST_ROOM, CONDITION_ALWAYS,
+     ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_TO_CHEST_ROOM},
+    {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE, CONDITION_ALWAYS,
+     ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE},
     {CUE_TALK, ACTOR_CART, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakRideCart)},
-    {CUE_TALK, ACTOR_SECOND_WATER_BEAST, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFightSecondWaterBeast)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_SECOND_WATER_BEAST, CONDITION_ALWAYS,
-        SCRIPT_REF(scAltinPeakFightSecondWaterBeast)},
+    {CUE_TALK, ACTOR_SECOND_WATER_BEAST, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakFightSecondWaterBeast)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_SECOND_WATER_BEAST,
+     CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFightSecondWaterBeast)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT), ACTOR_SECOND_WATER_BEAST_ROOM_BOULDER, CONDITION_ALWAYS, 0},
-    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_LAKE_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFlipSecondWaterBeastRoomSwitch)},
-    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_COOKIE, FIND_ITEM(ITEM_COOKIE)},
+    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_LAKE_SWITCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakFlipSecondWaterBeastRoomSwitch)},
+    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_COOKIE,
+     FIND_ITEM(ITEM_COOKIE)},
     {CUE_TABLE_END},
-    // Unused: two rows past the end marker, which no lookup reaches: a second ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE exit and a chest holding a Herb under FLAG_ALTIN_PEAK_UNUSED_HERB, at the spot where the Cookie's chest above already stands.
-    {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE, CONDITION_ALWAYS, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE},
-    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_UNUSED_HERB, FIND_ITEM(ITEM_HERB)},
+    // Unused: two rows past the end marker, which no lookup reaches: a second
+    // ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE exit and a chest holding a Herb under
+    // FLAG_ALTIN_PEAK_UNUSED_HERB, at the spot where the Cookie's chest above already stands.
+    {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE, CONDITION_ALWAYS,
+     ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE},
+    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_UNUSED_HERB,
+     FIND_ITEM(ITEM_HERB)},
     {CUE_TABLE_END},
 };
 
 CUE AltinPeakSouthEntranceCues[] = {
-    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN, CONDITION_ALWAYS, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN},
-    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_TO_FLOODED_CHAMBER, CONDITION_ALWAYS, ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_TO_FLOODED_CHAMBER},
-    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_RAIL_TUNNEL},
-    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_TO_TUNNEL, CONDITION_ALWAYS, ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_TO_TUNNEL},
-    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_POOL, CONDITION_ALWAYS, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_POOL},
-    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_WEST, CONDITION_ALWAYS, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_WEST},
-    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_EAST, CONDITION_ALWAYS, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_EAST},
+    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN, CONDITION_ALWAYS,
+     ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN},
+    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_TO_FLOODED_CHAMBER, CONDITION_ALWAYS,
+     ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_TO_FLOODED_CHAMBER},
+    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS,
+     ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_RAIL_TUNNEL},
+    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_TO_TUNNEL, CONDITION_ALWAYS,
+     ALTIN_PEAK_SOUTH_ENTRANCE_FLOODED_CHAMBER_TO_TUNNEL},
+    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_POOL, CONDITION_ALWAYS,
+     ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALTIN_PEAK_POOL},
+    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_WEST, CONDITION_ALWAYS,
+     ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_WEST},
+    {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_EAST, CONDITION_ALWAYS,
+     ALTIN_PEAK_SOUTH_ENTRANCE_TO_ALPINE_CROSSING_EAST},
     {CUE_TABLE_END},
 };
 
 CUE AltinPeakThirdWaterBeastCues[] = {
-    {CUE_EXIT, ALTIN_PEAK_THIRD_WATER_BEAST_TO_ALTIN_PEAK_POOL, CONDITION_ALWAYS, ALTIN_PEAK_THIRD_WATER_BEAST_TO_ALTIN_PEAK_POOL},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE, FLAG_ALTIN_PEAK_PUDDLE_FROZEN, SCRIPT_REF(scAltinPeakFreezeThirdWaterBeastRoomPuddle)},
-    {CUE_TALK, ACTOR_THIRD_WATER_BEAST, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFightThirdWaterBeast)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_THIRD_WATER_BEAST, CONDITION_ALWAYS,
-        SCRIPT_REF(scAltinPeakFightThirdWaterBeast)},
+    {CUE_EXIT, ALTIN_PEAK_THIRD_WATER_BEAST_TO_ALTIN_PEAK_POOL, CONDITION_ALWAYS,
+     ALTIN_PEAK_THIRD_WATER_BEAST_TO_ALTIN_PEAK_POOL},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE,
+     FLAG_ALTIN_PEAK_PUDDLE_FROZEN, SCRIPT_REF(scAltinPeakFreezeThirdWaterBeastRoomPuddle)},
+    {CUE_TALK, ACTOR_THIRD_WATER_BEAST, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakFightThirdWaterBeast)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), PSYNERGY_SCRIPT_PLAYS_CAST | ACTOR_THIRD_WATER_BEAST,
+     CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFightThirdWaterBeast)},
     {CUE_TALK, ACTOR_CART, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakRideCart)},
-    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFlipThirdWaterBeastRoomSwitch)},
+    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakFlipThirdWaterBeastRoomSwitch)},
     // The Dragon Shield's chest opens only from its west side.
-    {EXAMINE_CHEST_FACING(FACING_SOUTHEAST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_DRAGON_SHIELD, FIND_ITEM(ITEM_DRAGON_SHIELD)},
-    {EXAMINE_CHEST_FACING(FACING_EAST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_DRAGON_SHIELD, FIND_ITEM(ITEM_DRAGON_SHIELD)},
-    {EXAMINE_CHEST_FACING(FACING_NORTHEAST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_DRAGON_SHIELD, FIND_ITEM(ITEM_DRAGON_SHIELD)},
+    {EXAMINE_CHEST_FACING(FACING_SOUTHEAST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST,
+     FLAG_ALTIN_PEAK_DRAGON_SHIELD, FIND_ITEM(ITEM_DRAGON_SHIELD)},
+    {EXAMINE_CHEST_FACING(FACING_EAST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST,
+     FLAG_ALTIN_PEAK_DRAGON_SHIELD, FIND_ITEM(ITEM_DRAGON_SHIELD)},
+    {EXAMINE_CHEST_FACING(FACING_NORTHEAST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST,
+     FLAG_ALTIN_PEAK_DRAGON_SHIELD, FIND_ITEM(ITEM_DRAGON_SHIELD)},
     {CUE_TABLE_END},
 };
 
 CUE AltinPeakPoolCues[] = {
-    {CUE_EXIT, ALTIN_PEAK_POOL_TO_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS, ALTIN_PEAK_POOL_TO_ALTIN_PEAK_SOUTH_ENTRANCE},
-    {CUE_EXIT, ALTIN_PEAK_POOL_NORTH_TO_SOUTHWEST, CONDITION_ALWAYS, ALTIN_PEAK_POOL_NORTH_TO_SOUTHWEST},
-    {CUE_EXIT, ALTIN_PEAK_POOL_SOUTHWEST_TO_NORTH, CONDITION_ALWAYS, ALTIN_PEAK_POOL_SOUTHWEST_TO_NORTH},
-    {CUE_EXIT, ALTIN_PEAK_POOL_SOUTHWEST_TO_SOUTHEAST, CONDITION_ALWAYS, ALTIN_PEAK_POOL_SOUTHWEST_TO_SOUTHEAST},
-    {CUE_EXIT, ALTIN_PEAK_POOL_SOUTHEAST_TO_SOUTHWEST, CONDITION_ALWAYS, ALTIN_PEAK_POOL_SOUTHEAST_TO_SOUTHWEST},
-    {CUE_EXIT, ALTIN_PEAK_POOL_TO_ALTIN_PEAK_THIRD_WATER_BEAST, CONDITION_ALWAYS, ALTIN_PEAK_POOL_TO_ALTIN_PEAK_THIRD_WATER_BEAST},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_POOL_ROOM_PUDDLE, FLAG_ALTIN_PEAK_PUDDLE_FROZEN, SCRIPT_REF(scAltinPeakFreezePoolRoomPuddle)},
+    {CUE_EXIT, ALTIN_PEAK_POOL_TO_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
+     ALTIN_PEAK_POOL_TO_ALTIN_PEAK_SOUTH_ENTRANCE},
+    {CUE_EXIT, ALTIN_PEAK_POOL_NORTH_TO_SOUTHWEST, CONDITION_ALWAYS,
+     ALTIN_PEAK_POOL_NORTH_TO_SOUTHWEST},
+    {CUE_EXIT, ALTIN_PEAK_POOL_SOUTHWEST_TO_NORTH, CONDITION_ALWAYS,
+     ALTIN_PEAK_POOL_SOUTHWEST_TO_NORTH},
+    {CUE_EXIT, ALTIN_PEAK_POOL_SOUTHWEST_TO_SOUTHEAST, CONDITION_ALWAYS,
+     ALTIN_PEAK_POOL_SOUTHWEST_TO_SOUTHEAST},
+    {CUE_EXIT, ALTIN_PEAK_POOL_SOUTHEAST_TO_SOUTHWEST, CONDITION_ALWAYS,
+     ALTIN_PEAK_POOL_SOUTHEAST_TO_SOUTHWEST},
+    {CUE_EXIT, ALTIN_PEAK_POOL_TO_ALTIN_PEAK_THIRD_WATER_BEAST, CONDITION_ALWAYS,
+     ALTIN_PEAK_POOL_TO_ALTIN_PEAK_THIRD_WATER_BEAST},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_POOL_ROOM_PUDDLE, FLAG_ALTIN_PEAK_PUDDLE_FROZEN,
+     SCRIPT_REF(scAltinPeakFreezePoolRoomPuddle)},
     {CUE_TALK, ACTOR_CART, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakRideCart)},
-    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFlipPoolRoomSwitch)},
-    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_POOL_MIMIC_BEATEN, FIND_MIMIC | 2},
+    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakFlipPoolRoomSwitch)},
+    // The Mimic, ENCOUNTER_ZONE_MIMIC's slot 2.
+    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST,
+     FLAG_ALTIN_PEAK_POOL_MIMIC_BEATEN, FIND_MIMIC | 2},
     {CUE_TABLE_END},
 };
 
 CUE AltinPeakSpritzCues[] = {
-    {CUE_EXIT, ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS, ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_JUNCTION},
-    {CUE_EXIT, ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS, ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_FALLING_ROCKS},
+    {CUE_EXIT, ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
+     ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_JUNCTION},
+    {CUE_EXIT, ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS,
+     ALTIN_PEAK_SPRITZ_TO_ALTIN_PEAK_FALLING_ROCKS},
     {CUE_EXIT, ALTIN_PEAK_SPRITZ_TO_ALTIN, CONDITION_ALWAYS, ALTIN_PEAK_SPRITZ_TO_ALTIN},
-    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_PSY_CRYSTAL_CHEST, FLAG_ALTIN_PEAK_PSY_CRYSTAL, FIND_ITEM(ITEM_PSY_CRYSTAL)},
+    {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_PSY_CRYSTAL_CHEST,
+     FLAG_ALTIN_PEAK_PSY_CRYSTAL, FIND_ITEM(ITEM_PSY_CRYSTAL)},
     {CUE_TALK, ACTOR_SPRITZ, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakTalkToDjinni)},
     {CUE_TALK, ACTOR_CART, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakRideCart)},
-    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFlipSpritzRoomSwitch)},
-    {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_TOP, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakPlacePillarUnderLeader)},
-    {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_FOOT, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakRestorePillarAutomaticPriority)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SPRITZ_ROOM_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakSettleSpritzRoomPillar)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ALTIN_PEAK_WEST_OF_PILLAR, CONDITION_ALWAYS,
-        SCRIPT_REF(scAltinPeakPushSpritzRoomPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SPRITZ_ROOM_PUDDLE, FLAG_ALTIN_PEAK_PUDDLE_FROZEN, SCRIPT_REF(scAltinPeakFreezeSpritzRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SPRITZ_ROOM_SECOND_PUDDLE, FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN,
-        SCRIPT_REF(scAltinPeakFreezeSpritzRoomSecondPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SPRITZ_ROOM_THIRD_PUDDLE, FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN,
-        SCRIPT_REF(scAltinPeakFreezeSpritzRoomThirdPuddle)},
+    {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakFlipSpritzRoomSwitch)},
+    {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_TOP, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakPlacePillarUnderLeader)},
+    {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_FOOT, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakRestorePillarAutomaticPriority)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SPRITZ_ROOM_PILLAR, CONDITION_ALWAYS,
+     SCRIPT_REF(scAltinPeakSettleSpritzRoomPillar)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ALTIN_PEAK_WEST_OF_PILLAR,
+     CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakPushSpritzRoomPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SPRITZ_ROOM_PUDDLE, FLAG_ALTIN_PEAK_PUDDLE_FROZEN,
+     SCRIPT_REF(scAltinPeakFreezeSpritzRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SPRITZ_ROOM_SECOND_PUDDLE,
+     FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN, SCRIPT_REF(scAltinPeakFreezeSpritzRoomSecondPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SPRITZ_ROOM_THIRD_PUDDLE,
+     FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN, SCRIPT_REF(scAltinPeakFreezeSpritzRoomThirdPuddle)},
     {CUE_TABLE_END},
 };
 // clang-format on

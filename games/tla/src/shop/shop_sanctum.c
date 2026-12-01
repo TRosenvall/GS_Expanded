@@ -13,7 +13,7 @@ typedef enum SANCTUM_DONATION
 // Returns the sanctum's donation, in coins, for `serviceKind` on party member `unitId`.
 Sint32 mnSanctumServicePrice(Sint32 unitId, Sint32 serviceKind)
 {
-    Uint8  level    = syUnitGet(unitId)->level;
+    Uint8  level    = gmUnitGet(unitId)->level;
     Sint32 donation = 0;
 
     if (serviceKind == SANCTUM_SERVICE_REVIVE)
@@ -39,7 +39,7 @@ Sint32 mnSanctumServicePrice(Sint32 unitId, Sint32 serviceKind)
 // for an exorcism, cursed for removing a curse.
 Sint32 mnSanctumNeedsService(Sint32 unitId, Sint32 serviceKind)
 {
-    UNIT *unit     = syUnitGet(unitId);
+    UNIT *unit     = gmUnitGet(unitId);
     Bool  eligible = FALSE;
 
     if ((serviceKind == SANCTUM_SERVICE_REVIVE && unit->hp <= 0)
@@ -132,8 +132,6 @@ void mnSanctumShowKeeperMessageHidingCursor(Sint32 msgId)
     shop->cursor.anchor->motion = savedCursorMode;
 }
 
-void mnPortraitCreateStub(Sint32 portrait, Sint32 a, Sint32 b, WINDOW *window, Sint32 x, Sint32 y);
-
 // Runs a sanctum: the keeper's welcome, the service menu until B, and the farewell; `actorId` is
 // the keeper, whose portrait the lines show.
 Sint32 mnSanctumRun(Sint32 actorId)
@@ -150,7 +148,7 @@ Sint32 mnSanctumRun(Sint32 actorId)
     shop->keeperGraphics = ((SPR *)fdActorGetByIdStub(actorId)->sprite)->entries[0]->animationId;
 
     // The keeper's portrait window; failing that an empty one off the left edge, and failing that
-    // one on screen with Ivan's portrait
+    // one on screen with Ivan's portrait.
     listWindow           = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
     if (listWindow == 0)
     {
@@ -216,10 +214,8 @@ Sint32 mnSanctumRun(Sint32 actorId)
     return 0;
 }
 
-// Italian creates no donation window and passes 0 where the others pass it, a layout difference of
-// that language's edition: mnSanctumDrawFee draws nothing without a window, so Italian shows no
-// donation while a party member is chosen, and the donation is first seen in the keeper's line
-// (MsgReviving).
+// Italian has no donation window: mnSanctumDrawFee draws nothing without one, so while a party
+// member is chosen no donation shows, and it is first seen in the keeper's line (MsgReviving).
 #define SANCTUM_HAS_DONATION_WINDOW   (LANGUAGE != LANGUAGE_ITALIAN)
 
 // The donation window's left column and width in tiles, sized to each language's text.
@@ -374,7 +370,7 @@ void mnSanctumApplyService(Sint32 unitId, Sint32 serviceKind)
 {
     UNIT *unit;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (serviceKind == SANCTUM_SERVICE_REVIVE)
     {
         unit->hp = unit->hpMax;
@@ -396,7 +392,7 @@ void mnSanctumApplyService(Sint32 unitId, Sint32 serviceKind)
         {
             if (unit->inventory[inventorySlot] & INVENTORY_EQUIPPED)
             {
-                if (gmItemGetDirectStub(unit->inventory[inventorySlot])->flags & ITEM_CURSED)
+                if (gmItemGetDefinitionStub(unit->inventory[inventorySlot])->flags & ITEM_CURSED)
                 {
                     unit->inventory[inventorySlot] ^= INVENTORY_EQUIPPED;
                     gmUnitCalculateStub(unitId);
@@ -515,11 +511,9 @@ void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *sparkle)
     else if (state == SANCTUM_SPARKLE_LAST_FLIGHT)
     {
         if (fdParticleHasPendingTargetStub(sparkle) == 0)
-            fdEffectClearOwnedSlotStub(sparkle);
+            fdParticleFreeStub(sparkle);
     }
 }
-
-void fdSpriteSetAnimationColorModesStub(void *object, Sint32 value);
 
 // Moves the burst's sparkles each tick and gives the party member's icon a random colour mode while
 // the burst plays on it. Runs as an event.
@@ -608,7 +602,7 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
             active       += sizeof(FIELD_PARTICLE);
             if (flag != 0)
             {
-                fdEffectClearOwnedSlotStub(particle);
+                fdParticleFreeStub(particle);
             }
             particle++;
         }

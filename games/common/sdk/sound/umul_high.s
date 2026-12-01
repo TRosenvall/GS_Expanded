@@ -1,11 +1,11 @@
+@ umul3232H32 and SoundMain are MusicPlayer2000's. SoundMain sets up one stack frame, then its
+@ bx r3 enters SoundMainRAM, which uses that live frame and returns for it.
 @ Why umul3232H32 is assembly:
-@ its Thumb entry switches into ARM in the same function before umull
-@ (add r2, pc, #0; bx r2); umul3232H32 of the SDK's MusicPlayer2000 library.
+@ Line 14, add r2, pc, #0: alchemy-gcc and old_agbcc print no Thumb adr. The ARM code its bx r2
+@ enters is not shown to be assembly; C still to be written.
 @ Why SoundMain is assembly:
-@ MusicPlayer2000's SoundMain entry sets up one stack frame, then bx r3
-@ transfers into SoundMainRAM, which consumes its live stack and saved
-@ register state and returns for it, a linkage no procedure-call standard
-@ produces.
+@ Line 39, push {r0, r1, r2, r3, r4}: alchemy-gcc and old_agbcc push r0-r3 only alone.
+	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb
 	.global umul3232H32
@@ -17,14 +17,13 @@ umul3232H32:
 	umull	r2, r3, r0, r1
 	add	r0, r3, #0
 	bx	lr
-.syntax unified
 	.thumb
 	.global SoundMain
 	.thumb_func
 SoundMain:
-	ldr	r0, [pc, #104]
+	ldr	r0, .Lsound_info
 	ldr	r0, [r0, #0]
-	ldr	r2, [pc, #104]
+	ldr	r2, .Lident
 	ldr	r3, [r0, #0]
 	cmp	r2, r3
 	beq.n	.L0
@@ -42,7 +41,7 @@ SoundMain:
 	ldrb	r1, [r0, #12]
 	cmp	r1, #0
 	beq.n	.L1
-	ldr	r2, [pc, #80]
+	ldr	r2, .Lvcount
 	ldrb	r2, [r2, #0]
 	cmp	r2, #160
 	bcs.n	.L2
@@ -63,7 +62,7 @@ SoundMain:
 	ldr	r0, [sp, #24]
 	ldr	r3, [r0, #16]
 	mov	r8, r3
-	ldr	r5, [pc, #44]
+	ldr	r5, .Lpcm_offset
 	adds	r5, r5, r0
 	ldrb	r4, [r0, #4]
 	subs	r7, r4, #1
@@ -75,16 +74,20 @@ SoundMain:
 	adds	r5, r5, r2
 .L4:
 	str	r5, [sp, #8]
-	ldr	r6, [pc, #24]
-	ldr	r3, [pc, #12]
+	ldr	r6, .Lpcm_size
+	ldr	r3, .Lmixer_ram
 	bx	r3
 @ Never run: a zero halfword after bx r3 that word-aligns the pool.
-AlchemyUncreditedUmulHigh1:
 	.2byte	0x0000
-AlchemyUncreditedEndUmulHigh1:
-	.4byte 0x03007ff0
-	.4byte 0x68736d53
+.Lsound_info:
+	.4byte SOUND_INFO_PTR
+.Lident:
+	.4byte ID_NUMBER
+.Lmixer_ram:
 	.4byte SoundMainRAM
+.Lvcount:
 	.4byte 0x04000006
+.Lpcm_offset:
 	.4byte 0x00000350
+.Lpcm_size:
 	.4byte 0x00000630

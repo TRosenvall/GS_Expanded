@@ -8,8 +8,8 @@
 
 #include "game/game.h"
 #include "edition.h"
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
 #include "shop/shop.h"
@@ -130,8 +130,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/scene_fade_in_and_clear_flag.h"
-
+#include "shared/scene_fade_in_and_clear_flag.c"
 #include "text/msg_ids.h"
 
 SCENE_ENTRANCE SceneEntrances[] = {

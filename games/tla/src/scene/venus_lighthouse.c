@@ -4,19 +4,19 @@
 #include "edition.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "scene/scene.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
-#include "shared/tables.h"
+#include "shared/actor_set_sprite_priority.c"
+#include "scene/pushed_actor.h"
 
 // Set once the statue Felix moved onto the floor switch has sunk into it and holds it down; the
 // barrier no longer throws the leader back.
-#define FLAG_VENUS_LIGHTHOUSE_SWITCH_HELD            FLAG_SCENE_TEMP_00
+#define FLAG_VENUS_LIGHTHOUSE_SWITCH_HELD            FLAG_SCENE_TEMP(0x00)
 // Set while the leader stands on the floor switch, pressed down.
-#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH FLAG_SCENE_TEMP_01
+#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH FLAG_SCENE_TEMP(0x01)
 
 // The metatile behaviors the scene's scripts answer, as The Broken Seal numbers them on this floor.
 typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
@@ -34,8 +34,8 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
 // The ways between the rooms of this floor, The Broken Seal's ground floor, by its names: each exit
 // leads to the entrance of the same rooms the other way round. The stairs down at the south of the
 // floor switch's room, where the prologue opens, lead to the room of the spiral pillars: Jenna,
-// Kraden and Alex leave by VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_PILLARS, and from patch 1 the game
-// restarts at VENUS_LIGHTHOUSE_FLOOR_SWITCH_FROM_PILLARS.
+// Kraden and Alex leave by VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_PILLARS, and in every edition but the
+// Japanese the game restarts at VENUS_LIGHTHOUSE_FLOOR_SWITCH_FROM_PILLARS.
 typedef enum VENUS_LIGHTHOUSE_WAY
 {
     VENUS_LIGHTHOUSE_FRONT_ROOM_TO_RELIEFS          = 2,
@@ -105,8 +105,8 @@ typedef enum VENUS_LIGHTHOUSE_ACTOR_ID
     ACTOR_SCHOLAR_NOT_THE_ENTRANCE,
     ACTOR_DOOR_SCHOLAR,
     // The two spiral pillars below the stairs of VENUS_LIGHTHOUSE_PILLARS_FROM_FLOOR_SWITCH.
-    ACTOR_SPIRAL_PILLAR_A,
-    ACTOR_SPIRAL_PILLAR_B,
+    ACTOR_EAST_SPIRAL_PILLAR,
+    ACTOR_WEST_SPIRAL_PILLAR,
     // The small model of the lighthouse (VenusMiniatureLighthouseScript).
     ACTOR_MINIATURE_LIGHTHOUSE,
     // The first of the nine lady statues drawn grey (VenusGreyStatueScript), in the two rooms by
@@ -118,10 +118,20 @@ typedef enum VENUS_LIGHTHOUSE_ACTOR_ID
 // mode (SPR_COL_MODE) in the low four.
 #define VENUS_COLOR_MARK(mode) (VENUS_COLOR_MARK_TAG << 4 | (mode))
 
+// The tag that marks the timer.
 enum
 {
     VENUS_COLOR_MARK_TAG = 0x212
-}; // the tag that marks the timer
+};
+
+// Alex's own animations (alex.tsv), past a person's ANIM_SHAKE_HEAD.
+enum
+{
+    // Three slow nods, each held a third of a second.
+    ANIM_ALEX_NOD_SLOWLY = 6,
+    // His head bowed for a second.
+    ANIM_ALEX_BOW        = 7
+};
 
 // The scene's name for the byte Actor keeps for scene code. A statue with SW_VENUS_IMMOVABLE set
 // cannot be pushed.
@@ -129,10 +139,6 @@ enum
 {
     SW_VENUS_IMMOVABLE = SW_SCENE_COUNTER
 };
-
-#define fdActorSetSpriteFlags ((void (*)(ACTOR *, Sint32))fdActorSetSpriteFlags)
-
-#define fdActorSetSpriteColor ((void (*)(ACTOR *, Sint32))fdActorSetSpriteColor)
 
 // Sets up a passage effect's motion, collision and colour mode.
 void scVenusLighthouseConfigurePassageEffect(ACTOR *actor, Sint32 colorMode)
@@ -152,9 +158,9 @@ UNUSED ACTOR *scVenusLighthouseCreateBlendedPassageEffect(Sint32 x, Sint32 y, Si
 
     if (effect != 0)
     {
-        fdSetActorSpritePriority(effect, 0);
+        scSetActorSpritePriority(effect, 0);
         scVenusLighthouseConfigurePassageEffect(effect, SPRITE_COLOR_BLACK);
-        fdActorSetBlendMode(effect, 1);
+        fdActorSetBlendMode(effect, OBJ_MODE_SEMI_TRANSPARENT);
         return effect;
     }
     return 0;
@@ -169,7 +175,7 @@ scVenusLighthouseCreateOccludingPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint
 
     if (actor != 0)
     {
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
         scVenusLighthouseConfigurePassageEffect(actor, SPRITE_COLOR_HIDDEN);
         actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         return actor;
@@ -178,8 +184,6 @@ scVenusLighthouseCreateOccludingPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint
 }
 
 #include "../field/field_effect_move.c"
-
-#undef fdActorSetSpriteFlags
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
@@ -195,7 +199,7 @@ void                 scFieldEffectSpawn(Sint32                x,
                                         Uint32                flags,
                                         const EFFECT_OPTIONS *options)
 {
-    FIELD_EFFECT *party = (FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
+    FIELD_EFFECT *leader = (FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
     FIELD_SPR    *sprite;
     const Sint32 *script;
@@ -217,7 +221,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     effect->velocity.x  = velocityX;
     effect->velocity.y  = velocityY;
     effect->velocity.z  = velocityZ;
-    fdSetActorSpritePriority(effect, party->sprite->priority);
+    scSetActorSpritePriority(effect, leader->sprite->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -229,7 +233,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     if ((flags & EFFECT_USE_PRIORITY) != 0)
     {
         effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        fdSetActorSpritePriority(effect, options->priority);
+        scSetActorSpritePriority(effect, options->priority);
     }
     start = flags & EFFECT_USE_START_SCALE;
     if (start != 0)
@@ -269,9 +273,8 @@ void                 scFieldEffectSpawn(Sint32                x,
         effect->update = options->update;
 }
 
-#include "shared/position_distance.h"
-
-#include "../field/actor_find_in_metatile.c"
+#include "shared/position_distance.c"
+#include "shared/actor_find_at_metatile.c"
 
 extern Sint32 PushLeaderSteps[];
 
@@ -287,7 +290,6 @@ UNUSED void   scPushedActorAdvancePair(void)
     Sint32 directionIndex;
     Uint32 step;
     FIXED  moveRate;
-    Sint32 transitionBusy;
 
     leader         = fdActorGetById(MainRoutineStateWork.leaderActorId);
     directionIndex = FACING_INDEX(leader->facing);
@@ -296,7 +298,7 @@ UNUSED void   scPushedActorAdvancePair(void)
     targetPos.y    = leader->y.fixed;
     step           = toFIXED(step);
     targetPos.z    = leader->z.fixed + step;
-    pillar         = fdActorFindInMetatile((Sint32 *)&targetPos, leader);
+    pillar         = scActorFindInMetatile((Sint32 *)&targetPos, leader);
     if (pillar == 0)
         return;
 
@@ -305,18 +307,18 @@ UNUSED void   scPushedActorAdvancePair(void)
     targetPos.y   = pillar->y.fixed;
     step          = toFIXED(step);
     targetPos.z   = pillar->z.fixed + step;
-    blockingActor = fdActorFindInMetatile((Sint32 *)&targetPos, pillar);
+    blockingActor = scActorFindInMetatile((Sint32 *)&targetPos, pillar);
     if (blockingActor != 0 && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
         return;
 
     targetPos.x   = pillar->x.fixed;
     targetPos.y   = pillar->y.fixed + toFIXED(16);
     targetPos.z   = pillar->z.fixed;
-    blockingActor = fdActorFindInMetatile((Sint32 *)&targetPos, pillar);
+    blockingActor = scActorFindInMetatile((Sint32 *)&targetPos, pillar);
     if (blockingActor != 0 && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
         return;
 
-    pillar->layer = 2;
+    pillar->layer = MAPGRID_LAYER_OVERHEAD;
     step          = PushLeaderSteps[directionIndex];
     targetPos.x   = pillar->x.fixed + (step & FIELD_PIXEL_MASK);
     targetPos.y   = pillar->y.fixed;
@@ -325,13 +327,12 @@ UNUSED void   scPushedActorAdvancePair(void)
     if (fdMapGridCheckCollision(pillar, &targetPos) > 0)
         return;
 
-    transitionBusy = pillar->sceneCount;
-    if (transitionBusy != 0)
+    if (pillar->sceneCount != 0)
         return;
 
     fdActorSelectAnimation(leader, ANIM_PUSH);
     moveRate = toFIXED(1) / 5;
-    syWait(15);
+    sySynch(15);
     fdScriptPlaySound(SE_PUSH);
     pillar->speedLimit   = moveRate;
     pillar->acceleration = moveRate;
@@ -343,25 +344,23 @@ UNUSED void   scPushedActorAdvancePair(void)
     fdScriptNoOperation();
     pillar->x.fixed   = targetPos.x;
     pillar->z.fixed   = targetPos.z;
-    pillar->velocityX = transitionBusy;
-    pillar->velocityZ = transitionBusy;
+    pillar->velocityX = 0;
+    pillar->velocityZ = 0;
     leader->targetX   = ACTOR_NO_TARGET;
     leader->targetZ   = ACTOR_NO_TARGET;
-    leader->velocityX = transitionBusy;
-    leader->velocityZ = transitionBusy;
+    leader->velocityX = 0;
+    leader->velocityZ = 0;
     leader->x.fixed   = toFIXED(leader->x.part[0].integer);
     leader->z.fixed   = toFIXED(leader->z.part[0].integer);
     fdActorSelectAnimation(leader, ANIM_STAND);
 }
 
-#include "../field/map_metatile_fill_byte.c"
+#include "shared/map_metatile_fill_byte.c"
 
 // Unused: does nothing; nothing calls it.
 UNUSED void scVenusLighthouseNoOperation(void)
 {
 }
-
-#define scFieldActorSetSpriteColor ((void (*)(void *, Sint32))fdActorSetSpriteColor)
 
 // Flashes the leader white every fourth tick, with the sound of a breaking item every eighth.
 Sint32 scVenusLighthouseFlashStruckLeader(void *actor)
@@ -376,14 +375,16 @@ Sint32 scVenusLighthouseFlashStruckLeader(void *actor)
     return 0;
 }
 
-// Emits a rising particle near the actor every eight ticks.
+// The update of the leader the barrier threw back: every eighth tick a small black puff of dust
+// rises from somewhere on him.
 Sint32 scVenusLighthouseEmitRisingParticles(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
-    Sint32         framePhase;
+    Sint32         phase;
     FIXED          particleX, particleY, riseSpeed;
-    framePhase = TickCount & 7;
-    if (framePhase == 0)
+
+    phase = TickCount & 7;
+    if (phase == 0)
     {
         options.priority    = 3 - (Sint32)(syRandomBelow(2));
         options.startScaleX = toFIXED(2) / 5;
@@ -397,14 +398,12 @@ Sint32 scVenusLighthouseEmitRisingParticles(ACTOR *actor)
                            actor->z.fixed,
                            0,
                            riseSpeed,
-                           framePhase,
+                           0,
                            EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE,
                            &options);
     }
     return 0;
 }
-
-#define fdActorSetSpriteFlags ((void (*)(void *, Sint32))fdActorSetSpriteFlags)
 
 extern ACTOR_PLACE    VenusLighthouseOpeningActorPlacements[];
 
@@ -444,23 +443,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-#undef scFieldActorSetSpriteColor
-
-// The Venus Lighthouse's floor scripts and data: Felix moving the statue and leaving Jenna and
-// Kraden, their talk of leaving, the floor switch, the statue that repels the leader, the reliefs
-// and the paths Reveal shows.
-
 void          scVenusLighthouseFelixLeaves(void);
-
-void          scVenusLighthouseRepelLeader(void);
-
-void          scVenusLighthouseStepOnFloorSwitch(void);
+void          scVenusLighthouseDoubtLeaving(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 extern Sint32 VenusGreyStatueScript[];
 extern Sint32 VenusMiniatureLighthouseScript[];
-
 extern Sint32 VenusLeaderDazedScript[];
 
 // Until the statue holds the floor switch down, stepping onto the barrier throws the leader back,
@@ -491,7 +480,7 @@ void          scVenusLighthouseRepelLeader(void)
     }
     fdActorWalkToAndWaitById(leader, actor->x.part[0].integer, z * 4);
     fdScriptWait(1);
-    syActorFlagsSet(&fdActorGetById(leader)->steeringFlags, ACTOR_FACES_MOTION);
+    fdActorFlagsSet(&fdActorGetById(leader)->steeringFlags, ACTOR_FACES_MOTION);
     fdScriptWait(20);
     fdActorSetSpriteColor(actor, SPRITE_COLOR_NORMAL);
     actor->update = scVenusLighthouseEmitRisingParticles;
@@ -542,25 +531,19 @@ void scVenusLighthouseStepOnFloorSwitch(void)
 void scVenusLighthouseSinkStatue(void)
 {
     ACTOR *statue;
-    FIXED  sunk;
-    Sint32 width;
-    Sint32 height;
 
     statue = fdActorGet(ACTOR_FLOOR_SWITCH_STATUE);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (FIELD_METATILE(statue->x.fixed) == 42)
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdScriptPlaySound(SE_THUMP);
         statue->motionFlags  = 0;
-        sunk                 = -toFIXED(2);
-        statue->groundHeight = sunk;
-        statue->y.fixed      = sunk;
+        statue->groundHeight = -toFIXED(2);
+        statue->y.fixed      = -toFIXED(2);
         fdScriptSetFlag(FLAG_VENUS_LIGHTHOUSE_SWITCH_HELD);
-        width  = 3;
-        height = 5;
-        fdMapGridCopyMetatilesTo(44, 117, 41, 117, width, height);
+        fdMapGridCopyMetatilesTo(44, 117, 41, 117, 3, 5);
     }
     fdScriptEnd();
 }
@@ -569,8 +552,8 @@ void scVenusLighthouseSinkStatue(void)
 void scVenusLighthouseReadRelief(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    fdActorSetAnimation(syFieldPartyGetLeaderActor(), ANIM_STAND);
+    scFieldScriptEndLastingPsynergy(0);
+    fdActorSetAnimation(scFieldPartyGetLeaderActor(), ANIM_STAND);
     // "There are words carved into the relief... If ye seek to climb Venus..."
     mnMessageShowCentered((Sint32)MsgVenusLighthouseReliefWords, 1);
     fdScriptEnd();
@@ -580,58 +563,37 @@ void scVenusLighthouseReadRelief(void)
 void scVenusLighthouseReadTrueHeart(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    fdActorSetAnimation(syFieldPartyGetLeaderActor(), ANIM_STAND);
+    scFieldScriptEndLastingPsynergy(0);
+    fdActorSetAnimation(scFieldPartyGetLeaderActor(), ANIM_STAND);
     // "The true road can only be known by he who bears a true heart."
     mnMessageShowCentered((Sint32)MsgVenusLighthouseTrueHeart, 1);
     fdScriptEnd();
 }
 
-// Reveal fades: the paths it showed hide again.
+// Reveal fades: the two ways it opened are reliefs again (scVenusLighthouseRevealPaths).
 void scVenusLighthouseHidePaths(void)
 {
-    Sint32 x;
-    Sint32 y;
-    Sint32 wide;
-    Sint32 narrow;
-
-    x = 23;
-    y = 8;
-    fdMapGridCopyMetatileAttributes(35, 8, 1, 3, x, y);
-    wide   = 3;
-    narrow = 1;
-    fdMapGridCopyMetatilesTo(35, 8, 23, 8, narrow, wide);
-    fdMapGridCopyMetatilesTo(99, 8, 87, 8, narrow, wide);
-    x = 46;
-    y = 55;
-    fdMapGridCopyMetatileAttributes(57, 55, 3, 3, x, y);
-    fdMapGridCopyMetatilesTo(57, 55, 46, 55, wide, wide);
-    fdMapGridCopyMetatilesTo(121, 55, 110, 55, wide, wide);
+    fdMapGridCopyMetatileAttributes(35, 8, 1, 3, 23, 8);
+    fdMapGridCopyMetatilesTo(35, 8, 23, 8, 1, 3);
+    fdMapGridCopyMetatilesTo(99, 8, 87, 8, 1, 3);
+    fdMapGridCopyMetatileAttributes(57, 55, 3, 3, 46, 55);
+    fdMapGridCopyMetatilesTo(57, 55, 46, 55, 3, 3);
+    fdMapGridCopyMetatilesTo(121, 55, 110, 55, 3, 3);
 }
 
-// Reveal shows the hidden paths.
+// Reveal shows two hidden ways, each from metatiles kept beside the map: the fifth relief in the
+// room of reliefs, metatile (23, 10), becomes an archway,
+// VENUS_LIGHTHOUSE_RELIEFS_TO_CARRY_STONE_WEST, and the True Heart relief by the stairs in the
+// floor switch's room, (47, 57), becomes VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_GREAT_STATUE.
 void scVenusLighthouseRevealPaths(void)
 {
-    Sint32 x;
-    Sint32 y;
-    Sint32 wide;
-    Sint32 narrow;
-
-    x = 23;
-    y = 8;
-    fdMapGridCopyMetatileAttributes(36, 8, 1, 3, x, y);
-    wide   = 3;
-    narrow = 1;
-    fdMapGridCopyMetatilesTo(36, 8, 23, 8, narrow, wide);
-    fdMapGridCopyMetatilesTo(100, 8, 87, 8, narrow, wide);
-    x = 46;
-    y = 55;
-    fdMapGridCopyMetatileAttributes(53, 55, 3, 3, x, y);
-    fdMapGridCopyMetatilesTo(53, 55, 46, 55, wide, wide);
-    fdMapGridCopyMetatilesTo(117, 55, 110, 55, wide, wide);
+    fdMapGridCopyMetatileAttributes(36, 8, 1, 3, 23, 8);
+    fdMapGridCopyMetatilesTo(36, 8, 23, 8, 1, 3);
+    fdMapGridCopyMetatilesTo(100, 8, 87, 8, 1, 3);
+    fdMapGridCopyMetatileAttributes(53, 55, 3, 3, 46, 55);
+    fdMapGridCopyMetatilesTo(53, 55, 46, 55, 3, 3);
+    fdMapGridCopyMetatilesTo(117, 55, 110, 55, 3, 3);
 }
-
-#define fdActorSetSpriteColor ((void (*)(ACTOR *, Sint32))fdActorSetSpriteColor)
 
 const CUE *scGetCues(void)
 {
@@ -644,7 +606,7 @@ Sint32 scVenusLighthouseIdle(void)
     return 0;
 }
 
-// Felix casts Move on the statue.
+// Felix casts Move on the statue, which slides onto the floor switch.
 void scVenusLighthouseFelixMovesStatue(void)
 {
     fdPsynergyLoadResources(ABILITY_MOVE, 1);
@@ -652,8 +614,8 @@ void scVenusLighthouseFelixMovesStatue(void)
     ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->finishCallback =
         (void (*)(void))scVenusLighthouseIdle;
     fdPsynergyStartCast();
-    syFieldScriptWait(10);
-    fdPsynergyRunHandler(1);
+    scFieldScriptWait(10);
+    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_ON_TARGET);
     fdBattleEffectStopMainActor();
     fdPsynergyEnd();
 }
@@ -683,7 +645,7 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.entrance == VENUS_LIGHTHOUSE_FROM_TITLE)
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scVenusLighthouseFelixLeaves();
         scVenusLighthouseDoubtLeaving();
         fdScriptEnd();
@@ -695,8 +657,6 @@ Sint32 scInit(void)
     return 0;
 }
 #endif
-
-void scVenusLighthouseDoubtLeaving(void);
 
 // The Japanese edition has no form of this function here.
 #if NEW_GAME_SETS_RESTART_POINT
@@ -712,7 +672,7 @@ Sint32 scInit(void)
         state->restartScene    = SCENE_VENUS_LIGHTHOUSE;
         state->restartEntrance = VENUS_LIGHTHOUSE_FLOOR_SWITCH_FROM_PILLARS;
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scVenusLighthouseFelixLeaves();
         scVenusLighthouseDoubtLeaving();
         fdScriptEnd();
@@ -736,8 +696,8 @@ static inline void scVenusLighthouseGoDownStairs(Sint32 actor, Sint32 side)
     fdExitPrepareActorAnimation(actor, side);
 }
 
-// The prologue's opening: Felix moves the statue aside with Psynergy and climbs off alone, leaving
-// Jenna and Kraden.
+// The prologue's opening: Felix nods to Jenna and Kraden, moves the statue onto the floor switch
+// with Psynergy, nods again and goes off alone by the room's other stairs, beyond the switch.
 void scVenusLighthouseFelixLeaves(void)
 {
     FIELD_STATE *state;
@@ -758,39 +718,39 @@ void scVenusLighthouseFelixLeaves(void)
     state->transitionFrame = 60;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_FELIX, 664, 824);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_KRADEN, 712, 824);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scVenusLighthouseFelixMovesStatue();
     scVenusLighthouseSinkStatue();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkToAndWait(ACTOR_KRADEN, 728, 840);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorWalkToAndWait(ACTOR_FELIX, 712, 816);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorWatchAndSetScript(ACTOR_JENNA, ACTOR_FELIX);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, ACTOR_FELIX);
     fdActorWalkToAndWait(ACTOR_FELIX, 744, 816);
     fdActorWalkToAndWait(ACTOR_FELIX, 744, 780);
     fdScriptPlaySound(SE_STAIRS_DOWN);
     fdExitPrepareActorAnimation(ACTOR_FELIX, -1);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdActorSetPos(ACTOR_FELIX, 0, 0);
@@ -803,447 +763,447 @@ void scVenusLighthouseDoubtLeaving(void)
     ACTOR       *actor;
     FIELD_STATE *state;
 
-    syFieldScriptSetMessageId((Sint32)MsgVenusLighthouseAreYouSureWeShouldBeLeaving);
-    syScriptCameraFollowActor(ACTOR_KRADEN, 1);
+    scFieldScriptSetMessageId((Sint32)MsgVenusLighthouseAreYouSureWeShouldBeLeaving);
+    scScriptCameraFollowActor(ACTOR_KRADEN, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorWalkToAndWait(ACTOR_JENNA, 664, 840);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdActorWalkToAndWait(ACTOR_KRADEN, 696, 840);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkTo(ACTOR_KRADEN, 696, 920);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_JENNA, 664, 888);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkToAndWait(ACTOR_KRADEN, 696, 888);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(696, CAMERA_KEEP, 920, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Are you sure we should be leaving like this?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     // "Once we go down those stairs, we can't get back into the lighthouse."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Maybe I should have stopped my brother..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Jenna, is something troubling you?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I just..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "What is it? What's wrong?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I have a bad feeling... Like something terrible is going to happen."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_KOLIMA_BRIDGE_POST);
     fdActorSetPos(ACTOR_ALEX, 680, 920);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
     fdActorAppearInSparks(ACTOR_ALEX);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
-    syFieldScriptWait(10);
-    syFieldScriptWait(20);
+    scFieldScriptWait(10);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "How unlike you, Jenna."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorStartRepeatedMotion(ACTOR_JENNA, 2);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceEachOther(ACTOR_JENNA, ACTOR_KRADEN, 40);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Surprised to see me?"
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "A-Alex... Were you listening?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Where's Felix? Why isn't he here with you?"
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_JENNA, 0.5);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, ACTOR_JENNA);
     fdActorWalkByAndWait(ACTOR_JENNA, 0, -32);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "My brother? He left us."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     fdActorWalkByAndWait(ACTOR_ALEX, -8, -8);
     // "What can Felix possibly be thinking?"
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "He was worried about Sheba. He went to check on her."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "He was supposed to be leading you out of here! I thought you would..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Why are you still here?"
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "We tried to stop Felix from going back up to the aerie."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "How like him. Once Felix gets an idea into his head, he rarely..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "Alex, what were you talking about just now?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "What did you mean when you said... "How unlike you"?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I was merely surprised to hear you expressing such concern, Jenna."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "Nevertheless, I'm impressed Felix went back..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_JENNA, 1);
     fdActorWalkByAndWait(ACTOR_JENNA, 0, 16);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Don't change the subject, Alex! What did you mean!?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Are you saying that I'm insensitive!?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If that's what you heard, then I must have misspoken. Accept my..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
-    fdActorSetAnimationAndWait(ACTOR_ALEX, 7);
-    syFieldScriptWait(30);
+    scFieldScriptWait(10);
+    fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_ALEX_BOW);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Well, Jenna, I think Alex has said his piece on the matter..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     // "I'm not sure he has, Kraden."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_JENNA, 0, 16);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Who do you think you are, talking to me like that!?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "I retract my statement, my dear. Forget all about it, Jenna."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "So tell me about this "feeling," Jenna..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I'm just... I'm not sure we should be leaving Venus Lighthouse yet..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "What are you saying?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You can't really mean to remain here..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Alex is right. It's far too dangerous, Jenna. We would only hinder..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "The others? Did Isaac follow us to the lighthouse?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "It would seem so."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "He must be trying to stop Saturos and Menardi!"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "If my brother goes back and finds Isaac, they're going to end up..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "If the Venus Lighthouse has not yet been lit, yes. They will fight."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "Felix is a terribly rash young man, is he not?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Why are boys such fools?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "He may be rash, but Felix is no fool. His good qualities outweigh..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "That's why I think Isaac would understand if we just talked to him."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorWalkByAndWait(ACTOR_JENNA, 0, -16);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Why didn't I think of this before now?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Please... Can't we go back up and talk to Isaac?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "I'm afraid that's not possible."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Alex, why?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "He is an enemy."
     fdScriptShowMessage(ACTOR_ALEX, 0);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Isaac? An enemy?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     // "Our methods may differ, but you and I ultimately want the same thing..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "To light the elemental lighthouses..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Isaac and his friends would prevent this from happening."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "So that makes them enemies?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "But fear not... They won't be able to defeat Saturos and Menardi."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceEachOther(ACTOR_JENNA, ACTOR_KRADEN, 50);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "So... Felix went back to the top of the lighthouse?"
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
-    fdActorSetAnimationAndWait(ACTOR_ALEX, 6);
-    syFieldScriptWait(30);
+    scFieldScriptWait(10);
+    fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_ALEX_NOD_SLOWLY);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Why do you seem so pleased, Alex?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Why shouldn't I be? After all, the lighthouse will soon shine..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Alex, why do you want to see the beacon lit so badly?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Oh, so it's my turn to answer questions, is it?"
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Once, Alchemy was commonplace throughout this world..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST_NORTHEAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "With its power, mankind worked wonders across the land..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "The lost age of man..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I want to see that world restored once again, and..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "And what, Alex?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "We've spoken long enough already. Let us continue this another time."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "We should leave the lighthouse now, before the beacon is fired..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I concur... Let's meet at the location we agreed on and wait for Felix."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "All right, Kraden, let's go."
     fdScriptShowMessage(ACTOR_JENNA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_ALEX, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = (ACTOR *)fdActorGet(ACTOR_JENNA);
@@ -1258,20 +1218,20 @@ void scVenusLighthouseDoubtLeaving(void)
         fdActorSetDestination(ACTOR_ALEX, actor->x.part[0].integer, actor->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_ALEX);
     fdActorSetPos(ACTOR_ALEX, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_JENNA, 16, 0);
     fdActorWalkToAndWait(ACTOR_JENNA, 680, 944);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorWalkToAndWait(ACTOR_JENNA, 728, 944);
     fdActorWalkToAndWait(ACTOR_JENNA, 728, 928);
     fdActorSetPos(ACTOR_JENNA, 728, 912);
     fdScriptPlaySound(SE_STAIRS_DOWN);
     scVenusLighthouseGoDownStairs(ACTOR_JENNA, -1);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // Behind them the floor switch springs back up and the statue stands where it was.
     fdMapGridCopyMetatilesTo(53, 50, 42, 49, 1, 1);
     fdMapGridCopyMetatilesTo(55, 117, 41, 117, 3, 5);
@@ -1280,13 +1240,13 @@ void scVenusLighthouseDoubtLeaving(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     MainRoutineStateWork.leaderActorId = ACTOR_JENNA;
     gmPartyRemoveMember(FELIX);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     state                  = RamHeapSlots->fieldState;
     state->transitionFrame = 60;
     state->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_PILLARS);
+    scFieldScriptSetExitRequest(VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_PILLARS);
 }
 
 extern Uint32 FieldEffectLongScript[];
@@ -1328,10 +1288,11 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The leader's actor script as the statue throws him back (scVenusLighthouseRepelLeader). He swells
-// and shrinks ten times, flashing (scVenusLighthouseFlashStruckLeader).
+// The leader's actor script as the barrier throws him back (scVenusLighthouseRepelLeader). He
+// stands stiff with his back to us, as clinging to a wall, and swells and shrinks ten times,
+// flashing (scVenusLighthouseFlashStruckLeader).
 Sint32 VenusLeaderDazedScript[] = {
-    SC_ANIMATION(12),
+    SC_ANIMATION(ANIM_LEADER_CLING),
     SC_SET(SW_HOOK, (Sint32)scVenusLighthouseFlashStruckLeader),
     SC_LABEL(1),
     SC_SET(SW_SCALE_X, toFIXED(11) / 10),
@@ -1790,5 +1751,3 @@ CUE SceneCues[] = {
      SCRIPT_REF(scVenusLighthouseHidePaths)},
     {CUE_TABLE_END},
 };
-#undef scFieldActorSetSpriteColor
-#undef fdActorSetSpriteFlags

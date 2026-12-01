@@ -84,10 +84,10 @@ typedef enum SANCTUM_METATILE_BEHAVIOR
 
 // After the quest is refused, the Great Healer has warned Isaac at the door that stepping outside
 // the village is final.
-#define FLAG_SANCTUM_WARNED_BEFORE_LEAVING FLAG_SCENE_TEMP_00
+#define FLAG_SANCTUM_WARNED_BEFORE_LEAVING FLAG_SCENE_TEMP(0x00)
 // The party is starting again from the Great Healer after refusing the quest, so the account of Sol
 // Sanctum is skipped.
-#define FLAG_SANCTUM_QUEST_RESTARTED       FLAG_SCENE_TEMP_01
+#define FLAG_SANCTUM_QUEST_RESTARTED       FLAG_SCENE_TEMP(0x01)
 
 // The placed actors, numbering the rows of the table scGetActorPlacements returns for the entrance.
 //
@@ -152,12 +152,12 @@ static void          scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fix
 static void          scSanctumSpawnActorSpark(Sint32 id);
 static void          scSanctumRemoveCounter(void);
 
-// An update function: the actor keeps turned towards the actor whose id its timer holds.
+// An update function: the actor keeps turned towards the actor whose id its scriptParameter holds.
 static UNREAD_RESULT scSanctumFaceActorNamedByTimer(ACTOR *actor)
 {
     ACTOR *target;
 
-    target        = fdActorGet(actor->timer);
+    target        = fdActorGet(actor->scriptParameter);
     actor->facing = syAtan(target->z.fixed - actor->z.fixed, target->x.fixed - actor->x.fixed);
     RETURN_UNREAD(0);
 }
@@ -389,7 +389,7 @@ static void scSanctumAskAboutNewAdepts(void)
     {
         FieldStateWork->msg++;
         // "......" from both at once.
-        syFieldScriptShowTwoMessagesAndWait(
+        scFieldScriptShowTwoMessagesAndWait(
             SANCTUM_NEW_FRIENDS_SPEAKER, 16, 1, 24, 1, ACTOR_MIA, 7, 16, 1, 14, 0);
         // "Your friend seems angered by your words, Isaac... That..."
         fdScriptShowMessage(ACTOR_WEST_HEALER, 0);
@@ -1630,21 +1630,21 @@ static void scSanctumUpdateHealerAfterimage(ACTOR *actor)
 static void scSanctumUpdateOrbitingEffect(ACTOR *effect)
 {
     ACTOR *anchor     = (ACTOR *)effect->watchedActor;
-    Uint16 orbitAngle = effect->timer;
+    Uint16 orbitAngle = effect->scriptParameter;
     FIXED  x;
     FIXED  z;
     FIXED  currentX;
 
-    x                = anchor->x.fixed + syCos(orbitAngle) * 14;
-    effect->x.fixed  = x;
+    x                        = anchor->x.fixed + syCos(orbitAngle) * 14;
+    effect->x.fixed          = x;
 
-    z                = anchor->z.fixed + sySin(orbitAngle) * 10;
-    currentX         = effect->x.fixed;
-    effect->z.fixed  = z;
-    effect->targetZ  = z;
-    effect->targetX  = currentX;
+    z                        = anchor->z.fixed + sySin(orbitAngle) * 10;
+    currentX                 = effect->x.fixed;
+    effect->z.fixed          = z;
+    effect->targetZ          = z;
+    effect->targetX          = currentX;
 
-    effect->timer   += effect->userValue;
+    effect->scriptParameter += effect->footprintSide;
 }
 
 // Starts a sparkle circling the actor, high above his feet, going around by the given angle each
@@ -1659,20 +1659,20 @@ static void scSanctumSpawnOrbitingEffect(Sint32 actorId, Sint32 angleStep)
     center = fdActorGet(actorId);
     if (center != NULL)
     {
-        effect = syFieldActorCreate(
+        effect = scFieldActorCreate(
             SPRITE_SPARKLE, center->x.fixed, center->y.fixed + toFIXED(45), center->z.fixed);
         if (effect != NULL)
         {
             sprite = effect->sprite;
             fdActorStartScript(effect, SanctumOrbitingSparkleScript);
-            effect->motionFlags    = 0;
-            effect->timer          = 0;
-            effect->userValue      = angleStep;
-            effect->update         = scSanctumUpdateOrbitingEffect;
-            sprite->flags          = 0;
-            sourceSprite           = center->sprite;
-            effect->watchedActor   = (ACTOR_OR_EFFECT *)center;
-            sprite->image.priority = sourceSprite->image.priority;
+            effect->motionFlags     = 0;
+            effect->scriptParameter = 0;
+            effect->footprintSide   = angleStep;
+            effect->update          = scSanctumUpdateOrbitingEffect;
+            sprite->flags           = 0;
+            sourceSprite            = center->sprite;
+            effect->watchedActor    = (ACTOR_OR_EFFECT *)center;
+            sprite->image.priority  = sourceSprite->image.priority;
         }
     }
 }
@@ -1714,8 +1714,8 @@ static Sint32 scSanctumChooseRestartOption(void)
     {
         mnTextDrawMessage(text + 1, window, 16, 16);
     }
-    syFieldMenuArrowCreate(&cursor, &slot);
-    syFieldMenuArrowSetPos(&cursor, 72, 60);
+    scFieldMenuArrowCreate(&cursor, &slot);
+    scFieldMenuArrowSetPos(&cursor, 72, 60);
     choice = 0;
     while ((PerPush & KEY_A) == 0)
     {
@@ -1726,7 +1726,7 @@ static Sint32 scSanctumChooseRestartOption(void)
             choice ^= 1;
         }
         x = SanctumCursorOffsets[(FrameCount >> 1) & 15] + CURSOR_X;
-        syFieldMenuArrowSetPos(&cursor, x, (choice << 4) + 60);
+        scFieldMenuArrowSetPos(&cursor, x, (choice << 4) + 60);
         fdScriptWait(1);
     }
     mnArrowRelease(slot);
@@ -1837,9 +1837,9 @@ static void scSanctumActOutSolSanctum(void)
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdScriptWait(10);
-    fdActorGet(ACTOR_HEALER)->timer             = ACTOR_GARET;
-    fdActorGet(ACTOR_HEALER)->update            = (void (*)(ACTOR *))scSanctumFaceActorNamedByTimer;
-    fdActorGet(ACTOR_GARETS_GRANDFATHER)->timer = ACTOR_GARET;
+    fdActorGet(ACTOR_HEALER)->scriptParameter = ACTOR_GARET;
+    fdActorGet(ACTOR_HEALER)->update          = (void (*)(ACTOR *))scSanctumFaceActorNamedByTimer;
+    fdActorGet(ACTOR_GARETS_GRANDFATHER)->scriptParameter = ACTOR_GARET;
     fdActorGet(ACTOR_GARETS_GRANDFATHER)->update =
         (void (*)(ACTOR *))scSanctumFaceActorNamedByTimer;
     fdActorWalkToAndWait(ACTOR_GARET, 196, 180);
@@ -1971,7 +1971,7 @@ static void scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXE
     ICON_TRANSFER *glyph;
     Uint32         frame;
 
-    icon = syFieldActorCreate(SPRITE_BLANK, fixedX, fixedY, fixedZ);
+    icon = scFieldActorCreate(SPRITE_BLANK, fixedX, fixedY, fixedZ);
     {
         Uint8 cleared = 0;
 
@@ -2006,11 +2006,11 @@ static void scSanctumUpdateRisingSpark(ACTOR *spark)
 {
     FIXED scale;
 
-    // The timer holds the upward step in sixteenths of a pixel.
-    spark->y.fixed += spark->timer * (toFIXED(1) / 16);
+    // The scriptParameter holds the upward step in sixteenths of a pixel.
+    spark->y.fixed += spark->scriptParameter * (toFIXED(1) / 16);
     spark->targetY  = spark->y.fixed;
     scale           = 0;
-    switch ((spark->userValue >> 2) & 3)
+    switch ((spark->footprintSide >> 2) & 3)
     {
         case 0: scale = toFIXED(1); break;
         case 1:
@@ -2019,7 +2019,7 @@ static void scSanctumUpdateRisingSpark(ACTOR *spark)
     }
     spark->scaleX = scale;
     spark->scaleY = scale;
-    if (--spark->userValue <= 0)
+    if (--spark->footprintSide <= 0)
         fdActorStartScript(spark, SanctumSparkEndScript);
 }
 
@@ -2038,7 +2038,7 @@ static void scSanctumSpawnActorSpark(Sint32 id)
     randomOffset  = syMathRemainderUnsigned(syRandomNext(), 20);
     x             = actor->x.fixed + toFIXED(randomOffset);
     x            -= toFIXED(10);
-    spark         = syFieldActorCreate(SPRITE_GLINT,
+    spark         = scFieldActorCreate(SPRITE_GLINT,
                                x,
                                actor->y.fixed + INTtoFIXED(syRandomNext() & 15) - toFIXED(8),
                                actor->z.fixed);
@@ -2046,8 +2046,8 @@ static void scSanctumSpawnActorSpark(Sint32 id)
         return;
     sprite                 = spark->sprite;
     spark->motionFlags     = 0;
-    spark->timer           = syMathRemainderUnsigned(syRandomNext(), 10) + 5;
-    spark->userValue       = syMathRemainderUnsigned(syRandomNext(), 60) + 30;
+    spark->scriptParameter = syMathRemainderUnsigned(syRandomNext(), 10) + 5;
+    spark->footprintSide   = syMathRemainderUnsigned(syRandomNext(), 60) + 30;
     spark->update          = scSanctumUpdateRisingSpark;
     sprite->flags          = 0;
     sprite->image.priority = actor->sprite->image.priority;
@@ -2265,12 +2265,17 @@ Sint32 SanctumItemIconEndScript[] = {
 SCENE_ENTRANCE SanctumEntrances[] = {
     { SANCTUM_UNUSED, CONDITION_ALWAYS, 120, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { SANCTUM_FROM_VALE, CONDITION_ALWAYS, 199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
-    { SANCTUM_VALE_AFTER_DEFEAT, CONDITION_ALWAYS, 199, 0, 164, FACING_SOUTH, 0, 64, 8, 336, 272, 0 },
+    { SANCTUM_VALE_AFTER_DEFEAT, CONDITION_ALWAYS,
+      199, 0, 164, FACING_SOUTH, 0, 64, 8, 336, 272, 0 },
     { SANCTUM_FROM_VAULT, CONDITION_ALWAYS, 199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
-    { SANCTUM_FROM_VAULT_REVISIT, CONDITION_ALWAYS, 199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
-    { SANCTUM_FROM_LOG_ROOMS_A, CONDITION_ALWAYS, 199, 0, 164, FACING_SOUTH, 0, 64, 8, 336, 272, 0 },
-    { SANCTUM_FROM_VALE_ERUPTION, CONDITION_ALWAYS, 192, 0, 168, FACING_NORTH, 0, 128, 0, 320, 272, 0 },
-    { SANCTUM_FROM_QUEST_RESTART, CONDITION_ALWAYS, 192, 0, 168, FACING_NORTH, 0, 128, 0, 320, 272, 0 },
+    { SANCTUM_FROM_VAULT_REVISIT, CONDITION_ALWAYS,
+      199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
+    { SANCTUM_FROM_LOG_ROOMS_A, CONDITION_ALWAYS,
+      199, 0, 164, FACING_SOUTH, 0, 64, 8, 336, 272, 0 },
+    { SANCTUM_FROM_VALE_ERUPTION, CONDITION_ALWAYS,
+      192, 0, 168, FACING_NORTH, 0, 128, 0, 320, 272, 0 },
+    { SANCTUM_FROM_QUEST_RESTART, CONDITION_ALWAYS,
+      192, 0, 168, FACING_NORTH, 0, 128, 0, 320, 272, 0 },
     { SANCTUM_FROM_ALTIN, CONDITION_ALWAYS, 200, 0, 240, FACING_NORTH, 0, 128, 0, 320, 272, 0 },
     { SANCTUM_FROM_XIAN, CONDITION_ALWAYS, 200, 0, 240, FACING_NORTH, 0, 128, 0, 320, 272, 0 },
     { SANCTUM_FROM_BILIBIN, CONDITION_ALWAYS, 200, 0, 240, FACING_NORTH, 0, 128, 0, 320, 272, 0 },
@@ -2363,10 +2368,14 @@ CUE SanctumValeCues[] = {
 
 CUE SanctumVaultCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToVaultHealer) },
-    { CUE_TALK, ACTOR_SANCTUM_MEMBER, FLAG_VAULT_THIEVES_JAILED, SCRIPT_REF(scSanctumTalkAboutGoldenStatue) },
-    { CUE_TALK, ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutGoldenStatue) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumGoOnIfThatEasesThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumReadMindAboutGoldenStatue) },
+    { CUE_TALK, ACTOR_SANCTUM_MEMBER, FLAG_VAULT_THIEVES_JAILED,
+      SCRIPT_REF(scSanctumTalkAboutGoldenStatue) },
+    { CUE_TALK, ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
+      SCRIPT_REF(scSanctumTalkAboutGoldenStatue) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumGoOnIfThatEasesThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
+      SCRIPT_REF(scSanctumReadMindAboutGoldenStatue) },
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_VAULT },
     { CUE_TABLE_END },
 };
@@ -2374,9 +2383,12 @@ CUE SanctumVaultCues[] = {
 CUE SanctumVaultRevisitCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_VAULT_REVISIT },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToVaultHealer) },
-    { CUE_TALK, ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutGoldenStatue) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumIHopeTheEarthquakesArentA) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumReadMindAboutGoldenStatue) },
+    { CUE_TALK, ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
+      SCRIPT_REF(scSanctumTalkAboutGoldenStatue) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumIHopeTheEarthquakesArentA) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
+      SCRIPT_REF(scSanctumReadMindAboutGoldenStatue) },
     { CUE_TABLE_END },
 };
 
@@ -2384,11 +2396,14 @@ CUE SanctumQuestCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumAskQuestAgain) },
     { CUE_TALK, ACTOR_GARET, CONDITION_ALWAYS, MSGNO(MsgSanctumItIsATerribleBurdenTo) },
     { CUE_TALK, ACTOR_DORA, CONDITION_ALWAYS, MSGNO(MsgSanctumMotherWouldNeverDoubtYourCourage) },
-    { CUE_TALK, ACTOR_GARETS_GRANDFATHER, CONDITION_ALWAYS, MSGNO(MsgSanctumIDontBlameYouICouldnt) },
+    { CUE_TALK, ACTOR_GARETS_GRANDFATHER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumIDontBlameYouICouldnt) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumWasItRightToRefuseWhen) },
     { CUE_TALK, ACTOR_EAST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumItsClearThatTheGreatHealer) },
-    { CUE_STEP, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SCRIPT_REF(scSanctumLeaveAfterRefusing) },
-    { CUE_STEP, METATILE_BEHAVIOR_SANCTUM_BEFORE_DOOR, FLAG_SANCTUM_WARNED_BEFORE_LEAVING, SCRIPT_REF(scSanctumWarnBeforeLeaving) },
+    { CUE_STEP, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS,
+      SCRIPT_REF(scSanctumLeaveAfterRefusing) },
+    { CUE_STEP, METATILE_BEHAVIOR_SANCTUM_BEFORE_DOOR, FLAG_SANCTUM_WARNED_BEFORE_LEAVING,
+      SCRIPT_REF(scSanctumWarnBeforeLeaving) },
     { CUE_TABLE_END },
 };
 
@@ -2397,9 +2412,12 @@ CUE SanctumValeCuesAfterLeaving[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToHealer) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumThePowerOfMtAlephStems) },
     { CUE_TALK, ACTOR_EAST_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumAskAboutPsynergyChanges) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumThePowerOfMyPsynergyHas) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumTheAngaranContinentWillCertainlySee) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumMyPsynergyHasntChangedAtAll) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumThePowerOfMyPsynergyHas) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumTheAngaranContinentWillCertainlySee) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumMyPsynergyHasntChangedAtAll) },
     { CUE_TABLE_END },
 };
 
@@ -2408,9 +2426,12 @@ CUE SanctumValeCuesAfterKalay[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToHealer) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumAskAboutNewAdepts) },
     { CUE_TALK, ACTOR_EAST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumWhyIsItThatDifferentAdepts) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumItllBeDifficultToReachSol) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumISeeABeautifulGirlHas) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumItsNotFairIWantTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumItllBeDifficultToReachSol) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WEST_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumISeeABeautifulGirlHas) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_EAST_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumItsNotFairIWantTo) },
     { CUE_TABLE_END },
 };
 
@@ -2419,19 +2440,27 @@ CUE SanctumAltinCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutAltinMonsters) },
     // Unused: a copy of the row above, which always answers first.
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutAltinMonsters) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, FLAG_HYDROS_STATUES_DEFEATED, MSGNO(MsgSanctumPleaseSaveTheHelplessInAltin) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumAlmightyFateMustHaveHeardMe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, FLAG_HYDROS_STATUES_DEFEATED,
+      MSGNO(MsgSanctumPleaseSaveTheHelplessInAltin) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumAlmightyFateMustHaveHeardMe) },
     { CUE_TABLE_END },
 };
 
 CUE SanctumBilibinCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutCurse) },
-    { CUE_TALK, ACTOR_SANCTUM_MEMBER, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgSanctumPleaseGiveMeStrengthAtTimes) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgSanctumWillITurnIntoATree) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, FLAG_KOLIMA_CURSE_LIFTED, MSGNO(MsgSanctumSomeoneWillSaveUsJustKeep) },
-    { CUE_TALK, ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS, MSGNO(MsgSanctumHowAboutThatOurWishesHave) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumTheSignsOfDangerAreActually) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS, MSGNO(MsgSanctumPeaceWillBeKeptAsLong) },
+    { CUE_TALK, ACTOR_SANCTUM_MEMBER, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgSanctumPleaseGiveMeStrengthAtTimes) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgSanctumWillITurnIntoATree) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, FLAG_KOLIMA_CURSE_LIFTED,
+      MSGNO(MsgSanctumSomeoneWillSaveUsJustKeep) },
+    { CUE_TALK, ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumHowAboutThatOurWishesHave) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumTheSignsOfDangerAreActually) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumPeaceWillBeKeptAsLong) },
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_BILIBIN },
     { CUE_TABLE_END },
 };
@@ -2439,7 +2468,8 @@ CUE SanctumBilibinCues[] = {
 CUE SanctumXianCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_XIAN },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutJourneyFromXian) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumWhenYouStayInXianFor) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
+      MSGNO(MsgSanctumWhenYouStayInXianFor) },
     { CUE_TABLE_END },
 };
 // clang-format on

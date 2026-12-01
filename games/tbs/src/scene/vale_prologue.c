@@ -7,42 +7,33 @@
 // The night is a chain of story flags. Each is set by one script and read by scInit, which rebuilds
 // the scene at that stage on the next arrival:
 //
-// - FLAG_VALE_STORM_SENT_TO_PLAZA: scValePrologueDoraSendsIsaacToThePlaza,
-//   played on the first arrival by
-//   VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA. Dora and Kyle send Isaac
-//   on to the plaza and go to help. Until the flag is set the lightning
-//   waits for the script.
-// - FLAG_VALE_STORM_FIRST_ROCK_FELL to FLAG_VALE_STORM_FOURTH_ROCK_FELL, with
-//   the area flags FLAG_VALE_STORM_FIRST_ROCK_PASSED to
-//   FLAG_VALE_STORM_FOURTH_ROCK_PASSED: scValePrologueFirstRockFalls to
-//   scValePrologueFourthRockFalls drop a huge rock across a path at four
-//   spots: south of Isaac's house, below the house north-west of it, on the
-//   path along the west edge, and east of Jenna's grandparents' house.
-// The _FELL flag puts back the rock and the metatile behaviors of the
-// metatiles  it blocks. The _PASSED flag, cleared once the party leaves
-// Vale, keeps  the script from running again.
-// - FLAG_VALE_STORM_BUMPED_INTO_VILLAGER: scValePrologueBumpIntoShovingMan,
-//   the first time Isaac tries the door of the house north-west of his own
-//   (VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_SOUTH).
-// - FLAG_VALE_STORM_HEARD_GARET, then FLAG_VALE_STORM_GARET_JOINED: Garet is
-//   trying to save his chest of valuables. Talking to him, or walking off
-//   past him, brings him into the party (scValePrologueGaretLeavesHisChest)
-//   and leaves the chest by his door. scValePrologueUnusedGaretJoinsIsaac
-// is a third way that never plays. With Garet along, a fallen rock and the path
-//       north to Mt. Aleph have him turn Isaac back.
-// - FLAG_VALE_BOULDER_FELL: scValePrologueWatchBoulderFall, the elders
-//   holding back the Boulder with their Psynergy as it slips. From then on
-//   it rests where it slipped to.
-// - FLAG_VALE_STORM_SAW_FELIX_HANGING_ON:
-//   scValePrologueWatchAttemptToSaveFelix and
-// scValePrologueDoraGoesForHelp, Felix clinging on in the river. The plaza (vale_plaza.c) then sets
-// FLAG_VALE_STORM_SENT_TO_AID_ELDERS and sends the boys back.
-// - FLAG_VALE_STORM_BOULDER_SWEPT_THEM_AWAY:
-//   scValePrologueBoulderSweepsThemAway and
-//   scValePrologueShowBoulderSweepingDownriver, the Boulder carrying Felix,
-//   his parents and Kyle away down the river.
-// - FLAG_VALE_STORM_GARET_LEFT: scValePrologueGaretFollowsIsaac, as Isaac
-//   leaves for the plaza again. The night ends in vale_plaza.c.
+// - FLAG_VALE_STORM_SENT_TO_PLAZA: scValePrologueDoraSendsIsaacToThePlaza, played on the first
+//   arrival by VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA. Dora and Kyle send Isaac on to the
+//   plaza and go to help. Until the flag is set the lightning waits for the script.
+// - FLAG_VALE_STORM_FIRST_ROCK_FELL to FLAG_VALE_STORM_FOURTH_ROCK_FELL, with the area flags
+//   FLAG_VALE_STORM_FIRST_ROCK_PASSED to FLAG_VALE_STORM_FOURTH_ROCK_PASSED:
+//   scValePrologueFirstRockFalls to scValePrologueFourthRockFalls drop a huge rock across a path
+//   at four spots: south of Isaac's house, below the house north-west of it, on the path along the
+//   west edge, and east of Jenna's grandparents' house. The _FELL flag puts back the rock and the
+//   metatile behaviors of the metatiles it blocks. The _PASSED flag, cleared once the party leaves
+//   Vale, keeps the script from running again.
+// - FLAG_VALE_STORM_BUMPED_INTO_VILLAGER: scValePrologueBumpIntoShovingMan, the first time Isaac
+//   tries the door of the house north-west of his own (VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_SOUTH).
+// - FLAG_VALE_STORM_HEARD_GARET, then FLAG_VALE_STORM_GARET_JOINED: Garet is trying to save his
+//   chest of valuables. Talking to him, or walking off past him, brings him into the party
+//   (scValePrologueGaretLeavesHisChest) and leaves the chest by his door.
+//   scValePrologueUnusedGaretJoinsIsaac is a third way that never plays. With Garet along, a
+//   fallen rock and the path north to Mt. Aleph have him turn Isaac back.
+// - FLAG_VALE_BOULDER_FELL: scValePrologueWatchBoulderFall, the elders holding back the Boulder
+//   with their Psynergy as it slips. From then on it rests where it slipped to.
+// - FLAG_VALE_STORM_SAW_FELIX_HANGING_ON: scValePrologueWatchAttemptToSaveFelix and
+//   scValePrologueDoraGoesForHelp, Felix clinging on in the river. The plaza (vale_plaza.c) then
+//   sets FLAG_VALE_STORM_SENT_TO_AID_ELDERS and sends the boys back.
+// - FLAG_VALE_STORM_BOULDER_SWEPT_THEM_AWAY: scValePrologueBoulderSweepsThemAway and
+//   scValePrologueShowBoulderSweepingDownriver, the Boulder carrying Felix, his parents and Kyle
+//   away down the river.
+// - FLAG_VALE_STORM_GARET_LEFT: scValePrologueGaretFollowsIsaac, as Isaac leaves for the plaza
+//   again. The night ends in vale_plaza.c.
 //
 // Every way out goes through scValeRequestBackdropExit (shared/vale.c), which stops the lightning
 // first, and each door plays its opening metatiles before it. ValePrologueExits gives each exit's
@@ -115,13 +106,13 @@ static void           scValePrologueGaretFollowsIsaac(void);
 static void           scValePrologueRebuildRiverbank(void);
 static void           scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor);
 static void           scSpawnPsynergyRings(ACTOR *parent);
-static void           scValePrologueUpdateBoulderMapEffects(void);
+static void           scValePrologueUpdateEldersPsynergy(void);
 static void           scValePrologueCycleBoulderPalette(void);
 static void           scValePrologueCopyLeaderSpritePriority(void);
 
 // The placed actors, numbered in the order of ValePrologueActorPlacements. The elders holding back
 // the Boulder (ValePrologueBoulderElders) follow them.
-typedef enum STORM_NIGHT_ACTOR_ID
+typedef enum VALE_PROLOGUE_ACTOR_ID
 {
     // The strongman who comes back to the river with Jenna, his Psynergy restored at the Psynergy
     // Stone (vale_plaza.c). After the Boulder has passed he tries to go for help and cannot. "I...
@@ -132,21 +123,21 @@ typedef enum STORM_NIGHT_ACTOR_ID
     // Eight huge rocks that Isaac "can't even budge". ACTOR_FIRST_ROCK to ACTOR_FIRST_ROCK + 3 fall
     // across the paths (scValePrologueFirstRockFalls to scValePrologueFourthRockFalls,
     // FLAG_VALE_STORM_FIRST_ROCK_FELL on). ACTOR_FIRST_ROCK + 4 and + 5 already lie there.
-    // ACTOR_FIRST_ROCK + 6 and
-    // + 7 lie there only once the Boulder has passed down the river
+    // ACTOR_FIRST_ROCK + 6 and + 7 lie there only once the Boulder has passed down the river
     // (scValePrologueShowBoulderSweepingDownriver).
     ACTOR_FIRST_ROCK,
-    ACTOR_BOULDER = ACTOR_FIRST_PLACED
-                  + 11, // drawn at twice its size
-                        // A stout man who runs out of his house and shoves Isaac. "Huh? Isaac?"
+    // Drawn at twice its size.
+    ACTOR_BOULDER = ACTOR_FIRST_PLACED + 11,
+    // A stout man who runs out of his house and shoves Isaac. "Huh? Isaac?"
     ACTOR_SHOVING_MAN,
     // The things Garet struggles to save. "If a rock hits me now, I'll lose both my chest and my
     // life."
     ACTOR_GARETS_CHEST,
     ACTOR_GARET_CHILD,
-    ACTOR_FELIX_CHILD, // in the river
-                       // Jenna's father, a man with brown hair in a green shirt. Jenna calls him
-                       // and her mother "Mom! Dad!". "Hang on, Felix! Help is on the way!"
+    // In the river.
+    ACTOR_FELIX_CHILD,
+    // Jenna's father, a man with brown hair in a green shirt. Jenna calls him and her mother "Mom!
+    // Dad!". "Hang on, Felix! Help is on the way!"
     ACTOR_JENNAS_FATHER,
     // Jenna's mother, a woman with pink hair in a white apron. "Don't let go, Felix!"
     ACTOR_JENNAS_MOTHER,
@@ -159,9 +150,11 @@ typedef enum STORM_NIGHT_ACTOR_ID
     // The elders holding back the Boulder with their Psynergy ("Go aid the elders!", vale_plaza.c),
     // from ValePrologueBoulderElders, which scValePrologueWatchBoulderFall places after the scene's
     // own actors and removes. Two invisible actors stand on the spots of ACTOR_ELDER_EAST and
-    // ACTOR_ELDER_WEST, and some of the elders' lines come from them. The invisible actor on
-    // ACTOR_ELDER_EAST's spot that speaks for that elder, the elders' first and third lines. "Ahhh!
-    // The Boulder! It's falling!", then "If our Psynergy runs out, Vale will be destroyed!"
+    // ACTOR_ELDER_WEST, and some of the elders' lines come from them.
+    //
+    // This first one stands on ACTOR_ELDER_EAST's spot and speaks the elders' first and third
+    // lines. "Ahhh! The Boulder! It's falling!", then "If our Psynergy runs out, Vale will be
+    // destroyed!"
     ACTOR_ELDER_EAST_STAND_IN,
     // The westernmost elder, drawn with the sprite of the young man with brown hair (as is
     // ACTOR_ELDER_FAR_EAST), tells the boys to run. "Hurry, boys! Run!!! It's just a little
@@ -177,7 +170,7 @@ typedef enum STORM_NIGHT_ACTOR_ID
     // ACTOR_ELDER_WEST, and drawn as that elder is.
     ACTOR_ELDER_EAST,
     ACTOR_ELDER_WEST
-} STORM_NIGHT_ACTOR_ID;
+} VALE_PROLOGUE_ACTOR_ID;
 
 // What the night's metatiles do when Isaac steps on them, walks into them or searches them, by the
 // cue rows that answer them. The day's Vale (vale.c) numbers the same metatiles the same way.
@@ -246,14 +239,15 @@ typedef enum VALE_PROLOGUE_METATILE_BEHAVIOR
 
 // Animations of the night's own sprites beyond ACTOR_ANIMATION, as each sprite's animation table
 // and ticks under graphics/sprite draw them.
-typedef enum STORM_NIGHT_ANIMATION
+typedef enum VALE_PROLOGUE_ANIMATION
 {
     // Garet leaning into his chest to drag it (garet_child.png).
     ANIM_GARET_DRAG              = 5,
     // Garet's chest, its rope pulled taut as he drags it (chest_of_valuables.png).
     ANIM_CHEST_DRAGGED           = 2,
-    ANIM_CHEST_ROPE_DROPPED      = 3, // its rope let fall on the ground
-                                 // Kyle crouched at the bank, reaching out to Felix (kyle.png).
+    // Its rope let fall on the ground.
+    ANIM_CHEST_ROPE_DROPPED      = 3,
+    // Kyle crouched at the bank, reaching out to Felix (kyle.png).
     ANIM_KYLE_REACH_OUT          = 5,
     // Jenna's father and mother crouched at the bank, reaching out (man_in_green_shirt.png,
     // woman_with_pink_hair.png).
@@ -265,48 +259,53 @@ typedef enum STORM_NIGHT_ANIMATION
     // A bearded elder seen from behind, both arms raised against the Boulder
     // (bearded_man_in_long_robe.png).
     ANIM_BEARDED_ELDER_HOLD_BACK = 5,
+
     // The poses frozen in the lightning as the Boulder comes down the river
-    // (scValePrologueShowBoulderSweepingDownriver).
-    ANIM_JENNA_RUN               = 5, // in mid-stride (jenna_child.png)
-    ANIM_PARENT_RECOIL           = 5, // seen from behind, arms flung out
-    ANIM_FELIX_CLING_STILL       = 8  // ANIM_FELIX_CLING's first frame held
-} STORM_NIGHT_ANIMATION;
+    // (scValePrologueShowBoulderSweepingDownriver):
+
+    // In mid-stride (jenna_child.png).
+    ANIM_JENNA_RUN               = 5,
+    // Seen from behind, arms flung out.
+    ANIM_PARENT_RECOIL           = 5,
+    // ANIM_FELIX_CLING's first frame held.
+    ANIM_FELIX_CLING_STILL       = 8
+} VALE_PROLOGUE_ANIMATION;
 
 // Vale's area flags this scene keeps while the party is in Vale.
-typedef enum STORM_NIGHT_AREA_FLAG
+typedef enum VALE_PROLOGUE_AREA_FLAG
 {
     // The strongman at the river tried to go for help and could not.
-    FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP_05,
+    FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP(0x05),
     // Garet has said once that they cannot get around a fallen rock.
-    FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH = FLAG_AREA_TEMP_0C,
+    FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH = FLAG_AREA_TEMP(0x0c),
     // Kyle has greeted Isaac at the river.
-    FLAG_VALE_STORM_KYLE_GREETED_ISAAC     = FLAG_AREA_TEMP_0D,
+    FLAG_VALE_STORM_KYLE_GREETED_ISAAC     = FLAG_AREA_TEMP(0x0d),
     // The party has passed each rock's spot since coming to Vale, so its script does not play
     // again.
-    FLAG_VALE_STORM_FIRST_ROCK_PASSED      = FLAG_AREA_TEMP_10,
-    FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP_11,
-    FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP_12,
-    FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP_13
-} STORM_NIGHT_AREA_FLAG;
+    FLAG_VALE_STORM_FIRST_ROCK_PASSED      = FLAG_AREA_TEMP(0x10),
+    FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP(0x11),
+    FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP(0x12),
+    FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP(0x13)
+} VALE_PROLOGUE_AREA_FLAG;
 
-// Scene flags, cleared on every ordinary arrival:
-// - FLAG_VALE_ISAACS_DOOR_OPEN: the door of Isaac's house, from which Dora and
-//   Isaac came, stands open.
-// - FLAG_VALE_SHOVING_MANS_DOOR_OPEN: the stout man has run out of the door of
-//   VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_SOUTH, leaving it open.
-// - FLAG_VALE_ON_BRIDGE (scene/vale.h, as Vale has it): the leader is on the
-//   rope bridge over the river.
+// Scene flags, cleared on every ordinary arrival. FLAG_VALE_ON_BRIDGE (scene/vale.h), the leader
+// on the rope bridge over the river, is Vale's own.
+
+// The door of Isaac's house, from which Dora and Isaac came out into the storm, stands open.
+#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP(0x05)
+// The stout man has run out of his door and shoved Isaac, leaving the door open.
+#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP(0x06)
 
 // 0 while the westernmost elder strains at the Boulder, 1 once he lets go.
-static Sint32 ShakeDone;
-// 0 to 2, raised and lowered as the Boulder lurches and settles: each step puts RINGS_INTERVAL_STEP
-// more ticks between the elders' rings.
-static Sint32 ShakeShift;
+static Sint32 FarWestElderLetGo;
+// How hard the Boulder lurches, 0 to 2, raised and lowered as it slips and settles: each step puts
+// RINGS_INTERVAL_STEP more ticks between the elders' rings.
+static Sint32 BoulderLurch;
 
 // How long the elders call up their Psynergy once the camera reaches the Boulder, in ticks.
 #define ELDERS_FLASH_TICKS           40
 // Ticks between an elder's rings: RINGS_INTERVAL, and RINGS_INTERVAL_STEP more for each step of
-// ShakeShift.
+// BoulderLurch.
 #define RINGS_INTERVAL               16
 #define RINGS_INTERVAL_STEP          8
 // The colour modes an elder or the Boulder cycles through: plain colours and their five swaps,
@@ -316,30 +315,25 @@ static Sint32 ShakeShift;
 // A random pause of 20 to 39 ticks between the glances of ValePrologueLookAroundScript.
 #define VALE_PROLOGUE_GLANCE_PAUSE() (syMathRemainderUnsigned(syRandomNext(), 20) + 20)
 
-// The step of ValePrologueLookAroundScript.
+// Turns the actor to a random facing, then waits 20 to 39 ticks before the next glance: the
+// onlookers on the riverbank, wondering what the crashes are (ValePrologueLookAroundScript).
 static Sint32 scValePrologueLookAround(ACTOR *actor)
 {
-    Sint32 timer     = actor->timer;
+    Sint32 timer     = actor->scriptParameter;
     Sint32 countdown = (Sint16)timer;
 
     if (timer == 0)
     {
-        actor->facing = syRandomNext();
-        countdown     = VALE_PROLOGUE_GLANCE_PAUSE();
-        actor->timer  = countdown;
+        actor->facing          = syRandomNext();
+        countdown              = VALE_PROLOGUE_GLANCE_PAUSE();
+        actor->scriptParameter = countdown;
     }
-    actor->timer = countdown - 1;
+    actor->scriptParameter = countdown - 1;
     return 1;
 }
 
 #include "shared/squash_and_stretch.c"
 
-// The door of Isaac's house, from which Dora and Isaac came out into the storm, stands open.
-#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP_05
-// The stout man has run out of his door and shoved Isaac, leaving the door open.
-#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP_06
-
-// Returns where the party appears.
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return ValePrologueEntrances;
@@ -456,7 +450,7 @@ static void scValePrologueLeaveToValePlaza(void)
 }
 
 // On the stormy night, Isaac opens the door of Garet's house (metatile (25, 46)) and goes in.
-static void scValePrologueLeaveToCottageRoomsAEast(void)
+static void scValePrologueEnterGaretsHouse(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(ValePrologueIsaacsDoorOpens, 54, 32);
@@ -469,7 +463,7 @@ static void scValePrologueLeaveToCottageRoomsAEast(void)
 // on the stormy night, a stout man runs out of it and shoves him
 // (scValePrologueBumpIntoShovingMan). After that, or once the second rock has fallen, Isaac goes
 // in.
-static void scValePrologueLeaveToCottageRoomsA(void)
+static void scValePrologueEnterNorthwestHouse(void)
 {
     if (fdScriptGetFlag(FLAG_VALE_SHOVING_MANS_DOOR_OPEN) == 0)
     {
@@ -492,7 +486,7 @@ static void scValePrologueLeaveToCottageRoomsA(void)
 
 // On the stormy night, Isaac goes back into his own house by its door (metatile (21, 56)), the one
 // he and Dora came out of. It opens unless they left it open.
-static void scValePrologueLeaveToIsaacsHouse(void)
+static void scValePrologueEnterIsaacsHouse(void)
 {
     if (gmFlagGet(FLAG_VALE_ISAACS_DOOR_OPEN) == 0)
     {
@@ -506,7 +500,7 @@ static void scValePrologueLeaveToIsaacsHouse(void)
 
 // On the stormy night, Isaac opens the door of Jenna's grandparents' house, on the river's east
 // bank (metatile (20, 71)), and goes in.
-static void scValePrologueLeaveToCottageRoomsANorth(void)
+static void scValePrologueEnterJennasGrandparentsHouse(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(ValePrologueGrandparentsDoorOpens, 49, 69);
@@ -517,7 +511,7 @@ static void scValePrologueLeaveToCottageRoomsANorth(void)
 
 // On the stormy night, Isaac opens the door of the house south of Jenna's grandparents', on the
 // river's east bank (metatile (23, 78)), and goes in.
-static void scValePrologueLeaveToCottageRoomsAWest(void)
+static void scValePrologueEnterSouthHouse(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(ValePrologueWestHouseDoorOpens, 52, 76);
@@ -526,10 +520,11 @@ static void scValePrologueLeaveToCottageRoomsAWest(void)
     scValeRequestBackdropExit(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST);
 }
 
-// Unused: a door of a house on the river's west bank would lead into the house south of Jenna's
-// grandparents', but no metatile of the stormy night's map carries its row's metatile behavior, so
-// it never opens.
-static void scValePrologueUnusedLeaveToCottageRoomsAWestByWestBankDoor(void)
+// Unused: walking into the door of the house the storm wrecked on the river's west bank would have
+// opened it and taken Isaac into the house south of Jenna's grandparents'. No metatile of the
+// stormy night's map carries METATILE_BEHAVIOR_VALE_UNUSED_WRECKED_HOUSE_DOOR, so it never opens.
+// vale.c keeps the same door by day (scValeUnusedEnterJennasGrandparentsHouseByWestBankDoor).
+static void scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorOpens, 35, 74);
@@ -540,7 +535,7 @@ static void scValePrologueUnusedLeaveToCottageRoomsAWestByWestBankDoor(void)
 
 // On the stormy night, Isaac opens the west door of the house on the river's west bank (metatile
 // (6, 75)) and goes in.
-static void scValePrologueLeaveToCottageRoomsBWest(void)
+static void scValePrologueEnterRiversideHouseByWestDoor(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorOpens, 35, 73);
@@ -551,7 +546,7 @@ static void scValePrologueLeaveToCottageRoomsBWest(void)
 
 // On the stormy night, Isaac opens the east door of the house on the river's west bank, onto the
 // wooden deck by the water (metatile (9, 74)), and goes in.
-static void scValePrologueLeaveToCottageRoomsBEast(void)
+static void scValePrologueEnterRiversideHouseByEastDoor(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueGrandparentsDoorOpens, 38, 72);
@@ -629,41 +624,41 @@ Sint32 scInit(void)
         {
             ACTOR *actor;
 
-            actor            = fdActorGet(ACTOR_DORA);
-            actor->facing    = FACING_NORTHEAST;
-            actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-            table            = ValePrologueSquashAndStretchScript;
-            actor->userValue = 1;
+            actor                  = fdActorGet(ACTOR_DORA);
+            actor->facing          = FACING_NORTHEAST;
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            table                  = ValePrologueSquashAndStretchScript;
+            actor->footprintSide   = 1;
             fdActorSetScript(ACTOR_DORA, table);
         }
         fdActorSetPos(ACTOR_JENNA_CHILD, 165, 1254);
         {
             ACTOR *actor;
 
-            actor            = fdActorGet(ACTOR_JENNA_CHILD);
-            actor->facing    = FACING_NORTHEAST;
-            actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-            actor->userValue = 2;
+            actor                  = fdActorGet(ACTOR_JENNA_CHILD);
+            actor->facing          = FACING_NORTHEAST;
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            actor->footprintSide   = 2;
             fdActorSetScript(ACTOR_JENNA_CHILD, table);
         }
         fdActorSetPos(ACTOR_GARET_CHILD, 152, 1285);
         {
             ACTOR *actor;
 
-            actor            = fdActorGet(ACTOR_GARET_CHILD);
-            actor->facing    = FACING_NORTHEAST;
-            actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-            actor->userValue = 3;
+            actor                  = fdActorGet(ACTOR_GARET_CHILD);
+            actor->facing          = FACING_NORTHEAST;
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            actor->footprintSide   = 3;
             fdActorSetScript(ACTOR_GARET_CHILD, table);
         }
         fdActorSetPos(ACTOR_EXHAUSTED_STRONGMAN, 184, 1304);
         {
             ACTOR *actor;
 
-            actor            = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
-            actor->facing    = FACING_NORTHEAST;
-            actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-            actor->userValue = 4;
+            actor                  = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
+            actor->facing          = FACING_NORTHEAST;
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            actor->footprintSide   = 4;
             fdActorSetScript(ACTOR_EXHAUSTED_STRONGMAN, table);
         }
         fdActorSetAnimation(ACTOR_EXHAUSTED_STRONGMAN, STRONGMAN_ANIMATION_SPRAWLED);
@@ -678,10 +673,10 @@ Sint32 scInit(void)
         {
             fdActorSetPos(ACTOR_GARET_CHILD, 0, 0);
         }
-        // While they try to save Felix: Kyle and Jenna's parents at the river, Felix in it.
     }
     else if (gmFlagGet(FLAG_VALE_STORM_SAW_FELIX_HANGING_ON) != 0)
     {
+        // While they try to save Felix: Kyle and Jenna's parents at the river, Felix in it.
         const Sint32 *table;
         fdActorSetPos(ACTOR_KYLE, 192, 1214);
         fdActorFaceDirection(ACTOR_KYLE, FACING_SOUTHEAST, 0);
@@ -689,8 +684,8 @@ Sint32 scInit(void)
         {
             ACTOR *actor;
 
-            actor        = fdActorGet(ACTOR_KYLE);
-            actor->timer = SQUASH_AND_STRETCH_PAUSE();
+            actor                  = fdActorGet(ACTOR_KYLE);
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
         }
         table = ValePrologueSquashAndStretchScript;
         fdActorSetScript(ACTOR_KYLE, table);
@@ -700,8 +695,8 @@ Sint32 scInit(void)
         {
             ACTOR *actor;
 
-            actor        = fdActorGet(ACTOR_JENNAS_FATHER);
-            actor->timer = SQUASH_AND_STRETCH_PAUSE();
+            actor                  = fdActorGet(ACTOR_JENNAS_FATHER);
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
         }
         fdActorSetScript(ACTOR_JENNAS_FATHER, table);
         fdActorSetPos(ACTOR_JENNAS_MOTHER, 247, 1214);
@@ -710,8 +705,8 @@ Sint32 scInit(void)
         {
             ACTOR *actor;
 
-            actor        = fdActorGet(ACTOR_JENNAS_MOTHER);
-            actor->timer = SQUASH_AND_STRETCH_PAUSE();
+            actor                  = fdActorGet(ACTOR_JENNAS_MOTHER);
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
         }
         fdActorSetScript(ACTOR_JENNAS_MOTHER, table);
         fdActorSetPos(ACTOR_FELIX_CHILD, 243, 1277);
@@ -737,6 +732,10 @@ Sint32 scInit(void)
         scValePrologueStepOntoBridge();
     }
     gmFlagSet(FLAG_VALE_STORM);
+    // The two rocks that already lie in the village on the stormy night block the ground under
+    // them, open ground in the map: ACTOR_FIRST_ROCK + 4, east of Garet's door at (437, 762), on
+    // metatiles (26..28, 46) and (26, 47), and ACTOR_FIRST_ROCK + 5, at (322, 1433), on
+    // (20, 88..89). Each takes a wall's behavior, from (29, 24..25) or (19, 90).
     fdMapGridCopyMetatileAttributes(29, 24, 1, 2, 26, 46);
     fdMapGridCopyMetatileAttributes(29, 25, 1, 1, 27, 46);
     fdMapGridCopyMetatileAttributes(29, 25, 1, 1, 28, 46);
@@ -1276,6 +1275,7 @@ static void scValePrologueGaretCallsAfterIsaac(void)
         fdActorRunRepeatedMotion(ACTOR_GARET_CHILD, 2);
         fdScriptWait(20);
         fdScriptSetMessageId(MsgValeDontLeaveMeHere);
+        // "You're not just going to leave me here, are you, Isaac?"
         scValePrologueGaretLeavesHisChest();
         fdScriptEnd();
     }
@@ -1302,6 +1302,7 @@ static void scValePrologueTalkToGaret(void)
         {
             fdScriptStart();
             fdScriptSetMessageId(MsgValeWantDumpStuff);
+            // "What, you want me to just dump my stuff?"
             scValePrologueGaretLeavesHisChest();
             fdScriptEnd();
         }
@@ -1319,11 +1320,13 @@ static void scValePrologueGaretLeavesHisChest(void)
     agreedToLeaveBelongings = 0;
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
+        // "You think I should forget these things and save my own life?"
         fdScriptSetMessageId(MsgValeThinkForgetThings);
         agreedToLeaveBelongings = 1;
     }
     else
     {
+        // "Hmm... If a rock hits me now, I'll lose both my chest and my life."
         fdScriptSetMessageId(MsgValeRockHitsLose);
     }
     fdScriptWait(20);
@@ -1337,10 +1340,12 @@ static void scValePrologueGaretLeavesHisChest(void)
     fdActorSetAnimationAndWait(ACTOR_GARET_CHILD, ANIM_NOD);
     if (agreedToLeaveBelongings != 0)
     {
+        // "You know, you're right. OK! Let's get out of here!"
         fdScriptSetMessageId(MsgValeKnowRightOk);
     }
     else
     {
+        // "You're right-I should just ditch my stuff. Let's get out of here."
         fdScriptSetMessageId(MsgValeRightDitchStuff);
     }
     fdScriptShowMessage(ACTOR_GARET_CHILD, 0);
@@ -1406,13 +1411,13 @@ static void scValePrologueUnusedGaretJoinsIsaac(void)
 // need to head south." He falls back in behind, and Isaac walks back from the steps.
 static void scValePrologueWarnAboutMtAleph(void)
 {
-    ACTOR *initLeader;
+    ACTOR *leader;
 
     fdScriptStart();
-    initLeader = fdActorGet(ACTOR_PARTY_LEADER);
-    if (initLeader != NULL)
+    leader = fdActorGet(ACTOR_PARTY_LEADER);
+    if (leader != NULL)
     {
-        fdActorSetPosFX(ACTOR_GARET_CHILD, initLeader->x.fixed, initLeader->z.fixed);
+        fdActorSetPosFX(ACTOR_GARET_CHILD, leader->x.fixed, leader->z.fixed);
     }
     fdActorSetSpeed(ACTOR_GARET_CHILD, 1);
     fdActorWalkToAndWait(ACTOR_GARET_CHILD, 281, 507);
@@ -1468,7 +1473,6 @@ static void scValePrologueWatchBoulderFall(void)
 {
     Uint32     i;
     ACTOR     *movingActor;
-    Sint32    *shakeShift;
     ACTOR     *actor;
     EVENT_FUNC updateEffects;
     FIXED      boulderHeight;
@@ -1533,14 +1537,13 @@ static void scValePrologueWatchBoulderFall(void)
             scValePrologueFlashPaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_FAR_WEST));
             sySynch(1);
         }
-        shakeShift    = &ShakeShift;
-        updateEffects = scValePrologueUpdateBoulderMapEffects;
-        ShakeDone     = 0;
-        *shakeShift   = 0;
+        updateEffects     = scValePrologueUpdateEldersPsynergy;
+        FarWestElderLetGo = 0;
+        BoulderLurch      = 0;
         sySetOrUpdateTickEvent(updateEffects, EVENT_PASS_TICK);
         sySetTickEvent(scValePrologueCycleBoulderPalette, EVENT_PASS_TICK);
         fdScriptWait(40);
-        *shakeShift = 1;
+        BoulderLurch = 1;
         fdScriptWait(30);
         fdActorSetPos(ACTOR_BOULDER, 114, 290);
         movingActor          = fdActorGet(ACTOR_BOULDER);
@@ -1553,31 +1556,31 @@ static void scValePrologueWatchBoulderFall(void)
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 0;
+        BoulderLurch = 0;
         fdActorSetSpeed(ACTOR_BOULDER, 0.4);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 300);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(5, 5, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 2;
+        BoulderLurch = 2;
         fdActorSetSpeed(ACTOR_BOULDER, 0.8);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 333);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 0;
+        BoulderLurch = 0;
         fdActorSetSpeed(ACTOR_BOULDER, 0.4);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 300);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(4, 4, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 2;
+        BoulderLurch = 2;
         fdActorSetSpeed(ACTOR_BOULDER, 0.8);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 333);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 1;
+        BoulderLurch = 1;
         fdScriptWait(20);
         fdActorSetAttachedEffect(ACTOR_ELDER_EAST, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorRunRepeatedMotion(ACTOR_ELDER_EAST, 2);
@@ -1594,7 +1597,7 @@ static void scValePrologueWatchBoulderFall(void)
         fdScriptShowMessage(ACTOR_ELDER_FAR_EAST, 0);
         // The westernmost elder stops straining, looks about and calls to the boys, and the camera
         // returns to Isaac.
-        ShakeDone = 1;
+        FarWestElderLetGo = 1;
         fdActorSetAnimation(ACTOR_ELDER_FAR_WEST, ANIM_STAND);
         sySynch(1);
         fdActorSetSpriteColorById(ACTOR_ELDER_FAR_WEST, SPRITE_COLOR_NORMAL);
@@ -1643,56 +1646,58 @@ static void scValePrologueWatchBoulderFall(void)
     }
 }
 
-// Sets the colour mode of every part of a one-sprite actor to `mode` - 1, or with mode 0 flashes it
-// white and plain in turn, two ticks each (ValePrologueFlashColorModes).
+// Sets the colour mode of every part of a one-sprite actor to `mode` - 1 (so SPRITE_COLOR_WHITE + 1
+// draws it white), or with mode 0 flashes it white and plain in turn, two ticks each
+// (ValePrologueFlashColorModes).
 static void scValePrologueSetActorColorMode(ACTOR *actor, Sint32 mode)
 {
-    if ((actor->spriteStorageKind & 0xf) == ACTOR_SPRITE_ONE)
+    if ((actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
     {
-        SPR   *animation          = actor->sprite;
-        Sint32 animationParameter = mode - 1;
+        SPR   *sprite    = actor->sprite;
+        Sint32 colorMode = mode - 1;
         Uint8  count;
         if (mode == 0)
         {
-            animationParameter =
-                ValePrologueFlashColorModes[(TickCount >> 1) & (actor->spriteStorageKind & 0xf)];
+            colorMode =
+                ValePrologueFlashColorModes[(TickCount >> 1)
+                                            & (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)];
         }
-        count = animation->count;
+        count = sprite->count;
         if (count != 0)
         {
-            SPR_ANIMATION **entries          = animation->entries;
+            SPR_ANIMATION **entries          = sprite->entries;
             Sint32          remainingEntries = count;
             do
             {
                 SPR_ANIMATION *entry = *entries++;
                 if (entry != NULL && entry->script != NULL)
                 {
-                    entry->colorMode = animationParameter;
+                    entry->colorMode = colorMode;
                 }
                 remainingEntries--;
             } while (remainingEntries != 0);
         }
-        animation->dirty = 1;
+        sprite->dirty = 1;
     }
 }
 
-// Unused: flashes the four elders white one beat in four, a beat lasting 2 to the power ShakeShift
-// ticks, as the Boulder slips.
-UNUSED static void scValePrologueFlashBoulderMapAnimationEntries(void)
+// Unused: flashes the four elders white one beat in four, a beat lasting 2 to the power
+// BoulderLurch ticks, as the Boulder slips.
+UNUSED static void scValePrologueUnusedFlashEldersWhite(void)
 {
-    if (((TickCount >> ShakeShift) & 3) != 0)
+    if (((TickCount >> BoulderLurch) & 3) != 0)
     {
-        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_EAST), 1);
-        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_WEST), 1);
-        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_FAR_EAST), 1);
-        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_FAR_WEST), 1);
+        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_EAST), SPRITE_COLOR_NORMAL + 1);
+        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_WEST), SPRITE_COLOR_NORMAL + 1);
+        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_FAR_EAST), SPRITE_COLOR_NORMAL + 1);
+        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_FAR_WEST), SPRITE_COLOR_NORMAL + 1);
     }
     else
     {
-        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_EAST), 8);
-        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_WEST), 8);
-        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_FAR_EAST), 8);
-        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_FAR_WEST), 8);
+        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_EAST), SPRITE_COLOR_WHITE + 1);
+        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_WEST), SPRITE_COLOR_WHITE + 1);
+        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_FAR_EAST), SPRITE_COLOR_WHITE + 1);
+        scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_FAR_WEST), SPRITE_COLOR_WHITE + 1);
     }
 }
 
@@ -1714,10 +1719,10 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     {
         ACTOR *actor;
         Sint32 pulseDelay;
-        actor        = fdActorGet(ACTOR_KYLE);
-        pulseDelay   = SQUASH_AND_STRETCH_PAUSE();
-        pulseScript  = ValePrologueSquashAndStretchScript;
-        actor->timer = pulseDelay;
+        actor                  = fdActorGet(ACTOR_KYLE);
+        pulseDelay             = SQUASH_AND_STRETCH_PAUSE();
+        pulseScript            = ValePrologueSquashAndStretchScript;
+        actor->scriptParameter = pulseDelay;
         fdActorSetScript(ACTOR_KYLE, pulseScript);
     }
     fdActorSetPos(ACTOR_DORA, 192, 1189);
@@ -1728,9 +1733,9 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     {
         ACTOR *actor;
         Sint32 pulseDelay;
-        actor        = fdActorGet(ACTOR_JENNAS_FATHER);
-        pulseDelay   = SQUASH_AND_STRETCH_PAUSE();
-        actor->timer = pulseDelay;
+        actor                  = fdActorGet(ACTOR_JENNAS_FATHER);
+        pulseDelay             = SQUASH_AND_STRETCH_PAUSE();
+        actor->scriptParameter = pulseDelay;
         fdActorSetScript(ACTOR_JENNAS_FATHER, pulseScript);
     }
     fdActorSetPos(ACTOR_JENNAS_MOTHER, 250, 1214);
@@ -1739,9 +1744,9 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     {
         ACTOR *actor;
         Sint32 pulseDelay;
-        actor        = fdActorGet(ACTOR_JENNAS_MOTHER);
-        pulseDelay   = SQUASH_AND_STRETCH_PAUSE();
-        actor->timer = pulseDelay;
+        actor                  = fdActorGet(ACTOR_JENNAS_MOTHER);
+        pulseDelay             = SQUASH_AND_STRETCH_PAUSE();
+        actor->scriptParameter = pulseDelay;
         fdActorSetScript(ACTOR_JENNAS_MOTHER, pulseScript);
     }
     fdActorSetPos(ACTOR_JENNA_CHILD, 227, 1189);
@@ -1884,7 +1889,7 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     fdActorFaceDirection(ACTOR_KYLE, FACING_EAST, 10);
     fdActorSetAnimation(ACTOR_KYLE, ANIM_SHAKE_HEAD);
     // "I'm drained from helping the other villagers..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KYLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KYLE, 0, 10);
     fdActorShowEmote(ACTOR_JENNAS_FATHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_KYLE, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 20);
@@ -1900,7 +1905,7 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     fdActorFaceDirection(ACTOR_JENNA_CHILD, FACING_WEST, 10);
     fdActorRunRepeatedMotion(ACTOR_KYLE, 1);
     // "Can Felix hang on long enough for us to find help?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KYLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KYLE, 0, 10);
     fdActorSetAnimation(ACTOR_DORA, ANIM_SHAKE_HEAD);
     // "There's nothing else we can do for him here, is there?"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 10);
@@ -1992,13 +1997,13 @@ static void scValePrologueDoraGoesForHelp(void)
     fdActorSetAnimation(ACTOR_KYLE, ANIM_KYLE_REACH_OUT);
     fdActorSetAnimation(ACTOR_JENNAS_FATHER, ANIM_PARENT_REACH_OUT);
     fdActorSetAnimation(ACTOR_JENNAS_MOTHER, ANIM_PARENT_REACH_OUT);
-    villager        = fdActorGet(ACTOR_KYLE);
-    villager->timer = SQUASH_AND_STRETCH_PAUSE();
-    villager        = fdActorGet(ACTOR_JENNAS_FATHER);
-    villager->timer = SQUASH_AND_STRETCH_PAUSE();
-    villager        = fdActorGet(ACTOR_JENNAS_MOTHER);
-    villager->timer = SQUASH_AND_STRETCH_PAUSE();
-    script          = ValePrologueSquashAndStretchScript;
+    villager                  = fdActorGet(ACTOR_KYLE);
+    villager->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    villager                  = fdActorGet(ACTOR_JENNAS_FATHER);
+    villager->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    villager                  = fdActorGet(ACTOR_JENNAS_MOTHER);
+    villager->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    script                    = ValePrologueSquashAndStretchScript;
     fdActorSetScript(ACTOR_KYLE, script);
     fdActorSetScript(ACTOR_JENNAS_FATHER, script);
     fdActorSetScript(ACTOR_JENNAS_MOTHER, script);
@@ -2052,11 +2057,13 @@ static void scValePrologueDoraGoesForHelp(void)
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
         fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
+        // "I have to go get help before Felix drowns!"
         fdScriptSetMessageId(northMsg + 4);
     }
     else
     {
         fdActorRunRepeatedMotion(ACTOR_DORA, 2);
+        // "I'm looking for someone who can help Felix. He's fallen into the river."
         fdScriptSetMessageId(northMsg + 5);
     }
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_DORA, 0);
@@ -2128,10 +2135,10 @@ static void scValePrologueTalkAboutSavingFelix(void)
     {
         ACTOR *villager;
         Sint32 pulseDelay;
-        villager        = fdActorGet(ACTOR_KYLE);
-        pulseDelay      = SQUASH_AND_STRETCH_PAUSE();
-        pulseScript     = ValePrologueSquashAndStretchScript;
-        villager->timer = pulseDelay;
+        villager                  = fdActorGet(ACTOR_KYLE);
+        pulseDelay                = SQUASH_AND_STRETCH_PAUSE();
+        pulseScript               = ValePrologueSquashAndStretchScript;
+        villager->scriptParameter = pulseDelay;
         fdActorSetScript(ACTOR_KYLE, pulseScript);
     }
     fdScriptWait(20);
@@ -2295,12 +2302,14 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     ACTOR        *figure;
     const Sint32 *entryActions;
     const Sint32 *lookAroundActions;
-    const Sint32 *departureActions;
+    const Sint32 *squashActions;
 
     actor         = fdActorGet(ACTOR_BOULDER);
     figure        = fdActorGet(ACTOR_BOULDER_SHADOW);
     boulderSprite = actor->sprite;
     figureSprite  = figure->sprite;
+    // The strongman, Jenna, Isaac and Garet cross the bridge one behind another and come up the
+    // west bank to Dora.
     fdCameraSetSpeed(1);
     fdCameraMoveTo(110, CAMERA_KEEP, 1419, 1);
     fdActorSetSpeed(ACTOR_EXHAUSTED_STRONGMAN, 1.2);
@@ -2329,6 +2338,8 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdActorSetScript(ACTOR_JENNA_CHILD, ValePrologueJennaGatherPath);
     fdActorSetScript(ACTOR_PARTY_LEADER, ValePrologueLeaderGatherPath);
     fdActorRunScriptAndWait(ACTOR_GARET_CHILD, ValePrologueGaretGatherPath);
+    // A crash shakes the ground. Everyone wonders what it is and looks about, while the music
+    // fades and the crashes come again and again.
     scValeProloguePlayImpactBeat(4, 20);
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(60);
@@ -2340,17 +2351,17 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdActorFaceEachOther(ACTOR_JENNA_CHILD, ACTOR_EXHAUSTED_STRONGMAN, 0);
     fdActorFaceEachOther(ACTOR_GARET_CHILD, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(20);
-    lookingActor        = fdActorGet(ACTOR_PARTY_LEADER);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookingActor        = fdActorGet(ACTOR_GARET_CHILD);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookingActor        = fdActorGet(ACTOR_JENNA_CHILD);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookingActor        = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookingActor        = fdActorGet(ACTOR_DORA);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookAroundActions   = ValePrologueLookAroundScript;
+    lookingActor                  = fdActorGet(ACTOR_PARTY_LEADER);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookingActor                  = fdActorGet(ACTOR_GARET_CHILD);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookingActor                  = fdActorGet(ACTOR_JENNA_CHILD);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookingActor                  = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookingActor                  = fdActorGet(ACTOR_DORA);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookAroundActions             = ValePrologueLookAroundScript;
     fdActorSetScript(ACTOR_DORA, lookAroundActions);
     fdScriptWait(30);
     fdActorSetScript(ACTOR_PARTY_LEADER, lookAroundActions);
@@ -2371,6 +2382,8 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     scValeProloguePlayImpactBeat(3, 40);
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(60);
+    // The screen goes black and opens upriver on the Boulder, which bounds down the river with
+    // its shadow under it, the camera following, until the screen goes black again.
     fdWeatherStopLightning();
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(1);
@@ -2412,7 +2425,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     do
     {
         sySynch(1);
-    } while (actor->userValue != 8);
+    } while (actor->footprintSide != 8);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
     sySynch(60);
@@ -2438,6 +2451,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     actor->targetX        = 0;
     actor->targetZ        = 0;
     sySynch(1);
+    // Lightning shows everyone on the bank frozen as they run or recoil, Felix still clinging on.
     fdActorSetAnimation(ACTOR_FELIX_CHILD, ANIM_FELIX_CLING_STILL);
     fdActorSetPos(ACTOR_DORA, 169, 1264);
     fdActorFaceDirection(ACTOR_DORA, FACING_NORTH, 0);
@@ -2496,6 +2510,8 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     figure->facing                = FACING_NORTH_NORTHWEST;
     figureSprite->image.priority  = 0;
     fdActorSetAnimation(ACTOR_JENNAS_MOTHER, ANIM_PARENT_RECOIL);
+    // A second flash shows the Boulder over Kyle and Jenna's parents, and the picture holds, then
+    // fades to white.
     figure       = fdActorGet(ACTOR_BOULDER_SHADOW);
     figureSprite = figure->sprite;
     scValePrologueFlashLightning();
@@ -2534,35 +2550,38 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdTilesetAnimationResume(3);
     fdTilesetAnimationResume(4);
     fdTilesetAnimationResume(5);
+    // The light fades on the wrecked riverbank. Kyle, Jenna's parents, Felix and the Boulder are
+    // gone, two more rocks lie where it passed, and Dora, Jenna, Garet and the strongman are left
+    // on the bank, the strongman sprawled. Garet leaves the party to stay with them.
     scValePrologueRebuildRiverbank();
     fdActorSetPos(ACTOR_DORA, 165, 1229);
     fdActorSetAnimation(ACTOR_DORA, ANIM_STAND);
-    actor            = fdActorGet(ACTOR_DORA);
-    actor->facing    = FACING_NORTHEAST;
-    actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-    departureActions = ValePrologueSquashAndStretchScript;
-    actor->userValue = 1;
-    fdActorSetScript(ACTOR_DORA, departureActions);
+    actor                  = fdActorGet(ACTOR_DORA);
+    actor->facing          = FACING_NORTHEAST;
+    actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    squashActions          = ValePrologueSquashAndStretchScript;
+    actor->footprintSide   = 1;
+    fdActorSetScript(ACTOR_DORA, squashActions);
     fdActorSetPos(ACTOR_JENNA_CHILD, 165, 1254);
     fdActorSetAnimation(ACTOR_JENNA_CHILD, ANIM_STAND);
-    actor            = fdActorGet(ACTOR_JENNA_CHILD);
-    actor->facing    = FACING_NORTHEAST;
-    actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-    actor->userValue = 2;
-    fdActorSetScript(ACTOR_JENNA_CHILD, departureActions);
+    actor                  = fdActorGet(ACTOR_JENNA_CHILD);
+    actor->facing          = FACING_NORTHEAST;
+    actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    actor->footprintSide   = 2;
+    fdActorSetScript(ACTOR_JENNA_CHILD, squashActions);
     fdActorSetPos(ACTOR_GARET_CHILD, 152, 1285);
     fdActorSetAnimation(ACTOR_GARET_CHILD, ANIM_STAND);
-    actor            = fdActorGet(ACTOR_GARET_CHILD);
-    actor->facing    = FACING_NORTHEAST;
-    actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-    actor->userValue = 3;
-    fdActorSetScript(ACTOR_GARET_CHILD, departureActions);
+    actor                  = fdActorGet(ACTOR_GARET_CHILD);
+    actor->facing          = FACING_NORTHEAST;
+    actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    actor->footprintSide   = 3;
+    fdActorSetScript(ACTOR_GARET_CHILD, squashActions);
     fdActorSetPos(ACTOR_EXHAUSTED_STRONGMAN, 180, 1311);
-    actor            = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
-    actor->facing    = FACING_NORTHEAST;
-    actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-    actor->userValue = 4;
-    fdActorSetScript(ACTOR_EXHAUSTED_STRONGMAN, departureActions);
+    actor                  = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
+    actor->facing          = FACING_NORTHEAST;
+    actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    actor->footprintSide   = 4;
+    fdActorSetScript(ACTOR_EXHAUSTED_STRONGMAN, squashActions);
     fdActorSetAnimation(ACTOR_EXHAUSTED_STRONGMAN, STRONGMAN_ANIMATION_SPRAWLED);
     fdActorGet(ACTOR_GARET_CHILD)->priorityFlags         &= ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorGet(ACTOR_EXHAUSTED_STRONGMAN)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
@@ -2618,18 +2637,20 @@ static void scValePrologueFlashLightning(void)
     fdTilesetAnimationResume(5);
 }
 
-// The event that keeps ACTOR_BOULDER_SHADOW on the Boulder as it comes down the river.
+// The event that keeps ACTOR_BOULDER_SHADOW on the Boulder as it comes down the river, drawn on
+// alternate ticks, and shakes the ground as the Boulder's landings count down in its
+// scriptParameter.
 static void scValePrologueUpdateBoulderShadow(void)
 {
-    ACTOR  *src;
+    ACTOR  *boulder;
     ACTOR  *shadow;
     SPR    *sprite;
     Sint16 *timer;
 
-    src    = fdActorGet(ACTOR_BOULDER);
-    shadow = fdActorGet(ACTOR_BOULDER_SHADOW);
-    sprite = shadow->sprite;
-    timer  = &src->timer;
+    boulder = fdActorGet(ACTOR_BOULDER);
+    shadow  = fdActorGet(ACTOR_BOULDER_SHADOW);
+    sprite  = shadow->sprite;
+    timer   = &boulder->scriptParameter;
     if (*timer != 0)
     {
         if (*timer == 60)
@@ -2650,13 +2671,15 @@ static void scValePrologueUpdateBoulderShadow(void)
         }
         (*timer)--;
     }
-    shadow->x.fixed = src->x.fixed;
-    shadow->z.fixed = src->z.fixed;
+    shadow->x.fixed = boulder->x.fixed;
+    shadow->z.fixed = boulder->z.fixed;
     shadow->targetX = shadow->x.fixed;
     sprite->offsetY = 10;
     if (TickCount & 1)
     {
-        switch (src->userValue)
+        // The shadow swells while the Boulder rises on the legs of its bound that climb, and
+        // shrinks while it comes down (ValePrologueBoulderRollsDownriver).
+        switch (boulder->footprintSide)
         {
             case 1:
             case 5:
@@ -2690,10 +2713,10 @@ static void scValePrologueUpdateBoulderShadow(void)
 static void scValePrologueFlickerBoulderShadow(void)
 {
     ACTOR *actor  = fdActorGet(ACTOR_BOULDER_SHADOW);
-    Uint32 frame  = TickCount;
+    Uint32 tick   = TickCount;
     SPR   *sprite = actor->sprite;
 
-    if (frame & 1)
+    if (tick & 1)
     {
         sprite->offsetY = 2;
     }
@@ -2807,7 +2830,7 @@ static void scValePrologueGaretFollowsIsaac(void)
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_GARET_CHILD, ANIM_SHAKE_HEAD);
     // "I can't let him go alone..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET_CHILD, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET_CHILD, 0, 10);
     fdActorFaceDirection(ACTOR_GARET_CHILD, FACING_NORTH, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET_CHILD, 2);
     // "It's times like these that we men have to stand together!"
@@ -2889,10 +2912,11 @@ static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
         fdActorSetColorMode(actor, SPRITE_COLOR_NORMAL);
     }
     {
-        volatile Uint32 *frame = &TickCount;
+        // FAKEMATCH(temporary): the tick count read through a pointer to it.
+        Uint32 *tick  = &TickCount;
 
-        spawnInterval          = ShakeShift * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
-        if (syMathRemainderUnsigned(*frame, spawnInterval) == 0)
+        spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
+        if (syMathRemainderUnsigned(*tick, spawnInterval) == 0)
         {
             scSpawnPsynergyRings(actor);
         }
@@ -2903,15 +2927,15 @@ static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
 // and fall as in scValePrologueFlashPaletteAndSpawnEffects.
 static void scValePrologueCyclePaletteAndSpawnEffects(ACTOR *actor)
 {
-    Sint32 paletteFrame;
+    Sint32 colorStep;
     Sint32 spawnInterval;
 
     if ((TickCount & 1) != 0)
     {
-        paletteFrame = (TickCount >> 1);
-        fdActorSetColorMode(actor, syMathRemainderUnsigned(paletteFrame, SWAPPED_COLOR_MODES));
+        colorStep = (TickCount >> 1);
+        fdActorSetColorMode(actor, syMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
     }
-    spawnInterval = ShakeShift * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
+    spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
     if (syMathRemainderUnsigned(TickCount, spawnInterval) == 0)
     {
         scSpawnPsynergyRings(actor);
@@ -2921,12 +2945,12 @@ static void scValePrologueCyclePaletteAndSpawnEffects(ACTOR *actor)
 // Cycles the sprite through the SWAPPED_COLOR_MODES, a step every second tick.
 static void scValePrologueCycleActorPalettes(ACTOR *actor)
 {
-    Sint32 paletteFrame;
+    Sint32 colorStep;
 
     if ((TickCount & 1) != 0)
     {
-        paletteFrame = (TickCount >> 1);
-        fdActorSetColorMode(actor, syMathRemainderUnsigned(paletteFrame, SWAPPED_COLOR_MODES));
+        colorStep = (TickCount >> 1);
+        fdActorSetColorMode(actor, syMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
     }
 }
 
@@ -2937,13 +2961,13 @@ static void scValePrologueCycleActorPalettes(ACTOR *actor)
 #include "shared/script_psynergy.c"
 
 // Cycles the four elders' palettes and effects while they hold the Boulder. The westernmost elder's
-// stop once that elder lets go (ShakeDone).
-static void scValePrologueUpdateBoulderMapEffects(void)
+// stop once that elder lets go (FarWestElderLetGo).
+static void scValePrologueUpdateEldersPsynergy(void)
 {
     scValePrologueCyclePaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_EAST));
     scValePrologueCyclePaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_WEST));
     scValePrologueCyclePaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_FAR_EAST));
-    if (ShakeDone == 0)
+    if (FarWestElderLetGo == 0)
     {
         scValePrologueCyclePaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_FAR_WEST));
     }
@@ -3047,7 +3071,7 @@ Sint32 ValePrologueUnusedGaretPantingScript[] = {
     SC_END,
 };
 
-// The Boulder on the mountainside, in animation 2 until it slips.
+// The Boulder on the mountainside, held in its ANIM_WALK animation until it slips.
 Sint32 ValePrologueBoulderWaits[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_END,
@@ -3307,144 +3331,40 @@ Sint32 ValePrologueBoulderRollsDownriver[] = {
     SC_END,
 };
 
+// clang-format off
 SCENE_ENTRANCE ValePrologueEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 167, 0, 1281, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {VALE_PROLOGUE_DEBUG_BY_STONE_BUILDING,
-     CONDITION_ALWAYS, 257,
-     0, 456,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_DEBUG_BY_HILLSIDE_STEPS,
-     CONDITION_ALWAYS, 113,
-     0, 303,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_VALE_KRADENS_COTTAGE_NORTH,
-     CONDITION_ALWAYS, 27,
-     0, 621,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_VALE_KRADENS_COTTAGE_SOUTH,
-     CONDITION_ALWAYS, 29,
-     0, 792,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_VALE_PLAZA,
-     CONDITION_ALWAYS, 458,
-     0, 1393,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_EAST,
-     CONDITION_ALWAYS, 406,
-     0, 743,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_SOUTH,
-     CONDITION_ALWAYS, 262,
-     0, 821,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_ISAACS_HOUSE,
-     CONDITION_ALWAYS, 340,
-     0, 904,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_NORTH,
-     CONDITION_ALWAYS, 326,
-     0, 1142,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_WEST,
-     CONDITION_ALWAYS, 374,
-     0, 1254,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_DEBUG_BY_WEST_COTTAGE,
-     CONDITION_ALWAYS, 102,
-     0, 1222,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WEST,
-     CONDITION_ALWAYS, 101,
-     0, 1216,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST,
-     CONDITION_ALWAYS, 146,
-     0, 1193,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA,
-     CONDITION_ALWAYS, 335,
-     0, 908,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {VALE_PROLOGUE_FROM_BOULDER_PASSED,
-     CONDITION_ALWAYS, 181,
-     0, 1273,
-     FACING_NORTHEAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SCENE_TABLE_END},
+    { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 167, 0, 1281, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_DEBUG_BY_STONE_BUILDING, CONDITION_ALWAYS,
+      257, 0, 456, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_DEBUG_BY_HILLSIDE_STEPS, CONDITION_ALWAYS,
+      113, 0, 303, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+      27, 0, 621, FACING_EAST, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_VALE_KRADENS_COTTAGE_SOUTH, CONDITION_ALWAYS,
+      29, 0, 792, FACING_EAST, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_VALE_PLAZA, CONDITION_ALWAYS,
+      458, 0, 1393, FACING_WEST, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
+      406, 0, 743, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
+      262, 0, 821, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_ISAACS_HOUSE, CONDITION_ALWAYS,
+      340, 0, 904, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
+      326, 0, 1142, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
+      374, 0, 1254, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_DEBUG_BY_WEST_COTTAGE, CONDITION_ALWAYS,
+      102, 0, 1222, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WEST, CONDITION_ALWAYS,
+      101, 0, 1216, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST, CONDITION_ALWAYS,
+      146, 0, 1193, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA, CONDITION_ALWAYS,
+      335, 0, 908, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
+    { VALE_PROLOGUE_FROM_BOULDER_PASSED, CONDITION_ALWAYS,
+      181, 0, 1273, FACING_NORTHEAST, 0, -1, -1, -1, -1, 0 },
+    { SCENE_TABLE_END },
 };
 
 Uint32 ValePrologueExits[] = {
@@ -3456,16 +3376,21 @@ Uint32 ValePrologueExits[] = {
     SCENE_EXIT(VALE_PROLOGUE_TO_VALE_KRADENS_COTTAGE_SOUTH,
                ValeKradensCottage,
                VALE_KRADENS_COTTAGE_FROM_VALE_SOUTH),
-    SCENE_EXIT(
-        VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_EAST, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_EAST),
-    SCENE_EXIT(
-        VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_SOUTH, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_SOUTH),
-    SCENE_EXIT(
-        VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_ISAACS_HOUSE, CottageRoomsB, COTTAGE_ROOMS_B_FROM_VALE),
-    SCENE_EXIT(
-        VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_NORTH, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_NORTH),
-    SCENE_EXIT(
-        VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_WEST),
+    SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_EAST,
+               CottageRoomsA,
+               COTTAGE_ROOMS_A_FROM_VALE_EAST),
+    SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_SOUTH,
+               CottageRoomsA,
+               COTTAGE_ROOMS_A_FROM_VALE_SOUTH),
+    SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_ISAACS_HOUSE,
+               CottageRoomsB,
+               COTTAGE_ROOMS_B_FROM_VALE),
+    SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_NORTH,
+               CottageRoomsA,
+               COTTAGE_ROOMS_A_FROM_VALE_NORTH),
+    SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST,
+               CottageRoomsA,
+               COTTAGE_ROOMS_A_FROM_VALE_WEST),
     SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST_BY_WEST_BANK_DOOR,
                CottageRoomsA,
                COTTAGE_ROOMS_A_FROM_VALE_WEST),
@@ -3482,7 +3407,6 @@ Uint32 ValePrologueExits[] = {
     SCENE_EXITS_END,
 };
 
-// clang-format off
 ACTOR_PLACE ValePrologueActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
@@ -3542,115 +3466,85 @@ ACTOR_PLACE ValePrologueBoulderElders[] = {
         100, 0, 375, FACING_NORTH_NORTHEAST, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
-// clang-format on
 
 CUE ValePrologueCues[] = {
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_STEPS_UP_MT_ALEPH, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveNorthwestToValePlaza)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_NORTH_WAY_TO_KRADEN, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToValeKradensCottageNorth)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_SOUTH_WAY_TO_KRADEN, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToValeKradensCottageSouth)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_WAY_TO_THE_PLAZA, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToValePlaza)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_BEHAVIOR_VALE_GARETS_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToCottageRoomsAEast)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_BEHAVIOR_VALE_NORTHWEST_HOUSE_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToCottageRoomsA)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_BEHAVIOR_VALE_ISAACS_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToIsaacsHouse)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_BEHAVIOR_VALE_GRANDPARENTS_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToCottageRoomsANorth)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_BEHAVIOR_VALE_SOUTH_HOUSE_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToCottageRoomsAWest)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_BEHAVIOR_VALE_UNUSED_WRECKED_HOUSE_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueUnusedLeaveToCottageRoomsAWestByWestBankDoor)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_BEHAVIOR_VALE_RIVERSIDE_HOUSE_WEST_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToCottageRoomsBWest)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     METATILE_BEHAVIOR_VALE_RIVERSIDE_HOUSE_EAST_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueLeaveToCottageRoomsBEast)},
-    {CUE_TALK, ACTOR_GARET_CHILD, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueTalkToGaret)},
-    {CUE_TALK, ACTOR_KYLE, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueTalkAboutSavingFelix)},
-    {CUE_TALK, ACTOR_JENNAS_FATHER, CONDITION_ALWAYS, MSGNO(MsgValeHangOnFelixHelpIsOn)},
-    {CUE_TALK, ACTOR_JENNAS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeDontLetGoFelix)},
-    {CUE_TALK, ACTOR_DORA, CONDITION_ALWAYS, MSGNO(MsgValeNoItCantBeKyleIt)},
-    {CUE_TALK, ACTOR_JENNA_CHILD, CONDITION_ALWAYS, MSGNO(MsgValeMomDadFelixPleaseDontLeave)},
-    {CUE_TALK,
-     ACTOR_EXHAUSTED_STRONGMAN, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueStrongmanTriesToGoForHelp)},
-    {CUE_TALK, ACTOR_FIRST_ROCK, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved)},
-    {CUE_TALK, ACTOR_FIRST_ROCK + 1, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved)},
-    {CUE_TALK, ACTOR_FIRST_ROCK + 2, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved)},
-    {CUE_TALK, ACTOR_FIRST_ROCK + 3, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved)},
-    {CUE_TALK, ACTOR_FIRST_ROCK + 4, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved)},
-    {CUE_TALK, ACTOR_FIRST_ROCK + 5, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved)},
-    {CUE_TALK, ACTOR_FIRST_ROCK + 6, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved)},
-    {CUE_TALK, ACTOR_FIRST_ROCK + 7, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_ONTO_BRIDGE, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueStepOntoBridge)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_OFF_BRIDGE, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueStepOffBridge)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_FIRST_ROCK, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueFirstRockFalls)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_SECOND_ROCK, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueSecondRockFalls)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_THIRD_ROCK, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueThirdRockFalls)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_FOURTH_ROCK, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueFourthRockFalls)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_BESIDE_GARET, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueHearGaretStruggling)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_PAST_GARET, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueGaretCallsAfterIsaac)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_UNUSED_GARET_JOINS, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueUnusedGaretJoinsIsaac)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_FOOT_OF_SANCTUM_STEPS, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueWarnAboutMtAleph)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_BOULDER_IN_VIEW, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueWatchBoulderFall)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_FELIX_IN_VIEW, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueWatchAttemptToSaveFelix)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_MIDDLE_OF_BRIDGE, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueBoulderSweepsThemAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_THIRD_MONSTER, FLAG_VALE_STORM_THIRD_MONSTER_FOUGHT,
-     SCRIPT_REF(scValePrologueFightThirdMonster)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VALE_FOURTH_MONSTER, FLAG_VALE_STORM_FOURTH_MONSTER_FOUGHT,
-     SCRIPT_REF(scValePrologueFightFourthMonster)},
-    {EXAMINE_CUE(EXAMINE_SILENT),
-     METATILE_BEHAVIOR_VALE_WRECKED_HOUSE_DOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueSearchBrokenDoor)},
-    {EXAMINE_CUE(EXAMINE_SILENT),
-     METATILE_BEHAVIOR_VALE_GARETS_CHEST, CONDITION_ALWAYS,
-     SCRIPT_REF(scValePrologueSearchValuablesChest)},
-    {CUE_TABLE_END},
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_STEPS_UP_MT_ALEPH, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueLeaveNorthwestToValePlaza) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_NORTH_WAY_TO_KRADEN, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueLeaveToValeKradensCottageNorth) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_SOUTH_WAY_TO_KRADEN, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueLeaveToValeKradensCottageSouth) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_WAY_TO_THE_PLAZA, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueLeaveToValePlaza) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_GARETS_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueEnterGaretsHouse) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_NORTHWEST_HOUSE_DOOR,
+      CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterNorthwestHouse) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_ISAACS_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueEnterIsaacsHouse) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_GRANDPARENTS_DOOR,
+      CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterJennasGrandparentsHouse) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_SOUTH_HOUSE_DOOR,
+      CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterSouthHouse) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_UNUSED_WRECKED_HOUSE_DOOR,
+      CONDITION_ALWAYS, SCRIPT_REF(scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_RIVERSIDE_HOUSE_WEST_DOOR,
+      CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterRiversideHouseByWestDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_RIVERSIDE_HOUSE_EAST_DOOR,
+      CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterRiversideHouseByEastDoor) },
+    { CUE_TALK, ACTOR_GARET_CHILD, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueTalkToGaret) },
+    { CUE_TALK, ACTOR_KYLE, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueTalkAboutSavingFelix) },
+    { CUE_TALK, ACTOR_JENNAS_FATHER, CONDITION_ALWAYS, MSGNO(MsgValeHangOnFelixHelpIsOn) },
+    { CUE_TALK, ACTOR_JENNAS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeDontLetGoFelix) },
+    { CUE_TALK, ACTOR_DORA, CONDITION_ALWAYS, MSGNO(MsgValeNoItCantBeKyleIt) },
+    { CUE_TALK, ACTOR_JENNA_CHILD, CONDITION_ALWAYS, MSGNO(MsgValeMomDadFelixPleaseDontLeave) },
+    { CUE_TALK, ACTOR_EXHAUSTED_STRONGMAN, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueStrongmanTriesToGoForHelp) },
+    { CUE_TALK, ACTOR_FIRST_ROCK, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved) },
+    { CUE_TALK, ACTOR_FIRST_ROCK + 1, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved) },
+    { CUE_TALK, ACTOR_FIRST_ROCK + 2, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved) },
+    { CUE_TALK, ACTOR_FIRST_ROCK + 3, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved) },
+    { CUE_TALK, ACTOR_FIRST_ROCK + 4, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved) },
+    { CUE_TALK, ACTOR_FIRST_ROCK + 5, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved) },
+    { CUE_TALK, ACTOR_FIRST_ROCK + 6, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved) },
+    { CUE_TALK, ACTOR_FIRST_ROCK + 7, CONDITION_ALWAYS, MSGNO(MsgValeRockCannotBeMoved) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_ONTO_BRIDGE, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueStepOntoBridge) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_OFF_BRIDGE, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueStepOffBridge) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_FIRST_ROCK, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueFirstRockFalls) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_SECOND_ROCK, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueSecondRockFalls) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_THIRD_ROCK, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueThirdRockFalls) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_FOURTH_ROCK, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueFourthRockFalls) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_BESIDE_GARET, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueHearGaretStruggling) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_PAST_GARET, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueGaretCallsAfterIsaac) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_UNUSED_GARET_JOINS, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueUnusedGaretJoinsIsaac) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_FOOT_OF_SANCTUM_STEPS, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueWarnAboutMtAleph) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_BOULDER_IN_VIEW, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueWatchBoulderFall) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_FELIX_IN_VIEW, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueWatchAttemptToSaveFelix) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_MIDDLE_OF_BRIDGE, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueBoulderSweepsThemAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_THIRD_MONSTER, FLAG_VALE_STORM_THIRD_MONSTER_FOUGHT,
+      SCRIPT_REF(scValePrologueFightThirdMonster) },
+    { CUE_STEP, METATILE_BEHAVIOR_VALE_FOURTH_MONSTER, FLAG_VALE_STORM_FOURTH_MONSTER_FOUGHT,
+      SCRIPT_REF(scValePrologueFightFourthMonster) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VALE_WRECKED_HOUSE_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueSearchBrokenDoor) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_VALE_GARETS_CHEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scValePrologueSearchValuablesChest) },
+    { CUE_TABLE_END },
 };
+// clang-format on
 
 // The doors' metatile animations: two pictures of a door opening, from the map's metatiles below
 // the village, each shown for two ticks. The four kinds of door are the day map's (vale.c), and
@@ -3658,44 +3552,44 @@ CUE ValePrologueCues[] = {
 
 // The Sanctum's door (scValePrologueUnusedOpenSanctumDoor).
 Uint16 ValePrologueSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door of Isaac's house, and of Garet's and the house by the river.
 Uint16 ValePrologueIsaacsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door of the house of Jenna's grandparents, and two more of the kind.
 Uint16 ValePrologueGrandparentsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(6, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(6, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST goes through.
 Uint16 ValePrologueWestHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(6, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(6, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // Shuts a door of ValePrologueIsaacsDoorOpens's kind, with the shut picture of Isaac's door, after
 // Dora and Jenna come out of the house by the river.
 Uint16 ValePrologueIsaacsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(50, 44, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(50, 44, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // Shuts a door of ValePrologueGrandparentsDoorOpens's kind behind Dora and Jenna as they go into
 // the house by the river.
 Uint16 ValePrologueGrandparentsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(44, 108, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(44, 108, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };

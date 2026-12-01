@@ -6,6 +6,7 @@
 // so a header may include this alone.
 
 // UBFIX gives undefined behaviour its defined form.
+#include "config.h"
 #ifdef UBFIX
 #    define FIX_ACTOR_LOOKUP_PAST_TABLE            1
 #    define FIX_BOREAS_POINTS_OVERRUN              1
@@ -73,9 +74,9 @@
 
 // The fixes, each off unless BUGFIX or UBFIX turns it on above.
 
-// gmAbilityGetDirect sends ability id ABILITY_COUNT, one past the end of the ability table, to row
-// 0 like every other id past the table. The original lets that id through and reads the first bytes
-// of the enemy table, which follows it, as an ability.
+// gmAbilityGetDefinition sends ability id ABILITY_COUNT, one past the end of the ability table, to
+// row 0 like every other id past the table. The original lets that id through and reads the first
+// bytes of the enemy table, which follows it, as an ability.
 #ifndef FIX_ABILITY_ID_BOUND
 #    define FIX_ABILITY_ID_BOUND 0
 #endif
@@ -94,9 +95,9 @@
 #    define FIX_ACTOR_LOOP_ONE_PAST_END 0
 #endif
 
-// In Anemos Inner Sanctum's entrance, the loop that makes the six symbol blocks hop runs six times
-// instead of seven. It no longer reads a seventh actor id from past the end of the six-entry block
-// order and makes that actor hop, with an extra jump sound and wait.
+// In Anemos Inner Sanctum's Dullahan chamber, the loop that makes the six symbol blocks hop runs
+// six times instead of seven. It no longer reads a seventh actor id from past the end of the
+// six-entry block order and makes that actor hop, with an extra jump sound and wait.
 #ifndef FIX_ANEMOS_BLOCK_HOP_OVERRUN
 #    define FIX_ANEMOS_BLOCK_HOP_OVERRUN 0
 #endif
@@ -252,8 +253,8 @@
 #endif
 
 // While a message is kept in the info window, a row move in the Psynergy list clears the
-// kept-message flag instead of FLAG_SCENE_TEMP_FF. Psynergy descriptions then come back on the next
-// row move. In the original they stay away until another screen clears the flag.
+// kept-message flag instead of FLAG_SCENE_TEMP(0xff). Psynergy descriptions then come back on the
+// next row move. In the original they stay away until another screen clears the flag.
 #ifndef FIX_KEPT_MESSAGE_FLAG_CLEAR
 #    define FIX_KEPT_MESSAGE_FLAG_CLEAR 0
 #endif
@@ -437,8 +438,8 @@
 #    define FIX_STRING_BUFFER_LEAK 0
 #endif
 
-// syTaskSort's bubble sort runs its last pass (down to pass > 0, not > 1), so the tasks in slots 0
-// and 1 also end in priority order, highest first.
+// sySortEvents's bubble sort runs its last pass (down to pass > 0, not > 1), so the events in slots
+// 0 and 1 also end in priority order, highest first.
 #ifndef FIX_TASK_SORT_LAST_PASS
 #    define FIX_TASK_SORT_LAST_PASS 0
 #endif

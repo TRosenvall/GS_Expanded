@@ -11,17 +11,14 @@
 
 // The two kinds of target strike (TargetStrikeStyles).
 #define STRIKE_KIND_SLASH      0 // sideways slashes
-// rows of fangs above and below that close on it
-#define STRIKE_KIND_BITE       1
+#define STRIKE_KIND_BITE       1 // rows of fangs above and below that close on it
 
-// A target strike style's extras. each hit raises smoke puffs from the target's feet
-#define STRIKE_SMOKE           1
-// motes fly out of the target and back into the user
-#define STRIKE_ABSORB          2
-#define STRIKE_GLINTS          4 // glints sparkle around the target
-#define STRIKE_SPARKS          8 // each hit scatters sparks
-// one heavy hit: a big shake and the target recoils
-#define STRIKE_HEAVY           16
+// A target strike style's extras, the bits of its TARGET_STRIKE_FLAGS.
+#define STRIKE_SMOKE           0x01 // each hit raises smoke puffs from the target's feet
+#define STRIKE_ABSORB          0x02 // motes fly out of the target and back into the user
+#define STRIKE_GLINTS          0x04 // glints sparkle around the target
+#define STRIKE_SPARKS          0x08 // each hit scatters sparks
+#define STRIKE_HEAVY           0x10 // one heavy hit: a big shake and the target recoils
 
 // The palettes a target strike's background takes (TARGET_STRIKE_COLOR).
 #define STRIKE_COLOR_BLUE      0 // BlueBeamSheet's
@@ -150,9 +147,8 @@ extern Uint8  DjinnBeamsHeadHeights[];
 // Each lobbed shells mode's style (LOBBED_SHELLS_MODE, battle_effect_lobbed_shells.c).
 enum
 {
-    // nonzero: the shells burst into shards, not smoke
-    LOBBED_SHELLS_STYLE_SHATTER,
-    LOBBED_SHELLS_STYLE_UNUSED // 0 in every row; nothing reads it
+    LOBBED_SHELLS_STYLE_SHATTER, // nonzero: the shells burst into shards, not smoke
+    LOBBED_SHELLS_STYLE_UNUSED   // 0 in every row; nothing reads it
 };
 
 extern Sint8   LobbedShellsStyles[][2];
@@ -200,7 +196,7 @@ extern Uint8  NereidColumns[][2];
 // A falling drop's gravity in 16.16 pixels a tick each tick, by drop index & 3.
 extern Sint32 NereidGravity[];
 
-// Each Froth variant: its motes and ticks.
+// Each Froth variant: its bubbles and ticks.
 enum
 {
     FROTH_BUBBLE_COUNT, // bubbles, at most 30 (battle_effect_vortices.c)
@@ -268,9 +264,10 @@ enum
 // their callers set before the run.
 enum
 {
-    SPARK_GROUPS_SEVERE_BLOW = 3, // 340 sparks and a flash: Severe Blow's
-    // impact and btEffectRunUnusedSevereBlowLeap
-    SPARK_GROUPS_THRASH // 32 sparks: Thrash
+    // 340 sparks and a flash: Severe Blow's impact and btEffectRunUnusedSevereBlowLeap.
+    SPARK_GROUPS_SEVERE_BLOW = 3,
+    // 32 sparks: Thrash.
+    SPARK_GROUPS_THRASH
 };
 
 extern Uint16 SparkGroupsShapes[][5];
@@ -394,9 +391,9 @@ extern Uint8     GrowthPuffHeights[];
 extern Uint16    GrowthPuffPictures[];
 // Each of Vine's roots, across from the middle of the targets.
 extern Sint8     VineColumnOffsets[];
-// A thorn's kind in ThornKinds.
-#define THORN_MIRRORED 1 // drawn mirrored across
-#define THORN_SMALL    2 // 32 pixels wide, not 48
+// The bits of a thorn's kind in ThornKinds.
+#define THORN_MIRRORED 0x01 // drawn mirrored across
+#define THORN_SMALL    0x02 // 32 pixels wide, not 48
 // Thorn: each thorn's kind and root, the thorns by variant, and the seven pictures of a puff of
 // dust.
 extern Uint8  ThornKinds[];
@@ -411,15 +408,13 @@ extern Uint8  BoltCounts[][4];
 extern Uint8  BoltGlintFlips[];
 extern Uint8  BoltGlintModes[];
 
-// The volley's three comet sheets: Slash, Wind Slash and Sonic
-
-// Slash fire the one their variant picks.
+// The volley's three comet sheets: Slash, Wind Slash and Sonic Slash fire the one their variant
+// picks.
 typedef enum PROJECTILE_VOLLEY_COMET
 {
-    PROJECTILE_VOLLEY_COMET_A, // SlashCometSheet, Slash's
-    PROJECTILE_VOLLEY_COMET_B, // WindSlashCometSheet, Wind Slash's
-    // SonicSlashCometSheet, Sonic Slash's and Cutting Edge's
-    PROJECTILE_VOLLEY_COMET_C
+    PROJECTILE_VOLLEY_COMET_SLASH,      // SlashCometSheet, Slash's
+    PROJECTILE_VOLLEY_COMET_WIND_SLASH, // WindSlashCometSheet, Wind Slash's
+    PROJECTILE_VOLLEY_COMET_SONIC_SLASH // SonicSlashCometSheet, Sonic Slash's and Cutting Edge's
 } PROJECTILE_VOLLEY_COMET;
 
 // Each comet's picture height.
@@ -429,20 +424,18 @@ extern Uint8 ProjectileVolleyCometHeights[];
 // it; the casting impacts fire two of them.
 typedef enum PROJECTILE_VOLLEY_MODE
 {
-    PROJECTILE_VOLLEY_SLASH,        // comets, picked by the variant
-    PROJECTILE_VOLLEY_SHURIKEN,     // spinning shurikens
-    PROJECTILE_VOLLEY_CRAZY_VOICE,  // bouncing pellets
-    PROJECTILE_VOLLEY_WING_FLUTTER, // yellow sparks
-    PROJECTILE_VOLLEY_WING_BEAT,    // small yellow sparks
-    PROJECTILE_VOLLEY_CUTTING_EDGE, // one large comet in ice colours
-    PROJECTILE_VOLLEY_HEAT_WAVE,    // fireballs trailing embers
-    PROJECTILE_VOLLEY_SLEET,        // ice chips falling from high above
-    // comets, after CASTING_IMPACT_UNUSED_COMETS
-    PROJECTILE_VOLLEY_IMPACT_COMETS,
-    // scattered ice chips; also after CASTING_IMPACT_UNUSED_ICE_CHIPS
-    PROJECTILE_VOLLEY_BLIZZARD,
-    PROJECTILE_VOLLEY_ICE_BLESSING, // ice chips streaming one a tick
-    PROJECTILE_VOLLEY_WING_STROKE   // large yellow sparks, spread up and down
+    PROJECTILE_VOLLEY_SLASH,         // comets, picked by the variant
+    PROJECTILE_VOLLEY_SHURIKEN,      // spinning shurikens
+    PROJECTILE_VOLLEY_CRAZY_VOICE,   // bouncing pellets
+    PROJECTILE_VOLLEY_WING_FLUTTER,  // yellow sparks
+    PROJECTILE_VOLLEY_WING_BEAT,     // small yellow sparks
+    PROJECTILE_VOLLEY_CUTTING_EDGE,  // one large comet in ice colours
+    PROJECTILE_VOLLEY_HEAT_WAVE,     // fireballs trailing embers
+    PROJECTILE_VOLLEY_SLEET,         // ice chips falling from high above
+    PROJECTILE_VOLLEY_IMPACT_COMETS, // comets, after CASTING_IMPACT_UNUSED_COMETS
+    PROJECTILE_VOLLEY_BLIZZARD,      // scattered ice chips; also CASTING_IMPACT_UNUSED_ICE_CHIPS
+    PROJECTILE_VOLLEY_ICE_BLESSING,  // ice chips streaming one a tick
+    PROJECTILE_VOLLEY_WING_STROKE    // large yellow sparks, spread up and down
 } PROJECTILE_VOLLEY_MODE;
 
 // Each projectile volley mode by its columns, the seven pictures of the hit flash (size, step, rise
@@ -509,9 +502,8 @@ typedef enum FLURRY_MODE
 // A flurry's arcs, its FLURRY_ARC_SHEET.
 typedef enum FLURRY_ARC
 {
-    // blue arc A, with a wave for the third and fourth of every four strikes
-    FLURRY_ARCS_AND_WAVES,
-    FLURRY_ARCS // blue arc B for every strike
+    FLURRY_ARCS_AND_WAVES, // blue arc A, with a wave for the third and fourth of every four strikes
+    FLURRY_ARCS            // blue arc B for every strike
 } FLURRY_ARC;
 
 // Whose palette a flurry takes, its FLURRY_PALETTE.
@@ -580,9 +572,10 @@ extern Uint8  RagnarokFlashPictures[];
 // Titan Blade's fading flash pictures and its dust's gravity.
 extern Uint8  TitanBladeFlashPictures[];
 extern Sint32 TitanBladeDustGravity[];
-// Judgment: its burst's seven quarter pictures, and the six shards thrown from it.
+// Judgment: its burst's seven quarter pictures (height and offset), and the six shards thrown from
+// it.
 extern Uint8  JudgmentBurstHeights[];
-extern Uint16 JudgmentShieldSprites[];
+extern Uint16 JudgmentBurstPictures[];
 extern Uint16 JudgmentShardPictures[];
 extern Uint8  JudgmentShardWidths[];
 extern Uint8  JudgmentShardHeights[];

@@ -7,9 +7,10 @@
 #define MOTE_MEDIUM        2
 #define MOTE_SMALL         4
 
-// Unused: nothing calls fdGroundParticlesStartStub. The Broken Seal's rain, kept whole where this
-// game has its own fdWeatherStartRain: 64 sprites placed at the leader's position on the terrain,
-// their tiles decoded into VRAM, the blend set, and fdGroundParticlesUpdate scheduled to move them.
+// Unused: nothing calls it, nor its stub call in engine_stubs.s. The Broken Seal's rain, kept whole
+// where this game has its own fdWeatherStartRain: 64 sprites placed at the leader's position on the
+// terrain, their tiles decoded into VRAM, the blend set, and fdGroundParticlesUpdate scheduled to
+// move them.
 void fdGroundParticlesStart(void)
 {
     WEATHER_STATE    *state;
@@ -47,9 +48,9 @@ void fdGroundParticlesStart(void)
         particle->timer = (i & (RAIN_SPLASH_FRAMES - 1)) + 1;
         particle++;
     }
-    syIOWrite16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(8, 16), &REG_BLDALPHA);
-    syIOWrite16(0, &REG_BLDY);
+    IO_WRITE16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(8, 16), &REG_BLDALPHA);
+    IO_WRITE16(0, &REG_BLDY);
     sySetEvent(fdGroundParticlesUpdate, EVENT_PASS_TICK);
 }
 
@@ -167,8 +168,8 @@ void fdMotesUpdate(void)
 
         if (--mote->timer != GROUND_PARTICLE_FREED)
         {
-            Sint32 cameraX = syMapStateView(map)[0];
-            Sint32 cameraZ = syMapStateView(map)[1];
+            Sint32 cameraX = fdMapStateView(map)[0];
+            Sint32 cameraZ = fdMapStateView(map)[1];
             Sint16 age     = mote->timer;
             Uint32 firstJitterDraw;
             Uint32 secondJitterDraw;

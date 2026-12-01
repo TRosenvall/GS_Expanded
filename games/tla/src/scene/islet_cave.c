@@ -20,7 +20,7 @@
 #include "graphics/palette_buffers.h"
 #include "macros.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "field/field_sprite.h"
 #include "game/game.h"
@@ -28,7 +28,7 @@
 
 void                              scTeleportArriveWhirling(void);
 
-Sint32                            syListCountEntries(Uint16 *list);
+Sint32                            scListCountEntries(Uint16 *list);
 void                              fdPaletteCycleFade(void);
 void                              scIsletCavePlaceLogs(void);
 void                              scIsletCaveFightMeld(void);
@@ -113,7 +113,7 @@ enum
 
 // Set once Tremor has shaken Serac out of the winged statue, or on entering once he is caught or
 // has run off to hide: the statue then stays still.
-#define FLAG_SERAC_REVEALED    FLAG_SCENE_TEMP_30
+#define FLAG_SERAC_REVEALED    FLAG_SCENE_TEMP(0x30)
 
 // Where the battle with the Sentinel puts the party back in its room: the spot it stood on.
 enum
@@ -254,7 +254,6 @@ void scIsletCaveFinishTeleport(void)
     {                                                                                              \
         scTeleportStartShimmer();                                                                  \
         fdTeleportPlaySparks();                                                                    \
-                                                                                                   \
         MainRoutineStateWork.teleportState = TELEPORT_CHOSEN;                                      \
         fdScriptWait(40);                                                                          \
         fdActorSetHorizontalPosWithTerrain(                                                        \
@@ -320,7 +319,7 @@ void scIsletCaveDarkenPalette(Sint32 scale)
     } while (i < count);
 }
 
-extern MAP_GRID_METATILE_ANIMATION IsletCaveDoors[];
+extern MAP_EDIT IsletCaveDoors[];
 
 // The last of the actor ids the scene's placed actors take.
 #define LAST_PLACED_ACTOR 63
@@ -378,7 +377,7 @@ Sint32        scInit(void)
 {
     Sint32 dim;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 9);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdEffectStartBlankOverlay(0);
     if (MainRoutineStateWork.next == SCENE_ISLET_CAVE_HALLS)
     {
@@ -468,13 +467,13 @@ enum
 // east side.
 enum
 {
-    FLAG_ISLET_CAVE_FIRST_LOG_MOVED   = FLAG_SCENE_TEMP_80,
-    FLAG_ISLET_CAVE_SECOND_LOG_MOVED  = FLAG_SCENE_TEMP_81,
-    FLAG_ISLET_CAVE_THIRD_LOG_MOVED   = FLAG_SCENE_TEMP_82,
-    FLAG_ISLET_CAVE_FOURTH_LOG_MOVED  = FLAG_SCENE_TEMP_83,
-    FLAG_ISLET_CAVE_FIFTH_LOG_MOVED   = FLAG_SCENE_TEMP_84,
-    FLAG_ISLET_CAVE_SIXTH_LOG_MOVED   = FLAG_SCENE_TEMP_85,
-    FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED = FLAG_SCENE_TEMP_86
+    FLAG_ISLET_CAVE_FIRST_LOG_MOVED   = FLAG_SCENE_TEMP(0x80),
+    FLAG_ISLET_CAVE_SECOND_LOG_MOVED  = FLAG_SCENE_TEMP(0x81),
+    FLAG_ISLET_CAVE_THIRD_LOG_MOVED   = FLAG_SCENE_TEMP(0x82),
+    FLAG_ISLET_CAVE_FOURTH_LOG_MOVED  = FLAG_SCENE_TEMP(0x83),
+    FLAG_ISLET_CAVE_FIFTH_LOG_MOVED   = FLAG_SCENE_TEMP(0x84),
+    FLAG_ISLET_CAVE_SIXTH_LOG_MOVED   = FLAG_SCENE_TEMP(0x85),
+    FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED = FLAG_SCENE_TEMP(0x86)
 };
 
 // Places a log lying west to east, three metatiles wide: at (x, z) if its flag says it is at the
@@ -595,50 +594,38 @@ void scIsletCavePlaceLogs(void)
                                 FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED);
 }
 
-// Stepping onto the first log, between the Teleport circle's island and the west shore of the west
-// hall, plays the log's dip under Felix's step.
+// Stepping onto a log plays its dip under Felix's step (scIsletCaveSettleLog): one routine for each
+// of the seven, for the halls' cues.
 void scIsletCaveSettleFirstLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FIRST_LOG);
 }
 
-// Stepping onto the second log, at the north of the west hall's lake, plays the log's dip under
-// Felix's step.
 void scIsletCaveSettleSecondLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SECOND_LOG);
 }
 
-// Stepping onto the third log, at the north end of the east hall's channel, plays the log's dip
-// under Felix's step.
 void scIsletCaveSettleThirdLog(void)
 {
     scIsletCaveSettleLog(ACTOR_THIRD_LOG);
 }
 
-// Stepping onto the fourth log, at the north end of the east hall's channel, plays the log's dip
-// under Felix's step.
 void scIsletCaveSettleFourthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FOURTH_LOG);
 }
 
-// Stepping onto the fifth log, halfway down the east hall's channel, plays the log's dip under
-// Felix's step.
 void scIsletCaveSettleFifthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FIFTH_LOG);
 }
 
-// Stepping onto the sixth log, halfway down the east hall's channel, plays the log's dip under
-// Felix's step.
 void scIsletCaveSettleSixthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SIXTH_LOG);
 }
 
-// Stepping onto the seventh log, which lies across the east hall's channel, plays the log's dip
-// under Felix's step.
 void scIsletCaveSettleSeventhLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SEVENTH_LOG);
@@ -690,7 +677,6 @@ void scIsletCaveRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
     {                                                                                              \
         Sint32 fromX = fdActorGetById(logId)->x.fixed;                                             \
         Sint32 fromZ = fdActorGetById(logId)->z.fixed;                                             \
-                                                                                                   \
         scIsletCaveRideLog(logId, dx, 0);                                                          \
         sySynch(2);                                                                                \
         fdMapCopyMetatileAttributeRect(FIELD_METATILE(fromX),                                      \
@@ -716,8 +702,11 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFirstLogEast,
 // Walking west from the Teleport circle's island onto the first log (metatiles (10, 30) to (10,
 // 32)) floats it two metatiles west with Felix aboard, across to the west shore and the Turtle
 // Boots chest.
-DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(
-    IsletCaveRideFirstLogWest, ACTOR_FIRST_LOG, -32, syGameFlagSet, FLAG_ISLET_CAVE_FIRST_LOG_MOVED)
+DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFirstLogWest,
+                                  ACTOR_FIRST_LOG,
+                                  -32,
+                                  syGameFlagSet,
+                                  FLAG_ISLET_CAVE_FIRST_LOG_MOVED)
 
 // Walking east from the little ledge of the Rusty Staff chest, at the west of the west hall's lake,
 // onto the second log (metatiles (8, 13) to (8, 15)) floats it 13 metatiles east with Felix aboard,
@@ -774,7 +763,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideThirdLogEast,
 // Walking west from the east hall's narrow east bank onto the third log (metatiles (53, 8) to (53,
 // 10)) floats it five metatiles west with Felix aboard, back to the ledge at the channel's
 // north-west.
-DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(IsletCaveRideThirdLogWest,
+DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideThirdLogWest,
                                   ACTOR_THIRD_LOG,
                                   -80,
                                   syGameFlagClear,
@@ -894,7 +883,7 @@ void scIsletCaveSentinelAwaits(void)
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 1);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(60);
-    syScriptMessageShowCentered((Sint32)MsgSummonGuardianOfWind, 0, 2);
+    scScriptMessageShowCentered((Sint32)MsgSummonGuardianOfWind, 0, 2);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(60);
@@ -905,7 +894,7 @@ void scIsletCaveSentinelAwaits(void)
             ACTOR_SENTINEL, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdScriptWait(20);
-    syFieldScriptSetAfterBattleDestination(SCENE_ISLET_CAVE_SENTINEL,
+    scFieldScriptSetAfterBattleDestination(SCENE_ISLET_CAVE_SENTINEL,
                                            ENTRANCE_AFTER_SENTINEL_BATTLE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_HIDDEN_BOSSES, HIDDEN_BOSS_SENTINEL);
@@ -920,14 +909,14 @@ void scIsletCaveTremorRevealsSerac(void)
 {
     if (!fdScriptGetFlag(FLAG_SERAC_REVEALED))
     {
-        ACTOR *actor = fdActorGetById(ACTOR_SERAC);
-        ACTOR *owner = fdActorGetById(MainRoutineStateWork.leaderActorId);
+        ACTOR *actor  = fdActorGetById(ACTOR_SERAC);
+        ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
         fdScriptSetFlag(FLAG_SERAC_REVEALED);
         fdActorSetPos(ACTOR_SERAC, 296, 160);
         actor->speedLimit = toFIXED(3) / 2;
         actor->velocityY  = toFIXED(15);
-        fdActorMoveToAndWait(ACTOR_SERAC, 344, FIELD_HALF_METATILE(owner->z.fixed) * 8 + 24);
+        fdActorMoveToAndWait(ACTOR_SERAC, 344, FIELD_HALF_METATILE(leader->z.fixed) * 8 + 24);
         fdActorStop(ACTOR_WINGED_STATUE);
         actor->speedLimit = toFIXED(1);
         fdActorTurnToFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_SERAC, 0);
@@ -965,18 +954,21 @@ Sint32 IsletCaveTremorTargetScript[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(IsletCaveHalls),
-    SCENE_EXIT_UNLESS(ISLET_CAVE_HALLS_TO_SEA_OF_TIME_ISLET, SeaOfTimeIslet, SEA_OF_TIME_ISLET_FROM_ISLET_CAVE_HALLS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ISLET_CAVE_HALLS_TO_SEA_OF_TIME_ISLET, SeaOfTimeIslet,
+                      SEA_OF_TIME_ISLET_FROM_ISLET_CAVE_HALLS, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, IsletCaveHalls, 3, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, IsletCaveHalls, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(4, IsletCaveHalls, 5, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(5, IsletCaveHalls, 4, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(6, IsletCaveHalls, 7, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(7, IsletCaveHalls, 6, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ISLET_CAVE_HALLS_TO_ISLET_CAVE_CORRIDORS, IsletCaveCorridors, ISLET_CAVE_CORRIDORS_FROM_ISLET_CAVE_HALLS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ISLET_CAVE_HALLS_TO_ISLET_CAVE_CORRIDORS, IsletCaveCorridors,
+                      ISLET_CAVE_CORRIDORS_FROM_ISLET_CAVE_HALLS, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(9, IsletCaveHalls, 10, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(10, IsletCaveHalls, 9, EXIT_FLAG_NONE),
     SCENE_EXITS(IsletCaveCorridors),
-    SCENE_EXIT_UNLESS(ISLET_CAVE_CORRIDORS_TO_ISLET_CAVE_HALLS, IsletCaveHalls, ISLET_CAVE_HALLS_FROM_ISLET_CAVE_CORRIDORS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ISLET_CAVE_CORRIDORS_TO_ISLET_CAVE_HALLS, IsletCaveHalls,
+                      ISLET_CAVE_HALLS_FROM_ISLET_CAVE_CORRIDORS, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, IsletCaveCorridors, 3, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, IsletCaveCorridors, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(4, IsletCaveCorridors, 5, EXIT_FLAG_NONE),
@@ -985,42 +977,71 @@ Uint32 SceneExits[] = {
     SCENE_EXIT_UNLESS(7, IsletCaveCorridors, 6, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(8, IsletCaveCorridors, 9, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(9, IsletCaveCorridors, 8, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ISLET_CAVE_CORRIDORS_TO_ISLET_CAVE_SENTINEL, IsletCaveSentinel, ISLET_CAVE_SENTINEL_FROM_ISLET_CAVE_CORRIDORS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ISLET_CAVE_CORRIDORS_TO_ISLET_CAVE_SENTINEL, IsletCaveSentinel,
+                      ISLET_CAVE_SENTINEL_FROM_ISLET_CAVE_CORRIDORS, EXIT_FLAG_NONE),
     SCENE_EXITS(IsletCaveSentinel),
-    SCENE_EXIT_UNLESS(ISLET_CAVE_SENTINEL_TO_ISLET_CAVE_CORRIDORS, IsletCaveCorridors, ISLET_CAVE_CORRIDORS_FROM_ISLET_CAVE_SENTINEL, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ISLET_CAVE_SENTINEL_TO_ISLET_CAVE_CORRIDORS, IsletCaveCorridors,
+                      ISLET_CAVE_CORRIDORS_FROM_ISLET_CAVE_SENTINEL, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
 ACTOR_PLACE IsletCaveSentinelRoomPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_SENTINEL, FLAG_SENTINEL_DEFEATED, (Sint32)IsletCaveSentinelScript, 184, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 152, 0, 144, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 216, 0, 144, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 136, 0, 176, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 232, 0, 176, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 152, 0, 224, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 216, 0, 224, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 136, 0, 256, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 232, 0, 256, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 136, 0, 304, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript, 232, 0, 304, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_SENTINEL, FLAG_SENTINEL_DEFEATED, (Sint32)IsletCaveSentinelScript,
+        184, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        152, 0, 144, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        216, 0, 144, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        136, 0, 176, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        232, 0, 176, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        152, 0, 224, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        216, 0, 224, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        136, 0, 256, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        232, 0, 256, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        136, 0, 304, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
+        232, 0, 304, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE IsletCaveHallsPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 168, 0, 504, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 344, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 776, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 872, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 776, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 872, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 824, 0, 472, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_MELD), MOVEMENT_TYPE_STAND, 824, 0, 88, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS,
+        MOVEMENT_TYPE_CLEAR_COLLISION,
+        168, 0, 504, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS,
+        MOVEMENT_TYPE_CLEAR_COLLISION,
+        344, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS,
+        MOVEMENT_TYPE_CLEAR_COLLISION,
+        776, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS,
+        MOVEMENT_TYPE_CLEAR_COLLISION,
+        872, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS,
+        MOVEMENT_TYPE_CLEAR_COLLISION,
+        776, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS,
+        MOVEMENT_TYPE_CLEAR_COLLISION,
+        872, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+        824, 0, 472, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_MELD), MOVEMENT_TYPE_STAND,
+        824, 0, 88, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE IsletCaveCorridorsPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_SERAC), MOVEMENT_TYPE_STAND, 336, 0, 184, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        296, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_SERAC), MOVEMENT_TYPE_STAND,
+        336, 0, 184, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
@@ -1033,30 +1054,55 @@ CUE IsletCaveHallsCues[] = {
     {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
     {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFirstLogEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS, SCRIPT_REF(IsletCaveRideFirstLogWest)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_SECOND_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSecondLogEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_SECOND_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSecondLogWest)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideThirdLogEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS, SCRIPT_REF(IsletCaveRideThirdLogWest)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FOURTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFourthLogEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FOURTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFourthLogWest)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FIFTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFifthLogEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FIFTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFifthLogWest)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_SIXTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSixthLogEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_SIXTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSixthLogWest)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_ISLET_CAVE_SEVENTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSeventhLogNorth)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_ISLET_CAVE_SEVENTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSeventhLogSouth)},
-    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveSettleFirstLog)},
-    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_SECOND_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveSettleSecondLog)},
-    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveSettleThirdLog)},
-    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_FOURTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveSettleFourthLog)},
-    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_FIFTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveSettleFifthLog)},
-    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_SIXTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveSettleSixthLog)},
-    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_SEVENTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveSettleSeventhLog)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideFirstLogEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideFirstLogWest)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_SECOND_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideSecondLogEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_SECOND_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideSecondLogWest)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideThirdLogEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideThirdLogWest)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FOURTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideFourthLogEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FOURTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideFourthLogWest)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FIFTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideFifthLogEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FIFTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideFifthLogWest)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_SIXTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideSixthLogEast)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_SIXTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveRideSixthLogWest)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_ISLET_CAVE_SEVENTH_LOG,
+     CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSeventhLogNorth)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_ISLET_CAVE_SEVENTH_LOG,
+     CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSeventhLogSouth)},
+    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveSettleFirstLog)},
+    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_SECOND_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveSettleSecondLog)},
+    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveSettleThirdLog)},
+    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_FOURTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveSettleFourthLog)},
+    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_FIFTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveSettleFifthLog)},
+    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_SIXTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveSettleSixthLog)},
+    {CUE_STEP, METATILE_BEHAVIOR_ISLET_CAVE_SEVENTH_LOG, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveSettleSeventhLog)},
     {CUE_TALK, ACTOR_MELD, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveFightMeld)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_TELEPORT, PSYNERGY_PHASE_AFTER_CAST), METATILE_BEHAVIOR_ISLAND_CIRCLE, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveTeleportToNorthCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_TELEPORT, PSYNERGY_PHASE_AFTER_CAST), METATILE_BEHAVIOR_NORTH_CIRCLE, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveTeleportToIslandCircle)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_TELEPORT, PSYNERGY_PHASE_AFTER_CAST),
+     METATILE_BEHAVIOR_ISLAND_CIRCLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveTeleportToNorthCircle)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_TELEPORT, PSYNERGY_PHASE_AFTER_CAST),
+     METATILE_BEHAVIOR_NORTH_CIRCLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveTeleportToIslandCircle)},
     {CUE_TABLE_END},
 };
 
@@ -1066,23 +1112,30 @@ CUE IsletCaveCorridorsCues[] = {
     {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
     {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_FIRST_CORRIDOR_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_SECOND_CORRIDOR_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_THIRD_CORRIDOR_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_FOURTH_CORRIDOR_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_FIFTH_CORRIDOR_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
-    {PSYNERGY_ON_ACTOR(ABILITY_TREMOR), ACTOR_WINGED_STATUE, FLAG_SERAC_REVEALED, SCRIPT_REF(scIsletCaveTremorRevealsSerac)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_FIRST_CORRIDOR_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_SECOND_CORRIDOR_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_THIRD_CORRIDOR_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_FOURTH_CORRIDOR_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_FIFTH_CORRIDOR_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scIsletCaveOpenDoorAndEnter)},
+    {PSYNERGY_ON_ACTOR(ABILITY_TREMOR), ACTOR_WINGED_STATUE, FLAG_SERAC_REVEALED,
+     SCRIPT_REF(scIsletCaveTremorRevealsSerac)},
     {CUE_TALK, ACTOR_SERAC, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveFightSerac)},
     {CUE_TABLE_END},
 };
 
 CUE IsletCaveSentinelRoomCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_STEP, METATILE_BEHAVIOR_BEFORE_SENTINEL, FLAG_SENTINEL_DEFEATED, SCRIPT_REF(scIsletCaveSentinelAwaits)},
+    {CUE_STEP, METATILE_BEHAVIOR_BEFORE_SENTINEL, FLAG_SENTINEL_DEFEATED,
+     SCRIPT_REF(scIsletCaveSentinelAwaits)},
     {CUE_TABLE_END},
 };
 
-// A grey stone door sliding open, as MAPGRID_ANIMATION_STEP rows: two steps of two ticks.
+// A grey stone door sliding open, as MAP_EDIT_STEP_ROW rows: two steps of two ticks.
 Sint16 IsletCaveDoorFrames[] = {
     72, 4, 2, 2, 2, 73, 4, 2,
     2, 2, -1, 0,
@@ -1090,8 +1143,10 @@ Sint16 IsletCaveDoorFrames[] = {
 // clang-format on
 
 // The five corridors' doors, a row for each exit from the first: the opening and the metatile it
-// plays at.
-MAP_GRID_METATILE_ANIMATION IsletCaveDoors[] = {
+// plays at. The doors are drawn on map layer 1, whose cells begin at the map's column 64: the first
+// door, which Felix walks into at metatile (8, 6), is drawn at the map's (72, 4), its layer's (8,
+// 4).
+MAP_EDIT IsletCaveDoors[] = {
     {IsletCaveDoorFrames, 72,  4},
     {IsletCaveDoorFrames, 84,  4},
     {IsletCaveDoorFrames, 96,  4},

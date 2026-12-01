@@ -10,7 +10,15 @@ extern const SCALE JudgmentUnitScale;
 // fall.
 #define JUDGMENT_BEAM_TICK                144
 #define JUDGMENT_CRASH_LEVEL              42
-#define JUDGMENT_FORMATION_OBJECTS        16 // sprites in the formation, 4x4
+// The gathering's turns: Judgment swings its shield round as the battle background darkens, then
+// holds it forward; the motes start to circle in, the knight brightens, and the glow swells.
+#define JUDGMENT_SHIELD_SWING_TICK        72
+#define JUDGMENT_SHIELD_FORWARD_TICK      76
+#define JUDGMENT_MOTES_TICK               80
+#define JUDGMENT_BRIGHTEN_TICK            108
+#define JUDGMENT_GLOW_TICK                116
+// Sprites in the formation, 4x4.
+#define JUDGMENT_FORMATION_OBJECTS        16
 #define JUDGMENT_FORMATION_COLUMNS        4
 #define JUDGMENT_FORMATION_SPRITE_SIZE    32
 // The formation's last pose, its lion shield held before it (WingedKnightCTiles), draws
@@ -18,7 +26,8 @@ extern const SCALE JudgmentUnitScale;
 // says empty.
 #define JUDGMENT_SHIELD_FORWARD_OBJECTS   13
 #define JUDGMENT_SHIELD_FORWARD_EMPTY(i)  ((i) == 8 || (i) == 12 || (i) == 15)
-#define JUDGMENT_DEBRIS_OBJECTS           16 // debris sprites of the sweep
+// Debris sprites of the sweep.
+#define JUDGMENT_DEBRIS_OBJECTS           16
 
 // Where the motes gather on the canvas, at Judgment's shield: the glow, its shards and the falling
 // beams are drawn about it.
@@ -83,6 +92,7 @@ extern const SCALE JudgmentUnitScale;
 #define JUDGMENT_SWEEP_BEACH             150
 #define JUDGMENT_SWEEP_FOREST            214
 #define JUDGMENT_SWEEP_RETURN            280
+#define JUDGMENT_SKIP_DELAY              5
 #define JUDGMENT_WAVE_SIZE               120
 // The level the wave's rings are drawn at.
 #define JUDGMENT_RING_LEVEL              20
@@ -97,6 +107,52 @@ extern const SCALE JudgmentUnitScale;
 // Where the blast and its debris sweep back in from as the battle returns, beyond the screen's
 // right edge.
 #define JUDGMENT_RETURN_BLAST_X          (DISPLAY_WIDTH + 32)
+
+// The explosion, on the sweep's clock. The flare lands at (JUDGMENT_FLARE_X, JUDGMENT_FLARE_LAND_Y)
+// and flashes there twice: the small flash, then from JUDGMENT_FLASH_LARGE_TICK the large one, as
+// a sound plays and the background's colours are inverted, then from JUDGMENT_FLASH_GLOWS_TICK
+// four glows close in on it until JUDGMENT_FLASH_GLOWS_END. The canvas flashes white at
+// JUDGMENT_FLASH_WHITE_TICK, and at JUDGMENT_FLASH_RESTORE_TICK the background's colours come back
+// darker. From JUDGMENT_FLASH_RING_TICK a ring of light spreads for JUDGMENT_FLASH_RING_TICKS. The
+// second flash starts at JUDGMENT_SECOND_FLASH_TICK, its large flash at JUDGMENT_SECOND_LARGE_TICK
+// and its glows, which spread out, at JUDGMENT_SECOND_GLOWS_TICK; at JUDGMENT_WAVE_TICK the wave's
+// rings and a fan of bursts spread from the aerial view's rings' centre.
+#define JUDGMENT_FLARE_LAND_Y            60
+#define JUDGMENT_FLASH_LARGE_TICK        66
+#define JUDGMENT_FLASH_GLOWS_TICK        68
+#define JUDGMENT_FLASH_WHITE_TICK        69
+#define JUDGMENT_FLASH_RESTORE_TICK      70
+#define JUDGMENT_FLASH_RING_TICK         72
+#define JUDGMENT_FLASH_RING_TICKS        16
+#define JUDGMENT_FLASH_GLOWS_END         76
+#define JUDGMENT_SECOND_FLASH_TICK       78
+#define JUDGMENT_SECOND_LARGE_TICK       80
+#define JUDGMENT_SECOND_GLOWS_TICK       82
+#define JUDGMENT_WAVE_TICK               86
+// The flashes' places, each centred on the flare's landing point, the small one a pixel high.
+#define JUDGMENT_FLASH_LEFT(name)        (JUDGMENT_FLARE_X - name##_WIDTH / 2)
+#define JUDGMENT_FLASH_TOP(name)         (JUDGMENT_FLARE_LAND_Y - name##_HEIGHT / 2)
+#define JUDGMENT_FLASH_SMALL_X           JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_SMALL)
+#define JUDGMENT_FLASH_SMALL_Y           (JUDGMENT_FLASH_TOP(JUDGMENT_SHEET_FLASH_SMALL) - 1)
+#define JUDGMENT_FLASH_LARGE_X           JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_LARGE)
+#define JUDGMENT_FLASH_LARGE_Y           JUDGMENT_FLASH_TOP(JUDGMENT_SHEET_FLASH_LARGE)
+#define JUDGMENT_FLASH_GLOW_X            JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_GLOW)
+#define JUDGMENT_FLASH_GLOW_Y            JUDGMENT_FLASH_TOP(JUDGMENT_SHEET_FLASH_GLOW)
+// The sweep's sounds after the explosion's: SE_WATER_DRAIN over the aerial view, SE_WAVE on the
+// beach and SE_SWITCH_MECHANISM in the forest.
+#define JUDGMENT_DRAIN_SOUND_TICK        88
+#define JUDGMENT_WAVE_SOUND_TICK         155
+#define JUDGMENT_FOREST_SOUND_TICK       217
+// The canvas flashes white in the beach and in the forest. From JUDGMENT_BLAST_TICK the blast
+// sweeps through the forest and each piece of debris that has risen starts again from the ground.
+// The foes are struck at JUDGMENT_STRIKE_TICK, and from JUDGMENT_DEBRIS_END_TICK debris that has
+// risen is put away; at JUDGMENT_END_FLASH_TICK the canvas flashes white and then darkens away.
+#define JUDGMENT_BEACH_FLASH_TICK        182
+#define JUDGMENT_FOREST_FLASH_TICK       238
+#define JUDGMENT_BLAST_TICK              246
+#define JUDGMENT_STRIKE_TICK             300
+#define JUDGMENT_DEBRIS_END_TICK         302
+#define JUDGMENT_END_FLASH_TICK          318
 
 // Sets a ring's four mirrored points (left or right, top or bottom) of the wave picture to
 // JUDGMENT_RING_LEVEL.
@@ -126,13 +182,13 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE     *state;
     BATTLE_BACKGROUND_STATE *view;
     DRAW_RECTANGLE           draw[2];
-    Sint32                   frame;
+    Sint32                   tick;
     Uint8                   *motes;
     FIXED                    depth;
     Sint32                   zoom;
     Sint32                   addR, addG, addB;
     Sint32                   step;
-    Sint32                   cx, cy, squash, sx, ring, rings, shift;
+    Sint32                   ringX, ringY, lowerScale, upperScale, ring, rings, blastX;
     Sint32                   i;
     Uint8                   *cells;
     Uint8                   *palette;
@@ -192,11 +248,11 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
 
     // The gathering.
-    frame      = 0;
+    tick       = 0;
     do
     {
         // The motes' places on their spheres, and Judgment's first pose again.
-        if (frame == 0)
+        if (tick == 0)
         {
             PARTICLE *p = state->particles;
 
@@ -223,22 +279,22 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             depth = -toFIXED(64);
             zoom  = toFIXED(8);
         }
-        if (frame == JUDGMENT_BEAM_TICK - 1)
+        if (tick == JUDGMENT_BEAM_TICK - 1)
         {
             IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(JUDGMENT_CRASH_LEVEL));
             sySoundPlayStub(SE_CRASH);
         }
-        if (frame == 80)
+        if (tick == JUDGMENT_MOTES_TICK)
         {
             sySoundPlayStub(SE_SWIRL);
         }
-        if (frame == 72)
+        if (tick == JUDGMENT_SHIELD_SWING_TICK)
         {
             state->fadeFrame = BACKGROUND_DARKEN_TICKS;
             state->fadeStep  = 0;
         }
 
-        // The motes circle in to Judgment's shield, four more each tick from tick 80.
+        // The motes circle in to Judgment's shield, four more each tick from JUDGMENT_MOTES_TICK.
         anchor[2] = 0;
         anchor[1] = 0;
         {
@@ -248,12 +304,12 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 size;
 
-                if (frame > i / 4 + 80 && p->x > 0)
+                if (tick > i / 4 + JUDGMENT_MOTES_TICK && p->x > 0)
                 {
                     syInitMatrix();
                     syRotZ(p->velocityY);
                     syRotX(p->velocityX);
-                    syRotY(p->velocityY + frame * (TRIG_TURN / 128));
+                    syRotY(p->velocityY + tick * (TRIG_TURN / 128));
                     anchor[0]  = p->x;
                     p->x      -= 2;
                     if (p->x < 0)
@@ -277,7 +333,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         place.height       = 0;
         for (i = 0; i != JUDGMENT_FORMATION_OBJECTS; i++)
         {
-            if (frame > 75 && JUDGMENT_SHIELD_FORWARD_EMPTY(i))
+            if (tick >= JUDGMENT_SHIELD_FORWARD_TICK && JUDGMENT_SHIELD_FORWARD_EMPTY(i))
             {
                 continue;
             }
@@ -289,25 +345,25 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 state->sprites[i], sySpritePlacementValues(&place), (Sint32 *)&pair, 0);
         }
         depth += zoom;
-        if (frame <= 47)
+        if (tick <= 47)
         {
             zoom -= toFIXED(1) / 4;
         }
-        if (frame > 32)
+        if (tick > 32)
         {
             zoom = zoom * 60 / DAMPING_SCALE;
         }
-        if (frame == JUDGMENT_BEAM_TICK)
+        if (tick == JUDGMENT_BEAM_TICK)
         {
             zoom = -toFIXED(8);
         }
-        if (frame == 146)
+        if (tick == JUDGMENT_BEAM_TICK + 2)
         {
             zoom = toFIXED(1);
         }
 
         // Judgment swings its shield round, then holds it before it.
-        if (frame == 72)
+        if (tick == JUDGMENT_SHIELD_SWING_TICK)
         {
             palette = syResourceGetTableEntry(RESOURCE_WINGED_KNIGHT_B_TILES);
             syWordsCopyEntry((void *)OBJ_PLTT, palette, OBJ_PLTT_SIZE);
@@ -320,7 +376,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                     DMA_COPY_WORDS(OBJ_32X32_8BPP_BYTES / 4));
             }
         }
-        if (frame == 76)
+        if (tick == JUDGMENT_SHIELD_FORWARD_TICK)
         {
             palette = syResourceGetTableEntry(RESOURCE_WINGED_KNIGHT_C_TILES);
             syWordsCopyEntry((void *)OBJ_PLTT, palette, OBJ_PLTT_SIZE);
@@ -335,9 +391,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         }
 
         // The glow swells at the shield, 3 pixels a tick.
-        if (frame >= 116 && frame < JUDGMENT_BEAM_TICK)
+        if (tick >= JUDGMENT_GLOW_TICK && tick < JUDGMENT_BEAM_TICK)
         {
-            Sint32 size = (frame - 116) * 3 + 2;
+            Sint32 size = (tick - JUDGMENT_GLOW_TICK) * 3 + 2;
 
             if (size > JUDGMENT_GLOW_SIZE)
             {
@@ -345,15 +401,15 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             }
             else
             {
-                btEffectDrawShadedCircles(state->sheet + JUDGMENT_SHEET_GLOW, size, toFIXED(1));
+                btEffectDrawShadedDiscQuarter(state->sheet + JUDGMENT_SHEET_GLOW, size, toFIXED(1));
             }
             btCanvasBlitMirroredQuarters(
                 state->sheet + JUDGMENT_SHEET_GLOW, JUDGMENT_BURST_X, JUDGMENT_BURST_Y, size);
         }
         // Shards flicker about it, ever further out.
-        if (frame >= 116 && frame < JUDGMENT_BEAM_TICK)
+        if (tick >= JUDGMENT_GLOW_TICK && tick < JUDGMENT_BEAM_TICK)
         {
-            Sint32 radius = (frame - 116) / 3 + JUDGMENT_SHARD_RADIUS;
+            Sint32 radius = (tick - JUDGMENT_GLOW_TICK) / 3 + JUDGMENT_SHARD_RADIUS;
 
             // DEAD: never true, as the radius reaches only 25 by the crash; the ROM keeps the test
             // and the store.
@@ -363,47 +419,47 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             }
             for (i = 0; i != 6; i++)
             {
-                Sint32 k     = i & 3;
+                Sint32 shard = i & 3;
                 Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
-                Sint32 x     = (FIXEDtoINT(radius * sySin(angle))) - (JudgmentShardWidths[k] >> 1);
-                Sint32 y     = (FIXEDtoINT(radius * syCos(angle))) - (JudgmentShardHeights[k] / 2);
+                Sint32 x = (FIXEDtoINT(radius * sySin(angle))) - (JudgmentShardWidths[shard] >> 1);
+                Sint32 y = (FIXEDtoINT(radius * syCos(angle))) - (JudgmentShardHeights[shard] / 2);
 
                 draw[0](canvas,
-                        state->sheet + JudgmentShardPictures[k],
+                        state->sheet + JudgmentShardPictures[shard],
                         x + JUDGMENT_BURST_X,
                         y + JUDGMENT_BURST_Y,
-                        JudgmentShardWidths[k],
-                        JudgmentShardHeights[k]);
+                        JudgmentShardWidths[shard],
+                        JudgmentShardHeights[shard]);
             }
         }
 
         // Judgment's colours brighten toward a pale blue as the glow swells, turn white at the
         // crash and come back over the next 8 ticks.
         {
-            Sint32 flag = 0;
+            Sint32 recolor = 0;
 
-            if (frame >= 108 && frame <= 142)
+            if (tick >= JUDGMENT_BRIGHTEN_TICK && tick <= JUDGMENT_BEAM_TICK - 2)
             {
-                Sint32 t = (frame - 108) / 2;
+                Sint32 glow = (tick - JUDGMENT_BRIGHTEN_TICK) / 2;
 
-                addR     = t / 4;
-                addG     = t / 2;
-                addB     = t;
-                flag     = 1;
+                addR        = glow / 4;
+                addG        = glow / 2;
+                addB        = glow;
+                recolor     = 1;
             }
-            if (frame == JUDGMENT_BEAM_TICK - 1)
+            if (tick == JUDGMENT_BEAM_TICK - 1)
             {
                 addB = addG = addR = RGB_LEVEL_MAX;
-                flag               = 1;
+                recolor            = 1;
             }
-            if (frame >= JUDGMENT_BEAM_TICK && frame <= JUDGMENT_BEAM_TICK + 8)
+            if (tick >= JUDGMENT_BEAM_TICK && tick <= JUDGMENT_BEAM_TICK + 8)
             {
                 // FAKEMATCH(dead): step assigned to itself as it is set.
-                step = step = 304 - frame * 2;
+                step = step = 304 - tick * 2;
                 addB = addR = addG = step;
-                flag               = 1;
+                recolor            = 1;
             }
-            if (flag == 1)
+            if (recolor == 1)
             {
                 Uint16          *src  = syResourceGetTableEntry(RESOURCE_WINGED_KNIGHT_C_TILES);
                 volatile Uint16 *dest = (volatile Uint16 *)OBJ_PLTT;
@@ -432,9 +488,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         }
 
         // The beams fall from the burst, 16 pixels a tick from 32 pixels down.
-        if (frame >= JUDGMENT_BEAM_TICK)
+        if (tick >= JUDGMENT_BEAM_TICK)
         {
-            Sint32 y = frame * 16 - (JUDGMENT_BEAM_TICK - 2) * 16;
+            Sint32 y = tick * 16 - (JUDGMENT_BEAM_TICK - 2) * 16;
             Sint32 flag;
 
             flag = EFFECT_CLIP_BOUNDS;
@@ -458,42 +514,42 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         }
 
         // A ring of light spreads over the ground below and fades.
-        if (frame >= JUDGMENT_BEAM_TICK && frame < JUDGMENT_GATHER_TICKS)
+        if (tick >= JUDGMENT_BEAM_TICK && tick < JUDGMENT_GATHER_TICKS)
         {
-            Sint32        s;
+            Sint32        growth;
             Sint32        shade;
-            void         *verts;
+            void         *vertices;
             RENDER_MODEL *model;
 
-            verts             = syHeapAllocateEWRAM(32);
+            vertices          = syHeapAllocateEWRAM(32);
             model             = btRenderAllocateModelList(1);
             shade             = 0;
-            s                 = (frame - JUDGMENT_BEAM_TICK + 1) * (toFIXED(1) / 8);
+            growth            = (tick - JUDGMENT_BEAM_TICK + 1) * (toFIXED(1) / 8);
             texture.logWidth  = 7;
             texture.logHeight = 7;
             texture.pixels    = RamMapMetatileBuffer + JUDGMENT_FIRE_RING;
             model->texture    = &texture;
             model->kind       = MODEL_SHADED_ADDITIVE;
             model->mesh       = BattleEffectLargeSquareMesh;
-            model->vertices   = verts;
-            if (frame >= JUDGMENT_FIRE_RING_FADE_TICK)
+            model->vertices   = vertices;
+            if (tick >= JUDGMENT_FIRE_RING_FADE_TICK)
             {
-                shade = frame * -8 + JUDGMENT_FIRE_RING_FADE_TICK * 8;
+                shade = tick * -8 + JUDGMENT_FIRE_RING_FADE_TICK * 8;
             }
             model->shade = shade;
             syInitMatrix();
             syTranslate(-toFIXED(4), toFIXED(24), 0);
-            syMatrixScaleUniform(s);
+            syMatrixScaleUniform(growth);
             syRotX(JUDGMENT_CRASH_RING_TILT);
-            btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+            btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
             btRenderDrawModelList(model);
             syHeapRelease(model);
-            syHeapRelease(verts);
+            syHeapRelease(vertices);
         }
 
         EFFECT_PRESENT_CANVAS(state);
-        frame++;
-    } while (frame != JUDGMENT_GATHER_TICKS && (frame <= 4 || !(PerWork.repeat & (KEY_A | KEY_B))));
+        tick++;
+    } while (tick != JUDGMENT_GATHER_TICKS && (tick <= 4 || !(PerWork.repeat & (KEY_A | KEY_B))));
 
     // The sweep's setup.
     syWordsFill(canvas, CANVAS_BYTES, 0);
@@ -529,17 +585,17 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     // The motes are dimmed, though the sweep draws none: a level in the brighter half drops by half
     // the levels, and any other but 0 becomes 1.
     {
-        Uint8 *c = motes;
+        Uint8 *level = motes;
 
-        for (i = 0; i != MOTE_SET_BYTES; i++, c++)
+        for (i = 0; i != MOTE_SET_BYTES; i++, level++)
         {
-            if (*c > (CANVAS_LEVEL_BRIGHTEST + 1) / 2)
+            if (*level > (CANVAS_LEVEL_BRIGHTEST + 1) / 2)
             {
-                *c -= (CANVAS_LEVEL_BRIGHTEST + 1) / 2;
+                *level -= (CANVAS_LEVEL_BRIGHTEST + 1) / 2;
             }
-            else if (*c != 0)
+            else if (*level != 0)
             {
-                *c = 1;
+                *level = 1;
             }
         }
     }
@@ -551,40 +607,43 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     REG_BG2X   = -(JUDGMENT_SWEEP_CANVAS_X << 8);
     REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
     IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, 0);
-    cx     = JUDGMENT_FLARE_X;
-    cy     = JUDGMENT_AERIAL_RINGS_Y;
-    squash = 6;
-    ring   = 0;
-    shift  = 0;
-    sx     = 8;
-    rings  = 2;
+    // The wave's rings spread from (ringX, ringY), `rings` more each tick, their width and upper
+    // half scaled by upperScale eighths and their lower half by lowerScale; blastX is where the
+    // blast and its debris sweep across.
+    ringX      = JUDGMENT_FLARE_X;
+    ringY      = JUDGMENT_AERIAL_RINGS_Y;
+    lowerScale = 6;
+    ring       = 0;
+    blastX     = 0;
+    upperScale = 8;
+    rings      = 2;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     syWordsFillEntry(state->sheet, JUDGMENT_WAVE_SIZE * JUDGMENT_WAVE_SIZE, 0);
 
     // The sweep, on its own tick clock.
-    for (frame = 0; frame != JUDGMENT_SWEEP_TICKS; frame++)
+    for (tick = 0; tick != JUDGMENT_SWEEP_TICKS; tick++)
     {
-        if (frame == 66)
+        if (tick == JUDGMENT_FLASH_LARGE_TICK)
         {
             sySoundPlayStub(SE_BANE_ESCAPE);
         }
-        if (frame == 88)
+        if (tick == JUDGMENT_DRAIN_SOUND_TICK)
         {
             sySoundPlayStub(SE_WATER_DRAIN);
         }
-        if (frame == 155)
+        if (tick == JUDGMENT_WAVE_SOUND_TICK)
         {
             sySoundPlayStub(SE_WAVE);
         }
-        if (frame == 217)
+        if (tick == JUDGMENT_FOREST_SOUND_TICK)
         {
             sySoundPlayStub(SE_SWITCH_MECHANISM);
         }
-        if (frame == JUDGMENT_SWEEP_RETURN)
+        if (tick == JUDGMENT_SWEEP_RETURN)
         {
             sySoundPlayStub(SE_GATE_MOVE);
         }
-        if (frame == 300)
+        if (tick == JUDGMENT_STRIKE_TICK)
         {
             for (i = 0; i != args->targetCount; i++)
             {
@@ -594,33 +653,35 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         }
         if (PerWork.repeat & (KEY_A | KEY_B))
         {
-            if (frame >= 5 && frame < JUDGMENT_SWEEP_BEACH)
+            if (tick >= JUDGMENT_SKIP_DELAY && tick < JUDGMENT_SWEEP_BEACH)
             {
-                frame = JUDGMENT_SWEEP_BEACH;
+                tick = JUDGMENT_SWEEP_BEACH;
                 IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
                 IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2X, 0, IO_WRITE_WORD);
                 btResourceLoadAndDecompress(
                     RESOURCE_EXPLOSION_SHEET, state->sheet + JUDGMENT_SHEET_EXPLOSION, 1, 0);
             }
-            else if (frame >= JUDGMENT_SWEEP_BEACH + 5 && frame < JUDGMENT_SWEEP_FOREST)
+            else if (tick >= JUDGMENT_SWEEP_BEACH + JUDGMENT_SKIP_DELAY
+                     && tick < JUDGMENT_SWEEP_FOREST)
             {
-                frame = JUDGMENT_SWEEP_FOREST;
+                tick = JUDGMENT_SWEEP_FOREST;
             }
-            else if (frame >= JUDGMENT_SWEEP_FOREST + 5 && frame < JUDGMENT_SWEEP_RETURN)
+            else if (tick >= JUDGMENT_SWEEP_FOREST + JUDGMENT_SKIP_DELAY
+                     && tick < JUDGMENT_SWEEP_RETURN)
             {
-                frame = JUDGMENT_SWEEP_RETURN;
+                tick = JUDGMENT_SWEEP_RETURN;
             }
         }
-        if (frame == 318)
+        if (tick == JUDGMENT_END_FLASH_TICK)
         {
             IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
-        if (frame == 319)
+        if (tick == JUDGMENT_END_FLASH_TICK + 1)
         {
             btGraphicsLoadGreyRamp();
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
         }
-        if (frame == JUDGMENT_SWEEP_EXPLOSION)
+        if (tick == JUDGMENT_SWEEP_EXPLOSION)
         {
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2X, 0, IO_WRITE_WORD);
@@ -630,40 +691,40 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             btResourceLoadAndDecompress(
                 RESOURCE_JUDGMENT_FLASH_SHEET, state->sheet + JUDGMENT_SHEET_FLASH_SMALL, 0, 0);
         }
-        if (frame == 66)
+        if (tick == JUDGMENT_FLASH_LARGE_TICK)
         {
             // Invert the battle background's colours, background palettes 6 to 13.
-            volatile Uint16 *c = &BG_PLTT_COLOR(6, 0);
+            volatile Uint16 *color = &BG_PLTT_COLOR(6, 0);
 
-            for (i = 0; i != BATTLE_BACKGROUND_COLORS; i++, c++)
+            for (i = 0; i != BATTLE_BACKGROUND_COLORS; i++, color++)
             {
-                *c ^= RGB_WHITE;
+                *color ^= RGB_WHITE;
             }
         }
-        if (frame == 69)
+        if (tick == JUDGMENT_FLASH_WHITE_TICK)
         {
             IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
         // Undo the inversion, rewriting the battle background's palette from the battle's copy with
         // every channel 7 levels darker.
-        if (frame == 70)
+        if (tick == JUDGMENT_FLASH_RESTORE_TICK)
         {
             btBackgroundSetModeStub(BATTLE_BACKGROUND_FIXED, RESOURCE_AERIAL_VIEW_BACKDROP, 7);
         }
         // The beach: the rings restart, four a tick.
-        if (frame == JUDGMENT_SWEEP_BEACH)
+        if (tick == JUDGMENT_SWEEP_BEACH)
         {
-            cx     = JUDGMENT_BEACH_RINGS_X;
-            cy     = JUDGMENT_BEACH_RINGS_Y;
-            ring   = 0;
-            rings  = 4;
-            squash = 8;
+            ringX      = JUDGMENT_BEACH_RINGS_X;
+            ringY      = JUDGMENT_BEACH_RINGS_Y;
+            ring       = 0;
+            rings      = 4;
+            lowerScale = 8;
             IWRAM_FILL_WORDS(state->sheet, JUDGMENT_WAVE_SIZE * JUDGMENT_WAVE_SIZE, 0);
             IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_BEACH_BACKDROP, 0);
         }
         // The forest.
-        if (frame == JUDGMENT_SWEEP_FOREST)
+        if (tick == JUDGMENT_SWEEP_FOREST)
         {
             IWRAM_FILL_WORDS(state->sheet, JUDGMENT_WAVE_SIZE * JUDGMENT_WAVE_SIZE, 0);
             IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -681,7 +742,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        if (frame == JUDGMENT_SWEEP_RETURN)
+        if (tick == JUDGMENT_SWEEP_RETURN)
         {
             // Back to the battle.
             btEffectSetupBlendedDisplay();
@@ -700,17 +761,17 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                     p->z         = 0;
                 }
             }
-            shift = JUDGMENT_RETURN_BLAST_X;
+            blastX = JUDGMENT_RETURN_BLAST_X;
             EFFECT_SET_TRANSFER(state, CANVAS_COPY, 0);
         }
         // The canvas's colours brighten to white.
-        if (frame >= JUDGMENT_SWEEP_RETURN && frame <= 318)
+        if (tick >= JUDGMENT_SWEEP_RETURN && tick <= JUDGMENT_END_FLASH_TICK)
         {
-            volatile Uint16 *c = &BG_PLTT_COLOR(0, 1);
+            volatile Uint16 *color = &BG_PLTT_COLOR(0, 1);
 
-            for (i = 0; i != SHEET_PALETTE_COLORS - 1; i++, c++)
+            for (i = 0; i != SHEET_PALETTE_COLORS - 1; i++, color++)
             {
-                Sint32 v = *c;
+                Sint32 v = *color;
                 Sint32 b = RGB_BLUE((Uint16)v);
                 Sint32 g = RGB_GREEN((Uint16)v);
                 Sint32 r = RGB_RED(v);
@@ -725,23 +786,23 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                     g = RGB_LEVEL_MAX;
                 if (r > RGB_LEVEL_MAX)
                     r = RGB_LEVEL_MAX;
-                *c = RGB(r, g, b);
+                *color = RGB(r, g, b);
             }
         }
-        if (frame == 182)
+        if (tick == JUDGMENT_BEACH_FLASH_TICK)
         {
             IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
 
         // A flare falls onto the aerial view, drawn as four mirrored quarters, its picture
         // flickering every 4 ticks.
-        if (frame < JUDGMENT_SWEEP_EXPLOSION)
+        if (tick < JUDGMENT_SWEEP_EXPLOSION)
         {
             Uint8 *sheet;
-            Sint32 top = frame - 4;
+            Sint32 top = tick - 4;
             Sint32 flag;
 
-            if ((frame & 7) < 4)
+            if ((tick & 7) < 4)
             {
                 sheet = state->sheet + JUDGMENT_SHEET_FLARE_A;
             }
@@ -787,112 +848,165 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
         }
         // It explodes in flashes.
-        if (frame >= JUDGMENT_SWEEP_EXPLOSION && frame < 66)
+        if (tick >= JUDGMENT_SWEEP_EXPLOSION && tick < JUDGMENT_FLASH_LARGE_TICK)
         {
-            EFFECT_DRAW_PICTURE(draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_SMALL, 52, 51);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_SMALL,
+                                JUDGMENT_FLASH_SMALL_X,
+                                JUDGMENT_FLASH_SMALL_Y);
         }
-        if (frame >= 66 && frame < 68)
+        if (tick >= JUDGMENT_FLASH_LARGE_TICK && tick < JUDGMENT_FLASH_GLOWS_TICK)
         {
-            EFFECT_DRAW_PICTURE(draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_LARGE, 48, 40);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_LARGE,
+                                JUDGMENT_FLASH_LARGE_X,
+                                JUDGMENT_FLASH_LARGE_Y);
         }
-        if (frame >= 68 && frame < 76)
+        if (tick >= JUDGMENT_FLASH_GLOWS_TICK && tick < JUDGMENT_FLASH_GLOWS_END)
         {
-            Sint32 d = 76 - frame;
+            Sint32 spread = JUDGMENT_FLASH_GLOWS_END - tick;
 
-            EFFECT_DRAW_PICTURE(
-                draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_GLOW, 49 - d / 2, 38 - d);
-            EFFECT_DRAW_PICTURE(
-                draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_GLOW, 49 - d / 2, d + 38);
-            EFFECT_DRAW_PICTURE(
-                draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_GLOW, d / 2 + 49, 38 - d);
-            EFFECT_DRAW_PICTURE(
-                draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_GLOW, d / 2 + 49, d + 38);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_GLOW,
+                                JUDGMENT_FLASH_GLOW_X - spread / 2,
+                                JUDGMENT_FLASH_GLOW_Y - spread);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_GLOW,
+                                JUDGMENT_FLASH_GLOW_X - spread / 2,
+                                spread + JUDGMENT_FLASH_GLOW_Y);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_GLOW,
+                                spread / 2 + JUDGMENT_FLASH_GLOW_X,
+                                JUDGMENT_FLASH_GLOW_Y - spread);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_GLOW,
+                                spread / 2 + JUDGMENT_FLASH_GLOW_X,
+                                spread + JUDGMENT_FLASH_GLOW_Y);
         }
-        if (frame >= 78 && frame < 80)
+        if (tick >= JUDGMENT_SECOND_FLASH_TICK && tick < JUDGMENT_SECOND_LARGE_TICK)
         {
-            EFFECT_DRAW_PICTURE(draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_SMALL, 52, 51);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_SMALL,
+                                JUDGMENT_FLASH_SMALL_X,
+                                JUDGMENT_FLASH_SMALL_Y);
         }
-        if (frame >= 80 && frame < 82)
+        if (tick >= JUDGMENT_SECOND_LARGE_TICK && tick < JUDGMENT_SECOND_GLOWS_TICK)
         {
-            EFFECT_DRAW_PICTURE(draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_LARGE, 48, 40);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_LARGE,
+                                JUDGMENT_FLASH_LARGE_X,
+                                JUDGMENT_FLASH_LARGE_Y);
         }
-        if (frame >= 82 && frame < 86)
+        if (tick >= JUDGMENT_SECOND_GLOWS_TICK && tick < JUDGMENT_WAVE_TICK)
         {
-            Sint32 d = frame * 2 - 164;
+            Sint32 spread = tick * 2 - JUDGMENT_SECOND_GLOWS_TICK * 2;
 
-            EFFECT_DRAW_PICTURE(
-                draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_GLOW, 49 - d / 4, 38 - d);
-            EFFECT_DRAW_PICTURE(
-                draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_GLOW, 49 - d / 4, d + 38);
-            EFFECT_DRAW_PICTURE(
-                draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_GLOW, d / 4 + 49, 38 - d);
-            EFFECT_DRAW_PICTURE(
-                draw[0], canvas, state->sheet, JUDGMENT_SHEET_FLASH_GLOW, d / 4 + 49, d + 38);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_GLOW,
+                                JUDGMENT_FLASH_GLOW_X - spread / 4,
+                                JUDGMENT_FLASH_GLOW_Y - spread);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_GLOW,
+                                JUDGMENT_FLASH_GLOW_X - spread / 4,
+                                spread + JUDGMENT_FLASH_GLOW_Y);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_GLOW,
+                                spread / 4 + JUDGMENT_FLASH_GLOW_X,
+                                JUDGMENT_FLASH_GLOW_Y - spread);
+            EFFECT_DRAW_PICTURE(draw[0],
+                                canvas,
+                                state->sheet,
+                                JUDGMENT_SHEET_FLASH_GLOW,
+                                spread / 4 + JUDGMENT_FLASH_GLOW_X,
+                                spread + JUDGMENT_FLASH_GLOW_Y);
         }
 
         // A ring of light spreads over the land from the explosion and fades.
-        if (frame >= 72 && frame < 88)
+        if (tick >= JUDGMENT_FLASH_RING_TICK
+            && tick < JUDGMENT_FLASH_RING_TICK + JUDGMENT_FLASH_RING_TICKS)
         {
-            Sint32        s;
+            Sint32        growth;
             Sint32        shade;
-            void         *verts;
+            void         *vertices;
             RENDER_MODEL *model;
 
-            verts           = syHeapAllocateEWRAM(32);
-            model           = btRenderAllocateModelList(1);
-            s               = (frame - 72) * (toFIXED(1) / 8) + toFIXED(1) / 32;
-            glare.logWidth  = 7;
+            vertices       = syHeapAllocateEWRAM(32);
+            model          = btRenderAllocateModelList(1);
+            growth         = (tick - JUDGMENT_FLASH_RING_TICK) * (toFIXED(1) / 8) + toFIXED(1) / 32;
+            glare.logWidth = 7;
             glare.logHeight = 7;
             glare.pixels    = RamMapMetatileBuffer + JUDGMENT_FIRE_RING;
             shade           = 0;
             model->kind     = MODEL_SHADED_ADDITIVE;
             model->texture  = &glare;
             model->mesh     = BattleEffectLargeSquareMesh;
-            model->vertices = verts;
-            if (frame >= JUDGMENT_FLASH_RING_FADE_TICK)
+            model->vertices = vertices;
+            if (tick >= JUDGMENT_FLASH_RING_FADE_TICK)
             {
-                shade = frame * -8 + JUDGMENT_FLASH_RING_FADE_TICK * 8;
+                shade = tick * -8 + JUDGMENT_FLASH_RING_FADE_TICK * 8;
             }
             model->shade = shade;
             syInitMatrix();
             syTranslate(-toFIXED(4), toFIXED(8), 0);
-            syMatrixScaleUniform(s);
+            syMatrixScaleUniform(growth);
             syRotX(JUDGMENT_FLASH_RING_TILT);
-            btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+            btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
             btRenderDrawModelList(model);
             syHeapRelease(model);
-            syHeapRelease(verts);
+            syHeapRelease(vertices);
         }
 
-        if (frame > 85)
+        if (tick >= JUDGMENT_WAVE_TICK)
         {
             // More rings each tick, each one pixel wider than the last.
-            if (frame < JUDGMENT_SWEEP_FOREST)
+            if (tick < JUDGMENT_SWEEP_FOREST)
             {
                 for (i = 0; i != rings; i++, ring++)
                 {
                     Sint32 radius = ring;
                     Sint32 slope  = 0;
-                    Sint32 err    = ring;
+                    Sint32 error  = ring;
 
                     while (radius >= slope)
                     {
                         Sint32 half, halfSlope, top, bottom, left, right, dx;
 
                         half = radius / 2;
-                        dx   = (half * sx) / 8;
+                        dx   = (half * upperScale) / 8;
                         // FAKEMATCH(dead): a store top's own line
-                        // * overwrites.
+                        // overwrites.
                         if (dx > 1000)
                             top = 0;
-                        right = cx + dx;
+                        right = ringX + dx;
                         // FAKEMATCH(dead): a branch whose store the next line
-                        // * overwrites.
-                        if (dx > cx)
+                        // overwrites.
+                        if (dx > ringX)
                             left = 0;
-                        left   = cx - dx;
-                        bottom = cy + (slope * squash) / 8;
-                        top    = cy - (slope * sx) / 8;
+                        left   = ringX - dx;
+                        bottom = ringY + (slope * lowerScale) / 8;
+                        top    = ringY - (slope * upperScale) / 8;
                         if (top < 0)
                             top = 0;
                         if (bottom > JUDGMENT_WAVE_SIZE - 1)
@@ -902,8 +1016,8 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                         if (right > JUDGMENT_WAVE_SIZE - 1)
                             right = JUDGMENT_WAVE_SIZE - 1;
                         JUDGMENT_PLOT_RING_POINTS(left, right, top, bottom);
-                        right = cx + half + 1;
-                        left  = cx - half + 1;
+                        right = ringX + half + 1;
+                        left  = ringX - half + 1;
                         if (left < 0)
                             left = 0;
                         if (right > JUDGMENT_WAVE_SIZE - 1)
@@ -911,19 +1025,19 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                         JUDGMENT_PLOT_RING_POINTS(left, right, top, bottom);
 
                         halfSlope = slope / 2;
-                        dx        = (halfSlope * sx) / 8;
-                        // FAKEMATCH(dead): as above, the pick before cx's
-                        // * reload in the second half.
+                        dx        = (halfSlope * upperScale) / 8;
+                        // FAKEMATCH(dead): as above, the pick before ringX's
+                        // reload in the second half.
                         if (dx > 1000)
                             top = 0;
-                        right = cx + dx;
+                        right = ringX + dx;
                         // FAKEMATCH(dead): a branch whose store the next line
-                        // * overwrites.
-                        if (dx > cx)
+                        // overwrites.
+                        if (dx > ringX)
                             left = 0;
-                        left   = cx - dx;
-                        bottom = cy + (radius * squash) / 8;
-                        top    = cy - (radius * sx) / 8;
+                        left   = ringX - dx;
+                        bottom = ringY + (radius * lowerScale) / 8;
+                        top    = ringY - (radius * upperScale) / 8;
                         if (left < 0)
                             left = 0;
                         if (right > JUDGMENT_WAVE_SIZE - 1)
@@ -933,18 +1047,18 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                         if (bottom > JUDGMENT_WAVE_SIZE - 1)
                             bottom = JUDGMENT_WAVE_SIZE - 1;
                         JUDGMENT_PLOT_RING_POINTS(left, right, top, bottom);
-                        right = cx + halfSlope + 1;
-                        left  = cx - halfSlope + 1;
+                        right = ringX + halfSlope + 1;
+                        left  = ringX - halfSlope + 1;
                         if (left < 0)
                             left = 0;
                         if (right > JUDGMENT_WAVE_SIZE - 1)
                             right = JUDGMENT_WAVE_SIZE - 1;
                         JUDGMENT_PLOT_RING_POINTS(left, right, top, bottom);
 
-                        err = err - slope * 2 - 1;
-                        if (err < 0)
+                        error = error - slope * 2 - 1;
+                        if (error < 0)
                         {
-                            err = err + radius * 2 - 2;
+                            error = error + radius * 2 - 2;
                             radius--;
                         }
                         slope++;
@@ -953,20 +1067,21 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        if (frame >= 86 && frame < JUDGMENT_SWEEP_BEACH)
+        // A fan of nine bursts spreads from the rings' centre, starting 16 pixels taller than wide.
+        if (tick >= JUDGMENT_WAVE_TICK && tick < JUDGMENT_SWEEP_BEACH)
         {
             Sint32 angle = -DEGtoANG(90);
 
             for (i = 0; i != 9; i++, angle += TRIG_TURN / 16)
             {
-                Sint32 x = FIXEDtoINT((frame - 86) * sySin(angle));
-                Sint32 y = FIXEDtoINT((frame - 70) * syCos(angle));
+                Sint32 x = FIXEDtoINT((tick - JUDGMENT_WAVE_TICK) * sySin(angle));
+                Sint32 y = FIXEDtoINT((tick - (JUDGMENT_WAVE_TICK - 16)) * syCos(angle));
 
                 draw[0](canvas,
-                        state->sheet + ((frame / 2 + i) % 4) * JUDGMENT_EXPLOSION_PICTURE_BYTES
+                        state->sheet + ((tick / 2 + i) % 4) * JUDGMENT_EXPLOSION_PICTURE_BYTES
                             + JUDGMENT_SHEET_EXPLOSION,
-                        x + 44,
-                        y + 17,
+                        x + (JUDGMENT_FLARE_X - JUDGMENT_EXPLOSION_WIDTH / 2),
+                        y + (JUDGMENT_AERIAL_RINGS_Y - JUDGMENT_EXPLOSION_HEIGHT / 2),
                         JUDGMENT_EXPLOSION_WIDTH,
                         JUDGMENT_EXPLOSION_HEIGHT);
             }
@@ -974,30 +1089,30 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
 
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
         draw[1] = RamHeapSlots->ramCodePaired;
-        if (frame > 85)
+        if (tick >= JUDGMENT_WAVE_TICK)
         {
             draw[1](canvas, state->sheet, 0, 0, JUDGMENT_WAVE_SIZE, JUDGMENT_WAVE_SIZE);
         }
-        if (frame >= JUDGMENT_SWEEP_RETURN)
+        if (tick >= JUDGMENT_SWEEP_RETURN)
         {
-            shift -= 8;
+            blastX -= 8;
         }
-        if (frame == 238)
+        if (tick == JUDGMENT_FOREST_FLASH_TICK)
         {
             IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
-        if (frame >= JUDGMENT_SWEEP_FOREST && frame < JUDGMENT_SWEEP_RETURN)
+        if (tick >= JUDGMENT_SWEEP_FOREST && tick < JUDGMENT_SWEEP_RETURN)
         {
             BgScrollWork[1].x += 8;
         }
-        if (frame >= 246 && frame < JUDGMENT_SWEEP_RETURN)
+        if (tick >= JUDGMENT_BLAST_TICK && tick < JUDGMENT_SWEEP_RETURN)
         {
-            shift += 8;
+            blastX += 8;
             EFFECT_SET_TRANSFER(state, CANVAS_COPY, CANVAS_FADE_THREE_QUARTERS);
         }
 
         // Debris rises from the field.
-        if (frame >= JUDGMENT_SWEEP_FOREST)
+        if (tick >= JUDGMENT_SWEEP_FOREST)
         {
             PARTICLE *p;
 
@@ -1022,19 +1137,19 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                     p->y -= p->velocityY;
                     if (p->y < toFIXED(16))
                     {
-                        if (frame < JUDGMENT_SWEEP_RETURN)
+                        if (tick < JUDGMENT_SWEEP_RETURN)
                         {
-                            p->x = INTtoFIXED((syRandom() & 63) + shift + 32);
+                            p->x = INTtoFIXED((syRandom() & 63) + blastX + 32);
                         }
                         else
                         {
-                            p->x = toFIXED((syRandom() & 63) + shift - 32);
+                            p->x = toFIXED((syRandom() & 63) + blastX - 32);
                         }
-                        if (frame > 301)
+                        if (tick >= JUDGMENT_DEBRIS_END_TICK)
                         {
                             p->variant = 0;
                         }
-                        else if (frame > 245)
+                        else if (tick >= JUDGMENT_BLAST_TICK)
                         {
                             p->y = toFIXED(96);
                         }
@@ -1045,15 +1160,15 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            if (frame < JUDGMENT_SWEEP_RETURN)
+            if (tick < JUDGMENT_SWEEP_RETURN)
             {
                 for (i = 0; i != 8; i++)
                 {
-                    Sint32 x = (i & 1) * 20 - (syRandom() & 15) + (i / 2) * 4 + shift / 2 - 16;
+                    Sint32 x = (i & 1) * 20 - (syRandom() & 15) + (i / 2) * 4 + blastX / 2 - 16;
                     Sint32 y = (i / 2) * 32 - (syRandom() & 15);
 
                     draw[1](canvas,
-                            state->sheet + ((frame / 2 + i) % 4) * JUDGMENT_EXPLOSION_PICTURE_BYTES
+                            state->sheet + ((tick / 2 + i) % 4) * JUDGMENT_EXPLOSION_PICTURE_BYTES
                                 + JUDGMENT_SHEET_EXPLOSION,
                             x,
                             y,
@@ -1065,11 +1180,11 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             {
                 for (i = 0; i != 8; i++)
                 {
-                    Sint32 x = (i & 1) * 20 + (syRandom() & 15) - (i / 2) * 4 + shift / 2 - 16;
+                    Sint32 x = (i & 1) * 20 + (syRandom() & 15) - (i / 2) * 4 + blastX / 2 - 16;
                     Sint32 y = (i / 2) * 32 - (syRandom() & 15);
 
                     draw[1](canvas,
-                            state->sheet + ((frame / 2 + i) % 4) * JUDGMENT_EXPLOSION_PICTURE_BYTES
+                            state->sheet + ((tick / 2 + i) % 4) * JUDGMENT_EXPLOSION_PICTURE_BYTES
                                 + JUDGMENT_SHEET_EXPLOSION,
                             x,
                             y,
@@ -1079,10 +1194,10 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             }
         }
         syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-        // The battle background shakes up and down.
-        if (frame >= JUDGMENT_SWEEP_EXPLOSION)
+        // The battle background shakes, its scroll from two pixels less than its own to one more.
+        if (tick >= JUDGMENT_SWEEP_EXPLOSION)
         {
-            Sint32 y          = syRandom() % 4 + 30;
+            Sint32 y          = syRandom() % 4 + BATTLE_BACKGROUND_SCROLL_Y - 2;
 
             BgScrollWork[1].y = y;
         }

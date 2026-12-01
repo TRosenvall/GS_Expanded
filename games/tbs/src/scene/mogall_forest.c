@@ -4,55 +4,45 @@
 // way on, or to attack. Each area is a few screens of clearings joined by paths, and a wrong path
 // leads into the side paths and back.
 //
-// - The first area (SceneIdMogallForestSign) is entered from the World Map
-//   at the north of its first clearing. The first time, an ape peeks out of
-//   the stump in the middle and dives back in
-//   (FLAG_MOGALL_FOREST_FIRST_APE_SEEN). A broken sign by the path reads
-//   `North: Fuchin Temple South: Mogall Prairie...` Force on the stump
-// sends its ape off south. Two clearings on, by the river, the stump on the west of the south bank
-// holds an ape that attacks. Logs on the south bank are
-//       pushed about until the last one rolls into the river, a stepping place
-// up to the raised meadow north of it, where the ape in the big stump points
-//       east to the second area. A Nut hangs in a tree on the river's east
-// bank.
-// - The second area (SceneIdMogallForestQuartz). In the clearing of two
-//   stumps the west one's ape leads south and the east one's east, to a
-// pond with an Apple in a chest. South, by the river, Move puts a rock into a
-//       ring on the ground so that the log above it can be pushed on, and
-// another log rolls into the stream. The ape in the stump on the island in the
-//       stream first leaps to a stump on the west bank, then leads west to the
-//       third area. Quartz, a Venus Djinni, waits at the bottom of the clearing
-// to be fought.
-// - The third area (SceneIdMogallForestKillerApe). Of three stumps in a row
-//   the east one's ape attacks, the middle one's leads south and the west
-//   one's west, to an Elven Shirt in a chest that a rock moved with Move
-// and a log pushed east let the party reach. South, two logs on an island roll
-//       into the river and a rock settles with Move, and the ape in the stump
-// on its own island leaps to a lower stump, then leads south. There a lone
-//       stump stands on an island between two log bridges. Walking up to it,
-// the ape bursts out and runs off south over the bridge
-//       (FLAG_MOGALL_FOREST_LED_TO_KILLER_APE). Following it, at the top of the
-//       bridge the Killer Ape bursts out and attacks
-//       (ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, slot 1), and coming back
-//       from the battle at MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS
-// marks it beaten (FLAG_MOGALL_FOREST_KILLER_APE_BEATEN). The way south leads out to the World Map
-// and Xian. Entering that clearing at
-//       MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER or
-//       MOGALL_FOREST_KILLER_APE_FROM_WORLD_MAP once Force is learned and the
-//       Killer Ape beaten sets FLAG_NYUNPA_ENLIGHTENED. Back at Fuchin Temple
-// the monks then say that Nyunpa has reached enlightenment and passed away.
-// - SceneIdMogallForestSidePaths, also named Mogall Forest: small clearings
-//   that the wrong paths lead into, whose far sides lead back. A Psynergy
-//   Stone lies there.
+// - The first area (SceneIdMogallForestSign) is entered from the World Map at the north of its
+//   first clearing. The first time, an ape peeks out of the stump in the middle and dives back in
+//   (FLAG_MOGALL_FOREST_FIRST_APE_SEEN). A broken sign by the path reads `North: Fuchin Temple
+//   South: Mogall Prairie...` Force on the stump sends its ape off south. Two clearings on, by the
+//   river, the stump on the west of the south bank holds an ape that attacks. Logs on the south
+//   bank are pushed about until the last one rolls into the river, a stepping place up to the
+//   raised meadow north of it, where the ape in the big stump points east to the second area. A Nut
+//   hangs in a tree on the river's east bank.
+// - The second area (SceneIdMogallForestQuartz). In the clearing of two stumps the west one's ape
+//   leads south and the east one's east, to a pond with an Apple in a chest. South, by the river,
+//   Move puts a rock into a ring on the ground so that the log above it can be pushed on, and
+//   another log rolls into the stream. The ape in the stump on the island in the stream first leaps
+//   to a stump on the west bank, then leads west to the third area. Quartz, a Venus Djinni, waits
+//   at the bottom of the clearing to be fought.
+// - The third area (SceneIdMogallForestKillerApe). Of three stumps in a row the east one's ape
+//   attacks, the middle one's leads south and the west one's west, to an Elven Shirt in a chest
+//   that a rock moved with Move and a log pushed east let the party reach. South, two logs on an
+//   island roll into the river and a rock settles with Move, and the ape in the stump on its own
+//   island leaps to a lower stump, then leads south. There a lone stump stands on an island between
+//   two log bridges. Walking up to it, the ape bursts out and runs off south over the bridge
+//   (FLAG_MOGALL_FOREST_LED_TO_KILLER_APE). Following it, at the top of the bridge the Killer Ape
+//   bursts out and attacks (ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, slot 1), and coming back
+//   from the battle at MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS marks it beaten
+//   (FLAG_MOGALL_FOREST_KILLER_APE_BEATEN). The way south leads out to the World Map and Xian.
+//   Entering that clearing at MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER or
+//   MOGALL_FOREST_KILLER_APE_FROM_WORLD_MAP once Force is learned and the Killer Ape beaten sets
+//   FLAG_NYUNPA_ENLIGHTENED. Back at Fuchin Temple the monks then say that Nyunpa has reached
+//   enlightenment and passed away.
+// - SceneIdMogallForestSidePaths, also named Mogall Forest: small clearings that the wrong paths
+//   lead into, whose far sides lead back. A Psynergy Stone lies there.
 //
 // The apes that attack, one in the first area and one in the third, start a battle with an Ape
 // (ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, slot 0). An ape stays gone once out, and logs
 // pushed into the river stay there, for as long as the party is in the forest (area flags from
-// FLAG_AREA_TEMP_00).
+// FLAG_AREA_TEMP(0x00)).
 //
-// One overlay serves all four scenes. scGetEntrances, _GetActorPlacements and _GetCues choose each
-// scene's tables. scInit puts back the apes already out, the rolled logs and the settled rocks,
-// scene by scene and entrance by entrance.
+// One overlay serves all four scenes. scGetEntrances, scGetActorPlacements and scGetCues choose
+// each scene's tables. scInit puts back the apes already out, the rolled logs and the settled
+// rocks, scene by scene and entrance by entrance.
 //
 // The third area's east ape is also the ape at the lone stump and the Killer Ape. The editions
 // differ in how it is kept out of sight once it has come out (the #if blocks below and in scInit).
@@ -191,7 +181,7 @@ typedef enum MOGALL_FOREST_LOG_ANIMATION
 // and one for each rolled log.
 enum
 {
-    FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT = FLAG_AREA_TEMP_00,
+    FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT = FLAG_AREA_TEMP(0x00),
     // The ape that leaps at the leader instead of pointing the way.
     FLAG_MOGALL_FOREST_FIRST_AREA_ATTACKING_APE_OUT,
     FLAG_MOGALL_FOREST_FIRST_AREA_EAST_APE_OUT,
@@ -205,11 +195,11 @@ enum
     FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT,
     FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_MOVED,
     FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT,
-    FLAG_MOGALL_FOREST_FIRST_AREA_LOG_ROLLED = FLAG_AREA_TEMP_10,
+    FLAG_MOGALL_FOREST_FIRST_AREA_LOG_ROLLED = FLAG_AREA_TEMP(0x10),
     FLAG_MOGALL_FOREST_SECOND_AREA_LOG_ROLLED,
     FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED,
     FLAG_MOGALL_FOREST_THIRD_AREA_SOUTH_LOG_ROLLED,
-    FLAG_MOGALL_FOREST_PSYNERGY_STONE = FLAG_AREA_TEMP_50
+    FLAG_MOGALL_FOREST_PSYNERGY_STONE = FLAG_AREA_TEMP(0x50)
 };
 
 // The metatile behaviors the cue tables answer.
@@ -229,7 +219,9 @@ typedef enum MOGALL_FOREST_METATILE_BEHAVIOR
     // it.
     METATILE_BEHAVIOR_MOGALL_FOREST_JUMP_SOUTH        = 26,
     // The broken sign at the first clearing, metatiles (9, 3) and (9, 4).
-    METATILE_BEHAVIOR_MOGALL_FOREST_BROKEN_SIGN       = 27
+    METATILE_BEHAVIOR_MOGALL_FOREST_BROKEN_SIGN       = 27,
+    // Under the Apple's and the Elven Shirt's chests, and under the side paths' Psynergy Stone.
+    METATILE_BEHAVIOR_MOGALL_FOREST_TREASURE          = 100
 } MOGALL_FOREST_METATILE_BEHAVIOR;
 
 // An exit metatile: its metatile behavior is the number of the exit it takes.
@@ -238,7 +230,7 @@ typedef enum MOGALL_FOREST_METATILE_BEHAVIOR
 // Scene flag, kept while the party stays in the area.
 enum
 {
-    FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED = FLAG_SCENE_TEMP_14
+    FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED = FLAG_SCENE_TEMP(0x14)
 };
 
 // The third area's east ape, at (744, 400). The English edition places it as the other apes, only
@@ -270,13 +262,13 @@ static void scMogallForestStartDjinnBattle(void)
     fdRequestDjinnBattle(ACTOR_SECOND_AREA_QUARTZ, DJINNI_QUARTZ);
 }
 
-// The leader springs and leaps to a spot (in 16.16 pixels). Returns 0, and does nothing, when the
-// spot is blocked.
+// The leader springs and leaps to a spot (in 16.16 pixels). Returns FALSE, and does nothing, when
+// the spot is blocked.
 static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
 {
     ACTOR *leader           = fdActorGet(ACTOR_PARTY_LEADER);
     Sint32 savedMotionFlags = leader->motionFlags;
-    Sint32 collision        = syFieldActorCheckMovementCollision(leader, pos);
+    Sint32 collision        = scFieldActorCheckMovementCollision(leader, pos);
 
     if (collision == 0)
     {
@@ -300,14 +292,14 @@ static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
     return FALSE;
 }
 
-// An actor script call: draws the actor in the colour mode its timer holds.
+// An actor script call: draws the actor in the colour mode its scriptParameter holds.
 static Sint32 scMogallForestSetColorFromTimer(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->timer);
+    fdActorSetSpriteColor(actor, actor->scriptParameter);
     return 0;
 }
 
-// Clears the actor's sprite flags when its script requests it.
+// An actor script call: takes the actor's shadow away.
 static Sint32 scMogallForestClearActorSpriteFlags(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
@@ -344,14 +336,14 @@ static void scMogallForestHopActorToWithSpeedFX(Sint32 actorId,
 
 // With a thump, scatters a ring of puffs of dust round an actor: the puff an ape makes popping out
 // of a stump or diving back in.
-static void scMogallForestSpawnPuffRing(Sint32 id)
+static void scMogallForestSpawnPuffRing(Sint32 actorId)
 {
     VECTOR3        velocity;
     EFFECT_OPTIONS options;
     ACTOR         *actor;
     Uint32         direction;
 
-    actor = fdActorGet(id);
+    actor = fdActorGet(actorId);
     sySoundPlay(SE_THUMP);
     options.priority = 1;
     // Seventeen puffs a sixteenth of a turn apart, the first and last together, spread a third
@@ -372,6 +364,18 @@ static void scMogallForestSpawnPuffRing(Sint32 id)
                       &options);
     }
 }
+
+// A puff of dust at an ape's feet as it lands from its first hop out of the stump, `ahead` pixels
+// in front of it (to the south).
+#define scMogallForestPuffAtFeet(ape, ahead)                                                       \
+    fdEffectSpawn((ape)->x.fixed,                                                                  \
+                  (ape)->y.fixed,                                                                  \
+                  (ape)->z.fixed + toFIXED(ahead),                                                 \
+                  0,                                                                               \
+                  0,                                                                               \
+                  0,                                                                               \
+                  EFFECT_SCRIPT_MEDIUM,                                                            \
+                  0)
 
 // Pans the camera to an ape's stump and, half a second later, brings the ape out in a puff of dust,
 // drawn in the colour mode given.
@@ -492,9 +496,8 @@ static void scMogallForestFirstAreaPushLog(void)
     fdScriptEnd();
 }
 
-// Walking north along the log lying in the first area's river (metatiles (31,
-// 25) to (34, 25)) makes Isaac leap up onto the raised meadow north of it, by
-// the big stump.
+// Walking north along the log lying in the first area's river (metatiles (31, 25) to (34, 25))
+// makes Isaac leap up onto the raised meadow north of it, by the big stump.
 static void scMogallForestFirstAreaJumpNorth(void)
 {
     FIELD_POS pos;
@@ -512,11 +515,9 @@ static void scMogallForestFirstAreaJumpNorth(void)
     scMogallForestTryJumpLeaderTo(&pos);
 }
 
-// Walking south off the edge of the first area's raised meadow (metatiles (31,
-// 23) to (34, 23)) makes Isaac leap down onto the log lying in the river, which
-// dips under him.
-//
-// The ground and the leader sink a pixel, then another, and rise back.
+// Walking south off the edge of the first area's raised meadow (metatiles (31, 23) to (34, 23))
+// makes Isaac leap down onto the log lying in the river, which dips under him: he and the ground
+// under him sink a pixel, then another, and rise back.
 static void scMogallForestFirstAreaJumpSouth(void)
 {
     FIELD_POS pos;
@@ -577,8 +578,7 @@ static void scMogallForestFirstAreaNorthApeShowsWay(void)
     scMogallForestApeComesOut(ACTOR_FIRST_AREA_NORTH_APE, SPRITE_COLOR_GRB);
     scMogallForestHopActorTo(ACTOR_FIRST_AREA_NORTH_APE, 88, 120, 6);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(24), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 24);
 
     scMogallForestApePointsTheWay(ACTOR_FIRST_AREA_NORTH_APE);
 
@@ -614,8 +614,7 @@ static void scMogallForestFirstAreaApeAttacks(void)
     scMogallForestApeComesOut(ACTOR_FIRST_AREA_ATTACKING_APE, SPRITE_COLOR_NORMAL);
     scMogallForestHopActorTo(ACTOR_FIRST_AREA_ATTACKING_APE, 408, 456, 6);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(24), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 24);
 
     fdCameraFollowActor(ACTOR_FIRST_AREA_ATTACKING_APE, 1);
     fdActorTurnToFaceEachOther(ACTOR_FIRST_AREA_ATTACKING_APE, ACTOR_PARTY_LEADER, 0);
@@ -654,8 +653,7 @@ static void scMogallForestFirstAreaEastApeShowsWay(void)
     scMogallForestApeComesOut(ACTOR_FIRST_AREA_EAST_APE, SPRITE_COLOR_GRB);
     scMogallForestHopActorTo(ACTOR_FIRST_AREA_EAST_APE, 536, 344, 7);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(16), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 16);
 
     scMogallForestApePointsTheWay(ACTOR_FIRST_AREA_EAST_APE);
 
@@ -694,8 +692,6 @@ static void scMogallForestCatchNut(void)
 static void scMogallForestSecondAreaPushLog(void)
 {
     PUSHED_ACTOR_PROBE probe;
-    Sint32             destColumn;
-    Sint32             destRow;
 
     fdScriptStart();
 
@@ -706,9 +702,7 @@ static void scMogallForestSecondAreaPushLog(void)
         if (probe.actorSlot == ACTOR_SECOND_AREA_LOG
             && (FIELD_METATILE(probe.pos.z)) == SECOND_AREA_LOG_OPENS_WAY_ROW)
         {
-            destColumn = 35;
-            destRow    = 68;
-            fdMapGridCopyMetatileAttributes(35, 67, 4, 1, destColumn, destRow);
+            fdMapGridCopyMetatileAttributes(35, 67, 4, 1, 35, 68);
         }
         else if (probe.actorSlot == ACTOR_SECOND_AREA_RIVER_LOG
                  && (FIELD_METATILE(probe.pos.x)) == SECOND_AREA_RIVER_BANK_COLUMN)
@@ -722,10 +716,9 @@ static void scMogallForestSecondAreaPushLog(void)
 
             fdActorGet(ACTOR_SECOND_AREA_RIVER_LOG)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
 
-            destColumn                                             = 34;
-            destRow                                                = 30;
-            fdMapGridCopyMetatileAttributes(44, 30, 2, 4, destColumn, destRow);
-            scMapGridFillCollisionRectangle(2, 35, 30, 1, 4, 0);
+            fdMapGridCopyMetatileAttributes(44, 30, 2, 4, 34, 30);
+            scMapGridFillCollisionRectangle(
+                MAPGRID_LAYER_OVERHEAD, 35, 30, 1, 4, METATILE_BEHAVIOR_NORMAL);
         }
     }
 
@@ -733,14 +726,19 @@ static void scMogallForestSecondAreaPushLog(void)
 }
 
 // Makes the rock's new metatile solid and clears the four metatiles round it, one of which it came
-// from.
+// from. Walls are read from the overhead layer's metatiles (fdMapGridIsWallAt).
 static inline void scMogallForestUpdateRockMetatiles(Sint32 column, Sint32 row)
 {
-    scMapGridFillCollisionRectangle(2, column, row, 1, 1, METATILE_BEHAVIOR_WALL);
-    scMapGridFillCollisionRectangle(2, column + 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(2, column - 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(2, column, row + 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(2, column, row - 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column, row, 1, 1, METATILE_BEHAVIOR_WALL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column + 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column - 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column, row + 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column, row - 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
 }
 
 // Move on the small grey rock below the upper log in the second area's river clearing pushes it a
@@ -781,8 +779,7 @@ static void scMogallForestSecondAreaWestApeShowsWay(void)
     scMogallForestApeComesOut(ACTOR_SECOND_AREA_WEST_APE, SPRITE_COLOR_GRB);
     scMogallForestHopActorTo(ACTOR_SECOND_AREA_WEST_APE, 392, 104, 7);
     fdScriptWait(10);
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, (ape->z.fixed + toFIXED(4)), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
     scMogallForestApePointsTheWay(ACTOR_SECOND_AREA_WEST_APE);
     scMogallForestHopActorTo(ACTOR_SECOND_AREA_WEST_APE, 424, 120, 3);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_SECOND_AREA_WEST_APE, 0);
@@ -816,8 +813,7 @@ static void scMogallForestSecondAreaEastApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_SECOND_AREA_EAST_APE, 456, 104, 7);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_SECOND_AREA_EAST_APE);
 
@@ -875,8 +871,7 @@ static void scMogallForestSecondAreaSouthApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_SECOND_AREA_SOUTH_APE, 392, 504, 6);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_SECOND_AREA_SOUTH_APE);
 
@@ -910,15 +905,15 @@ static void scMogallForestSecondAreaSouthApeShowsWay(void)
 // island, pushed east to its bank, roll into the river and lie there as ways across.
 //
 // At every push the chest's log and the upper river log copy metatiles onto their new column from
-// spare stretches of the map, in rows 49 to 52 and 68 to
-// 71. A rolled log copies its metatiles in the river from (26, 20).
+// spare stretches of the map, in rows 49 to 52 and 68 to 71. A rolled log copies its metatiles in
+// the river from (26, 20).
 static void scMogallForestThirdAreaPushLog(void)
 {
     PUSHED_ACTOR_PROBE probe;
-    Sint32             landed;
+    Sint32             rolledIn;
 
     fdScriptStart();
-    landed = 0;
+    rolledIn = 0;
     if (scPushedActorFindClearPos(&probe) != 0)
     {
         scPushedActorRoll(probe);
@@ -932,7 +927,7 @@ static void scMogallForestThirdAreaPushLog(void)
                 {
                     fdMapGridCopyMetatileAttributes(26, 20, 2, 4, FIELD_METATILE(probe.pos.x), 23);
                     fdActorSetSpritePriority(ACTOR_THIRD_AREA_NORTH_RIVER_LOG, 1);
-                    landed = 1;
+                    rolledIn = 1;
                     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED);
                 }
             }
@@ -942,11 +937,11 @@ static void scMogallForestThirdAreaPushLog(void)
                 {
                     fdMapGridCopyMetatileAttributes(26, 20, 2, 4, FIELD_METATILE(probe.pos.x), 32);
                     fdActorSetSpritePriority(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG, 1);
-                    landed = 1;
+                    rolledIn = 1;
                     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_SOUTH_LOG_ROLLED);
                 }
             }
-            if (landed == 0)
+            if (rolledIn == 0)
             {
                 fdScriptEnd();
                 return;
@@ -1056,7 +1051,8 @@ static void scMogallForestThirdAreaUpdateSouthRock(void)
         rock->groundHeight = -toFIXED(2);
         rock->y.fixed      = -toFIXED(2);
         gmFlagSet(FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED);
-        scMapGridFillCollisionRectangle(2, 43, 23, 1, 1, METATILE_BEHAVIOR_WALL);
+        scMapGridFillCollisionRectangle(
+            MAPGRID_LAYER_OVERHEAD, 43, 23, 1, 1, METATILE_BEHAVIOR_WALL);
     }
     fdScriptEnd();
 }
@@ -1066,16 +1062,13 @@ static void scMogallForestThirdAreaUpdateSouthRock(void)
 static void scMogallForestThirdAreaApeAttacks(void)
 {
     ACTOR *ape;
-    Sint32 leaderX;
-    ACTOR *leaderForZ;
 
     ape = fdActorGet(ACTOR_THIRD_AREA_ATTACKING_APE);
     fdScriptStart();
     scMogallForestApeComesOut(ACTOR_THIRD_AREA_ATTACKING_APE, SPRITE_COLOR_NORMAL);
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE, 472, 104, 8);
     fdScriptWait(10);
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, (ape->z.fixed + toFIXED(8)), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 8);
     fdCameraFollowActor(ACTOR_THIRD_AREA_ATTACKING_APE, 1);
     fdActorTurnToFaceEachOther(ACTOR_THIRD_AREA_ATTACKING_APE, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(30);
@@ -1083,10 +1076,10 @@ static void scMogallForestThirdAreaApeAttacks(void)
     fdActorShowEmote(ACTOR_THIRD_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     sySoundPlay(SE_BEAST_CRY);
     fdScriptWait(60);
-    leaderX    = fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer;
-    leaderForZ = fdActorGet(ACTOR_PARTY_LEADER);
-    scMogallForestHopActorTo(
-        ACTOR_THIRD_AREA_ATTACKING_APE, leaderX, leaderForZ->z.part[0].integer, 6);
+    scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE,
+                             fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer,
+                             fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer,
+                             6);
     fdScriptWait(10);
     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
@@ -1108,8 +1101,7 @@ static void scMogallForestThirdAreaMiddleApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_MIDDLE_APE, 456, 152, 6);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_THIRD_AREA_MIDDLE_APE);
 
@@ -1148,8 +1140,7 @@ static void scMogallForestThirdAreaWestApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_WEST_APE, 392, 104, 6);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_THIRD_AREA_WEST_APE);
 
@@ -1205,8 +1196,7 @@ static void scMogallForestThirdAreaEastApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE, 712, 536, 6);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_THIRD_AREA_EAST_APE);
 
@@ -1247,8 +1237,7 @@ static void scMogallForestApeLeadsToKillerApe(void)
     scMogallForestApeComesOut(ACTOR_THIRD_AREA_EAST_APE, SPRITE_COLOR_GRB);
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE, 136, 408, 8);
     fdScriptWait(10);
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, (ape->z.fixed + toFIXED(4)), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
     fdActorFaceDirection(ACTOR_THIRD_AREA_EAST_APE, FACING_NORTH, 40);
     fdActorSetAttachedEffect(ACTOR_THIRD_AREA_EAST_APE,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1279,8 +1268,6 @@ static void scMogallForestKillerApeAttacks(void)
     VECTOR3 velocity;
     ACTOR  *actor;
     Uint32  directionIndex;
-    Sint32  x;
-    FIXED   z;
 
     actor = fdActorGet(ACTOR_THIRD_AREA_EAST_APE);
     fdScriptStart();
@@ -1315,13 +1302,16 @@ static void scMogallForestKillerApeAttacks(void)
     {
         velocity.x  = syCos(directionIndex * FACING_STEP);
         velocity.y  = 0;
-        z           = sySin(directionIndex * FACING_STEP);
-        x           = velocity.x;
-        velocity.z  = z;
-        x          += x / 2;
-        velocity.x  = x;
-        fdEffectSpawn(
-            actor->x.fixed, 0, actor->z.fixed, x, velocity.y, z, EFFECT_SCRIPT_MEDIUM, NULL);
+        velocity.z  = sySin(directionIndex * FACING_STEP);
+        velocity.x += velocity.x / 2;
+        fdEffectSpawn(actor->x.fixed,
+                      0,
+                      actor->z.fixed,
+                      velocity.x,
+                      velocity.y,
+                      velocity.z,
+                      EFFECT_SCRIPT_MEDIUM,
+                      NULL);
     }
     fdScriptWait(30);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -1330,14 +1320,10 @@ static void scMogallForestKillerApeAttacks(void)
     fdActorRunRepeatedMotion(ACTOR_THIRD_AREA_EAST_APE, 2);
     fdScriptWait(20);
     // It leaps at Isaac, and the battle begins.
-    {
-        Sint32 leaderX = fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer;
-
-        scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE,
-                                 leaderX,
-                                 fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer - 16,
-                                 8);
-    }
+    scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE,
+                             fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer,
+                             fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer - 16,
+                             8);
     fdScriptWait(10);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_MOGALL_FOREST_KILLER_APE,
@@ -1498,13 +1484,14 @@ Sint32 scInit(void)
                         ACTOR_PRIORITY_UNDERFOOT;
                     fdMapGridCopyMetatileAttributes(44, 30, 2, 4, 34, 30);
 #if MOGALL_SECOND_AREA_LOG_PUSH_CELL_CLEARED_ON_RETURN
-                    scMapGridFillCollisionRectangle(0, 35, 29, 1, 4, 0);
+                    scMapGridFillCollisionRectangle(
+                        MAPGRID_LAYER_GROUND, 35, 29, 1, 4, METATILE_BEHAVIOR_NORMAL);
 #endif
                 }
                 scPushedActorBlockFootprint(ACTOR_SECOND_AREA_LOG);
                 scPushedActorBlockFootprint(ACTOR_SECOND_AREA_SOUTH_LOG);
                 scMapGridFillCollisionRectangle(
-                    2,
+                    MAPGRID_LAYER_OVERHEAD,
                     FIELD_METATILE(fdActorGet(ACTOR_SECOND_AREA_ROCK)->x.fixed),
                     FIELD_METATILE(fdActorGet(ACTOR_SECOND_AREA_ROCK)->z.fixed),
                     1,
@@ -1561,7 +1548,7 @@ Sint32 scInit(void)
 
             case MOGALL_FOREST_KILLER_APE_CHEST_FROM_STUMPS:
                 scMapGridFillCollisionRectangle(
-                    2,
+                    MAPGRID_LAYER_OVERHEAD,
                     FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_NORTH_ROCK)->x.fixed),
                     FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_NORTH_ROCK)->z.fixed),
                     1,
@@ -1579,8 +1566,8 @@ Sint32 scInit(void)
             case MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES:
                 // XXX (no evidence): what these two crates are for; they are hidden, not solid and
                 // never a target, so the player neither sees nor meets them.
-                fdActorCreateConfigured(734, 0, 370, SPRITE_CRATE);
-                fdActorCreateConfigured(754, 0, 370, SPRITE_CRATE);
+                scPlaceHiddenActor(734, 0, 370, SPRITE_CRATE);
+                scPlaceHiddenActor(754, 0, 370, SPRITE_CRATE);
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_WEST_LOG);
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_SOUTHWEST_LOG);
                 if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED) == 0)
@@ -1615,7 +1602,7 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatileAttributes(26, 20, 2, 4, 40, 32);
                 }
                 scMapGridFillCollisionRectangle(
-                    2,
+                    MAPGRID_LAYER_OVERHEAD,
                     FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK)->x.fixed),
                     FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK)->z.fixed),
                     1,
@@ -1686,7 +1673,8 @@ Sint32 MogallForestRockScript[] = {
     SC_END,
 };
 
-// The script of each ape, at four fifths of its size, hidden while it hides, and with its shadow off.
+// The script of each ape, at four fifths of its size, hidden while it hides, and with its shadow
+// off.
 Sint32 MogallForestActorScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(4) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(4) / 5),
@@ -1696,7 +1684,8 @@ Sint32 MogallForestActorScript[] = {
     SC_END,
 };
 
-// The script of each stump's blank actor, the target of Force, which stays still with its sprite hidden.
+// The script of each stump's blank actor, the target of Force, which stays still with its sprite
+// hidden.
 Sint32 MogallForestHidingPlaceScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_SET(SW_Y, 0),
@@ -1707,170 +1696,329 @@ Sint32 MogallForestHidingPlaceScript[] = {
 };
 
 SCENE_ENTRANCE MogallForestSignEntrances[] = {
-    { MOGALL_FOREST_SIGN_FROM_WORLD_MAP, CONDITION_ALWAYS, 136, 0, 24, FACING_SOUTH, 0, 0, 0, 272, 224, 0 },
-    { MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_WEST, CONDITION_ALWAYS, 24, 0, 128, FACING_EAST, 0, 0, 0, 272, 224, 0 },
-    { MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH, CONDITION_ALWAYS, 248, 0, 128, FACING_WEST, 0, 0, 0, 272, 224, 0 },
-    { MOGALL_FOREST_SIGN_ENTRANCE_FROM_SOUTHWEST_CLEARING, CONDITION_ALWAYS, 136, 0, 200, FACING_NORTH, 0, 0, 0, 272, 224, 0 },
-    { MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_FROM_ENTRANCE, CONDITION_ALWAYS, 72, 0, 264, FACING_SOUTH, 0, 0, 240, 272, 464, 0 },
-    { MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_FROM_RIVER, CONDITION_ALWAYS, 200, 0, 440, FACING_NORTH, 0, 0, 240, 272, 464, 0 },
-    { MOGALL_FOREST_SIGN_RIVER_FROM_SOUTHWEST_CLEARING, CONDITION_ALWAYS, 416, 0, 264, FACING_SOUTH, 0, 288, 240, 672, 624, 0 },
-    { MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_EAST, CONDITION_ALWAYS, 560, 0, 264, FACING_SOUTH, 0, 288, 240, 672, 624, 0 },
-    { MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_QUARTZ, CONDITION_ALWAYS, 648, 0, 344, FACING_WEST, 0, 288, 240, 672, 624, 0 },
+    { MOGALL_FOREST_SIGN_FROM_WORLD_MAP, CONDITION_ALWAYS,
+      136, 0, 24, FACING_SOUTH, 0, 0, 0, 272, 224, 0 },
+    { MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_WEST, CONDITION_ALWAYS,
+      24, 0, 128, FACING_EAST, 0, 0, 0, 272, 224, 0 },
+    { MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH, CONDITION_ALWAYS,
+      248, 0, 128, FACING_WEST, 0, 0, 0, 272, 224, 0 },
+    { MOGALL_FOREST_SIGN_ENTRANCE_FROM_SOUTHWEST_CLEARING, CONDITION_ALWAYS,
+      136, 0, 200, FACING_NORTH, 0, 0, 0, 272, 224, 0 },
+    { MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_FROM_ENTRANCE, CONDITION_ALWAYS,
+      72, 0, 264, FACING_SOUTH, 0, 0, 240, 272, 464, 0 },
+    { MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_FROM_RIVER, CONDITION_ALWAYS,
+      200, 0, 440, FACING_NORTH, 0, 0, 240, 272, 464, 0 },
+    { MOGALL_FOREST_SIGN_RIVER_FROM_SOUTHWEST_CLEARING, CONDITION_ALWAYS,
+      416, 0, 264, FACING_SOUTH, 0, 288, 240, 672, 624, 0 },
+    { MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_EAST, CONDITION_ALWAYS,
+      560, 0, 264, FACING_SOUTH, 0, 288, 240, 672, 624, 0 },
+    { MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_QUARTZ, CONDITION_ALWAYS,
+      648, 0, 344, FACING_WEST, 0, 288, 240, 672, 624, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE MogallForestQuartzEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIGN, CONDITION_ALWAYS, 24, 0, 128, FACING_EAST, 0, 0, 0, 272, 224, 0 },
-    { MOGALL_FOREST_QUARTZ_NORTHWEST_CLEARING_FROM_STUMPS, CONDITION_ALWAYS, 248, 0, 128, FACING_WEST, 0, 0, 0, 272, 224, 0 },
-    { MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH, CONDITION_ALWAYS, 424, 0, 24, FACING_SOUTH, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHWEST_CLEARING, CONDITION_ALWAYS, 312, 0, 136, FACING_EAST, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_QUARTZ_STUMPS_FROM_POND, CONDITION_ALWAYS, 536, 0, 120, FACING_WEST, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHEAST_CLEARING, CONDITION_ALWAYS, 424, 0, 200, FACING_NORTH, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_FROM_STUMPS, CONDITION_ALWAYS, 744, 0, 24, FACING_SOUTH, 0, 576, 0, 848, 224, 0 },
-    { MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_FROM_RIVER, CONDITION_ALWAYS, 744, 0, 200, FACING_NORTH, 0, 576, 0, 848, 224, 0 },
-    { MOGALL_FOREST_QUARTZ_POND_FROM_STUMPS, CONDITION_ALWAYS, 24, 0, 368, FACING_EAST, 0, 0, 240, 272, 464, 0 },
-    { MOGALL_FOREST_QUARTZ_RIVER_FROM_NORTHEAST_CLEARING, CONDITION_ALWAYS, 488, 0, 264, FACING_SOUTH, 0, 288, 240, 736, 624, 0 },
-    { MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_KILLER_APE, CONDITION_ALWAYS, 312, 0, 528, FACING_EAST, 0, 288, 240, 736, 624, 0 },
-    { MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH, CONDITION_ALWAYS, 360, 0, 600, FACING_NORTH, 0, 288, 240, 736, 624, 0 },
+    { MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIGN, CONDITION_ALWAYS,
+      24, 0, 128, FACING_EAST, 0, 0, 0, 272, 224, 0 },
+    { MOGALL_FOREST_QUARTZ_NORTHWEST_CLEARING_FROM_STUMPS, CONDITION_ALWAYS,
+      248, 0, 128, FACING_WEST, 0, 0, 0, 272, 224, 0 },
+    { MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH, CONDITION_ALWAYS,
+      424, 0, 24, FACING_SOUTH, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHWEST_CLEARING, CONDITION_ALWAYS,
+      312, 0, 136, FACING_EAST, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_QUARTZ_STUMPS_FROM_POND, CONDITION_ALWAYS,
+      536, 0, 120, FACING_WEST, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHEAST_CLEARING, CONDITION_ALWAYS,
+      424, 0, 200, FACING_NORTH, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_FROM_STUMPS, CONDITION_ALWAYS,
+      744, 0, 24, FACING_SOUTH, 0, 576, 0, 848, 224, 0 },
+    { MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_FROM_RIVER, CONDITION_ALWAYS,
+      744, 0, 200, FACING_NORTH, 0, 576, 0, 848, 224, 0 },
+    { MOGALL_FOREST_QUARTZ_POND_FROM_STUMPS, CONDITION_ALWAYS,
+      24, 0, 368, FACING_EAST, 0, 0, 240, 272, 464, 0 },
+    { MOGALL_FOREST_QUARTZ_RIVER_FROM_NORTHEAST_CLEARING, CONDITION_ALWAYS,
+      488, 0, 264, FACING_SOUTH, 0, 288, 240, 736, 624, 0 },
+    { MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_KILLER_APE, CONDITION_ALWAYS,
+      312, 0, 528, FACING_EAST, 0, 288, 240, 736, 624, 0 },
+    { MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH, CONDITION_ALWAYS,
+      360, 0, 600, FACING_NORTH, 0, 288, 240, 736, 624, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE MogallForestKillerApeEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_FROM_STUMPS, CONDITION_ALWAYS, 24, 0, 128, FACING_EAST, 0, 0, 0, 272, 224, 0 },
-    { MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_QUARTZ, CONDITION_ALWAYS, 248, 0, 128, FACING_WEST, 0, 0, 0, 272, 224, 0 },
-    { MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_WEST, CONDITION_ALWAYS, 424, 0, 24, FACING_SOUTH, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_KILLER_APE_STUMPS_FROM_CHEST, CONDITION_ALWAYS, 312, 0, 160, FACING_EAST, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_KILLER_APE_STUMPS_FROM_NORTHWEST_CLEARING, CONDITION_ALWAYS, 536, 0, 160, FACING_WEST, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_KILLER_APE_STUMPS_FROM_RIVER, CONDITION_ALWAYS, 424, 0, 200, FACING_NORTH, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_KILLER_APE_CHEST_FROM_STUMPS, CONDITION_ALWAYS, 824, 0, 136, FACING_WEST, 0, 576, 0, 848, 224, 0 },
-    { MOGALL_FOREST_KILLER_APE_RIVER_FROM_STUMPS, CONDITION_ALWAYS, 728, 0, 264, FACING_SOUTH, 0, 400, 240, 848, 640, 0 },
-    { MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_EAST, CONDITION_ALWAYS, 824, 0, 512, FACING_WEST, 0, 400, 240, 848, 640, 0 },
-    { MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH, CONDITION_ALWAYS, 824, 0, 608, FACING_WEST, 0, 400, 240, 848, 640, 0 },
-    { MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES, CONDITION_ALWAYS, 736, 0, 616, FACING_NORTH, 0, 400, 240, 848, 640, 0 },
-    { MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER, CONDITION_ALWAYS, 264, 0, 264, FACING_SOUTH, 0, 0, 240, 384, 496, 0 },
-    { MOGALL_FOREST_KILLER_APE_FROM_WORLD_MAP, CONDITION_ALWAYS, 136, 0, 472, FACING_NORTH, 0, 0, 240, 384, 496, 0 },
-    { MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS, CONDITION_ALWAYS, 136, 0, 432, FACING_NORTH, 0, 0, 240, 384, 496, 0 },
+    { MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_FROM_STUMPS, CONDITION_ALWAYS,
+      24, 0, 128, FACING_EAST, 0, 0, 0, 272, 224, 0 },
+    { MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_QUARTZ, CONDITION_ALWAYS,
+      248, 0, 128, FACING_WEST, 0, 0, 0, 272, 224, 0 },
+    { MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_WEST, CONDITION_ALWAYS,
+      424, 0, 24, FACING_SOUTH, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_KILLER_APE_STUMPS_FROM_CHEST, CONDITION_ALWAYS,
+      312, 0, 160, FACING_EAST, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_KILLER_APE_STUMPS_FROM_NORTHWEST_CLEARING, CONDITION_ALWAYS,
+      536, 0, 160, FACING_WEST, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_KILLER_APE_STUMPS_FROM_RIVER, CONDITION_ALWAYS,
+      424, 0, 200, FACING_NORTH, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_KILLER_APE_CHEST_FROM_STUMPS, CONDITION_ALWAYS,
+      824, 0, 136, FACING_WEST, 0, 576, 0, 848, 224, 0 },
+    { MOGALL_FOREST_KILLER_APE_RIVER_FROM_STUMPS, CONDITION_ALWAYS,
+      728, 0, 264, FACING_SOUTH, 0, 400, 240, 848, 640, 0 },
+    { MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_EAST, CONDITION_ALWAYS,
+      824, 0, 512, FACING_WEST, 0, 400, 240, 848, 640, 0 },
+    { MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH, CONDITION_ALWAYS,
+      824, 0, 608, FACING_WEST, 0, 400, 240, 848, 640, 0 },
+    { MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES, CONDITION_ALWAYS,
+      736, 0, 616, FACING_NORTH, 0, 400, 240, 848, 640, 0 },
+    { MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER, CONDITION_ALWAYS,
+      264, 0, 264, FACING_SOUTH, 0, 0, 240, 384, 496, 0 },
+    { MOGALL_FOREST_KILLER_APE_FROM_WORLD_MAP, CONDITION_ALWAYS,
+      136, 0, 472, FACING_NORTH, 0, 0, 240, 384, 496, 0 },
+    { MOGALL_FOREST_KILLER_APE_AFTER_KILLER_APE_ATTACKS, CONDITION_ALWAYS,
+      136, 0, 432, FACING_NORTH, 0, 0, 240, 384, 496, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE MogallForestSidePathsEntrances[] = {
-    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_NORTH, CONDITION_ALWAYS, 312, 0, 128, FACING_EAST, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_WEST, CONDITION_ALWAYS, 248, 0, 368, FACING_WEST, 0, 0, 240, 272, 464, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_NORTH, CONDITION_ALWAYS, 424, 0, 440, FACING_NORTH, 0, 288, 240, 560, 464, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_SOUTH, CONDITION_ALWAYS, 712, 0, 264, FACING_SOUTH, 0, 576, 240, 848, 464, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_WEST, CONDITION_ALWAYS, 136, 0, 680, FACING_NORTH, 0, 0, 480, 272, 704, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_EAST, CONDITION_ALWAYS, 312, 0, 552, FACING_EAST, 0, 288, 480, 560, 704, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_SOUTH, CONDITION_ALWAYS, 312, 0, 648, FACING_EAST, 0, 288, 480, 560, 704, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_EAST, CONDITION_ALWAYS, 648, 0, 680, FACING_NORTH, 0, 576, 480, 848, 704, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_NORTH_CLEARING_EAST, CONDITION_ALWAYS, 536, 0, 128, FACING_WEST, 0, 288, 0, 560, 224, 0 },
-    { MOGALL_FOREST_SIDE_PATHS_WEST_CLEARING_WEST, CONDITION_ALWAYS, 24, 0, 368, FACING_EAST, 0, 0, 240, 272, 464, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_NORTH, CONDITION_ALWAYS,
+      312, 0, 128, FACING_EAST, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_WEST, CONDITION_ALWAYS,
+      248, 0, 368, FACING_WEST, 0, 0, 240, 272, 464, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_NORTH, CONDITION_ALWAYS,
+      424, 0, 440, FACING_NORTH, 0, 288, 240, 560, 464, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_SOUTH, CONDITION_ALWAYS,
+      712, 0, 264, FACING_SOUTH, 0, 576, 240, 848, 464, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_WEST, CONDITION_ALWAYS,
+      136, 0, 680, FACING_NORTH, 0, 0, 480, 272, 704, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_EAST, CONDITION_ALWAYS,
+      312, 0, 552, FACING_EAST, 0, 288, 480, 560, 704, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_SOUTH, CONDITION_ALWAYS,
+      312, 0, 648, FACING_EAST, 0, 288, 480, 560, 704, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_EAST, CONDITION_ALWAYS,
+      648, 0, 680, FACING_NORTH, 0, 576, 480, 848, 704, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_NORTH_CLEARING_EAST, CONDITION_ALWAYS,
+      536, 0, 128, FACING_WEST, 0, 288, 0, 560, 224, 0 },
+    { MOGALL_FOREST_SIDE_PATHS_WEST_CLEARING_WEST, CONDITION_ALWAYS,
+      24, 0, 368, FACING_EAST, 0, 0, 240, 272, 464, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 MogallForestExits[] = {
     SCENE_EXITS(MogallForestSign),
     SCENE_EXIT(MOGALL_FOREST_SIGN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_MOGALL_FOREST_SIGN),
-    SCENE_EXIT(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_SIDE_PATHS_WEST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_WEST),
-    SCENE_EXIT(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_SIDE_PATHS_NORTH, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_NORTH),
-    SCENE_EXIT(MOGALL_FOREST_SIGN_ENTRANCE_TO_SOUTHWEST_CLEARING, MogallForestSign, MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_FROM_ENTRANCE),
-    SCENE_EXIT(MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_TO_ENTRANCE, MogallForestSign, MOGALL_FOREST_SIGN_ENTRANCE_FROM_SOUTHWEST_CLEARING),
-    SCENE_EXIT(MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_TO_RIVER, MogallForestSign, MOGALL_FOREST_SIGN_RIVER_FROM_SOUTHWEST_CLEARING),
-    SCENE_EXIT(MOGALL_FOREST_SIGN_RIVER_TO_SOUTHWEST_CLEARING, MogallForestSign, MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_FROM_RIVER),
-    SCENE_EXIT(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_SIDE_PATHS_EAST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_EAST),
-    SCENE_EXIT(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_QUARTZ, MogallForestQuartz, MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIGN),
+    SCENE_EXIT(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_SIDE_PATHS_WEST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_WEST),
+    SCENE_EXIT(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_SIDE_PATHS_NORTH,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_NORTH),
+    SCENE_EXIT(MOGALL_FOREST_SIGN_ENTRANCE_TO_SOUTHWEST_CLEARING,
+               MogallForestSign,
+               MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_FROM_ENTRANCE),
+    SCENE_EXIT(MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_TO_ENTRANCE,
+               MogallForestSign,
+               MOGALL_FOREST_SIGN_ENTRANCE_FROM_SOUTHWEST_CLEARING),
+    SCENE_EXIT(MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_TO_RIVER,
+               MogallForestSign,
+               MOGALL_FOREST_SIGN_RIVER_FROM_SOUTHWEST_CLEARING),
+    SCENE_EXIT(MOGALL_FOREST_SIGN_RIVER_TO_SOUTHWEST_CLEARING,
+               MogallForestSign,
+               MOGALL_FOREST_SIGN_SOUTHWEST_CLEARING_FROM_RIVER),
+    SCENE_EXIT(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_SIDE_PATHS_EAST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_EAST),
+    SCENE_EXIT(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_QUARTZ,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIGN),
     SCENE_EXITS(MogallForestQuartz),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_SIGN, MogallForestSign, MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_QUARTZ),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_NORTHWEST_CLEARING_TO_STUMPS, MogallForestQuartz, MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHWEST_CLEARING),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_SIDE_PATHS_NORTH, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_NORTH),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_STUMPS_TO_NORTHWEST_CLEARING, MogallForestQuartz, MOGALL_FOREST_QUARTZ_NORTHWEST_CLEARING_FROM_STUMPS),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_STUMPS_TO_POND, MogallForestQuartz, MOGALL_FOREST_QUARTZ_POND_FROM_STUMPS),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_STUMPS_TO_NORTHEAST_CLEARING, MogallForestQuartz, MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_FROM_STUMPS),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_TO_STUMPS, MogallForestQuartz, MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHEAST_CLEARING),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_TO_RIVER, MogallForestQuartz, MOGALL_FOREST_QUARTZ_RIVER_FROM_NORTHEAST_CLEARING),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_POND_TO_STUMPS, MogallForestQuartz, MOGALL_FOREST_QUARTZ_STUMPS_FROM_POND),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_RIVER_TO_NORTHEAST_CLEARING, MogallForestQuartz, MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_FROM_RIVER),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_KILLER_APE, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_QUARTZ),
-    SCENE_EXIT(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_SIDE_PATHS_SOUTH, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_SOUTH),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_SIGN,
+               MogallForestSign,
+               MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_QUARTZ),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_NORTHWEST_CLEARING_TO_STUMPS,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHWEST_CLEARING),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_SIDE_PATHS_NORTH,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_NORTH),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_STUMPS_TO_NORTHWEST_CLEARING,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_NORTHWEST_CLEARING_FROM_STUMPS),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_STUMPS_TO_POND,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_POND_FROM_STUMPS),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_STUMPS_TO_NORTHEAST_CLEARING,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_FROM_STUMPS),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_TO_STUMPS,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHEAST_CLEARING),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_TO_RIVER,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_RIVER_FROM_NORTHEAST_CLEARING),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_POND_TO_STUMPS,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_STUMPS_FROM_POND),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_RIVER_TO_NORTHEAST_CLEARING,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_NORTHEAST_CLEARING_FROM_RIVER),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_KILLER_APE,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_QUARTZ),
+    SCENE_EXIT(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_SIDE_PATHS_SOUTH,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_SOUTH),
     SCENE_EXITS(MogallForestKillerApe),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_TO_STUMPS, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_STUMPS_FROM_NORTHWEST_CLEARING),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_MOGALL_FOREST_QUARTZ, MogallForestQuartz, MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_KILLER_APE),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_MOGALL_FOREST_SIDE_PATHS_WEST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_WEST),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_STUMPS_TO_CHEST, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_CHEST_FROM_STUMPS),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_STUMPS_TO_NORTHWEST_CLEARING, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_FROM_STUMPS),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_STUMPS_TO_RIVER, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_RIVER_FROM_STUMPS),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_CHEST_TO_STUMPS, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_STUMPS_FROM_CHEST),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_RIVER_TO_STUMPS, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_STUMPS_FROM_RIVER),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_MOGALL_FOREST_SIDE_PATHS_EAST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_EAST),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_MOGALL_FOREST_SIDE_PATHS_SOUTH, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_SOUTH),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_RIVER_TO_BRIDGES, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_BRIDGES_TO_RIVER, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES),
-    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_MOGALL_FOREST_KILLER_APE),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_TO_STUMPS,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_STUMPS_FROM_NORTHWEST_CLEARING),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_MOGALL_FOREST_QUARTZ,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_KILLER_APE),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_MOGALL_FOREST_SIDE_PATHS_WEST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_WEST),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_STUMPS_TO_CHEST,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_CHEST_FROM_STUMPS),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_STUMPS_TO_NORTHWEST_CLEARING,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_FROM_STUMPS),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_STUMPS_TO_RIVER,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_RIVER_FROM_STUMPS),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_CHEST_TO_STUMPS,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_STUMPS_FROM_CHEST),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_RIVER_TO_STUMPS,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_STUMPS_FROM_RIVER),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_MOGALL_FOREST_SIDE_PATHS_EAST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_EAST),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_MOGALL_FOREST_SIDE_PATHS_SOUTH,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_SOUTH),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_RIVER_TO_BRIDGES,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_BRIDGES_FROM_RIVER),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_BRIDGES_TO_RIVER,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES),
+    SCENE_EXIT(MOGALL_FOREST_KILLER_APE_TO_WORLD_MAP,
+               WorldMap,
+               WORLD_MAP_FROM_MOGALL_FOREST_KILLER_APE),
     SCENE_EXITS(MogallForestSidePaths),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_NORTH, MogallForestSign, MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_WEST, MogallForestSign, MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_WEST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_QUARTZ_NORTH, MogallForestQuartz, MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_QUARTZ_SOUTH, MogallForestQuartz, MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_WEST, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_WEST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_EAST, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_EAST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_SOUTH, MogallForestKillerApe, MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_EAST, MogallForestSign, MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_EAST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_WEST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_NORTH),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_EAST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_WEST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_CENTER_CLEARING, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_NORTH),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_EAST_CLEARING, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_SOUTH),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_SOUTHWEST_CLEARING, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_WEST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_SOUTH_CLEARING_NORTHWEST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_EAST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_SOUTH_CLEARING_SOUTHWEST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_SOUTH),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_SOUTHEAST_CLEARING, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_EAST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_EAST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_NORTH_CLEARING_EAST),
-    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_WEST, MogallForestSidePaths, MOGALL_FOREST_SIDE_PATHS_WEST_CLEARING_WEST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_NORTH,
+               MogallForestSign,
+               MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_WEST,
+               MogallForestSign,
+               MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_WEST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_QUARTZ_NORTH,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_QUARTZ_SOUTH,
+               MogallForestQuartz,
+               MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_WEST,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_WEST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_EAST,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_EAST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_SOUTH,
+               MogallForestKillerApe,
+               MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_EAST,
+               MogallForestSign,
+               MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_EAST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_WEST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_NORTH),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_EAST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_WEST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_CENTER_CLEARING,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_NORTH),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_EAST_CLEARING,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_QUARTZ_SOUTH),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_SOUTHWEST_CLEARING,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_WEST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_SOUTH_CLEARING_NORTHWEST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_EAST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_SOUTH_CLEARING_SOUTHWEST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_KILLER_APE_SOUTH),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_SOUTHEAST_CLEARING,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_FROM_MOGALL_FOREST_SIGN_EAST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_EAST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_NORTH_CLEARING_EAST),
+    SCENE_EXIT(MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_WEST,
+               MogallForestSidePaths,
+               MOGALL_FOREST_SIDE_PATHS_WEST_CLEARING_WEST),
     SCENE_EXITS_END,
 };
 
 ACTOR_PLACE MogallForestSignActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         488, 0, 464, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         528, 0, 504, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT,
+        (Sint32)MogallForestActorScript,
         136, 0, 120, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_FIRST_AREA_ATTACKING_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_FIRST_AREA_ATTACKING_APE_OUT,
+        (Sint32)MogallForestActorScript,
         376, 0, 432, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_FIRST_AREA_EAST_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_FIRST_AREA_EAST_APE_OUT,
+        (Sint32)MogallForestActorScript,
         504, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         136, 0, 120, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_FIRST_AREA_ATTACKING_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_FIRST_AREA_ATTACKING_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         376, 0, 432, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_FIRST_AREA_EAST_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_FIRST_AREA_EAST_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         504, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_NUT_CAUGHT, 7,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_NUT_CAUGHT, MOVEMENT_TYPE_RESET_ACTION,
         632, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 
 ACTOR_PLACE MogallForestQuartzActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         592, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         592, 0, 456, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         648, 0, 512, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TURNING_ROCK, CONDITION_ALWAYS, (Sint32)MogallForestRockScript,
         584, 0, 376, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_SECOND_AREA_WEST_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_SECOND_AREA_WEST_APE_OUT,
+        (Sint32)MogallForestActorScript,
         360, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_SECOND_AREA_EAST_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_SECOND_AREA_EAST_APE_OUT,
+        (Sint32)MogallForestActorScript,
         488, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_OUT,
+        (Sint32)MogallForestActorScript,
         504, 0, 480, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_SECOND_AREA_WEST_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_SECOND_AREA_WEST_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         360, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_SECOND_AREA_EAST_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_SECOND_AREA_EAST_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         488, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         504, 0, 480, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_QUARTZ), MOVEMENT_TYPE_STAND,
         488, 0, 568, FACING_EAST, TALK_FACING_PARTY, 0),
@@ -1878,35 +2026,42 @@ ACTOR_PLACE MogallForestQuartzActorPlacements[] = {
 };
 
 ACTOR_PLACE MogallForestKillerApeActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         680, 0, 96, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         616, 0, 400, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         552, 0, 480, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         600, 0, 544, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         544, 0, 536, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TURNING_ROCK, CONDITION_ALWAYS, (Sint32)MogallForestRockScript,
         696, 0, 120, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TURNING_ROCK, CONDITION_ALWAYS, (Sint32)MogallForestRockScript,
         632, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT,
+        (Sint32)MogallForestActorScript,
         488, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_THIRD_AREA_MIDDLE_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_THIRD_AREA_MIDDLE_APE_OUT,
+        (Sint32)MogallForestActorScript,
         424, 0, 120, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT, (Sint32)MogallForestActorScript,
+    ACTOR_PLACEMENT(SPRITE_APE, FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT,
+        (Sint32)MogallForestActorScript,
         360, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_APE, MOGALL_FOREST_EAST_ACTOR_CONDITION, (Sint32)MogallForestActorScript,
         744, 0, 400, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         488, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_THIRD_AREA_MIDDLE_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_THIRD_AREA_MIDDLE_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         424, 0, 120, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT,
+        (Sint32)MogallForestHidingPlaceScript,
         360, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_BLANK, MOGALL_FOREST_EAST_SHARED_SPRITE_CONDITION, (Sint32)MogallForestHidingPlaceScript,
+    ACTOR_PLACEMENT(SPRITE_BLANK, MOGALL_FOREST_EAST_SHARED_SPRITE_CONDITION,
+        (Sint32)MogallForestHidingPlaceScript,
         744, 0, 400, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     { SCENE_TABLE_END },
 };
@@ -1925,14 +2080,30 @@ CUE MogallForestSignCues[] = {
     EXIT_METATILE(MOGALL_FOREST_SIGN_RIVER_TO_SOUTHWEST_CLEARING),
     EXIT_METATILE(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_SIDE_PATHS_EAST),
     EXIT_METATILE(MOGALL_FOREST_SIGN_TO_MOGALL_FOREST_QUARTZ),
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_MOGALL_FOREST_LOG, CONDITION_ALWAYS, SCRIPT_REF(scMogallForestFirstAreaPushLog) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_MOGALL_FOREST_JUMP, CONDITION_ALWAYS, SCRIPT_REF(scMogallForestFirstAreaJumpNorth) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_MOGALL_FOREST_JUMP_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scMogallForestFirstAreaJumpSouth) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_MOGALL_FOREST_BROKEN_SIGN, CONDITION_ALWAYS, SCRIPT_REF(scMogallForestReadBrokenSign) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_FIRST_AREA_NORTH_APE_STUMP, FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT, SCRIPT_REF(scMogallForestFirstAreaNorthApeShowsWay) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_FIRST_AREA_ATTACKING_APE_STUMP, FLAG_MOGALL_FOREST_FIRST_AREA_ATTACKING_APE_OUT, SCRIPT_REF(scMogallForestFirstAreaApeAttacks) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_FIRST_AREA_EAST_APE_STUMP, FLAG_MOGALL_FOREST_FIRST_AREA_EAST_APE_OUT, SCRIPT_REF(scMogallForestFirstAreaEastApeShowsWay) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_NUT, FLAG_MOGALL_FOREST_NUT_CAUGHT, SCRIPT_REF(scMogallForestCatchNut) },
+    { STEP_CUE_WALKING,
+      METATILE_BEHAVIOR_MOGALL_FOREST_LOG, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestFirstAreaPushLog) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      METATILE_BEHAVIOR_MOGALL_FOREST_JUMP, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestFirstAreaJumpNorth) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH),
+      METATILE_BEHAVIOR_MOGALL_FOREST_JUMP_SOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestFirstAreaJumpSouth) },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_MOGALL_FOREST_BROKEN_SIGN, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestReadBrokenSign) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_FIRST_AREA_NORTH_APE_STUMP, FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT,
+      SCRIPT_REF(scMogallForestFirstAreaNorthApeShowsWay) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_FIRST_AREA_ATTACKING_APE_STUMP, FLAG_MOGALL_FOREST_FIRST_AREA_ATTACKING_APE_OUT,
+      SCRIPT_REF(scMogallForestFirstAreaApeAttacks) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_FIRST_AREA_EAST_APE_STUMP, FLAG_MOGALL_FOREST_FIRST_AREA_EAST_APE_OUT,
+      SCRIPT_REF(scMogallForestFirstAreaEastApeShowsWay) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CATCH),
+      ACTOR_NUT, FLAG_MOGALL_FOREST_NUT_CAUGHT,
+      SCRIPT_REF(scMogallForestCatchNut) },
     { CUE_TABLE_END },
 };
 
@@ -1949,17 +2120,32 @@ CUE MogallForestQuartzCues[] = {
     EXIT_METATILE(MOGALL_FOREST_QUARTZ_RIVER_TO_NORTHEAST_CLEARING),
     EXIT_METATILE(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_KILLER_APE),
     EXIT_METATILE(MOGALL_FOREST_QUARTZ_TO_MOGALL_FOREST_SIDE_PATHS_SOUTH),
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_MOGALL_FOREST_LOG, CONDITION_ALWAYS, SCRIPT_REF(scMogallForestSecondAreaPushLog) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_AREA_ROCK, CONDITION_ALWAYS, SCRIPT_REF(scMogallForestSecondAreaUpdateRock) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_SECOND_AREA_WEST_APE_STUMP, FLAG_MOGALL_FOREST_SECOND_AREA_WEST_APE_OUT, SCRIPT_REF(scMogallForestSecondAreaWestApeShowsWay) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_SECOND_AREA_EAST_APE_STUMP, FLAG_MOGALL_FOREST_SECOND_AREA_EAST_APE_OUT, SCRIPT_REF(scMogallForestSecondAreaEastApeShowsWay) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_SECOND_AREA_SOUTH_APE_STUMP, FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_MOVED, SCRIPT_REF(scMogallForestSecondAreaSouthApeHidesAgain) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_SECOND_AREA_SOUTH_APE_STUMP, FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_OUT, SCRIPT_REF(scMogallForestSecondAreaSouthApeShowsWay) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_MOGALL_FOREST_APPLE_CHEST, FIND_ITEM(ITEM_APPLE) },
-    { CUE_TALK, ACTOR_SECOND_AREA_QUARTZ, CONDITION_ALWAYS, SCRIPT_REF(scMogallForestStartDjinnBattle) },
+    { STEP_CUE_WALKING,
+      METATILE_BEHAVIOR_MOGALL_FOREST_LOG, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestSecondAreaPushLog) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+      ACTOR_SECOND_AREA_ROCK, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestSecondAreaUpdateRock) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_SECOND_AREA_WEST_APE_STUMP, FLAG_MOGALL_FOREST_SECOND_AREA_WEST_APE_OUT,
+      SCRIPT_REF(scMogallForestSecondAreaWestApeShowsWay) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_SECOND_AREA_EAST_APE_STUMP, FLAG_MOGALL_FOREST_SECOND_AREA_EAST_APE_OUT,
+      SCRIPT_REF(scMogallForestSecondAreaEastApeShowsWay) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_SECOND_AREA_SOUTH_APE_STUMP, FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_MOVED,
+      SCRIPT_REF(scMogallForestSecondAreaSouthApeHidesAgain) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_SECOND_AREA_SOUTH_APE_STUMP, FLAG_MOGALL_FOREST_SECOND_AREA_SOUTH_APE_OUT,
+      SCRIPT_REF(scMogallForestSecondAreaSouthApeShowsWay) },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      METATILE_BEHAVIOR_MOGALL_FOREST_TREASURE, FLAG_MOGALL_FOREST_APPLE_CHEST,
+      FIND_ITEM(ITEM_APPLE) },
+    { CUE_TALK,
+      ACTOR_SECOND_AREA_QUARTZ, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestStartDjinnBattle) },
     { CUE_TABLE_END },
 };
-// clang-format on
 
 CUE MogallForestKillerApeCues[] = {
     EXIT_METATILE(MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_TO_STUMPS),
@@ -1975,44 +2161,45 @@ CUE MogallForestKillerApeCues[] = {
     EXIT_METATILE(MOGALL_FOREST_KILLER_APE_RIVER_TO_BRIDGES),
     EXIT_METATILE(MOGALL_FOREST_KILLER_APE_BRIDGES_TO_RIVER),
     EXIT_METATILE(MOGALL_FOREST_KILLER_APE_TO_WORLD_MAP),
-    {STEP_CUE_WALKING,
-                                             METATILE_BEHAVIOR_MOGALL_FOREST_LOG, CONDITION_ALWAYS,
-                                             SCRIPT_REF(scMogallForestThirdAreaPushLog)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST),
-                                             METATILE_BEHAVIOR_MOGALL_FOREST_JUMP, CONDITION_ALWAYS,
-                                             SCRIPT_REF(scMogallForestThirdAreaJumpWest)},
-    {CUE_STEP,
-                                             METATILE_BEHAVIOR_MOGALL_FOREST_BESIDE_LONE_STUMP, FLAG_MOGALL_FOREST_LED_TO_KILLER_APE,
-                                             SCRIPT_REF(scMogallForestApeLeadsToKillerApe)},
-    {CUE_STEP,
-                                             METATILE_BEHAVIOR_MOGALL_FOREST_BELOW_LONE_STUMP, FLAG_MOGALL_FOREST_KILLER_APE_BEATEN,
-                                             SCRIPT_REF(scMogallForestKillerApeAttacks)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-                                             ACTOR_THIRD_AREA_NORTH_ROCK, CONDITION_ALWAYS,
-                                             SCRIPT_REF(scMogallForestThirdAreaUpdateNorthRock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-                                             ACTOR_THIRD_AREA_SOUTH_ROCK, FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED,
-                                             SCRIPT_REF(scMogallForestThirdAreaUpdateSouthRock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FORCE),
-                                             ACTOR_THIRD_AREA_ATTACKING_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT,
-                                             SCRIPT_REF(scMogallForestThirdAreaApeAttacks)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FORCE),
-                                             ACTOR_THIRD_AREA_MIDDLE_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_MIDDLE_APE_OUT,
-                                             SCRIPT_REF(scMogallForestThirdAreaMiddleApeShowsWay)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FORCE),
-                                             ACTOR_THIRD_AREA_WEST_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT,
-                                             SCRIPT_REF(scMogallForestThirdAreaWestApeShowsWay)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FORCE),
-                                             ACTOR_THIRD_AREA_EAST_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_MOVED,
-                                             SCRIPT_REF(scMogallForestThirdAreaEastApeHidesAgain)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FORCE),
-                                             ACTOR_THIRD_AREA_EAST_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT,
-                                             SCRIPT_REF(scMogallForestThirdAreaEastApeShowsWay)},
-    {EXAMINE_CUE(EXAMINE_CHEST),
-                                             100, FLAG_MOGALL_FOREST_ELVEN_SHIRT_CHEST,
-                                             FIND_ITEM(ITEM_ELVEN_SHIRT)},
-    {CUE_TABLE_END},
+    { STEP_CUE_WALKING,
+      METATILE_BEHAVIOR_MOGALL_FOREST_LOG, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestThirdAreaPushLog) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST),
+      METATILE_BEHAVIOR_MOGALL_FOREST_JUMP, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestThirdAreaJumpWest) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_MOGALL_FOREST_BESIDE_LONE_STUMP, FLAG_MOGALL_FOREST_LED_TO_KILLER_APE,
+      SCRIPT_REF(scMogallForestApeLeadsToKillerApe) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_MOGALL_FOREST_BELOW_LONE_STUMP, FLAG_MOGALL_FOREST_KILLER_APE_BEATEN,
+      SCRIPT_REF(scMogallForestKillerApeAttacks) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+      ACTOR_THIRD_AREA_NORTH_ROCK, CONDITION_ALWAYS,
+      SCRIPT_REF(scMogallForestThirdAreaUpdateNorthRock) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+      ACTOR_THIRD_AREA_SOUTH_ROCK, FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED,
+      SCRIPT_REF(scMogallForestThirdAreaUpdateSouthRock) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_THIRD_AREA_ATTACKING_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT,
+      SCRIPT_REF(scMogallForestThirdAreaApeAttacks) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_THIRD_AREA_MIDDLE_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_MIDDLE_APE_OUT,
+      SCRIPT_REF(scMogallForestThirdAreaMiddleApeShowsWay) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_THIRD_AREA_WEST_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT,
+      SCRIPT_REF(scMogallForestThirdAreaWestApeShowsWay) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_THIRD_AREA_EAST_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_MOVED,
+      SCRIPT_REF(scMogallForestThirdAreaEastApeHidesAgain) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE),
+      ACTOR_THIRD_AREA_EAST_APE_STUMP, FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT,
+      SCRIPT_REF(scMogallForestThirdAreaEastApeShowsWay) },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      METATILE_BEHAVIOR_MOGALL_FOREST_TREASURE, FLAG_MOGALL_FOREST_ELVEN_SHIRT_CHEST,
+      FIND_ITEM(ITEM_ELVEN_SHIRT) },
+    { CUE_TABLE_END },
 };
+// clang-format on
 
 CUE MogallForestSidePathsCues[] = {
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_NORTH),
@@ -2023,16 +2210,22 @@ CUE MogallForestSidePathsCues[] = {
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_EAST),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_SOUTH),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_EAST),
-    // The two exit metatiles whose metatile behaviors are 11 and 12 take exits 20 and 19, not their
-    // own numbers.
-    {CUE_EXIT, 11, CONDITION_ALWAYS, MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_WEST},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_EAST},
+    // The paths marked as the way to the north clearing's west side and to the west clearing's east
+    // side lead instead to the west clearing's west side and the north clearing's east side.
+    {CUE_EXIT,
+     MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_WEST, CONDITION_ALWAYS,
+     MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_WEST},
+    {CUE_EXIT,
+     MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_EAST, CONDITION_ALWAYS,
+     MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_EAST},
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_CENTER_CLEARING),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_EAST_CLEARING),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_SOUTHWEST_CLEARING),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_SOUTH_CLEARING_NORTHWEST),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_SOUTH_CLEARING_SOUTHWEST),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_SOUTHEAST_CLEARING),
-    {EXAMINE_CUE(EXAMINE_SILENT), 100, FLAG_MOGALL_FOREST_PSYNERGY_STONE, FIND_PSYNERGY_STONE},
+    {EXAMINE_CUE(EXAMINE_SILENT),
+     METATILE_BEHAVIOR_MOGALL_FOREST_TREASURE, FLAG_MOGALL_FOREST_PSYNERGY_STONE,
+     FIND_PSYNERGY_STONE},
     {CUE_TABLE_END},
 };

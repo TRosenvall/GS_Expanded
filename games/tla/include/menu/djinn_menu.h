@@ -8,8 +8,9 @@
 #include "types.h"
 #include "fixed_math.h"
 
-// A Djinni's list entry, as mnDjinnListUnitEntries writes it into DJINN_MENU_BACKDROP.ids. bits: 15
-// set | 11..8 member | 7..5 element | 4..0 index
+// A Djinni's list entry, as mnDjinnListUnitEntries writes it into DJINN_MENU_BACKDROP.ids: its
+// number in bits 0 to 4, its element in bits 5 to 7, the party member holding it in bits 8 to 11,
+// and bit 15 while it is set.
 #define DJINN_ENTRY_INDEX         31     // its number within its element
 #define DJINN_ENTRY_ELEMENT       0xe0   // its element (ELEMENT)
 #define DJINN_ENTRY_MEMBER        0xf00  // the party member holding it
@@ -17,9 +18,12 @@
 #define DJINN_ENTRY_ELEMENT_SHIFT 5
 #define DJINN_ENTRY_MEMBER_SHIFT  8
 
+// The Djinn list's dimensions. Elements: Venus, Mercury, Mars and Jupiter.
 #define DJINN_ELEMENTS            4
-#define DJINN_LIST_MEMBERS        8  // list columns: one per party member
-#define DJINN_LIST_ROWS           10 // entries one party member's list holds
+// List columns: one per party member.
+#define DJINN_LIST_MEMBERS        8
+// Entries one party member's list holds.
+#define DJINN_LIST_ROWS           10
 
 // The Djinn tutorial's lines, counted from its first (mnGetDjinnGiveMessage and
 // btTutorialGetDjinnGiveMessage: one of its two copies, by FLAG_ALREADY_KNOWS_DJINN).
@@ -47,6 +51,7 @@ typedef enum DJINN_TUTORIAL_LINE
     DJINN_TUTORIAL_LINE_SUMMON          = 9,
     // "Choose this command when you want to unleash me in battle, all right?"
     DJINN_TUTORIAL_LINE_UNLEASH_COMMAND = 10,
+    // Line 11, "Then you can summon even greater powers!", is one no code shows.
     // "After a Djinni has been used to summon, it must spend time in recovery."
     DJINN_TUTORIAL_LINE_RECOVERY        = 12,
     // "And once we've recovered, we automatically set ourselves again, so we're ready to attack!"
@@ -59,16 +64,15 @@ typedef enum DJINN_TUTORIAL_LINE
 // state, allocated when the menu opens and released when it closes.
 typedef struct DJINN_MENU_BACKDROP
 {
-    // each party member's Djinn
-    Uint16 ids[DJINN_LIST_MEMBERS][DJINN_LIST_ROWS];
+    Uint16 ids[DJINN_LIST_MEMBERS][DJINN_LIST_ROWS]; // each party member's Djinn
     Sint8  counts[DJINN_LIST_MEMBERS];
-    Uint8  tiles[8192];   // BG character block 1's first 8 KB
-    Uint8  palette[128];  // BG palettes 4 to 7
-    Sint32 tutorialTimer; // ticks into the tutorial's current step
-    Sint32 tutorialStep;  // DJINN_TUTORIAL_STEP
+    Uint8  tiles[8192];                              // BG character block 1's first 8 KB
+    Uint8  palette[128];                             // BG palettes 4 to 7
+    Sint32 tutorialTimer;                            // ticks into the tutorial's current step
+    Sint32 tutorialStep;                             // DJINN_TUTORIAL_STEP
 } DJINN_MENU_BACKDROP;
 
-// A window as the Djinn menu's preview reads it: a Window whose y it reads signed, in tiles.
+// A window as the Djinn menu's preview reads it: a WINDOW whose y it reads signed, in tiles.
 typedef struct DJINN_PREVIEW_WINDOW
 {
     Uint8  sprites[8]; // the window's sprite list; not read here
@@ -90,61 +94,99 @@ typedef enum DJINN_PENDING
 // rest is.
 typedef struct DJINN_MENU_STATE
 {
-    Uint8                 unused[8];   // no view of the menu state names it
-    Sint32                member;      // the party member whose Djinn are shown
-    Sint32                moneyWindow; // SHOP_STATE's; not named here
+    // No view of the menu state names it.
+    Uint8                 unused[8];
+    // The party member whose Djinn are shown.
+    Sint32                member;
+    // SHOP_STATE's; not named here.
+    Sint32                moneyWindow;
+    // The top-left window, 13 by 5 tiles (mnCursorCreate): the party member's name, level and
+    // class, and "Current status" while a preview shows no change.
     Sint32                statusWindow;
+    // The hand cursor in statusWindow.
     struct WINDOW_SPR    *cursor;
     // The second of ITEM_MENU_STATE's sideIcons; not named here.
     struct WINDOW_SPR    *secondSideIcon;
-    // each side's party member, an index into members
+    // Each side's party member, an index into members.
     Sint8                 selectedColumn[2];
-    Sint8                 sideCount[2];        // ITEM_MENU_STATE's; not named here
-    Uint8                 unusedAfterSides[4]; // no view of the menu state names it
-    Sint32                itemWindow;          // ITEM_MENU_STATE's and SHOP_STATE's; not named here
+    // ITEM_MENU_STATE's; not named here.
+    Sint8                 sideCount[2];
+    // No view of the menu state names it.
+    Uint8                 unusedAfterSides[4];
+    // ITEM_MENU_STATE's and SHOP_STATE's; not named here.
+    Sint32                itemWindow;
+    // The preview's left half, 15 by 15 tiles from tile row 5: the party member's portrait, class
+    // and stats. In the Status menu's Djinn list (mnStatusScreenShowDjinnList), the status window
+    // the list is drawn over.
     Sint32                window;
+    // Never given a window (mnItemMenuInit clears it); the preview only redraws it.
     Sint32                unopenedWindow;
-    Sint32                infoWindow;          // ITEM_MENU_STATE's; not named here
+    // ITEM_MENU_STATE's; not named here.
+    Sint32                infoWindow;
+    // The Djinn list, 30 by 15 tiles under the top windows: the party's figures, their Djinn and
+    // the chosen Djinni's effect when unleashed.
     Sint32                listWindow;
+    // The preview's right half, beside window: the Psynergy and its PP, with page numbers over it.
     DJINN_PREVIEW_WINDOW *secondWindow;
     // ITEM_MENU_STATE's last windows and its icons; not named here.
     Uint8                 itemWindows[16];
     struct WINDOW_SPR    *entryIcons[32];
-    Uint8                 unusedAfterIcons[36];  // no view of the menu state names it
+    // No view of the menu state names it.
+    Uint8                 unusedAfterIcons[36];
     Sint32                helpWindow;
-    Uint8                 cursorGrid[4];         // ITEM_MENU_STATE's cursor grid; not named here
-    void                 *memberSprites[8];      // the party members' figures
-    Sint16                memberX[8];            // screen pixels
-    Sint16                memberY[8];            // screen pixels
-    FIXED                 memberScale[8];        // ITEM_MENU_STATE's; not named here
-    Sint16                memberSpriteIds[8];    // ITEM_MENU_STATE's; not named here
-    Uint16                selection[2];          // each side's cursor (DJINN_CURSOR_ROW_STRIDE)
-    Uint16                pairEntries[2];        // each side's chosen list entry
+    // ITEM_MENU_STATE's cursor grid; not named here.
+    Uint8                 cursorGrid[4];
+    // The party members' figures and where they stand on screen, in pixels.
+    void                 *memberSprites[8];
+    Sint16                memberX[8];
+    Sint16                memberY[8];
+    // ITEM_MENU_STATE's; not named here.
+    FIXED                 memberScale[8];
+    // ITEM_MENU_STATE's; not named here.
+    Sint16                memberSpriteIds[8];
+    // Each side's cursor (DJINN_CURSOR_ROW_STRIDE).
+    Uint16                selection[2];
+    // Each side's chosen list entry.
+    Uint16                pairEntries[2];
+    // The Status menu's portrait (STATUS_SCREEN_STATE.statusCursor), hidden while its Djinn list
+    // shows.
     struct WINDOW_SPR    *secondCursor;
-    Uint8                 unusedBeforeArrows[4]; // no view of the menu state names it
+    // No view of the menu state names it.
+    Uint8                 unusedBeforeArrows[4];
     // The up and down arrows beside the party row (mnCursorCreate).
     struct WINDOW_SPR    *pageArrows[2];
     DJINN_MENU_BACKDROP  *backdrop;
-    Uint8                 unusedAfterBackdrop[64];     // no view of the menu state names it
-    Uint16                entries[32];                 // ITEM_MENU_STATE's items; not named here
-    Uint16                members[DJINN_LIST_MEMBERS]; // the party in order
-    Uint8                 pairCount;                   // not read by name here
+    // No view of the menu state names it.
+    Uint8                 unusedAfterBackdrop[64];
+    // ITEM_MENU_STATE's items; not named here.
+    Uint16                entries[32];
+    // The party in order.
+    Uint16                members[DJINN_LIST_MEMBERS];
+    // ITEM_MENU_STATE's; not read here.
+    Uint8                 itemCount;
     Uint8                 memberCount;
-    Uint8                 shownMember[2]; // the party member giving and the one receiving
+    // The party member giving and the one receiving.
+    Uint8                 shownMember[2];
     // ITEM_MENU_STATE's selectedItemIcon; not named here.
     struct WINDOW_SPR    *selectedIcon;
-    Uint16                pending;          // DJINN_PENDING bits
-    Sint16                completionFlag;   // ITEM_MENU_STATE's; not named here
-    void                 *figures[4];       // ITEM_MENU_STATE's; not named here
+    // DJINN_PENDING bits.
+    Uint16                pending;
+    // ITEM_MENU_STATE's; not named here.
+    Sint16                completionFlag;
+    // ITEM_MENU_STATE's; not named here.
+    void                 *figures[4];
     Uint16                slotX[4];
     Uint16                slotY[4];
-    Sint32                figurePhases[4];  // ITEM_MENU_STATE's figureScales; not named here
-    Uint16                figureFacings[4]; // ITEM_MENU_STATE's; not named here
+    // ITEM_MENU_STATE's figureScales; not named here.
+    Sint32                figurePhases[4];
+    // ITEM_MENU_STATE's; not named here.
+    Uint16                figureFacings[4];
     // The Djinn chosen on each side: index in their element, element, party member.
     Uint8                 pairIndex[2];
     Uint8                 pairElement[2];
     Uint8                 pairMember[2];
-    Sint16                msgOffset; // ITEM_MENU_STATE's; not named here
+    // ITEM_MENU_STATE's; not named here.
+    Sint16                msgOffset;
 } DJINN_MENU_STATE;
 
 STATIC_ASSERT(offsetof(DJINN_MENU_BACKDROP, tiles) == 168);

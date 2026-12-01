@@ -1,5 +1,5 @@
 // Lunpa Fortress, the stronghold of the thief Dodonpa at the top of Lunpa, where he holds Hammet,
-// the great merchant of Kalay, for ransom; and the cave and metatiles under it, where Hammet is
+// the great merchant of Kalay, for ransom; and the cave and the cells under it, where Hammet is
 // kept.
 //
 // The party slips in by the door at the back of the Lunpa Fortress Gates (lunpa.c) and sneaks
@@ -8,41 +8,37 @@
 // and throws the party back out to the gates. The rooms off the halls are lit, and their people
 // only talk. In story order:
 //
-// - The ground floor (`LunpaFortressGroundFloor`). A small room inside the
-//   door opens on a long winding hall, where a guard at its west end and
-// two sentries at its east end keep watch; stairs at its west end lead up. Off it are a feast room
-// where Dodonpa's men eat and drink on Hammet's ransom; a winding hall in the north-east, with one
-// guard, and beyond it a room of barrels where a startled old man hides and a barrel holds a Vial;
-// and a hall in the east walked by a patrolling guard, where a locked metatile door at its
-// north-west keeps a room of four chests (an Elixir, a Lucky Medal, a Mythril Circlet and 100
-// coins). In the hall at the top of the map a second metatile door shuts off the stairs down to the
-// cave from the rest of the floor.
-// - The upper floor (`LunpaFortressUpperFloor`). Two guards walk to and fro
-//   across the tall west hall in step, one above the other. Past it, three
-//   red-capped guards in a room in the north fight the party together as
-//   three Brigands, and a guard in the doorway of Donpa's room, another in
-// the middle hall and another in the Metatile Key room each fight it as one Brigand. Donpa,
-// Dodonpa's old father, lies asleep in his room; a guard walks the east hall; the Metatile Key lies
-// on a stool just inside a metatile  door of the Metatile Key room, where Catch reaches it from the
-// passage  outside. Dodonpa's wife and children, and the women he brought to
-// the  fortress, talk in their rooms. Stairs from the Metatile Key room lead
-// down  to the north end of the ground floor, by the stairs to the cave.
-// - The cave (`LunpaFortressCave`), a ring of ledges round an underground
-//   lake. Whirlwind blows ivy off two switches hidden in its walls, Reveal
-//   shows them, and each opens a sealed doorway. More ivy hides a passage
-// to the metatiles, and a stack of crates pushed down a corridor fills a gap at
-// its  foot.
-// - The metatiles (`LunpaFortressToadonpa`): a row of three metatiles, the
-// middle  one holding a Power Bread, and the room where Hammet is held.
-// Walking  in to him, Dodonpa traps the party and sets his monster Toadonpa
-// on it  (scLunpaFortressFindHammet). After the battle Dodonpa lies pinned
-// under  the fallen monster, and his father Donpa comes down and locks him
-// in  Hammet's metatile (scLunpaFortressDonpaJudgesDodonpa), which sets
-// FLAG_DODONPA_LOCKED_UP and changes all of Lunpa. The party leaves with Hammet, and may come back
-// to Donpa for his reward, Tonic, a Mercury Djinni.
+// - The ground floor (`LunpaFortressGroundFloor`). A small room inside the door opens on a long
+//   winding hall, where a guard at its west end and two sentries at its east end keep watch;
+//   stairs at its west end lead up. Off it are a feast room where Dodonpa's men eat and drink on
+//   Hammet's ransom; a winding hall in the north-east, with one guard, and beyond it a room of
+//   barrels where a startled old man hides and a barrel holds a Vial; and a hall in the east
+//   walked by a patrolling guard, where a locked cell door at its north-west keeps a room of four
+//   chests (an Elixir, a Lucky Medal, a Mythril Circlet and 100 coins). In the hall at the top of
+//   the map a second cell door shuts off the stairs down to the cave from the rest of the floor.
+// - The upper floor (`LunpaFortressUpperFloor`). Two guards walk to and fro across the tall west
+//   hall in step, one above the other. Past it, three red-capped guards in a room in the north
+//   fight the party together as three Brigands, and a guard in the doorway of Donpa's room,
+//   another in the middle hall and another in the Cell Key room each fight it as one Brigand.
+//   Donpa, Dodonpa's old father, lies asleep in his room; a guard walks the east hall; the Cell Key
+//   lies on a stool just inside a cell door of the Cell Key room, where Catch reaches it from the
+//   passage outside. Dodonpa's wife and children, and the women he brought to the fortress, talk
+//   in their rooms. Stairs from the Cell Key room lead down to the north end of the ground floor,
+//   by the stairs to the cave.
+// - The cave (`LunpaFortressCave`), a ring of ledges round an underground lake. Whirlwind blows
+//   ivy off two switches hidden in its walls, Reveal shows them, and each opens a sealed doorway.
+//   More ivy hides a passage to the cells, and a stack of crates pushed down a corridor fills a
+//   gap at its foot.
+// - The cells (`LunpaFortressToadonpa`): a row of three cells, the middle one holding a Power
+//   Bread, and the cell where Hammet is held. Walking in to him, Dodonpa traps the party and sets
+//   his monster Toadonpa on it (scLunpaFortressFindHammet). After the battle Dodonpa lies pinned
+//   under the fallen monster, and his father Donpa comes down and locks him in Hammet's cell
+//   (scLunpaFortressDonpaJudgesDodonpa), which sets FLAG_DODONPA_LOCKED_UP and changes all of
+//   Lunpa. The party leaves with Hammet, and may come back to Donpa for his reward, Tonic, a
+//   Mercury Djinni.
 //
 // The four scenes share this overlay and the area name Lunpa Fortress. The getters choose by
-// `MainRoutineStateWork.next`; the cave and the metatiles share one exit table. Every return to the
+// `MainRoutineStateWork.next`; the cave and the cells share one exit table. Every return to the
 // Lunpa Fortress Gates clears the fortress's puzzle and beaten-guard flags, so the fortress starts
 // over.
 //
@@ -65,8 +61,8 @@
 // The guards who fight greet the party with one of four challenges, drawn at random on every
 // arrival (LunpaFortressRandomPick).
 //
-// With the Metatile Key in the party, walking up to a metatile door opens it, in all four scenes.
-// Each opened door is remembered in an area flag from FLAG_AREA_TEMP_50 (TOADONPA_DOOR_FLAG and the
+// With the Cell Key in the party, walking up to a cell door opens it, in all four scenes. Each
+// opened door is remembered in an area flag from FLAG_AREA_TEMP(0x50) (TOADONPA_DOOR_FLAG and the
 // others).
 //
 // Unused: four item pickups that would give an Arctic Blade, a Masamune, a Silver Blade and a
@@ -138,11 +134,11 @@ enum
     ACTOR_GROUND_FLOOR_SECOND_SENTRY
 };
 
-// The upper floor's people and the Metatile Key, numbered in the order of
+// The upper floor's people and the Cell Key, numbered in the order of
 // LunpaFortressUpperFloorActorPlacements from ACTOR_FIRST_PLACED.
 enum
 {
-    ACTOR_UPPER_FLOOR_METATILE_KEY = ACTOR_FIRST_PLACED,
+    ACTOR_UPPER_FLOOR_CELL_KEY = ACTOR_FIRST_PLACED,
     // The pair who walk to and fro across the west hall in step, the first to the north of the
     // second.
     ACTOR_UPPER_FLOOR_FIRST_PATROL,
@@ -154,8 +150,8 @@ enum
     ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST,
     ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE,
     ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST,
-    // The guard beside the Metatile Key in the Metatile Key room.
-    ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD,
+    // The guard beside the Cell Key in the Cell Key room.
+    ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD,
     // The guard in the doorway up to Donpa's room.
     ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD,
     // The guard who walks his rounds of the east hall.
@@ -190,7 +186,7 @@ enum
     // Ivy on the north wall of the room at the foot of the stairs, west of its sealed doorway,
     // hiding the first switch.
     ACTOR_CAVE_FIRST_SWITCH_IVY = ACTOR_FIRST_PLACED,
-    // Ivy on the north wall of the cave's east ledge, hiding the passage to the metatiles.
+    // Ivy on the north wall of the cave's east ledge, hiding the passage to the cells.
     ACTOR_CAVE_PASSAGE_IVY,
     // Ivy on the wall of the small north-west chamber, west of its sealed doorway, hiding the
     // second switch.
@@ -201,18 +197,18 @@ enum
     // short of it. A blank sprite draws only its shadow, which scLunpaFortressInitCave turns off.
     ACTOR_INVISIBLE_CAVE_JAR,
     // A stack of wooden crates (the sprite of the crates at the Bilibin Barricade and on Tolbi
-    // Docks) in a nook behind the cave's middle metatile door, pushed or moved with Move down the
+    // Docks) in a nook behind the cave's middle cell door, pushed or moved with Move down the
     // corridor into its gap.
     ACTOR_CAVE_CRATES
 };
 
-// The metatiles' people, numbered in the order of LunpaFortressToadonpaActorPlacements from
+// The cells' people, numbered in the order of LunpaFortressToadonpaActorPlacements from
 // ACTOR_FIRST_PLACED. Its rows for Ivan, Mia and Garet keep the party's own slots.
 enum
 {
     // Three invisible solid actors (SPRITE_BLANK, ACTOR_SOLID) at (56, 72), (136, 72) and (216,
-    // 72). They stand in line with the metatile doors LunpaFortressToadonpaDoorMetatiles lists
-    // third, second and first. They make the jar, chest and jar the layout draws in those metatiles
+    // 72). They stand in line with the cell doors LunpaFortressToadonpaDoorMetatiles lists
+    // third, second and first. They make the jar, chest and jar the layout draws in those cells
     // stop the leader. The layout's metatile behaviors let him walk onto the two jars. The chest's
     // own metatiles already stop him, so the middle actor changes nothing. scInit turns off the
     // shadows their blank sprites would draw and lays them underfoot.
@@ -229,10 +225,10 @@ enum
     // 4/5 as wide.
     ACTOR_INVISIBLE_TOADONPA_BOSS_PART,
     // One of Dodonpa's men, a man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), placed by
-    // Dodonpa's metatile after Donpa's judgment. Read with Mind Read: "Actually, Dodonpa's in here,
+    // Dodonpa's cell after Donpa's judgment. Read with Mind Read: "Actually, Dodonpa's in here,
     // but only a few people know that."
-    ACTOR_TOADONPA_METATILE_GUARD,
-    // An invisible actor that stands before Dodonpa's metatile after Donpa's judgment. Talking to
+    ACTOR_TOADONPA_CELL_GUARD,
+    // An invisible actor that stands before Dodonpa's cell after Donpa's judgment. Talking to
     // it or reading its mind reaches Dodonpa.
     ACTOR_INVISIBLE_TOADONPA_DODONPA
 };
@@ -246,10 +242,11 @@ typedef enum LUNPA_FORTRESS_ANIMATION
     ANIM_GUARD_BEATEN            = 5,
     // Donpa lying in bed, only his head on the pillow showing (donpa.png).
     ANIM_DONPA_IN_BED            = 5,
-    ANIM_TOADONPA_FALLEN         = 3, // sprawled on its side (toadonpa.png)
-    ANIM_TOADONPA_REAR_UP        = 4, // reared up, its mouth open (toadonpa.png)
-                               // Dodonpa lying on his front, propped on his hands, his head raised
-                               // (dodonpa.png).
+    // Sprawled on its side (toadonpa.png).
+    ANIM_TOADONPA_FALLEN         = 3,
+    // Reared up, its mouth open (toadonpa.png).
+    ANIM_TOADONPA_REAR_UP        = 4,
+    // Dodonpa lying on his front, propped on his hands, his head raised (dodonpa.png).
     ANIM_DODONPA_PRONE           = 7,
     // ANIM_DODONPA_PRONE with his head sinking to the floor and lifting again, over and over.
     ANIM_DODONPA_PRONE_SLUMP     = 5,
@@ -261,39 +258,39 @@ typedef enum LUNPA_FORTRESS_ANIMATION
 // mean one thing on one floor and another below.
 typedef enum LUNPA_FORTRESS_METATILE_BEHAVIOR
 {
-    // A metatile door, in every scene.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR                    = 99,
+    // A cell door, in every scene.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR                = 99,
     // The cave's two sealed doorways, which only their hidden switches open.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SEALED_DOOR                    = 98,
-    // The metatiles either side of a scene's first metatile door; its other doors count on from
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SEALED_DOOR                = 98,
+    // The metatiles either side of a scene's first cell door; its other doors count on from
     // here.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR                     = 40,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR                 = 40,
     // Unused: no metatile of the ground floor has these. Walking onto them would have had the
     // entrance guard, or the sentries, throw the party out.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST            = 50,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST                  = 51,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST        = 50,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST              = 51,
     // The upper floor: the floor in front of each guard who fights.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_MIDDLE_HALL_GUARD       = 30,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_THREE_GUARDS            = 31,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_DONPAS_DOOR_GUARD       = 32,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_METATILE_KEY_ROOM_GUARD = 33,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_MIDDLE_HALL_GUARD   = 30,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_THREE_GUARDS        = 31,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_DONPAS_DOOR_GUARD   = 32,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_CELL_KEY_ROOM_GUARD = 33,
     // The cave: the floor Isaac can push the crates over, from their nook down the corridor.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH                    = 70,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH                = 70,
     // The cave: the end of the crates' corridor, at the edge of the gap.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_GAP                     = 50,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_GAP                 = 50,
     // The cave: where each hidden switch is searched while Reveal shows it.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SECOND_SWITCH                  = 51,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_SWITCH                   = 52,
-    // The metatiles: the row just inside the door of Hammet's metatile.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_METATILE               = 20,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SECOND_SWITCH              = 51,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_SWITCH               = 52,
+    // The cells: the row just inside the door of Hammet's cell.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_CELL               = 20,
     // The ground floor's room of four chests, and the barrel room's barrel.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_ELIXIR                   = 100,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL              = 101,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET          = 102,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_COINS                    = 103,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BARREL_VIAL                    = 104,
-    // The chest in the middle one of the three metatiles.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_POWER_BREAD              = 101
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_ELIXIR               = 100,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL          = 101,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET      = 102,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_COINS                = 103,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BARREL_VIAL                = 104,
+    // The chest in the middle one of the three cells.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_POWER_BREAD          = 101
 } LUNPA_FORTRESS_METATILE_BEHAVIOR;
 
 // The scripts a watching guard raises on spotting the party.
@@ -313,17 +310,25 @@ enum
     EXIT_THROWN_OUT = 60
 };
 
-// The first of the flags that remember which metatile doors the Metatile Key opened, per scene: one
+// The battles the fortress's guards and Dodonpa start, by their slot of ENCOUNTER_ZONE_SCRIPTED.
+enum
+{
+    ENCOUNTER_SLOT_BRIGAND        = 2,
+    ENCOUNTER_SLOT_THREE_BRIGANDS = 3,
+    ENCOUNTER_SLOT_TOADONPA       = 4
+};
+
+// The first of the flags that remember which cell doors the Cell Key opened, per scene: one
 // for each door cue from METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR.
 enum
 {
-    TOADONPA_DOOR_FLAG     = FLAG_AREA_TEMP_50,
-    CAVE_DOOR_FLAG         = FLAG_AREA_TEMP_55,
-    UPPER_FLOOR_DOOR_FLAG  = FLAG_AREA_TEMP_58,
-    GROUND_FLOOR_DOOR_FLAG = FLAG_AREA_TEMP_5A
+    TOADONPA_DOOR_FLAG     = FLAG_AREA_TEMP(0x50),
+    CAVE_DOOR_FLAG         = FLAG_AREA_TEMP(0x55),
+    UPPER_FLOOR_DOOR_FLAG  = FLAG_AREA_TEMP(0x58),
+    GROUND_FLOOR_DOOR_FLAG = FLAG_AREA_TEMP(0x5a)
 };
 
-// Hammet's reunion with Ivan in his metatile and Dodonpa's interruption
+// Hammet's reunion with Ivan in his cell and Dodonpa's interruption
 // (scLunpaFortressFindHammet), in order. The scene shows its own MsgLunpaDodonpaPulledLever in
 // place of REUNION_DODONPA_PULLS_LEVER.
 typedef enum REUNION_MESSAGE
@@ -430,7 +435,7 @@ typedef enum JUDGMENT_MESSAGE
     JUDGMENT_DONPA_WARNS_OF_HENCHMEN,
     JUDGMENT_DONPA_IS_ASHAMED,
     JUDGMENT_DONPA_WARNS_OF_ATTACK,
-    JUDGMENT_DONPA_FEARS_METATILE_CHECK,
+    JUDGMENT_DONPA_FEARS_CELL_CHECK,
     JUDGMENT_HAMMET_FORESEES_RELEASE,
     JUDGMENT_DONPA_FORESEES_REVENGE,
     JUDGMENT_GARET_AGREES,
@@ -482,31 +487,31 @@ static void   scLunpaFortressRestoreToadonpaDoors(void);
 
 #include "shared/pushed_actor.c"
 
-// Donpa has judged Dodonpa, so Hammet's metatile no longer starts the trap.
-#define FLAG_LUNPA_FORTRESS_DODONPA_JUDGED              FLAG_AREA_TEMP_01
+// Donpa has judged Dodonpa, so Hammet's cell no longer starts the trap.
+#define FLAG_LUNPA_FORTRESS_DODONPA_JUDGED              FLAG_AREA_TEMP(0x01)
 // Donpa's attendant has told the party of Donpa and his spoiled son.
-#define FLAG_LUNPA_FORTRESS_ATTENDANT_TOLD_OF_DONPA     FLAG_AREA_TEMP_13
+#define FLAG_LUNPA_FORTRESS_ATTENDANT_TOLD_OF_DONPA     FLAG_AREA_TEMP(0x13)
 // Donpa's attendant has shown the party his reward, Tonic, and stands at the door to its room.
-#define FLAG_LUNPA_FORTRESS_REWARD_SHOWN                FLAG_AREA_TEMP_14
+#define FLAG_LUNPA_FORTRESS_REWARD_SHOWN                FLAG_AREA_TEMP(0x14)
 // A guard has spotted the party.
-#define FLAG_LUNPA_FORTRESS_PARTY_SPOTTED               FLAG_SCENE_TEMP_14
+#define FLAG_LUNPA_FORTRESS_PARTY_SPOTTED               FLAG_SCENE_TEMP(0x14)
 // Unused: set beside FLAG_LUNPA_FORTRESS_PARTY_SPOTTED whenever a guard sees the leader, and never
 // read.
-#define FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED              FLAG_SCENE_TEMP_15
+#define FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED              FLAG_SCENE_TEMP(0x15)
 // The cave's first switch is still hidden by its ivy.
-#define FLAG_LUNPA_FORTRESS_FIRST_SWITCH_UNDER_IVY      FLAG_SCENE_TEMP_17
+#define FLAG_LUNPA_FORTRESS_FIRST_SWITCH_UNDER_IVY      FLAG_SCENE_TEMP(0x17)
 // The cave's second switch is still hidden by its ivy.
-#define FLAG_LUNPA_FORTRESS_SECOND_SWITCH_UNDER_IVY     FLAG_SCENE_TEMP_18
+#define FLAG_LUNPA_FORTRESS_SECOND_SWITCH_UNDER_IVY     FLAG_SCENE_TEMP(0x18)
 // The entrance guard has thrown the party out.
-#define FLAG_LUNPA_FORTRESS_ENTRANCE_GUARD_CAUGHT_PARTY FLAG_SCENE_TEMP_24
+#define FLAG_LUNPA_FORTRESS_ENTRANCE_GUARD_CAUGHT_PARTY FLAG_SCENE_TEMP(0x24)
 // The sentries have spotted the party and thrown it out.
-#define FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY       FLAG_SCENE_TEMP_25
+#define FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY       FLAG_SCENE_TEMP(0x25)
 // The startled old man has promised to keep quiet.
-#define FLAG_LUNPA_FORTRESS_OLD_MAN_PROMISED_SILENCE    FLAG_SCENE_TEMP_26
+#define FLAG_LUNPA_FORTRESS_OLD_MAN_PROMISED_SILENCE    FLAG_SCENE_TEMP(0x26)
 // The startled old man has been startled once.
-#define FLAG_LUNPA_FORTRESS_OLD_MAN_STARTLED            FLAG_SCENE_TEMP_27
+#define FLAG_LUNPA_FORTRESS_OLD_MAN_STARTLED            FLAG_SCENE_TEMP(0x27)
 // scLunpaFortressFindHammet is under way.
-#define FLAG_LUNPA_FORTRESS_FINDING_HAMMET              FLAG_SCENE_TEMP_70
+#define FLAG_LUNPA_FORTRESS_FINDING_HAMMET              FLAG_SCENE_TEMP(0x70)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -618,7 +623,7 @@ static void scLunpaFortressLowerCrates(void)
 }
 
 // Walking into the stack of crates in the cave pushes it one metatile along: out of its nook behind
-// the middle metatile door, through the room below and down the corridor to the gap at its foot.
+// the middle cell door, through the room below and down the corridor to the gap at its foot.
 //
 // The floor of the nook, the doorway, the room and the corridor is
 // METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH; standing there and pushing runs
@@ -674,7 +679,7 @@ static void scLunpaFortressRestoreLoweredCrates(void)
     scLunpaFortressLowerCrates();
 }
 
-// Draws one of the metatiles' doors open.
+// Draws one of the cells' doors open.
 static void scLunpaFortressOpenToadonpaDoor(Sint32 doorIndex)
 {
     Sint32 doorMetatileX = LunpaFortressToadonpaDoorMetatiles[doorIndex * 2];
@@ -686,11 +691,11 @@ static void scLunpaFortressOpenToadonpaDoor(Sint32 doorIndex)
         doorMetatileX, doorMetatileY - 48, 1, 1, doorMetatileX, doorMetatileY - 46);
 }
 
-// Walking up to one of the metatiles' doors with the Metatile Key in the party opens it, and the
-// screen shakes. These are the doors of the three metatiles in a row and the door of Hammet's
-// metatile; after Donpa's judgment Dodonpa is behind that last one, and it stays shut.
+// Walking up to one of the cells' doors with the Cell Key in the party opens it, and the screen
+// shakes. These are the doors of the three cells in a row and the door of Hammet's cell; after
+// Donpa's judgment Dodonpa is behind that last one, and it stays shut.
 //
-// The doors are listed in LunpaFortressToadonpaDoorMetatiles, east metatile first; the fourth, at
+// The doors are listed in LunpaFortressToadonpaDoorMetatiles, east cell first; the fourth, at
 // metatile (28, 39), lies outside both rooms, where the party never goes.
 static void scLunpaFortressUnlockToadonpaDoor(void)
 {
@@ -714,7 +719,7 @@ static void scLunpaFortressUnlockToadonpaDoor(void)
     }
 }
 
-// Draws one of the cave's metatile doors open and lets the party through. The middle door, to the
+// Draws one of the cave's cell doors open and lets the party through. The middle door, to the
 // crates' nook, opens two metatiles.
 static void scLunpaFortressOpenCaveDoor(Sint32 doorIndex)
 {
@@ -734,7 +739,7 @@ static void scLunpaFortressOpenCaveDoor(Sint32 doorIndex)
             doorMetatileX, attributeMetatileY, 1, 1, doorMetatileX, doorMetatileY - 43);
 }
 
-// Walking up to one of the cave's three metatile doors with the Metatile Key in the party opens it,
+// Walking up to one of the cave's three cell doors with the Cell Key in the party opens it,
 // and the screen shakes. The doors stand in the north wall of the ledge above the lake: the east
 // one at metatile (31, 17), the middle one, to the crates, at metatile (15, 13), and the west one,
 // to the chamber of the second switch, at metatile (6, 17).
@@ -755,7 +760,7 @@ static void scLunpaFortressUnlockCaveDoor(void)
     }
 }
 
-// Draws one of the upper floor's two metatile doors open.
+// Draws one of the upper floor's two cell doors open.
 static void scLunpaFortressOpenUpperFloorDoor(Sint32 doorIndex)
 {
     Sint32 doorMetatileX = LunpaFortressUpperFloorDoorMetatiles[doorIndex * 2];
@@ -767,8 +772,8 @@ static void scLunpaFortressOpenUpperFloorDoor(Sint32 doorIndex)
         doorMetatileX, doorMetatileY - 63, 1, 1, doorMetatileX, doorMetatileY - 62);
 }
 
-// Walking up to the north metatile door of the Metatile Key room, at metatile (16, 51), with the
-// Metatile Key in the party opens it, and the screen shakes.
+// Walking up to the north cell door of the Cell Key room, at metatile (16, 51), with the
+// Cell Key in the party opens it, and the screen shakes.
 // scLunpaFortressCheckUpperFloorDoorApproach opens the room's south door, at metatile (16, 57), the
 // same way.
 static void scLunpaFortressUnlockUpperFloorDoor(void)
@@ -788,7 +793,7 @@ static void scLunpaFortressUnlockUpperFloorDoor(void)
     }
 }
 
-// Draws one of the ground floor's metatile doors open and lets the party through.
+// Draws one of the ground floor's cell doors open and lets the party through.
 static void scLunpaFortressOpenGroundFloorDoor(Sint32 doorIndex)
 {
     // BUG: the third door's cue and flag (GROUND_FLOOR_DOOR_FLAG + 2) ask for index 2, past the two
@@ -802,8 +807,8 @@ static void scLunpaFortressOpenGroundFloorDoor(Sint32 doorIndex)
         doorMetatileX, doorMetatileY - 63, 1, 1, doorMetatileX, doorMetatileY - 62);
 }
 
-// Walking up to the metatile door in the hall at the top of the ground floor, at metatile (28, 10),
-// from either side with the Metatile Key in the party opens it, and the screen shakes.
+// Walking up to the cell door in the hall at the top of the ground floor, at metatile (28, 10),
+// from either side with the Cell Key in the party opens it, and the screen shakes.
 // scLunpaFortressCheckGroundFloorDoorApproach opens the east hall's door to the room of chests, at
 // metatile (43, 30), the same way.
 static void scLunpaFortressUnlockGroundFloorDoor(void)
@@ -823,7 +828,7 @@ static void scLunpaFortressUnlockGroundFloorDoor(void)
     }
 }
 
-// Searching any metatile door of the fortress without the Metatile Key shows "The door is tightly
+// Searching any cell door of the fortress without the Cell Key shows "The door is tightly
 // locked."
 static void scLunpaFortressSearchLockedDoor(void)
 {
@@ -842,10 +847,9 @@ static void scLunpaFortressSearchSealedDoor(void)
     mnFieldMessageShow(MsgFieldDoorTightlyLocked, 1);
 }
 
-// XXX (no evidence): which scene's actors these are; the pickups are unused and name no scene, and
-// LunpaFortressGroundFloor's first four rows (in a chest's sprite, at the map's origin) are the
-// only rows nothing else uses. The four chests from ACTOR_FIRST_SWORD_CHEST that the unused sword
-// pickups open, in a scene they do not name.
+// The four chests, from ACTOR_FIRST_SWORD_CHEST, that the unused sword pickups open: the ground
+// floor's, whose first four placements are chests at the map's origin. In the other three scenes
+// those slots hold the Cell Key and three guards, the cave's ivy, and the cells' blank actors.
 enum
 {
     ACTOR_FIRST_SWORD_CHEST = ACTOR_FIRST_PLACED
@@ -916,35 +920,32 @@ static Sint32 scLunpaFortressTryTakeChestItem(Sint32 actorId, Sint32 itemId)
     return itemGiven;
 }
 
-// Unused: an empty function nothing refers to.
+// Unused: four empty functions nothing refers to.
 static void UNUSED scLunpaFortressNoOperationA(void)
 {
 }
 
-// Unused: an empty function nothing refers to.
 static void UNUSED scLunpaFortressNoOperationB(void)
 {
 }
 
-// Unused: an empty function nothing refers to.
 static void UNUSED scLunpaFortressNoOperationC(void)
 {
 }
 
-// Unused: an empty function nothing refers to.
 static void UNUSED scLunpaFortressNoOperationD(void)
 {
 }
 
-// Isaac takes the Metatile Key, which lies on a stool just inside the north metatile door of the
-// Metatile Key room, on the upper floor. Catch on it from the passage outside the door, or talking
+// Isaac takes the Cell Key, which lies on a stool just inside the north cell door of the
+// Cell Key room, on the upper floor. Catch on it from the passage outside the door, or talking
 // to it, walks him up to the door at metatile (16, 49), turns him to face the key, and he holds it
-// up while a window says he got the Metatile Key.
+// up while a window says he got the Cell Key.
 //
 // Talked to from inside the room, the same walk takes him north into the shut door, where he stands
 // on top of it while he holds the key up. The key is put out of sight once taken, and
-// FLAG_LUNPA_FORTRESS_METATILE_KEY keeps it gone.
-static void scLunpaFortressTakeMetatileKey(void)
+// FLAG_LUNPA_FORTRESS_CELL_KEY keeps it gone.
+static void scLunpaFortressTakeCellKey(void)
 {
     fdActorWalkTo(ACTOR_PARTY_LEADER, 264, 792);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
@@ -954,8 +955,8 @@ static void scLunpaFortressTakeMetatileKey(void)
     gmItemShowFound(ITEM_CELL_KEY, 3);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     gmPartyGiveItem(ITEM_CELL_KEY, 0);
-    gmFlagSet(FLAG_LUNPA_FORTRESS_METATILE_KEY);
-    fdActorSetPos(ACTOR_UPPER_FLOOR_METATILE_KEY, 0, 0);
+    gmFlagSet(FLAG_LUNPA_FORTRESS_CELL_KEY);
+    fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY, 0, 0);
 }
 
 // Where the pair in the upper floor's west hall cannot see Isaac: the top of the hall, rows 5 to 7
@@ -1299,11 +1300,8 @@ static void scLunpaFortressCheckEntranceGuard(void)
     if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD) != 0
         && MainRoutineStateWork.cloaked == 0)
     {
-        Sint16 *raisedCue;
-
         syCloseEvent(scLunpaFortressCheckEntranceGuard);
-        raisedCue = &state->raisedCue;
-        IO_WRITE16(RAISED_ENTRANCE_GUARD_SPOTTED, raisedCue);
+        state->raisedCue = RAISED_ENTRANCE_GUARD_SPOTTED;
     }
 }
 
@@ -1467,8 +1465,8 @@ static Bool scLunpaFortressIsGuardNearViewCenter(Sint32 actorId)
     return TRUE;
 }
 
-// Every tick in the ground floor's east hall: walking into the column of its metatile door, at
-// metatile (43, 30), with the Metatile Key in the party opens it.
+// Every tick in the ground floor's east hall: walking into the column of its cell door, at
+// metatile (43, 30), with the Cell Key in the party opens it.
 static void scLunpaFortressCheckGroundFloorDoorApproach(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1480,17 +1478,17 @@ static void scLunpaFortressCheckGroundFloorDoorApproach(void)
 
         if (leaderColumn == 43 && leaderRow > 28 && leaderRow <= 31)
         {
-            Sint16 *touchedCue = &FieldStateWork->stepCue;
-            Sint32  doorCue    = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1;
+            Sint16 *stepCue = &FieldStateWork->stepCue;
+            Sint32  doorCue = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1;
 
-            *touchedCue        = doorCue;
+            *stepCue        = doorCue;
             scLunpaFortressUnlockGroundFloorDoor();
         }
     }
 }
 
-// Every tick in the Metatile Key room: walking north or south into the column of its south metatile
-// door, at metatile (16, 57), with the Metatile Key in the party opens it.
+// Every tick in the Cell Key room: walking north or south into the column of its south cell door,
+// at metatile (16, 57), with the Cell Key in the party opens it.
 static void scLunpaFortressCheckUpperFloorDoorApproach(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1503,10 +1501,10 @@ static void scLunpaFortressCheckUpperFloorDoorApproach(void)
         if (leaderColumn == 16 && leaderRow > 55 && leaderRow <= 58
             && (leader->facing == FACING_NORTH || leader->facing == FACING_SOUTH))
         {
-            Sint16 *touchedCue = &FieldStateWork->stepCue;
-            Sint32  doorCue    = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR;
+            Sint16 *stepCue = &FieldStateWork->stepCue;
+            Sint32  doorCue = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR;
 
-            *touchedCue        = doorCue;
+            *stepCue        = doorCue;
             scLunpaFortressUnlockUpperFloorDoor();
         }
     }
@@ -1524,14 +1522,15 @@ static void UNUSED scLunpaFortressUnusedFirstPatrolThrowsPartyOut(void)
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_FIRST_PATROL, ANIM_STILL);
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
     {
-        Sint32 challengeMessage = MsgLunpaWhoAreYou;
+        Sint32 challengeMsg = MsgLunpaWhoAreYou;
 
-        fdScriptSetMessageId(challengeMessage);
+        fdScriptSetMessageId(challengeMsg);
         // "Who are you?"
         fdScriptShowMessage(ACTOR_UPPER_FLOOR_FIRST_PATROL, 0);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
-        fdScriptSetMessageId(challengeMessage + 1);
+        fdScriptSetMessageId(challengeMsg + 1);
     }
+    // "How did you get in here?"
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_FIRST_PATROL, 0);
     syImportScriptSetExitRequest(EXIT_THROWN_OUT);
     fdScriptFinishScreenTransition();
@@ -1559,15 +1558,16 @@ static void scLunpaFortressGuardThrowsPartyOut(Sint32 actorId)
     fdActorSetAnimation(actorId, ANIM_STILL);
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
     {
-        Sint32 challengeMessage = MsgLunpaWhoAreYou;
+        Sint32 challengeMsg = MsgLunpaWhoAreYou;
 
-        fdScriptSetMessageId(challengeMessage);
+        fdScriptSetMessageId(challengeMsg);
         // "Who are you?"
         fdScriptShowMessage(actorId, 0);
         fdActorFaceActor(ACTOR_PARTY_LEADER, actorId, 0);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
-        fdScriptSetMessageId(challengeMessage + 1);
+        fdScriptSetMessageId(challengeMsg + 1);
     }
+    // "How did you get in here?"
     fdScriptShowMessage(actorId, 0);
     fdScriptFinishScreenTransition();
     fdScriptWait(60);
@@ -1615,17 +1615,17 @@ static void scLunpaFortressCryIntruder(Sint32 actorId)
 // A guard asks who is there. "Huh? Who's that?"
 static void scLunpaFortressAskWhosThat(Sint32 actorId)
 {
-    Sint32 messageBase = MsgLunpaGuardWhosThat;
+    Sint32 msgBase = MsgLunpaGuardWhosThat;
 
-    fdScriptSetMessageId(messageBase);
+    fdScriptSetMessageId(msgBase);
     // "Huh? Who's that?"
     fdScriptShowMessage(actorId, 0);
     fdActorRunRepeatedMotion(actorId, 1);
-    fdScriptSetMessageId(messageBase + 1);
+    fdScriptSetMessageId(msgBase + 1);
     // "You're pretty bold to come charging into a den of thieves."
     fdScriptShowMessage(actorId, 0);
     fdActorSetAnimationAndWait(actorId, ANIM_SHAKE_HEAD);
-    fdScriptSetMessageId(messageBase + 2);
+    fdScriptSetMessageId(msgBase + 2);
     // "But your luck ran out when you ran into me! Show me your stuff!"
     fdScriptShowMessage(actorId, 0);
 }
@@ -1657,41 +1657,40 @@ static void scLunpaFortressAskIfShiftIsUp(Sint32 actorId)
 // A guard calls the party a scoundrel. "You scoundrel!"
 static void scLunpaFortressCallPartyScoundrel(Sint32 actorId)
 {
-    Sint32 messageBase = MsgLunpaScoundrel;
+    Sint32 msgBase = MsgLunpaScoundrel;
 
-    fdScriptSetMessageId(messageBase);
+    fdScriptSetMessageId(msgBase);
     // "You scoundrel!"
     fdScriptShowMessage(actorId, 0);
     fdActorSetAnimationAndWait(actorId, ANIM_SHAKE_HEAD);
-    fdScriptSetMessageId(messageBase + 1);
+    fdScriptSetMessageId(msgBase + 1);
     // "Dodonpa always said you'd come, and here you are!"
     fdScriptShowMessage(actorId, 0);
     fdActorRunRepeatedMotion(actorId, 1);
-    fdScriptSetMessageId(messageBase + 2);
+    fdScriptSetMessageId(msgBase + 2);
     // "If I stop you here, Dodonpa will finally reward me!"
     fdScriptShowMessage(actorId, 0);
     fdActorSetAnimationAndWait(actorId, ANIM_NOD);
-    fdScriptSetMessageId(messageBase + 3);
+    fdScriptSetMessageId(msgBase + 3);
     // "What a stroke of luck! My time has finally come!"
     fdScriptShowMessage(actorId, 0);
 }
 
-// Walking up to the guard beside the Metatile Key, on the floor in front of him in the Metatile Key
+// Walking up to the guard beside the Cell Key, on the floor in front of him in the Cell Key
 // room (metatiles (17, 52) to (24, 53)), he starts, challenges the party and fights it as a
 // Brigand, and is gone after the battle.
-static void scLunpaFortressFightMetatileKeyRoomGuard(void)
+static void scLunpaFortressFightCellKeyRoomGuard(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     sySoundPlay(SE_MENU_CANCEL);
-    fdActorShowEmote(
-        ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
-    scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD);
+    fdActorShowEmote(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
-    fdActorSetPos(ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD, 0, 0);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
+    fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, 0, 0);
     fdScriptEnd();
-    gmFlagSet(FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN);
+    gmFlagSet(FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN);
 }
 
 // Walking up the narrow way north out of the upper floor's middle hall, metatiles (28, 25) to (28,
@@ -1705,7 +1704,7 @@ static void scLunpaFortressFightMiddleHallGuard(void)
     scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
     fdActorSetPos(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN);
@@ -1778,7 +1777,7 @@ static void scLunpaFortressFightThreeGuards(void)
     fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_UPPER_FLOOR,
                                       LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 3);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_THREE_BRIGANDS);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, 0, 0);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0, 0);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, 0, 0);
@@ -1812,7 +1811,7 @@ static void scLunpaFortressFightDonpasDoorGuard(void)
     scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
     fdActorSetPos(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN);
@@ -1833,14 +1832,15 @@ static void scLunpaFortressEntranceGuardThrowsPartyOut(void)
     sySoundPlay(SE_MENU_CANCEL);
     fdActorShowEmote(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     {
-        Sint32 challengeMessage = MsgLunpaWhoAreYou;
+        Sint32 challengeMsg = MsgLunpaWhoAreYou;
 
-        fdScriptSetMessageId(challengeMessage);
+        fdScriptSetMessageId(challengeMsg);
         // "Who are you?"
         fdScriptShowMessage(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, 0);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
-        fdScriptSetMessageId(challengeMessage + 1);
+        fdScriptSetMessageId(challengeMsg + 1);
     }
+    // "How did you get in here?"
     fdScriptShowMessage(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, 0);
     fdScriptFinishScreenTransition();
     fdScriptWait(60);
@@ -1892,7 +1892,7 @@ static void scLunpaFortressOpenFirstSwitchPassage(void)
 }
 
 // The sealed doorway of the small north-west chamber, at metatile (6, 10), opens on the stairs down
-// to Hammet's metatile.
+// to Hammet's cell.
 static void scLunpaFortressOpenSecondSwitchPassage(void)
 {
     fdMapGridCopyMetatiles(2, 84, 1, 2, 6, 55);
@@ -1900,7 +1900,7 @@ static void scLunpaFortressOpenSecondSwitchPassage(void)
 }
 
 // The passage behind the ivy on the north wall of the cave's east ledge, at metatile (27, 17),
-// opens on the way to the metatiles.
+// opens on the way to the cells.
 static void scLunpaFortressOpenIvyPassage(void)
 {
     fdMapGridCopyMetatiles(2, 86, 1, 2, 27, 62);
@@ -1941,7 +1941,7 @@ static void scLunpaFortressFlipFirstSwitch(void)
 
 // Searching the wall behind where the ivy grew in the small north-west chamber (metatile (3, 10)),
 // while Reveal shows the switch there: "Isaac flipped the switch.", and the chamber's sealed
-// doorway opens on the stairs down to Hammet's metatile.
+// doorway opens on the stairs down to Hammet's cell.
 static void scLunpaFortressFlipSecondSwitch(void)
 {
     if (FieldStateWork->revealActive != 0)
@@ -1991,7 +1991,7 @@ static void scLunpaFortressBlowAwayFirstSwitchIvy(void)
 }
 
 // Whirlwind on the ivy on the north wall of the cave's east ledge blows it away, and the passage
-// behind it to the metatiles opens.
+// behind it to the cells opens.
 static void scLunpaFortressBlowAwayPassageIvy(void)
 {
     gmFlagSet(FLAG_LUNPA_FORTRESS_PASSAGE_IVY_BLOWN_AWAY);
@@ -2035,7 +2035,7 @@ static void scLunpaFortressGatherPartyAroundHammet(void)
     fdScriptWait(15);
 }
 
-// Dodonpa's lever: the metatile rumbles and shakes, its north wall crashes open on the den behind
+// Dodonpa's lever: the cell rumbles and shakes, its north wall crashes open on the den behind
 // it, and everyone starts.
 static void scLunpaFortressActivateLeverTrap(void)
 {
@@ -2056,7 +2056,7 @@ static void scLunpaFortressActivateLeverTrap(void)
 }
 
 // The camera goes up through the opened wall to Toadonpa in its den; Dodonpa cries "Prepare to
-// become monster fodder!", and the monster lumbers down into the metatile and rears up.
+// become monster fodder!", and the monster lumbers down into the cell and rears up.
 static void scLunpaFortressRevealMonster(void)
 {
     fdCameraMoveToActorById(ACTOR_TOADONPA_BOSS, 1);
@@ -2076,7 +2076,7 @@ static void scLunpaFortressRevealMonster(void)
 }
 
 // The party spreads out and faces Toadonpa.
-static void scLunpaFortressPosPartyForMonster(void)
+static void scLunpaFortressPartyFacesMonster(void)
 {
     fdActorSetSpeed(ACTOR_IVAN, 1);
     fdActorWalkTo(ACTOR_IVAN, 504, 216);
@@ -2093,14 +2093,14 @@ static void scLunpaFortressPosPartyForMonster(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
 }
 
-// Walking into Hammet's metatile, through its metatile door and up to the row at metatile (26, 15)
+// Walking into Hammet's cell, through its cell door and up to the row at metatile (26, 15)
 // to (30, 15), the party finds Hammet on his straw mat; Ivan and Hammet are reunited, then Dodonpa
-// appears in the doorway behind them, pulls a lever that opens the metatile's north wall on his
+// appears in the doorway behind them, pulls a lever that opens the cell's north wall on his
 // monster Toadonpa, and the battle with Toadonpa begins.
 //
-// After a lost battle, coming back into the metatile skips the reunion and goes straight to
+// After a lost battle, coming back into the cell skips the reunion and goes straight to
 // Dodonpa's "Back for more? I guess you didn't learn your lesson!" and his trap. Once Donpa has
-// judged Dodonpa, the metatile starts nothing.
+// judged Dodonpa, the cell starts nothing.
 static void scLunpaFortressFindHammet(void)
 {
     Sint32 msgBase;
@@ -2155,7 +2155,7 @@ static void scLunpaFortressFindHammet(void)
         fdActorStartRepeatedMotion(ACTOR_MIA, 2);
         fdScriptWait(20);
         msgBase += 2;
-        scLunpaFortressPosPartyForMonster();
+        scLunpaFortressPartyFacesMonster();
         fdActorFaceActor(ACTOR_TOADONPA_DODONPA, ACTOR_PARTY_LEADER, 0);
         fdScriptSetMessageId(msgBase);
         // "Go ahead-keep trying! You'll never win!"
@@ -2166,7 +2166,7 @@ static void scLunpaFortressFindHammet(void)
         SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
         fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_TOADONPA,
                                           LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 4);
+        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_TOADONPA);
     }
     else
     {
@@ -2383,7 +2383,7 @@ static void scLunpaFortressFindHammet(void)
         fdActorFaceActor(ACTOR_IVAN, ACTOR_TOADONPA_BOSS, 0);
         fdActorFaceActor(ACTOR_MIA, ACTOR_TOADONPA_BOSS, 0);
         fdActorFaceActor(ACTOR_TOADONPA_HAMMET, ACTOR_TOADONPA_BOSS, 0);
-        scLunpaFortressPosPartyForMonster();
+        scLunpaFortressPartyFacesMonster();
         scLunpaFortressRevealMonster();
         gmFlagSet(FLAG_LUNPA_FORTRESS_TRAP_SEEN);
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
@@ -2391,14 +2391,14 @@ static void scLunpaFortressFindHammet(void)
         SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
         fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_TOADONPA,
                                           LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 4);
+        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_TOADONPA);
     }
     fdScriptEnd();
 }
 
 // After the battle with Toadonpa, the monster has fallen on Dodonpa and pinned him; Isaac is asked
 // whether to lift it off him and they lift it either way, argue over what to do with him, and his
-// father Donpa comes down, locks him in Hammet's metatile to think over what he has done, and asks
+// father Donpa comes down, locks him in Hammet's cell to think over what he has done, and asks
 // the party to slip out with Hammet before Dodonpa's loyal men find them.
 //
 // It plays as the party comes back from the battle (LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE). It sets
@@ -2770,6 +2770,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptWait(30);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_MIA, ACTOR_TOADONPA_DODONPA, 0);
+    // Dodonpa is turned to face himself, which syAtan(0, 0) makes FACING_EAST, while Ivan is
+    // left facing Garet. Nothing visible happens: the prone Dodonpa's picture stays the same.
     fdActorFaceActor(ACTOR_TOADONPA_DODONPA, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_TOADONPA_HAMMET, ACTOR_TOADONPA_DODONPA, 0);
     fdScriptWait(80);
@@ -2982,8 +2984,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptWait(80);
     fdActorSetAnimation(ACTOR_TOADONPA_DONPA, ANIM_SHAKE_HEAD);
     fdScriptWait(120);
-    fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_FEARS_METATILE_CHECK);
-    // "And they may come to check his metatile, right?"
+    fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_FEARS_CELL_CHECK);
+    // "And they may come to check his cell, right?"
     fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
     fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     fdScriptSetMessageId(donpaMsg + JUDGMENT_HAMMET_FORESEES_RELEASE);
@@ -3071,6 +3073,7 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_TOADONPA_HAMMET, ANIM_NOD);
     fdScriptWait(100);
+    // Garet, Ivan and Mia, one by one, walk into Isaac and are put out of sight, back in the party.
     fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
     actor = fdActorGet(ACTOR_PARTY_LEADER);
     if (actor != NULL)
@@ -3357,7 +3360,7 @@ static void scLunpaFortressReadAttendantMind(void)
 
 // Mind Read on Donpa, asleep in his bed on the upper floor: before the rescue he is sorry about
 // Dodonpa and sure someone will teach him a lesson someday; after it he would like to let Dodonpa
-// out of his metatile already.
+// out of his cell already.
 static void scLunpaFortressReadDonpaMind(void)
 {
     if (gmFlagGet(FLAG_DODONPA_LOCKED_UP))
@@ -3586,27 +3589,27 @@ static void UNUSED scLunpaFortressNoOperationF(void)
 {
 }
 
-// Talking to Dodonpa behind the door of Hammet's old metatile, after Donpa's judgment, he begs his
+// Talking to Dodonpa behind the door of Hammet's old cell, after Donpa's judgment, he begs his
 // father's forgiveness: "I was wrong! I'll turn over a new leaf, Dad! Please forgive me!" With the
-// Metatile Key in the party, "The key doesn't work. Maybe Donpa changed the locks."
+// Cell Key in the party, "The key doesn't work. Maybe Donpa changed the locks."
 //
 // The party talks to an invisible actor standing in front of the door
 // (ACTOR_INVISIBLE_TOADONPA_DODONPA).
 static void scLunpaFortressTalkToJailedDodonpa(void)
 {
-    Sint32 pleaMessage = MsgLunpaWrongTurnOver;
+    Sint32 pleaMsg = MsgLunpaWrongTurnOver;
 
-    fdScriptSetMessageId(pleaMessage);
+    fdScriptSetMessageId(pleaMsg);
     // "I was wrong! I'll turn over a new leaf, Dad! Please forgive me!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_TOADONPA_DODONPA, 0);
     if (gmPartyInventoryFindMember(ITEM_CELL_KEY) != -1)
     {
         // "The key doesn't work. Maybe Donpa changed the locks."
-        mnFieldMessageShow(pleaMessage + 2, 1);
+        mnFieldMessageShow(pleaMsg + 2, 1);
     }
 }
 
-// Mind Read on Dodonpa in his metatile after Donpa's judgment: "I can't believe what you did to me!
+// Mind Read on Dodonpa in his cell after Donpa's judgment: "I can't believe what you did to me!
 // When I get out of here, I'll get you all!"
 static void scLunpaFortressReadJailedDodonpaMind(void)
 {
@@ -3615,8 +3618,8 @@ static void scLunpaFortressReadJailedDodonpaMind(void)
     fdScriptShowMessage(ACTOR_TOADONPA_DODONPA, 0);
 }
 
-// Sets each of the four scenes up. In the metatiles, coming back by the stairs after Donpa's
-// judgment, Hammet is gone, one of Dodonpa's men stands by the door of the metatile where Dodonpa
+// Sets each of the four scenes up. In the cells, coming back by the stairs after Donpa's
+// judgment, Hammet is gone, one of Dodonpa's men stands by the door of the cell where Dodonpa
 // is locked up, and Dodonpa is behind it; coming back from the battle with Toadonpa plays the
 // judgment (scLunpaFortressDonpaJudgesDodonpa).
 Sint32 scInit(void)
@@ -3666,8 +3669,8 @@ Sint32 scInit(void)
             if (gmFlagGet(FLAG_DODONPA_LOCKED_UP) != 0)
             {
                 fdActorSetPos(ACTOR_TOADONPA_HAMMET, 0, 0);
-                fdActorSetPos(ACTOR_TOADONPA_METATILE_GUARD, 432, 344);
-                fdActorFaceDirection(ACTOR_TOADONPA_METATILE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
+                fdActorSetPos(ACTOR_TOADONPA_CELL_GUARD, 432, 344);
+                fdActorFaceDirection(ACTOR_TOADONPA_CELL_GUARD, FACING_SOUTH_SOUTHWEST, 0);
                 fdActorSetPos(ACTOR_TOADONPA_DODONPA, 456, 288);
                 fdActorFaceDirection(ACTOR_TOADONPA_DODONPA, FACING_SOUTH_SOUTHWEST, 0);
                 fdActorSetPos(ACTOR_INVISIBLE_TOADONPA_DODONPA, 456, 320);
@@ -3684,7 +3687,7 @@ Sint32 scInit(void)
 }
 
 // Sets the ground floor up by the way the party came in: the guards who watch that part of the
-// floor, and the metatile doors already opened.
+// floor, and the cell doors already opened.
 static void scLunpaFortressInitGroundFloor(void)
 {
     scLunpaFortressRestoreGroundFloorDoors();
@@ -3719,6 +3722,10 @@ static void scLunpaFortressInitGroundFloor(void)
             sySynch(1);
             fdMapGridCenterOnFollowedPoint();
             sySynch(1);
+            // Here the overhead layer scrolls with the hall's patrolling guard, so the circle of
+            // light drawn round the north-east hall's guard, at (110, 9) to (119, 16) on the map
+            // grid (cell (46, 9) of the overhead layer), is painted over with the plain dark at
+            // (101, 9).
             fdMapGridCopyMetatiles(101, 9, 10, 8, 110, 9);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
@@ -3744,7 +3751,7 @@ static void scLunpaFortressInitGroundFloor(void)
 }
 
 // Sets the upper floor up by the way the party came in: the guards who watch that part, the guards
-// already beaten, the Metatile Key once taken, and Donpa's attendant at the door to Tonic's room
+// already beaten, the Cell Key once taken, and Donpa's attendant at the door to Tonic's room
 // once the reward has been shown.
 static void scLunpaFortressInitUpperFloor(void)
 {
@@ -3754,9 +3761,9 @@ static void scLunpaFortressInitUpperFloor(void)
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_FIRST_PATROL, SPRITE_COLOR_GRB);
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_SECOND_PATROL, SPRITE_COLOR_GRB);
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_HALL_PATROL, SPRITE_COLOR_GRB);
-    if (gmFlagGet(FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN))
+    if (gmFlagGet(FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN))
     {
-        fdActorSetPos(ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD, 0, 0);
+        fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, 0, 0);
     }
     if (gmFlagGet(FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN))
     {
@@ -3766,9 +3773,9 @@ static void scLunpaFortressInitUpperFloor(void)
     {
         fdActorSetPos(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD, 0, 0);
     }
-    if (gmFlagGet(FLAG_LUNPA_FORTRESS_METATILE_KEY))
+    if (gmFlagGet(FLAG_LUNPA_FORTRESS_CELL_KEY))
     {
-        fdActorSetPos(ACTOR_UPPER_FLOOR_METATILE_KEY, 0, 0);
+        fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY, 0, 0);
     }
     switch (MainRoutineStateWork.entrance)
     {
@@ -3797,7 +3804,7 @@ static void scLunpaFortressInitUpperFloor(void)
                 fdActorSetPos(ACTOR_UPPER_FLOOR_ATTENDANT, 872, 120);
             }
             break;
-        case LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_METATILE_KEY_ROOM:
+        case LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_CELL_KEY_ROOM:
         case LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_SOUTH_PASSAGE:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
@@ -3821,8 +3828,8 @@ static void scLunpaFortressInitUpperFloor(void)
                 SCENE_TRANSITION(TRANSITION_WINDOW, LUNPA_RETURN_TRANSITION_VARIANT);
             scLunpaFortressPlaceThreeBeatenGuards();
             break;
-        case LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_FROM_MIDDLE_PASSAGE:
-        case LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_FROM_EAST_PASSAGE:
+        case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_MIDDLE_PASSAGE:
+        case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_EAST_PASSAGE:
         case LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_NORTH:
             sySetTickEvent(scLunpaFortressCheckUpperFloorDoorApproach, EVENT_PASS_TICK);
             break;
@@ -3832,9 +3839,10 @@ static void scLunpaFortressInitUpperFloor(void)
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
     }
-    keyActor = fdActorGet(ACTOR_UPPER_FLOOR_METATILE_KEY);
-    fdActorSetSpriteFlags(fdActorGet(ACTOR_UPPER_FLOOR_METATILE_KEY), 0);
-    fdActorSetSpritePriority(ACTOR_UPPER_FLOOR_METATILE_KEY, 1);
+    // The Cell Key is drawn at three quarters of its size.
+    keyActor = fdActorGet(ACTOR_UPPER_FLOOR_CELL_KEY);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_UPPER_FLOOR_CELL_KEY), 0);
+    fdActorSetSpritePriority(ACTOR_UPPER_FLOOR_CELL_KEY, 1);
     keyActor->scaleX = toFIXED(3) / 4;
     keyActor->scaleY = toFIXED(3) / 4;
 }
@@ -3907,7 +3915,7 @@ static void scLunpaFortressInitCave(void)
     fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
 }
 
-// The ground floor's opened metatile doors stay open.
+// The ground floor's opened cell doors stay open.
 static void scLunpaFortressRestoreGroundFloorDoors(void)
 {
     if (gmFlagGet(GROUND_FLOOR_DOOR_FLAG))
@@ -3924,7 +3932,7 @@ static void scLunpaFortressRestoreGroundFloorDoors(void)
     }
 }
 
-// The upper floor's opened metatile doors stay open.
+// The upper floor's opened cell doors stay open.
 static void scLunpaFortressRestoreUpperFloorDoors(void)
 {
     if (gmFlagGet(UPPER_FLOOR_DOOR_FLAG))
@@ -3937,7 +3945,7 @@ static void scLunpaFortressRestoreUpperFloorDoors(void)
     }
 }
 
-// The cave's opened metatile doors stay open.
+// The cave's opened cell doors stay open.
 static void scLunpaFortressRestoreCaveDoors(void)
 {
     if (gmFlagGet(CAVE_DOOR_FLAG))
@@ -3954,7 +3962,7 @@ static void scLunpaFortressRestoreCaveDoors(void)
     }
 }
 
-// The metatiles' opened doors stay open.
+// The cells' opened doors stay open.
 static void scLunpaFortressRestoreToadonpaDoors(void)
 {
     if (gmFlagGet(TOADONPA_DOOR_FLAG))
@@ -3985,10 +3993,13 @@ static void scLunpaFortressRestoreToadonpaDoors(void)
 #include "shared/pushed_actor_tables.c"
 // clang-format off
 
-// Which of the four challenges the guards who fight greet the party with, drawn on every arrival.
+// A number below 7 drawn on every arrival: its low two bits pick which of the four challenges the
+// guards who fight greet the party with, and the whole of it the second sentry's thought under Mind
+// Read.
 Sint32 LunpaFortressRandomPick = 0;
 
-// The patrolling guards' rounds: the west hall's pair walk east and west across it in step, and the east halls' guards walk theirs to and fro, the ground floor's pausing at each end.
+// The patrolling guards' rounds: the west hall's pair walk east and west across it in step, and
+// the east halls' guards walk theirs to and fro, the ground floor's pausing at each end.
 Sint32 LunpaFortressSecondPatrolRoute[] = {
     SC_ACCELERATION(1.1),
     SC_SPEED(1.1),
@@ -4089,155 +4100,320 @@ Sint32 LunpaFortressHallPatrolRoute[] = {
 
 SCENE_ENTRANCE LunpaFortressGroundFloorEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_GATES, CONDITION_ALWAYS, 160, 0, 168, FACING_NORTH, 0, 40, 24, 296, 280, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_FROM_MAIN_PASSAGE, CONDITION_ALWAYS, 160, 0, 104, FACING_SOUTH, 0, 40, 24, 296, 280, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_ENTRANCE, CONDITION_ALWAYS, 272, 0, 896, FACING_NORTH, 0, 24, 616, 536, 936, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTH_PASSAGE, CONDITION_ALWAYS, 376, 0, 896, FACING_NORTH, 0, 24, 616, 536, 936, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_FEAST_ROOM, CONDITION_ALWAYS, 248, 0, 856, FACING_SOUTH, 0, 24, 616, 536, 936, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTHEAST_PASSAGE, CONDITION_ALWAYS, 488, 0, 680, FACING_SOUTH, 0, 24, 616, 536, 936, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_EAST_PASSAGE, CONDITION_ALWAYS, 72, 0, 696, FACING_SOUTH, 0, 24, 616, 536, 936, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_UPPER_FLOOR_SOUTH, CONDITION_ALWAYS, 96, 0, 856, FACING_SOUTH, 0, 24, 616, 536, 936, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_NORTH_PASSAGE_FROM_MAIN_PASSAGE, CONDITION_ALWAYS, 376, 0, 184, FACING_SOUTH, 0, 328, 8, 568, 232, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_UPPER_FLOOR_NORTH, CONDITION_ALWAYS, 504, 0, 88, FACING_SOUTH, 0, 328, 8, 568, 232, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_CAVE, CONDITION_ALWAYS, 440, 0, 104, FACING_SOUTH, 0, 328, 8, 568, 232, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_FEAST_ROOM_FROM_MAIN_PASSAGE, CONDITION_ALWAYS, 136, 0, 512, FACING_NORTH, 0, 40, 328, 280, 552, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_MAIN_PASSAGE, CONDITION_ALWAYS, 888, 0, 280, FACING_NORTH, 0, 632, 40, 952, 328, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_EAST_PASSAGE, CONDITION_ALWAYS, 696, 0, 264, FACING_SOUTH, 0, 632, 40, 952, 328, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_BARREL_ROOM, CONDITION_ALWAYS, 824, 0, 120, FACING_SOUTH, 0, 632, 40, 952, 328, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_MAIN_PASSAGE, CONDITION_ALWAYS, 664, 0, 632, FACING_NORTH, 0, 616, 344, 936, 696, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_NORTHEAST_PASSAGE, CONDITION_ALWAYS, 888, 0, 520, FACING_NORTH, 0, 616, 344, 936, 696, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_TREASURE_ROOM, CONDITION_ALWAYS, 696, 0, 432, FACING_SOUTH, 0, 616, 344, 936, 696, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_BARREL_ROOM_FROM_NORTHEAST_PASSAGE, CONDITION_ALWAYS, 440, 0, 448, FACING_NORTH, 0, 320, 312, 560, 504, 0 },
-    { LUNPA_FORTRESS_GROUND_FLOOR_TREASURE_ROOM_FROM_EAST_PASSAGE, CONDITION_ALWAYS, 696, 0, 824, FACING_NORTH, 0, 616, 744, 856, 952, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_GATES, CONDITION_ALWAYS,
+      160, 0, 168, FACING_NORTH, 0, 40, 24, 296, 280, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_FROM_MAIN_PASSAGE, CONDITION_ALWAYS,
+      160, 0, 104, FACING_SOUTH, 0, 40, 24, 296, 280, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_ENTRANCE, CONDITION_ALWAYS,
+      272, 0, 896, FACING_NORTH, 0, 24, 616, 536, 936, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTH_PASSAGE, CONDITION_ALWAYS,
+      376, 0, 896, FACING_NORTH, 0, 24, 616, 536, 936, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_FEAST_ROOM, CONDITION_ALWAYS,
+      248, 0, 856, FACING_SOUTH, 0, 24, 616, 536, 936, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTHEAST_PASSAGE, CONDITION_ALWAYS,
+      488, 0, 680, FACING_SOUTH, 0, 24, 616, 536, 936, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_EAST_PASSAGE, CONDITION_ALWAYS,
+      72, 0, 696, FACING_SOUTH, 0, 24, 616, 536, 936, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_UPPER_FLOOR_SOUTH, CONDITION_ALWAYS,
+      96, 0, 856, FACING_SOUTH, 0, 24, 616, 536, 936, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_NORTH_PASSAGE_FROM_MAIN_PASSAGE, CONDITION_ALWAYS,
+      376, 0, 184, FACING_SOUTH, 0, 328, 8, 568, 232, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_UPPER_FLOOR_NORTH, CONDITION_ALWAYS,
+      504, 0, 88, FACING_SOUTH, 0, 328, 8, 568, 232, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_CAVE, CONDITION_ALWAYS,
+      440, 0, 104, FACING_SOUTH, 0, 328, 8, 568, 232, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_FEAST_ROOM_FROM_MAIN_PASSAGE, CONDITION_ALWAYS,
+      136, 0, 512, FACING_NORTH, 0, 40, 328, 280, 552, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_MAIN_PASSAGE, CONDITION_ALWAYS,
+      888, 0, 280, FACING_NORTH, 0, 632, 40, 952, 328, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_EAST_PASSAGE, CONDITION_ALWAYS,
+      696, 0, 264, FACING_SOUTH, 0, 632, 40, 952, 328, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_BARREL_ROOM, CONDITION_ALWAYS,
+      824, 0, 120, FACING_SOUTH, 0, 632, 40, 952, 328, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_MAIN_PASSAGE, CONDITION_ALWAYS,
+      664, 0, 632, FACING_NORTH, 0, 616, 344, 936, 696, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_NORTHEAST_PASSAGE, CONDITION_ALWAYS,
+      888, 0, 520, FACING_NORTH, 0, 616, 344, 936, 696, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_TREASURE_ROOM, CONDITION_ALWAYS,
+      696, 0, 432, FACING_SOUTH, 0, 616, 344, 936, 696, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_BARREL_ROOM_FROM_NORTHEAST_PASSAGE, CONDITION_ALWAYS,
+      440, 0, 448, FACING_NORTH, 0, 320, 312, 560, 504, 0 },
+    { LUNPA_FORTRESS_GROUND_FLOOR_TREASURE_ROOM_FROM_EAST_PASSAGE, CONDITION_ALWAYS,
+      696, 0, 824, FACING_NORTH, 0, 616, 744, 856, 952, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE LunpaFortressUpperFloorEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH, CONDITION_ALWAYS, 136, 0, 392, FACING_SOUTH, 0, 40, 8, 308, 448, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_NORTH_PASSAGE, CONDITION_ALWAYS, 136, 0, 80, FACING_SOUTH, 0, 40, 8, 308, 448, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_MIDDLE_PASSAGE, CONDITION_ALWAYS, 264, 0, 416, FACING_SOUTH, 0, 40, 8, 308, 448, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_WEST_PASSAGE, CONDITION_ALWAYS, 376, 0, 232, FACING_NORTH, 0, 328, 8, 568, 272, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_GUARD_ROOM, CONDITION_ALWAYS, 504, 0, 104, FACING_NORTH, 0, 328, 8, 568, 272, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_WOMENS_ROOM, CONDITION_ALWAYS, 376, 0, 176, FACING_SOUTH, 0, 328, 8, 568, 272, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_WEST_PASSAGE, CONDITION_ALWAYS, 408, 0, 456, FACING_NORTH, 0, 328, 272, 584, 512, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_FAMILY_ROOM, CONDITION_ALWAYS, 456, 0, 352, FACING_SOUTH, 0, 328, 272, 584, 512, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_METATILE_KEY_ROOM, CONDITION_ALWAYS, 504, 0, 456, FACING_NORTH, 0, 328, 272, 584, 512, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_FROM_MIDDLE_PASSAGE, CONDITION_ALWAYS, 136, 0, 640, FACING_NORTH, 0, 16, 472, 256, 688, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_FROM_NORTH_PASSAGE, CONDITION_ALWAYS, 648, 0, 72, FACING_SOUTH, 0, 568, 16, 808, 176, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_FROM_SOUTH_PASSAGE, CONDITION_ALWAYS, 744, 0, 80, FACING_SOUTH, 0, 568, 16, 808, 176, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_FROM_NORTH_PASSAGE, CONDITION_ALWAYS, 696, 0, 376, FACING_NORTH, 0, 576, 264, 816, 432, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_FROM_MIDDLE_PASSAGE, CONDITION_ALWAYS, 200, 0, 848, FACING_SOUTH, 0, 152, 680, 424, 992, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_FROM_EAST_PASSAGE, CONDITION_ALWAYS, 264, 0, 776, FACING_SOUTH, 0, 152, 680, 424, 992, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_NORTH, CONDITION_ALWAYS, 376, 0, 824, FACING_SOUTH, 0, 152, 680, 424, 992, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_GUARD_ROOM, CONDITION_ALWAYS, 536, 0, 696, FACING_NORTH, 0, 488, 584, 760, 896, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_DONPAS_ROOM, CONDITION_ALWAYS, 680, 0, 832, FACING_SOUTH, 0, 488, 584, 760, 896, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_EAST_PASSAGE, CONDITION_ALWAYS, 712, 0, 856, FACING_NORTH, 0, 488, 584, 760, 896, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_SOUTH_PASSAGE, CONDITION_ALWAYS, 912, 0, 192, FACING_NORTH, 0, 784, 24, 1024, 240, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_METATILE_KEY_ROOM, CONDITION_ALWAYS, 840, 0, 664, FACING_NORTH, 0, 768, 440, 1008, 704, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_SOUTH_PASSAGE, CONDITION_ALWAYS, 952, 0, 528, FACING_SOUTH, 0, 768, 440, 1008, 704, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM, CONDITION_ALWAYS, 872, 0, 376, FACING_NORTH, 0, 768, 264, 1016, 432, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_TONIC_ROOM, CONDITION_ALWAYS, 904, 0, 112, FACING_SOUTH, 0, 784, 24, 1024, 240, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_UNUSED, CONDITION_ALWAYS, 408, 0, 456, FACING_NORTH, 0, 328, 272, 584, 512, 0 },
-    { LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE, CONDITION_ALWAYS, 648, 0, 88, FACING_NORTH, 0, 568, 16, 808, 176, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH, CONDITION_ALWAYS,
+      136, 0, 392, FACING_SOUTH, 0, 40, 8, 308, 448, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_NORTH_PASSAGE, CONDITION_ALWAYS,
+      136, 0, 80, FACING_SOUTH, 0, 40, 8, 308, 448, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_MIDDLE_PASSAGE, CONDITION_ALWAYS,
+      264, 0, 416, FACING_SOUTH, 0, 40, 8, 308, 448, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_WEST_PASSAGE, CONDITION_ALWAYS,
+      376, 0, 232, FACING_NORTH, 0, 328, 8, 568, 272, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_GUARD_ROOM, CONDITION_ALWAYS,
+      504, 0, 104, FACING_NORTH, 0, 328, 8, 568, 272, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_WOMENS_ROOM, CONDITION_ALWAYS,
+      376, 0, 176, FACING_SOUTH, 0, 328, 8, 568, 272, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_WEST_PASSAGE, CONDITION_ALWAYS,
+      408, 0, 456, FACING_NORTH, 0, 328, 272, 584, 512, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_FAMILY_ROOM, CONDITION_ALWAYS,
+      456, 0, 352, FACING_SOUTH, 0, 328, 272, 584, 512, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_CELL_KEY_ROOM, CONDITION_ALWAYS,
+      504, 0, 456, FACING_NORTH, 0, 328, 272, 584, 512, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_FROM_MIDDLE_PASSAGE, CONDITION_ALWAYS,
+      136, 0, 640, FACING_NORTH, 0, 16, 472, 256, 688, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_FROM_NORTH_PASSAGE, CONDITION_ALWAYS,
+      648, 0, 72, FACING_SOUTH, 0, 568, 16, 808, 176, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_FROM_SOUTH_PASSAGE, CONDITION_ALWAYS,
+      744, 0, 80, FACING_SOUTH, 0, 568, 16, 808, 176, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_FROM_NORTH_PASSAGE, CONDITION_ALWAYS,
+      696, 0, 376, FACING_NORTH, 0, 576, 264, 816, 432, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_MIDDLE_PASSAGE, CONDITION_ALWAYS,
+      200, 0, 848, FACING_SOUTH, 0, 152, 680, 424, 992, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_EAST_PASSAGE, CONDITION_ALWAYS,
+      264, 0, 776, FACING_SOUTH, 0, 152, 680, 424, 992, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_NORTH, CONDITION_ALWAYS,
+      376, 0, 824, FACING_SOUTH, 0, 152, 680, 424, 992, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_GUARD_ROOM, CONDITION_ALWAYS,
+      536, 0, 696, FACING_NORTH, 0, 488, 584, 760, 896, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_DONPAS_ROOM, CONDITION_ALWAYS,
+      680, 0, 832, FACING_SOUTH, 0, 488, 584, 760, 896, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_EAST_PASSAGE, CONDITION_ALWAYS,
+      712, 0, 856, FACING_NORTH, 0, 488, 584, 760, 896, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_SOUTH_PASSAGE, CONDITION_ALWAYS,
+      912, 0, 192, FACING_NORTH, 0, 784, 24, 1024, 240, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_CELL_KEY_ROOM, CONDITION_ALWAYS,
+      840, 0, 664, FACING_NORTH, 0, 768, 440, 1008, 704, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_SOUTH_PASSAGE, CONDITION_ALWAYS,
+      952, 0, 528, FACING_SOUTH, 0, 768, 440, 1008, 704, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM, CONDITION_ALWAYS,
+      872, 0, 376, FACING_NORTH, 0, 768, 264, 1016, 432, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_TONIC_ROOM, CONDITION_ALWAYS,
+      904, 0, 112, FACING_SOUTH, 0, 784, 24, 1024, 240, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_UNUSED, CONDITION_ALWAYS,
+      408, 0, 456, FACING_NORTH, 0, 328, 272, 584, 512, 0 },
+    { LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE, CONDITION_ALWAYS,
+      648, 0, 88, FACING_NORTH, 0, 568, 16, 808, 176, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE LunpaFortressCaveEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_GROUND_FLOOR, CONDITION_ALWAYS, 424, 0, 584, FACING_SOUTH, 0, 200, 488, 480, 648, 0 },
-    { LUNPA_FORTRESS_CAVE_ENTRANCE_FROM_LAKE, CONDITION_ALWAYS, 344, 0, 568, FACING_SOUTH, 0, 200, 488, 480, 648, 0 },
-    { LUNPA_FORTRESS_CAVE_LAKE_FROM_ENTRANCE, CONDITION_ALWAYS, 312, 0, 448, FACING_NORTH, 0, 8, 8, 568, 480, 0 },
-    { LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTHEAST, CONDITION_ALWAYS, 440, 0, 296, FACING_SOUTH, 0, 8, 8, 568, 480, 0 },
-    { LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTH, CONDITION_ALWAYS, 312, 0, 248, FACING_SOUTH, 0, 8, 8, 568, 480, 0 },
-    { LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTHWEST, CONDITION_ALWAYS, 104, 0, 184, FACING_SOUTH, 0, 8, 8, 568, 480, 0 },
+    { LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_GROUND_FLOOR, CONDITION_ALWAYS,
+      424, 0, 584, FACING_SOUTH, 0, 200, 488, 480, 648, 0 },
+    { LUNPA_FORTRESS_CAVE_ENTRANCE_FROM_LAKE, CONDITION_ALWAYS,
+      344, 0, 568, FACING_SOUTH, 0, 200, 488, 480, 648, 0 },
+    { LUNPA_FORTRESS_CAVE_LAKE_FROM_ENTRANCE, CONDITION_ALWAYS,
+      312, 0, 448, FACING_NORTH, 0, 8, 8, 568, 480, 0 },
+    { LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTHEAST, CONDITION_ALWAYS,
+      440, 0, 296, FACING_SOUTH, 0, 8, 8, 568, 480, 0 },
+    { LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTH, CONDITION_ALWAYS,
+      312, 0, 248, FACING_SOUTH, 0, 8, 8, 568, 480, 0 },
+    { LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTHWEST, CONDITION_ALWAYS,
+      104, 0, 184, FACING_SOUTH, 0, 8, 8, 568, 480, 0 },
     { SCENE_TABLE_END },
 };
 
 SCENE_ENTRANCE LunpaFortressEntrancesOther[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTH, CONDITION_ALWAYS, 56, 0, 328, FACING_NORTH, 0, 8, 8, 264, 424, 0 },
-    { LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHEAST, CONDITION_ALWAYS, 184, 0, 368, FACING_NORTH, 0, 8, 8, 264, 424, 0 },
-    { LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHWEST, CONDITION_ALWAYS, 328, 0, 344, FACING_SOUTH, 0, 288, 32, 576, 432, 0 },
-    { LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE, CONDITION_ALWAYS, 440, 0, 224, FACING_NORTH, 0, 288, 32, 576, 432, 0 },
+    { LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTH, CONDITION_ALWAYS,
+      56, 0, 328, FACING_NORTH, 0, 8, 8, 264, 424, 0 },
+    { LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHEAST, CONDITION_ALWAYS,
+      184, 0, 368, FACING_NORTH, 0, 8, 8, 264, 424, 0 },
+    { LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHWEST, CONDITION_ALWAYS,
+      328, 0, 344, FACING_SOUTH, 0, 288, 32, 576, 432, 0 },
+    { LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE, CONDITION_ALWAYS,
+      440, 0, 224, FACING_NORTH, 0, 288, 32, 576, 432, 0 },
     { SCENE_TABLE_END },
 };
 
-// The ground floor's exits. Unused: its rows first copy West Lunpa Cave's, which no scene of this overlay reads.
+// The ground floor's exits. Unused: its rows first copy West Lunpa Cave's, which no scene of this
+// overlay reads.
 Uint32 LunpaFortressExitsOther[] = {
     SCENE_EXITS(WestLunpaCave),
     SCENE_EXIT(WEST_LUNPA_CAVE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_WEST_LUNPA_CAVE),
     SCENE_EXIT(WEST_LUNPA_CAVE_TO_LUNPA, Lunpa, LUNPA_FROM_WEST_LUNPA_CAVE),
     SCENE_EXIT(WEST_LUNPA_CAVE_BY_WAGON, Kalay, KALAY_FROM_HAMMET_PALACE_GROUNDS),
     SCENE_EXITS(LunpaFortressGroundFloor),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_GATES, LunpaFortressGates, LUNPA_FORTRESS_GATES_FROM_LUNPA_FORTRESS_GROUND_FLOOR),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_GATES,
+               LunpaFortressGates,
+               LUNPA_FORTRESS_GATES_FROM_LUNPA_FORTRESS_GROUND_FLOOR),
     SCENE_EXIT(EXIT_THROWN_OUT, LunpaFortressGates, LUNPA_FORTRESS_GATES_AFTER_CAUGHT),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_TO_MAIN_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_ENTRANCE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_ENTRANCE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_FROM_MAIN_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_NORTH_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_NORTH_PASSAGE_FROM_MAIN_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_FEAST_ROOM, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_FEAST_ROOM_FROM_MAIN_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_NORTHEAST_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_MAIN_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_EAST_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_MAIN_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_UPPER_FLOOR_SOUTH, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_NORTH_PASSAGE_TO_MAIN_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTH_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_UPPER_FLOOR_NORTH, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_NORTH),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_CAVE, LunpaFortressCave, LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_GROUND_FLOOR),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_FEAST_ROOM_TO_MAIN_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_FEAST_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_MAIN_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTHEAST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_EAST_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_NORTHEAST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_BARREL_ROOM, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_BARREL_ROOM_FROM_NORTHEAST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_MAIN_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_EAST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_NORTHEAST_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_EAST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_TREASURE_ROOM, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_TREASURE_ROOM_FROM_EAST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_BARREL_ROOM_TO_NORTHEAST_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_BARREL_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TREASURE_ROOM_TO_EAST_PASSAGE, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_TREASURE_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_TO_MAIN_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_ENTRANCE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_ENTRANCE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_FROM_MAIN_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_NORTH_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_NORTH_PASSAGE_FROM_MAIN_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_FEAST_ROOM,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_FEAST_ROOM_FROM_MAIN_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_NORTHEAST_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_MAIN_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_EAST_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_MAIN_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_UPPER_FLOOR_SOUTH,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_NORTH_PASSAGE_TO_MAIN_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTH_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_UPPER_FLOOR_NORTH,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_NORTH),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_CAVE,
+               LunpaFortressCave,
+               LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_GROUND_FLOOR),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_FEAST_ROOM_TO_MAIN_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_FEAST_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_MAIN_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTHEAST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_EAST_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_NORTHEAST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_BARREL_ROOM,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_BARREL_ROOM_FROM_NORTHEAST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_MAIN_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_EAST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_NORTHEAST_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_EAST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_TREASURE_ROOM,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_TREASURE_ROOM_FROM_EAST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_BARREL_ROOM_TO_NORTHEAST_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_FROM_BARREL_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_GROUND_FLOOR_TREASURE_ROOM_TO_EAST_PASSAGE,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_TREASURE_ROOM),
     SCENE_EXITS_END,
 };
 
 Uint32 LunpaFortressUpperFloorExits[] = {
     SCENE_EXITS(LunpaFortressUpperFloor),
     SCENE_EXIT(EXIT_THROWN_OUT, LunpaFortressGates, LUNPA_FORTRESS_GATES_AFTER_CAUGHT),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_TO_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_UPPER_FLOOR_SOUTH),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_TO_NORTH_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_WEST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_TO_MIDDLE_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_WEST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_TO_WEST_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_NORTH_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_TO_GUARD_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_FROM_NORTH_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_TO_WOMENS_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_FROM_NORTH_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_WEST_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_MIDDLE_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_FAMILY_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_FROM_MIDDLE_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_METATILE_KEY_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_FROM_MIDDLE_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_TO_MIDDLE_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_FAMILY_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_TO_NORTH_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_GUARD_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_TO_SOUTH_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_GUARD_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_TO_NORTH_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_WOMENS_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_TO_MIDDLE_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_METATILE_KEY_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_TO_EAST_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_METATILE_KEY_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_TO_LUNPA_FORTRESS_GROUND_FLOOR_NORTH, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_UPPER_FLOOR_NORTH),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_GUARD_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_FROM_SOUTH_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_DONPAS_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_SOUTH_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_EAST_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_SOUTH_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_TO_SOUTH_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_DONPAS_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_TO_METATILE_KEY_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_FROM_EAST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_TO_SOUTH_PASSAGE, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_EAST_PASSAGE),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_TO_DONPAS_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_TONIC_ROOM),
-    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_TO_TONIC_ROOM, LunpaFortressUpperFloor, LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_TO_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_UPPER_FLOOR_SOUTH),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_TO_NORTH_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_WEST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_TO_MIDDLE_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_WEST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_TO_WEST_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_NORTH_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_TO_GUARD_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_FROM_NORTH_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_TO_WOMENS_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_FROM_NORTH_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_WEST_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_MIDDLE_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_FAMILY_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_FROM_MIDDLE_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_CELL_KEY_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_MIDDLE_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_TO_MIDDLE_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_FAMILY_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_TO_NORTH_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_GUARD_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_TO_SOUTH_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_GUARD_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_TO_NORTH_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_FROM_WOMENS_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_TO_MIDDLE_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_FROM_CELL_KEY_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_TO_EAST_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_CELL_KEY_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_TO_LUNPA_FORTRESS_GROUND_FLOOR_NORTH,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_UPPER_FLOOR_NORTH),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_GUARD_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_FROM_SOUTH_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_DONPAS_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_SOUTH_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_EAST_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_FROM_SOUTH_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_TO_SOUTH_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_DONPAS_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_TO_CELL_KEY_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_EAST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_TO_SOUTH_PASSAGE,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_FROM_EAST_PASSAGE),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_TO_DONPAS_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_TONIC_ROOM),
+    SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_TO_TONIC_ROOM,
+               LunpaFortressUpperFloor,
+               LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM),
     SCENE_EXITS_END,
 };
 
 Uint32 LunpaFortressCaveAndToadonpaExits[] = {
     SCENE_EXITS(LunpaFortressCave),
-    SCENE_EXIT(LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_GROUND_FLOOR, LunpaFortressGroundFloor, LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_CAVE),
-    SCENE_EXIT(LUNPA_FORTRESS_CAVE_ENTRANCE_TO_LAKE, LunpaFortressCave, LUNPA_FORTRESS_CAVE_LAKE_FROM_ENTRANCE),
-    SCENE_EXIT(LUNPA_FORTRESS_CAVE_LAKE_TO_ENTRANCE, LunpaFortressCave, LUNPA_FORTRESS_CAVE_ENTRANCE_FROM_LAKE),
-    SCENE_EXIT(LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTHEAST, LunpaFortressToadonpa, LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHEAST),
-    SCENE_EXIT(LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTH, LunpaFortressToadonpa, LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTH),
-    SCENE_EXIT(LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTHWEST, LunpaFortressToadonpa, LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHWEST),
+    SCENE_EXIT(LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_GROUND_FLOOR,
+               LunpaFortressGroundFloor,
+               LUNPA_FORTRESS_GROUND_FLOOR_FROM_LUNPA_FORTRESS_CAVE),
+    SCENE_EXIT(LUNPA_FORTRESS_CAVE_ENTRANCE_TO_LAKE,
+               LunpaFortressCave,
+               LUNPA_FORTRESS_CAVE_LAKE_FROM_ENTRANCE),
+    SCENE_EXIT(LUNPA_FORTRESS_CAVE_LAKE_TO_ENTRANCE,
+               LunpaFortressCave,
+               LUNPA_FORTRESS_CAVE_ENTRANCE_FROM_LAKE),
+    SCENE_EXIT(LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTHEAST,
+               LunpaFortressToadonpa,
+               LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHEAST),
+    SCENE_EXIT(LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTH,
+               LunpaFortressToadonpa,
+               LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTH),
+    SCENE_EXIT(LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTHWEST,
+               LunpaFortressToadonpa,
+               LUNPA_FORTRESS_TOADONPA_FROM_LUNPA_FORTRESS_CAVE_NORTHWEST),
     SCENE_EXIT(EXIT_THROWN_OUT, LunpaFortressGates, LUNPA_FORTRESS_GATES_AFTER_CAUGHT),
     SCENE_EXITS(LunpaFortressToadonpa),
-    SCENE_EXIT(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTH, LunpaFortressCave, LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTH),
-    SCENE_EXIT(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTHEAST, LunpaFortressCave, LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTHEAST),
-    SCENE_EXIT(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTHWEST, LunpaFortressCave, LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTHWEST),
-    SCENE_EXIT(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_GATES, LunpaFortressGates, LUNPA_FORTRESS_GATES_FROM_LUNPA_FORTRESS_TOADONPA),
+    SCENE_EXIT(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTH,
+               LunpaFortressCave,
+               LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTH),
+    SCENE_EXIT(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTHEAST,
+               LunpaFortressCave,
+               LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTHEAST),
+    SCENE_EXIT(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTHWEST,
+               LunpaFortressCave,
+               LUNPA_FORTRESS_CAVE_FROM_LUNPA_FORTRESS_TOADONPA_NORTHWEST),
+    SCENE_EXIT(LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_GATES,
+               LunpaFortressGates,
+               LUNPA_FORTRESS_GATES_FROM_LUNPA_FORTRESS_TOADONPA),
     SCENE_EXIT(EXIT_THROWN_OUT, LunpaFortressGates, LUNPA_FORTRESS_GATES_AFTER_CAUGHT),
     SCENE_EXITS_END,
 };
@@ -4246,7 +4422,8 @@ ACTOR_PLACE LunpaFortressActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-// Unused: a copy of West Lunpa Cave's actor placements, taken only by a scene this overlay never runs for.
+// Unused: a copy of West Lunpa Cave's actor placements, taken only by a scene this overlay never
+// runs for.
 ACTOR_PLACE LunpaFortressUnusedWestLunpaCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         184, 0, 328, FACING_SOUTH, TALK_FACING_PARTY, 0),
@@ -4270,7 +4447,8 @@ ACTOR_PLACE LunpaFortressUnusedWestLunpaCaveActorPlacements[] = {
 };
 
 ACTOR_PLACE LunpaFortressGroundFloorActorPlacements[] = {
-    // Unused: four chests at the map's origin, likely those the unused sword pickups open (ACTOR_FIRST_SWORD_CHEST).
+    // Unused: four chests at the map's origin, the ones the unused sword pickups open
+    // (ACTOR_FIRST_SWORD_CHEST).
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4291,7 +4469,8 @@ ACTOR_PLACE LunpaFortressGroundFloorActorPlacements[] = {
         192, 0, 432, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         808, 0, 232, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, (Sint32)LunpaFortressGroundFloorPatrolRoute,
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS,
+        (Sint32)LunpaFortressGroundFloorPatrolRoute,
         736, 0, 648, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         192, 0, 464, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
@@ -4305,9 +4484,11 @@ ACTOR_PLACE LunpaFortressGroundFloorActorPlacements[] = {
 ACTOR_PLACE LunpaFortressUpperFloorActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KEY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         264, 0, 856, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, (Sint32)LunpaFortressFirstPatrolRoute,
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS,
+        (Sint32)LunpaFortressFirstPatrolRoute,
         88, 0, 192, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, (Sint32)LunpaFortressSecondPatrolRoute,
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS,
+        (Sint32)LunpaFortressSecondPatrolRoute,
         88, 0, 288, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         456, 0, 392, FACING_SOUTH, TALK_FACING_PARTY, 0),
@@ -4321,7 +4502,8 @@ ACTOR_PLACE LunpaFortressUpperFloorActorPlacements[] = {
         312, 0, 840, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         680, 0, 824, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, (Sint32)LunpaFortressHallPatrolRoute,
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS,
+        (Sint32)LunpaFortressHallPatrolRoute,
         920, 0, 600, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         88, 0, 616, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
@@ -4399,56 +4581,116 @@ CUE LunpaFortressGroundFloorCues[] = {
     { CUE_EXIT, 3, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_ENTRANCE },
     { CUE_EXIT, 4, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_NORTH_PASSAGE },
     { CUE_EXIT, 5, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_FEAST_ROOM },
-    { CUE_EXIT, 6, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_NORTHEAST_PASSAGE },
+    { CUE_EXIT,
+      6, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_NORTHEAST_PASSAGE },
     { CUE_EXIT, 7, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_TO_EAST_PASSAGE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 8, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_UPPER_FLOOR_SOUTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      8, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_UPPER_FLOOR_SOUTH },
     { CUE_EXIT, 9, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_NORTH_PASSAGE_TO_MAIN_PASSAGE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 10, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_UPPER_FLOOR_NORTH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 11, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_CAVE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      10, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_UPPER_FLOOR_NORTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      11, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_TO_LUNPA_FORTRESS_CAVE },
     { CUE_EXIT, 12, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_FEAST_ROOM_TO_MAIN_PASSAGE },
-    { CUE_EXIT, 13, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_MAIN_PASSAGE },
-    { CUE_EXIT, 14, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_EAST_PASSAGE },
-    { CUE_EXIT, 15, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_BARREL_ROOM },
+    { CUE_EXIT,
+      13, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_MAIN_PASSAGE },
+    { CUE_EXIT,
+      14, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_EAST_PASSAGE },
+    { CUE_EXIT,
+      15, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_TO_BARREL_ROOM },
     { CUE_EXIT, 16, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_MAIN_PASSAGE },
-    { CUE_EXIT, 17, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_NORTHEAST_PASSAGE },
+    { CUE_EXIT,
+      17, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_NORTHEAST_PASSAGE },
     { CUE_EXIT, 18, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TO_TREASURE_ROOM },
-    { CUE_EXIT, 19, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_BARREL_ROOM_TO_NORTHEAST_PASSAGE },
+    { CUE_EXIT,
+      19, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_BARREL_ROOM_TO_NORTHEAST_PASSAGE },
     { CUE_EXIT, 20, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_TREASURE_ROOM_TO_EAST_PASSAGE },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, GROUND_FLOOR_DOOR_FLAG, SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
-    { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, GROUND_FLOOR_DOOR_FLAG, SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, GROUND_FLOOR_DOOR_FLAG + 1, SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
-    { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, GROUND_FLOOR_DOOR_FLAG + 1, SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, GROUND_FLOOR_DOOR_FLAG + 2, SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
-    { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, GROUND_FLOOR_DOOR_FLAG + 2, SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST, FLAG_LUNPA_FORTRESS_ENTRANCE_GUARD_CAUGHT_PARTY, SCRIPT_REF(scLunpaFortressEntranceGuardThrowsPartyOut) },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST, FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY, SCRIPT_REF(scLunpaFortressSentriesThrowPartyOut) },
-    { CUE_TALK, ACTOR_GROUND_FLOOR_MAN_WONDERING_ABOUT_DONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpaResting) },
-    { CUE_TALK, ACTOR_GROUND_FLOOR_WOMAN_SEEKING_DODONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaWhereIsDodonpa) },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, GROUND_FLOOR_DOOR_FLAG,
+      SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
+    { STEP_CUE_FACING(FACING_SOUTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, GROUND_FLOOR_DOOR_FLAG,
+      SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, GROUND_FLOOR_DOOR_FLAG + 1,
+      SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
+    { STEP_CUE_FACING(FACING_SOUTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, GROUND_FLOOR_DOOR_FLAG + 1,
+      SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, GROUND_FLOOR_DOOR_FLAG + 2,
+      SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
+    { STEP_CUE_FACING(FACING_SOUTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, GROUND_FLOOR_DOOR_FLAG + 2,
+      SCRIPT_REF(scLunpaFortressUnlockGroundFloorDoor) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST,
+      FLAG_LUNPA_FORTRESS_ENTRANCE_GUARD_CAUGHT_PARTY,
+      SCRIPT_REF(scLunpaFortressEntranceGuardThrowsPartyOut) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST, FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY,
+      SCRIPT_REF(scLunpaFortressSentriesThrowPartyOut) },
+    { CUE_TALK,
+      ACTOR_GROUND_FLOOR_MAN_WONDERING_ABOUT_DONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpaResting) },
+    { CUE_TALK,
+      ACTOR_GROUND_FLOOR_WOMAN_SEEKING_DODONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaWhereIsDodonpa) },
     { CUE_TALK, ACTOR_GROUND_FLOOR_FEASTING_MAN, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetBuysDrink) },
     { CUE_TALK, ACTOR_GROUND_FLOOR_BOASTING_MAN, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetMoneyTree) },
-    { CUE_TALK, ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToStartledOldMan) },
-    { CUE_TALK, ACTOR_GROUND_FLOOR_SECOND_SENTRY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToSentry) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GROUND_FLOOR_MAN_WONDERING_ABOUT_DONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaWhoFoughtDonpa) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GROUND_FLOOR_WOMAN_SEEKING_DODONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaWifeSeeksDodonpa) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GROUND_FLOOR_FEASTING_MAN, CONDITION_ALWAYS, MSGNO(MsgLunpaKalayBuysDrink) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GROUND_FLOOR_BOASTING_MAN, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetKeepsEarnings) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressReadStartledOldManMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GROUND_FLOOR_SECOND_SENTRY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressReadSentryMind) },
-    { CUE_RAISED, RAISED_GROUND_FLOOR_PATROL_SPOTTED, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressGroundFloorPatrolThrowsPartyOut) },
-    { CUE_RAISED, RAISED_NORTHEAST_HALL_SPOTTED, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressNortheastHallGuardThrowsPartyOut) },
-    { CUE_RAISED, RAISED_ENTRANCE_GUARD_SPOTTED, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressEntranceGuardThrowsPartyOut) },
-    { CUE_RAISED, RAISED_SENTRIES_SPOTTED, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressSentriesThrowPartyOut) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_ELIXIR, FLAG_LUNPA_FORTRESS_CHEST_ELIXIR, FIND_ITEM(ITEM_ELIXIR) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL, FLAG_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET, FLAG_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET, FIND_ITEM(ITEM_MYTHRIL_CIRCLET) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_COINS, FLAG_LUNPA_FORTRESS_CHEST_COINS, FIND_COINS(100) },
-    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LUNPA_FORTRESS_BARREL_VIAL, FLAG_LUNPA_FORTRESS_BARREL_VIAL, FIND_ITEM(ITEM_VIAL) },
+    { CUE_TALK,
+      ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressTalkToStartledOldMan) },
+    { CUE_TALK,
+      ACTOR_GROUND_FLOOR_SECOND_SENTRY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToSentry) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_GROUND_FLOOR_MAN_WONDERING_ABOUT_DONPA, CONDITION_ALWAYS,
+      MSGNO(MsgLunpaWhoFoughtDonpa) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_GROUND_FLOOR_WOMAN_SEEKING_DODONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaWifeSeeksDodonpa) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_GROUND_FLOOR_FEASTING_MAN, CONDITION_ALWAYS, MSGNO(MsgLunpaKalayBuysDrink) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_GROUND_FLOOR_BOASTING_MAN, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetKeepsEarnings) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_GROUND_FLOOR_STARTLED_OLD_MAN, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressReadStartledOldManMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_GROUND_FLOOR_SECOND_SENTRY, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressReadSentryMind) },
+    { CUE_RAISED,
+      RAISED_GROUND_FLOOR_PATROL_SPOTTED, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressGroundFloorPatrolThrowsPartyOut) },
+    { CUE_RAISED,
+      RAISED_NORTHEAST_HALL_SPOTTED, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressNortheastHallGuardThrowsPartyOut) },
+    { CUE_RAISED,
+      RAISED_ENTRANCE_GUARD_SPOTTED, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressEntranceGuardThrowsPartyOut) },
+    { CUE_RAISED,
+      RAISED_SENTRIES_SPOTTED, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressSentriesThrowPartyOut) },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_ELIXIR, FLAG_LUNPA_FORTRESS_CHEST_ELIXIR,
+      FIND_ITEM(ITEM_ELIXIR) },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL, FLAG_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL,
+      FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET,
+      FLAG_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET, FIND_ITEM(ITEM_MYTHRIL_CIRCLET) },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_COINS, FLAG_LUNPA_FORTRESS_CHEST_COINS,
+      FIND_COINS(100) },
+    { EXAMINE_CUE(EXAMINE_BARREL),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_BARREL_VIAL, FLAG_LUNPA_FORTRESS_BARREL_VIAL,
+      FIND_ITEM(ITEM_VIAL) },
     { CUE_TABLE_END },
 };
 
 CUE LunpaFortressUpperFloorCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_TO_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      1, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_TO_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_TO_NORTH_PASSAGE },
     { CUE_EXIT, 3, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_TO_MIDDLE_PASSAGE },
     { CUE_EXIT, 4, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_TO_WEST_PASSAGE },
@@ -4456,109 +4698,230 @@ CUE LunpaFortressUpperFloorCues[] = {
     { CUE_EXIT, 6, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_NORTH_PASSAGE_TO_WOMENS_ROOM },
     { CUE_EXIT, 7, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_WEST_PASSAGE },
     { CUE_EXIT, 8, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_FAMILY_ROOM },
-    { CUE_EXIT, 9, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_METATILE_KEY_ROOM },
+    { CUE_EXIT,
+      9, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_MIDDLE_PASSAGE_TO_CELL_KEY_ROOM },
     { CUE_EXIT, 10, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_TO_MIDDLE_PASSAGE },
     { CUE_EXIT, 11, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_TO_NORTH_PASSAGE },
     { CUE_EXIT, 12, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_TO_SOUTH_PASSAGE },
     { CUE_EXIT, 13, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_TO_NORTH_PASSAGE },
-    { CUE_EXIT, 14, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_TO_MIDDLE_PASSAGE },
-    { CUE_EXIT, 15, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_METATILE_KEY_ROOM_TO_EAST_PASSAGE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 16, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_TO_LUNPA_FORTRESS_GROUND_FLOOR_NORTH },
+    { CUE_EXIT,
+      14, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_TO_MIDDLE_PASSAGE },
+    { CUE_EXIT,
+      15, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_TO_EAST_PASSAGE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      16, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_TO_LUNPA_FORTRESS_GROUND_FLOOR_NORTH },
     { CUE_EXIT, 17, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_GUARD_ROOM },
     { CUE_EXIT, 18, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_DONPAS_ROOM },
     { CUE_EXIT, 19, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_SOUTH_PASSAGE_TO_EAST_PASSAGE },
     { CUE_EXIT, 20, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_TO_SOUTH_PASSAGE },
-    { CUE_EXIT, 21, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_TO_METATILE_KEY_ROOM },
+    { CUE_EXIT,
+      21, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_TO_CELL_KEY_ROOM },
     { CUE_EXIT, 22, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_EAST_PASSAGE_TO_SOUTH_PASSAGE },
     { CUE_EXIT, 23, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_TO_DONPAS_ROOM },
     { CUE_EXIT, 24, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_TO_TONIC_ROOM },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_MIDDLE_HALL_GUARD, FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN, SCRIPT_REF(scLunpaFortressFightMiddleHallGuard) },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_THREE_GUARDS, FLAG_LUNPA_FORTRESS_THREE_GUARDS_BEATEN, SCRIPT_REF(scLunpaFortressFightThreeGuards) },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_DONPAS_DOOR_GUARD, FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN, SCRIPT_REF(scLunpaFortressFightDonpasDoorGuard) },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_METATILE_KEY_ROOM_GUARD, FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN, SCRIPT_REF(scLunpaFortressFightMetatileKeyRoomGuard) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
-    { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, UPPER_FLOOR_DOOR_FLAG, SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, UPPER_FLOOR_DOOR_FLAG + 1, SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
-    { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, UPPER_FLOOR_DOOR_FLAG + 1, SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_UPPER_FLOOR_METATILE_KEY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTakeMetatileKey) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_METATILE_KEY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTakeMetatileKey) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_DODONPAS_WIFE, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressAskWhereDodonpaIs) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_MIDDLE_HALL_GUARD,
+      FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN,
+      SCRIPT_REF(scLunpaFortressFightMiddleHallGuard) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_THREE_GUARDS, FLAG_LUNPA_FORTRESS_THREE_GUARDS_BEATEN,
+      SCRIPT_REF(scLunpaFortressFightThreeGuards) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_DONPAS_DOOR_GUARD,
+      FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN,
+      SCRIPT_REF(scLunpaFortressFightDonpasDoorGuard) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_CELL_KEY_ROOM_GUARD,
+      FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN,
+      SCRIPT_REF(scLunpaFortressFightCellKeyRoomGuard) },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
+    { STEP_CUE_FACING(FACING_SOUTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, UPPER_FLOOR_DOOR_FLAG,
+      SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, UPPER_FLOOR_DOOR_FLAG + 1,
+      SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
+    { STEP_CUE_FACING(FACING_SOUTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, UPPER_FLOOR_DOOR_FLAG + 1,
+      SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CATCH),
+      ACTOR_UPPER_FLOOR_CELL_KEY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTakeCellKey) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_CELL_KEY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTakeCellKey) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_DODONPAS_WIFE, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressAskWhereDodonpaIs) },
     { CUE_TALK, ACTOR_UPPER_FLOOR_DONPAPPA, CONDITION_ALWAYS, MSGNO(MsgLunpaChildMustGrowUp) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_DODONPAS_DAUGHTER, CONDITION_ALWAYS, MSGNO(MsgLunpaPapaWatchesLadies) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_OLD_WOMAN_PRAISING_DONPAPPA, CONDITION_ALWAYS, MSGNO(MsgLunpaChildTooResponsible) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_WOMAN_FEARING_FOR_DONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpaExhausted) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_DODONPAS_DAUGHTER, CONDITION_ALWAYS, MSGNO(MsgLunpaPapaWatchesLadies) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_OLD_WOMAN_PRAISING_DONPAPPA, CONDITION_ALWAYS,
+      MSGNO(MsgLunpaChildTooResponsible) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_WOMAN_FEARING_FOR_DONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpaExhausted) },
     { CUE_TALK, ACTOR_UPPER_FLOOR_CAPTIVE_WOMAN, CONDITION_ALWAYS, MSGNO(MsgLunpaWomenWantHome) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToBeatenWestGuardOfThree) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToBeatenMiddleGuardOfThree) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToBeatenEastGuardOfThree) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_ATTENDANT, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToAttendant) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressTalkToBeatenWestGuardOfThree) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressTalkToBeatenMiddleGuardOfThree) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressTalkToBeatenEastGuardOfThree) },
+    { CUE_TALK,
+      ACTOR_UPPER_FLOOR_ATTENDANT, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToAttendant) },
     { CUE_TALK, ACTOR_UPPER_FLOOR_DONPA, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToDonpa) },
     { CUE_TALK, ACTOR_UPPER_FLOOR_TONIC, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressDjinniJoins) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_DODONPAS_WIFE, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpappaSuccessor) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_DONPAPPA, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpappaProtectsFortress) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_DODONPAS_DAUGHTER, CONDITION_ALWAYS, MSGNO(MsgLunpaDaughterWillNotMarryPapa) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_OLD_WOMAN_PRAISING_DONPAPPA, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpappaJudges) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_WOMAN_FEARING_FOR_DONPA, CONDITION_ALWAYS, MSGNO(MsgLunpaFearWithoutDonpa) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_CAPTIVE_WOMAN, CONDITION_ALWAYS, MSGNO(MsgLunpaHopeDonpaRecovers) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, CONDITION_ALWAYS, MSGNO(MsgLunpaShouldNotHaveFought) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetInCave) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, CONDITION_ALWAYS, MSGNO(MsgLunpaHiddenDoorSwitch) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_DONPA, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressReadDonpaMind) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_UPPER_FLOOR_ATTENDANT, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressReadAttendantMind) },
-    { CUE_RAISED, RAISED_PATROL_PAIR_SPOTTED, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressPatrolPairThrowsPartyOut) },
-    { CUE_RAISED, RAISED_HALL_PATROL_SPOTTED, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressHallPatrolThrowsPartyOut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_DODONPAS_WIFE, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpappaSuccessor) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_DONPAPPA, CONDITION_ALWAYS, MSGNO(MsgLunpaDonpappaProtectsFortress) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_DODONPAS_DAUGHTER, CONDITION_ALWAYS,
+      MSGNO(MsgLunpaDaughterWillNotMarryPapa) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_OLD_WOMAN_PRAISING_DONPAPPA, CONDITION_ALWAYS,
+      MSGNO(MsgLunpaDonpappaJudges) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_WOMAN_FEARING_FOR_DONPA, CONDITION_ALWAYS,
+      MSGNO(MsgLunpaFearWithoutDonpa) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_CAPTIVE_WOMAN, CONDITION_ALWAYS, MSGNO(MsgLunpaHopeDonpaRecovers) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, CONDITION_ALWAYS, MSGNO(MsgLunpaShouldNotHaveFought) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetInCave) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, CONDITION_ALWAYS, MSGNO(MsgLunpaHiddenDoorSwitch) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_DONPA, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressReadDonpaMind) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_UPPER_FLOOR_ATTENDANT, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressReadAttendantMind) },
+    { CUE_RAISED,
+      RAISED_PATROL_PAIR_SPOTTED, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressPatrolPairThrowsPartyOut) },
+    { CUE_RAISED,
+      RAISED_HALL_PATROL_SPOTTED, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressHallPatrolThrowsPartyOut) },
     { CUE_TABLE_END },
 };
 
 CUE LunpaFortressCaveCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_GROUND_FLOOR },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      1, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_GROUND_FLOOR },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_ENTRANCE_TO_LAKE },
     { CUE_EXIT, 3, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_LAKE_TO_ENTRANCE },
     { CUE_EXIT, 4, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTHEAST },
     { CUE_EXIT, 5, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTHWEST },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_FORTRESS_SEALED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressSearchSealedDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, CAVE_DOOR_FLAG, SCRIPT_REF(scLunpaFortressUnlockCaveDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, CAVE_DOOR_FLAG + 1, SCRIPT_REF(scLunpaFortressUnlockCaveDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, CAVE_DOOR_FLAG + 2, SCRIPT_REF(scLunpaFortressUnlockCaveDoor) },
-    { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, CAVE_DOOR_FLAG + 2, SCRIPT_REF(scLunpaFortressUnlockCaveDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_GAP, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressCratesSink) },
-    { STEP_CUE_WALKING, METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressPushCrates) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_FORTRESS_SECOND_SWITCH, FLAG_LUNPA_FORTRESS_SECOND_SWITCH_UNDER_IVY, SCRIPT_REF(scLunpaFortressFlipSecondSwitch) },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_SWITCH, FLAG_LUNPA_FORTRESS_FIRST_SWITCH_UNDER_IVY, SCRIPT_REF(scLunpaFortressFlipFirstSwitch) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressRevealSwitches) },
-    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressHideSwitches) },
-    { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_CAVE_FIRST_SWITCH_IVY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressBlowAwayFirstSwitchIvy) },
-    { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_CAVE_PASSAGE_IVY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressBlowAwayPassageIvy) },
-    { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_CAVE_SECOND_SWITCH_IVY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressBlowAwaySecondSwitchIvy) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CAVE_CRATES, FLAG_LUNPA_FORTRESS_CRATES_MOVED, SCRIPT_REF(scLunpaFortressMoveCrates) },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+      6, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_TO_LUNPA_FORTRESS_TOADONPA_NORTHWEST },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_SEALED_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressSearchSealedDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, CAVE_DOOR_FLAG,
+      SCRIPT_REF(scLunpaFortressUnlockCaveDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, CAVE_DOOR_FLAG + 1,
+      SCRIPT_REF(scLunpaFortressUnlockCaveDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, CAVE_DOOR_FLAG + 2,
+      SCRIPT_REF(scLunpaFortressUnlockCaveDoor) },
+    { STEP_CUE_FACING(FACING_SOUTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, CAVE_DOOR_FLAG + 2,
+      SCRIPT_REF(scLunpaFortressUnlockCaveDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_GAP, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressCratesSink) },
+    { STEP_CUE_WALKING,
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressPushCrates) },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_SECOND_SWITCH, FLAG_LUNPA_FORTRESS_SECOND_SWITCH_UNDER_IVY,
+      SCRIPT_REF(scLunpaFortressFlipSecondSwitch) },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_SWITCH, FLAG_LUNPA_FORTRESS_FIRST_SWITCH_UNDER_IVY,
+      SCRIPT_REF(scLunpaFortressFlipFirstSwitch) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS),
+      0, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressRevealSwitches) },
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES),
+      0, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressHideSwitches) },
+    { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+      ACTOR_CAVE_FIRST_SWITCH_IVY, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressBlowAwayFirstSwitchIvy) },
+    { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+      ACTOR_CAVE_PASSAGE_IVY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressBlowAwayPassageIvy) },
+    { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
+      ACTOR_CAVE_SECOND_SWITCH_IVY, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressBlowAwaySecondSwitchIvy) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+      ACTOR_CAVE_CRATES, FLAG_LUNPA_FORTRESS_CRATES_MOVED, SCRIPT_REF(scLunpaFortressMoveCrates) },
     { CUE_TABLE_END },
 };
 
 CUE LunpaFortressCuesOther[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTHEAST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5, CONDITION_ALWAYS, LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTHWEST },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, TOADONPA_DOOR_FLAG, SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, TOADONPA_DOOR_FLAG + 1, SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, TOADONPA_DOOR_FLAG + 2, SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 3, TOADONPA_DOOR_FLAG + 3, SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
-    { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 4, TOADONPA_DOOR_FLAG + 4, SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_METATILE, FLAG_LUNPA_FORTRESS_FINDING_HAMMET, SCRIPT_REF(scLunpaFortressFindHammet) },
-    { CUE_TALK, ACTOR_TOADONPA_METATILE_GUARD, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetStillInside) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TOADONPA_METATILE_GUARD, CONDITION_ALWAYS, MSGNO(MsgLunpaDodonpaSecretlyInside) },
-    // Unused: these two rows give ACTOR_TOADONPA_HAMMET Dodonpa's lines from his metatile, but the player never reaches them. Before Dodonpa is jailed Hammet stands in his metatile, whose only way in is the row of five metatiles of METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_METATILE, so scLunpaFortressFindHammet starts before the leader is beside him, and no ground outside the metatile is within Mind Read's reach of him. After the battle scLunpaFortressDonpaJudgesDodonpa ends with the party leading him out, and once Dodonpa is jailed he is put out of sight at (0, 0). Talking to him would have shown Dodonpa's "I was wrong! I'll turn over a new leaf, Dad!" (MsgLunpaWrongTurnOver).
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+      5, CONDITION_ALWAYS, LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_CAVE_NORTHWEST },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, TOADONPA_DOOR_FLAG,
+      SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, TOADONPA_DOOR_FLAG + 1,
+      SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, TOADONPA_DOOR_FLAG + 2,
+      SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 3, TOADONPA_DOOR_FLAG + 3,
+      SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
+    { STEP_CUE_FACING(FACING_NORTH),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 4, TOADONPA_DOOR_FLAG + 4,
+      SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_CELL, FLAG_LUNPA_FORTRESS_FINDING_HAMMET,
+      SCRIPT_REF(scLunpaFortressFindHammet) },
+    { CUE_TALK, ACTOR_TOADONPA_CELL_GUARD, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetStillInside) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_TOADONPA_CELL_GUARD, CONDITION_ALWAYS, MSGNO(MsgLunpaDodonpaSecretlyInside) },
+    // Unused: these two rows give ACTOR_TOADONPA_HAMMET Dodonpa's lines from his cell, but the
+    // player never reaches them. Before Dodonpa is jailed Hammet stands in his cell, whose only way
+    // in is the row of five metatiles of METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_CELL, so
+    // scLunpaFortressFindHammet starts before the leader is beside him, and no ground outside the
+    // cell is within Mind Read's reach of him. After the battle scLunpaFortressDonpaJudgesDodonpa
+    // ends with the party leading him out, and once Dodonpa is jailed he is put out of sight at
+    // (0, 0). Talking to him would have shown Dodonpa's "I was wrong! I'll turn over a new leaf,
+    // Dad!" (MsgLunpaWrongTurnOver).
     { CUE_TALK, ACTOR_TOADONPA_HAMMET, CONDITION_ALWAYS, MSGNO(MsgLunpaWrongTurnOver) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TOADONPA_HAMMET, CONDITION_ALWAYS, MSGNO(MsgLunpaCantBelieveWhen) },
-    { CUE_TALK, ACTOR_INVISIBLE_TOADONPA_DODONPA, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToJailedDodonpa) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INVISIBLE_TOADONPA_DODONPA, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressReadJailedDodonpaMind) },
-    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_POWER_BREAD, FLAG_LUNPA_FORTRESS_CHEST_POWER_BREAD, FIND_ITEM(ITEM_POWER_BREAD) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_TOADONPA_HAMMET, CONDITION_ALWAYS, MSGNO(MsgLunpaCantBelieveWhen) },
+    { CUE_TALK,
+      ACTOR_INVISIBLE_TOADONPA_DODONPA, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressTalkToJailedDodonpa) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+      ACTOR_INVISIBLE_TOADONPA_DODONPA, CONDITION_ALWAYS,
+      SCRIPT_REF(scLunpaFortressReadJailedDodonpaMind) },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_POWER_BREAD, FLAG_LUNPA_FORTRESS_CHEST_POWER_BREAD,
+      FIND_ITEM(ITEM_POWER_BREAD) },
     { CUE_TABLE_END },
 };
 
-// The metatile doors' map metatiles, (x, y) pairs: Toadonpa's (east metatile first), the cave's, the upper floor's and the ground floor's.
+// The cell doors, as (x, y) pairs: the cells' own (east cell first), the cave's, the upper floor's
+// and the ground floor's. Each is the top of the door's picture on the walls layer
+// (MAPGRID_LAYER_MIDDLE), whose cells begin at the map grid's row 48 in the cave and the cells and
+// row 64 on the two floors; the door routines name the metatile the party walks through, at the
+// door's foot.
 Uint32 LunpaFortressToadonpaDoorMetatiles[] = {
     13, 56, 8, 56, 3, 56, 28, 85,
     28, 65,

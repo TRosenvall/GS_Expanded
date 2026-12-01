@@ -1,4 +1,6 @@
-// Actors: creating and releasing them, dissolving sprites, starting scripts. Part of field.c.
+// The field's actors: the 64 slots and creating and releasing them, starting them on their scripts,
+// setting their sprites' animations and looks, and dissolving sprites pixel by pixel. Part of
+// field.c.
 
 #include "field_internal.h"
 
@@ -124,8 +126,8 @@ Sint32 fdMapGridGetScreenRelativePos(ACTOR *actor, Sint32 *screenPos)
     FIXED                  x;
     FIXED                  y;
 
-    viewX = syMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
-    viewZ = syMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
+    viewX = fdMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
+    viewZ = fdMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
     x     = actor->x.fixed - viewX;
     y     = actor->z.fixed - viewZ;
     // Across, from 32 pixels left of the screen to 32 past its 240; down, below the view's top and
@@ -210,7 +212,7 @@ void *fdActorFindFree(void)
 // fdActorFindFree hand the actor out again.
 void fdActorRelease(ACTOR *actor)
 {
-    Sint32 spritesRemaining;
+    Sint32 part;
     void **sprites;
 
     if (actor)
@@ -220,7 +222,7 @@ void fdActorRelease(ACTOR *actor)
             case ACTOR_SPRITE_ONE: fdSpriteDestroy(actor->sprite); break;
             case ACTOR_SPRITE_GROUP:
                 sprites = (void **)actor->sprite;
-                for (spritesRemaining = 0; spritesRemaining < 4; spritesRemaining++)
+                for (part = 0; part < 4; part++)
                 {
                     SPR *sprite = *sprites++;
                     if (sprite)
@@ -332,7 +334,6 @@ void fdActorStartScript(ACTOR *actor, const Sint32 *script)
         void **sprites;                                                                            \
         Sint32 part;                                                                               \
         void  *sprite;                                                                             \
-                                                                                                   \
         actor = rawActor;                                                                          \
         if (actor != 0)                                                                            \
         {                                                                                          \
@@ -416,7 +417,7 @@ void fdActorSetFirstSpriteAnimation(ACTOR *actor, Sint32 animationId)
 
 // Adds a layer playing animationId to a one-sprite actor's sprite. A negative animationId does
 // nothing.
-void fdActorRegisterSpriteMetadata(ACTOR *actor, Sint32 animationId)
+void fdActorAddSpriteAnimation(ACTOR *actor, Sint32 animationId)
 {
     if (actor != 0 && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
     {
@@ -434,28 +435,28 @@ void fdActorStartApproachWatched(ACTOR *actor, Sint32 watchedActorHandle)
     actor->watchedActor = (union ACTOR_OR_EFFECT *)watchedActorHandle;
 }
 
-// Starts an actor on the script that runs SC_KEY_COUNT every tick.
+// Starts an actor on the script that runs SC_CHECK_KEYS every tick.
 void fdActorStartKeyCheck(ACTOR *actor)
 {
     fdActorStartScript(actor, ActorKeyCheckScript);
 }
 
-// Starts an actor on the script that moves it by the keys (SC_KEYS). The field mode gives it to the
-// leader while he climbs (LEADER_MOVEMENT_CLIMB).
+// Starts an actor on the script that moves it by the keys (SC_KEYS). The field engine gives it to
+// the leader while he climbs (LEADER_MOVEMENT_CLIMB).
 void fdActorStartMoveByKeys(ACTOR *actor)
 {
     fdActorStartScript(actor, ActorKeysScript);
 }
 
-// Starts an actor on the player control script (SC_PLAYER). The field mode's usual choice for the
+// Starts an actor on the player control script (SC_PLAYER). The field engine's usual choice for the
 // leader on a layered map.
 void fdActorStartPlayerControl(ACTOR *actor)
 {
     fdActorStartScript(actor, ActorPlayerScript);
 }
 
-// Starts an actor on the World Map control script (SC_WORLD). The field mode gives it to the leader
-// on the World Map.
+// Starts an actor on the World Map control script (SC_WORLD). The field engine gives it to the
+// leader on the World Map.
 void fdActorStartWorldMapControl(ACTOR *actor)
 {
     fdActorStartScript(actor, ActorWorldMapScript);
@@ -474,10 +475,10 @@ void fdActorStartCamera(ACTOR *actor, Sint32 watchedActorHandle)
     fdActorStartScript(actor, ActorCameraScript);
     if (watchedActorHandle != 0)
     {
-        actor->acceleration = toFIXED(1) / 2;
-        actor->speedLimit   = toFIXED(4);
-        actor->watchedActor = (union ACTOR_OR_EFFECT *)watchedActorHandle;
-        actor->timer        = 0;
+        actor->acceleration    = toFIXED(1) / 2;
+        actor->speedLimit      = toFIXED(4);
+        actor->watchedActor    = (union ACTOR_OR_EFFECT *)watchedActorHandle;
+        actor->scriptParameter = 0;
     }
 }
 
@@ -485,11 +486,11 @@ void fdActorStartCamera(ACTOR *actor, Sint32 watchedActorHandle)
 // soon as the script idles, and after the limit whether or not it has.
 void fdActorWaitForScriptEnd(void *rawActor)
 {
-    ACTOR *interpreter = rawActor;
+    ACTOR *actor = rawActor;
     Sint32 waitedTicks;
 
     waitedTicks = 0;
-    if (interpreter->script[interpreter->scriptCursor] != SC_END)
+    if (actor->script[actor->scriptCursor] != SC_END)
     {
         do
         {
@@ -497,11 +498,11 @@ void fdActorWaitForScriptEnd(void *rawActor)
             waitedTicks++;
             if (waitedTicks > 299)
                 break;
-        } while (interpreter->script[interpreter->scriptCursor] != SC_END);
+        } while (actor->script[actor->scriptCursor] != SC_END);
     }
 }
 
-// Sets the flags of a one-sprite actor's sprite (bit 0: draw its shadow).
+// Sets the SPR_FLAG bits of a one-sprite actor's sprite, such as SPRITE_FLAG_SHADOW.
 void fdActorSetSpriteFlags(ACTOR *actor, Uint32 flags)
 {
     if (actor != NULL)
@@ -521,14 +522,14 @@ void fdActorSetBlendMode(ACTOR *actor, Uint32 mode)
     }
 }
 
-// Makes the fixed camera draw a one-sprite actor at its own scale instead of scaling it by
-// distance.
-void fdActorSetSpriteScale(ACTOR *actor, Uint32 fixedScale)
+// Sets whether the fixed camera draws a one-sprite actor at its own scale (nonzero) instead of
+// scaling it by distance.
+void fdActorSetSpriteScale(ACTOR *actor, Uint32 useOwnScale)
 {
     if (actor != 0 && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
     {
         SPR *sprite         = actor->sprite;
-        sprite->useOwnScale = fixedScale;
+        sprite->useOwnScale = useOwnScale;
     }
 }
 
@@ -540,8 +541,10 @@ void fdActorSetSpriteColorMode(ACTOR *actor, Uint32 colorMode)
         fdSpriteSetAnimationColorModes(actor->sprite, colorMode);
 }
 
-// Suspends the actor camera updates, starts the palette back to normal and, a tick later, shows the
-// sprites with BG1-3 hidden, leaving BG0 unchanged.
+// Stops placing the actors' sprites each tick, starts fading the palette back to normal and, a tick
+// later, shows the sprites with BG1-3 hidden, leaving BG0 unchanged. Tolbi's ship deck calls it
+// before Ouranos's "Arrgh!" at each monster attack, and fdActorSystemResumeProjectionAndHideLayers
+// after.
 void fdActorSystemSuspendProjectionAndShowSprites(void)
 {
     sySuspendEvent(fdActorSystemPlaceSprites);
@@ -553,7 +556,7 @@ void fdActorSystemSuspendProjectionAndShowSprites(void)
         (REG_DISPCNT & ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON)) | DISPCNT_OBJ_ON;
 }
 
-// Resumes the actor camera updates and hides BG1-3 and the sprites.
+// Places the actors' sprites each tick again, and hides BG1-3 and the sprites.
 void fdActorSystemResumeProjectionAndHideLayers(void)
 {
     syResumeEvent(fdActorSystemPlaceSprites);

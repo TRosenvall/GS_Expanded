@@ -37,7 +37,7 @@ void fdEffectUpdateAvoidCaster(ACTOR *caster)
     Sint32 elapsedTicks;
 
     phase        = caster->arcPhase;
-    elapsedTicks = caster->arcFrame++;
+    elapsedTicks = caster->arcTicks++;
 
     if (MainRoutineStateWork.mapId == MAP_INDEX_WORLD)
     {
@@ -54,8 +54,8 @@ void fdEffectUpdateAvoidCaster(ACTOR *caster)
 }
 
 // Says that Avoid, or the Sacred Feather, has worn off: "Avoid's effects wore off." Clears
-// MainRoutineStateWork.avoidDistance. Reached through fdPsynergyRunExtraHandler when the Psynergy
-// request the leader's walking raises as Avoid runs out (field_mode_walking.c) is handled.
+// MainRoutineStateWork.avoidDistance. Reached through fdPsynergyRunEnd when the Psynergy request
+// the leader's walking raises as Avoid runs out (field_engine_walking.c) is handled.
 void fdPsynergyShowAvoidWoreOff(void)
 {
     MainRoutineStateWork.avoidDistance = 0;
@@ -100,7 +100,7 @@ void fdPsynergyAvoid(void)
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
     actor->update   = fdEffectUpdateAvoidCaster;
     actor->arcPhase = 0;
-    actor->arcFrame = 0;
+    actor->arcTicks = 0;
     sySoundPlayStub(SE_SPIN);
     sySynch(15);
     actor->arcPhase = 1;

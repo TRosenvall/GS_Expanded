@@ -13,17 +13,23 @@
 // tools/gs-book1/port_scenes.py copies this file to games/book1/src/scene/shared/, where the
 // scenes include it; the paths below are from there.
 
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 
 // The Broken Seal's default effect sprite, Book 1's own row, rather than The Lost Age's.
 #undef EFFECT_DEFAULT_TYPE
 #define EFFECT_DEFAULT_TYPE SPRITE_DUST_PUFF
 
-#include "../../../../tla/src/field/actor_set_sprite_priority.c"
+// The Lost Age's own routine of this name, which its spawner calls (the prelude gives the name to
+// the scenes' copy).
+#undef scSetActorSpritePriority
+#define scSetActorSpritePriority scB1EngineSetActorSpritePriority
+#include "../../../../tla/src/scene/shared/actor_set_sprite_priority.c"
 
 #include "../../../../tla/src/field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../../../../tla/src/field/field_effect_spawn.c"
+#include "../../../../tla/src/scene/shared/field_effect_spawn.c"
+#undef scSetActorSpritePriority
+#define scSetActorSpritePriority scB1SetActorSpritePriority

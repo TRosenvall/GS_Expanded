@@ -10,8 +10,8 @@
 #endif
 
 // Returns the definition of ability `abilityId` (its low 14 bits); an id past the table gives the
-// first. Every module reads an ability through its stub call, gmAbilityGetDirectStub.
-ABILITY_DEFINITION *gmAbilityGetDirect(Sint32 abilityId)
+// first. Every module reads an ability through its stub call, gmAbilityGetDefinitionStub.
+ABILITY_DEFINITION *gmAbilityGetDefinition(Sint32 abilityId)
 {
     Uint32 entryIndex = abilityId & PSYNERGY_ABILITY_MASK;
 
@@ -28,25 +28,25 @@ ABILITY_DEFINITION *gmAbilityGetDirect(Sint32 abilityId)
 // Returns the first party member who knows Psynergy `action`, or -1.
 Sint32 gmPartyFindOwnerWithAction(Sint32 action)
 {
-    Sint16 owners[10];
-    Sint32 count = gmPartyListMembers(owners);
+    Sint16 members[10];
+    Sint32 count = gmPartyListMembers(members);
     Sint32 i;
 
     for (i = 0; i < count; i++)
     {
-        if (gmUnitKnowsPsynergy(owners[i], action) != 0)
+        if (gmUnitKnowsPsynergy(members[i], action) != 0)
             break;
     }
     if (i == count)
         return -1;
-    return owners[i];
+    return members[i];
 }
 
 // Returns 1 when `abilityId` is in the unit's Psynergy list. Called by the scripts that check
 // whether a party member knows a Psynergy (fdPartyCheckShortcut).
 Bool gmUnitKnowsPsynergy(Sint32 unitId, Sint32 abilityId)
 {
-    UNIT           *unit = syUnitGet(unitId);
+    UNIT           *unit = gmUnitGet(unitId);
     PSYNERGY_ENTRY *entry;
     Sint32          index      = 0;
     Sint32          actionMask = PSYNERGY_ABILITY_MASK;
@@ -65,7 +65,7 @@ Bool gmUnitKnowsPsynergy(Sint32 unitId, Sint32 abilityId)
 
 // Rebuilds a character's Psynergy list: what it learned for good stays, in order, then come its
 // class's Psynergy up to its level and its equipped items' Psynergy, while the list has room.
-Sint32 gmUnitRebuildPsynergyList(Sint32 owner)
+Sint32 gmUnitRebuildPsynergyList(Sint32 unitId)
 {
     UNIT             *unit;
     PSYNERGY_ENTRY   *abilities;
@@ -76,7 +76,7 @@ Sint32 gmUnitRebuildPsynergyList(Sint32 owner)
     Uint16            mask;
     CLASS_ABILITY    *classAbility;
 
-    unit            = syUnitGet(owner);
+    unit            = gmUnitGet(unitId);
     abilities       = unit->psynergy;
     classDefinition = gmClassGetDefinition(unit->classId);
     if (unit->classId == CLASS_NONE)
@@ -135,7 +135,7 @@ Sint32 gmUnitRebuildPsynergyList(Sint32 owner)
             continue;
         if (!(unit->inventory[j] & INVENTORY_EQUIPPED))
             continue;
-        item = gmItemGetDirect(unit->inventory[j]);
+        item = gmItemGetDefinition(unit->inventory[j]);
         if (item->useType != ITEM_USE_TEACHES)
             continue;
         for (i = 0; i < PSYNERGY_SLOTS; i++)
@@ -175,12 +175,12 @@ Sint32 gmUnitRebuildPsynergyList(Sint32 owner)
     return 0;
 }
 
-// Teaches character `owner` ability `ability` for good (or makes a class action permanent by
-// clearing its marks), then rebuilds its list. Returns the action's place in the list, or -1 when
-// the list is full.
-Sint32 gmUnitLearnPsynergy(Sint32 owner, Sint32 ability)
+// Teaches character `unitId` Psynergy `ability` for good (or makes one its class or an item gives
+// permanent by clearing its marks), then rebuilds its list. Returns the Psynergy's place in the
+// list, or -1 when the list is full.
+Sint32 gmUnitLearnPsynergy(Sint32 unitId, Sint32 ability)
 {
-    UNIT  *unit  = syUnitGet(owner);
+    UNIT  *unit  = gmUnitGet(unitId);
     Sint32 key   = ability & PSYNERGY_ABILITY_MASK;
     Sint32 found = -1;
     Sint32 index;
@@ -219,7 +219,7 @@ Sint32 gmUnitLearnPsynergy(Sint32 owner, Sint32 ability)
         }
     }
 
-    gmUnitRefreshPsynergy(owner);
+    gmUnitRefreshPsynergy(unitId);
     for (index = 0; index < PSYNERGY_SLOTS; index++)
     {
         if (unit->psynergy[index].encodedAction == key)
@@ -269,7 +269,7 @@ void gmPartyInitCharacters(void)
 
     for (unitId = 0; unitId <= ALLY_MAX; unitId++)
     {
-        unit = syUnitGet(unitId);
+        unit = gmUnitGet(unitId);
         mnMessageDecodeRawUnboundedStub(unitId + (Sint32)MsgCharacterName, nameBuf);
         name    = unit->name;
         name[0] = nameBuf[0];
@@ -288,12 +288,12 @@ void gmPartyInitCharacters(void)
     }
 
     // CharacterNewGameIds lists the characters given starting equipment, ended by -1
-    // (rare_item_counters.c).
+    // (starting_equipment.c).
     if (*startingUnitId != -1)
     {
         for (; *startingUnitId != -1; startingUnitId++)
         {
-            unit = syUnitGet(*startingUnitId);
+            unit = gmUnitGet(*startingUnitId);
             if (unit != 0)
             {
                 unit->enemyId = *startingUnitId;
@@ -328,7 +328,7 @@ UNUSED void gmUnitLevelNoOperation(void)
 // level past UNIT_LEVEL_MAX.
 Uint32 gmUnitGetExperienceForLevel(Sint32 unitId, Sint32 level)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->classId != CLASS_NONE)
     {
@@ -358,7 +358,7 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
     Sint32          growthDifference;
     Sint32          level;
 
-    unit              = syUnitGet(unitId);
+    unit              = gmUnitGet(unitId);
     state             = syHeapAllocateEWRAM(sizeof(LEVEL_UP_STATE));
     state->classIndex = unit->classId;
     level             = unit->level;
@@ -426,6 +426,7 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
         unit->baseActionCount  = 1;
         unit->baseHpRegen      = 0;
         unit->basePpRegen      = 0;
+        // Called as returning a word, though it returns nothing.
         ((Sint32 (*)(Sint32))gmUnitRefreshPsynergy)(unitId);
         gmUnitCalculate(unitId);
     }
@@ -439,13 +440,13 @@ LEVEL_UP_RESULT *gmUnitTryLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
 {
     UNIT *unit;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if ((unit->experience >= gmUnitGetExperienceForLevel(unitId, unit->level + 1))
         && (gmUnitLevelUp(unitId, gains) != NULL))
     {
         return gains;
     }
-    return 0;
+    return NULL;
 }
 
 // Levels character `unitId` up one level at a time until `targetLevel`, then recomputes its stats.
@@ -455,7 +456,7 @@ void gmUnitLevelUpTo(Sint32 unitId, Sint32 targetLevel)
     LEVEL_UP_RESULT gains;
     Sint32          currentLevel;
 
-    for (currentLevel = syUnitGet(unitId)->level; currentLevel < targetLevel; currentLevel++)
+    for (currentLevel = gmUnitGet(unitId)->level; currentLevel < targetLevel; currentLevel++)
     {
         gmUnitLevelUp(unitId, &gains);
     }

@@ -13,14 +13,14 @@
 #include "macros.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "graphics/glyph.h"
 #include "scene/scene.h"
 #include "window/window.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "shop/shop.h"
 
 // The people and things at the foot of Trial Road, numbering the rows of
@@ -41,6 +41,14 @@ typedef enum SHAMAN_VILLAGE_TRIAL_ACTOR_ID
     ACTOR_KRADEN
 } SHAMAN_VILLAGE_TRIAL_ACTOR_ID;
 
+// The sand that fills the way up Trial Road until Sheba's Whirlwind: its picture, 9 by 11 metatiles
+// at (38, 19) on the map, which the blank metatiles beside it at (47, 19) wipe away.
+#define SAND_X       38
+#define SAND_Z       19
+#define SAND_WIDTH   9
+#define SAND_HEIGHT  11
+#define SAND_BLANK_X 47
+
 // Moapa at home, the fourth row of ShamanVillageHousesPlacements (the village's houses and inn),
 // with the inn's counter and its innkeeper after.
 typedef enum SHAMAN_VILLAGE_HOUSES_ACTOR_ID
@@ -58,9 +66,42 @@ enum
     ACTOR_WOMAN_IN_MOAPAS_HOUSE = ACTOR_FIRST_PLACED,
     ACTOR_MOAPAS_SON,
     ACTOR_GIRL_IN_MOAPAS_HOUSE,
-    ACTOR_PICNIC_SHAMAN_A = ACTOR_FIRST_PLACED + 9,
+    // In the inn, the worker who asks the party to forgive the villagers' unkind words; in another
+    // house, the man glad to open his door at last and the woman who missed the trial.
+    ACTOR_INN_WORKER = ACTOR_FIRST_PLACED + 6,
+    ACTOR_MAN_AIRING_HIS_HOUSE,
+    ACTOR_WOMAN_WHO_MISSED_THE_TRIAL,
+    ACTOR_PICNIC_SHAMAN_A,
     ACTOR_PICNIC_SHAMAN_B,
     ACTOR_CHEF
+};
+
+// The villagers about the village's square, silent until Moapa is beaten, and after it each with
+// a word on the trial: "So, you rose to the challenge of Trial Road?", "The people of Shaman
+// Village are normally quiet...", "...that is ample proof of your skill as warriors", "...heroes
+// can be foreigners, too", "...you have fulfilled Hoabna's promise."
+enum
+{
+    ACTOR_CHILD_ON_THE_CHALLENGE = ACTOR_FIRST_PLACED,
+    ACTOR_WOMAN_ON_QUIET_VILLAGERS,
+    ACTOR_MAN_ON_PROOF_OF_SKILL,
+    ACTOR_WOMAN_ON_FOREIGN_HEROES,
+    ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE
+};
+
+// The old man by the fortune-teller's tent: "Your battle with Moapa was just like the legendary
+// battle..."
+#define ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE (ACTOR_FIRST_PLACED + 7)
+
+// The family in the east tent, who tell of the old wars with Atteka and Contigo, and in the west
+// tent the general storekeeper's husband, whose weapons Moapa fought with.
+enum
+{
+    ACTOR_OLD_MAN_ON_THE_ATTEKA_WAR = ACTOR_FIRST_PLACED,
+    ACTOR_OLD_WOMAN_ON_THE_CONTIGO_WARS,
+    ACTOR_BOY_ON_THE_CHAMPIONS,
+    ACTOR_GIRL_ON_THE_FINAL_BATTLE,
+    ACTOR_WAREHOUSE_OWNER = ACTOR_FIRST_PLACED + 5
 };
 
 // The villager who asks whether the party has looked over the mountain.
@@ -108,21 +149,21 @@ enum
 // Set once Moapa has asked the party's names after the battle; he remembers them from then on.
 #define FLAG_SHAMAN_VILLAGE_MOAPA_KNOWS_NAMES         0x9ed
 // Set once the fortune-teller has read the party's fortune, for this visit.
-#define FLAG_SHAMAN_VILLAGE_FORTUNE_TOLD              FLAG_AREA_TEMP_01
+#define FLAG_SHAMAN_VILLAGE_FORTUNE_TOLD              FLAG_AREA_TEMP(0x01)
 // Set once Lash has tied the rope across the river by Moapa's house.
-#define FLAG_SHAMAN_VILLAGE_ROPE_TIED                 FLAG_SCENE_TEMP_04
+#define FLAG_SHAMAN_VILLAGE_ROPE_TIED                 FLAG_SCENE_TEMP(0x04)
 // Set once Growth has grown the vine north-west of the inn.
-#define FLAG_SHAMAN_VILLAGE_VINE_GROWN                FLAG_SCENE_TEMP_05
+#define FLAG_SHAMAN_VILLAGE_VINE_GROWN                FLAG_SCENE_TEMP(0x05)
 // Set once the party has shown the Shaman's Rod (scShamanVillageShowShamansRod): Moapa's door stays
 // open.
-#define FLAG_SHAMAN_VILLAGE_MOAPAS_DOOR_OPEN          FLAG_SCENE_TEMP_02
+#define FLAG_SHAMAN_VILLAGE_MOAPAS_DOOR_OPEN          FLAG_SCENE_TEMP(0x02)
 // Set once the party has asked to hear Moapa's explanation again: he gives only its rules.
-#define FLAG_SHAMAN_VILLAGE_EXPLANATION_AGAIN         FLAG_SCENE_TEMP_00
+#define FLAG_SHAMAN_VILLAGE_EXPLANATION_AGAIN         FLAG_SCENE_TEMP(0x00)
 // Set once Moapa has accepted the party's challenge, until Felix steps back from the trial: walking
 // back to Moapa then has him offer to let the party give up.
-#define FLAG_SHAMAN_VILLAGE_CHALLENGE_ACCEPTED        FLAG_SCENE_TEMP_01
+#define FLAG_SHAMAN_VILLAGE_CHALLENGE_ACCEPTED        FLAG_SCENE_TEMP(0x01)
 // Set once the fortune-teller has called out to Felix, for this visit.
-#define FLAG_SHAMAN_VILLAGE_FORTUNE_TELLER_CALLED_OUT FLAG_SCENE_TEMP_03
+#define FLAG_SHAMAN_VILLAGE_FORTUNE_TELLER_CALLED_OUT FLAG_SCENE_TEMP(0x03)
 
 // The metatiles that run a script; the village's door metatiles hold instead the numbers of the
 // exits they lead by.
@@ -144,7 +185,12 @@ typedef enum SHAMAN_VILLAGE_METATILE
     MOAPAS_DOOR_METATILE          = 21,
     // Before the entrance of a tent, closed while Moapa is unbeaten: metatiles (13, 24) and (17,
     // 28) in the village, (37, 14) in the north-east.
-    CLOSED_TENT_METATILE          = 22
+    CLOSED_TENT_METATILE          = 22,
+    // The ovens of the houses and the tents: roasted river fish, a broth of cow bones, and
+    // vegetables no one has seen before.
+    FISH_OVEN_METATILE            = 200,
+    BROTH_OVEN_METATILE,
+    VEGETABLE_OVEN_METATILE
 } SHAMAN_VILLAGE_METATILE;
 
 #include "../field/field_effect_move.c"
@@ -209,22 +255,19 @@ typedef enum LETTERING_COMMAND
 typedef enum LETTERING_PICTURE
 {
     LETTERING_PICTURE_LEND_A_HAND       = 0,
-    // "The 1st Match", then the 2nd and 3rd
-    LETTERING_PICTURE_MATCH_TITLE_FIRST = 1,
+    LETTERING_PICTURE_MATCH_TITLE_FIRST = 1, // "The 1st Match", then the 2nd and 3rd
     LETTERING_PICTURE_WIN_LOSE          = 4,
     LETTERING_PICTURE_COUNTDOWN_START   = 5, // the countdown's 3 and 2
     LETTERING_PICTURE_COUNTDOWN_END     = 6, // the countdown's 1
     LETTERING_PICTURE_GO                = 7,
-    // LETTERING_PICTURE_WIN_LOSE in the blue palette a loss shows it in.
-    LETTERING_PICTURE_WIN_LOSE_FOR_LOSS = 8
+    LETTERING_PICTURE_WIN_LOSE_FOR_LOSS = 8  // LETTERING_PICTURE_WIN_LOSE in the blue loss palette
 } LETTERING_PICTURE;
 
 // How scShamanVillageUpdateLettering lays a picture out (ShamanVillageLetteringMode);
 // ShamanVillageLetteringTileOffset picks the second half of a picture.
 typedef enum LETTERING_SHAPE
 {
-    // Four 32x16 pieces in a row: The 1st to 3rd Match, Lend a Hand!
-    LETTERING_SHAPE_TITLE  = 1,
+    LETTERING_SHAPE_TITLE  = 1, // four 32x16 pieces in a row: The 1st to 3rd Match, Lend a Hand!
     LETTERING_SHAPE_DIGIT  = 2, // one 32x32 piece: 3, 2, 1
     LETTERING_SHAPE_RESULT = 3, // two 32x16 pieces: WIN or LOSE
     LETTERING_SHAPE_GO     = 4  // Go!: one 64x32 piece, or two 32x16 in French
@@ -285,7 +328,8 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   syImportActorSelectAnimation
 #define EFFECT_SET_SCRIPT syImportActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
@@ -370,7 +414,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // The whirlwind's swirl: its lines waver from side to side, as a jittered sine wave.
 #define WAVE_SCROLL       scShamanVillageWaveWhirlwindLines
 #define WAVE_SCROLL_LINES ShamanVillageWaveLines
-#include "../field/field_effect_wave_scroll.c"
+#include "shared/field_effect_wave_scroll.c"
+
 #undef WAVE_SCROLL
 #undef WAVE_SCROLL_LINES
 
@@ -438,23 +483,13 @@ void scShamanVillageSwirlSandGrain(ACTOR *actor)
         actor->scaleY = actor->scaleX -= toFIXED(2) / 100;
     }
     if (actor->bounce > 0)
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
     else
-        fdSetActorSpritePriority(actor, 2);
+        scSetActorSpritePriority(actor, 2);
     ((FIELD_SPR *)actor->sprite)->rotation += TRIG_TURN * 3 / 32;
 }
 
 extern Uint32 FieldEffectMediumScript[];
-
-void          scFieldEffectSpawn(Sint32                x,
-                                 Sint32                y,
-                                 Sint32                z,
-                                 Sint32                velocityX,
-                                 Sint32                velocityY,
-                                 Sint32                velocityZ,
-                                 Uint32                flags,
-                                 const EFFECT_OPTIONS *options);
-void          scShamanVillageDriftSandLayer(void);
 
 // Sheba's Whirlwind at the foot of Trial Road: the purple twister rock flickers blue and sheds
 // sparks, a whirlwind swirls up over it in a rush of wind that shakes the ground, sand flies about
@@ -481,7 +516,7 @@ void          scShamanVillageBlowAwaySand(void)
     syHeapRelease(buf);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     fdActorSetSpritePriority(ACTOR_TWISTER_ROCK, 1);
-    syIOWrite16(BGCNT_SCREEN_BASE(4) | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(1), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_SCREEN_BASE(4) | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(1), &REG_BG0CNT);
     REG_BG0CNT &= ~BGCNT_PRIORITY(3);
     REG_BG0CNT |= BGCNT_PRIORITY(1);
     DMA_FILL16(WHIRLWIND_FILL_TILE,
@@ -531,7 +566,7 @@ void          scShamanVillageBlowAwaySand(void)
         }
         fdScriptWait(1);
     }
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdCameraSetSpeed(1);
     fdCameraMoveTo(168, CAMERA_KEEP, 424, 1);
@@ -554,6 +589,8 @@ void          scShamanVillageBlowAwaySand(void)
     fdMapGridSetShake(3, 3, 1);
     REG_BLDALPHA = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    // The sand layer shows the blowing sand, the 16 by 16 metatiles at (64, 64), in place of what
+    // it holds at (2, 83), kept at (36, 64) until the wind drops.
     fdMapGridCopyMetatilesTo(2, 83, 36, 64, 16, 16);
     fdMapGridCopyMetatilesTo(64, 64, 2, 83, 16, 16);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
@@ -566,13 +603,16 @@ void          scShamanVillageBlowAwaySand(void)
         i++;
         fdScriptWait(1);
     } while (i != 68);
+    // Eight pictures of the sand blowing off the way up, 13 by 11 metatiles each, four to a row
+    // from (45, 90), 14 metatiles apart and their rows 12 apart, each shown in turn at (4, 19) and
+    // faded into from the one before (on BG2, a copy of the map's first BG map).
     {
         Sint32 width  = 13;
         Sint32 height = 11;
 
         fdMapGridCopyMetatilesTo(45, 90, 4, 19, width, height);
     }
-    syIOWrite16(BGCNT_SCREEN_BASE(6) | BGCNT_PRIORITY(2), &REG_BG2CNT);
+    IO_WRITE16(BGCNT_SCREEN_BASE(6) | BGCNT_PRIORITY(2), &REG_BG2CNT);
     syDMAXCopy(BG_SCREEN_BLOCK(5), BG_SCREEN_BLOCK(6), DMA_COPY_WORDS(512), REG_DMA3);
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG3;
@@ -623,10 +663,10 @@ void          scShamanVillageBlowAwaySand(void)
     }
     REG_DISPCNT &= ~DISPCNT_BG2_ON;
     {
-        Sint32 width  = 9;
-        Sint32 height = 11;
+        Sint32 width  = SAND_WIDTH;
+        Sint32 height = SAND_HEIGHT;
 
-        fdMapGridCopyMetatilesTo(47, 19, 38, 19, width, height);
+        fdMapGridCopyMetatilesTo(SAND_BLANK_X, SAND_Z, SAND_X, SAND_Z, width, height);
     }
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
@@ -641,6 +681,7 @@ void          scShamanVillageBlowAwaySand(void)
     syCloseEvent(scShamanVillageDriftSandLayer);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
     REG_BG1CNT |= BGCNT_PRIORITY(1);
+    // The wind drops: the sand layer's own metatiles come back.
     fdMapGridCopyMetatilesTo(36, 64, 2, 83, 16, 16);
     REG_BLDCNT   = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = BLEND_ALPHA(15, 0);
@@ -649,9 +690,9 @@ void          scShamanVillageBlowAwaySand(void)
     fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = SPRITE_COLOR_GREY;
     for (i = 0; i != 65; i++)
     {
-        Uint32 q     = i >> 2;
+        Uint32 level = i >> 2;
 
-        REG_BLDALPHA = (q << 8) | (BLEND_WEIGHT_MAX - q);
+        REG_BLDALPHA = (level << 8) | (BLEND_WEIGHT_MAX - level);
         fdScriptWait(1);
     }
     syCloseEvent(scShamanVillageWaveWhirlwindLines);
@@ -664,7 +705,7 @@ void          scShamanVillageBlowAwaySand(void)
     REG_BLDCNT = 0;
     syWindowLoadGraphics();
     syPrintClear();
-    syFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    scFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags &=
         ~ACTOR_PRIORITY_IGNORES_RISES;
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
@@ -672,7 +713,7 @@ void          scShamanVillageBlowAwaySand(void)
     REG_DISPCNT                                                       |= DISPCNT_BG2_ON;
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     {
         Sint32 width  = 6;
@@ -710,7 +751,7 @@ const CUE *scGetCues(void)
     return ShamanVillageCues;
 }
 
-#include "shared/scene_show_entrance_locked.h"
+#include "shared/scene_show_entrance_locked.c"
 
 // Before Moapa is beaten, Felix tries the entrance of one of the village's tents, the general store
 // in the west (metatile (13, 24)), the family's in the east (metatile (17, 28)) or the
@@ -772,7 +813,8 @@ void scShamanVillageTalkToEastKnight(void)
 
 // Talking to the west Knight at the foot of Trial Road: "Do you need to hear Moapa's explanation
 // again?" Yes, and Felix steps up to Moapa, who gives it again; no, and the Knight says his people
-// are not free while the party stays.
+// are not free while the party stays. Kept apart from scShamanVillageTalkToEastKnight: its words
+// are its own, and from this side Felix walks straight to Moapa.
 void scShamanVillageTalkToWestKnight(void)
 {
     fdScriptStart();
@@ -1283,151 +1325,114 @@ void scShamanVillageChallengeMoapa(void)
 extern Uint32 ShamanVillageWalkToLeftStartScript[];
 extern Uint32 ShamanVillageWalkToRightStartScript[];
 
-// Felix steps onto the left path up Trial Road (metatiles (10, 13) to (12, 13)): the Knights go to
-// Moapa, who takes the right path, "On the count of three, the challenge begins!", the countdown,
-// and the race starts.
-void          scShamanVillageTakeLeftPath(void)
-{
-    ACTOR *owner;
-    ACTOR *shaman;
-    ACTOR *target;
+// Felix steps onto one of the two paths up Trial Road: the Knights go to Moapa, the one beside
+// Felix's path first, "If you have chosen, then we shall take the other path.", Moapa takes the
+// other path, "On the count of three, the challenge begins!", the countdown, and the race starts.
+// leftRunner and rightRunner are the actors on the left and right paths; Moapa first faces the
+// first Knight, who faces him.
+#define DEFINE_SHAMAN_VILLAGE_TAKE_PATH(name,                                                      \
+                                        firstKnight,                                               \
+                                        firstKnightFaces,                                          \
+                                        moapaFacesFirst,                                           \
+                                        secondKnight,                                              \
+                                        secondKnightFaces,                                         \
+                                        moapaFacesSecond,                                          \
+                                        leftRunner,                                                \
+                                        rightRunner,                                               \
+                                        exit)                                                      \
+    void name(void)                                                                                \
+    {                                                                                              \
+        ACTOR *leader;                                                                             \
+        ACTOR *moapa;                                                                              \
+        ACTOR *target;                                                                             \
+                                                                                                   \
+        leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));                    \
+        moapa  = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));                                           \
+        fdScriptStart();                                                                           \
+        fdScriptEndLastingPsynergy(0);                                                             \
+        fdActorStop(ACTOR_WEST_KNIGHT);                                                            \
+        fdActorStop(ACTOR_EAST_KNIGHT);                                                            \
+        fdActorStop(ACTOR_MOAPA);                                                                  \
+        fdActorFaceDirection(ACTOR_MOAPA, moapaFacesFirst, 0);                                     \
+        fdActorFaceDirectionAndWait(firstKnight, firstKnightFaces);                                \
+        fdActorSetAnimationAndWait(firstKnight, 3);                                                \
+        fdActorSetSpeed(firstKnight, 1.6);                                                         \
+        fdActorSetAnimation(firstKnight, 2);                                                       \
+        target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));                                           \
+        if (target != NULL)                                                                        \
+            fdActorSetDestination(                                                                 \
+                firstKnight, target->x.part[0].integer, target->z.part[0].integer);                \
+        fdActorWaitForMoveById(firstKnight);                                                       \
+        fdActorSetPos(firstKnight, 0, 0);                                                          \
+        fdActorSetAnimation(ACTOR_MOAPA, 3);                                                       \
+        fdScriptSetMessageId((Sint32)MsgShamanKnightsTakeOtherPath);                               \
+        /* "If you have chosen, then we shall take the other path." */                             \
+        fdScriptShowMessage(ACTOR_MOAPA, 0);                                                       \
+        fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_MOAPA, 0);                      \
+        fdActorFaceDirection(secondKnight, secondKnightFaces, 0);                                  \
+        fdActorFaceDirectionAndWait(ACTOR_MOAPA, moapaFacesSecond);                                \
+        fdActorSetAnimationAndWait(secondKnight, 3);                                               \
+        fdActorSetAnimation(secondKnight, 2);                                                      \
+        target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));                                           \
+        if (target != NULL)                                                                        \
+            fdActorSetDestination(                                                                 \
+                secondKnight, target->x.part[0].integer, target->z.part[0].integer);               \
+        fdActorWaitForMoveById(secondKnight);                                                      \
+        fdActorSetPos(secondKnight, 0, 0);                                                         \
+        fdActorFaceDirectionAndWait(ACTOR_MOAPA, moapaFacesFirst);                                 \
+        /* "On the count of three, the challenge begins!" */                                       \
+        fdScriptShowMessage(ACTOR_MOAPA, 0);                                                       \
+        fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);                                  \
+        fdCameraSetSpeed(1.6);                                                                     \
+        fdCameraMoveTo(224, CAMERA_KEEP, 200, 1);                                                  \
+        leader->sceneByte = 0;                                                                     \
+        moapa->sceneByte  = 0;                                                                     \
+        fdActorSetScript(leftRunner, ShamanVillageWalkToLeftStartScript);                          \
+        fdActorSetScript(rightRunner, ShamanVillageWalkToRightStartScript);                        \
+        do                                                                                         \
+        {                                                                                          \
+            sySynch(1);                                                                            \
+        } while (leader->sceneByte == 0 || moapa->sceneByte == 0);                                 \
+        scShamanVillageCountDownToStart();                                                         \
+        fdCameraSetSpeed(0.8);                                                                     \
+        fdCameraMoveTo(224, CAMERA_KEEP, 168, 1);                                                  \
+        fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);                                  \
+        fdActorSetSpeed(ACTOR_MOAPA, 1.6);                                                         \
+        fdActorWalkTo(leftRunner, 184, 128);                                                       \
+        fdActorWalkToAndWait(rightRunner, 264, 128);                                               \
+        fdActorSetAnimation(leftRunner, ANIM_STAND);                                               \
+        sySynch(1);                                                                                \
+        fdActorSetPos(leftRunner, 0, 0);                                                           \
+        fdActorSetPos(rightRunner, 0, 0);                                                          \
+        fdScriptFinishScreenTransition();                                                          \
+        fdScriptWaitTransitionTicks();                                                             \
+        gmInventorySnapshotSave();                                                                 \
+        syImportScriptSetExitRequest(exit);                                                        \
+    }
 
-    owner  = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
-    shaman = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    fdScriptStart();
-    fdScriptEndLastingPsynergy(0);
-    fdActorStop(ACTOR_WEST_KNIGHT);
-    fdActorStop(ACTOR_EAST_KNIGHT);
-    fdActorStop(ACTOR_MOAPA);
-    fdActorFaceDirection(ACTOR_MOAPA, FACING_NORTHWEST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_WEST_KNIGHT, FACING_SOUTHEAST);
-    fdActorSetAnimationAndWait(ACTOR_WEST_KNIGHT, 3);
-    fdActorSetSpeed(ACTOR_WEST_KNIGHT, 1.6);
-    fdActorSetAnimation(ACTOR_WEST_KNIGHT, 2);
-    target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    if (target != NULL)
-        fdActorSetDestination(
-            ACTOR_WEST_KNIGHT, target->x.part[0].integer, target->z.part[0].integer);
-    fdActorWaitForMoveById(ACTOR_WEST_KNIGHT);
-    fdActorSetPos(ACTOR_WEST_KNIGHT, 0, 0);
-    fdActorSetAnimation(ACTOR_MOAPA, 3);
-    fdScriptSetMessageId((Sint32)MsgShamanKnightsTakeOtherPath);
-    // "If you have chosen, then we shall take the other path."
-    fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_MOAPA, 0);
-    fdActorFaceDirection(ACTOR_EAST_KNIGHT, FACING_SOUTHWEST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHEAST);
-    fdActorSetAnimationAndWait(ACTOR_EAST_KNIGHT, 3);
-    fdActorSetAnimation(ACTOR_EAST_KNIGHT, 2);
-    target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    if (target != NULL)
-        fdActorSetDestination(
-            ACTOR_EAST_KNIGHT, target->x.part[0].integer, target->z.part[0].integer);
-    fdActorWaitForMoveById(ACTOR_EAST_KNIGHT);
-    fdActorSetPos(ACTOR_EAST_KNIGHT, 0, 0);
-    fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHWEST);
-    // "On the count of three, the challenge begins!"
-    fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    fdCameraSetSpeed(1.6);
-    fdCameraMoveTo(224, CAMERA_KEEP, 200, 1);
-    owner->sceneByte  = 0;
-    shaman->sceneByte = 0;
-    fdActorSetScript(MainRoutineStateWork.leaderActorId, ShamanVillageWalkToLeftStartScript);
-    fdActorSetScript(ACTOR_MOAPA, ShamanVillageWalkToRightStartScript);
-    do
-    {
-        sySynch(1);
-    } while (owner->sceneByte == 0 || shaman->sceneByte == 0);
-    scShamanVillageCountDownToStart();
-    fdCameraSetSpeed(0.8);
-    fdCameraMoveTo(224, CAMERA_KEEP, 168, 1);
-    fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
-    fdActorSetSpeed(ACTOR_MOAPA, 1.6);
-    fdActorWalkTo(MainRoutineStateWork.leaderActorId, 184, 128);
-    fdActorWalkToAndWait(ACTOR_MOAPA, 264, 128);
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
-    sySynch(1);
-    fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
-    fdActorSetPos(ACTOR_MOAPA, 0, 0);
-    fdScriptFinishScreenTransition();
-    fdScriptWaitTransitionTicks();
-    gmInventorySnapshotSave();
-    syImportScriptSetExitRequest(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_E);
-}
+// The left path, metatiles (10, 13) to (12, 13).
+DEFINE_SHAMAN_VILLAGE_TAKE_PATH(scShamanVillageTakeLeftPath,
+                                ACTOR_WEST_KNIGHT,
+                                FACING_SOUTHEAST,
+                                FACING_NORTHWEST,
+                                ACTOR_EAST_KNIGHT,
+                                FACING_SOUTHWEST,
+                                FACING_NORTHEAST,
+                                MainRoutineStateWork.leaderActorId,
+                                ACTOR_MOAPA,
+                                SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_E)
 
-// Felix steps onto the right path up Trial Road (metatiles (15, 13) to (17, 13)): the Knights go to
-// Moapa, who takes the left path, "On the count of three, the challenge begins!", the countdown,
-// and the race starts.
-void scShamanVillageTakeRightPath(void)
-{
-    ACTOR *owner;
-    ACTOR *shaman;
-    ACTOR *target;
-
-    owner  = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
-    shaman = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    fdScriptStart();
-    fdScriptEndLastingPsynergy(0);
-    fdActorStop(ACTOR_WEST_KNIGHT);
-    fdActorStop(ACTOR_EAST_KNIGHT);
-    fdActorStop(ACTOR_MOAPA);
-    fdActorFaceDirection(ACTOR_MOAPA, FACING_NORTHEAST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_EAST_KNIGHT, FACING_SOUTHWEST);
-    fdActorSetAnimationAndWait(ACTOR_EAST_KNIGHT, 3);
-    fdActorSetSpeed(ACTOR_EAST_KNIGHT, 1.6);
-    fdActorSetAnimation(ACTOR_EAST_KNIGHT, 2);
-    target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    if (target != NULL)
-        fdActorSetDestination(
-            ACTOR_EAST_KNIGHT, target->x.part[0].integer, target->z.part[0].integer);
-    fdActorWaitForMoveById(ACTOR_EAST_KNIGHT);
-    fdActorSetPos(ACTOR_EAST_KNIGHT, 0, 0);
-    fdActorSetAnimation(ACTOR_MOAPA, 3);
-    fdScriptSetMessageId((Sint32)MsgShamanKnightsTakeOtherPath);
-    // "If you have chosen, then we shall take the other path."
-    fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_MOAPA, 0);
-    fdActorFaceDirection(ACTOR_WEST_KNIGHT, FACING_SOUTHEAST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHWEST);
-    fdActorSetAnimationAndWait(ACTOR_WEST_KNIGHT, 3);
-    fdActorSetAnimation(ACTOR_WEST_KNIGHT, 2);
-    target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    if (target != NULL)
-        fdActorSetDestination(
-            ACTOR_WEST_KNIGHT, target->x.part[0].integer, target->z.part[0].integer);
-    fdActorWaitForMoveById(ACTOR_WEST_KNIGHT);
-    fdActorSetPos(ACTOR_WEST_KNIGHT, 0, 0);
-    fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHEAST);
-    // "On the count of three, the challenge begins!"
-    fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    fdCameraSetSpeed(1.6);
-    fdCameraMoveTo(224, CAMERA_KEEP, 200, 1);
-    owner->sceneByte  = 0;
-    shaman->sceneByte = 0;
-    fdActorSetScript(ACTOR_MOAPA, ShamanVillageWalkToLeftStartScript);
-    fdActorSetScript(MainRoutineStateWork.leaderActorId, ShamanVillageWalkToRightStartScript);
-    do
-    {
-        sySynch(1);
-    } while (owner->sceneByte == 0 || shaman->sceneByte == 0);
-    scShamanVillageCountDownToStart();
-    fdCameraSetSpeed(0.8);
-    fdCameraMoveTo(224, CAMERA_KEEP, 168, 1);
-    fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
-    fdActorSetSpeed(ACTOR_MOAPA, 1.6);
-    fdActorWalkTo(ACTOR_MOAPA, 184, 128);
-    fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 128);
-    fdActorSetAnimation(ACTOR_MOAPA, 1);
-    sySynch(1);
-    fdActorSetPos(ACTOR_MOAPA, 0, 0);
-    fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
-    fdScriptFinishScreenTransition();
-    fdScriptWaitTransitionTicks();
-    gmInventorySnapshotSave();
-    syImportScriptSetExitRequest(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_F);
-}
+// The right path, metatiles (15, 13) to (17, 13).
+DEFINE_SHAMAN_VILLAGE_TAKE_PATH(scShamanVillageTakeRightPath,
+                                ACTOR_EAST_KNIGHT,
+                                FACING_SOUTHWEST,
+                                FACING_NORTHEAST,
+                                ACTOR_WEST_KNIGHT,
+                                FACING_SOUTHEAST,
+                                FACING_NORTHWEST,
+                                ACTOR_MOAPA,
+                                MainRoutineStateWork.leaderActorId,
+                                SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_F)
 
 // The gap west of the pillar by the fortune-teller's tent, metatile (32, 11), which the pillar
 // fills, and the ground beside it whose metatile it then copies.
@@ -1579,7 +1584,7 @@ extern Uint32 ShamanVillageEastKnightLeavesHouseScript[];
 void          scShamanVillageShowShamansRod(void)
 {
     ACTOR *rod;
-    ACTOR *actor;
+    ACTOR *westKnight;
     Sint32 angle;
 
     fdScriptStart();
@@ -1712,9 +1717,9 @@ void          scShamanVillageShowShamansRod(void)
         FIXED y = toFIXED(80);
         FIXED z = toFIXED(242);
 
-        syEmotePopTilted(toFIXED(116), y, z, DEGtoANG(315));
+        scEmotePopTilted(toFIXED(116), y, z, DEGtoANG(315));
         fdScriptWait(10);
-        syEmotePopTilted(toFIXED(124), y, z, DEGtoANG(45));
+        scEmotePopTilted(toFIXED(124), y, z, DEGtoANG(45));
         fdScriptWait(30);
         scFieldActorShowEmote(ACTOR_WEST_KNIGHT, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 20);
         fdActorFaceDirectionAndWait(ACTOR_WEST_KNIGHT, FACING_EAST);
@@ -1735,8 +1740,8 @@ void          scShamanVillageShowShamansRod(void)
         fdCameraSetSpeed(0.4);
         fdCameraMoveToFX(toFIXED(180), toFIXED(32), z, 1);
     }
-    actor            = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
-    actor->sceneByte = 0;
+    westKnight            = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
+    westKnight->sceneByte = 0;
     fdActorWatchAndSetScript(MainRoutineStateWork.leaderActorId, ACTOR_MOAPA);
     fdActorWatchAndSetScript(ACTOR_JENNA, ACTOR_MOAPA);
     fdActorWatchAndSetScript(ACTOR_SHEBA, ACTOR_MOAPA);
@@ -1753,7 +1758,7 @@ void          scShamanVillageShowShamansRod(void)
     do
     {
         sySynch(1);
-    } while (actor->sceneByte == 0);
+    } while (westKnight->sceneByte == 0);
     fdActorStop(MainRoutineStateWork.leaderActorId);
     fdActorStop(ACTOR_KRADEN);
     fdActorStop(ACTOR_PIERS);
@@ -1897,20 +1902,20 @@ void scShamanVillageCheckTrialEntry(void)
         scShamanVillageStepBackFromTrial();
         return;
     }
-    count     = syFieldPartyListMembers(owners);
+    count     = scFieldPartyListMembers(owners);
     owner     = owners;
     remaining = TRIAL_ROAD_CHEST_ITEMS;
     for (i = 0; i < count; i++)
     {
         // slot holds the owner's id until the item loop reuses it.
         slot  = *owner++;
-        items = syUnitGet(slot)->inventory;
+        items = gmUnitGet(slot)->inventory;
         for (slot = 0; slot < INVENTORY_SLOTS; slot++)
         {
             Sint32 item = items[slot];
             if (item == 0)
                 break;
-            if ((Uint8)(gmItemGetDirect(item)->type - ITEM_TYPE_WEAPON)
+            if ((Uint8)(gmItemGetDefinition(item)->type - ITEM_TYPE_WEAPON)
                 <= ITEM_TYPE_HELM - ITEM_TYPE_WEAPON)
                 remaining--;
             if (remaining == 0)
@@ -2268,11 +2273,11 @@ void scShamanVillageCountDownToStart(void)
 // Moapa's first test: Sheba steps up and casts Whirlwind on the purple rock, and the sand is gone.
 void scShamanVillageShebaClearsSand(void)
 {
-    FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
-    ACTOR              *actor  = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
+    FIELD_EFFECT_STATE *effect     = RamHeapSlots->fieldEffectState;
+    ACTOR              *westKnight = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
 
     Sint32              result;
-    Sint32              owner;
+    Sint32              leader;
     Sint32              angle;
     Uint8              *done;
 
@@ -2333,7 +2338,7 @@ void scShamanVillageShebaClearsSand(void)
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_EAST_KNIGHT, 0);
     fdActorSetAttachedEffect(ACTOR_WEST_KNIGHT, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "She's the one! She must have come from Contigo!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_WEST_KNIGHT, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_WEST_KNIGHT, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_MOAPA, 1);
     fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHWEST);
     // "Her?"
@@ -2514,18 +2519,18 @@ void scShamanVillageShebaClearsSand(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
     result = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
-    done   = &actor->sceneByte;
-    owner  = MainRoutineStateWork.leaderActorId;
+    done   = &westKnight->sceneByte;
+    leader = MainRoutineStateWork.leaderActorId;
     if (result == 0)
     {
-        fdActorWaitForAnimationChange(owner);
+        fdActorWaitForAnimationChange(leader);
         fdActorSetAnimationAndWait(ACTOR_MOAPA, 4);
         // "You seem confident, but it is your ignorance speaking."
         fdScriptShowMessage(ACTOR_MOAPA, 0);
     }
     else
     {
-        fdActorWaitForAnimationChange(owner);
+        fdActorWaitForAnimationChange(leader);
         fdActorSetAnimationAndWait(ACTOR_MOAPA, 4);
         FieldStateWork->msg++;
         // "So... You are not as sure of yourselves as you first seemed."
@@ -2814,7 +2819,7 @@ void scShamanVillageSuggestQuitting(void)
     fdScriptEnd();
 }
 
-// Sets up the place being entered. Returns 0.
+// Sets up the place being entered.
 Sint32 scInit(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
@@ -2842,7 +2847,7 @@ void scShamanVillageSetUpTrialGrounds(void)
 {
     if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_SAND_CLEARED))
     {
-        fdMapGridCopyMetatilesTo(47, 19, 38, 19, 9, 11);
+        fdMapGridCopyMetatilesTo(SAND_BLANK_X, SAND_Z, SAND_X, SAND_Z, SAND_WIDTH, SAND_HEIGHT);
         fdMapGridCopyMetatileAttributes(1, 5, 9, 1, 6, 29);
         scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(ACTOR_TWISTER_ROCK)),
                                    SPRITE_COLOR_GREY);
@@ -2927,7 +2932,7 @@ void scShamanVillageSetUpNorthEnd(void)
     fdActorSetSpriteFlags(((ACTOR *)fdActorGetById(ACTOR_FORTUNE_TELLERS_FLAME)), 0);
 }
 
-#include "shared/smoke_drift.h"
+#include "shared/smoke_drift.c"
 
 // Puffs a see-through white cloud of chimney smoke at x, y, z, half its size, as scSmokeSpawn does
 // but drawn under the actors around it; scSmokeDrift moves it for SMOKE_TICKS.
@@ -2967,19 +2972,20 @@ void scShamanVillageBlowChimneySmoke(void)
 
 // Defines an event in which two actors take the leader's sprite priority each tick, so they pass
 // behind what he passes behind.
-#define DEFINE_LEADER_LAYER_TASK(name, first, second)                                              \
+#define DEFINE_LEADER_PRIORITY_EVENT(name, first, second)                                          \
     void name(void)                                                                                \
     {                                                                                              \
-        FIELD_SPR *sprite  = fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite;           \
-        Sint32     variant = sprite->priority;                                                     \
-                                                                                                   \
-        fdActorSetSpritePriority(first, variant);                                                  \
-        fdActorSetSpritePriority(second, variant);                                                 \
+        FIELD_SPR *sprite   = fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite;          \
+        Sint32     priority = sprite->priority;                                                    \
+        fdActorSetSpritePriority(first, priority);                                                 \
+        fdActorSetSpritePriority(second, priority);                                                \
     }
 
 // An event: the sprout and the girl below the cave take the leader's sprite priority each tick, so
 // they pass behind what he passes behind.
-DEFINE_LEADER_LAYER_TASK(ShamanVillageLayerVillageActors, ACTOR_SPROUT, ACTOR_GIRL_BELOW_THE_CAVE)
+DEFINE_LEADER_PRIORITY_EVENT(scShamanVillageLayerVillageActors,
+                             ACTOR_SPROUT,
+                             ACTOR_GIRL_BELOW_THE_CAVE)
 
 // The village: Moapa and his Knights at his door once met, until the Shaman's Rod is shown, and the
 // Knights alone there once he is beaten; his door left open; the tents' entrances open once he is
@@ -3018,8 +3024,8 @@ void scShamanVillageSetUpVillage(void)
         scShamanVillageGrowVine();
     REG_BLDALPHA = BLEND_ALPHA(8, 12);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-    syFieldSetTickEvent(ShamanVillageLayerVillageActors, EVENT_PASS_TICK);
-    syFieldSetTickEvent(scShamanVillageBlowChimneySmoke, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShamanVillageLayerVillageActors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShamanVillageBlowChimneySmoke, EVENT_PASS_TICK);
 }
 
 // The houses: Moapa and his household as the story leaves them. Brought back from the battle with
@@ -3056,6 +3062,7 @@ void scShamanVillageSetUpHouses(void)
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptWait(20);
+        // He lies a second and sits up half a second, either cut short by a held key.
         for (i = 0; i < 60; i++)
         {
             sySynch(1);
@@ -3085,9 +3092,9 @@ void scShamanVillageSetUpHouses(void)
 }
 
 // An event: the sanctum's two shamans take the leader's sprite priority each tick.
-DEFINE_LEADER_LAYER_TASK(ShamanVillageLayerSanctumActors,
-                         ACTOR_SANCTUM_SHAMAN_A,
-                         ACTOR_SANCTUM_SHAMAN_B)
+DEFINE_LEADER_PRIORITY_EVENT(scShamanVillageLayerSanctumActors,
+                             ACTOR_SANCTUM_SHAMAN_A,
+                             ACTOR_SANCTUM_SHAMAN_B)
 
 // The sanctum: its two villagers there only once Moapa is beaten.
 void scShamanVillageSetUpSanctum(void)
@@ -3097,7 +3104,7 @@ void scShamanVillageSetUpSanctum(void)
     state->transition  = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if (fdScriptGetFlag(FLAG_MOAPA_BEATEN))
     {
-        sySetEvent(ShamanVillageLayerSanctumActors, EVENT_PASS_TICK);
+        sySetEvent(scShamanVillageLayerSanctumActors, EVENT_PASS_TICK);
     }
     else
     {
@@ -3109,7 +3116,8 @@ void scShamanVillageSetUpSanctum(void)
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
-// A countdown digit: it shrinks from twice its size as it fades in, holds half a second and fades out.
+// A countdown digit: it shrinks from twice its size as it fades in, holds half a second and fades
+// out.
 Sint16 ShamanVillageLetteringDigitScript[] = {
     LETTERING_SCALE, 512, 1,
     LETTERING_FADE, 0, 1,
@@ -3121,7 +3129,8 @@ Sint16 ShamanVillageLetteringDigitScript[] = {
     LETTERING_END,
 };
 
-// Unused: the scripts of the WIN or LOSE and the match title shapes, which the village never starts.
+// Unused: the scripts of the WIN or LOSE and the match title shapes, which the village never
+// starts.
 Sint16 ShamanVillageLetteringLoseScript[] = {
     LETTERING_SCALE, 128, 1,
     LETTERING_FADE, 0, 1,
@@ -3151,9 +3160,11 @@ Sint16 ShamanVillageLetteringLoseScript[] = {
 };
 
 // `GO` has a palette row of its own in the European editions' sprite sheet.
-#define LETTERING_GO_PALETTE_OFFSET BY_LANGUAGE((2 * 32), (2 * 32), (5 * 32), (5 * 32), (5 * 32), (5 * 32))
+#define LETTERING_GO_PALETTE_OFFSET \
+    BY_LANGUAGE((2 * 32), (2 * 32), (5 * 32), (5 * 32), (5 * 32), (5 * 32))
 
-// The byte offset of each lettering picture's palette (LETTERING_PICTURE) among the lettering palettes.
+// The byte offset of each lettering picture's palette (LETTERING_PICTURE) among the lettering
+// palettes.
 Uint8 ShamanVillageLetteringPaletteOffsets[] = {
     0, 32, 32, 32, 96, 64, 64, LETTERING_GO_PALETTE_OFFSET, 128, 0,
 };
@@ -3377,7 +3388,8 @@ Sint16 ShamanVillageLetteringVramEntry[] = {
 #define LETTERING_GO_SMALL_SCALE FRENCH_OR(384, 256)
 #define LETTERING_GO_LARGE_SCALE FRENCH_OR(512, 384)
 
-// Unused: the match title, placed and faded in, set moving and stopped, then sent on after a second.
+// Unused: the match title, placed and faded in, set moving and stopped, then sent on after a
+// second.
 Sint16 ShamanVillageLetteringTitleScript[] = {
     LETTERING_PLACE, -188, 2048,
     LETTERING_SCALE, LETTERING_TITLE_SCALE, 1,
@@ -3419,12 +3431,6 @@ Sint16 ShamanVillageLetteringGoScript[] = {
     LETTERING_END,
 };
 // clang-format on
-
-void scShamanVillageMeetAroma(void);
-void scShowEntranceLocked(void);
-void scShamanVillageStopAtClosedEntrance(void);
-void scShamanVillageReadTrialRoadSign(void);
-void scShamanVillageTalkToWestKnight(void);
 
 // clang-format off
 // Unused: WIN grows in as it fades in, holds a second, then bounces between sizes.
@@ -3472,56 +3478,92 @@ SCENE_ENTRANCE ShamanVillageSanctumEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(ShamanVillageTrialGrounds),
-    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_A, TrialRoadStages, TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_WEST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_B, TrialRoadStages, TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_EAST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_SHAMAN_VILLAGE_NORTH_END, ShamanVillageNorthEnd, SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS),
-    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_D, TrialRoadStages, TRIAL_ROAD_STAGES_FOR_TRIAL_RULES),
-    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_E, TrialRoadStages, TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_WEST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_F, TrialRoadStages, TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_EAST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_A, TrialRoadStages,
+               TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_WEST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_B, TrialRoadStages,
+               TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_EAST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_SHAMAN_VILLAGE_NORTH_END, ShamanVillageNorthEnd,
+               SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS),
+    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_D, TrialRoadStages,
+               TRIAL_ROAD_STAGES_FOR_TRIAL_RULES),
+    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_E, TrialRoadStages,
+               TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_WEST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_F, TrialRoadStages,
+               TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_EAST),
     SCENE_EXITS(ShamanVillageNorthEnd),
-    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS, ShamanVillageTrialGrounds, SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_SHAMAN_VILLAGE_NORTH_END),
-    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_SOUTH, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_NORTH_END_SOUTH),
-    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_NORTHWEST, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_NORTH_END_NORTHWEST),
-    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_TENTS, ShamanVillageTents, SHAMAN_VILLAGE_TENTS_FROM_SHAMAN_VILLAGE_NORTH_END),
-    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_NORTHEAST, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_NORTH_END_NORTHEAST),
-    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_SOUTHEAST, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_NORTH_END_SOUTHEAST),
+    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS, ShamanVillageTrialGrounds,
+               SHAMAN_VILLAGE_TRIAL_GROUNDS_FROM_SHAMAN_VILLAGE_NORTH_END),
+    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_SOUTH, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_NORTH_END_SOUTH),
+    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_NORTHWEST, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_NORTH_END_NORTHWEST),
+    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_TENTS, ShamanVillageTents,
+               SHAMAN_VILLAGE_TENTS_FROM_SHAMAN_VILLAGE_NORTH_END),
+    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_NORTHEAST, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_NORTH_END_NORTHEAST),
+    SCENE_EXIT(SHAMAN_VILLAGE_NORTH_END_TO_SHAMAN_VILLAGE_SOUTHEAST, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_NORTH_END_SOUTHEAST),
     SCENE_EXITS(ShamanVillage),
     SCENE_EXIT(SHAMAN_VILLAGE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_SHAMAN_VILLAGE),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_TENTS_EAST, ShamanVillageTents, SHAMAN_VILLAGE_TENTS_FROM_SHAMAN_VILLAGE_EAST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_TENTS_WEST, ShamanVillageTents, SHAMAN_VILLAGE_TENTS_FROM_SHAMAN_VILLAGE_WEST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_SOUTHWEST_A, ShamanVillageHouses, SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_SOUTHWEST_A),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_SOUTHWEST_B, ShamanVillageHouses, SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_SOUTHWEST_B),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_EAST_A, ShamanVillageHouses, SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_EAST_A),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_EAST_B, ShamanVillageHouses, SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_EAST_B),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_NORTH_END_SOUTH, ShamanVillageNorthEnd, SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_SOUTH),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_NORTH_END_SOUTHEAST, ShamanVillageNorthEnd, SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_SOUTHEAST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_SANCTUM, ShamanVillageSanctum, SHAMAN_VILLAGE_SANCTUM_FROM_SHAMAN_VILLAGE),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_NORTH_END_NORTHWEST, ShamanVillageNorthEnd, SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_NORTHWEST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_NORTH, ShamanVillageHouses, SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_NORTH),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_NORTHWEST, ShamanVillageHouses, SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_NORTHWEST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_NORTH_END_NORTHEAST, ShamanVillageNorthEnd, SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_NORTHEAST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_TENTS_EAST, ShamanVillageTents,
+               SHAMAN_VILLAGE_TENTS_FROM_SHAMAN_VILLAGE_EAST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_TENTS_WEST, ShamanVillageTents,
+               SHAMAN_VILLAGE_TENTS_FROM_SHAMAN_VILLAGE_WEST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_SOUTHWEST_A, ShamanVillageHouses,
+               SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_SOUTHWEST_A),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_SOUTHWEST_B, ShamanVillageHouses,
+               SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_SOUTHWEST_B),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_EAST_A, ShamanVillageHouses,
+               SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_EAST_A),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_EAST_B, ShamanVillageHouses,
+               SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_EAST_B),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_NORTH_END_SOUTH, ShamanVillageNorthEnd,
+               SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_SOUTH),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_NORTH_END_SOUTHEAST, ShamanVillageNorthEnd,
+               SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_SOUTHEAST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_SANCTUM, ShamanVillageSanctum,
+               SHAMAN_VILLAGE_SANCTUM_FROM_SHAMAN_VILLAGE),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_NORTH_END_NORTHWEST, ShamanVillageNorthEnd,
+               SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_NORTHWEST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_NORTH, ShamanVillageHouses,
+               SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_NORTH),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_HOUSES_NORTHWEST, ShamanVillageHouses,
+               SHAMAN_VILLAGE_HOUSES_FROM_SHAMAN_VILLAGE_NORTHWEST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TO_SHAMAN_VILLAGE_NORTH_END_NORTHEAST, ShamanVillageNorthEnd,
+               SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_NORTHEAST),
     SCENE_EXITS(ShamanVillageHouses),
-    // The houses' own stairs between their floors join exits and entrances 2 and 4, 5 and 9, 7 and 10, and 12 and 14.
-    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_NORTHWEST, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_NORTHWEST),
+    // The houses' own stairs between their floors join exits and entrances 2 and 4, 5 and 9, 7 and
+    // 10, and 12 and 14.
+    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_NORTHWEST, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_NORTHWEST),
     SCENE_EXIT(2, ShamanVillageHouses, 4),
-    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_NORTH, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_NORTH),
+    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_NORTH, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_NORTH),
     SCENE_EXIT(4, ShamanVillageHouses, 2),
     SCENE_EXIT(5, ShamanVillageHouses, 9),
-    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_SOUTHWEST_A, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_SOUTHWEST_A),
+    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_SOUTHWEST_A, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_SOUTHWEST_A),
     SCENE_EXIT(7, ShamanVillageHouses, 10),
-    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_SOUTHWEST_B, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_SOUTHWEST_B),
+    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_SOUTHWEST_B, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_SOUTHWEST_B),
     SCENE_EXIT(9, ShamanVillageHouses, 5),
     SCENE_EXIT(10, ShamanVillageHouses, 7),
-    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_EAST_A, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_EAST_A),
+    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_EAST_A, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_EAST_A),
     SCENE_EXIT(12, ShamanVillageHouses, 14),
-    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_EAST_B, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_EAST_B),
+    SCENE_EXIT(SHAMAN_VILLAGE_HOUSES_TO_SHAMAN_VILLAGE_EAST_B, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_HOUSES_EAST_B),
     SCENE_EXIT(14, ShamanVillageHouses, 12),
     SCENE_EXITS(ShamanVillageTents),
-    SCENE_EXIT(SHAMAN_VILLAGE_TENTS_TO_SHAMAN_VILLAGE_EAST, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_TENTS_EAST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TENTS_TO_SHAMAN_VILLAGE_WEST, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_TENTS_WEST),
-    SCENE_EXIT(SHAMAN_VILLAGE_TENTS_TO_SHAMAN_VILLAGE_NORTH_END, ShamanVillageNorthEnd, SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_TENTS),
+    SCENE_EXIT(SHAMAN_VILLAGE_TENTS_TO_SHAMAN_VILLAGE_EAST, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_TENTS_EAST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TENTS_TO_SHAMAN_VILLAGE_WEST, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_TENTS_WEST),
+    SCENE_EXIT(SHAMAN_VILLAGE_TENTS_TO_SHAMAN_VILLAGE_NORTH_END, ShamanVillageNorthEnd,
+               SHAMAN_VILLAGE_NORTH_END_FROM_SHAMAN_VILLAGE_TENTS),
     SCENE_EXITS(ShamanVillageSanctum),
-    SCENE_EXIT(SHAMAN_VILLAGE_SANCTUM_TO_SHAMAN_VILLAGE, ShamanVillage, SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_SANCTUM),
+    SCENE_EXIT(SHAMAN_VILLAGE_SANCTUM_TO_SHAMAN_VILLAGE, ShamanVillage,
+               SHAMAN_VILLAGE_FROM_SHAMAN_VILLAGE_SANCTUM),
     SCENE_EXITS_END,
 };
 
@@ -3530,94 +3572,158 @@ ACTOR_PLACE ShamanVillagePlacements[] = {
 };
 
 ACTOR_PLACE ShamanVillageTrialGroundsPlacements[] = {
-    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
-    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 2, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
-    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 3, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
-    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 4, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
-    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 5, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
-    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 6, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
-    {SPRITE_TWISTER_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 7, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 224, 0, 280, FACING_SOUTH, TALK_FACING_PARTY_THEN_WATCH, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 208, 0, 264, FACING_SOUTH, TALK_FACING_PARTY_THEN_WATCH, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 240, 0, 264, FACING_SOUTH, TALK_FACING_PARTY_THEN_WATCH, 0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     2, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     3, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     4, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     5, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     6, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_TWISTER_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     7, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    224, 0, 280, FACING_SOUTH, TALK_FACING_PARTY_THEN_WATCH, 0),
+    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    208, 0, 264, FACING_SOUTH, TALK_FACING_PARTY_THEN_WATCH, 0),
+    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    240, 0, 264, FACING_SOUTH, TALK_FACING_PARTY_THEN_WATCH, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE ShamanVillageNorthEndPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 184, 0, 120, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 120, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 568, 0, 216, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 632, 0, 216, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 552, 0, 264, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 264, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 536, 0, 184, FACING_EAST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 88, 0, 336, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SMALL_FLAME, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 600, 0, 296, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_MASKED_SHAMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 600, 0, 280, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_AROMA), MOVEMENT_TYPE_STAND, 680, 0, 248, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    184, 0, 120, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    248, 0, 120, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    568, 0, 216, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    632, 0, 216, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    552, 0, 264, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    648, 0, 264, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    536, 0, 184, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    88, 0, 336, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SMALL_FLAME, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    600, 0, 296, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MASKED_SHAMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    600, 0, 280, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_AROMA), MOVEMENT_TYPE_STAND,
+                    680, 0, 248, FACING_WEST, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE ShamanVillageVillagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 184, 0, 428, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 248, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 364, 0, 248, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_WIFE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 254, 0, 434, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 434, 0, 446, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 456, 0, 200, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 412, 0, 230, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 184, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 40, 0, 288, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    184, 0, 428, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    344, 0, 248, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    364, 0, 248, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_WIFE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    254, 0, 434, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    434, 0, 446, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    456, 0, 200, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    412, 0, 230, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    184, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    280, 0, 216, FACING_SOUTH, TALK_FACING_KEEP,
+                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+    ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    40, 0, 288, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE ShamanVillageHousesPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 112, 0, 90, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 110, 0, 172, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 126, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_THEN_WATCH, 0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 264, 0, 381, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_INNKEEPER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 381, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_INN_WORKER, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 140, 0, 388, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 88, 0, 694, FACING_WEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 144, 0, 658, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 164, 0, 432, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 460, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_COOK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 114, 0, 364, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    112, 0, 90, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    110, 0, 172, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    232, 0, 126, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MOAPA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY_THEN_WATCH, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    264, 0, 381, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_INNKEEPER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    264, 0, 381, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_INN_WORKER, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    140, 0, 388, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    88, 0, 694, FACING_WEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+                    144, 0, 658, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    164, 0, 432, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    120, 0, 460, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_COOK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    114, 0, 364, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE ShamanVillageTentsPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 568, 0, 678, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 508, 0, 656, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 542, 0, 628, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 550, 0, 640, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_ARTIFACT_MERCHANT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 752, 0, 648, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 724, 0, 628, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    568, 0, 678, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    508, 0, 656, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    542, 0, 628, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_GIRL_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    550, 0, 640, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_ARTIFACT_MERCHANT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    752, 0, 648, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_CURLY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    724, 0, 628, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE ShamanVillageSanctumPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 720, 0, 466, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 746, 0, 516, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 700, 0, 524, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    720, 0, 466, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    746, 0, 516, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    700, 0, 524, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on
 
-CUE  ShamanVillageCues[] = {
+CUE ShamanVillageCues[] = {
     {CUE_TABLE_END},
 };
 
@@ -3702,13 +3808,17 @@ CUE ShamanVillageNorthEndCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_FORTUNE_TELLER, CONDITION_ALWAYS,
      MSGNO(MsgShamanCloudyFortuneAfterTrial)},
-    {CUE_TALK, 15, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 15, CONDITION_ALWAYS, MSGNO(MsgShamanNewLegendaryBattle)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE, FLAG_MOAPA_BEATEN,
+     MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE, CONDITION_ALWAYS,
+     MSGNO(MsgShamanNewLegendaryBattle)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     15, FLAG_MOAPA_BEATEN,
+     ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanAncestorsDistrustOutsiders)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     15, CONDITION_ALWAYS,
+     ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE, CONDITION_ALWAYS,
      MSGNO(MsgShamanContigoHeroVictorySurprise)},
     {CUE_TABLE_END},
 };
@@ -3762,43 +3872,55 @@ CUE ShamanVillageVillageCues[] = {
     {EXAMINE_CUE_FACING(FACING_NORTH),
      MOAPAS_DOOR_METATILE, FLAG_SHAMAN_VILLAGE_MOAPA_MET,
      SCRIPT_REF(scShamanVillageMeetMoapa)},
-    {CUE_TALK, 8, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 8, CONDITION_ALWAYS, MSGNO(MsgShamanMoapaImpressedByChallenge)},
+    {CUE_TALK, ACTOR_CHILD_ON_THE_CHALLENGE, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_CHILD_ON_THE_CHALLENGE, CONDITION_ALWAYS,
+     MSGNO(MsgShamanMoapaImpressedByChallenge)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     8, FLAG_MOAPA_BEATEN,
+     ACTOR_CHILD_ON_THE_CHALLENGE, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanWaitForOutsidersToLeave)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     8, CONDITION_ALWAYS,
+     ACTOR_CHILD_ON_THE_CHALLENGE, CONDITION_ALWAYS,
      MSGNO(MsgShamanMoapaPraisesOpponents)},
-    {CUE_TALK, 9, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 9, CONDITION_ALWAYS, MSGNO(MsgShamanRespectForeignWarriors)},
+    {CUE_TALK, ACTOR_WOMAN_ON_QUIET_VILLAGERS, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_WOMAN_ON_QUIET_VILLAGERS, CONDITION_ALWAYS,
+     MSGNO(MsgShamanRespectForeignWarriors)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     9, FLAG_MOAPA_BEATEN,
+     ACTOR_WOMAN_ON_QUIET_VILLAGERS, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanChiefForbidsTalkingToOutsiders)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 9, CONDITION_ALWAYS, MSGNO(MsgShamanDoubtMoapaDefeat)},
-    {CUE_TALK, 10, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 10, CONDITION_ALWAYS, MSGNO(MsgShamanVictoryProvesSkill)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     10, FLAG_MOAPA_BEATEN,
+     ACTOR_WOMAN_ON_QUIET_VILLAGERS, CONDITION_ALWAYS,
+     MSGNO(MsgShamanDoubtMoapaDefeat)},
+    {CUE_TALK, ACTOR_MAN_ON_PROOF_OF_SKILL, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK, ACTOR_MAN_ON_PROOF_OF_SKILL, CONDITION_ALWAYS, MSGNO(MsgShamanVictoryProvesSkill)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_MAN_ON_PROOF_OF_SKILL, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanWhoInvitedOutsiders)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     10, CONDITION_ALWAYS,
+     ACTOR_MAN_ON_PROOF_OF_SKILL, CONDITION_ALWAYS,
      MSGNO(MsgShamanHopeForStrongerShamanChild)},
-    {CUE_TALK, 11, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 11, CONDITION_ALWAYS, MSGNO(MsgShamanForeignersCanBeHeroes)},
+    {CUE_TALK, ACTOR_WOMAN_ON_FOREIGN_HEROES, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_WOMAN_ON_FOREIGN_HEROES, CONDITION_ALWAYS,
+     MSGNO(MsgShamanForeignersCanBeHeroes)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     11, FLAG_MOAPA_BEATEN,
+     ACTOR_WOMAN_ON_FOREIGN_HEROES, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanRefuseToTalkToOutsiders)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     11, CONDITION_ALWAYS,
+     ACTOR_WOMAN_ON_FOREIGN_HEROES, CONDITION_ALWAYS,
      MSGNO(MsgShamanWorldShouldWelcomeStrangers)},
-    {CUE_TALK, 12, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 12, CONDITION_ALWAYS, MSGNO(MsgShamanHoabnaPromiseFulfilled)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE, FLAG_MOAPA_BEATEN,
+     MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE, CONDITION_ALWAYS,
+     MSGNO(MsgShamanHoabnaPromiseFulfilled)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     12, FLAG_MOAPA_BEATEN,
+     ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanTrustContigoFriends)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     12, CONDITION_ALWAYS,
+     ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE, CONDITION_ALWAYS,
      MSGNO(MsgShamanRemainFriendsWithContigo)},
     {CUE_TALK, ACTOR_MOUNTAIN_SIDE_SHAMAN, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
     {CUE_TALK,
@@ -3908,21 +4030,23 @@ CUE ShamanVillageHousesCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_INNKEEPER, CONDITION_ALWAYS,
      MSGNO(MsgShamanMoapaMiserableAfterDefeat)},
-    {CUE_TALK, 14, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 14, CONDITION_ALWAYS, MSGNO(MsgShamanForgiveUnkindVillagers)},
+    {CUE_TALK, ACTOR_INN_WORKER, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK, ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgShamanForgiveUnkindVillagers)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     14, FLAG_MOAPA_BEATEN,
+     ACTOR_INN_WORKER, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanMoapaAllowsStrangersToStay)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     14, CONDITION_ALWAYS,
+     ACTOR_INN_WORKER, CONDITION_ALWAYS,
      MSGNO(MsgShamanVillagersWorryTooMuch)},
-    {CUE_TALK, 15, CONDITION_ALWAYS, MSGNO(MsgShamanFinallyOpenLockedDoor)},
+    {CUE_TALK, ACTOR_MAN_AIRING_HIS_HOUSE, CONDITION_ALWAYS, MSGNO(MsgShamanFinallyOpenLockedDoor)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     15, CONDITION_ALWAYS,
+     ACTOR_MAN_AIRING_HIS_HOUSE, CONDITION_ALWAYS,
      MSGNO(MsgShamanQuietWhileLockedInside)},
-    {CUE_TALK, 16, CONDITION_ALWAYS, MSGNO(MsgShamanMissedTrialRoadChallenge)},
+    {CUE_TALK,
+     ACTOR_WOMAN_WHO_MISSED_THE_TRIAL, CONDITION_ALWAYS,
+     MSGNO(MsgShamanMissedTrialRoadChallenge)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     16, CONDITION_ALWAYS,
+     ACTOR_WOMAN_WHO_MISSED_THE_TRIAL, CONDITION_ALWAYS,
      MSGNO(MsgShamanHidingLawPreventedWatching)},
     {CUE_TALK, ACTOR_PICNIC_SHAMAN_A, CONDITION_ALWAYS, MSGNO(MsgShamanEnjoyGettingOutside)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
@@ -3937,13 +4061,13 @@ CUE ShamanVillageHousesCues[] = {
      ACTOR_CHEF, CONDITION_ALWAYS,
      MSGNO(MsgShamanSaltAndPepperOnly)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     FISH_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanRoastedRiverFish))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     201, CONDITION_ALWAYS,
+     BROTH_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanTraditionalBoneBroth))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     202, CONDITION_ALWAYS,
+     VEGETABLE_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanStrangeBoiledVegetables))},
     {CUE_TABLE_END},
 };
@@ -3952,21 +4076,27 @@ CUE ShamanVillageTentsCues[] = {
     {CUE_EXIT, 15, CONDITION_ALWAYS, 15},
     {CUE_EXIT, 16, CONDITION_ALWAYS, 16},
     {CUE_EXIT, 17, CONDITION_ALWAYS, 17},
-    {CUE_TALK, 8, CONDITION_ALWAYS, MSGNO(MsgShamanAncientHesperiaAttekaWar)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_ATTEKA_WAR, CONDITION_ALWAYS,
+     MSGNO(MsgShamanAncientHesperiaAttekaWar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     8, CONDITION_ALWAYS,
+     ACTOR_OLD_MAN_ON_THE_ATTEKA_WAR, CONDITION_ALWAYS,
      MSGNO(MsgShamanNewContigoHeroStronger)},
-    {CUE_TALK, 9, CONDITION_ALWAYS, MSGNO(MsgShamanHoabnaYegelosDecideWar)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_ON_THE_CONTIGO_WARS, CONDITION_ALWAYS,
+     MSGNO(MsgShamanHoabnaYegelosDecideWar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     9, CONDITION_ALWAYS,
+     ACTOR_OLD_WOMAN_ON_THE_CONTIGO_WARS, CONDITION_ALWAYS,
      MSGNO(MsgShamanDoubtShamanSuperiority)},
-    {CUE_TALK, 10, CONDITION_ALWAYS, MSGNO(MsgShamanTownsChooseChampions)},
+    {CUE_TALK, ACTOR_BOY_ON_THE_CHAMPIONS, CONDITION_ALWAYS, MSGNO(MsgShamanTownsChooseChampions)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     10, CONDITION_ALWAYS,
+     ACTOR_BOY_ON_THE_CHAMPIONS, CONDITION_ALWAYS,
      MSGNO(MsgShamanGrandparentsUpsetByDefeat)},
-    {CUE_TALK, 11, CONDITION_ALWAYS, MSGNO(MsgShamanYegelosBraveJourney)},
+    {CUE_TALK,
+     ACTOR_GIRL_ON_THE_FINAL_BATTLE, CONDITION_ALWAYS,
+     MSGNO(MsgShamanYegelosBraveJourney)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     11, CONDITION_ALWAYS,
+     ACTOR_GIRL_ON_THE_FINAL_BATTLE, CONDITION_ALWAYS,
      MSGNO(MsgShamanGrandparentsTiredOfWarStories)},
     {CUE_TALK,
      ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
@@ -3974,18 +4104,20 @@ CUE ShamanVillageTentsCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
      MSGNO(MsgShamanHusbandWorriesAboutWeapons)},
-    {CUE_TALK, 13, CONDITION_ALWAYS, MSGNO(MsgShamanWarehouseOwnerFeelsResponsible)},
+    {CUE_TALK,
+     ACTOR_WAREHOUSE_OWNER, CONDITION_ALWAYS,
+     MSGNO(MsgShamanWarehouseOwnerFeelsResponsible)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     13, CONDITION_ALWAYS,
+     ACTOR_WAREHOUSE_OWNER, CONDITION_ALWAYS,
      MSGNO(MsgShamanWeaponsDidNotCauseLoss)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     FISH_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanRoastedRiverFish))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     201, CONDITION_ALWAYS,
+     BROTH_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanTraditionalBoneBroth))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     202, CONDITION_ALWAYS,
+     VEGETABLE_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanStrangeBoiledVegetables))},
     {CUE_TABLE_END},
 };
@@ -4014,3 +4146,4 @@ Uint32 EmotePopTiltedScript[] = {
     SC_WAIT(46),
     SC_RELEASE,
 };
+#undef DEFINE_SHAMAN_VILLAGE_TAKE_PATH

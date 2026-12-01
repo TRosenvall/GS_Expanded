@@ -1,7 +1,7 @@
 // SceneIdXian, the village of Xian.
 //
-// Its houses, shops and inn are lacquer_rooms_b.c. Master Feh's school is a room of the Fuchin
-// Temple overlay, fuchin_temple.c. That overlay is LacquerRoomsA, which
+// Its houses, shops and inn are the rooms of lacquer_rooms_b.c. Master Feh's school is a room of
+// the Fuchin Temple overlay (fuchin_temple.c), the scene LacquerRoomsA, which
 // XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL leads into.
 //
 // Xian is the village of silk and kung fu beyond Mogall Forest. The party comes in from the World
@@ -27,7 +27,9 @@
 // Isaac back to the pool.
 //
 // The kung fu student, a little girl by the bridge north of the mulberry orchard, shows her strike
-// on the post before her once, and Force on the post makes it jump on its own, to her surprise.
+// on the training tree before her once, and Force on the tree makes it jump on its own, to her
+// surprise. The tree is drawn with the log sprite (SPRITE_LOG_NORTH_SOUTH), shrunk and turned half
+// a turn (scInit); Mind Read on her reads "Breaking trees with my hand hurts me very much."
 //
 // The spilled water and the student's strike last until the party next enters a scene other than by
 // returning from a battle.
@@ -35,15 +37,12 @@
 // A jar by the mulberry orchard, at metatile (10, 22), holds a Lucky Medal.
 //
 // The village's doors and where they lead:
-// - Five doors lead into the houses, shops and inn (SceneIdLacquerRoomsB):
-//   the house at metatile (21, 20), the north and east houses on the water
-// carrier's street at metatiles (23, 13) and (26, 13), the inn at (25, 26)
-// and  the weapon and armor shop at (13, 11).
-// - The Sanctum's sliding door at metatiles (10, 13) and (11, 13) leads into
-// Xian  Sanctum.
+// - Five doors lead into the houses, shops and inn (SceneIdLacquerRoomsB): the house at metatile
+//   (21, 20), the north and east houses on the water carrier's street at metatiles (23, 13) and
+//   (26, 13), the inn at (25, 26) and the weapon and armor shop at (13, 11).
+// - The Sanctum's sliding door at metatiles (10, 13) and (11, 13) leads into Xian Sanctum.
 // - The door at metatile (24, 11) leads into Master Feh's school.
-// - The road south at metatiles (23, 32) and (24, 32) leads out to the World
-//   Map.
+// - The road south at metatiles (23, 32) and (24, 32) leads out to the World Map.
 //
 // Coming back from the school (XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL) or the Sanctum
 // (XIAN_FROM_SANCTUM_WEST) clears FLAG_SHOW_AREA_NAME, so the name is not shown again.
@@ -59,13 +58,13 @@
 #include "text/msg_ids.h"
 
 // The water carrier has spilled her water.
-#define FLAG_XIAN_WATER_SPILLED        FLAG_SCENE_TEMP_00
+#define FLAG_XIAN_WATER_SPILLED        FLAG_SCENE_TEMP(0x00)
 // Frost has frozen the spilled water into ice that can be stood on.
-#define FLAG_XIAN_SPILLED_WATER_FROZEN FLAG_SCENE_TEMP_01
+#define FLAG_XIAN_SPILLED_WATER_FROZEN FLAG_SCENE_TEMP(0x01)
 // The kung fu student has shown her strike on the tree.
-#define FLAG_XIAN_STRIKE_SHOWN         FLAG_SCENE_TEMP_02
+#define FLAG_XIAN_STRIKE_SHOWN         FLAG_SCENE_TEMP(0x02)
 // Force has made the kung fu student's tree jump once, which picks her second line.
-#define FLAG_XIAN_TREE_JUMPED          FLAG_SCENE_TEMP_03
+#define FLAG_XIAN_TREE_JUMPED          FLAG_SCENE_TEMP(0x03)
 
 Sint32                scInit(void);
 extern Sint32         XianWaterCarrierRoute[];
@@ -167,7 +166,7 @@ static void scXianMistJoins(void)
     fdDjinnJoinParty(ACTOR_MIST, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_MIST));
 }
 
-// Keeps the ice pillar drawn under Isaac while he stands on top of it.
+// Keeps the ice pillar drawn under Isaac while he stands on top of it, 32 pixels up or higher.
 static void scXianUpdateFrozenWaterLayer(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -181,7 +180,7 @@ static void scXianUpdateFrozenWaterLayer(void)
     }
 }
 
-// Spins the post as it jumps, under the student's strike or Force.
+// Spins the training tree as it jumps, under the student's strike or Force.
 static void scXianRotateTrainingTree(void)
 {
     ACTOR *tree       = fdActorGet(ACTOR_TRAINING_TREE);
@@ -214,20 +213,20 @@ static void scXianSpawnTrainingParticles(void)
     }
 }
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 
 // Stops the water carrier where she stands while `target` is within `distanceLimit` pixels of her
 // and no more than a sixteenth of a turn off her heading, or whenever `alwaysStop` is set, and sets
 // her walking on otherwise. Returns whether she is stopped.
 //
-// `paused` holds her still, and `timer` is 1 while this function holds her; paused with `timer` 0,
-// she stays put whatever the leader does.
+// `paused` holds her still, and `scriptParameter` is 1 while this function holds her; paused with
+// `scriptParameter` 0, she stays put whatever the leader does.
 static Sint32
 scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit, Sint32 alwaysStop)
 {
     Sint32 stopped = 0;
 
-    if (actor->paused == 1 && actor->timer == 0)
+    if (actor->paused == 1 && actor->scriptParameter == 0)
     {
         fdActorSelectAnimation(actor, ANIM_STAND);
         return 1;
@@ -246,21 +245,21 @@ scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit,
         {
             actor->paused = 1;
             fdActorSelectAnimation(actor, ANIM_STAND);
-            stopped      = 1;
-            actor->timer = stopped;
+            stopped                = 1;
+            actor->scriptParameter = stopped;
         }
         else
         {
             actor->paused = 0;
             fdActorSelectAnimation(actor, ANIM_WALK);
-            actor->timer = 0;
+            actor->scriptParameter = 0;
         }
     }
     else
     {
         actor->paused = 0;
         fdActorSelectAnimation(actor, ANIM_WALK);
-        actor->timer = 0;
+        actor->scriptParameter = 0;
     }
 
     return stopped;
@@ -382,8 +381,8 @@ static void scXianTalkToWaterCarrier(void)
             FieldStateWork->msg++;
             // "Do not speak to me. I might spill my water."
             fdScriptShowMessage(ACTOR_WOMAN_CARRYING_WATER, 0);
-            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->timer  = 0;
-            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->facing = savedFacing;
+            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->scriptParameter = 0;
+            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->facing          = savedFacing;
         }
         else
         {
@@ -527,7 +526,7 @@ static void scXianFreezeSpilledWater(void)
 }
 
 // Talking to the kung fu student by the bridge the first time, she cries "Hoo-whaaa... Hachaaa!",
-// Isaac steps back, and she leaps west in a blur of after-images and strikes the post, which jumps
+// Isaac steps back, and she leaps west in a blur of after-images and strikes the tree, which jumps
 // spinning into the air and drops back. "Heh heh heh..." After that she only boasts of her kung fu.
 static void scXianTalkToKungFuStudent(void)
 {
@@ -554,7 +553,7 @@ static void scXianTalkToKungFuStudent(void)
         fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
         fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
         SET_VECTOR(stepBackOffset, 0, 0, 0);
-        syFieldVectorAddPolarOffset(
+        scFieldVectorAddPolarOffset(
             -8, fdActorGet(ACTOR_PARTY_LEADER)->facing, (FIELD_POS *)stepBackOffset);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
         fdActorSetDestinationOffset(
@@ -616,8 +615,8 @@ static void scXianTalkToKungFuStudent(void)
                       0,
                       EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
                       0);
-        // Half a pixel a tick back east, and below as a rotation: half a turn, which stands the
-        // post upright again.
+        // Half a pixel a tick back east for this puff. Below, the same value is the tree's
+        // rotation: half a turn, standing it as scInit does.
         reboundVelocity = -toFIXED(1) / 2;
         fdEffectSpawn(toFIXED(144),
                       0,
@@ -696,8 +695,8 @@ static void scXianJumpOverSpilledWater(void)
         landingPos.x = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         landingPos.y = leader->y.fixed;
         landingPos.z = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-        syFieldVectorAddPolarOffset(32, FACING_NEAREST_CARDINAL(leader->facing), &landingPos);
-        if (syFieldActorCheckMovementCollision(leader, &landingPos) == 0)
+        scFieldVectorAddPolarOffset(32, FACING_NEAREST_CARDINAL(leader->facing), &landingPos);
+        if (scFieldActorCheckMovementCollision(leader, &landingPos) == 0)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -783,7 +782,7 @@ static void scXianOpenDoorAndLeave(void)
     fdScriptEnd();
 }
 
-// Force on the post the kung fu student strikes makes it jump into the air spinning and drop back,
+// Force on the tree the kung fu student strikes makes it jump into the air spinning and drop back,
 // and she cries "Wha-Wha-What happened? The tree jumped on its own!" Each time after that: "...It
 // jumped again... I am too tired..."
 static void scXianStrikeTrainingTreeWithForce(void)
@@ -900,7 +899,7 @@ Sint32 scInit(void)
     {
         fdActorSetPos(ACTOR_FEIZHI, 0, 0);
     }
-    // Set the three crates up as fdActorCreateConfigured sets up its actors: still, not solid,
+    // Set the three crates up as scPlaceHiddenActor sets up its actors: still, not solid,
     // never a target and hidden. XXX (no evidence): what the crates are for; nothing reads them
     // again.
     for (crateIndex = 0; crateIndex <= 2; crateIndex++)
@@ -992,7 +991,7 @@ Sint32 XianWaterCarrierRoute[] = {
     SC_END,
 };
 
-// The struck post jumps 32 pixels into the air and drops back.
+// The struck tree jumps 32 pixels into the air and drops back.
 Sint32 XianTrainingTreeJump[] = {
     SC_SET(SW_SNAP, 0),
     SC_SPEED(3),
@@ -1026,31 +1025,32 @@ Sint32 XianTrainingParticleScript[] = {
     SC_RELEASE,
 };
 
-// The doors' opening ticks, copied from map metatiles.
+// Each door opening: two steps, each a rectangle of the map's stored metatiles copied over the door
+// and held for 4 ticks (fdMapGridPlayMapEdit).
 Uint16 XianHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(64, 48, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 48, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(64, 48, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 48, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianNorthHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(69, 50, 2, 2, 4),
-    MAPGRID_ANIMATION_STEP(65, 50, 2, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(69, 50, 2, 2, 4),
+    MAP_EDIT_STEP_ROW(65, 50, 2, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianInnDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 46, 3, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 46, 3, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 46, 3, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 46, 3, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(67, 50, 4, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 50, 4, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(67, 50, 4, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 50, 4, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianSchoolDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 44, 3, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 44, 3, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 44, 3, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 44, 3, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE XianEntrances[] = {
@@ -1162,65 +1162,120 @@ ACTOR_PLACE XianActorPlacements[] = {
 };
 
 CUE XianCues[] = {
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_HOUSE, CONDITION_ALWAYS, SCRIPT_REF(scXianOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_HOUSE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scXianOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_LACQUER_ROOMS_B_EAST, CONDITION_ALWAYS, SCRIPT_REF(scXianOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_INN, CONDITION_ALWAYS, SCRIPT_REF(scXianOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS, SCRIPT_REF(scXianOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_SANCTUM, CONDITION_ALWAYS, SCRIPT_REF(scXianOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL, CONDITION_ALWAYS, SCRIPT_REF(scXianOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_HOUSE, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_HOUSE_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_LACQUER_ROOMS_B_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_INN, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_SANCTUM, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianOpenDoorAndLeave) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianOpenDoorAndLeave) },
     { CUE_EXIT, XIAN_TO_WORLD_MAP, CONDITION_ALWAYS, XIAN_TO_WORLD_MAP },
-    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_XIAN_WATER_STREET, FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianJumpOverSpilledWater) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_XIAN_WATER_STREET_NORTH, FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianJumpOverSpilledWater) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), XIAN_TO_HOUSE_NORTH, FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianJumpOverSpilledWater) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), XIAN_TO_LACQUER_ROOMS_B_EAST, FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianJumpOverSpilledWater) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianThisIsXianTravelersAreWelcome) },
-    { CUE_TALK, ACTOR_WOMAN_ON_YOUNG_WARRIORS, FLAG_XIAN_HEARD_HSU_TRAPPED, SCRIPT_REF(scXianAskAboutYoungWarriors) },
-    { CUE_TALK, ACTOR_MAN_ON_KINU, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianXianIsTheVillageOfKinu) },
-    { CUE_TALK, ACTOR_OLD_MAN_ON_MARTIAL_ARTS, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianMartialArtsAreVeryPopularIn) },
-    { CUE_TALK, ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianYouWarriorsShouldVisitMasterFehs) },
-    { CUE_TALK, ACTOR_BOY_ON_SILK_CLOTHES, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianMyClothesAreNotSilkSilk) },
-    { CUE_TALK, ACTOR_KUNG_FU_STUDENT, FLAG_XIAN_HEARD_HSU_TRAPPED, SCRIPT_REF(scXianTalkToKungFuStudent) },
-    { CUE_TALK, ACTOR_MUSCULAR_MAN_ON_DISASTERS, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianDisastersFromTheSkyManyMany) },
-    { CUE_TALK, ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianThisIsTheMulberryOrchardWhen) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_XIAN_WATER_STREET,
+      FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianJumpOverSpilledWater) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_XIAN_WATER_STREET_NORTH,
+      FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianJumpOverSpilledWater) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), XIAN_TO_HOUSE_NORTH, FLAG_XIAN_SPILLED_WATER_FROZEN,
+      SCRIPT_REF(scXianJumpOverSpilledWater) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), XIAN_TO_LACQUER_ROOMS_B_EAST,
+      FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianJumpOverSpilledWater) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianThisIsXianTravelersAreWelcome) },
+    { CUE_TALK, ACTOR_WOMAN_ON_YOUNG_WARRIORS, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      SCRIPT_REF(scXianAskAboutYoungWarriors) },
+    { CUE_TALK, ACTOR_MAN_ON_KINU, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianXianIsTheVillageOfKinu) },
+    { CUE_TALK, ACTOR_OLD_MAN_ON_MARTIAL_ARTS, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianMartialArtsAreVeryPopularIn) },
+    { CUE_TALK, ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianYouWarriorsShouldVisitMasterFehs) },
+    { CUE_TALK, ACTOR_BOY_ON_SILK_CLOTHES, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianMyClothesAreNotSilkSilk) },
+    { CUE_TALK, ACTOR_KUNG_FU_STUDENT, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      SCRIPT_REF(scXianTalkToKungFuStudent) },
+    { CUE_TALK, ACTOR_MUSCULAR_MAN_ON_DISASTERS, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianDisastersFromTheSkyManyMany) },
+    { CUE_TALK, ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianThisIsTheMulberryOrchardWhen) },
     { CUE_TALK, ACTOR_FEIZHI, FLAG_XIAN_HEARD_HSU_TRAPPED, SCRIPT_REF(scXianTalkToFeizhi) },
-    { CUE_TALK, ACTOR_WOMAN_CARRYING_WATER, CONDITION_ALWAYS, SCRIPT_REF(scXianTalkToWaterCarrier) },
-    { CUE_TALK, ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS, CONDITION_ALWAYS, MSGNO(MsgXianXianIsAPeacefulVillageBut) },
-    { CUE_TALK, ACTOR_WOMAN_ON_YOUNG_WARRIORS, CONDITION_ALWAYS, MSGNO(MsgXianThereWasARockslideOnSilk) },
+    { CUE_TALK, ACTOR_WOMAN_CARRYING_WATER, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianTalkToWaterCarrier) },
+    { CUE_TALK, ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS, CONDITION_ALWAYS,
+      MSGNO(MsgXianXianIsAPeacefulVillageBut) },
+    { CUE_TALK, ACTOR_WOMAN_ON_YOUNG_WARRIORS, CONDITION_ALWAYS,
+      MSGNO(MsgXianThereWasARockslideOnSilk) },
     { CUE_TALK, ACTOR_MAN_ON_KINU, CONDITION_ALWAYS, MSGNO(MsgXianIWentToHelpMoveBoulders) },
-    { CUE_TALK, ACTOR_OLD_MAN_ON_MARTIAL_ARTS, CONDITION_ALWAYS, MSGNO(MsgXianThePeopleWhoClearedTheRockslide) },
-    { CUE_TALK, ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL, CONDITION_ALWAYS, MSGNO(MsgXianHsuIsVeryGoodAtKung) },
-    { CUE_TALK, ACTOR_BOY_ON_SILK_CLOTHES, CONDITION_ALWAYS, MSGNO(MsgXianThePeopleOfXianLoveTheir) },
-    { CUE_TALK, ACTOR_KUNG_FU_STUDENT, CONDITION_ALWAYS, MSGNO(MsgXianAltinWasFloodedWithWaterBut) },
-    { CUE_TALK, ACTOR_MUSCULAR_MAN_ON_DISASTERS, CONDITION_ALWAYS, MSGNO(MsgXianWeClearedTheRocksFromSilk) },
-    { CUE_TALK, ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD, CONDITION_ALWAYS, MSGNO(MsgXianManyStrangeThingsHappenedAllAt) },
-    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_FROST, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SPILLED_WATER, FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianUpdatePuddlePriority) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SPILLED_WATER, FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianFreezeSpilledWater) },
-    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_FORCE_TARGET, CONDITION_ALWAYS, SCRIPT_REF(scXianStrikeTrainingTreeWithForce) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianTheseChildrenMustHaveComeTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_YOUNG_WARRIORS, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianYouYoungWarriorsLookStrongBut) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_KINU, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianIHopeManyPeopleComeTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_MARTIAL_ARTS, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianFightingWithKicksAndPunchesIs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianMasterFehsSchoolIsTrainingIt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_ON_SILK_CLOTHES, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianSilkIsShinyAndSmoothIt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KUNG_FU_STUDENT, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianBreakingTreesWithMyHandHurts) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MUSCULAR_MAN_ON_DISASTERS, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianMasterFehSaidYahAndThen) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianTheOrchardGivesTheVillageLife) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEIZHI, FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianGoingWestAloneIsVeryDangerous) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_CARRYING_WATER, CONDITION_ALWAYS, MSGNO(MsgXianIMustCarryWaterEveryDay) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS, CONDITION_ALWAYS, MSGNO(MsgXianHsuWasCaughtUnderABoulder) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_YOUNG_WARRIORS, CONDITION_ALWAYS, MSGNO(MsgXianTheRocksThereWereVeryHard) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_KINU, CONDITION_ALWAYS, MSGNO(MsgXianSomePeopleDidNotCarryRocks) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_MARTIAL_ARTS, CONDITION_ALWAYS, MSGNO(MsgXianSandIsTheColorOfThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL, CONDITION_ALWAYS, MSGNO(MsgXianHsuIsStrongHeadedHeWould) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_ON_SILK_CLOTHES, CONDITION_ALWAYS, MSGNO(MsgXianEveryoneStaysInXianTheyDo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KUNG_FU_STUDENT, CONDITION_ALWAYS, MSGNO(MsgXianThisWarriorSavedAltinVillageNo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MUSCULAR_MAN_ON_DISASTERS, CONDITION_ALWAYS, MSGNO(MsgXianItIsBadForXianIf) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD, CONDITION_ALWAYS, MSGNO(MsgXianIWasHappyToSeeGems) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEIZHI, CONDITION_ALWAYS, MSGNO(MsgXianWhereAreTheMerchantsNoOne) },
-    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_XIAN_JAR, FLAG_XIAN_LUCKY_MEDAL_JAR, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { CUE_TALK, ACTOR_OLD_MAN_ON_MARTIAL_ARTS, CONDITION_ALWAYS,
+      MSGNO(MsgXianThePeopleWhoClearedTheRockslide) },
+    { CUE_TALK, ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL, CONDITION_ALWAYS,
+      MSGNO(MsgXianHsuIsVeryGoodAtKung) },
+    { CUE_TALK, ACTOR_BOY_ON_SILK_CLOTHES, CONDITION_ALWAYS,
+      MSGNO(MsgXianThePeopleOfXianLoveTheir) },
+    { CUE_TALK, ACTOR_KUNG_FU_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgXianAltinWasFloodedWithWaterBut) },
+    { CUE_TALK, ACTOR_MUSCULAR_MAN_ON_DISASTERS, CONDITION_ALWAYS,
+      MSGNO(MsgXianWeClearedTheRocksFromSilk) },
+    { CUE_TALK, ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD, CONDITION_ALWAYS,
+      MSGNO(MsgXianManyStrangeThingsHappenedAllAt) },
+    { PSYNERGY_PHASE_ON_ACTOR(ABILITY_FROST, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SPILLED_WATER,
+      FLAG_XIAN_SPILLED_WATER_FROZEN, SCRIPT_REF(scXianUpdatePuddlePriority) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SPILLED_WATER, FLAG_XIAN_SPILLED_WATER_FROZEN,
+      SCRIPT_REF(scXianFreezeSpilledWater) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_FORCE_TARGET, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianStrikeTrainingTreeWithForce) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS,
+      FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianTheseChildrenMustHaveComeTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_YOUNG_WARRIORS,
+      FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianYouYoungWarriorsLookStrongBut) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_KINU, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianIHopeManyPeopleComeTo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_MARTIAL_ARTS,
+      FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianFightingWithKicksAndPunchesIs) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL,
+      FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianMasterFehsSchoolIsTrainingIt) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_ON_SILK_CLOTHES, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianSilkIsShinyAndSmoothIt) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KUNG_FU_STUDENT, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianBreakingTreesWithMyHandHurts) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MUSCULAR_MAN_ON_DISASTERS,
+      FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianMasterFehSaidYahAndThen) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD,
+      FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianTheOrchardGivesTheVillageLife) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEIZHI, FLAG_XIAN_HEARD_HSU_TRAPPED,
+      MSGNO(MsgXianGoingWestAloneIsVeryDangerous) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_CARRYING_WATER, CONDITION_ALWAYS,
+      MSGNO(MsgXianIMustCarryWaterEveryDay) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_WELCOMING_TRAVELERS, CONDITION_ALWAYS,
+      MSGNO(MsgXianHsuWasCaughtUnderABoulder) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_YOUNG_WARRIORS, CONDITION_ALWAYS,
+      MSGNO(MsgXianTheRocksThereWereVeryHard) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_ON_KINU, CONDITION_ALWAYS,
+      MSGNO(MsgXianSomePeopleDidNotCarryRocks) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_MARTIAL_ARTS, CONDITION_ALWAYS,
+      MSGNO(MsgXianSandIsTheColorOfThe) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ON_FEHS_SCHOOL, CONDITION_ALWAYS,
+      MSGNO(MsgXianHsuIsStrongHeadedHeWould) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BOY_ON_SILK_CLOTHES, CONDITION_ALWAYS,
+      MSGNO(MsgXianEveryoneStaysInXianTheyDo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_KUNG_FU_STUDENT, CONDITION_ALWAYS,
+      MSGNO(MsgXianThisWarriorSavedAltinVillageNo) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MUSCULAR_MAN_ON_DISASTERS, CONDITION_ALWAYS,
+      MSGNO(MsgXianItIsBadForXianIf) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_IN_THE_MULBERRY_ORCHARD, CONDITION_ALWAYS,
+      MSGNO(MsgXianIWasHappyToSeeGems) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_FEIZHI, CONDITION_ALWAYS,
+      MSGNO(MsgXianWhereAreTheMerchantsNoOne) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_XIAN_JAR, FLAG_XIAN_LUCKY_MEDAL_JAR,
+      FIND_ITEM(ITEM_LUCKY_MEDAL) },
     { CUE_TALK, ACTOR_MIST, CONDITION_ALWAYS, SCRIPT_REF(scXianMistJoins) },
-    { CUE_RAISED, RAISED_CARRIER_BLOCKED, CONDITION_ALWAYS, SCRIPT_REF(scXianWaterCarrierStartsRoundAgain) },
+    { CUE_RAISED, RAISED_CARRIER_BLOCKED, CONDITION_ALWAYS,
+      SCRIPT_REF(scXianWaterCarrierStartsRoundAgain) },
     { CUE_TABLE_END },
 };
 // clang-format on

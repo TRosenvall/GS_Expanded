@@ -15,7 +15,8 @@
 // there as heroes, Susa runs out after it to thank it and tells it the legend of the Cloud Brand
 // (scIzumoStopThePartyToThankThem).
 
-#include "scene/script_layer.h"
+#include "field/field_engine.h"
+#include "field/script_inline.h"
 #include "field/emote.h"
 #include "sounds.h"
 #include "field/field_script.h"
@@ -29,9 +30,9 @@
 // Set once the stone circle's guard has seen the stone back in its place.
 #define FLAG_GUARD_SAW_STONE_MOVED 0x924
 // Set while the out-of-line stone stands back in the ring, for this visit.
-#define FLAG_STONE_IN_PLACE        FLAG_SCENE_TEMP_50
+#define FLAG_STONE_IN_PLACE        FLAG_SCENE_TEMP(0x50)
 // Set while Reveal is showing.
-#define FLAG_REVEALING             FLAG_AREA_TEMP_01
+#define FLAG_REVEALING             FLAG_AREA_TEMP(0x01)
 
 // The village's map metatiles that answer Cyclone: the weeds over the two Antidotes and the Lucky
 // Medal, and the rest of each patch.
@@ -71,9 +72,9 @@ enum
     ACTOR_DANCER_B,
     ACTOR_DANCER_C,
     ACTOR_DRUMMER,
+    ACTOR_DANCER_D,
     ACTOR_DANCER_E,
     ACTOR_DANCER_F,
-    ACTOR_DANCER_G,
     ACTOR_SUSA
 };
 
@@ -90,7 +91,7 @@ enum
 // nothing in the field engine's C tests its 0x02 bit.
 #define STEERING_KEEP_FACING            2
 // Set while Susa, his thanks refused, waits in the doorway of his house.
-#define FLAG_SUSA_WAITS                 FLAG_AREA_TEMP_02
+#define FLAG_SUSA_WAITS                 FLAG_AREA_TEMP(0x02)
 // Set as Susa stops the party outside his house to thank it.
 #define FLAG_STOPPED_TO_THANK_THE_PARTY 0x929
 // Set once Susa has told the party the legend of the Cloud Brand.
@@ -144,16 +145,21 @@ extern Uint8       MsgFelixWait[];
 extern Uint8       MsgThisTokenIsn[];
 extern Uint8       MsgTheMisalignedStone[];
 
-void               syFieldScriptWait(Sint32 ticks);
-// The ROM's callers here are compiled against this form, all signed, though the definition takes
-// the destination and the size unsigned.
-void               fdMapGridCopyMetatileTilesIndicesRect(
-                  Sint32 a, Sint32 b, Sint32 c, Sint32 d, Sint32 e, Sint32 f);
 // Leaves Izumo by one of its exits, as fdScriptSetExitRequest does.
-void scIzumoSetExitRequest(Sint32 value);
-void scIzumoRotateWaterColors(void);
-void scIzumoStopThePartyToThankThem(void);
-void scIzumoTellTheCloudBrandLegend(void);
+void               scIzumoSetExitRequest(Sint32 value);
+void               scIzumoRotateWaterColors(void);
+void               scIzumoStopThePartyToThankThem(void);
+void               scIzumoTellTheCloudBrandLegend(void);
+
+// The ring's centre, the 3 by 3 metatiles from (22, 8) round the centre metatile, redrawn from one
+// of the map's spare copies: as Reveal shows it with the stone in place, the way down open; as
+// Reveal shows it with the stone out of line, the way closed; and as it lies once Reveal fades.
+#define scIzumoDrawCircleCenter(srcX, srcY)                                                        \
+    (fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, 22, 8, 3, 3),                               \
+     Call6((void (*)())fdMapCopyMetatileAttributeRect, srcX, srcY, 3, 3, 22, 8))
+#define scIzumoOpenTheWayDown()  scIzumoDrawCircleCenter(36, 12)
+#define scIzumoCloseTheWayDown() scIzumoDrawCircleCenter(36, 8)
+#define scIzumoHideTheWayDown()  scIzumoDrawCircleCenter(40, 8)
 
 // Move (or a push) takes hold of the stone out of line in the ring of giant stones, on the west
 // side of the ring at metatile (19, 9).
@@ -178,44 +184,42 @@ void scIzumoFinishMovingStone(void)
     sySoundPlay(SE_WATER);
     if (x == STONE_IN_PLACE_METATILE_X && z == STONE_METATILE_Z)
     {
-        if (syFlagIsSet(FLAG_REVEALING))
+        if (fdFlagIsSet(FLAG_REVEALING))
         {
-            fdMapGridCopyMetatileTilesIndicesRect(36, 12, 22, 8, 3, 3);
-            Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 12, 3, 3, 22, 8);
+            scIzumoOpenTheWayDown();
         }
-        if (!syFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
+        if (!fdFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdCameraFollowActor(ACTOR_STONE_CIRCLE_GUARD, 1);
             fdCameraWaitForArrival();
             fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-            syFieldScriptWait(60);
+            scFieldScriptWait(60);
             fdActorFaceDirectionById(ACTOR_STONE_CIRCLE_GUARD, FACING_WEST, 0);
-            syFieldScriptWait(60);
+            scFieldScriptWait(60);
             fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            syFieldScriptWait(60);
+            scFieldScriptWait(60);
             fdScriptSetMessageId(MsgTheMisalignedStone);
             // "The misaligned stone! It's back in its original position! How did..."
             fdScriptShowMessageAndWait(ACTOR_STONE_CIRCLE_GUARD, 0);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             // "Hmmm... Either Susa or Kushinada must have moved it when I wasn't..."
             fdScriptShowMessageAndWait(ACTOR_STONE_CIRCLE_GUARD, 0);
             fdActorFaceDirectionById(ACTOR_STONE_CIRCLE_GUARD, FACING_SOUTH, 0);
             fdScriptEnd();
-            syFlagSet(FLAG_GUARD_SAW_STONE_MOVED);
+            fdFlagSet(FLAG_GUARD_SAW_STONE_MOVED);
         }
-        syFlagSet(FLAG_STONE_IN_PLACE);
+        fdFlagSet(FLAG_STONE_IN_PLACE);
     }
     else if (x == STONE_MISALIGNED_METATILE_X && z == STONE_METATILE_Z)
     {
-        syFlagClear(FLAG_STONE_IN_PLACE);
-        if (syFlagIsSet(FLAG_REVEALING))
+        fdFlagClear(FLAG_STONE_IN_PLACE);
+        if (fdFlagIsSet(FLAG_REVEALING))
         {
-            fdMapGridCopyMetatileTilesIndicesRect(36, 8, 22, 8, 3, 3);
-            Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 8, 3, 3, 22, 8);
+            scIzumoCloseTheWayDown();
         }
     }
 }
@@ -247,7 +251,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Felix.
 void scIzumoScatterSoutheastWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
 }
 
 // Cyclone cast standing on metatile (28, 36) in the south-east weeds scatters them and, until it is
@@ -257,7 +261,7 @@ void scIzumoScatterWeedsOverFirstAntidote(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
     if (!syGameFlagGet(FLAG_IZUMO_FIRST_ANTIDOTE))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
@@ -286,7 +290,7 @@ void scIzumoScatterWeedsOverSecondAntidote(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
     if (!syGameFlagGet(FLAG_IZUMO_SECOND_ANTIDOTE))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
@@ -316,14 +320,14 @@ void scIzumoScatterWeedsOverSecondAntidote(void)
 // metatiles of Felix.
 void scIzumoScatterWeedsByTheShop(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(44, 5, 8, 5, 7, 32, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(44, 5, 8, 5, 7, 32, 0);
 }
 
 // Cyclone cast in the weeds on the bank where the river turns west, north-east of the inn
 // (metatiles (16, 24), (17, 24) and (19, 23)), scatters those within two metatiles of Felix.
 void scIzumoScatterRiverbankWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(55, 0, 4, 2, 16, 23, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(55, 0, 4, 2, 16, 23, 0);
 }
 
 // Cyclone cast in the weeds along the edge of the raised ground north of the inn scatters those
@@ -331,7 +335,7 @@ void scIzumoScatterRiverbankWeeds(void)
 // from, (9, 20) to (14, 21), lie two rows south of where the weeds show on screen.
 void scIzumoScatterLedgeWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
 }
 
 // Cyclone cast standing on metatile (10, 20), in the weeds on the raised ground north of the inn,
@@ -341,7 +345,7 @@ void scIzumoScatterWeedsOverLuckyMedal(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
     if (!syGameFlagGet(FLAG_IZUMO_LUCKY_MEDAL))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
@@ -367,14 +371,14 @@ void scIzumoScatterWeedsOverLuckyMedal(void)
 // (metatiles (24, 18) to (28, 21)), scatters those within two metatiles of Felix.
 void scIzumoScatterWeedsByTheSanctum(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(49, 0, 5, 4, 24, 16, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(49, 0, 5, 4, 24, 16, 0);
 }
 
 // Cyclone cast in the weeds just west of the ring of giant stones (metatiles (16, 11) and (20, 11))
 // scatters those within two metatiles of Felix.
 void scIzumoScatterStoneCircleWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(36, 0, 5, 3, 16, 9, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(36, 0, 5, 3, 16, 9, 0);
 }
 
 // Felix climbs the ladder of one of the village's houses on stilts to its door and goes in: the
@@ -411,7 +415,7 @@ void scIzumoTalkToStoneCircleGuard(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
+    if (fdFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
     {
         fdScriptSetMessageId(MsgCanYouImagine);
         // "Can you imagine what it must be like to have the power to move..."
@@ -425,12 +429,12 @@ void scIzumoTalkToStoneCircleGuard(Sint32 actor)
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdScriptSetMessageId(msg + 1);
         }
         else
         {
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdScriptSetMessageId(msg + 2);
         }
         fdScriptShowMessageAndWait(actor, 0);
@@ -444,7 +448,7 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
+    if (fdFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
     {
         fdScriptSetMessageId(MsgButItS);
         // "But it's a festival! Why do I have to keep guarding the stone circle?"
@@ -458,12 +462,12 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdScriptSetMessageId(msg + 1);
         }
         else
         {
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdScriptSetMessageId(msg + 2);
         }
         fdScriptShowMessageAndWait(actor, 0);
@@ -485,12 +489,12 @@ void scIzumoTellOfUzumesFamily(Sint32 actor)
     fdMessageShowAtActor(actor, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessageAndWait(actor, 0);
@@ -540,19 +544,19 @@ void scIzumoStopThePartyToThankThem(void)
     fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     // "Felix, wait!"
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorShowEmoteById(
         MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     Call3((void (*)())fdActorSetHorizontalPosWithTerrain, ACTOR_SUSA, toFIXED(200), toFIXED(216));
     fdActorWalkToById(ACTOR_SUSA, 200, 248);
     fdActorWaitForMoveById(ACTOR_SUSA);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "It troubled me to let you leave like this..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceActorById(MainRoutineStateWork.leaderActorId, ACTOR_SUSA, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I owe you much for your help, but I didn't have any way to thank you..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
@@ -560,17 +564,17 @@ void scIzumoStopThePartyToThankThem(void)
     // "And then I thought of something."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "You're a warrior, and warriors need weapons. Wouldn't you agree?"
     fdMessageShowAtActor(ACTOR_SUSA, 0);
     if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 1)
     {
-        syFieldScriptWait(90);
+        scFieldScriptWait(90);
         Call3((void (*)())fdActorSetSpeedParams, ACTOR_SUSA, toFIXED(2) / 5, toFIXED(1) / 5);
         fdActorWalkToById(ACTOR_SUSA, 200, 216);
         fdActorWaitForMoveById(ACTOR_SUSA);
         fdCameraMoveToActorById(ACTOR_SUSA, 1);
-        syFieldScriptWait(60);
+        scFieldScriptWait(60);
         Call3((void (*)())fdActorFaceDirectionById, ACTOR_SUSA, FACING_SOUTH, 0);
         fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "Are you sure about that? I was only hoping to show you my appreciation."
@@ -595,35 +599,35 @@ void scIzumoTellTheCloudBrandLegend(void)
     // "This token isn't something I possess. It's a legend, one that might..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceDirectionById(ACTOR_SUSA, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Long ago, the Great Serpent of Mikage would sleep with its body..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceActorById(ACTOR_SUSA, MainRoutineStateWork.leaderActorId, 0);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Where its tail fell, the Cloud Brand lay hidden. That's the legend..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorStartRepeatedMotion(ACTOR_SUSA, 1);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "The serpent was once the sword's protector, but it lost the sword..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Anyway, maybe you want to go check out the dragon again... I left..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Well, I've said what I came to say. I'm going back to Kushinada."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceActorById(ACTOR_SUSA, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "I hope you are successful in your quest."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetSpeedParams(ACTOR_SUSA, toFIXED(1) / 5, toFIXED(1) / 10);
     fdActorGetById(ACTOR_SUSA)->motionFlags = 0;
     fdActorSetSpritePriority(ACTOR_SUSA, 3);
@@ -636,7 +640,8 @@ void scIzumoTellTheCloudBrandLegend(void)
 
 // Talking to Susa in his doorway, or reading his mind: he offers his token of gratitude again
 // ("Would you be willing to accept a token of my gratitude?"), and yes brings the legend of the
-// Cloud Brand. Once it is told he says the legend calls it a powerful weapon for fighting dragons.
+// Cloud Brand. Once it is told he is out of reach, so his line that the legend calls it a powerful
+// weapon for fighting dragons is never shown.
 void scIzumoOfferATokenOfGratitude(void)
 {
     if (!syGameFlagGet(FLAG_TOKEN_OFFERED))
@@ -662,8 +667,10 @@ void scIzumoOfferATokenOfGratitude(void)
     }
     else
     {
-        // XXX: the message is passed where the speaker goes; recording a talk with Susa once
-        // FLAG_TOKEN_OFFERED is set would show what the player sees.
+        // The message is passed where the speaker goes, but nothing reaches here in play: once
+        // FLAG_TOKEN_OFFERED is set Susa stands out of reach in the map's corner, (8, 8) and 48
+        // pixels up. Started directly, the window opens at no actor and shows whatever message
+        // is current ("(No saved data)").
         fdScriptShowMessageAndWait((Sint32)MsgTheLegendSays, 0);
     }
 }
@@ -684,9 +691,9 @@ Sint32 scInit(void)
         fdActorSetAnimationById(ACTOR_DANCER_B, ANIM_DANCE);
         fdActorSetAnimationById(ACTOR_DANCER_C, ANIM_DANCE);
         fdActorSetAnimationById(ACTOR_DRUMMER, ANIM_OLD_MAN_DRUM);
+        fdActorSetAnimationById(ACTOR_DANCER_D, ANIM_OLD_MAN_DANCE);
         fdActorSetAnimationById(ACTOR_DANCER_E, ANIM_OLD_MAN_DANCE);
-        fdActorSetAnimationById(ACTOR_DANCER_F, ANIM_OLD_MAN_DANCE);
-        fdActorSetAnimationById(ACTOR_DANCER_G, ANIM_DANCE);
+        fdActorSetAnimationById(ACTOR_DANCER_F, ANIM_DANCE);
         if (MainRoutineStateWork.entrance == IZUMO_FROM_IZUMO_ROOMS_NORTH
             && syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
             && !syGameFlagGet(FLAG_STOPPED_TO_THANK_THE_PARTY)
@@ -729,16 +736,14 @@ void scIzumoRevealTheStoneCircle(void)
     syGameFlagSet(FLAG_REVEALING);
     if (syGameFlagGet(FLAG_STONE_IN_PLACE))
     {
-        fdMapGridCopyMetatileTilesIndicesRect(36, 12, 22, 8, 3, 3);
-        Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 12, 3, 3, 22, 8);
+        scIzumoOpenTheWayDown();
         if (x == CIRCLE_CENTER_METATILE_X && z == CIRCLE_CENTER_METATILE_Z)
             fdActorSetHorizontalPosWithTerrain(
                 MainRoutineStateWork.leaderActorId, toFIXED(376), toFIXED(136));
     }
     else
     {
-        fdMapGridCopyMetatileTilesIndicesRect(36, 8, 22, 8, 3, 3);
-        Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 8, 3, 3, 22, 8);
+        scIzumoCloseTheWayDown();
     }
 }
 
@@ -746,8 +751,7 @@ void scIzumoRevealTheStoneCircle(void)
 void scIzumoHideTheStoneCircle(void)
 {
     syGameFlagClear(FLAG_REVEALING);
-    fdMapGridCopyMetatileTilesIndicesRect(40, 8, 22, 8, 3, 3);
-    Call6((void (*)())fdMapCopyMetatileAttributeRect, 40, 8, 3, 3, 22, 8);
+    scIzumoHideTheWayDown();
 }
 
 // Felix, facing north, backs into the opening in the ring's centre and climbs down it as down a
@@ -757,7 +761,7 @@ void scIzumoDescendIntoTheRuins(void)
     Sint32 value = FieldStateWork->stepCue;
 
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorGetById(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetDestinationOffsetById(ACTOR_FELIX, 0, 4);
     fdActorWaitForMoveById(ACTOR_FELIX);
@@ -768,7 +772,7 @@ void scIzumoDescendIntoTheRuins(void)
     fdActorSetDestinationOffsetById(ACTOR_FELIX, 0, 16);
     fdActorWaitForMoveById(ACTOR_FELIX);
     fdActorSetAnimationById(ACTOR_FELIX, ANIM_LEADER_CLIMB_DOWN_FROM_TOP);
-    syFieldScriptWait(14);
+    scFieldScriptWait(14);
     scIzumoSetExitRequest(value);
 }
 
@@ -778,7 +782,7 @@ void scIzumoEnterTheRuinsFromTheLeft(void)
 {
     Call3((void (*)())fdActorWalkByAndWaitById, ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWaitById(ACTOR_FELIX, 16, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scIzumoDescendIntoTheRuins();
 }
 
@@ -788,7 +792,7 @@ void scIzumoEnterTheRuinsFromTheRight(void)
 {
     Call3((void (*)())fdActorWalkByAndWaitById, ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWaitById(ACTOR_FELIX, -16, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scIzumoDescendIntoTheRuins();
 }
 
@@ -797,7 +801,7 @@ void scIzumoEnterTheRuinsFromTheRight(void)
 void scIzumoEnterTheRuins(void)
 {
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scIzumoDescendIntoTheRuins();
 }
 
@@ -1009,60 +1013,102 @@ Uint32 SceneExits[] = {
                       IZUMO_ROOMS_FROM_IZUMO_NORTHEAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(IZUMO_TO_IZUMO_ROOMS_NORTH, IzumoRooms,
                       IZUMO_ROOMS_FROM_IZUMO_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(IZUMO_TO_IZUMO_RUINS_FIRST_ROOM, IzumoRuinsFirstRoom,
-                      IZUMO_RUINS_FIRST_ROOM_FROM_IZUMO, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(IZUMO_TO_IZUMO_RUINS_UPPER, IzumoRuinsUpper,
+                      IZUMO_RUINS_UPPER_FROM_IZUMO, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
 ACTOR_PLACE IzumoActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 120, 0, 488, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 488, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_MAN_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 568, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 248, 0, 464, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 344, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_WOMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 424, 0, 600, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_BOY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 488, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_GIRL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 360, 0, 392, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 472, 0, 117, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 155, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 155, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        360, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        360, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        424, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+        120, 0, 488, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        280, 0, 488, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_MAN_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        200, 0, 568, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+        248, 0, 464, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        376, 0, 344, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_WOMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+        424, 0, 600, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_BOY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 488, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_GIRL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+        360, 0, 392, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        472, 0, 117, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        104, 0, 155, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        72, 0, 155, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on
 
 // clang-format off
 ACTOR_PLACE IzumoActorPlacementsOnceTheSerpentIsSlain[] = {
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 120, 0, 488, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 552, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_MAN_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 568, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 472, 0, 456, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 344, FACING_SOUTH, TALK_FACING_PARTY, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_WOMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 424, 0, 568, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_BOY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 488, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_GIRL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR, 360, 0, 392, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 472, 0, 117, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 155, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 155, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, (Sint32)IzumoFirstDanceScript, 256, 0, 424, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, (Sint32)IzumoSecondDanceScript, 264, 0, 504, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, (Sint32)IzumoThirdDanceScript, 360, 0, 456, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 472, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, (Sint32)IzumoFourthDanceScript, 232, 0, 456, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, (Sint32)IzumoFifthDanceScript, 328, 0, 504, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_WOMAN, CONDITION_ALWAYS, (Sint32)IzumoSixthDanceScript, 336, 0, 424, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_SUSA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 8, 0, 8, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        360, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        360, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        424, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+        120, 0, 488, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        136, 0, 552, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_MAN_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        200, 0, 568, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+        472, 0, 456, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        376, 0, 344, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_WOMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+        424, 0, 568, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_BOY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        392, 0, 488, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_GIRL, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
+        360, 0, 392, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        472, 0, 117, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        104, 0, 155, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        72, 0, 155, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, (Sint32)IzumoFirstDanceScript,
+        256, 0, 424, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, (Sint32)IzumoSecondDanceScript,
+        264, 0, 504, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, (Sint32)IzumoThirdDanceScript,
+        360, 0, 456, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        280, 0, 472, FACING_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, (Sint32)IzumoFourthDanceScript,
+        232, 0, 456, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_MAN, CONDITION_ALWAYS, (Sint32)IzumoFifthDanceScript,
+        328, 0, 504, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_IZUMO_OLD_WOMAN, CONDITION_ALWAYS, (Sint32)IzumoSixthDanceScript,
+        336, 0, 424, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
+    ACTOR_PLACEMENT(SPRITE_SUSA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        8, 0, 8, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on
@@ -1091,13 +1137,13 @@ CUE IzumoCues[] = {
      IZUMO_TO_IZUMO_ROOMS_NORTH, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
-     IZUMO_TO_IZUMO_RUINS_FIRST_ROOM, CONDITION_ALWAYS,
+     IZUMO_TO_IZUMO_RUINS_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoEnterTheRuins)},
     {STEP_CUE_WALKING_INTO(FACING_WEST),
-     IZUMO_TO_IZUMO_RUINS_FIRST_ROOM, CONDITION_ALWAYS,
+     IZUMO_TO_IZUMO_RUINS_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoEnterTheRuinsFromTheRight)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
-     IZUMO_TO_IZUMO_RUINS_FIRST_ROOM, CONDITION_ALWAYS,
+     IZUMO_TO_IZUMO_RUINS_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoEnterTheRuinsFromTheLeft)},
     {CUE_TALK, ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MSGNO(MsgWeVeHad)},
     {CUE_TALK, ACTOR_OKUNI, CONDITION_ALWAYS, MSGNO(MsgMyNameS)},
@@ -1207,13 +1253,13 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
      IZUMO_TO_IZUMO_ROOMS_NORTH, FLAG_SUSA_WAITS,
      SCRIPT_REF(scIzumoEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
-     IZUMO_TO_IZUMO_RUINS_FIRST_ROOM, CONDITION_ALWAYS,
+     IZUMO_TO_IZUMO_RUINS_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoEnterTheRuins)},
     {STEP_CUE_WALKING_INTO(FACING_WEST),
-     IZUMO_TO_IZUMO_RUINS_FIRST_ROOM, CONDITION_ALWAYS,
+     IZUMO_TO_IZUMO_RUINS_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoEnterTheRuinsFromTheRight)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
-     IZUMO_TO_IZUMO_RUINS_FIRST_ROOM, CONDITION_ALWAYS,
+     IZUMO_TO_IZUMO_RUINS_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoEnterTheRuinsFromTheLeft)},
     {CUE_TALK, ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS, MSGNO(MsgThoseScreamsFrom)},
     {CUE_TALK, ACTOR_OKUNI, CONDITION_ALWAYS, MSGNO(MsgWeRePlanning)},
@@ -1232,9 +1278,9 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {CUE_TALK, ACTOR_DANCER_B, CONDITION_ALWAYS, MSGNO(MsgDancingLikeThis)},
     {CUE_TALK, ACTOR_DANCER_C, CONDITION_ALWAYS, MSGNO(MsgEveryoneSaysThat)},
     {CUE_TALK, ACTOR_DRUMMER, CONDITION_ALWAYS, MSGNO(MsgWeMayNever)},
-    {CUE_TALK, ACTOR_DANCER_E, CONDITION_ALWAYS, MSGNO(MsgOurIslandIs)},
-    {CUE_TALK, ACTOR_DANCER_F, CONDITION_ALWAYS, MSGNO(MsgTheSerpentTaught)},
-    {CUE_TALK, ACTOR_DANCER_G, CONDITION_ALWAYS, SCRIPT_REF(scIzumoTellOfUzumesFamily)},
+    {CUE_TALK, ACTOR_DANCER_D, CONDITION_ALWAYS, MSGNO(MsgOurIslandIs)},
+    {CUE_TALK, ACTOR_DANCER_E, CONDITION_ALWAYS, MSGNO(MsgTheSerpentTaught)},
+    {CUE_TALK, ACTOR_DANCER_F, CONDITION_ALWAYS, SCRIPT_REF(scIzumoTellOfUzumesFamily)},
     {CUE_TALK, ACTOR_SUSA, CONDITION_ALWAYS, SCRIPT_REF(scIzumoOfferATokenOfGratitude)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS,
@@ -1272,12 +1318,12 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_C, CONDITION_ALWAYS, MSGNO(MsgSusaSaidThe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DRUMMER, CONDITION_ALWAYS, MSGNO(MsgWeNeedTo)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_DANCER_E, CONDITION_ALWAYS,
+     ACTOR_DANCER_D, CONDITION_ALWAYS,
      MSGNO(MsgDancingIsGood)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_DANCER_F, CONDITION_ALWAYS,
+     ACTOR_DANCER_E, CONDITION_ALWAYS,
      MSGNO(MsgThatSusaUsed)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_G, CONDITION_ALWAYS, MSGNO(MsgAsLongAsWe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_F, CONDITION_ALWAYS, MSGNO(MsgAsLongAsWe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_SUSA | CUE_SUBJECT_OWN_EFFECT,
      CONDITION_ALWAYS, SCRIPT_REF(scIzumoOfferATokenOfGratitude)},

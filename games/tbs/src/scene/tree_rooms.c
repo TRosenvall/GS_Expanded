@@ -13,19 +13,19 @@
 // first time he lands on a leaf it tears. The next time it breaks, and he falls through into the
 // room below, straight under the leaf (scTreeRoomsStepOnLeaf). Four leaves are torn from the start.
 //
-// - The second floor's web holds nine leaves, and its west and east doors
-//   lead out onto the branches. Its leaves drop Isaac into the entrance
-// room.
-// - The third floor, entered from the branches by its south or east door, has
-//   a leaf on a web either side of the Healing Ring's chest, a Psynergy
-// Stone by its north wall and a vine up to the fourth floor. Its leaves drop him to the second
-// floor. A third web, in the south-west, has only a small
-//       spider on it.
-// - The fourth floor is bare, with a hole in the middle of its floor, the top
-//   of the vine from the third floor, a west door and a south door.
-// - The fifth floor, the highest, is one great web of ten leaves beside the
-//   Nut's chest, entered by its west or east door. Its leaves drop him to
-// the fourth floor.
+// The second floor's web holds nine leaves, and its west and east doors lead out onto the
+// branches. Its leaves drop Isaac into the entrance room.
+//
+// The third floor, entered from the branches by its south or east door, has a leaf on a web either
+// side of the Healing Ring's chest, a Psynergy Stone by its north wall and a vine up to the fourth
+// floor. Its leaves drop him to the second floor. A third web, in the south-west, has only a small
+// spider on it.
+//
+// The fourth floor is bare, with a hole in the middle of its floor, the top of the vine from the
+// third floor, a west door and a south door.
+//
+// The fifth floor, the highest, is one great web of ten leaves beside the Nut's chest, entered by
+// its west or east door. Its leaves drop him to the fourth floor.
 //
 // The leaf in the middle of the fifth floor's web is the way to Tret. It drops Isaac through the
 // holes in the fourth, third and second floors and the entrance room, in turn, into Tret's room
@@ -52,7 +52,7 @@
 #include "macros.h"
 #include "debug/debug.h"
 #include "field/script_inline.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "field/speaker.h"
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
@@ -87,7 +87,7 @@ extern CUE               TreeRoomsCues[];
 extern Sint32            TreeRoomsTintIndex;
 
 // Tret's face in the north wall of his room (SPRITE_TRET), the first actor placed after the party,
-// and a second Tret actor (SPRITE_TRET_RAISED) placed at the same spot.
+// and a second Tret actor (SPRITE_TRET_GENTLE) placed at the same spot.
 //
 // Both speak Tret's lines. The face scorns the party before the battle; the second roars before it
 // and speaks every line after it.
@@ -118,12 +118,14 @@ typedef enum TREE_ROOMS_METATILE_BEHAVIOR
 
 // How long Isaac spins as he drops through a broken leaf.
 #define LEAF_FALL_SPIN_TICKS         30
+// A spark Tret sends out spirals away from his face for 80 ticks, shrinking over the first 40.
 #define SWIRL_SPARK_LAST_TICK        79
 #define SWIRL_SPARK_SHRINK_LAST_TICK 39
 // The light's slow swell inside Tret (scTretPaletteUpdateMapTint) covers background palettes 1 to 4
 // but palette 4's last colour.
 #define TRET_TINT_COLOR_COUNT        (4 * PALETTE_COLORS - 1)
 #define TRET_TINT_CHANNEL_MAX        31
+// The red step that ends TreeRoomsTintSteps, where the swell starts over.
 #define TRET_TINT_END                99
 
 // The fall from the fifth floor's centre leaf goes down a floor at a time through entrances ten
@@ -142,14 +144,16 @@ typedef enum TREE_ROOMS_FACE_CHANGE
     TRET_FACE_CHANGE_OPEN_EYES           = 1,
     TRET_FACE_CHANGE_LOOK_LEFT           = 2,
     TRET_FACE_CHANGE_LOOK_RIGHT          = 3,
-    TRET_FACE_CHANGE_BLINK               = 4, // twice
+    // Twice.
+    TRET_FACE_CHANGE_BLINK               = 4,
     TRET_FACE_CHANGE_HALF_CLOSE_EYES     = 5,
     TRET_FACE_CHANGE_WRATHFUL_CLOSE_EYES = 7,
     TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES  = 8,
     TRET_FACE_CHANGE_WRATHFUL_LOOK_RIGHT = 9,
     TRET_FACE_CHANGE_WRATHFUL_LOOK_LEFT  = 10,
-    TRET_FACE_CHANGE_WRATHFUL_BLINK      = 11, // twice
-    // as TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES
+    // Twice.
+    TRET_FACE_CHANGE_WRATHFUL_BLINK      = 11,
+    // As TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES.
     TRET_FACE_CHANGE_WRATHFUL_STARE      = 12
 } TREE_ROOMS_FACE_CHANGE;
 
@@ -158,8 +162,8 @@ static void                  scTreeRoomsSpawnSwirlSparks(void);
 static void                  scTreeRoomsApplyFlaggedMapPatches(void);
 static void                  scTreeRoomsLandFromFall(void);
 
-// Where the sparks spring from, the tick of their 121-tick cycle, and the metatile keeping the
-// entrance of the leaf last landed on, -1 once he jumps off.
+// Where the sparks spring from, the tick of their 121-tick cycle, and the halfword of the scene's
+// local state that keeps the entrance of the leaf Isaac last landed on, -1 once he jumps off.
 static FIELD_POS SparkOrigin ALIGNED(8);
 static Sint32                SparkTick;
 static Sint16               *LastLeaf;
@@ -172,47 +176,47 @@ static Sint16               *LastLeaf;
 // torn: scInit sets their flags.
 
 // Second floor, the west of the pair in the north of the web, metatile (49, 6).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN            FLAG_SCENE_TEMP_00
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN            FLAG_SCENE_TEMP(0x00)
 // Second floor, the east of the pair in the north, metatile (51, 6); starts torn.
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN            FLAG_SCENE_TEMP_01
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN            FLAG_SCENE_TEMP(0x01)
 // Second floor, the upper of the two down the west side, metatile (46, 8).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN            FLAG_SCENE_TEMP_02
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN            FLAG_SCENE_TEMP(0x02)
 // Second floor, the lower of the two down the west side, metatile (46, 10).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_D_TORN            FLAG_SCENE_TEMP_03
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_D_TORN            FLAG_SCENE_TEMP(0x03)
 // Second floor, the west of the pair in the middle, metatile (47, 12).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_E_TORN            FLAG_SCENE_TEMP_04
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_E_TORN            FLAG_SCENE_TEMP(0x04)
 // Second floor, the east of the pair in the middle, metatile (49, 12).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_F_TORN            FLAG_SCENE_TEMP_05
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_F_TORN            FLAG_SCENE_TEMP(0x05)
 // Second floor, the west of the row along the south, metatile (48, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_G_TORN            FLAG_SCENE_TEMP_06
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_G_TORN            FLAG_SCENE_TEMP(0x06)
 // Second floor, the middle of the row along the south, metatile (50, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_H_TORN            FLAG_SCENE_TEMP_07
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_H_TORN            FLAG_SCENE_TEMP(0x07)
 // Second floor, the east of the row along the south, metatile (52, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_I_TORN            FLAG_SCENE_TEMP_08
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_I_TORN            FLAG_SCENE_TEMP(0x08)
 // Third floor, the leaf on the west web, metatile (7, 23).
-#define FLAG_TRET_TREE_THIRD_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP_09
+#define FLAG_TRET_TREE_THIRD_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP(0x09)
 // Third floor, the leaf on the east web, metatile (13, 24).
-#define FLAG_TRET_TREE_THIRD_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP_0A
+#define FLAG_TRET_TREE_THIRD_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP(0x0a)
 // Fifth floor, the centre leaf, the way down to Tret, metatile (50, 26).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_CENTER_LEAF_TORN        FLAG_SCENE_TEMP_0B
+#define FLAG_TRET_TREE_FIFTH_FLOOR_CENTER_LEAF_TORN        FLAG_SCENE_TEMP(0x0b)
 // Fifth floor, metatile (48, 24).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHWEST_LEAF_TORN     FLAG_SCENE_TEMP_0C
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHWEST_LEAF_TORN     FLAG_SCENE_TEMP(0x0c)
 // Fifth floor, metatile (50, 24); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN         FLAG_SCENE_TEMP_0D
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN         FLAG_SCENE_TEMP(0x0d)
 // Fifth floor, metatile (52, 24).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHEAST_LEAF_TORN     FLAG_SCENE_TEMP_0E
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHEAST_LEAF_TORN     FLAG_SCENE_TEMP(0x0e)
 // Fifth floor, metatile (48, 26); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP_0F
+#define FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP(0x0f)
 // Fifth floor, metatile (52, 26).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP_10
+#define FLAG_TRET_TREE_FIFTH_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP(0x10)
 // Fifth floor, metatile (48, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHWEST_LEAF_TORN     FLAG_SCENE_TEMP_11
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHWEST_LEAF_TORN     FLAG_SCENE_TEMP(0x11)
 // Fifth floor, metatile (50, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTH_LEAF_TORN         FLAG_SCENE_TEMP_12
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTH_LEAF_TORN         FLAG_SCENE_TEMP(0x12)
 // Fifth floor, metatile (52, 28); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHEAST_LEAF_TORN     FLAG_SCENE_TEMP_13
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHEAST_LEAF_TORN     FLAG_SCENE_TEMP(0x13)
 // Fifth floor, the east end of the south row, metatile (54, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF_TORN FLAG_SCENE_TEMP_14
+#define FLAG_TRET_TREE_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF_TORN FLAG_SCENE_TEMP(0x14)
 
 // Returns the scene's entrances, where the leaves' falls land among them.
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -519,7 +523,7 @@ static void scTreeRoomsFightTret(void)
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_WRATHFUL_BLINK);
     // "Fools! You should never have come here, and now, you shall never leave!"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_TRET), 0, 10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 1);
     fdActorStartRepeatedMotion(ACTOR_GARET, 1);
     fdActorStartRepeatedMotion(ACTOR_MIA, 1);
@@ -590,6 +594,8 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdCameraMoveTo(168, CAMERA_KEEP, 152, 1);
     fdCameraWaitForMove();
     fdScriptWait(10);
+    // The vine grows up out of the middle of the floor, a metatile taller every four ticks, and
+    // can be climbed like the one in the entrance room.
     sySoundPlay(SE_MAP_EXIT);
     fdMapGridCopyMetatileAttributes(26, 3, 1, 2, 10, 8);
     fdMapGridCopyMetatiles(26, 38, 1, 1, 10, 43);
@@ -602,7 +608,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     sySynch(80);
     fdScriptSetMessageId(MsgTretMmmmm);
     // "Oh... Mmmmm..."
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -616,7 +622,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     sySoundPlay(MUS_FOREST_THEME);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     // "What has happened to me?"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -625,18 +631,18 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0);
     fdScriptWait(40);
     // "And you defeated the evil within me?"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     fdScriptWait(20);
     // "I thank you. I could not leave this world with so much evil in my heart."
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(40);
     // "I am free now to leave the world without regret. Good-bye, great warriors."
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -646,16 +652,16 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 10);
     // "Hey! Wait a minute! We can't let Tret die like this!"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_GARET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_GARET), 0, 10);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
     // "That's right, Isaac. We still need his help!!"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_IVAN), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_IVAN), 0, 20);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(40);
     // "...What?"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -684,9 +690,9 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     fdScriptSetMessageId(MsgTretTurnedPeopleKolima);
     // "I turned the people of Kolima into trees?"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     // "Hroom! I must release them before they die with the forest!"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(20);
     // Tret tries to release the people of Kolima: the room turns purple and sparks swirl out from
@@ -719,7 +725,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "I can't do it... My power no longer reaches Kolima..."
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     // "People of Kolima... Forgive me..."
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0);
@@ -1051,26 +1057,26 @@ static void scTreeRoomsUpdateSwirlSpark(ACTOR *spark)
     FIELD_POS pos;
     Sint32    frame;
 
-    frame = spark->timer;
+    frame = spark->scriptParameter;
     if (frame <= SWIRL_SPARK_LAST_TICK)
     {
         pos.x = spark->targetX;
         pos.y = spark->targetY;
         pos.z = spark->targetZ;
         {
-            Sint32 initAngle = spark->userValue;
+            Sint32 initAngle = spark->footprintSide;
 
             syVectorAddPolarOffset(toFIXED(frame), ((frame * 3) << 8) + initAngle, (FIXED *)&pos);
         }
         spark->x.fixed = pos.x;
         spark->y.fixed = pos.y;
         spark->z.fixed = pos.z;
-        if (spark->timer <= SWIRL_SPARK_SHRINK_LAST_TICK)
+        if (spark->scriptParameter <= SWIRL_SPARK_SHRINK_LAST_TICK)
         {
             spark->scaleX -= toFIXED(1) / 50;
             spark->scaleY -= toFIXED(1) / 50;
         }
-        spark->timer++;
+        spark->scriptParameter++;
     }
     else
     {
@@ -1104,7 +1110,7 @@ static void scTreeRoomsSpawnSwirlSparks(void)
             for (sparkIndex = 0; sparkIndex < 6 - wave; sparkIndex++)
             {
                 spark =
-                    syFieldActorCreate(SPRITE_SPARKLE, SparkOrigin.x, SparkOrigin.y, SparkOrigin.z);
+                    scFieldActorCreate(SPRITE_SPARKLE, SparkOrigin.x, SparkOrigin.y, SparkOrigin.z);
                 if (spark != NULL)
                 {
                     previousResourceEntry =
@@ -1113,13 +1119,13 @@ static void scTreeRoomsSpawnSwirlSparks(void)
                     spark->sprite->image.priority = 0;
                     fdActorSetSpriteFlags(spark, 0);
                     fdActorSelectAnimation(spark, 1);
-                    spark->timer      = 0;
-                    spark->userValue  = DEGtoANG(360 / (Uint32)(6 - wave) * sparkIndex);
-                    spark->targetX    = SparkOrigin.x;
-                    spark->targetY    = SparkOrigin.y;
-                    spark->targetZ    = SparkOrigin.z;
-                    spark->speedLimit = toFIXED(8) / 5;
-                    spark->update     = scTreeRoomsUpdateSwirlSpark;
+                    spark->scriptParameter = 0;
+                    spark->footprintSide   = DEGtoANG(360 / (Uint32)(6 - wave) * sparkIndex);
+                    spark->targetX         = SparkOrigin.x;
+                    spark->targetY         = SparkOrigin.y;
+                    spark->targetZ         = SparkOrigin.z;
+                    spark->speedLimit      = toFIXED(8) / 5;
+                    spark->update          = scTreeRoomsUpdateSwirlSpark;
                 }
             }
             // fall through
@@ -1259,9 +1265,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The party gathers in front of Tret before the battle
-
-// (scTreeRoomsFightTret), each walking to its own place.
+// The party gather in front of Tret before the battle (scTreeRoomsFightTret), each walking to a
+// place of their own.
 Sint32 TreeRoomsLeaderGathersActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(166, 0, 80),
@@ -1294,7 +1299,9 @@ Sint32 TreeRoomsMiaGathersActions[] = {
     SC_END,
 };
 
-// Tret's face sinking into the wall at the end of the conversation after the battle. Eight times it is raised 80 pixels for 4 ticks and lowered 78, a sixteenth smaller each time, and then it is put away.
+// Tret's face sinks into the wall at the end of the conversation after the battle. Eight times it
+// rises 80 pixels for 4 ticks and drops back 78, a sixteenth smaller each time, and then it is put
+// away.
 Sint32 TreeRoomsFaceSinksActions[] = {
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(80)),
@@ -1309,7 +1316,8 @@ Sint32 TreeRoomsFaceSinksActions[] = {
     SC_END,
 };
 
-// Garet, Ivan and Mia walk back into Isaac at the end of the conversation after the battle, and are put away.
+// Garet, Ivan and Mia walk back into Isaac at the end of the conversation after the battle, and
+// are put away.
 Sint32 TreeRoomsWalkBackToLeaderScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(166, 0, 80),
@@ -1380,47 +1388,87 @@ Uint32 TreeRoomsTintSteps[] = {
 
 SCENE_ENTRANCE TreeRoomsEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 136, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { TREE_ROOMS_FROM_KOLIMA_FOREST_TREE, CONDITION_ALWAYS, 488, 0, 248, FACING_NORTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_SOUTH_SOUTHWEST, CONDITION_ALWAYS, 712, 0, 152, FACING_EAST, 0, 672, 0, 944, 272, 0 },
-    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_SOUTH_SOUTHEAST, CONDITION_ALWAYS, 920, 0, 152, FACING_WEST, 0, 672, 0, 944, 272, 0 },
-    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_SOUTH, CONDITION_ALWAYS, 168, 0, 520, FACING_NORTH, 0, 32, 272, 304, 544, 0 },
-    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_SOUTHEAST, CONDITION_ALWAYS, 296, 0, 424, FACING_WEST, 0, 32, 272, 304, 544, 0 },
-    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_NORTHWEST, CONDITION_ALWAYS, 376, 0, 424, FACING_EAST, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_NORTH, CONDITION_ALWAYS, 488, 0, 520, FACING_NORTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_NORTH_NORTHWEST, CONDITION_ALWAYS, 712, 0, 424, FACING_EAST, 0, 672, 272, 960, 544, 0 },
-    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_NORTH_NORTHEAST, CONDITION_ALWAYS, 920, 0, 424, FACING_WEST, 0, 672, 272, 960, 544, 0 },
+    { TREE_ROOMS_FROM_KOLIMA_FOREST_TREE, CONDITION_ALWAYS,
+      488, 0, 248, FACING_NORTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_SOUTH_SOUTHWEST, CONDITION_ALWAYS,
+      712, 0, 152, FACING_EAST, 0, 672, 0, 944, 272, 0 },
+    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_SOUTH_SOUTHEAST, CONDITION_ALWAYS,
+      920, 0, 152, FACING_WEST, 0, 672, 0, 944, 272, 0 },
+    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_SOUTH, CONDITION_ALWAYS,
+      168, 0, 520, FACING_NORTH, 0, 32, 272, 304, 544, 0 },
+    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_SOUTHEAST, CONDITION_ALWAYS,
+      296, 0, 424, FACING_WEST, 0, 32, 272, 304, 544, 0 },
+    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_NORTHWEST, CONDITION_ALWAYS,
+      376, 0, 424, FACING_EAST, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_NORTH, CONDITION_ALWAYS,
+      488, 0, 520, FACING_NORTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_NORTH_NORTHWEST, CONDITION_ALWAYS,
+      712, 0, 424, FACING_EAST, 0, 672, 272, 960, 544, 0 },
+    { TREE_ROOMS_FROM_TRET_TREE_BRANCH_NORTH_NORTHEAST, CONDITION_ALWAYS,
+      920, 0, 424, FACING_WEST, 0, 672, 272, 960, 544, 0 },
     { TREE_ROOMS_FALL_LANDING, CONDITION_ALWAYS, 168, 0, 152, FACING_SOUTH, 0, 32, 0, 304, 272, 0 },
-    { TREE_ROOMS_ENTRANCE_FROM_SECOND_FLOOR, CONDITION_ALWAYS, 424, 24, 72, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_SECOND_FLOOR_FROM_ENTRANCE, CONDITION_ALWAYS, 744, 0, 88, FACING_SOUTH, 0, 672, 0, 944, 272, 0 },
-    { TREE_ROOMS_THIRD_FLOOR_FROM_FOURTH_FLOOR, CONDITION_ALWAYS, 232, 24, 344, FACING_SOUTH, 0, 32, 272, 304, 544, 0 },
-    { TREE_ROOMS_FOURTH_FLOOR_FROM_THIRD_FLOOR, CONDITION_ALWAYS, 552, 0, 360, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_TRET_FROM_ENTRANCE, CONDITION_ALWAYS, 168, 24, 152, FACING_SOUTH, 0, 32, 0, 304, 272, 0 },
-    { TREE_ROOMS_ENTRANCE_FROM_TRET, CONDITION_ALWAYS, 488, 0, 168, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_A, CONDITION_ALWAYS, 472, 0, 104, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_B, CONDITION_ALWAYS, 504, 0, 104, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_C, CONDITION_ALWAYS, 424, 0, 136, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_D, CONDITION_ALWAYS, 424, 0, 168, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_E, CONDITION_ALWAYS, 440, 0, 200, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_F, CONDITION_ALWAYS, 488, 0, 200, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_G, CONDITION_ALWAYS, 456, 0, 232, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_H, CONDITION_ALWAYS, 488, 0, 232, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_I, CONDITION_ALWAYS, 520, 0, 232, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_FROM_THIRD_FLOOR_WEST_LEAF, CONDITION_ALWAYS, 760, 0, 104, FACING_SOUTH, 0, 672, 0, 944, 272, 0 },
-    { TREE_ROOMS_FROM_THIRD_FLOOR_EAST_LEAF, CONDITION_ALWAYS, 856, 0, 120, FACING_SOUTH, 0, 672, 0, 944, 272, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHWEST_LEAF, CONDITION_ALWAYS, 456, 0, 392, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_NORTH_LEAF, CONDITION_ALWAYS, 488, 0, 392, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHEAST_LEAF, CONDITION_ALWAYS, 520, 0, 392, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF, CONDITION_ALWAYS, 456, 0, 424, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_EAST_LEAF, CONDITION_ALWAYS, 520, 0, 424, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHWEST_LEAF, CONDITION_ALWAYS, 456, 0, 424, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTH_LEAF, CONDITION_ALWAYS, 488, 0, 456, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHEAST_LEAF, CONDITION_ALWAYS, 520, 0, 456, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF, CONDITION_ALWAYS, 552, 0, 456, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF, CONDITION_ALWAYS, 488, 0, 424, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
-    { TREE_ROOMS_FALL_THROUGH_A, CONDITION_ALWAYS, 168, 0, 424, FACING_SOUTH, 0, 32, 272, 304, 544, 0 },
-    { TREE_ROOMS_FALL_THROUGH_B, CONDITION_ALWAYS, 808, 0, 152, FACING_SOUTH, 0, 672, 0, 944, 272, 0 },
-    { TREE_ROOMS_FALL_THROUGH_C, CONDITION_ALWAYS, 488, 0, 152, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
-    { TREE_ROOMS_AFTER_FIGHT_TRET, CONDITION_ALWAYS, 168, 0, 72, FACING_SOUTH, 0, 32, 0, 304, 272, 0 },
+    { TREE_ROOMS_ENTRANCE_FROM_SECOND_FLOOR, CONDITION_ALWAYS,
+      424, 24, 72, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_SECOND_FLOOR_FROM_ENTRANCE, CONDITION_ALWAYS,
+      744, 0, 88, FACING_SOUTH, 0, 672, 0, 944, 272, 0 },
+    { TREE_ROOMS_THIRD_FLOOR_FROM_FOURTH_FLOOR, CONDITION_ALWAYS,
+      232, 24, 344, FACING_SOUTH, 0, 32, 272, 304, 544, 0 },
+    { TREE_ROOMS_FOURTH_FLOOR_FROM_THIRD_FLOOR, CONDITION_ALWAYS,
+      552, 0, 360, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_TRET_FROM_ENTRANCE, CONDITION_ALWAYS,
+      168, 24, 152, FACING_SOUTH, 0, 32, 0, 304, 272, 0 },
+    { TREE_ROOMS_ENTRANCE_FROM_TRET, CONDITION_ALWAYS,
+      488, 0, 168, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_A, CONDITION_ALWAYS,
+      472, 0, 104, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_B, CONDITION_ALWAYS,
+      504, 0, 104, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_C, CONDITION_ALWAYS,
+      424, 0, 136, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_D, CONDITION_ALWAYS,
+      424, 0, 168, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_E, CONDITION_ALWAYS,
+      440, 0, 200, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_F, CONDITION_ALWAYS,
+      488, 0, 200, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_G, CONDITION_ALWAYS,
+      456, 0, 232, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_H, CONDITION_ALWAYS,
+      488, 0, 232, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_I, CONDITION_ALWAYS,
+      520, 0, 232, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_FROM_THIRD_FLOOR_WEST_LEAF, CONDITION_ALWAYS,
+      760, 0, 104, FACING_SOUTH, 0, 672, 0, 944, 272, 0 },
+    { TREE_ROOMS_FROM_THIRD_FLOOR_EAST_LEAF, CONDITION_ALWAYS,
+      856, 0, 120, FACING_SOUTH, 0, 672, 0, 944, 272, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHWEST_LEAF, CONDITION_ALWAYS,
+      456, 0, 392, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_NORTH_LEAF, CONDITION_ALWAYS,
+      488, 0, 392, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHEAST_LEAF, CONDITION_ALWAYS,
+      520, 0, 392, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF, CONDITION_ALWAYS,
+      456, 0, 424, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_EAST_LEAF, CONDITION_ALWAYS,
+      520, 0, 424, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHWEST_LEAF, CONDITION_ALWAYS,
+      456, 0, 424, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTH_LEAF, CONDITION_ALWAYS,
+      488, 0, 456, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHEAST_LEAF, CONDITION_ALWAYS,
+      520, 0, 456, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF, CONDITION_ALWAYS,
+      552, 0, 456, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF, CONDITION_ALWAYS,
+      488, 0, 424, FACING_SOUTH, 0, 352, 272, 640, 544, 0 },
+    { TREE_ROOMS_FALL_THROUGH_A, CONDITION_ALWAYS,
+      168, 0, 424, FACING_SOUTH, 0, 32, 272, 304, 544, 0 },
+    { TREE_ROOMS_FALL_THROUGH_B, CONDITION_ALWAYS,
+      808, 0, 152, FACING_SOUTH, 0, 672, 0, 944, 272, 0 },
+    { TREE_ROOMS_FALL_THROUGH_C, CONDITION_ALWAYS,
+      488, 0, 152, FACING_SOUTH, 0, 352, 0, 640, 272, 0 },
+    { TREE_ROOMS_AFTER_FIGHT_TRET, CONDITION_ALWAYS,
+      168, 0, 72, FACING_SOUTH, 0, 32, 0, 304, 272, 0 },
     { SCENE_TABLE_END },
 };
 
@@ -1437,19 +1485,45 @@ SCENE_EXIT_REGION TreeRoomsRegions[] = {
 
 Uint32 TreeRoomsExits[] = {
     SCENE_EXITS(TreeRooms),
-    SCENE_EXIT(TREE_ROOMS_TO_KOLIMA_FOREST_TREE, KolimaForestTree, KOLIMA_FOREST_TREE_FROM_TREE_ROOMS),
-    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_SOUTH_SOUTHWEST, TretTreeBranch, TRET_TREE_BRANCH_FROM_TREE_ROOMS_SOUTH_SOUTHWEST),
-    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_SOUTH_SOUTHEAST, TretTreeBranch, TRET_TREE_BRANCH_FROM_TREE_ROOMS_SOUTH_SOUTHEAST),
-    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_SOUTH, TretTreeBranch, TRET_TREE_BRANCH_FROM_TREE_ROOMS_SOUTH),
-    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_SOUTHEAST, TretTreeBranch, TRET_TREE_BRANCH_FROM_TREE_ROOMS_SOUTHEAST),
-    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_NORTHWEST, TretTreeBranch, TRET_TREE_BRANCH_FROM_TREE_ROOMS_NORTHWEST),
-    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_NORTH, TretTreeBranch, TRET_TREE_BRANCH_FROM_TREE_ROOMS_NORTH),
-    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_NORTH_NORTHWEST, TretTreeBranch, TRET_TREE_BRANCH_FROM_TREE_ROOMS_NORTH_NORTHWEST),
-    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_NORTH_NORTHEAST, TretTreeBranch, TRET_TREE_BRANCH_FROM_TREE_ROOMS_NORTH_NORTHEAST),
-    SCENE_EXIT(TREE_ROOMS_ENTRANCE_TO_SECOND_FLOOR, TreeRooms, TREE_ROOMS_SECOND_FLOOR_FROM_ENTRANCE),
-    SCENE_EXIT(TREE_ROOMS_SECOND_FLOOR_TO_ENTRANCE, TreeRooms, TREE_ROOMS_ENTRANCE_FROM_SECOND_FLOOR),
-    SCENE_EXIT(TREE_ROOMS_THIRD_FLOOR_TO_FOURTH_FLOOR, TreeRooms, TREE_ROOMS_FOURTH_FLOOR_FROM_THIRD_FLOOR),
-    SCENE_EXIT(TREE_ROOMS_FOURTH_FLOOR_TO_THIRD_FLOOR, TreeRooms, TREE_ROOMS_THIRD_FLOOR_FROM_FOURTH_FLOOR),
+    SCENE_EXIT(TREE_ROOMS_TO_KOLIMA_FOREST_TREE,
+               KolimaForestTree,
+               KOLIMA_FOREST_TREE_FROM_TREE_ROOMS),
+    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_SOUTH_SOUTHWEST,
+               TretTreeBranch,
+               TRET_TREE_BRANCH_FROM_TREE_ROOMS_SOUTH_SOUTHWEST),
+    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_SOUTH_SOUTHEAST,
+               TretTreeBranch,
+               TRET_TREE_BRANCH_FROM_TREE_ROOMS_SOUTH_SOUTHEAST),
+    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_SOUTH,
+               TretTreeBranch,
+               TRET_TREE_BRANCH_FROM_TREE_ROOMS_SOUTH),
+    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_SOUTHEAST,
+               TretTreeBranch,
+               TRET_TREE_BRANCH_FROM_TREE_ROOMS_SOUTHEAST),
+    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_NORTHWEST,
+               TretTreeBranch,
+               TRET_TREE_BRANCH_FROM_TREE_ROOMS_NORTHWEST),
+    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_NORTH,
+               TretTreeBranch,
+               TRET_TREE_BRANCH_FROM_TREE_ROOMS_NORTH),
+    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_NORTH_NORTHWEST,
+               TretTreeBranch,
+               TRET_TREE_BRANCH_FROM_TREE_ROOMS_NORTH_NORTHWEST),
+    SCENE_EXIT(TREE_ROOMS_TO_TRET_TREE_BRANCH_NORTH_NORTHEAST,
+               TretTreeBranch,
+               TRET_TREE_BRANCH_FROM_TREE_ROOMS_NORTH_NORTHEAST),
+    SCENE_EXIT(TREE_ROOMS_ENTRANCE_TO_SECOND_FLOOR,
+               TreeRooms,
+               TREE_ROOMS_SECOND_FLOOR_FROM_ENTRANCE),
+    SCENE_EXIT(TREE_ROOMS_SECOND_FLOOR_TO_ENTRANCE,
+               TreeRooms,
+               TREE_ROOMS_ENTRANCE_FROM_SECOND_FLOOR),
+    SCENE_EXIT(TREE_ROOMS_THIRD_FLOOR_TO_FOURTH_FLOOR,
+               TreeRooms,
+               TREE_ROOMS_FOURTH_FLOOR_FROM_THIRD_FLOOR),
+    SCENE_EXIT(TREE_ROOMS_FOURTH_FLOOR_TO_THIRD_FLOOR,
+               TreeRooms,
+               TREE_ROOMS_THIRD_FLOOR_FROM_FOURTH_FLOOR),
     SCENE_EXIT(TREE_ROOMS_TRET_TO_ENTRANCE, TreeRooms, TREE_ROOMS_ENTRANCE_FROM_TRET),
     SCENE_EXIT(TREE_ROOMS_ENTRANCE_TO_TRET, TreeRooms, TREE_ROOMS_TRET_FROM_ENTRANCE),
     SCENE_EXITS_END,
@@ -1464,7 +1538,7 @@ ACTOR_PLACE TreeRoomsActorPlacements[] = {
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TRET, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         168, 0, 48, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TRET_RAISED, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
+    ACTOR_PLACEMENT(SPRITE_TRET_GENTLE, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         168, 0, 48, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
@@ -1644,7 +1718,7 @@ CUE TreeRoomsCues[] = {
      METATILE_BEHAVIOR_TREE_ROOMS_NUT_CHEST, FLAG_TRET_TREE_NUT,
      FIND_ITEM(ITEM_NUT)},
     {EXAMINE_CUE(EXAMINE_SILENT),
-     METATILE_BEHAVIOR_TREE_ROOMS_PSYNERGY_STONE, FLAG_AREA_TEMP_50,
+     METATILE_BEHAVIOR_TREE_ROOMS_PSYNERGY_STONE, FLAG_AREA_TEMP(0x50),
      FIND_PSYNERGY_STONE},
     {CUE_TABLE_END},
 };

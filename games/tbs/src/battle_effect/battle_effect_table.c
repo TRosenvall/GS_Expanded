@@ -24,7 +24,9 @@ struct BATTLE_EFFECT_PARM;
 #define BLAST_PICTURE_SIZES        {16, 32, 48, 48, 48, 48, 48}
 // Where each blast picture begins.
 #define BLAST_PICTURES             {0, 256, 1280, 3584, 5888, 8192, 10496}
-#define EARTH_WALL_PICTURE_WIDTHS  {17, 19, 20} // the earth wall's three widths
+
+// the earth wall's three widths
+#define EARTH_WALL_PICTURE_WIDTHS  {17, 19, 20}
 #define EARTH_WALL_PICTURE_HEIGHTS {49, 55, 64}
 // Where each earth wall picture begins.
 #define EARTH_WALL_PICTURES        {2702, 3535, 4580}
@@ -69,7 +71,8 @@ Uint8  BattleEffectPuffArcPictureWidths[]  = FLAME_PUFF_PICTURE_WIDTHS;
 Uint8  BattleEffectPuffArcPictureHeights[] = FLAME_PUFF_PICTURE_HEIGHTS;
 Uint8  BattleEffectPuffArcPictureBiasY[]   = FLAME_PUFF_PICTURE_BIAS_Y;
 Uint16 BattleEffectPuffArcPictures[]       = FLAME_PUFF_PICTURES;
-// Six glint pictures, each GlintPictureWidths by GlintPictureHeights pixels.
+// Six glint pictures, each BattleEffectGlintPictureWidths by BattleEffectGlintPictureHeights
+// pixels.
 Uint16 BattleEffectGlintPictures[]         = {0, 589, 1302, 2015, 2414, 2750};
 Uint8  BattleEffectGlintPictureWidths[]    = {19, 23, 23, 19, 16, 17};
 Uint8  BattleEffectGlintPictureHeights[]   = {31, 31, 31, 21, 21, 24};
@@ -112,7 +115,7 @@ Sint8  StreakTremble[]                  = {-1, -1, 1, 1, 1, 1, -1, -1};
 // (battle_effect_target_strike.c).
 // clang-format off
 Uint8 TargetStrikeStyles[][7] = {
-    // TARGET_STRIKE_: KIND, HITS, FLAGS, COLOUR, PICTURE_FRAMES, COMPOSITE, TICKS
+    // TARGET_STRIKE_KIND, _HITS, _FLAGS, _COLOR, _PICTURE_TICKS, _COMPOSITE, _TICKS
     [TARGET_STRIKE_STYLE_BLUE_SPARK_BITES] =
         {STRIKE_KIND_BITE, 2, STRIKE_SPARKS, STRIKE_COLOR_BLUE, 6, COMPOSITE_ADDITIVE, 70},
     [TARGET_STRIKE_STYLE_LIME_SMOKE_BITE] =
@@ -152,7 +155,7 @@ Uint8  TargetStrikeBiteStages[]         = {0, 1, 2, 3, 2};
 // The flips a glint may be drawn in.
 Uint8  TargetStrikeGlintDrawFlags[]     = GLINT_FLIPS;
 
-// battle_effect_death_plunge.c: Blade rain and shattering tile pieces.
+// battle_effect_element_pillar.c: Blade rain and shattering tile pieces.
 
 // The sword pictures, by how steeply the sword falls.
 Uint8  BladeRainSwordWidths[]           = {20, 21, 22, 25};
@@ -178,7 +181,7 @@ Uint8  ShatteringOpeningPieceStartY[] = {0,  0,  0,  0,  0,  0,  19, 17, 23,  28
                                          36, 43, 43, 40, 47, 48, 37, 42, 67,  60, 79,
                                          62, 75, 61, 62, 60, 70, 74, 85, 108, 63, 74};
 
-// battle_effect_death_plunge.c and battle_effect_spider_web.c: Canvas corner sparks and
+// battle_effect_element_pillar.c and battle_effect_spider_web.c: Canvas corner sparks and
 // two-resource pictures.
 
 // The element burst's corner sparks: offsets and flips.
@@ -434,14 +437,16 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_QUAKE - 1]                   = btEffectRunQuake,
     // battle_effect_spire.c: Spire
     [BATTLE_EFFECT_SPIRE - 1]                   = btEffectRunSpire,
-    [BATTLE_EFFECT_GAIA - 1]                    = btEffectRunGaia, // battle_effect_gaia.c: Gaia
+    // battle_effect_gaia.c: Gaia
+    [BATTLE_EFFECT_GAIA - 1]                    = btEffectRunGaia,
     // battle_effect_growth.c: Growth
     [BATTLE_EFFECT_GROWTH - 1]                  = btEffectRunGrowth,
     // battle_effect_growth.c: Thorn
     [BATTLE_EFFECT_THORN - 1]                   = btEffectRunThorn,
     // battle_effect_frost.c: Frost
     [BATTLE_EFFECT_FROST - 1]                   = btEffectRunFrost,
-    [BATTLE_EFFECT_ICE - 1]                     = btEffectRunIce, // battle_effect_falling.c: Ice
+    // battle_effect_falling.c: Ice
+    [BATTLE_EFFECT_ICE - 1]                     = btEffectRunIce,
     // battle_effect_prism.c: Prism
     [BATTLE_EFFECT_PRISM - 1]                   = btEffectRunPrism,
     // battle_effect_falling.c: Douse
@@ -450,15 +455,18 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_FROTH - 1]                   = btEffectRunFroth,
     // battle_effect_flare.c: Flare
     [BATTLE_EFFECT_FLARE - 1]                   = btEffectRunFlare,
-    [BATTLE_EFFECT_FIRE - 1]                    = btEffectRunFire, // battle_effect_fire.c: Fire
+    // battle_effect_fire.c: Fire
+    [BATTLE_EFFECT_FIRE - 1]                    = btEffectRunFire,
     // battle_effect_volcano.c: Volcano
     [BATTLE_EFFECT_VOLCANO - 1]                 = btEffectRunVolcano,
     // battle_effect_eruption.c: Blast
     [BATTLE_EFFECT_BLAST - 1]                   = btEffectRunBlast,
     // battle_effect_plasma.c: Nova
     [BATTLE_EFFECT_NOVA - 1]                    = btEffectRunNova,
-    [BATTLE_EFFECT_BOLT - 1]                    = btEffectRunBolt, // battle_effect_bolt.c: Bolt
-    [BATTLE_EFFECT_RAY - 1]                     = btEffectRunRay,  // battle_effect_ray.c: Ray
+    // battle_effect_bolt.c: Bolt
+    [BATTLE_EFFECT_BOLT - 1]                    = btEffectRunBolt,
+    // battle_effect_ray.c: Ray
+    [BATTLE_EFFECT_RAY - 1]                     = btEffectRunRay,
     // battle_effect_plasma.c: Plasma
     [BATTLE_EFFECT_PLASMA - 1]                  = btEffectRunPlasma,
     // battle_effect_projectiles.c: Slash
@@ -467,7 +475,8 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_WHIRLWIND - 1]               = btEffectRunWhirlwind,
     // battle_effect_healing.c: Cure
     [BATTLE_EFFECT_CURE - 1]                    = btEffectRunCure,
-    [BATTLE_EFFECT_PLY - 1]                     = btEffectRunPly, // battle_effect_healing.c: Ply
+    // battle_effect_healing.c: Ply
+    [BATTLE_EFFECT_PLY - 1]                     = btEffectRunPly,
     // battle_effect_healing.c: Wish
     [BATTLE_EFFECT_WISH - 1]                    = btEffectRunWish,
     // battle_effect_healing.c: Cure Poison
@@ -490,7 +499,7 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_TAINT - 1]                   = btEffectRunTaint,
     // battle_effect_target_motes.c: Delude
     [BATTLE_EFFECT_DELUDE - 1]                  = btEffectRunDelude,
-    // battle_effect_planet_diver.c
+    // battle_effect_haunt.c
     [BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS - 1] = btEffectRunUnusedOrbitingSpirals,
     // battle_effect_target_motes.c: Heartrender
     [BATTLE_EFFECT_UNUSED_HEARTRENDER - 1]      = btEffectRunHeartrender,
@@ -498,8 +507,9 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_PARALYZE - 1]                = btEffectRunParalyze,
     // battle_effect_target_motes.c: Sleep
     [BATTLE_EFFECT_SLEEP - 1]                   = btEffectRunSleep,
-    [BATTLE_EFFECT_BIND - 1]                    = btEffectRunBind, // battle_effect_bind.c: Bind
-    // battle_effect_planet_diver.c: Haunt
+    // battle_effect_bind.c: Bind
+    [BATTLE_EFFECT_BIND - 1]                    = btEffectRunBind,
+    // battle_effect_haunt.c: Haunt
     [BATTLE_EFFECT_HAUNT - 1]                   = btEffectRunHaunt,
     // battle_effect_condemn.c: Condemn
     [BATTLE_EFFECT_CONDEMN - 1]                 = btEffectRunCondemn,
@@ -571,7 +581,8 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_SLEET - 1]                   = btEffectRunSleet,
     // battle_effect_healing.c: Wish
     [BATTLE_EFFECT_SPRITZ - 1]                  = btEffectRunWish,
-    [BATTLE_EFFECT_HAIL - 1]                    = btEffectRunHail, // battle_effect_hail.c: Hail
+    // battle_effect_hail.c: Hail
+    [BATTLE_EFFECT_HAIL - 1]                    = btEffectRunHail,
     // battle_effect_healing.c: Tonic
     [BATTLE_EFFECT_TONIC - 1]                   = btEffectRunTonic,
     // battle_effect_djinn_beams.c: Dew
@@ -592,7 +603,8 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_ZEPHYR - 1]                  = btEffectRunZephyr,
     // battle_effect_torch.c: Kite
     [BATTLE_EFFECT_KITE - 1]                    = btEffectRunKite,
-    [BATTLE_EFFECT_LUFF - 1]                    = btEffectRunBind, // battle_effect_bind.c: Bind
+    // battle_effect_bind.c: Bind
+    [BATTLE_EFFECT_LUFF - 1]                    = btEffectRunBind,
     // battle_effect_flurry.c: Gust
     [BATTLE_EFFECT_GUST - 1]                    = btEffectRunGust,
     // battle_effect_djinn_attacks.c: Venus
@@ -981,7 +993,7 @@ Uint8 BoltGlintModes[]               = {COMPOSITE_LIGHTEN, COMPOSITE_LIGHTEN, CO
 Uint8 ProjectileVolleyCometHeights[] = {24, 36, 48};
 // Each projectile volley mode, by the PROJECTILE_VOLLEY_ columns (battle_effect_projectiles.c).
 Uint8 ProjectileVolleyModes[][5]     = {
-    // PROJECTILE_VOLLEY_: SHOTS, STEPS, STAGGER, DELAY, SPARKS
+    // PROJECTILE_VOLLEY_SHOTS, _STEPS, _STAGGER, _DELAY, _SPARKS
     [PROJECTILE_VOLLEY_SLASH]         = {6,  10, 3, 32, 4 },
     [PROJECTILE_VOLLEY_SHURIKEN]      = {4,  10, 5, 32, 8 },
     [PROJECTILE_VOLLEY_CRAZY_VOICE]   = {10, 32, 3, 32, 4 },
@@ -1077,7 +1089,7 @@ Uint16 SpireShardPictures[] = {
 // Each flurry mode (FLURRY_MODE), by the FLURRY_ columns (battle_effect_flurry.c).
 // clang-format off
 Uint8 FlurryStyles[][7] = {
-    // FLURRY_: ARC_SHEET, PALETTE, STRIKES, MOTES, INTERVAL, TICKS, FLASH
+    // FLURRY_ARC_SHEET, _PALETTE, _STRIKES, _MOTES, _INTERVAL, _TICKS, _FLASH
     [FLURRY_BEAR_CLAW] =
         {FLURRY_ARCS, FLURRY_PALETTE_MARS_DJINNI, 5, 16, 12, 80, 0},
     [FLURRY_BACTERIA_RUSH] =
@@ -1142,7 +1154,7 @@ Uint16 HelmSplitterPictures[]         = {0, 286, 1206, 3537, 8542, 12442, 14548}
 Sint8  HelmSplitterPictureBiasX[]     = {53, 36, 16, 2, 2, 2, 2};
 Sint8  HelmSplitterPictureBiasY[]     = {2, 3, 3, 3, 4, 14, 29};
 
-// battle_effect_helm_splitter.c: Sprite formation coordinates and impact burst pictures.
+// battle_effect_starfield_fall.c: Sprite formation coordinates and impact burst pictures.
 
 // The offsets of btEffectPlaceFormationSprites' formations in pixels, one axis at a time: Nereid's
 // twelve in rows of 1, 3, 4 and 4; Cybele's eight in rows of 3, 2 and 3; Tiamat's eight drawn
@@ -1211,7 +1223,7 @@ Sint32 TitanBladeDustGravity[]   = {toFIXED(1) / 2, toFIXED(1) / 4, toFIXED(1) /
 // Judgment's burst: seven quarter pictures, each half as wide as it is tall, from
 // JUDGMENT_SHEET_BURST.
 Uint8  JudgmentBurstHeights[]    = {2, 3, 4, 6, 10, 11, 12};
-Uint16 JudgmentShieldSprites[]   = {0, 8, 26, 58, 130, 330, 572};
+Uint16 JudgmentBurstPictures[]   = {0, 8, 26, 58, 130, 330, 572};
 // The six shard pictures thrown from the burst, from the sprite sheet's start.
 Uint16 JudgmentShardPictures[]   = {2396, 2985, 3698, 4411, 4810, 5146};
 Uint8  JudgmentShardWidths[]     = {19, 23, 23, 19, 16, 17};

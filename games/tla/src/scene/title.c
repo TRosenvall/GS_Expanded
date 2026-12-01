@@ -8,8 +8,9 @@
 
 #include "field/script_inline.h"
 #include "field/field.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "game/game.h"
+#include "macros.h"
 #include "menu/menu.h"
 #include "scene/scene.h"
 #include "scene/title.h"
@@ -28,12 +29,19 @@ typedef struct TITLE_SPR
     Uint32 attribute[3];
 } TITLE_SPR;
 
-// Ticks since the lettering's reveal began; a column appears every two.
-extern Sint16         TitleRevealTick;
-// The lettering's 18 sprites, in the overlay's BSS (scene/title_bss.s).
-extern TITLE_SPR      TitleSprites[];
+// Unused: nothing reads these bytes.
+Uint8                  TitleUnusedBeforeRevealTick[52] BSS_DATA;
 
-const SCENE_ENTRANCE *scGetEntrances(void)
+// Ticks since the lettering's reveal began; a column appears every two.
+Sint16 TitleRevealTick BSS_DATA;
+
+// Unused: nothing reads these bytes.
+Uint8                  TitleUnusedAfterRevealTick[18] BSS_DATA;
+
+// The lettering's 18 sprites.
+TITLE_SPR              TitleSprites[18] BSS_DATA;
+
+const SCENE_ENTRANCE  *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -58,8 +66,7 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// The ROM's caller here is compiled against this form, which takes an argument and returns nothing
-// where the definition takes none and returns an Sint32.
+// The title calls the Camelot logo with an argument it does not take, and ignores what it returns.
 void   mnTitleShowCamelotLogo(Sint32 unused);
 
 // The overlay's initialize entry, which plays what the entrance asks for.
@@ -148,7 +155,7 @@ Sint32 scInit(void)
             {
                 fdScriptPlaySound(MUS_MAIN_THEME_TITLE);
                 mnTitleIntroRun(1);
-                if (mnTitleShowTitleScreen(1) == 0)
+                if (mnTitleShowTitleScreen(TRUE) == 0)
                 {
                     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
                     syScreenFadeToBlack(30);
@@ -172,7 +179,7 @@ Sint32 scInit(void)
         {
             fdScriptPlaySound(MUS_MAIN_THEME_TITLE);
             mnTitleIntroRun(0);
-            syFieldWindowColorApply(MainRoutineStateWork.windowHue,
+            scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                                     MainRoutineStateWork.windowBrightness);
             gmPartySetLeaderJenna();
             fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE, VENUS_LIGHTHOUSE_FROM_TITLE);
@@ -180,8 +187,8 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.entrance == TITLE_FROM_IDEJIMA)
         {
             fdScriptPlaySound(MUS_TITLE_AFTER_PROLOGUE);
-            mnTitleShowTitleScreen(0);
-            syFieldWindowColorApply(MainRoutineStateWork.windowHue,
+            mnTitleShowTitleScreen(FALSE);
+            scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                                     MainRoutineStateWork.windowBrightness);
             gmPartySetLeaderFelix();
             fdScriptSetDestination(SCENE_IDEJIMA, IDEJIMA_RIDE_THE_TIDAL_WAVE);
@@ -216,7 +223,7 @@ void scTitleLoadSprites(Sint32 unused)
     decodedSprites = syHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
     if (TitleVramBlock == -1)
         TitleVramBlock = syVRAMCacheFindFreeEntry();
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_INTRO_TILES_B), decodedSprites);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED), decodedSprites);
     syDMAXCopy(decodedSprites,
                (void *)&OBJ_PLTT_COLOR(TO_BE_CONTINUED_PALETTE, 0),
                DMA_COPY_WORDS(PALETTE_COLORS / 2),
@@ -305,8 +312,9 @@ static void scTitleRevealScreen(Sint32 unused)
     FieldStateWork->transitionFrame = 60;
 }
 
-// The title logo: its palette, its tiles decoded and copied to VRAM, a 30 by 20 tilemap of
-// consecutive tiles with two blank metatiles closing each row, and the four scroll pairs cleared.
+// Puts the Golden Sun logo on BG2: its palette, its 600 tiles decoded and copied to VRAM, a 30 by
+// 20 tilemap of them in order with two blank tiles closing each 32-tile row, and every layer's
+// scroll cleared.
 static void scTitleLoadBackground(void)
 {
     Uint8     *encodedGraphics;
@@ -326,8 +334,11 @@ static void scTitleLoadBackground(void)
     encodedGraphics   = syResourceGetTableEntry(resourceId);
     syDMAXCopy(encodedGraphics, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2), REG_DMA3);
     encodedGraphics += LOGO_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ(encodedGraphics, RamMapMetatileBuffer);
-    syDMAXCopy((void *)RamMapMetatileBuffer, LOGO_TILES, DMA_COPY_WORDS(9600), REG_DMA3);
+    scFieldDecompressTaggedLZ(encodedGraphics, RamMapMetatileBuffer);
+    syDMAXCopy((void *)RamMapMetatileBuffer,
+               LOGO_TILES,
+               DMA_COPY_WORDS(30 * 20 * TILE_SIZE_8BPP / 4),
+               REG_DMA3);
     tilemap   = LOGO_MAP;
     tileIndex = LOGO_FIRST_TILE;
     for (screenY = 0; screenY <= 19; screenY++)
