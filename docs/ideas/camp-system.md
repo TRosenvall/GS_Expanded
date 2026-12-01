@@ -568,6 +568,36 @@ Notes (Claude's, not decided):
   a hand-made dungeon as its end. This is where the scripted mini-dungeons from "Camps yield
   quests" belong, and it keeps them apart from the villains' generated ones.
 
+### How often a visitor comes
+
+The user, 1 December 2026, agreeing that chance should pick among visitors who are due, and then:
+"I don't want there to be a visitor every camp of course, some visitors are random merchants, some
+are quest related, some are story related, etc., and sometimes the gang is just out by themselves.
+Would feel weird if there was always someone there. But I think it does need to be
+probabilistically growing towards the next visitor. The player might not see this, but something
+like, you just saw someone, so next camp has only a 15% chance of seeing someone. Nobody came so
+next camp is 50% And then 80%, etc. if the player is driving the story forward, I also don't want
+the camps to detract from it."
+
+Decided:
+
+- **Not every camp has a visitor.** Sometimes the party is alone.
+- **The chance grows with each camp that has none** and drops after one that has: about 15% just
+  after a visitor, then 50%, then 80%. The player never sees the number.
+- **Camps must not detract from the story** for a player who is pressing on with it.
+
+Notes (Claude's, not decided):
+
+- With 15%, 50%, 80% and then certain, a visitor comes about every two to three camps, and never
+  later than the fourth. It needs one small counter in the save.
+- This replaces the earlier suggestion that an empty camp is never followed by a second.
+- The roll decides whether someone comes. Who comes is then chosen from those due, with a story
+  visitor ahead of a quest and a quest ahead of a merchant, so that story is never held up behind
+  a pedlar.
+- For the player pressing on: no camp should be needed for the story except the scripted ones
+  that the story itself calls; a visitor's quest should wait and never expire; and a story
+  visitor who was due stays due until the next camp, whenever that is.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
