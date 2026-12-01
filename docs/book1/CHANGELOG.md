@@ -6,6 +6,15 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [GAPS.md](GAPS.md).
 
+## Playtest 64 (2026-12-01)
+
+- Added: German, Spanish, French, Italian and Japanese builds (`make gs-de` and so on) work again
+  on the current code.
+- Added: the build's own text is translated in those five languages: the book menu, Extras, Code,
+  their notes and the credits page. The translations are the build's own, not Camelot's.
+- Fixed: the German, Spanish, French and Italian builds failed over the title screen's lettering
+  table.
+
 ## Playtest 63 (2026-11-30)
 
 - Changed: rebuilt on the Alchemy Project's current code (932 upstream commits merged). No change

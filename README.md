@@ -1,3 +1,9 @@
+> **This fork is Golden Sun: Expanded.** It adds one build to the Alchemy project, `make gs-en`,
+> which puts both games in a single ROM: The Broken Seal plays on The Lost Age's engine and a
+> finished file carries on into The Lost Age. The twelve original editions still build byte for
+> byte. Start at [`docs/book1/README.md`](docs/book1/README.md). Everything below is the Alchemy
+> project's own README.
+
 # <img src="https://alchemy.pascalpixel.com/icon.svg" width="32" height="32" alt="The Alchemy project"> The Alchemy project
 
 The Alchemy project is a reconstruction of the source code of

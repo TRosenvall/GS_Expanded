@@ -32,37 +32,138 @@ ENTRY = re.compile(r'msgctxt "(\w+)"\nmsgid "(\d+)"\n')
 # Raised by one in tools/gs-book1/playtest.txt before each playtest is cut.
 PLAYTEST = (Path(__file__).resolve().parent / "playtest.txt").read_text().strip()
 
+# Each message as {language: pages}, a page a list of lines; a language without
+# one takes the English. A plain string is a single line with no page break (a
+# menu row). The translations are the expanded build's own, not Camelot's.
+def _credits(test, decompilation, design, playtesting, programming):
+    return [["Golden Sun: Expanded", f"{test} {PLAYTEST}"], [decompilation, "Pascal Pixel"],
+            [design, playtesting, "Tarosie"], [programming, "Claude"]]
+
+
 EXTRA = [
     # After "Save your adventure?" at the end of Book 1, in place of "You
     # cannot resume your adventure with this data.": the file goes on.
-    ("MsgGsBook1SaveLeadsToBook2",
-     'msgstr ""\n"Continue from this data\\n"\n"to begin The Lost Age.{page_break}"'),
-    # Extras' last row, the expanded build's own page (MsgGsExpandedCredits,
-    # below): the playtest's number, then the names of those who made it.
+    ("MsgGsBook1SaveLeadsToBook2", {
+        "en": [["Continue from this data", "to begin The Lost Age."]],
+        "de": [["Mit diesem Spielstand geht", "es in Buch 2 weiter."]],
+        "es": [["Continúa con estos datos", "para empezar el Libro 2."]],
+        "fr": [["Continuez avec ces données", "pour commencer le Livre 2."]],
+        "it": [["Continua da questi dati", "per iniziare il Libro 2."]],
+        "ja": [["このデータの つづきから", "失われし時代が はじまります"]]}),
     # Battle, when the file chosen is the other book's.
-    ("MsgGsArenaNeedsBook1File",
-     'msgstr ""\n"Only a Book 1 file can enter\\n"\n"Book 1\'s arena for now.{page_break}"'),
-    ("MsgGsArenaNeedsBook2File",
-     'msgstr ""\n"This file has not reached\\n"\n"The Lost Age.{page_break}"'),
+    ("MsgGsArenaNeedsBook1File", {
+        "en": [["Only a Book 1 file can enter", "Book 1's arena for now."]],
+        "de": [["Nur ein Spielstand aus Buch 1", "darf in die Arena von Buch 1."]],
+        "es": [["Solo un archivo del Libro 1", "entra en su arena por ahora."]],
+        "fr": [["Seul un fichier du Livre 1", "entre dans son arène."]],
+        "it": [["Solo un file del Libro 1", "entra nella sua arena."]],
+        "ja": [["このアリーナは 1のデータ", "だけが つかえます"]]}),
+    ("MsgGsArenaNeedsBook2File", {
+        "en": [["This file has not reached", "The Lost Age."]],
+        "de": [["Dieser Spielstand hat", "Buch 2 noch nicht erreicht."]],
+        "es": [["Este archivo aún no ha", "llegado al Libro 2."]],
+        "fr": [["Ce fichier n'a pas encore", "atteint le Livre 2."]],
+        "it": [["Questo file non ha ancora", "raggiunto il Libro 2."]],
+        "ja": [["このデータは まだ", "失われし時代に いっていません"]]}),
     # Battle, when the file chosen has no Djinni: both games keep such a file
     # out of Battle.
-    ("MsgGsArenaNeedsDjinni",
-     'msgstr ""\n"Battle is not open to this\\n"\n"file yet. It has no Djinn.{page_break}"'),
+    ("MsgGsArenaNeedsDjinni", {
+        "en": [["Battle is not open to this", "file yet. It has no Djinn."]],
+        "de": [["Kampf ist hier noch nicht", "möglich: keine Dschinns."]],
+        "es": [["Aún no puedes combatir con", "este archivo: no tiene Djinns."]],
+        "fr": [["Combat impossible avec ce", "fichier: il n'a aucun Djinn."]],
+        "it": [["Niente lotta con questo", "file: non ha nessun Djinn."]],
+        "ja": [["このデータは まだバトルが", "できません ジンがいません"]]}),
     # Code, the File Screen's option in Update's place.
-    ("MsgGsCodeFinishBook1",
-     'msgstr ""\n"Finish Book 1 to get\\n"\n"this file\'s code.{page_break}"'),
-    ("MsgGsCodeNone",
-     'msgstr ""\n"This file began on default\\n"\n"data. It has no code.{page_break}"'),
-    ("MsgGsCodeBook1Enters",
-     'msgstr ""\n"A code is entered in\\n"\n"The Lost Age.{page_break}"'),
-    ("MsgGsCodeAfterReunion",
-     'msgstr ""\n"A code can no longer be\\n"\n"entered for this file.{page_break}"'),
-    ("MsgGsExpandedCredits",
-     'msgstr ""\n"Golden Sun: Expanded\\n"\n"Playtest %s{page_break}"\n'
-     '"Decompilation\\n"\n"Pascal Pixel{page_break}"\n'
-     '"Design and direction\\n"\n"Playtesting\\n"\n"Tarosie{page_break}"\n'
-     '"Programming\\n"\n"Claude{page_break}"' % PLAYTEST),
+    ("MsgGsCodeFinishBook1", {
+        "en": [["Finish Book 1 to get", "this file's code."]],
+        "de": [["Beende Buch 1, um den Code", "dieses Spielstands zu sehen."]],
+        "es": [["Termina el Libro 1 para", "obtener la clave del archivo."]],
+        "fr": [["Terminez le Livre 1 pour", "obtenir le code du fichier."]],
+        "it": [["Finisci il Libro 1 per", "avere il codice del file."]],
+        "ja": [["1をクリアすると", "パスワードが でます"]]}),
+    ("MsgGsCodeNone", {
+        "en": [["This file began on default", "data. It has no code."]],
+        "de": [["Dieser Spielstand begann mit", "Standarddaten: kein Code."]],
+        "es": [["Este archivo empezó sin", "datos: no tiene clave."]],
+        "fr": [["Ce fichier a commencé sans", "données: il n'a pas de code."]],
+        "it": [["Questo file è iniziato senza", "dati: non ha codice."]],
+        "ja": [["このデータには", "パスワードが ありません"]]}),
+    ("MsgGsCodeBook1Enters", {
+        "en": [["A code is entered in", "The Lost Age."]],
+        "de": [["Ein Code wird in Buch 2", "eingegeben."]],
+        "es": [["Las claves se introducen", "en el Libro 2."]],
+        "fr": [["Un code s'entre dans", "le Livre 2."]],
+        "it": [["Un codice si inserisce", "nel Libro 2."]],
+        "ja": [["パスワードは 失われし時代で", "いれます"]]}),
+    ("MsgGsCodeAfterReunion", {
+        "en": [["A code can no longer be", "entered for this file."]],
+        "de": [["Hier kann kein Code mehr", "eingegeben werden."]],
+        "es": [["Ya no se puede introducir", "una clave en este archivo."]],
+        "fr": [["On ne peut plus entrer de", "code pour ce fichier."]],
+        "it": [["Non si può più inserire un", "codice per questo file."]],
+        "ja": [["このデータには もう", "パスワードを いれられません"]]}),
+    # Extras' last row, the expanded build's own page: the playtest's number,
+    # then the names of those who made it.
+    ("MsgGsExpandedCredits", {
+        "en": _credits("Playtest", "Decompilation", "Design and direction", "Playtesting",
+                       "Programming"),
+        "de": _credits("Testversion", "Dekompilierung", "Design und Leitung", "Spieltests",
+                       "Programmierung"),
+        "es": _credits("Versión de prueba", "Descompilación", "Diseño y dirección",
+                       "Pruebas de juego", "Programación"),
+        "fr": _credits("Version de test", "Décompilation", "Conception et direction",
+                       "Tests de jeu", "Programmation"),
+        "it": _credits("Versione di prova", "Decompilazione", "Design e direzione",
+                       "Test di gioco", "Programmazione"),
+        "ja": _credits("テストばん", "デコンパイル", "デザイン ディレクション", "テストプレイ",
+                       "プログラム")}),
+    # The rows of the File Screen's menus (mnBookMenuChooseRow): the two books,
+    # Extras' four rows and Code's two.
+    ("MsgGsMenuBook1", {
+        "en": "Book 1: The Broken Seal", "de": "Buch 1: Das gebrochene Siegel",
+        "es": "Libro 1: El Sello Roto", "fr": "Livre 1: Le Sceau brisé",
+        "it": "Libro 1: Il Sigillo Infranto", "ja": "1: 開かれし封印"}),
+    ("MsgGsMenuBook2", {
+        "en": "Book 2: The Lost Age", "de": "Buch 2: Die vergessene Epoche",
+        "es": "Libro 2: La Edad Perdida", "fr": "Livre 2: L'âge perdu",
+        "it": "Libro 2: L'Era Perduta", "ja": "2: 失われし時代"}),
+    ("MsgGsMenuCreditsBook1", {
+        "en": "Credits: The Broken Seal", "de": "Abspann: Buch 1", "es": "Créditos: Libro 1",
+        "fr": "Crédits: Livre 1", "it": "Titoli: Libro 1", "ja": "スタッフロール 1"}),
+    ("MsgGsMenuStoryBook2", {
+        "en": "Prologue: The Lost Age", "de": "Prolog: Buch 2", "es": "Prólogo: Libro 2",
+        "fr": "Prologue: Livre 2", "it": "Prologo: Libro 2", "ja": "プロローグ 2"}),
+    ("MsgGsMenuCreditsBook2", {
+        "en": "Credits: The Lost Age", "de": "Abspann: Buch 2", "es": "Créditos: Libro 2",
+        "fr": "Crédits: Livre 2", "it": "Titoli: Libro 2", "ja": "スタッフロール 2"}),
+    # The Japanese font is wider: the full name does not fit the row.
+    ("MsgGsMenuExpanded", {"en": "Golden Sun: Expanded", "ja": "Expanded"}),
+    ("MsgGsMenuCodeShow", {
+        "en": "Show this file's code", "de": "Code dieses Spielstands",
+        "es": "Ver la clave del archivo", "fr": "Voir le code du fichier",
+        "it": "Mostra il codice del file", "ja": "パスワードをみる"}),
+    ("MsgGsMenuCodeEnter", {
+        "en": "Enter a code", "de": "Code eingeben", "es": "Introducir una clave",
+        "fr": "Entrer un code", "it": "Inserisci un codice", "ja": "パスワードをいれる"}),
 ]
+
+# The File Screen's two icon labels: Extras, under The Lost Age's unused Send
+# icon, and Code, in Update's place.
+LABEL_EXTRAS = {"en": "Extras", "de": "Extras", "es": "Extras", "fr": "Bonus", "it": "Extra",
+                "ja": "おまけ"}
+LABEL_CODE = {"en": "Code", "de": "Code", "es": "Clave", "fr": "Code", "it": "Codice",
+              "ja": "パスワード"}
+
+
+def message(pages):
+    """A message's msgstr lines, from its pages of lines or its single row."""
+    if isinstance(pages, str):
+        return f'msgstr "{pages}"'
+    lines = ['msgstr ""']
+    for page in pages:
+        lines += [f'"{line}\\n"' for line in page[:-1]] + [f'"{page[-1]}{{page_break}}"']
+    return "\n".join(lines)
 
 
 def entries(path):
@@ -91,10 +192,10 @@ def main():
     out = [header.rstrip("\n"), ""]
     for name, number, text in tla:
         if number == credits:
-            text = 'msgstr "Extras"'
+            text = f'msgstr "{LABEL_EXTRAS[lang]}"'
         # Update, the icon after it, is the expanded build's Code.
         if number == credits + 1:
-            text = 'msgstr "Code"'
+            text = f'msgstr "{LABEL_CODE[lang]}"'
         out += [f'msgctxt "{name}"', f'msgid "{number:05d}"', text, ""]
     for name, number, text in tbs:
         if name != "message":
@@ -111,9 +212,10 @@ def main():
             text = text.replace("{em_dash}", " - ")
         out += [f'msgctxt "{name}"', f'msgid "{number + len(tla):05d}"', text, ""]
     # The expanded build's own messages, after both games': numbered on from
-    # The Broken Seal's last, in English in every language for now.
-    for offset, (name, text) in enumerate(EXTRA):
-        out += [f'msgctxt "{name}"', f'msgid "{len(tla) + len(tbs) + offset:05d}"', text, ""]
+    # The Broken Seal's last.
+    for offset, (name, texts) in enumerate(EXTRA):
+        out += [f'msgctxt "{name}"', f'msgid "{len(tla) + len(tbs) + offset:05d}"',
+                message(texts.get(lang, texts["en"])), ""]
     write(ROOT / f"games/book1/text/{lang}.po", "\n".join(out))
 
     lines = [

@@ -100,9 +100,6 @@ typedef struct SCROLL_PAIR
 #define LOGO_FIRST_TILE 416
 #define LOGO_TILES      (BG_CHAR_BLOCK(0) + LOGO_FIRST_TILE * TILE_SIZE_8BPP)
 extern SCENE_ENTRANCE ScreenEntrances[];
-// The variables The Broken Seal keeps in title_bss.s: the lettering's reveal tick and its sprites.
-Sint16    TitleRevealTick;
-TITLE_SPR TitleSprites[18];
 #include "../../../../book1/src/scene/shared/b1_title_scene.c"
 
 // The Lost Age's scenes prepare their map before the party is placed; this one has none.

@@ -800,7 +800,9 @@ anything in Book 2 past its opening.
 - **File screen badge:** shows "B1" / "B2"; the full words do not fit.
 - **Book 1 to Book 2:** built; see "After the ending" above for what was
   and was not played.
-- **Other languages:** only the English text is merged.
+- **Other languages:** all six build and show their own text, the build's own messages included
+  (translated by the build's author, unreviewed). Only English has been played past Book 1's
+  opening; nothing checks that a translated line fits its window beyond the File Screen's menus.
 - **Patcher:** the file others apply to The Lost Age is not built yet.
 
 ## What still depends on the TBS source tree

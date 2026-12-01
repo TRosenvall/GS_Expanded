@@ -1126,21 +1126,15 @@ void mnFileListDrawSummary(WINDOW *window, BUP_SUMMARY *summary)
 // A file's badge in the file list, by its book.
 static const Uint8 FileListBook1Badge[] = "B1";
 static const Uint8 FileListBook2Badge[] = "B2";
-// The book menu's two rows.
-static const Uint8 BookMenuBook1[] = "Book 1: The Broken Seal";
-static const Uint8 BookMenuBook2[] = "Book 2: The Lost Age";
-static const Uint8 BookMenuExpanded[] = "Golden Sun: Expanded";
-static const Uint8 *const BookMenuRows[]    = { BookMenuBook1, BookMenuBook2 };
+// The menus' rows are messages of the expanded build's own (tools/gs-book1/merge_text.py), so each
+// language has its own. The book menu's two rows.
+static const Uint8 *const BookMenuRows[]    = { MsgGsMenuBook1, MsgGsMenuBook2 };
 // Extras' four rows: Book 1's staff credits, The Lost Age's story crawl and then its staff
 // credits, the build's own page.
-static const Uint8 ExtrasCreditsBook1[] = "Credits: The Broken Seal";
-static const Uint8 ExtrasCreditsBook2[] = "Credits: The Lost Age";
-static const Uint8 ExtrasStoryBook2[]   = "Prologue: The Lost Age";
-static const Uint8 *const CreditsMenuRows[] = { ExtrasCreditsBook1, ExtrasStoryBook2,
-                                                ExtrasCreditsBook2, BookMenuExpanded };
-static const Uint8 CodeMenuShow[]  = "Show this file's code";
-static const Uint8 CodeMenuEnter[] = "Enter a code";
-static const Uint8 *const CodeMenuRows[] = { CodeMenuShow, CodeMenuEnter };
+static const Uint8 *const CreditsMenuRows[] = { MsgGsMenuCreditsBook1, MsgGsMenuStoryBook2,
+                                                MsgGsMenuCreditsBook2, MsgGsMenuExpanded };
+// Code's two rows.
+static const Uint8 *const CodeMenuRows[]    = { MsgGsMenuCodeShow, MsgGsMenuCodeEnter };
 
 // A menu of two to four rows of text under the file list's glow, the cursor starting on one.
 // Returns the row chosen, or -1 when cancelled.
@@ -1150,9 +1144,9 @@ static Sint32 mnBookMenuChooseRow(const Uint8 *const *rows, Sint32 count, Sint32
     Sint32  dirty = 1;
     Sint32  result, row;
 
-    window = mnWindowCreate(4, 9 - count, 22, count * 2 + 1, WINDOW_FLAG_INSTANT);
+    window = mnWindowCreate(2, 9 - count, 26, count * 2 + 1, WINDOW_FLAG_INSTANT);
     for (row = 0; row < count; row++)
-        mnTextDrawString((Uint8 *)rows[row], (Sint32)window, 8, row * 16);
+        mnTextDrawMessage((Sint32)rows[row], (Sint32)window, 8, row * 16);
     sySynch(1);
     while (1)
     {
@@ -1161,8 +1155,8 @@ static Sint32 mnBookMenuChooseRow(const Uint8 *const *rows, Sint32 count, Sint32
             dirty = 0;
             mnWindowSpriteRedrawSavedRect(window);
             for (row = 1; row < count; row++)
-                mnWindowDrawDividerLine(window, 0, row * 2, 21, row * 2);
-            mnFileListFillHighlight(window, 0, selected * 2, 20, 1);
+                mnWindowDrawDividerLine(window, 0, row * 2, 25, row * 2);
+            mnFileListFillHighlight(window, 0, selected * 2, 24, 1);
         }
         sySynch(1);
         if (PerWork.repeat & KEY_UP)

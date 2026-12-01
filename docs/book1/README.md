@@ -34,7 +34,8 @@ far less on this build. See [Status](#status).
 ## Status
 
 - Book 1 is playable from the opening to the Fusion Dragon and the hand-off.
-- Only the English text is merged.
+- All six languages build (`make gs-de`, `gs-es`, `gs-fr`, `gs-it`, `gs-ja`). Only English has been
+  played through; the others have been checked at the File Screen and Book 1's opening.
 - The patch file for players is not built yet. For now the only way to get the game is to build it.
 - Playtest aids are off by default. `make gs-en GS_PLAYTEST=1` puts them in: a chest in Sol Sanctum
   holds overpowered gloves, and Isaac starts with Grand Gaia
@@ -45,7 +46,8 @@ original games are in [IDEAS.md](IDEAS.md). The history is in [CHANGELOG.md](CHA
 
 ## Build
 
-Install the tools the [project README](../../README.md#build) lists, then:
+Set up the tools and compilers as [CONTRIBUTING.md](../../CONTRIBUTING.md) describes under
+Building (the compilers come from the separate `alchemy-gcc` repository), then:
 
 ```bash
 make gs-en
