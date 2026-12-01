@@ -379,6 +379,29 @@ a different and much larger idea, and belongs with the cultures goal if it is wa
 This sits against the design's own rule that "a camp must never feel emptier than the last one".
 Traces and party banter have to count as content for the first treatment to hold.
 
+### Saturos and Menardi
+
+The user's observation, 1 December 2026: "It occurred to me that despite the lack of conversation
+and hardness within the story, I think we've only ever seen Saturos and Menardi save people.
+Perhaps they're a bit over reliant on strength, but nobody died because of them until Suhalla."
+
+Notes on that (Claude's, not decided, and from memory):
+
+- What the games show supports it. They pull Felix out of the river and keep him and the three
+  parents alive; they knock Isaac and Garet down at Sol Sanctum and leave them; their hostages
+  are never harmed. The storm that follows their first attempt on Sol Sanctum kills their own
+  companions. What happens at Suhalla needs checking in the replay before anything is built on it.
+- The Lost Age then gives the reason (Prox is being lost), but only after both are dead. Book 1
+  cannot say it early without spending Book 2's turn.
+- So in Book 1 camps they should show it and not explain it: a truce at a shared fire that they
+  keep, a traveller they have clearly helped, supplies left behind. Curt, proud, short of
+  patience, and never cruel. The player notices the gap between how they talk and what they do.
+- Book 2 is where it can be said. Felix travelled with them for three years. His camp
+  conversations with Jenna, Sheba and Kraden are the natural place for what they were like, and a
+  camp with Karst is a camp with Menardi's sister.
+- With both books in one ROM, a player meets them at the fire in Book 1 and hears them remembered
+  in Book 2. That is something only this build can do.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
