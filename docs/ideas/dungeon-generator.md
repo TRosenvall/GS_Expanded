@@ -84,3 +84,35 @@ Notes (Claude's, not decided):
   something is growing is one more thing to sell, and costs nothing to draw.
 - **The original games' own dungeons and encounters stay as they are.** A region's table from the
   original game is the base that a villain adds to and a victory subtracts from.
+
+## Decisions and spread
+
+The user, 1 December 2026, answering the open points above: "Yes, any battle, average party
+level. And let's let the enemies seep into other areas. Even though the dungeon doesn't. So
+overtime the whole world will fill and the player will inevitably be facing one of these villains.
+Once a region is sufficiently "infected", then the villain dungeon could appear in either region
+making it more likely to be found"
+
+Decided:
+
+- **Any battle, anywhere, advances every active villain.**
+- **The cap on enemy level reads the party's average level.**
+- **A villain's enemies spread into neighbouring regions** as it grows. The dungeon does not move.
+- **Once a neighbouring region is infected enough, the dungeon can be entered from that region
+  too,** so a villain left alone becomes easier to find, and in the end unavoidable.
+
+Notes (Claude's, not decided):
+
+- **Spread can be worked out and not stored.** With a list of which regions border which, how
+  far a villain has reached into a region is its tier less the distance from its home. Nothing
+  more goes in the save, and the player can read it: one tier, one more region.
+- **"Appears in either region" reads best as a second way in,** not a second dungeon: the same
+  rooms from the same seed, with an entrance in each infected region. Defeating the villain
+  through any entrance clears all of them.
+- **Where two villains' reach overlaps,** a region carries both families. That is how the world
+  "fills", and it is the worst place to camp, which is a reason to deal with one of them.
+- **Victory should be felt across the whole reach at once.** Every region the villain had
+  reached is cleared together when it falls. Growth is slow and release is sudden.
+- **What stops the spread** needs deciding: whether it crosses the sea in Book 2, and whether
+  towns and the story's own dungeons are always outside it (recommended: they are).
+- **Whether a battle the party runs from counts** is the one part of "any battle" still open.
