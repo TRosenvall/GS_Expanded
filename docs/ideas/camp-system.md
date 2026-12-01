@@ -292,6 +292,20 @@ power, and no longer by which Djinn they have set. Djinn still move those number
 they still drive most class changes, but a class is not strictly dependent on Djinn: anything that
 raises a character's power in an element can contribute.
 
+Decided in the same conversation:
+
+- **The basic classes are the path of least resistance.** A character built the ordinary way lands
+  in the classes the original games give. Balancing the rest will take work.
+- **Class changes in the middle of a battle are allowed,** as controlled chaos: it can happen, but
+  within limits the player can read and plan around.
+- **Every statistic can contribute,** not only elemental power. That allows martial builds, where a
+  player keeps elemental power and resistance low on purpose in favour of physical statistics.
+
+Proposed limits for "controlled" (Claude's, not decided): a class is only re-read at the end of a
+round, never in the middle of an action; the change is announced; a spell already chosen for the
+round is still cast; and a margin has to be crossed before a class changes back, so a character on
+a threshold does not flicker between two classes.
+
 This answers part of the question left open under "Psynergy development and memorization" (how
 Djinn-driven class changes read against the memorized list), since a class becomes a consequence
 of the build and not only of the Djinn menu.
