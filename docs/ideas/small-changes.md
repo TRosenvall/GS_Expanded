@@ -67,3 +67,20 @@ Notes (Claude's):
 - **Not for the faithful release.** The user, the same day: "Not for this build of course, this
   needs to be as close to vanilla as possible, but an Easter egg for when we start building the
   other parts".
+
+## The Mercury bug statue
+
+The user, 1 December 2026: "Same with the mercury bug statue. They're statues of a lady holding a
+vase pouring water. Someone saw it as a statue of a bug. Now the joke is just that the statue is
+an actual statue of a bug and people have talked about it becoming a playable character."
+
+Like the Gord fight, an Easter egg for the later builds and not for the faithful release.
+
+Notes (Claude's, not decided):
+
+- **The smallest version** is one statue in Mercury Lighthouse that really is a bug, for those
+  who look, with the others left as they are.
+- **As a character,** the camp system gives it a way in without touching the story: a visitor
+  who can be taken along as a temporary party member, as the non-Adept guests are. Book 1 has
+  four of the eight player-character slots free for that.
+- It would be Mercury, and it pours water, so its Psynergy more or less writes itself.
