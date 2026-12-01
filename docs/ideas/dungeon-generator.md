@@ -33,3 +33,54 @@ Notes (Claude's, not decided):
   the tower fell.
 - **The story's own dungeons should stay out of it,** so that the original games' encounters are
   what the original games had.
+
+## Villains move in and grow
+
+The user's design, 1 December 2026, following on from the idea above:
+
+"How about each camp location have some nearby dungeon location, but leave it untyped. A generic
+villain type can move into the dungeon and start to empower with time (maybe we key this to random
+battles. If n battles pass, the villain will upgrade leading to a harder dungeon, better rewards,
+and stronger ambient enemies in the area. Defeating the villain will lead to a safer area with
+weaker enemies and less or no enemies of that time — no necromancer means no zombies, sort of a
+thing.
+
+So as time passes, the world will become stronger but also lead to better rewards. I'd probably
+cap the enemy level to the player level though so the player is never out leveled.
+
+We can also cap the number of active dungeons at a time, a cartographer can give hints at which
+area of the world have an active dungeons growing, and certain active dungeons may facilitate
+certain camp visitors in those areas"
+
+Notes (Claude's, not decided):
+
+- **Battles as the clock fits a ruling already made.** The camp design says the World Map is
+  timeless. Counting battles gives the world a clock without a calendar, and a player who grinds
+  is also the player who makes the world harder and richer, which balances itself.
+- **Which battles count** needs deciding: every battle anywhere, or only those in the villain's
+  region. Anywhere means the world keeps moving while the player is elsewhere, which seems to be
+  the intent. Battles the party runs from probably should not count.
+- **The cap on active dungeons also fixes the save cost.** Each active villain needs a place, a
+  type, a tier, a seed for its dungeon and a share of the battle count: a few bytes. With a cap of
+  N, that is a fixed, small block of the save, and the dungeon's rooms are rebuilt from the seed
+  and never stored.
+- **Tiers can use the enemy families the games already have.** Most enemies come in three or
+  four strengths of the same creature under different colours. A villain's tier can choose which
+  member of its family appears nearby, with no formula for scaling an enemy's numbers. That also
+  gives the cap a simple form: never a family member above the party's level.
+- **Whose level the cap reads** needs deciding: the highest in the party, the average, or the
+  lowest. The lowest protects a new member; the highest keeps rewards worth having.
+- **A cap, not a match.** If nearby enemies always rise to the party's level, levelling stops
+  meaning anything. Villains raise an area towards the cap over many battles, and a defeated
+  villain drops it well below, so that the player feels both directions.
+- **Villain type, enemy family and visitor go together as one row of a table.** A necromancer
+  brings undead and a travelling healer who asks for help; a bandit chief brings thieves and a
+  merchant who wants an escort; a beast brings its pack and a hunter. One table drives the
+  dungeon's look, the area's spawns, the camp's visitor and the reward.
+- **When the cap is full,** either nothing new moves in until a villain falls, or the longest
+  ignored villain moves on and another arrives elsewhere. The first makes ignoring a dungeon
+  safe; the second keeps the map changing.
+- **The cartographer** is already in the camp design, selling maps of a region. A rumour of where
+  something is growing is one more thing to sell, and costs nothing to draw.
+- **The original games' own dungeons and encounters stay as they are.** A region's table from the
+  original game is the base that a villain adds to and a victory subtracts from.

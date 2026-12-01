@@ -8,7 +8,7 @@ What is unfinished or broken in the game as it stands is not an idea: that is
 
 | Document | What it covers | Size |
 | --- | --- | --- |
-| [dungeon-generator.md](dungeon-generator.md) | What generated dungeons should do: clearing one changes what spawns on the World Map around it | Needs the generator first |
+| [dungeon-generator.md](dungeon-generator.md) | What generated dungeons should do: a dungeon near each camp location, villains that move in and grow as battles pass, and clearing one changes what spawns on the World Map around it | Needs the generator first |
 | [small-changes.md](small-changes.md) | Small departures from the originals: silence at the top of Venus Lighthouse, pictures behind The Lost Age's credits, Send for friend codes, higher-resolution graphics, a landscape picture, scrolling menu rows, a hidden fight from the code screen | Each a day or less, where possible at all |
 | [camp-system.md](camp-system.md) | Camping on the World Map: party conversations, foraging puzzles, Djinn found by staying the night, psynergy that grows with use and is reshaped at the fire, weapon familiarity, provisions and tents, visitors | Several projects |
 | [harvest-of-weyard.md](harvest-of-weyard.md) | A farming and life simulator inside the game, unlocked at Garet's house: a farm, animals, crafting, relationships, an economy that Isaac's adventure moves, a solo Golden Sun the farmer plays, the Wheat Sword, and the farmer as a final boss | A second game |
