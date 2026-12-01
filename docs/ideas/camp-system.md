@@ -638,8 +638,11 @@ Notes (Claude's, not decided):
   camp still holds.
 - **The visitor roll can be taken once a day,** at dusk, in place of once a camp. The growing
   chance then works across a long stay as it does across several short ones.
-- **What happens at dawn with no provision left** is still open: the camp breaks by itself, or
-  the party wakes unrested.
+- **The clock stops during conversations and menus, and the camp breaks when provisions run
+  out.** Decided by the user the same day: "Clock doesn't run during speaking or menus, no. A
+  comment is made about needing to stop in town to get more provisions and camp breaks". So at
+  dawn with nothing left, someone in the party says they need to buy more in town, and the party
+  is back on the World Map.
 
 ## Notes against the repo
 
