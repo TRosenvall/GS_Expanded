@@ -642,7 +642,8 @@ Notes (Claude's, not decided):
   out.** Decided by the user the same day: "Clock doesn't run during speaking or menus, no. A
   comment is made about needing to stop in town to get more provisions and camp breaks". So at
   dawn with nothing left, someone in the party says they need to buy more in town, and the party
-  is back on the World Map.
+  is back on the World Map. Who says it changes with the party (Garet grumbling that he is
+  hungry, Kraden more polite about it); the user agreed: "Yes, exactly".
 
 ## Notes against the repo
 
