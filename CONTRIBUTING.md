@@ -14,7 +14,7 @@ Setting up and building is in the [README](README.md#build).
    `make compare-tla-en` before you commit; it must end with `out/tla-en/tla-en.gba: OK`.
 2. **Book 1 plays as The Broken Seal did.** Its balance, scenes and text are the original's. A
    change that departs from the original is an idea, not a fix: write it in
-   [docs/book1/IDEAS.md](docs/book1/IDEAS.md) and wait for a decision.
+   [docs/ideas/](docs/ideas/README.md) and wait for a decision.
 3. **Code that differs by book tests the file's book**: `MainRoutineStateWork.book == BOOK_1`.
 4. **No emulator-only features.** The ROM has to run on a Game Boy Advance.
 5. **No ROMs in the repository,** and no saves or other files that contain game data.

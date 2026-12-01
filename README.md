@@ -45,7 +45,7 @@ far less on this build. See [Status](#status).
 - There is no patch file for players yet. For now the only way to get the game is to build it.
 
 What is unfinished or unchecked is listed in [docs/book1/GAPS.md](docs/book1/GAPS.md). Ideas that
-would depart from the original games are in [docs/book1/IDEAS.md](docs/book1/IDEAS.md). The history
+would depart from the original games are in [docs/ideas/](docs/ideas/README.md). The history
 is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Build
@@ -103,7 +103,8 @@ It should end with `out/tla-en/tla-en.gba: OK`.
 | `games/tbs/` | The Broken Seal's original source, as Alchemy has it. The expanded build does not use it; see [games/tbs/README.md](games/tbs/README.md). |
 | `tools/gs-book1/` | The converters that first produced `games/book1/` from `games/tbs/`. Kept for reference. |
 | `tools/gs-shot/` | A headless tester that runs a ROM, presses buttons and saves screenshots. |
-| `docs/book1/` | The expanded build's notes: gaps, ideas. |
+| `docs/book1/` | What is unfinished or unchecked in the expanded build ([GAPS.md](docs/book1/GAPS.md)). |
+| `docs/ideas/` | Everything proposed but not started, from small changes to the camp system. |
 | `docs/tbs/`, `docs/tla/`, `games/README.md` | Alchemy's own documentation of the two games' code, unchanged. |
 
 A file's book is one byte in its save (`MainRoutineStateWork.book`). Code that differs between the

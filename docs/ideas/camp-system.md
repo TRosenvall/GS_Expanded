@@ -1,0 +1,265 @@
+# Camp System
+
+Design document by Tarosie, 1 December 2026. Not started. The sections up to
+[Open questions](#open-questions) are the design as written; [Notes against the repo](#notes-against-the-repo)
+at the end is commentary added when the document was filed.
+
+## Purpose and design pillars
+
+Camp gives the party a place to sit down and talk, the thing the original games never allow, and
+earns its complexity by solving four problems with one mechanic:
+
+- **Character silence.** Outside plot beats, the party never speaks. Camp is embodied banter:
+  conversations you walk over to as each character, not a cutscene or a menu.
+- **World-map Djinn.** The weakest Djinn implementation in the originals is a battle popping out of
+  an invisible tile. Camp gives those encounters place and ritual.
+- **Psynergy modification needs a home.** The usage-counter rework needs a diegetic location that
+  isn't a menu. The fire is where you reshape your power.
+- **Pacing.** Plot only moves in towns and dungeons, so every conversation is load-bearing (the
+  Saturos silence, the contrived Tolbi vouching). Camp is a third space where words are optional,
+  which is what lets familiarity feel earned.
+
+**Governing pillar:** a mod stays convincing when it obeys the original's grammar and extends its
+vocabulary. The overworld remains the atlas; camp is the zoom level. Nothing in this system changes
+Golden Sun's scale. It adds resolution only where the player chooses to dwell.
+
+## Core loop
+
+1. **Resupply in town.** Provisions are cheap stock at inns and general stores; each party member's
+   pack slot holds one.
+2. **Make camp on the overworld.** Camping consumes one provision from any pack (Djinn campsites:
+   free). The game generates a small nighttime camp map matching the local biome and geography.
+3. **Dwell.** Walk the camp as any character: talk to the others, forage, solve the map's psynergy
+   puzzles, cook, modify psynergy at the fire.
+4. **Break camp.** Time advances to morning; the party is rested. Return to the overworld.
+5. **Repeat** until provisions run out. A party of N camps N times before the next town, more if
+   they forage well.
+
+The loop's job is rhythm: towns and dungeons move the plot; camp is where the journey breathes
+between them.
+
+## Camp map generation
+
+The camp map is the system's zoom lens: one overworld tile rendered at location scale.
+
+- **Biome matching.** The overworld tile under the camp selects a biome set (plains, forest, desert,
+  coast, mountain, snowfield, swamp). The merged cartridge uses one biome table spanning both halves
+  of Weyard, with no duplicate content between the GS1 and GS2 regions.
+- **Layout variants.** A few hand-built layouts per biome, selected by local geography (river
+  adjacency, elevation, coastline) so consecutive camps in one region don't repeat.
+- **Nighttime by default.** Night is a camp phenomenon (see [Scope rulings](#scope-rulings-settled)).
+  The camp map is where the game's night aesthetic lives.
+- **Tent-quality scaling.** Higher tent tiers generate larger maps with more forage and puzzle spots
+  and enable visitor arrivals (see [Provision economy and equipment](#provision-economy-and-equipment)).
+
+New geography keeps camp novel even when no new banter is available. The variant pool is the
+backstop against camps feeling dead.
+
+## Camp activities
+
+- **Party conversations.** The player can take control of each party member individually and walk
+  the camp as them. Conversations are embodied (Ivan's talk with Mia is something you walk over to
+  as Ivan) in the spirit of Normandy loops or Fire Emblem supports, but in-engine. The banter pool
+  unlocks by story chapter, not by camp count (see [Pacing and tuning](#pacing-and-tuning)).
+- **Foraging puzzles.** Each camp map hosts small biome-specific psynergy challenges: Growth on the
+  berry vine, Frost on the stream to reach the fishing spot, Move on the boulder over the root
+  cache. Clearing one refunds one provision. A player who engages fully can sustain an expedition
+  nearly indefinitely; a player who just sleeps burns supplies. Psynergy as domestic tool, not just
+  dungeon key.
+- **The fire: psynergy modification.** The campfire is the diegetic home of the usage-counter
+  rework: spells past their cast thresholds are modified and upgraded here (Garet's volcano), and
+  keep/forget decisions under the memorization cap are made here. The one exception stands: a new
+  psynergy unlocking at battle's end still gets its immediate forget-and-learn prompt.
+  Transmutation at the hearth rhymes with the alchemical framing.
+- **Cooking.** Foraged ingredients cook into next-battle buffs over the fire. This absorbs most of
+  the originals' consumable-item clutter into one system with a location.
+
+## Psynergy development and memorization
+
+Spells grow from use, and the mind that holds them has limits: the two halves of the psynergy
+rework.
+
+- **Invisible usage counters.** Every psynergy tracks casts behind the scenes. The spells a player
+  actually uses develop. Gaia opens its upgrade path after about 30 casts. No visible counter:
+  growth is discovered, not watched.
+- **Upgrade lines.** Developed spells upgrade along lines that trade raw damage for wider targeting:
+  quake → earthquake → quake sphere. Upgrading is a choice, never an auto-replace.
+- **Memorization is the limiter.** A character holds a limited set of memorized spells; learning a
+  new one means forgetting an old one. The keep/learn/capacity tradeoff turns a cast list into a
+  build.
+- **Modification.** After enough casts of a spell (or adjacent spells), it can be modified into a
+  personal variant, such as Garet's volcano. Modification happens at the campfire, the only place
+  memorization changes are written.
+- **The one exception.** A new psynergy unlocking at battle's end gets an immediate forget-and-learn
+  prompt, so the moment of growth is never deferred to the next camp.
+
+Interaction to settle during implementation: how Djinn-driven class changes read against the
+memorized list (do class spells bypass memorization, or occupy it?).
+
+## Weapon development
+
+Weapons grow the same way spells do, through use and invested attention, so steel and psynergy sit
+on one shared logic.
+
+- **Familiarity.** Dark-Dawn-style: a weapon's familiarity grows as it is used, improving its
+  performance (unleash behavior and effects) the longer a character fights with it.
+- **Memory points.** Points from the same mental budget that caps spell memorization can be invested
+  into a weapon to strengthen it. A fighter who commits mind-space to their blade is choosing it
+  over a wider spell list. One resource, two homes.
+- **Attunement at elemental rocks.** Weapons can be attuned at the elemental rocks. The originals'
+  psynergy-granting landmarks gain a second function, and attunement gives a weapon an elemental
+  identity that plays into the familiarity curve.
+- **Artifacts vs. relics.** Two distinct equipment classes: artifacts are powerful, never grant
+  psynergy, and are unlimited in use; relics grant psynergy and are limited. Raw power and spell
+  access never collapse into the same slot, so equipment choices stay legible.
+
+Per-character equipment screens (see the next section) carry all of this. Familiarity, invested
+points and attunement are visible on the character, not buried in a shared inventory.
+
+## Provision economy and equipment
+
+The camp economy lives inside the per-character equipment screens. Both systems ship together.
+
+- **Per-character equipment screens** replace the shared inventory crush. Each character's kit gains
+  one pack slot holding one provision.
+- **The cap emerges naturally:** a party of N camps N times before resupply. No abstract counter;
+  the limit is visible on the characters.
+- **Resupply is cheap and boring** at any inn or general store. The limiter's job is pacing between
+  towns, not gold pressure. A player should never skip camp to save money, because camp is where the
+  character writing lives.
+- **Foraging refunds** (see [Camp activities](#camp-activities)) are the skill-expression loop
+  layered on top.
+- **Djinn campsites are free.** The ritual never competes with the economy.
+
+Tent quality is the upgrade axis, purchased once like equipment:
+
+| Tier | Camp map | Forage/puzzle spots | Visitors |
+| --- | --- | --- | --- |
+| Bedroll | Small | 1 | No |
+| Tent | Medium | 2–3 | Yes |
+| Pavilion | Large | 3–4 | Yes, more often |
+
+This gives merchants something meaningful to sell late-game and gives camp its own progression
+curve, separate from the provision treadmill.
+
+## Djinn integration
+
+World-map Djinn are removed as invisible-tile encounters and become camp encounters.
+
+- The original world-map Djinn locations remain. The player still has to find and travel to them,
+  but the Djinni only appears when the party camps there.
+- A Djinn campsite consumes no provision: the Djinni's presence sustains the camp. The ritual never
+  costs anything, so it never competes with the resource economy.
+- Framing: you don't grab the Djinni off a tile; you stay the night where it lives. Better
+  mysticism, mechanically free, since the camp system already exists.
+- With both games on one cartridge, all 72 Djinn live in a single table, and camp-encounter flags
+  replace the per-game overworld encounter scripts.
+
+## Camp visitors and side missions
+
+Recurring characters visit camp from time to time and offer small side missions. This is the
+Sean/Ouranos fix: familiarity gets built on-screen instead of asserted at Tolbi.
+
+- **Triggers are region + story progress, never pure random.** A camp must never feel emptier than
+  the last one; randomness guarantees that failure eventually.
+- **Visitor pools are regional** (characters plausibly travelling that part of Weyard) and their
+  missions are small: a delivery, an escort to a nearby camp spot, a forage request, a sparring
+  match.
+- **Visits require the Tent tier or above** (see the tent table). One more reason the upgrade axis
+  matters.
+- **Repeat visitors accumulate:** by the time a vouching scene happens in the story, the player has
+  hosted that character twice. The contrivance becomes continuity.
+
+## Scope rulings (settled)
+
+These were considered and decided. They are recorded so they don't get relitigated mid-build.
+
+- **The overworld stays.** Its abstraction is load-bearing: the diorama scale is what makes Weyard
+  read as vast, and the flat-world thesis (Gaia Falls, the dying edges) only lands when the world is
+  visible as an object. Location-scale-everything builds a better world for a different game.
+- **No fog of war, no free zoom.** Camp is the zoom level: high resolution exactly where the player
+  chooses to dwell, which caps content cost at the places that matter.
+- **Maps are purchasable, not systemic.** A cartographer NPC per region sells maps that reveal
+  overworld detail and campsite quality. The fog-of-war itch scratched at atlas scale, as content
+  rather than a rendering system.
+- **Day/night is a camp phenomenon.** The overworld is timeless; night falls when you make camp and
+  morning comes when you break it. Time passes when you rest: classic JRPG grammar, costs nothing,
+  and gives camping weight in the world.
+
+Principle behind all four: obey the grammar, extend the vocabulary.
+
+## Pacing and tuning
+
+The design's main failure mode is the drying well: players camp constantly early, exhaust the
+unique content, and camp starts feeling dead. Two rules prevent it.
+
+- **Banter unlocks by story chapter, not by camp count.** Camping five times in a row never drains
+  five chapters of conversation.
+- **The one number to protect in playtesting:** provisions naturally available per region sit just
+  below the unique-content count for that region. The player who camps at every opportunity runs dry
+  one camp before the banter well does. The cap and the drying-well problem cancel each other out.
+
+Playtest knobs, in rough order of sensitivity:
+
+| Knob | Governs |
+| --- | --- |
+| Provisions per region (price + forage density) | Camp frequency vs. content supply |
+| Forage refund rate | How self-sustaining engaged players are |
+| Banter per chapter per pair | Depth of the character writing budget |
+| Visitor trigger thresholds | How alive camp feels mid-game |
+| Cooking buff strength | Whether cooking is ritual or exploit |
+
+## Implementation notes (merged GS1+GS2 repo)
+
+Rough mapping onto the expanded cartridge, to be refined against the actual repo layout.
+
+- **Camp trigger:** overworld camp action reads the current tile's terrain/biome tag, selects a camp
+  map from the biome's variant pool, and warps in with a standard map-entrance script. Camp maps are
+  ordinary maps; no new map engine needed.
+- **Provisions:** one item ID plus a pack-slot field on the character struct (ships with the
+  per-character equipment screen work).
+- **Banter:** flag-gated dialogue tables keyed on (chapter, character pair, region); visitor
+  missions keyed on (region, story flags).
+- **Djinn:** world-map encounter scripts removed; the single 72-Djinn table gains a camp-encounter
+  flag per world-map Djinni.
+- **Psynergy modification:** campfire menu reads the usage counters from the mechanics rework; it is
+  the only place (besides the post-battle prompt) that writes memorization changes.
+- **Save data:** psynergy usage counters, memorized-spell lists, weapon familiarity and invested
+  memory points, attunement state, provision slots, tent tier, banter/visitor flags, map-purchase
+  flags. Budget this early. Save bloat is the likeliest hard constraint.
+
+## Open questions
+
+- Do camp puzzles ever gate progression-critical rewards, or strictly provisions/ingredients?
+  (Current lean: never critical.)
+- Rest rules at camp: full restore, or partial PP so inns stay relevant?
+- How does the cap interact with the merged game's larger roster (TLA-era 8 characters): N
+  provisions across active party only, or whole roster?
+- Are camps strictly safe, or do rare night events (raids, story ambushes) exist?
+- Do forced story camps (e.g. scripted nights) reuse this system so it's load-bearing for the
+  narrative too?
+- Cooking recipes: discovered by experiment, taught by visitors, or both?
+
+## Notes against the repo
+
+Added by Claude when filing the document. These are observations about how the design meets the
+code as it stands, not changes to the design.
+
+- **It departs from the originals, by intent.** The project's current rule is that Book 1 plays as
+  The Broken Seal did. Camp, the psynergy rework and weapon development change balance and remove
+  the World Map Djinn encounters, so this needs its own switch or its own build beside the faithful
+  one. That is a decision to take before any of it is written.
+- **The save is the hard limit, as the design says.** The character record is a fixed layout that
+  the save file, the link transfer and the Golden Sun code all read. A pack slot, usage counters
+  and familiarity cannot simply be added to it; they need space found elsewhere in the save, and
+  the code format cannot carry them.
+- **"Ordinary maps" holds.** A camp map can be a normal map with a normal scene, entered from the
+  World Map the way a town is. Choosing a layout from the tile underfoot is new; loading it is not.
+- **Walking the camp as each character** is the largest engine change. The field code assumes one
+  controlled leader with the others hidden behind them. Colosso already swaps the leader for one
+  scene, which is a starting point.
+- **Night** on a camp map can be a palette treatment, which the engine already does for some
+  scenes. It needs no day/night system.
+- **Scale.** This is several projects: the camp shell (trigger, maps, rest), the Djinn move, the
+  banter writing, per-character equipment screens, the psynergy rework and weapon development. The
+  camp shell and the Djinn move could ship without the rest.
