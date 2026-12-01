@@ -113,6 +113,9 @@ Notes (Claude's, not decided):
   "fills", and it is the worst place to camp, which is a reason to deal with one of them.
 - **Victory should be felt across the whole reach at once.** Every region the villain had
   reached is cleared together when it falls. Growth is slow and release is sudden.
-- **What stops the spread** needs deciding: whether it crosses the sea in Book 2, and whether
-  towns and the story's own dungeons are always outside it (recommended: they are).
+- **Spread goes only from one area to an adjacent area.** Decided by the user the same day: "Nope,
+  I think spread can only go from one area to another adjacent area". So it does not cross the
+  sea, and each landmass holds its own villains.
+- **Whether towns and the story's own dungeons are always outside it** is still open
+  (recommended: they are).
 - **Whether a battle the party runs from counts** is the one part of "any battle" still open.
