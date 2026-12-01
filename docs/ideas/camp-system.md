@@ -745,10 +745,27 @@ Decided:
   gained with that level if there was one, otherwise in place of a spell the player chooses to
   forget.
 
-Notes (Claude's, not decided): this makes the fire the only place a bonus is won or given up,
-which matches the design's rule that memorization is only written there. One thing now needs an
-answer: if a class changes away from camp, in battle or by moving Djinn, what happens to the
-slots holding the old class's spells, and are the new class's spells usable before the next camp?
+(Claude asked what happens to memorized spells when a class changes away from camp.) The user's
+answer, the same day: "Spells are independent of class. Like they're learned and memorized and
+that holds independent of class, but certain classes have spells available to memorize that other
+classes don't. So to memorize a new spell, that class would need to be set and then memorized."
+
+Decided:
+
+- **A memorized spell stays memorized and usable whatever class the character is in.**
+- **A class decides what can be memorized, not what can be cast.** To memorize a spell, the
+  character has to be in a class that offers it, at a camp.
+
+Notes (Claude's, not decided):
+
+- A class change in battle then moves a character's statistics and leaves their spell list
+  alone, which is the simplest form "controlled chaos" could take.
+- It opens builds across classes: set a class at camp to memorize one of its spells, then go back.
+  The number of slots is what keeps that in check.
+- A spell's strength can still follow elemental power, so that a borrowed spell is usable but
+  weaker in the hands of someone whose element it is not.
+- The fire stays the only place a spell is memorized or a free slot's bonus is won or given up,
+  apart from the spell learned on levelling.
 
 ### Everyone in camp has something to do
 
