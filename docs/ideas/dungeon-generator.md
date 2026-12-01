@@ -190,3 +190,39 @@ Notes (Claude's, not decided):
   than Book 2's, so each part's list also says which book's parties can ever meet it.
 - **A dungeon is still only a seed.** The same seed and the same party give the same chain, so
   nothing but the seed is saved.
+
+## Saturation, and villains against each other
+
+The user, 1 December 2026, on what fills the gap when a villain falls: "We should have a region
+saturation. When a villain is killed, the amount of the region they've saturated should become
+free making enemies more rare until the saturation fills up again. I'm not even opposed to having
+certain villains work as rock paper scissors to each other. This villain wins against that one so
+slowly that villain loses saturation until their dungeon is downgraded and the new one is
+upgraded. Then there is a kind of constantly evolving world happening, I like that idea."
+
+And on how small an area is: "I think figuring out area size is something that'll come through
+play testing."
+
+Decided:
+
+- **Each region has a saturation.** A villain fills part of it. When the villain is killed, that
+  part is empty, and battles there are rarer until it fills again.
+- **Villains can beat one another, as rock, paper, scissors.** Where two meet, the stronger kind
+  slowly takes the other's saturation, until the loser's dungeon drops a level and the winner's
+  rises. The world keeps changing without the player.
+- **The size of an area is left to playtesting.**
+
+Notes (Claude's, not decided):
+
+- This answers the question left open at the top of this file: a fallen villain leaves fewer
+  battles, not more of something else.
+- **Saturation has to be stored, where spread alone did not.** Once villains take ground from
+  each other, how much each holds in a region can no longer be worked out from tier and distance.
+  It is still small: who holds a region and how much, a few bytes for each region.
+- **It should move on the same clock as everything else,** battles fought and not run from, so
+  that the world only changes while the player is playing and running still slows it.
+- **The triangle wants to be readable.** If the kinds of villain map onto something the player
+  already knows, the elements being the obvious one, then a cartographer's rumour that two of
+  them have met tells the player who will win.
+- **It gives the player a third choice** besides fighting a villain and leaving it: letting
+  another villain wear it down first.

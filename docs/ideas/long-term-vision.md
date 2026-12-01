@@ -99,3 +99,35 @@ of work in this list, and everything else here is much cheaper once it exists.
 Steps 3 and 4 are where the project stops being a ROM hack and becomes an engine. That is the
 decision point worth thinking hardest about, since the present rule is that this stays a true GBA
 game.
+
+## Packs on the main menu
+
+The user, 1 December 2026, on how the departures from the original games should ship: "Shipping is
+a big one. I've been thinking that on the main menu, a list of packs should be available. Like if
+I wanted to play vanilla, all options are off. If I wanted to play the golden sun fallen/risen
+stars mods, they should be a toggleable option. If I select a modification, compatible additional
+mods should remain white and can be selected, otherwise incompatible ones should be greyed out and
+unselectable. This camp mod should simply be an additional toggle in that menu."
+
+Decided:
+
+- **One ROM, with a list of packs on the main menu.** Everything off is the original games.
+- **Each pack is a toggle.** Choosing one leaves compatible packs selectable and greys out the
+  ones it cannot be combined with.
+- **The camp system is one of those toggles,** not a separate build.
+
+Notes (Claude's, not decided):
+
+- This is goal 5 in the list above, moved to the front: it is the frame everything else in
+  [docs/ideas](README.md) ships in, so it is the first thing to build after the faithful release.
+- **A file has to remember its packs.** A save started with camps on holds things a save without
+  them does not. The choice is best made when a file is started and kept with it, as the book is
+  today.
+- **On a Game Boy Advance every pack is inside the one ROM.** Nothing can be loaded from outside,
+  so a pack is code and data that is always present and switched on by the file. The ROM has
+  about 11 MB free of its 32.
+- **The Fallen Star and Risen Star are other people's work,** and they exist as patches to the
+  retail ROMs, not as source. To be a toggle here each would have to be rebuilt in this source
+  tree, and that needs its authors' agreement first.
+- **Compatibility is a table:** for each pair of packs, whether they can be on together. The
+  menu's greying-out reads it.

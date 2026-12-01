@@ -724,6 +724,46 @@ Decided by the user the same day ("Yes on the west"): in the western continents 
 and camps hold traces of people instead, with a visitor from one of the few settlements as the
 exception. Traces and the party's own conversations count as content there.
 
+### Memorization, free slots and class spells
+
+The user, 1 December 2026: "Class spells take up slots in the list.
+
+Yes free memorization slots pay a bonus slot by slot but only once you've had a chance to camp and
+fully unlock them. As in, I don't want you to get a new memorization slot, and a power boost with
+it. Go to camp and use the memorization slot and lose the power boost. Leaving a memorization slot
+free must be a deliberate camp choice. The exception is when your character levels and learns a
+new psynergy, that can be learned immediately, and if a memorization slot was gained with it, it
+can be used for that, otherwise you'll have to forget a different spell."
+
+Decided:
+
+- **Class spells take up slots in the memorized list.** This closes the question the original
+  design left "to settle during implementation".
+- **A free slot pays a bonus, slot by slot, but only once it has been left free at a camp.** A
+  slot newly gained gives nothing until the player has been to camp and chosen to leave it empty.
+- **The exception is a spell learned on levelling up.** It can be learned at once: into a slot
+  gained with that level if there was one, otherwise in place of a spell the player chooses to
+  forget.
+
+Notes (Claude's, not decided): this makes the fire the only place a bonus is won or given up,
+which matches the design's rule that memorization is only written there. One thing now needs an
+answer: if a class changes away from camp, in battle or by moving Djinn, what happens to the
+slots holding the old class's spells, and are the new class's spells usable before the next camp?
+
+### Everyone in camp has something to do
+
+The user, the same day, on switching characters with L: "Every character should have a default
+task they can be found doing. If you switch characters, the one you had will go back to doing
+their task while you assume control over the next one."
+
+Decided: each character has a task of their own in camp. The one the player leaves goes back to
+theirs; nobody follows.
+
+Notes (Claude's, not decided): the task is characterisation for free (Garet at the fire, Kraden
+with a book), and it tells the player where to find each person. It can change with the land, the
+time of day and the story, so that where someone is and what they are doing is itself a line of
+dialogue.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the

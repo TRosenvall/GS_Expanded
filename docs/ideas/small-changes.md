@@ -63,7 +63,12 @@ Notes (Claude's):
 - **Starting a battle from there is not new.** The File Screen's Battle option already starts a
   fight with a file's party and comes back afterwards. A hidden fight can go the same way, with
   its own enemy group.
-- **Which party fights** needs deciding: the party the entered code describes, or a file's.
+- **Which party fights, and the reward.** The user, the same day: "The GS one party I think should
+  be the one to fight BORD, SORD, and GORD. Perhaps for defeating them, there is a small unlock in
+  that files battle arena." So there are three bosses, one for each kind of code (bronze, silver
+  and gold), fought by the Book 1 party, and beating them unlocks something small in that file's
+  battle arena. (Claude's note: "that file" means the fight belongs to a save file, so the Book 1
+  party is the one that file holds.)
 - **Not for the faithful release.** The user, the same day: "Not for this build of course, this
   needs to be as close to vanilla as possible, but an Easter egg for when we start building the
   other parts".
