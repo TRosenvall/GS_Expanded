@@ -1,0 +1,77 @@
+# Long-term vision
+
+Where Tarosie wants the project to end up, as stated on 1 December 2026. None of it is started, and
+none of it comes before the faithful GBA release. The goals are recorded as given; the sections
+after them are commentary added by Claude when filing.
+
+## The goals
+
+1. **Cross-platform play.** People on different platforms play together.
+2. **A dungeon generator.**
+3. **Improved graphics and resolution on PC.**
+4. **All of it also works on the Nintendo DS.**
+5. **Mods that can be added, and enabled or disabled from the main menu.**
+6. **Golden Sun: Dark Dawn brought into this engine,** back-ported to 2D graphics, and made easier
+   to mod than it is on its own.
+
+The camp system ([camp-system.md](camp-system.md)) and Harvest of Weyard
+([harvest-of-weyard.md](harvest-of-weyard.md)) are the first two large mods this is meant to carry.
+
+## What the goals have in common
+
+Every one of them needs the same thing first: the game's rules separated from the Game Boy Advance.
+
+Today the code draws by writing GBA video registers, plays sound through the GBA's mixer, and saves
+to a GBA flash chip, and these are woven through the game's logic. A PC build, a DS build, play
+between them, and mods that work on both all need one shared core (maps, scenes, battles, menus,
+saves as data) with a thin layer per platform underneath for drawing, sound, input, storage and
+networking.
+
+Having the whole game as C source is what makes that possible. It is still the largest single piece
+of work in this list, and everything else here is much cheaper once it exists.
+
+## Each goal against that
+
+- **PC build with better graphics.** The first platform layer to write, because it is the easiest
+  to debug. Higher resolution has two meanings that cost very differently: showing more of the map
+  at the original art's size is mostly engine work; redrawn high-resolution art is an art project
+  for every tileset and sprite in two games.
+- **DS build.** The second layer. The DS has two 256 by 192 screens, 4 MB of memory and Wi-Fi. It
+  cannot show PC-resolution art, so "works on the DS" means the same game and mods at the DS's
+  resolution, not the same pixels.
+- **Cross-platform play.** Needs both builds to run the same rules on the same data and to agree on
+  what is shared. [ds-port-and-multiplayer.md](ds-port-and-multiplayer.md) already works through
+  hosting, what to synchronise, and why puzzle co-op comes before combat.
+- **Dungeon generator.** Independent of platform. It needs rooms described as data the engine can
+  assemble (the camp system's layout variants are a small version of the same idea), and Psynergy
+  puzzles that are guaranteed solvable, which is the hard part.
+- **Mods switched on and off from the main menu.** This needs content to be data the game loads,
+  not code compiled in: maps, text, tables, scripts, each mod a bundle, with rules for load order
+  and for two mods changing the same thing. Saves must record which mods they depend on. On the
+  GBA cartridge this can only ever be mods chosen at build time; a real in-game mod list is a PC
+  and DS feature.
+- **Dark Dawn in this engine.** The biggest and least certain item:
+  - There is no reconstruction of Dark Dawn's code as there is for the first two games. Its data
+    (maps, text, tables, models) would have to be extracted and understood first.
+  - It is a 3D game. Its areas and battles would be redrawn as 2D maps and sprites, which is a
+    remake of its art, not a conversion.
+  - Its rules differ from the GBA games (classes, Djinn count, summons, the encyclopedia), so the
+    engine would need a third book with its own tables, as Book 1 has now.
+  - Like the first two games, it is Nintendo's and Camelot's. A release would again have to take a
+    player's own copy as input and ship none of the game's content.
+
+## An order that follows from this
+
+1. The faithful GBA release (in progress).
+2. The camp system on the GBA, as the first expansion and the first test of "departs from the
+   originals behind a switch".
+3. The shared core and a PC build.
+4. Mods as loadable data, with the camp system moved onto it as the first one.
+5. The DS build.
+6. Play between PC and DS.
+7. Harvest of Weyard and the dungeon generator, as mods.
+8. Dark Dawn.
+
+Steps 3 and 4 are where the project stops being a ROM hack and becomes an engine. That is the
+decision point worth thinking hardest about, since the present rule is that this stays a true GBA
+game.
