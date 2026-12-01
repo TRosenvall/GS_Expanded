@@ -119,4 +119,4 @@ Notes (Claude's, not decided):
 - **Towns and the story's own dungeons are always outside the spread,** and **a battle the party
   runs from does not count.** Decided by the user the same day: "Yes towns and story dungeons are
   always external, and no. If you run from a battle it doesn't count. That gives the player some
-  autonomy".
+  autonomy", then: "Or rather control over the system".
