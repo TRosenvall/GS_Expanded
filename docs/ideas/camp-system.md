@@ -385,8 +385,14 @@ The user's observation, 1 December 2026: "It occurred to me that despite the lac
 and hardness within the story, I think we've only ever seen Saturos and Menardi save people.
 Perhaps they're a bit over reliant on strength, but nobody died because of them until Suhalla."
 
+And on Suhalla, in the next message: "Even then, that might have been self defense in defense of
+accomplishing their goals".
+
 Notes on that (Claude's, not decided, and from memory):
 
+- Read that way, their rule is consistent: they never strike first, they warn, and they do not
+  yield. Whoever is hurt was standing between them and a lighthouse, and was usually defending
+  something too. Neither side is the aggressor in its own eyes, which is the tragedy of Book 1.
 - What the games show supports it. They pull Felix out of the river and keep him and the three
   parents alive; they knock Isaac and Garet down at Sol Sanctum and leave them; their hostages
   are never harmed. The storm that follows their first attempt on Sol Sanctum kills their own
