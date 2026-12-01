@@ -263,10 +263,14 @@ forest, beach, shallows, desert, snowfield and others), which is what the genera
 camp is not tied to the tile it was made on: camping twice in one place gives two different
 camps, drawn for that land.
 
-(Claude's notes, not decided: the scripted camps, such as Garet's halt on the way to Vault, are
-hand-made and so always the same. A camp left in the middle of a stay is the same camp when the
-player comes back to it from its outskirts or its dungeon; "new" means the next time camp is
-made. Whether a Djinni's campsite is also new each time, or a fixed place, has not been said.)
+Agreed the same day ("Yes to both, and no, let's randomize all the other djinni camps besides
+flint and echo. The djinni can be placed somewhere therein"):
+
+- The scripted camps, such as Garet's halt on the way to Vault, are hand-made and always the same.
+- "New" means the next time camp is made. Within one stay, the camp is the same camp when the
+  player comes back from its outskirts or its dungeon.
+- Every Djinni's campsite other than Flint's and Echo's is generated like any other camp, with
+  the Djinni placed somewhere in it.
 
 ### Controls
 
