@@ -325,6 +325,60 @@ This answers part of the question left open under "Psynergy development and memo
 Djinn-driven class changes read against the memorized list), since a class becomes a consequence
 of the build and not only of the Djinn menu.
 
+### Who visits camp
+
+The question as asked, 1 December 2026: "I guess the next question is the kinds of camp visitors
+to expect. There's a lot here. TBS is fine, but TLA goes global. And the western continents are
+sadly mostly empty."
+
+Everything below is Claude's proposal, not decided. Names and places are from memory and need
+checking against the games during the replay.
+
+**Kinds of visitor.** Sorting by kind, not by region, keeps the list from growing with the map:
+
+- **Travellers with their own road.** Named people the story already shows in more than one
+  place: Sean and Ouranos, Feizhi, Kalay's merchants, Briggs's crew once pardoned. They get arcs
+  across several camps and offer the camp quests.
+- **Trades.** The cartographer the design already has, a pedlar, a healer on pilgrimage, a smith's
+  apprentice. They need no story and can turn up anywhere, so they are the floor under every
+  region's pool.
+- **Locals.** One or two people from the nearest settlement, who say what that place believes and
+  how it lives. This is where the cultures goal in the long-term vision gets its lines.
+- **Rivals.** Saturos and Menardi's party in Book 1, Karst and Agatio or Alex in Book 2, sharing a
+  fire under truce or seen camped across a river. Used rarely. It gives the antagonists the
+  conversations the originals never let them have.
+- **Not people.** Djinn (already in the design), animals a Jupiter Adept can read, Tret's forest,
+  Garoh's werewolves. Camp is at night by default, which is when Garoh's people change.
+- **The other party.** In Book 2, Isaac's group is following Felix across the same map. Their
+  cold campfire found one morning says that without a cutscene.
+
+**Book 1** has enough named travellers to fill its pools from the kinds above.
+
+**Book 2, the Eastern Sea** is dense with settlements (Daila, Madra, Alhafra, Garoh, Kibombo,
+Naribwe, Izumo, Champa, Yallam, Apojii), so locals carry it, with Madra's and Champa's quarrel
+and Lemuria's exiles as travellers. Camps on islets are reached by ship, so a visitor there
+arrives by boat and the pool is sailors.
+
+**Book 2, the western continents.** Hesperia has Shaman Village, Atteka has Contigo, and beyond
+them are Loho, Kalt Island and Prox. Three ways to treat the emptiness:
+
+1. **Keep it empty, and make that the content.** Visitors are rare there. Camps hold traces
+   instead: a ring of old stones, an Anemos carving, a fire someone left days ago. The story says
+   these lands are dying towards the world's edge, and Anemos is gone; a quiet camp says it too.
+   Banter between the party fills the space, and it is where the long conversations belong.
+2. **People from the few places there are, a long way from home.** Shaman Village hunters on
+   their trial, Contigo's descendants of Anemos tending ruins, Loho's dwarves prospecting, Prox
+   scouts driven south by the cold. Few pools, but each visitor carries a whole culture.
+3. **People who came by sea.** Lemurians who left, Champa's sailors, Kalay's merchants looking
+   for a western route. It ties the west to places the player already knows.
+
+Claude's recommendation: the first as the rule and the second as the exception, so that a visitor
+in the west is an event. The third fits the coasts only. Filling the west with new towns would be
+a different and much larger idea, and belongs with the cultures goal if it is wanted.
+
+This sits against the design's own rule that "a camp must never feel emptier than the last one".
+Traces and party banter have to count as content for the first treatment to hold.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
