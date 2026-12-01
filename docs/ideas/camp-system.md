@@ -501,6 +501,31 @@ into the fire". So at sea the water is where Psynergy is reshaped, as the fire i
 and Mars; the sea is Mercury and belongs to Piers and Lemuria, which gives him the place at camp
 that Garet has on land.)
 
+### The first camp is scripted
+
+The user's design, 1 December 2026: "I think the camps are a natural scripted event for the first
+one. Rather than running into flint in the overworld, about half way to Vault, Garet stops and
+says you should make camp. This leads into a short scene of him starting the fire. Before you can
+leave this camp, after you get the hang of the controls, you have to explore and you'll find flint
+and that's where the tutorial begins for djinni."
+
+This settles the point left open above: Flint's camp is at a fixed place, about half way to Vault,
+and the game calls it; the player does not have to think of camping first.
+
+Notes (Claude's, not decided):
+
+- **The party is only Isaac and Garet at that point,** which is the smallest case for everything
+  the camp teaches: switching character has one other person to switch to, and there is one
+  conversation to have.
+- **Garet lighting the fire** can be a Mars Adept doing it with Psynergy. It shows Psynergy as a
+  household tool in the first minute of the first camp, and gives Garet the fire as his place.
+- **Having to explore before leaving** teaches that a camp has outskirts, with Flint as the
+  reward for looking.
+- **It answers one of the design's open questions.** "Do forced story camps reuse this system so
+  it's load-bearing for the narrative too?" For the first camp of Book 1, yes.
+- **Book 2 needs its own version for Echo.** Kraden is the obvious one to call the halt: he is
+  old, he has been walking since the lighthouse, and the originals already have him complain.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
