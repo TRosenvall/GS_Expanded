@@ -1,0 +1,13 @@
+name	file	section	align	left	pad
+WorldMapPaletteA	palette_a.gbapal.plz			118287	
+WorldMapTilesA	tiles_a.8bpp.lz			91b3	
+WorldMapTilesB	tiles_b.8bpp.lz			1008c4	
+WorldMapTilesC	tiles_c.8bpp.lz			63d3b6	
+WorldMapTilesD	tiles_d.8bpp.lz			129f	
+WorldMapTilesE	tiles_e.8bpp.lz			48	
+WorldMapPaletteB	palette_b.gbapal.plz				
+WorldMapTilesF	tiles_f.8bpp.lz			4aa882	
+WorldMapTilesG	tiles_g.8bpp.lz			2075	
+WorldMapTilesH	tiles_h.8bpp.lz				
+WorldMapTilesI	tiles_i.8bpp.lz				
+WorldMapTilesJ	tiles_j.8bpp.lz			52	

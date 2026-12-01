@@ -1,0 +1,10 @@
+animation	command	value	count	destination	ticks
+0	picture	1546	8	24	20
+0	picture	1578	8	24	20
+0	picture	1610	8	24	20
+0	picture	1642	8	24	20
+0	picture	1674	8	24	20
+0	picture	1642	8	24	20
+0	picture	1610	8	24	20
+0	picture	1578	8	24	20
+0	jump	0

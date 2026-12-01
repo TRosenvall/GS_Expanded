@@ -1,0 +1,65 @@
+/* Book 1's World Map's resources, written by
+ * tools/gs-book1/convert_world.py: do not edit. */
+#ifndef BOOK1_WORLD_H
+#define BOOK1_WORLD_H
+extern char ResourceIdB1WorldBlocks;
+#define RESOURCE_B1_WORLD_BLOCKS ((Sint32)&ResourceIdB1WorldBlocks)
+extern char ResourceIdB1WorldMetatiles;
+#define RESOURCE_B1_WORLD_METATILES ((Sint32)&ResourceIdB1WorldMetatiles)
+extern char ResourceIdB1WorldCollision;
+#define RESOURCE_B1_WORLD_COLLISION ((Sint32)&ResourceIdB1WorldCollision)
+extern char ResourceIdB1WorldEntrances;
+#define RESOURCE_B1_WORLD_ENTRANCES ((Sint32)&ResourceIdB1WorldEntrances)
+extern char ResourceIdB1WorldMapPaletteA;
+#define RESOURCE_B1_WORLD_MAP_PALETTE_A ((Sint32)&ResourceIdB1WorldMapPaletteA)
+extern char ResourceIdB1WorldMapTilesA1;
+#define RESOURCE_B1_WORLD_MAP_TILES_A1 ((Sint32)&ResourceIdB1WorldMapTilesA1)
+extern char ResourceIdB1WorldMapTilesA2;
+#define RESOURCE_B1_WORLD_MAP_TILES_A2 ((Sint32)&ResourceIdB1WorldMapTilesA2)
+extern char ResourceIdB1WorldMapTilesA3;
+#define RESOURCE_B1_WORLD_MAP_TILES_A3 ((Sint32)&ResourceIdB1WorldMapTilesA3)
+extern char ResourceIdB1WorldMapTilesA4;
+#define RESOURCE_B1_WORLD_MAP_TILES_A4 ((Sint32)&ResourceIdB1WorldMapTilesA4)
+extern char ResourceIdB1WorldMapTilesA5;
+#define RESOURCE_B1_WORLD_MAP_TILES_A5 ((Sint32)&ResourceIdB1WorldMapTilesA5)
+extern char ResourceIdB1WorldMapTilesA6;
+#define RESOURCE_B1_WORLD_MAP_TILES_A6 ((Sint32)&ResourceIdB1WorldMapTilesA6)
+extern char ResourceIdB1WorldMapPaletteB;
+#define RESOURCE_B1_WORLD_MAP_PALETTE_B ((Sint32)&ResourceIdB1WorldMapPaletteB)
+extern char ResourceIdB1WorldMapTilesB1;
+#define RESOURCE_B1_WORLD_MAP_TILES_B1 ((Sint32)&ResourceIdB1WorldMapTilesB1)
+extern char ResourceIdB1WorldMapTilesB2;
+#define RESOURCE_B1_WORLD_MAP_TILES_B2 ((Sint32)&ResourceIdB1WorldMapTilesB2)
+extern char ResourceIdB1WorldMapTilesB3;
+#define RESOURCE_B1_WORLD_MAP_TILES_B3 ((Sint32)&ResourceIdB1WorldMapTilesB3)
+extern char ResourceIdB1WorldMapTilesB4;
+#define RESOURCE_B1_WORLD_MAP_TILES_B4 ((Sint32)&ResourceIdB1WorldMapTilesB4)
+extern char ResourceIdB1WorldMapTilesB5;
+#define RESOURCE_B1_WORLD_MAP_TILES_B5 ((Sint32)&ResourceIdB1WorldMapTilesB5)
+extern char ResourceIdB1WorldMapTilesB6;
+#define RESOURCE_B1_WORLD_MAP_TILES_B6 ((Sint32)&ResourceIdB1WorldMapTilesB6)
+extern char ResourceIdB1GomaCaveBackdrop;
+#define RESOURCE_B1_GOMA_CAVE_BACKDROP ((Sint32)&ResourceIdB1GomaCaveBackdrop)
+extern char ResourceIdB1IntroSun;
+#define RESOURCE_B1_INTRO_SUN ((Sint32)&ResourceIdB1IntroSun)
+extern char ResourceIdB1TitleScreen;
+#define RESOURCE_B1_TITLE_SCREEN ((Sint32)&ResourceIdB1TitleScreen)
+extern char ResourceIdB1IntroPeak;
+#define RESOURCE_B1_INTRO_PEAK ((Sint32)&ResourceIdB1IntroPeak)
+extern char ResourceIdB1GoldenSunLogo;
+#define RESOURCE_B1_GOLDEN_SUN_LOGO ((Sint32)&ResourceIdB1GoldenSunLogo)
+extern char ResourceIdB1ToBeContinuedLettering;
+#define RESOURCE_B1_TO_BE_CONTINUED_LETTERING ((Sint32)&ResourceIdB1ToBeContinuedLettering)
+extern char ResourceIdB1WorldMapPicture;
+#define RESOURCE_B1_WORLD_MAP_PICTURE ((Sint32)&ResourceIdB1WorldMapPicture)
+extern char ResourceIdB1Icons;
+#define RESOURCE_B1_ICONS ((Sint32)&ResourceIdB1Icons)
+extern char ResourceIdB1AzartOpponentPath;
+#define RESOURCE_B1_AZART_OPPONENT_PATH ((Sint32)&ResourceIdB1AzartOpponentPath)
+extern char ResourceIdB1SatrageOpponentPath;
+#define RESOURCE_B1_SATRAGE_OPPONENT_PATH ((Sint32)&ResourceIdB1SatrageOpponentPath)
+extern char ResourceIdB1NavampaOpponentPath;
+#define RESOURCE_B1_NAVAMPA_OPPONENT_PATH ((Sint32)&ResourceIdB1NavampaOpponentPath)
+extern char ResourceIdB1Lettering;
+#define RESOURCE_B1_LETTERING ((Sint32)&ResourceIdB1Lettering)
+#endif

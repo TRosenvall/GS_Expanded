@@ -1,0 +1,1034 @@
+/* The Broken Seal's scenes as Book 1's code names them, written by
+ * tools/gs-book1/gen_ids.py: do not edit. Each is a row of its own in the
+ * scene table, SceneIdB1<name>, after The Lost Age's. */
+#ifndef BOOK1_SCENE_IDS_H
+#define BOOK1_SCENE_IDS_H
+#define SceneIdTitle SceneIdB1Title
+#define SceneIdFileScreen SceneIdClear
+#define SceneIdWorldMap SceneIdB1WorldMap
+#define SceneIdValePrologue SceneIdB1ValePrologue
+#define SceneIdVale SceneIdB1Vale
+#define SceneIdValePlaza SceneIdB1ValePlaza
+#define SceneIdValeKradensCottage SceneIdB1ValeKradensCottage
+#define SceneIdCottageRoomsA SceneIdB1CottageRoomsA
+#define SceneIdCottageRoomsB SceneIdB1CottageRoomsB
+#define SceneIdSanctum SceneIdB1Sanctum
+#define SceneIdValeEruption SceneIdB1ValeEruption
+#define SceneIdSolSanctumLunaSolRooms SceneIdB1SolSanctumLunaSolRooms
+#define SceneIdSolSanctumStatue SceneIdB1SolSanctumStatue
+#define SceneIdSolSanctumPsynergyStone SceneIdB1SolSanctumPsynergyStone
+#define SceneIdSolSanctumMaze SceneIdB1SolSanctumMaze
+#define SceneIdSolSanctumCorridor SceneIdB1SolSanctumCorridor
+#define SceneIdSolSanctumReliefs SceneIdB1SolSanctumReliefs
+#define SceneIdSolSanctumElementalStarRoom SceneIdB1SolSanctumElementalStarRoom
+#define SceneIdSolSanctumEruption SceneIdB1SolSanctumEruption
+#define SceneIdSolEntrance SceneIdB1SolEntrance
+#define SceneIdVault SceneIdB1Vault
+#define SceneIdLogRoomsA SceneIdB1LogRoomsA
+#define SceneIdStoneRooms SceneIdB1StoneRooms
+#define SceneIdVaultRevisit SceneIdB1VaultRevisit
+#define SceneIdLogRoomsB SceneIdB1LogRoomsB
+#define SceneIdGomaCaveEntrance SceneIdB1GomaCaveEntrance
+#define SceneIdGomaCavePond SceneIdB1GomaCavePond
+#define SceneIdGomaCavePillar SceneIdB1GomaCavePillar
+#define SceneIdGomaCaveStream SceneIdB1GomaCaveStream
+#define SceneIdGomaCaveBridge SceneIdB1GomaCaveBridge
+#define SceneIdBilibin SceneIdB1Bilibin
+#define SceneIdCottageRoomsC SceneIdB1CottageRoomsC
+#define SceneIdBilibinTreasury SceneIdB1BilibinTreasury
+#define SceneIdMcCoyPalace SceneIdB1McCoyPalace
+#define SceneIdMcCoyPalaceGrounds SceneIdB1McCoyPalaceGrounds
+#define SceneIdBilibinBarricade SceneIdB1BilibinBarricade
+#define SceneIdKolima SceneIdB1Kolima
+#define SceneIdLogRoomsC SceneIdB1LogRoomsC
+#define SceneIdKolimaTunnel SceneIdB1KolimaTunnel
+#define SceneIdKolimaBridge SceneIdB1KolimaBridge
+#define SceneIdKolimaForestEntrance SceneIdB1KolimaForestEntrance
+#define SceneIdKolimaForestGlade SceneIdB1KolimaForestGlade
+#define SceneIdKolimaForestCliff SceneIdB1KolimaForestCliff
+#define SceneIdKolimaForestFloodgate SceneIdB1KolimaForestFloodgate
+#define SceneIdKolimaForestTree SceneIdB1KolimaForestTree
+#define SceneIdTreeRooms SceneIdB1TreeRooms
+#define SceneIdTretTreeBranch SceneIdB1TretTreeBranch
+#define SceneIdBilibinCaveIce SceneIdB1BilibinCaveIce
+#define SceneIdBilibinCaveRapier SceneIdB1BilibinCaveRapier
+#define SceneIdBilibinCaveEntrance SceneIdB1BilibinCaveEntrance
+#define SceneIdImil SceneIdB1Imil
+#define SceneIdIceRooms SceneIdB1IceRooms
+#define SceneIdImilFallsCave SceneIdB1ImilFallsCave
+#define SceneIdMercuryLighthouseEntrance SceneIdB1MercuryLighthouseEntrance
+#define SceneIdMercuryLighthouseLower SceneIdB1MercuryLighthouseLower
+#define SceneIdMercuryLighthouseMiddle SceneIdB1MercuryLighthouseMiddle
+#define SceneIdMercuryLighthouseUpper SceneIdB1MercuryLighthouseUpper
+#define SceneIdMercuryLighthouseExterior SceneIdB1MercuryLighthouseExterior
+#define SceneIdMercuryLighthouseAerie SceneIdB1MercuryLighthouseAerie
+#define SceneIdUnusedMercuryLighthouseAerieCopy SceneIdB1UnusedMercuryLighthouseAerieCopy
+#define SceneIdFuchinTempleGrounds SceneIdB1FuchinTempleGrounds
+#define SceneIdLacquerRoomsA SceneIdB1LacquerRoomsA
+#define SceneIdFuchinFallsCaveEntrance SceneIdB1FuchinFallsCaveEntrance
+#define SceneIdFuchinFallsCaveZephyr SceneIdB1FuchinFallsCaveZephyr
+#define SceneIdFuchinFallsCaveDragonsEye SceneIdB1FuchinFallsCaveDragonsEye
+#define SceneIdFuchinFallsCaveArcticBlade SceneIdB1FuchinFallsCaveArcticBlade
+#define SceneIdFuchinFallsCaveOrbOfForce SceneIdB1FuchinFallsCaveOrbOfForce
+#define SceneIdFuchinFallsCaveDragonStatue SceneIdB1FuchinFallsCaveDragonStatue
+#define SceneIdMogallForestSign SceneIdB1MogallForestSign
+#define SceneIdMogallForestQuartz SceneIdB1MogallForestQuartz
+#define SceneIdMogallForestKillerApe SceneIdB1MogallForestKillerApe
+#define SceneIdMogallForestSidePaths SceneIdB1MogallForestSidePaths
+#define SceneIdXian SceneIdB1Xian
+#define SceneIdLacquerRoomsB SceneIdB1LacquerRoomsB
+#define SceneIdAlpineCrossing SceneIdB1AlpineCrossing
+#define SceneIdAltin SceneIdB1Altin
+#define SceneIdCottageRoomsD SceneIdB1CottageRoomsD
+#define SceneIdAltinPeakFirstWaterBeast SceneIdB1AltinPeakFirstWaterBeast
+#define SceneIdAltinPeakRailTunnel SceneIdB1AltinPeakRailTunnel
+#define SceneIdAltinPeakSecondWaterBeast SceneIdB1AltinPeakSecondWaterBeast
+#define SceneIdAltinPeakSouthEntrance SceneIdB1AltinPeakSouthEntrance
+#define SceneIdAltinPeakThirdWaterBeast SceneIdB1AltinPeakThirdWaterBeast
+#define SceneIdAltinPeakPool SceneIdB1AltinPeakPool
+#define SceneIdAltinPeakSpritz SceneIdB1AltinPeakSpritz
+#define SceneIdAltinPeakJunction SceneIdB1AltinPeakJunction
+#define SceneIdAltinPeakFallingRocks SceneIdB1AltinPeakFallingRocks
+#define SceneIdAltinPeakHydrosStatue SceneIdB1AltinPeakHydrosStatue
+#define SceneIdAltinPeakWestExit SceneIdB1AltinPeakWestExit
+#define SceneIdLamaTemple SceneIdB1LamaTemple
+#define SceneIdLamakanDesertEast SceneIdB1LamakanDesertEast
+#define SceneIdLamakanDesertSmog SceneIdB1LamakanDesertSmog
+#define SceneIdLamakanDesertManticore SceneIdB1LamakanDesertManticore
+#define SceneIdLamakanDesertCave SceneIdB1LamakanDesertCave
+#define SceneIdValeCaveMouth SceneIdB1ValeCaveMouth
+#define SceneIdValeCaveKite SceneIdB1ValeCaveKite
+#define SceneIdValeCaveLogs SceneIdB1ValeCaveLogs
+#define SceneIdVaultCavePassage SceneIdB1VaultCavePassage
+#define SceneIdVaultCaveVambrace SceneIdB1VaultCaveVambrace
+#define SceneIdVaultCaveMouth SceneIdB1VaultCaveMouth
+#define SceneIdKalay SceneIdB1Kalay
+#define SceneIdStuccoRoomsA SceneIdB1StuccoRoomsA
+#define SceneIdKalaySanctum SceneIdB1KalaySanctum
+#define SceneIdHammetPalaceGrounds SceneIdB1HammetPalaceGrounds
+#define SceneIdHammetPalace SceneIdB1HammetPalace
+#define SceneIdLunpa SceneIdB1Lunpa
+#define SceneIdRockRooms SceneIdB1RockRooms
+#define SceneIdWestLunpaCave SceneIdB1WestLunpaCave
+#define SceneIdKalayDocks SceneIdB1KalayDocks
+#define SceneIdCottageRoomsE SceneIdB1CottageRoomsE
+#define SceneIdTolbiShipDeck SceneIdB1TolbiShipDeck
+#define SceneIdTolbiShipMast SceneIdB1TolbiShipMast
+#define SceneIdShipRooms SceneIdB1ShipRooms
+#define SceneIdTolbiDocks SceneIdB1TolbiDocks
+#define SceneIdCrossboneIsle SceneIdB1CrossboneIsle
+#define SceneIdCrossboneIsleCaveEntrance SceneIdB1CrossboneIsleCaveEntrance
+#define SceneIdCrossboneIsleSteppingStones SceneIdB1CrossboneIsleSteppingStones
+#define SceneIdCrossboneIsleIcePillars SceneIdB1CrossboneIsleIcePillars
+#define SceneIdCrossboneIsleKeys SceneIdB1CrossboneIsleKeys
+#define SceneIdCrossboneIsleStatues SceneIdB1CrossboneIsleStatues
+#define SceneIdCrossboneIsleFloodgate SceneIdB1CrossboneIsleFloodgate
+#define SceneIdCrossboneIsleBane SceneIdB1CrossboneIsleBane
+#define SceneIdCrossboneIsleStackedPillars SceneIdB1CrossboneIsleStackedPillars
+#define SceneIdCrossboneIsleDragonStatue SceneIdB1CrossboneIsleDragonStatue
+#define SceneIdCrossboneIsleFloatingLogs SceneIdB1CrossboneIsleFloatingLogs
+#define SceneIdCrossboneIslePier SceneIdB1CrossboneIslePier
+#define SceneIdPirateShip SceneIdB1PirateShip
+#define SceneIdCrossboneIsleFirstFloor SceneIdB1CrossboneIsleFirstFloor
+#define SceneIdCrossboneIsleSecondFloor SceneIdB1CrossboneIsleSecondFloor
+#define SceneIdCrossboneIsleThirdFloor SceneIdB1CrossboneIsleThirdFloor
+#define SceneIdCrossboneIsleFourthFloor SceneIdB1CrossboneIsleFourthFloor
+#define SceneIdCrossboneIsleFifthFloor SceneIdB1CrossboneIsleFifthFloor
+#define SceneIdCrossboneIsleSixthFloor SceneIdB1CrossboneIsleSixthFloor
+#define SceneIdCrossboneIsleSeventhFloor SceneIdB1CrossboneIsleSeventhFloor
+#define SceneIdCrossboneIsleEighthFloor SceneIdB1CrossboneIsleEighthFloor
+#define SceneIdCrossboneIsleNinthFloor SceneIdB1CrossboneIsleNinthFloor
+#define SceneIdTolbi SceneIdB1Tolbi
+#define SceneIdStuccoRoomsB SceneIdB1StuccoRoomsB
+#define SceneIdStuccoRoomsC SceneIdB1StuccoRoomsC
+#define SceneIdBabiPalace SceneIdB1BabiPalace
+#define SceneIdBabiPalaceEntrance SceneIdB1BabiPalaceEntrance
+#define SceneIdColosseum SceneIdB1Colosseum
+#define SceneIdColosseumTunnel SceneIdB1ColosseumTunnel
+#define SceneIdColosseumEntrance SceneIdB1ColosseumEntrance
+#define SceneIdColosseumAzartMatch SceneIdB1ColosseumAzartMatch
+#define SceneIdColosseumSatrageMatch SceneIdB1ColosseumSatrageMatch
+#define SceneIdColosseumNavampaMatch SceneIdB1ColosseumNavampaMatch
+#define SceneIdAltmillerCaveEntrance SceneIdB1AltmillerCaveEntrance
+#define SceneIdAltmillerCaveBabi SceneIdB1AltmillerCaveBabi
+#define SceneIdAltmillerCaveVialChest SceneIdB1AltmillerCaveVialChest
+#define SceneIdAltmillerCaveSquall SceneIdB1AltmillerCaveSquall
+#define SceneIdAltmillerCaveCookieChest SceneIdB1AltmillerCaveCookieChest
+#define SceneIdAltmillerCaveDraught SceneIdB1AltmillerCaveDraught
+#define SceneIdGondowanPassage SceneIdB1GondowanPassage
+#define SceneIdKalayTunnelEntrance SceneIdB1KalayTunnelEntrance
+#define SceneIdKalayTunnelCave SceneIdB1KalayTunnelCave
+#define SceneIdKalayTunnelPassage SceneIdB1KalayTunnelPassage
+#define SceneIdKalayTunnelTreasureRoom SceneIdB1KalayTunnelTreasureRoom
+#define SceneIdGondowanCaveRiver SceneIdB1GondowanCaveRiver
+#define SceneIdGondowanCave SceneIdB1GondowanCave
+#define SceneIdLunpaFortressGates SceneIdB1LunpaFortressGates
+#define SceneIdLunpaFortressGroundFloor SceneIdB1LunpaFortressGroundFloor
+#define SceneIdLunpaFortressUpperFloor SceneIdB1LunpaFortressUpperFloor
+#define SceneIdLunpaFortressCave SceneIdB1LunpaFortressCave
+#define SceneIdLunpaFortressToadonpa SceneIdB1LunpaFortressToadonpa
+#define SceneIdSuhallaDesertNorth SceneIdB1SuhallaDesertNorth
+#define SceneIdSuhallaDesertSouth SceneIdB1SuhallaDesertSouth
+#define SceneIdSuhallaDesertCaves SceneIdB1SuhallaDesertCaves
+#define SceneIdSuhalla SceneIdB1Suhalla
+#define SceneIdTimberRoomsA SceneIdB1TimberRoomsA
+#define SceneIdSuhallaGateCheckpoint SceneIdB1SuhallaGateCheckpoint
+#define SceneIdSuhallaGateDew SceneIdB1SuhallaGateDew
+#define SceneIdGatewayCave SceneIdB1GatewayCave
+#define SceneIdTunnelRuinsGreatStatue SceneIdB1TunnelRuinsGreatStatue
+#define SceneIdTunnelRuinsLadyStatues SceneIdB1TunnelRuinsLadyStatues
+#define SceneIdBabiLighthouseStoneDoor SceneIdB1BabiLighthouseStoneDoor
+#define SceneIdBabiLighthouseLuff SceneIdB1BabiLighthouseLuff
+#define SceneIdBabiLighthouseEntry SceneIdB1BabiLighthouseEntry
+#define SceneIdRoadToBabiLighthouse SceneIdB1RoadToBabiLighthouse
+#define SceneIdLalivero SceneIdB1Lalivero
+#define SceneIdTimberRoomsB SceneIdB1TimberRoomsB
+#define SceneIdTimberRoomsC SceneIdB1TimberRoomsC
+#define SceneIdVenusLighthouseEntry SceneIdB1VenusLighthouseEntry
+#define SceneIdVenusLighthouseGroundFloor SceneIdB1VenusLighthouseGroundFloor
+#define SceneIdVenusLighthouseFirstFloor SceneIdB1VenusLighthouseFirstFloor
+#define SceneIdVenusLighthouseSecondFloor SceneIdB1VenusLighthouseSecondFloor
+#define SceneIdVenusLighthouseThirdFloor SceneIdB1VenusLighthouseThirdFloor
+#define SceneIdVenusLighthouseFourthFloor SceneIdB1VenusLighthouseFourthFloor
+#define SceneIdVenusLighthouseAerie SceneIdB1VenusLighthouseAerie
+#define SceneIdLemurianShip SceneIdB1LemurianShip
+#define SceneIdTolbiSpring SceneIdB1TolbiSpring
+#define SceneIdBattleArena SceneIdB1BattleArena
+#define SceneIdTest0 SceneIdB1Test0
+#define SceneIdTest1 SceneIdB1Test1
+#define SceneIdTest2 SceneIdB1Test2
+#define SceneIdTest3 SceneIdB1Test3
+#define SceneIdTest4 SceneIdB1Test4
+#define SceneIdTest5 SceneIdB1Test5
+#define SceneIdTest6 SceneIdB1Test6
+#define SceneIdTest7 SceneIdB1Test7
+#define SceneIdIncreaseItemAndLevel SceneIdB1IncreaseItemAndLevel
+#define SceneIdMenuTest SceneIdB1MenuTest
+#define MapIndexAlpineCrossing MapIndexB1AlpineCrossing
+#define MapIndexAltin MapIndexB1Altin
+#define MapIndexAltinPeakFallingRocks MapIndexB1AltinPeakFallingRocks
+#define MapIndexAltinPeakFirstWaterBeast MapIndexB1AltinPeakFirstWaterBeast
+#define MapIndexAltinPeakHydrosStatue MapIndexB1AltinPeakHydrosStatue
+#define MapIndexAltinPeakJunction MapIndexB1AltinPeakJunction
+#define MapIndexAltinPeakPool MapIndexB1AltinPeakPool
+#define MapIndexAltinPeakRailTunnel MapIndexB1AltinPeakRailTunnel
+#define MapIndexAltinPeakSecondWaterBeast MapIndexB1AltinPeakSecondWaterBeast
+#define MapIndexAltinPeakSouthEntrance MapIndexB1AltinPeakSouthEntrance
+#define MapIndexAltinPeakSpritz MapIndexB1AltinPeakSpritz
+#define MapIndexAltinPeakThirdWaterBeast MapIndexB1AltinPeakThirdWaterBeast
+#define MapIndexAltinPeakWestExit MapIndexB1AltinPeakWestExit
+#define MapIndexAltmillerCaveBabi MapIndexB1AltmillerCaveBabi
+#define MapIndexAltmillerCaveCookieChest MapIndexB1AltmillerCaveCookieChest
+#define MapIndexAltmillerCaveDraught MapIndexB1AltmillerCaveDraught
+#define MapIndexAltmillerCaveEntrance MapIndexB1AltmillerCaveEntrance
+#define MapIndexAltmillerCaveSquall MapIndexB1AltmillerCaveSquall
+#define MapIndexAltmillerCaveVialChest MapIndexB1AltmillerCaveVialChest
+#define MapIndexBabiLighthouseEntry MapIndexB1BabiLighthouseEntry
+#define MapIndexBabiLighthouseLuff MapIndexB1BabiLighthouseLuff
+#define MapIndexBabiLighthouseStoneDoor MapIndexB1BabiLighthouseStoneDoor
+#define MapIndexBabiPalace MapIndexB1BabiPalace
+#define MapIndexBabiPalaceEntrance MapIndexB1BabiPalaceEntrance
+#define MapIndexBattleArena MapIndexB1BattleArena
+#define MapIndexBilibin MapIndexB1Bilibin
+#define MapIndexBilibinBarricade MapIndexB1BilibinBarricade
+#define MapIndexBilibinCaveEntrance MapIndexB1BilibinCaveEntrance
+#define MapIndexBilibinCaveIce MapIndexB1BilibinCaveIce
+#define MapIndexBilibinCaveRapier MapIndexB1BilibinCaveRapier
+#define MapIndexBilibinTreasury MapIndexB1BilibinTreasury
+#define MapIndexColosseum MapIndexB1Colosseum
+#define MapIndexColosseumAzartMatch MapIndexB1ColosseumAzartMatch
+#define MapIndexColosseumEntrance MapIndexB1ColosseumEntrance
+#define MapIndexColosseumNavampaMatch MapIndexB1ColosseumNavampaMatch
+#define MapIndexColosseumSatrageMatch MapIndexB1ColosseumSatrageMatch
+#define MapIndexColosseumTunnel MapIndexB1ColosseumTunnel
+#define MapIndexCottageRoomsA MapIndexB1CottageRoomsA
+#define MapIndexCottageRoomsB MapIndexB1CottageRoomsB
+#define MapIndexCottageRoomsC MapIndexB1CottageRoomsC
+#define MapIndexCottageRoomsD MapIndexB1CottageRoomsD
+#define MapIndexCottageRoomsE MapIndexB1CottageRoomsE
+#define MapIndexCrossboneIsle MapIndexB1CrossboneIsle
+#define MapIndexCrossboneIsleBane MapIndexB1CrossboneIsleBane
+#define MapIndexCrossboneIsleCave MapIndexB1CrossboneIsleCave
+#define MapIndexCrossboneIsleDragonStatue MapIndexB1CrossboneIsleDragonStatue
+#define MapIndexCrossboneIsleFloatingLogs MapIndexB1CrossboneIsleFloatingLogs
+#define MapIndexCrossboneIsleFloodgate MapIndexB1CrossboneIsleFloodgate
+#define MapIndexCrossboneIsleIcePillars MapIndexB1CrossboneIsleIcePillars
+#define MapIndexCrossboneIsleKeys MapIndexB1CrossboneIsleKeys
+#define MapIndexCrossboneIslePier MapIndexB1CrossboneIslePier
+#define MapIndexCrossboneIsleStackedPillars MapIndexB1CrossboneIsleStackedPillars
+#define MapIndexCrossboneIsleStatues MapIndexB1CrossboneIsleStatues
+#define MapIndexCrossboneIsleSteppingStones MapIndexB1CrossboneIsleSteppingStones
+#define MapIndexFuchinFallsCaveArcticBlade MapIndexB1FuchinFallsCaveArcticBlade
+#define MapIndexFuchinFallsCaveDragonStatue MapIndexB1FuchinFallsCaveDragonStatue
+#define MapIndexFuchinFallsCaveDragonsEye MapIndexB1FuchinFallsCaveDragonsEye
+#define MapIndexFuchinFallsCaveEntrance MapIndexB1FuchinFallsCaveEntrance
+#define MapIndexFuchinFallsCaveOrbOfForce MapIndexB1FuchinFallsCaveOrbOfForce
+#define MapIndexFuchinFallsCaveZephyr MapIndexB1FuchinFallsCaveZephyr
+#define MapIndexFuchinTempleGrounds MapIndexB1FuchinTempleGrounds
+#define MapIndexGatewayCave MapIndexB1GatewayCave
+#define MapIndexGomaCaveBridge MapIndexB1GomaCaveBridge
+#define MapIndexGomaCaveEntrance MapIndexB1GomaCaveEntrance
+#define MapIndexGomaCavePillar MapIndexB1GomaCavePillar
+#define MapIndexGomaCavePond MapIndexB1GomaCavePond
+#define MapIndexGomaCaveStream MapIndexB1GomaCaveStream
+#define MapIndexGondowanCave MapIndexB1GondowanCave
+#define MapIndexGondowanCaveRiver MapIndexB1GondowanCaveRiver
+#define MapIndexGondowanPassage MapIndexB1GondowanPassage
+#define MapIndexHammetPalace MapIndexB1HammetPalace
+#define MapIndexHammetPalaceGrounds MapIndexB1HammetPalaceGrounds
+#define MapIndexIceRooms MapIndexB1IceRooms
+#define MapIndexImil MapIndexB1Imil
+#define MapIndexImilFallsCave MapIndexB1ImilFallsCave
+#define MapIndexKalay MapIndexB1Kalay
+#define MapIndexKalayDocks MapIndexB1KalayDocks
+#define MapIndexKalaySanctum MapIndexB1KalaySanctum
+#define MapIndexKalayTunnelCave MapIndexB1KalayTunnelCave
+#define MapIndexKalayTunnelEntrance MapIndexB1KalayTunnelEntrance
+#define MapIndexKalayTunnelPassage MapIndexB1KalayTunnelPassage
+#define MapIndexKalayTunnelTreasureRoom MapIndexB1KalayTunnelTreasureRoom
+#define MapIndexKolima MapIndexB1Kolima
+#define MapIndexKolimaBridge MapIndexB1KolimaBridge
+#define MapIndexKolimaForestCliff MapIndexB1KolimaForestCliff
+#define MapIndexKolimaForestEntrance MapIndexB1KolimaForestEntrance
+#define MapIndexKolimaForestFloodgate MapIndexB1KolimaForestFloodgate
+#define MapIndexKolimaForestGlade MapIndexB1KolimaForestGlade
+#define MapIndexKolimaForestTree MapIndexB1KolimaForestTree
+#define MapIndexKolimaTunnel MapIndexB1KolimaTunnel
+#define MapIndexLacquerRoomsA MapIndexB1LacquerRoomsA
+#define MapIndexLacquerRoomsB MapIndexB1LacquerRoomsB
+#define MapIndexLalivero MapIndexB1Lalivero
+#define MapIndexLamaTemple MapIndexB1LamaTemple
+#define MapIndexLamakanDesertCave MapIndexB1LamakanDesertCave
+#define MapIndexLamakanDesertEast MapIndexB1LamakanDesertEast
+#define MapIndexLamakanDesertManticore MapIndexB1LamakanDesertManticore
+#define MapIndexLamakanDesertSmog MapIndexB1LamakanDesertSmog
+#define MapIndexLemurianShip MapIndexB1LemurianShip
+#define MapIndexLogRoomsC MapIndexB1LogRoomsC
+#define MapIndexLunpa MapIndexB1Lunpa
+#define MapIndexLunpaFortressCave MapIndexB1LunpaFortressCave
+#define MapIndexLunpaFortressGates MapIndexB1LunpaFortressGates
+#define MapIndexLunpaFortressGroundFloor MapIndexB1LunpaFortressGroundFloor
+#define MapIndexLunpaFortressToadonpa MapIndexB1LunpaFortressToadonpa
+#define MapIndexLunpaFortressUpperFloor MapIndexB1LunpaFortressUpperFloor
+#define MapIndexMcCoyPalace MapIndexB1McCoyPalace
+#define MapIndexMcCoyPalaceGrounds MapIndexB1McCoyPalaceGrounds
+#define MapIndexMercuryLighthouseAerie MapIndexB1MercuryLighthouseAerie
+#define MapIndexMercuryLighthouseEntrance MapIndexB1MercuryLighthouseEntrance
+#define MapIndexMercuryLighthouseExterior MapIndexB1MercuryLighthouseExterior
+#define MapIndexMercuryLighthouseLower MapIndexB1MercuryLighthouseLower
+#define MapIndexMercuryLighthouseMiddle MapIndexB1MercuryLighthouseMiddle
+#define MapIndexMercuryLighthouseUpper MapIndexB1MercuryLighthouseUpper
+#define MapIndexMogallForestKillerApe MapIndexB1MogallForestKillerApe
+#define MapIndexMogallForestQuartz MapIndexB1MogallForestQuartz
+#define MapIndexMogallForestSidePaths MapIndexB1MogallForestSidePaths
+#define MapIndexMogallForestSign MapIndexB1MogallForestSign
+#define MapIndexPirateShip MapIndexB1PirateShip
+#define MapIndexRoadToBabiLighthouse MapIndexB1RoadToBabiLighthouse
+#define MapIndexRockRooms MapIndexB1RockRooms
+#define MapIndexSanctum MapIndexB1Sanctum
+#define MapIndexShipRooms MapIndexB1ShipRooms
+#define MapIndexSolEntrance MapIndexB1SolEntrance
+#define MapIndexSolSanctumCorridor MapIndexB1SolSanctumCorridor
+#define MapIndexSolSanctumElementalStarRoom MapIndexB1SolSanctumElementalStarRoom
+#define MapIndexSolSanctumEruption MapIndexB1SolSanctumEruption
+#define MapIndexSolSanctumLunaSolRooms MapIndexB1SolSanctumLunaSolRooms
+#define MapIndexSolSanctumMaze MapIndexB1SolSanctumMaze
+#define MapIndexSolSanctumPsynergyStone MapIndexB1SolSanctumPsynergyStone
+#define MapIndexSolSanctumReliefs MapIndexB1SolSanctumReliefs
+#define MapIndexSolSanctumStatue MapIndexB1SolSanctumStatue
+#define MapIndexStoneRooms MapIndexB1StoneRooms
+#define MapIndexStuccoRoomsA MapIndexB1StuccoRoomsA
+#define MapIndexStuccoRoomsB MapIndexB1StuccoRoomsB
+#define MapIndexStuccoRoomsC MapIndexB1StuccoRoomsC
+#define MapIndexSuhalla MapIndexB1Suhalla
+#define MapIndexSuhallaDesertCaves MapIndexB1SuhallaDesertCaves
+#define MapIndexSuhallaDesertNorth MapIndexB1SuhallaDesertNorth
+#define MapIndexSuhallaDesertSouth MapIndexB1SuhallaDesertSouth
+#define MapIndexSuhallaGateCheckpoint MapIndexB1SuhallaGateCheckpoint
+#define MapIndexSuhallaGateDew MapIndexB1SuhallaGateDew
+#define MapIndexTest0 MapIndexB1Test0
+#define MapIndexTest1 MapIndexB1Test1
+#define MapIndexTest2 MapIndexB1Test2
+#define MapIndexTest3 MapIndexB1Test3
+#define MapIndexTest4 MapIndexB1Test4
+#define MapIndexTest5 MapIndexB1Test5
+#define MapIndexTest6 MapIndexB1Test6
+#define MapIndexTest7 MapIndexB1Test7
+#define MapIndexTimberRoomsA MapIndexB1TimberRoomsA
+#define MapIndexTimberRoomsB MapIndexB1TimberRoomsB
+#define MapIndexTimberRoomsC MapIndexB1TimberRoomsC
+#define MapIndexTolbi MapIndexB1Tolbi
+#define MapIndexTolbiDocks MapIndexB1TolbiDocks
+#define MapIndexTolbiShipDeck MapIndexB1TolbiShipDeck
+#define MapIndexTolbiShipMast MapIndexB1TolbiShipMast
+#define MapIndexTolbiSpring MapIndexB1TolbiSpring
+#define MapIndexTreeRooms MapIndexB1TreeRooms
+#define MapIndexTretTreeBranch MapIndexB1TretTreeBranch
+#define MapIndexTunnelRuinsGreatStatue MapIndexB1TunnelRuinsGreatStatue
+#define MapIndexTunnelRuinsLadyStatues MapIndexB1TunnelRuinsLadyStatues
+#define MapIndexVale MapIndexB1Vale
+#define MapIndexValeCaveKite MapIndexB1ValeCaveKite
+#define MapIndexValeCaveLogs MapIndexB1ValeCaveLogs
+#define MapIndexValeCaveMouth MapIndexB1ValeCaveMouth
+#define MapIndexValeEruption MapIndexB1ValeEruption
+#define MapIndexValeKradensCottage MapIndexB1ValeKradensCottage
+#define MapIndexValePlaza MapIndexB1ValePlaza
+#define MapIndexValePrologue MapIndexB1ValePrologue
+#define MapIndexVault MapIndexB1Vault
+#define MapIndexVaultCaveMouth MapIndexB1VaultCaveMouth
+#define MapIndexVaultCavePassage MapIndexB1VaultCavePassage
+#define MapIndexVaultCaveVambrace MapIndexB1VaultCaveVambrace
+#define MapIndexVaultLogRooms MapIndexB1VaultLogRooms
+#define MapIndexVenusEntrance MapIndexB1VenusEntrance
+#define MapIndexVenusLighthouseAerie MapIndexB1VenusLighthouseAerie
+#define MapIndexVenusLighthouseFirstFloor MapIndexB1VenusLighthouseFirstFloor
+#define MapIndexVenusLighthouseFourthFloor MapIndexB1VenusLighthouseFourthFloor
+#define MapIndexVenusLighthouseGroundFloor MapIndexB1VenusLighthouseGroundFloor
+#define MapIndexVenusLighthouseSecondFloor MapIndexB1VenusLighthouseSecondFloor
+#define MapIndexVenusLighthouseThirdFloor MapIndexB1VenusLighthouseThirdFloor
+#define MapIndexWestLunpaCave MapIndexB1WestLunpaCave
+#define MapIndexXian MapIndexB1Xian
+#undef SCENE_TITLE
+#undef SCENE_FILE_SCREEN
+#undef SCENE_WORLD_MAP
+#undef MAP_INDEX_WORLD
+#undef SCENE_VALE_PROLOGUE
+#undef SCENE_VALE
+#undef SCENE_VALE_PLAZA
+#undef SCENE_VALE_KRADENS_COTTAGE
+#undef SCENE_COTTAGE_ROOMS_A
+#undef SCENE_COTTAGE_ROOMS_B
+#undef SCENE_SANCTUM
+#undef SCENE_VALE_ERUPTION
+#undef SCENE_SOL_SANCTUM_LUNA_SOL_ROOMS
+#undef SCENE_SOL_SANCTUM_STATUE
+#undef SCENE_SOL_SANCTUM_PSYNERGY_STONE
+#undef SCENE_SOL_SANCTUM_MAZE
+#undef SCENE_SOL_SANCTUM_CORRIDOR
+#undef SCENE_SOL_SANCTUM_RELIEFS
+#undef SCENE_SOL_SANCTUM_ELEMENTAL_STAR_ROOM
+#undef SCENE_SOL_SANCTUM_ERUPTION
+#undef SCENE_SOL_ENTRANCE
+#undef SCENE_VAULT
+#undef SCENE_LOG_ROOMS_A
+#undef SCENE_STONE_ROOMS
+#undef SCENE_VAULT_REVISIT
+#undef SCENE_LOG_ROOMS_B
+#undef SCENE_GOMA_CAVE_ENTRANCE
+#undef SCENE_GOMA_CAVE_POND
+#undef SCENE_GOMA_CAVE_PILLAR
+#undef SCENE_GOMA_CAVE_STREAM
+#undef SCENE_GOMA_CAVE_BRIDGE
+#undef SCENE_BILIBIN
+#undef SCENE_COTTAGE_ROOMS_C
+#undef SCENE_BILIBIN_TREASURY
+#undef SCENE_MC_COY_PALACE
+#undef SCENE_MC_COY_PALACE_GROUNDS
+#undef SCENE_BILIBIN_BARRICADE
+#undef SCENE_KOLIMA
+#undef SCENE_LOG_ROOMS_C
+#undef SCENE_KOLIMA_TUNNEL
+#undef SCENE_KOLIMA_BRIDGE
+#undef SCENE_KOLIMA_FOREST_ENTRANCE
+#undef SCENE_KOLIMA_FOREST_GLADE
+#undef SCENE_KOLIMA_FOREST_CLIFF
+#undef SCENE_KOLIMA_FOREST_FLOODGATE
+#undef SCENE_KOLIMA_FOREST_TREE
+#undef SCENE_TREE_ROOMS
+#undef SCENE_TRET_TREE_BRANCH
+#undef SCENE_BILIBIN_CAVE_ICE
+#undef SCENE_BILIBIN_CAVE_RAPIER
+#undef SCENE_BILIBIN_CAVE_ENTRANCE
+#undef SCENE_IMIL
+#undef SCENE_ICE_ROOMS
+#undef SCENE_IMIL_FALLS_CAVE
+#undef SCENE_MERCURY_LIGHTHOUSE_ENTRANCE
+#undef SCENE_MERCURY_LIGHTHOUSE_LOWER
+#undef SCENE_MERCURY_LIGHTHOUSE_MIDDLE
+#undef SCENE_MERCURY_LIGHTHOUSE_UPPER
+#undef SCENE_MERCURY_LIGHTHOUSE_EXTERIOR
+#undef SCENE_MERCURY_LIGHTHOUSE_AERIE
+#undef SCENE_UNUSED_MERCURY_LIGHTHOUSE_AERIE_COPY
+#undef SCENE_FUCHIN_TEMPLE_GROUNDS
+#undef SCENE_LACQUER_ROOMS_A
+#undef SCENE_FUCHIN_FALLS_CAVE_ENTRANCE
+#undef SCENE_FUCHIN_FALLS_CAVE_ZEPHYR
+#undef SCENE_FUCHIN_FALLS_CAVE_DRAGONS_EYE
+#undef SCENE_FUCHIN_FALLS_CAVE_ARCTIC_BLADE
+#undef SCENE_FUCHIN_FALLS_CAVE_ORB_OF_FORCE
+#undef SCENE_FUCHIN_FALLS_CAVE_DRAGON_STATUE
+#undef SCENE_MOGALL_FOREST_SIGN
+#undef SCENE_MOGALL_FOREST_QUARTZ
+#undef SCENE_MOGALL_FOREST_KILLER_APE
+#undef SCENE_MOGALL_FOREST_SIDE_PATHS
+#undef SCENE_XIAN
+#undef SCENE_LACQUER_ROOMS_B
+#undef SCENE_ALPINE_CROSSING
+#undef SCENE_ALTIN
+#undef SCENE_COTTAGE_ROOMS_D
+#undef SCENE_ALTIN_PEAK_FIRST_WATER_BEAST
+#undef SCENE_ALTIN_PEAK_RAIL_TUNNEL
+#undef SCENE_ALTIN_PEAK_SECOND_WATER_BEAST
+#undef SCENE_ALTIN_PEAK_SOUTH_ENTRANCE
+#undef SCENE_ALTIN_PEAK_THIRD_WATER_BEAST
+#undef SCENE_ALTIN_PEAK_POOL
+#undef SCENE_ALTIN_PEAK_SPRITZ
+#undef SCENE_ALTIN_PEAK_JUNCTION
+#undef SCENE_ALTIN_PEAK_FALLING_ROCKS
+#undef SCENE_ALTIN_PEAK_HYDROS_STATUE
+#undef SCENE_ALTIN_PEAK_WEST_EXIT
+#undef SCENE_LAMA_TEMPLE
+#undef SCENE_LAMAKAN_DESERT_EAST
+#undef SCENE_LAMAKAN_DESERT_SMOG
+#undef SCENE_LAMAKAN_DESERT_MANTICORE
+#undef SCENE_LAMAKAN_DESERT_CAVE
+#undef SCENE_VALE_CAVE_MOUTH
+#undef SCENE_VALE_CAVE_KITE
+#undef SCENE_VALE_CAVE_LOGS
+#undef SCENE_VAULT_CAVE_PASSAGE
+#undef SCENE_VAULT_CAVE_VAMBRACE
+#undef SCENE_VAULT_CAVE_MOUTH
+#undef SCENE_KALAY
+#undef SCENE_STUCCO_ROOMS_A
+#undef SCENE_KALAY_SANCTUM
+#undef SCENE_HAMMET_PALACE_GROUNDS
+#undef SCENE_HAMMET_PALACE
+#undef SCENE_LUNPA
+#undef SCENE_ROCK_ROOMS
+#undef SCENE_WEST_LUNPA_CAVE
+#undef SCENE_KALAY_DOCKS
+#undef SCENE_COTTAGE_ROOMS_E
+#undef SCENE_TOLBI_SHIP_DECK
+#undef SCENE_TOLBI_SHIP_MAST
+#undef SCENE_SHIP_ROOMS
+#undef SCENE_TOLBI_DOCKS
+#undef SCENE_CROSSBONE_ISLE
+#undef SCENE_CROSSBONE_ISLE_CAVE_ENTRANCE
+#undef SCENE_CROSSBONE_ISLE_STEPPING_STONES
+#undef SCENE_CROSSBONE_ISLE_ICE_PILLARS
+#undef SCENE_CROSSBONE_ISLE_KEYS
+#undef SCENE_CROSSBONE_ISLE_STATUES
+#undef SCENE_CROSSBONE_ISLE_FLOODGATE
+#undef SCENE_CROSSBONE_ISLE_BANE
+#undef SCENE_CROSSBONE_ISLE_STACKED_PILLARS
+#undef SCENE_CROSSBONE_ISLE_DRAGON_STATUE
+#undef SCENE_CROSSBONE_ISLE_FLOATING_LOGS
+#undef SCENE_CROSSBONE_ISLE_PIER
+#undef SCENE_PIRATE_SHIP
+#undef SCENE_CROSSBONE_ISLE_FIRST_FLOOR
+#undef SCENE_CROSSBONE_ISLE_SECOND_FLOOR
+#undef SCENE_CROSSBONE_ISLE_THIRD_FLOOR
+#undef SCENE_CROSSBONE_ISLE_FOURTH_FLOOR
+#undef SCENE_CROSSBONE_ISLE_FIFTH_FLOOR
+#undef SCENE_CROSSBONE_ISLE_SIXTH_FLOOR
+#undef SCENE_CROSSBONE_ISLE_SEVENTH_FLOOR
+#undef SCENE_CROSSBONE_ISLE_EIGHTH_FLOOR
+#undef SCENE_CROSSBONE_ISLE_NINTH_FLOOR
+#undef SCENE_TOLBI
+#undef SCENE_STUCCO_ROOMS_B
+#undef SCENE_STUCCO_ROOMS_C
+#undef SCENE_BABI_PALACE
+#undef SCENE_BABI_PALACE_ENTRANCE
+#undef SCENE_COLOSSEUM
+#undef SCENE_COLOSSEUM_TUNNEL
+#undef SCENE_COLOSSEUM_ENTRANCE
+#undef SCENE_COLOSSEUM_AZART_MATCH
+#undef SCENE_COLOSSEUM_SATRAGE_MATCH
+#undef SCENE_COLOSSEUM_NAVAMPA_MATCH
+#undef SCENE_ALTMILLER_CAVE_ENTRANCE
+#undef SCENE_ALTMILLER_CAVE_BABI
+#undef SCENE_ALTMILLER_CAVE_VIAL_CHEST
+#undef SCENE_ALTMILLER_CAVE_SQUALL
+#undef SCENE_ALTMILLER_CAVE_COOKIE_CHEST
+#undef SCENE_ALTMILLER_CAVE_DRAUGHT
+#undef SCENE_GONDOWAN_PASSAGE
+#undef SCENE_KALAY_TUNNEL_ENTRANCE
+#undef SCENE_KALAY_TUNNEL_CAVE
+#undef SCENE_KALAY_TUNNEL_PASSAGE
+#undef SCENE_KALAY_TUNNEL_TREASURE_ROOM
+#undef SCENE_GONDOWAN_CAVE_RIVER
+#undef SCENE_GONDOWAN_CAVE
+#undef SCENE_LUNPA_FORTRESS_GATES
+#undef SCENE_LUNPA_FORTRESS_GROUND_FLOOR
+#undef SCENE_LUNPA_FORTRESS_UPPER_FLOOR
+#undef SCENE_LUNPA_FORTRESS_CAVE
+#undef SCENE_LUNPA_FORTRESS_TOADONPA
+#undef SCENE_SUHALLA_DESERT_NORTH
+#undef SCENE_SUHALLA_DESERT_SOUTH
+#undef SCENE_SUHALLA_DESERT_CAVES
+#undef SCENE_SUHALLA
+#undef SCENE_TIMBER_ROOMS_A
+#undef SCENE_SUHALLA_GATE_CHECKPOINT
+#undef SCENE_SUHALLA_GATE_DEW
+#undef SCENE_GATEWAY_CAVE
+#undef SCENE_TUNNEL_RUINS_GREAT_STATUE
+#undef SCENE_TUNNEL_RUINS_LADY_STATUES
+#undef SCENE_BABI_LIGHTHOUSE_STONE_DOOR
+#undef SCENE_BABI_LIGHTHOUSE_LUFF
+#undef SCENE_BABI_LIGHTHOUSE_ENTRY
+#undef SCENE_ROAD_TO_BABI_LIGHTHOUSE
+#undef SCENE_LALIVERO
+#undef SCENE_TIMBER_ROOMS_B
+#undef SCENE_TIMBER_ROOMS_C
+#undef SCENE_VENUS_LIGHTHOUSE_ENTRY
+#undef SCENE_VENUS_LIGHTHOUSE_GROUND_FLOOR
+#undef SCENE_VENUS_LIGHTHOUSE_FIRST_FLOOR
+#undef SCENE_VENUS_LIGHTHOUSE_SECOND_FLOOR
+#undef SCENE_VENUS_LIGHTHOUSE_THIRD_FLOOR
+#undef SCENE_VENUS_LIGHTHOUSE_FOURTH_FLOOR
+#undef SCENE_VENUS_LIGHTHOUSE_AERIE
+#undef SCENE_LEMURIAN_SHIP
+#undef SCENE_TOLBI_SPRING
+#undef SCENE_BATTLE_ARENA
+#undef SCENE_TEST_0
+#undef SCENE_TEST_1
+#undef SCENE_TEST_2
+#undef SCENE_TEST_3
+#undef SCENE_TEST_4
+#undef SCENE_TEST_5
+#undef SCENE_TEST_6
+#undef SCENE_TEST_7
+#undef SCENE_INCREASE_ITEM_AND_LEVEL
+#undef SCENE_MENU_TEST
+// Scene numbers, named after their places, in the order of ScenesWork (field/scenes.s).
+//
+// Each SceneId is an absolute symbol whose value is the scene's row in the table; C names the
+// number by its macro, SCENE_VALE for SceneIdVale, and the exit tables name a scene by its place
+// (SCENE_EXIT).
+
+extern char SceneIdTitle;
+#define SCENE_TITLE ((Sint32)&SceneIdTitle)
+// The File Screen, where the player chooses a file; the debug scene selector calls it "(Clear
+// data)".
+extern char SceneIdFileScreen;
+#define SCENE_FILE_SCREEN ((Sint32)&SceneIdFileScreen)
+extern char SceneIdWorldMap;
+#define SCENE_WORLD_MAP ((Sint32)&SceneIdWorldMap)
+// The World Map's map, the row of MapsWork named World (map/resources.s), which the field compares
+// MainRoutineStateWork.mapId with.
+extern char MapIndexWorld;
+#define MAP_INDEX_WORLD ((Sint32)&MapIndexWorld)
+// Vale on the stormy night of the prologue, which Camelot labels PLOGV00.
+extern char SceneIdValePrologue;
+#define SCENE_VALE_PROLOGUE ((Sint32)&SceneIdValePrologue)
+extern char SceneIdVale;
+#define SCENE_VALE ((Sint32)&SceneIdVale)
+extern char SceneIdValePlaza;
+#define SCENE_VALE_PLAZA ((Sint32)&SceneIdValePlaza)
+extern char SceneIdValeKradensCottage;
+#define SCENE_VALE_KRADENS_COTTAGE ((Sint32)&SceneIdValeKradensCottage)
+// A rooms map drawn as cottages, all of them Vale's.
+extern char SceneIdCottageRoomsA;
+#define SCENE_COTTAGE_ROOMS_A ((Sint32)&SceneIdCottageRoomsA)
+// A rooms map drawn as cottages, of more than one place.
+extern char SceneIdCottageRoomsB;
+#define SCENE_COTTAGE_ROOMS_B ((Sint32)&SceneIdCottageRoomsB)
+extern char SceneIdSanctum;
+#define SCENE_SANCTUM ((Sint32)&SceneIdSanctum)
+extern char SceneIdValeEruption;
+#define SCENE_VALE_ERUPTION ((Sint32)&SceneIdValeEruption)
+extern char SceneIdSolSanctumLunaSolRooms;
+#define SCENE_SOL_SANCTUM_LUNA_SOL_ROOMS ((Sint32)&SceneIdSolSanctumLunaSolRooms)
+extern char SceneIdSolSanctumStatue;
+#define SCENE_SOL_SANCTUM_STATUE ((Sint32)&SceneIdSolSanctumStatue)
+extern char SceneIdSolSanctumPsynergyStone;
+#define SCENE_SOL_SANCTUM_PSYNERGY_STONE ((Sint32)&SceneIdSolSanctumPsynergyStone)
+extern char SceneIdSolSanctumMaze;
+#define SCENE_SOL_SANCTUM_MAZE ((Sint32)&SceneIdSolSanctumMaze)
+extern char SceneIdSolSanctumCorridor;
+#define SCENE_SOL_SANCTUM_CORRIDOR ((Sint32)&SceneIdSolSanctumCorridor)
+extern char SceneIdSolSanctumReliefs;
+#define SCENE_SOL_SANCTUM_RELIEFS ((Sint32)&SceneIdSolSanctumReliefs)
+extern char SceneIdSolSanctumElementalStarRoom;
+#define SCENE_SOL_SANCTUM_ELEMENTAL_STAR_ROOM ((Sint32)&SceneIdSolSanctumElementalStarRoom)
+extern char SceneIdSolSanctumEruption;
+#define SCENE_SOL_SANCTUM_ERUPTION ((Sint32)&SceneIdSolSanctumEruption)
+extern char SceneIdSolEntrance;
+#define SCENE_SOL_ENTRANCE ((Sint32)&SceneIdSolEntrance)
+extern char SceneIdVault;
+#define SCENE_VAULT ((Sint32)&SceneIdVault)
+// A rooms map drawn in logs, all of them Vault's.
+extern char SceneIdLogRoomsA;
+#define SCENE_LOG_ROOMS_A ((Sint32)&SceneIdLogRoomsA)
+// A rooms map of more than one place, drawn in stone.
+extern char SceneIdStoneRooms;
+#define SCENE_STONE_ROOMS ((Sint32)&SceneIdStoneRooms)
+extern char SceneIdVaultRevisit;
+#define SCENE_VAULT_REVISIT ((Sint32)&SceneIdVaultRevisit)
+// A rooms map drawn in logs, all of them Vault's.
+extern char SceneIdLogRoomsB;
+#define SCENE_LOG_ROOMS_B ((Sint32)&SceneIdLogRoomsB)
+extern char SceneIdGomaCaveEntrance;
+#define SCENE_GOMA_CAVE_ENTRANCE ((Sint32)&SceneIdGomaCaveEntrance)
+extern char SceneIdGomaCavePond;
+#define SCENE_GOMA_CAVE_POND ((Sint32)&SceneIdGomaCavePond)
+extern char SceneIdGomaCavePillar;
+#define SCENE_GOMA_CAVE_PILLAR ((Sint32)&SceneIdGomaCavePillar)
+extern char SceneIdGomaCaveStream;
+#define SCENE_GOMA_CAVE_STREAM ((Sint32)&SceneIdGomaCaveStream)
+extern char SceneIdGomaCaveBridge;
+#define SCENE_GOMA_CAVE_BRIDGE ((Sint32)&SceneIdGomaCaveBridge)
+extern char SceneIdBilibin;
+#define SCENE_BILIBIN ((Sint32)&SceneIdBilibin)
+// A rooms map drawn as cottages, all of them Bilibin's.
+extern char SceneIdCottageRoomsC;
+#define SCENE_COTTAGE_ROOMS_C ((Sint32)&SceneIdCottageRoomsC)
+extern char SceneIdBilibinTreasury;
+#define SCENE_BILIBIN_TREASURY ((Sint32)&SceneIdBilibinTreasury)
+extern char SceneIdMcCoyPalace;
+#define SCENE_MC_COY_PALACE ((Sint32)&SceneIdMcCoyPalace)
+extern char SceneIdMcCoyPalaceGrounds;
+#define SCENE_MC_COY_PALACE_GROUNDS ((Sint32)&SceneIdMcCoyPalaceGrounds)
+extern char SceneIdBilibinBarricade;
+#define SCENE_BILIBIN_BARRICADE ((Sint32)&SceneIdBilibinBarricade)
+extern char SceneIdKolima;
+#define SCENE_KOLIMA ((Sint32)&SceneIdKolima)
+// A rooms map drawn in logs, all of them Kolima's.
+extern char SceneIdLogRoomsC;
+#define SCENE_LOG_ROOMS_C ((Sint32)&SceneIdLogRoomsC)
+extern char SceneIdKolimaTunnel;
+#define SCENE_KOLIMA_TUNNEL ((Sint32)&SceneIdKolimaTunnel)
+extern char SceneIdKolimaBridge;
+#define SCENE_KOLIMA_BRIDGE ((Sint32)&SceneIdKolimaBridge)
+extern char SceneIdKolimaForestEntrance;
+#define SCENE_KOLIMA_FOREST_ENTRANCE ((Sint32)&SceneIdKolimaForestEntrance)
+extern char SceneIdKolimaForestGlade;
+#define SCENE_KOLIMA_FOREST_GLADE ((Sint32)&SceneIdKolimaForestGlade)
+extern char SceneIdKolimaForestCliff;
+#define SCENE_KOLIMA_FOREST_CLIFF ((Sint32)&SceneIdKolimaForestCliff)
+extern char SceneIdKolimaForestFloodgate;
+#define SCENE_KOLIMA_FOREST_FLOODGATE ((Sint32)&SceneIdKolimaForestFloodgate)
+extern char SceneIdKolimaForestTree;
+#define SCENE_KOLIMA_FOREST_TREE ((Sint32)&SceneIdKolimaForestTree)
+// A rooms map drawn inside a tree.
+extern char SceneIdTreeRooms;
+#define SCENE_TREE_ROOMS ((Sint32)&SceneIdTreeRooms)
+extern char SceneIdTretTreeBranch;
+#define SCENE_TRET_TREE_BRANCH ((Sint32)&SceneIdTretTreeBranch)
+extern char SceneIdBilibinCaveIce;
+#define SCENE_BILIBIN_CAVE_ICE ((Sint32)&SceneIdBilibinCaveIce)
+extern char SceneIdBilibinCaveRapier;
+#define SCENE_BILIBIN_CAVE_RAPIER ((Sint32)&SceneIdBilibinCaveRapier)
+extern char SceneIdBilibinCaveEntrance;
+#define SCENE_BILIBIN_CAVE_ENTRANCE ((Sint32)&SceneIdBilibinCaveEntrance)
+extern char SceneIdImil;
+#define SCENE_IMIL ((Sint32)&SceneIdImil)
+// A rooms map drawn in ice, all of them Imil's.
+extern char SceneIdIceRooms;
+#define SCENE_ICE_ROOMS ((Sint32)&SceneIdIceRooms)
+extern char SceneIdImilFallsCave;
+#define SCENE_IMIL_FALLS_CAVE ((Sint32)&SceneIdImilFallsCave)
+extern char SceneIdMercuryLighthouseEntrance;
+#define SCENE_MERCURY_LIGHTHOUSE_ENTRANCE ((Sint32)&SceneIdMercuryLighthouseEntrance)
+extern char SceneIdMercuryLighthouseLower;
+#define SCENE_MERCURY_LIGHTHOUSE_LOWER ((Sint32)&SceneIdMercuryLighthouseLower)
+extern char SceneIdMercuryLighthouseMiddle;
+#define SCENE_MERCURY_LIGHTHOUSE_MIDDLE ((Sint32)&SceneIdMercuryLighthouseMiddle)
+extern char SceneIdMercuryLighthouseUpper;
+#define SCENE_MERCURY_LIGHTHOUSE_UPPER ((Sint32)&SceneIdMercuryLighthouseUpper)
+extern char SceneIdMercuryLighthouseExterior;
+#define SCENE_MERCURY_LIGHTHOUSE_EXTERIOR ((Sint32)&SceneIdMercuryLighthouseExterior)
+extern char SceneIdMercuryLighthouseAerie;
+#define SCENE_MERCURY_LIGHTHOUSE_AERIE ((Sint32)&SceneIdMercuryLighthouseAerie)
+extern char SceneIdUnusedMercuryLighthouseAerieCopy;
+#define SCENE_UNUSED_MERCURY_LIGHTHOUSE_AERIE_COPY                                                 \
+    ((Sint32)&SceneIdUnusedMercuryLighthouseAerieCopy)
+extern char SceneIdFuchinTempleGrounds;
+#define SCENE_FUCHIN_TEMPLE_GROUNDS ((Sint32)&SceneIdFuchinTempleGrounds)
+// A rooms map drawn in red lacquer, of more than one place.
+extern char SceneIdLacquerRoomsA;
+#define SCENE_LACQUER_ROOMS_A ((Sint32)&SceneIdLacquerRoomsA)
+extern char SceneIdFuchinFallsCaveEntrance;
+#define SCENE_FUCHIN_FALLS_CAVE_ENTRANCE ((Sint32)&SceneIdFuchinFallsCaveEntrance)
+extern char SceneIdFuchinFallsCaveZephyr;
+#define SCENE_FUCHIN_FALLS_CAVE_ZEPHYR ((Sint32)&SceneIdFuchinFallsCaveZephyr)
+extern char SceneIdFuchinFallsCaveDragonsEye;
+#define SCENE_FUCHIN_FALLS_CAVE_DRAGONS_EYE ((Sint32)&SceneIdFuchinFallsCaveDragonsEye)
+extern char SceneIdFuchinFallsCaveArcticBlade;
+#define SCENE_FUCHIN_FALLS_CAVE_ARCTIC_BLADE ((Sint32)&SceneIdFuchinFallsCaveArcticBlade)
+extern char SceneIdFuchinFallsCaveOrbOfForce;
+#define SCENE_FUCHIN_FALLS_CAVE_ORB_OF_FORCE ((Sint32)&SceneIdFuchinFallsCaveOrbOfForce)
+extern char SceneIdFuchinFallsCaveDragonStatue;
+#define SCENE_FUCHIN_FALLS_CAVE_DRAGON_STATUE ((Sint32)&SceneIdFuchinFallsCaveDragonStatue)
+extern char SceneIdMogallForestSign;
+#define SCENE_MOGALL_FOREST_SIGN ((Sint32)&SceneIdMogallForestSign)
+extern char SceneIdMogallForestQuartz;
+#define SCENE_MOGALL_FOREST_QUARTZ ((Sint32)&SceneIdMogallForestQuartz)
+extern char SceneIdMogallForestKillerApe;
+#define SCENE_MOGALL_FOREST_KILLER_APE ((Sint32)&SceneIdMogallForestKillerApe)
+extern char SceneIdMogallForestSidePaths;
+#define SCENE_MOGALL_FOREST_SIDE_PATHS ((Sint32)&SceneIdMogallForestSidePaths)
+extern char SceneIdXian;
+#define SCENE_XIAN ((Sint32)&SceneIdXian)
+// A rooms map drawn in red lacquer, all of them Xian's.
+extern char SceneIdLacquerRoomsB;
+#define SCENE_LACQUER_ROOMS_B ((Sint32)&SceneIdLacquerRoomsB)
+extern char SceneIdAlpineCrossing;
+#define SCENE_ALPINE_CROSSING ((Sint32)&SceneIdAlpineCrossing)
+extern char SceneIdAltin;
+#define SCENE_ALTIN ((Sint32)&SceneIdAltin)
+// A rooms map drawn as cottages, all of them Altin's.
+extern char SceneIdCottageRoomsD;
+#define SCENE_COTTAGE_ROOMS_D ((Sint32)&SceneIdCottageRoomsD)
+extern char SceneIdAltinPeakFirstWaterBeast;
+#define SCENE_ALTIN_PEAK_FIRST_WATER_BEAST ((Sint32)&SceneIdAltinPeakFirstWaterBeast)
+extern char SceneIdAltinPeakRailTunnel;
+#define SCENE_ALTIN_PEAK_RAIL_TUNNEL ((Sint32)&SceneIdAltinPeakRailTunnel)
+extern char SceneIdAltinPeakSecondWaterBeast;
+#define SCENE_ALTIN_PEAK_SECOND_WATER_BEAST ((Sint32)&SceneIdAltinPeakSecondWaterBeast)
+extern char SceneIdAltinPeakSouthEntrance;
+#define SCENE_ALTIN_PEAK_SOUTH_ENTRANCE ((Sint32)&SceneIdAltinPeakSouthEntrance)
+extern char SceneIdAltinPeakThirdWaterBeast;
+#define SCENE_ALTIN_PEAK_THIRD_WATER_BEAST ((Sint32)&SceneIdAltinPeakThirdWaterBeast)
+extern char SceneIdAltinPeakPool;
+#define SCENE_ALTIN_PEAK_POOL ((Sint32)&SceneIdAltinPeakPool)
+extern char SceneIdAltinPeakSpritz;
+#define SCENE_ALTIN_PEAK_SPRITZ ((Sint32)&SceneIdAltinPeakSpritz)
+extern char SceneIdAltinPeakJunction;
+#define SCENE_ALTIN_PEAK_JUNCTION ((Sint32)&SceneIdAltinPeakJunction)
+extern char SceneIdAltinPeakFallingRocks;
+#define SCENE_ALTIN_PEAK_FALLING_ROCKS ((Sint32)&SceneIdAltinPeakFallingRocks)
+extern char SceneIdAltinPeakHydrosStatue;
+#define SCENE_ALTIN_PEAK_HYDROS_STATUE ((Sint32)&SceneIdAltinPeakHydrosStatue)
+extern char SceneIdAltinPeakWestExit;
+#define SCENE_ALTIN_PEAK_WEST_EXIT ((Sint32)&SceneIdAltinPeakWestExit)
+extern char SceneIdLamaTemple;
+#define SCENE_LAMA_TEMPLE ((Sint32)&SceneIdLamaTemple)
+extern char SceneIdLamakanDesertEast;
+#define SCENE_LAMAKAN_DESERT_EAST ((Sint32)&SceneIdLamakanDesertEast)
+extern char SceneIdLamakanDesertSmog;
+#define SCENE_LAMAKAN_DESERT_SMOG ((Sint32)&SceneIdLamakanDesertSmog)
+extern char SceneIdLamakanDesertManticore;
+#define SCENE_LAMAKAN_DESERT_MANTICORE ((Sint32)&SceneIdLamakanDesertManticore)
+extern char SceneIdLamakanDesertCave;
+#define SCENE_LAMAKAN_DESERT_CAVE ((Sint32)&SceneIdLamakanDesertCave)
+extern char SceneIdValeCaveMouth;
+#define SCENE_VALE_CAVE_MOUTH ((Sint32)&SceneIdValeCaveMouth)
+extern char SceneIdValeCaveKite;
+#define SCENE_VALE_CAVE_KITE ((Sint32)&SceneIdValeCaveKite)
+extern char SceneIdValeCaveLogs;
+#define SCENE_VALE_CAVE_LOGS ((Sint32)&SceneIdValeCaveLogs)
+extern char SceneIdVaultCavePassage;
+#define SCENE_VAULT_CAVE_PASSAGE ((Sint32)&SceneIdVaultCavePassage)
+extern char SceneIdVaultCaveVambrace;
+#define SCENE_VAULT_CAVE_VAMBRACE ((Sint32)&SceneIdVaultCaveVambrace)
+extern char SceneIdVaultCaveMouth;
+#define SCENE_VAULT_CAVE_MOUTH ((Sint32)&SceneIdVaultCaveMouth)
+extern char SceneIdKalay;
+#define SCENE_KALAY ((Sint32)&SceneIdKalay)
+// A rooms map drawn in stucco, all of them Kalay's.
+extern char SceneIdStuccoRoomsA;
+#define SCENE_STUCCO_ROOMS_A ((Sint32)&SceneIdStuccoRoomsA)
+extern char SceneIdKalaySanctum;
+#define SCENE_KALAY_SANCTUM ((Sint32)&SceneIdKalaySanctum)
+extern char SceneIdHammetPalaceGrounds;
+#define SCENE_HAMMET_PALACE_GROUNDS ((Sint32)&SceneIdHammetPalaceGrounds)
+extern char SceneIdHammetPalace;
+#define SCENE_HAMMET_PALACE ((Sint32)&SceneIdHammetPalace)
+extern char SceneIdLunpa;
+#define SCENE_LUNPA ((Sint32)&SceneIdLunpa)
+// A rooms map cut into rock, of more than one place.
+extern char SceneIdRockRooms;
+#define SCENE_ROCK_ROOMS ((Sint32)&SceneIdRockRooms)
+extern char SceneIdWestLunpaCave;
+#define SCENE_WEST_LUNPA_CAVE ((Sint32)&SceneIdWestLunpaCave)
+extern char SceneIdKalayDocks;
+#define SCENE_KALAY_DOCKS ((Sint32)&SceneIdKalayDocks)
+// A rooms map drawn as cottages, of more than one place.
+extern char SceneIdCottageRoomsE;
+#define SCENE_COTTAGE_ROOMS_E ((Sint32)&SceneIdCottageRoomsE)
+extern char SceneIdTolbiShipDeck;
+#define SCENE_TOLBI_SHIP_DECK ((Sint32)&SceneIdTolbiShipDeck)
+extern char SceneIdTolbiShipMast;
+#define SCENE_TOLBI_SHIP_MAST ((Sint32)&SceneIdTolbiShipMast)
+// A rooms map drawn as a ship's cabins.
+extern char SceneIdShipRooms;
+#define SCENE_SHIP_ROOMS ((Sint32)&SceneIdShipRooms)
+extern char SceneIdTolbiDocks;
+#define SCENE_TOLBI_DOCKS ((Sint32)&SceneIdTolbiDocks)
+extern char SceneIdCrossboneIsle;
+#define SCENE_CROSSBONE_ISLE ((Sint32)&SceneIdCrossboneIsle)
+extern char SceneIdCrossboneIsleCaveEntrance;
+#define SCENE_CROSSBONE_ISLE_CAVE_ENTRANCE ((Sint32)&SceneIdCrossboneIsleCaveEntrance)
+extern char SceneIdCrossboneIsleSteppingStones;
+#define SCENE_CROSSBONE_ISLE_STEPPING_STONES ((Sint32)&SceneIdCrossboneIsleSteppingStones)
+extern char SceneIdCrossboneIsleIcePillars;
+#define SCENE_CROSSBONE_ISLE_ICE_PILLARS ((Sint32)&SceneIdCrossboneIsleIcePillars)
+extern char SceneIdCrossboneIsleKeys;
+#define SCENE_CROSSBONE_ISLE_KEYS ((Sint32)&SceneIdCrossboneIsleKeys)
+extern char SceneIdCrossboneIsleStatues;
+#define SCENE_CROSSBONE_ISLE_STATUES ((Sint32)&SceneIdCrossboneIsleStatues)
+extern char SceneIdCrossboneIsleFloodgate;
+#define SCENE_CROSSBONE_ISLE_FLOODGATE ((Sint32)&SceneIdCrossboneIsleFloodgate)
+extern char SceneIdCrossboneIsleBane;
+#define SCENE_CROSSBONE_ISLE_BANE ((Sint32)&SceneIdCrossboneIsleBane)
+extern char SceneIdCrossboneIsleStackedPillars;
+#define SCENE_CROSSBONE_ISLE_STACKED_PILLARS ((Sint32)&SceneIdCrossboneIsleStackedPillars)
+extern char SceneIdCrossboneIsleDragonStatue;
+#define SCENE_CROSSBONE_ISLE_DRAGON_STATUE ((Sint32)&SceneIdCrossboneIsleDragonStatue)
+extern char SceneIdCrossboneIsleFloatingLogs;
+#define SCENE_CROSSBONE_ISLE_FLOATING_LOGS ((Sint32)&SceneIdCrossboneIsleFloatingLogs)
+extern char SceneIdCrossboneIslePier;
+#define SCENE_CROSSBONE_ISLE_PIER ((Sint32)&SceneIdCrossboneIslePier)
+extern char SceneIdPirateShip;
+#define SCENE_PIRATE_SHIP ((Sint32)&SceneIdPirateShip)
+extern char SceneIdCrossboneIsleFirstFloor;
+#define SCENE_CROSSBONE_ISLE_FIRST_FLOOR ((Sint32)&SceneIdCrossboneIsleFirstFloor)
+extern char SceneIdCrossboneIsleSecondFloor;
+#define SCENE_CROSSBONE_ISLE_SECOND_FLOOR ((Sint32)&SceneIdCrossboneIsleSecondFloor)
+extern char SceneIdCrossboneIsleThirdFloor;
+#define SCENE_CROSSBONE_ISLE_THIRD_FLOOR ((Sint32)&SceneIdCrossboneIsleThirdFloor)
+extern char SceneIdCrossboneIsleFourthFloor;
+#define SCENE_CROSSBONE_ISLE_FOURTH_FLOOR ((Sint32)&SceneIdCrossboneIsleFourthFloor)
+extern char SceneIdCrossboneIsleFifthFloor;
+#define SCENE_CROSSBONE_ISLE_FIFTH_FLOOR ((Sint32)&SceneIdCrossboneIsleFifthFloor)
+extern char SceneIdCrossboneIsleSixthFloor;
+#define SCENE_CROSSBONE_ISLE_SIXTH_FLOOR ((Sint32)&SceneIdCrossboneIsleSixthFloor)
+extern char SceneIdCrossboneIsleSeventhFloor;
+#define SCENE_CROSSBONE_ISLE_SEVENTH_FLOOR ((Sint32)&SceneIdCrossboneIsleSeventhFloor)
+extern char SceneIdCrossboneIsleEighthFloor;
+#define SCENE_CROSSBONE_ISLE_EIGHTH_FLOOR ((Sint32)&SceneIdCrossboneIsleEighthFloor)
+extern char SceneIdCrossboneIsleNinthFloor;
+#define SCENE_CROSSBONE_ISLE_NINTH_FLOOR ((Sint32)&SceneIdCrossboneIsleNinthFloor)
+extern char SceneIdTolbi;
+#define SCENE_TOLBI ((Sint32)&SceneIdTolbi)
+// A rooms map drawn in stucco, all of them Tolbi's.
+extern char SceneIdStuccoRoomsB;
+#define SCENE_STUCCO_ROOMS_B ((Sint32)&SceneIdStuccoRoomsB)
+// A rooms map drawn in stucco, both of them Tolbi's.
+extern char SceneIdStuccoRoomsC;
+#define SCENE_STUCCO_ROOMS_C ((Sint32)&SceneIdStuccoRoomsC)
+extern char SceneIdBabiPalace;
+#define SCENE_BABI_PALACE ((Sint32)&SceneIdBabiPalace)
+extern char SceneIdBabiPalaceEntrance;
+#define SCENE_BABI_PALACE_ENTRANCE ((Sint32)&SceneIdBabiPalaceEntrance)
+extern char SceneIdColosseum;
+#define SCENE_COLOSSEUM ((Sint32)&SceneIdColosseum)
+extern char SceneIdColosseumTunnel;
+#define SCENE_COLOSSEUM_TUNNEL ((Sint32)&SceneIdColosseumTunnel)
+extern char SceneIdColosseumEntrance;
+#define SCENE_COLOSSEUM_ENTRANCE ((Sint32)&SceneIdColosseumEntrance)
+extern char SceneIdColosseumAzartMatch;
+#define SCENE_COLOSSEUM_AZART_MATCH ((Sint32)&SceneIdColosseumAzartMatch)
+extern char SceneIdColosseumSatrageMatch;
+#define SCENE_COLOSSEUM_SATRAGE_MATCH ((Sint32)&SceneIdColosseumSatrageMatch)
+extern char SceneIdColosseumNavampaMatch;
+#define SCENE_COLOSSEUM_NAVAMPA_MATCH ((Sint32)&SceneIdColosseumNavampaMatch)
+extern char SceneIdAltmillerCaveEntrance;
+#define SCENE_ALTMILLER_CAVE_ENTRANCE ((Sint32)&SceneIdAltmillerCaveEntrance)
+extern char SceneIdAltmillerCaveBabi;
+#define SCENE_ALTMILLER_CAVE_BABI ((Sint32)&SceneIdAltmillerCaveBabi)
+extern char SceneIdAltmillerCaveVialChest;
+#define SCENE_ALTMILLER_CAVE_VIAL_CHEST ((Sint32)&SceneIdAltmillerCaveVialChest)
+extern char SceneIdAltmillerCaveSquall;
+#define SCENE_ALTMILLER_CAVE_SQUALL ((Sint32)&SceneIdAltmillerCaveSquall)
+extern char SceneIdAltmillerCaveCookieChest;
+#define SCENE_ALTMILLER_CAVE_COOKIE_CHEST ((Sint32)&SceneIdAltmillerCaveCookieChest)
+extern char SceneIdAltmillerCaveDraught;
+#define SCENE_ALTMILLER_CAVE_DRAUGHT ((Sint32)&SceneIdAltmillerCaveDraught)
+extern char SceneIdGondowanPassage;
+#define SCENE_GONDOWAN_PASSAGE ((Sint32)&SceneIdGondowanPassage)
+extern char SceneIdKalayTunnelEntrance;
+#define SCENE_KALAY_TUNNEL_ENTRANCE ((Sint32)&SceneIdKalayTunnelEntrance)
+extern char SceneIdKalayTunnelCave;
+#define SCENE_KALAY_TUNNEL_CAVE ((Sint32)&SceneIdKalayTunnelCave)
+extern char SceneIdKalayTunnelPassage;
+#define SCENE_KALAY_TUNNEL_PASSAGE ((Sint32)&SceneIdKalayTunnelPassage)
+extern char SceneIdKalayTunnelTreasureRoom;
+#define SCENE_KALAY_TUNNEL_TREASURE_ROOM ((Sint32)&SceneIdKalayTunnelTreasureRoom)
+extern char SceneIdGondowanCaveRiver;
+#define SCENE_GONDOWAN_CAVE_RIVER ((Sint32)&SceneIdGondowanCaveRiver)
+extern char SceneIdGondowanCave;
+#define SCENE_GONDOWAN_CAVE ((Sint32)&SceneIdGondowanCave)
+extern char SceneIdLunpaFortressGates;
+#define SCENE_LUNPA_FORTRESS_GATES ((Sint32)&SceneIdLunpaFortressGates)
+extern char SceneIdLunpaFortressGroundFloor;
+#define SCENE_LUNPA_FORTRESS_GROUND_FLOOR ((Sint32)&SceneIdLunpaFortressGroundFloor)
+extern char SceneIdLunpaFortressUpperFloor;
+#define SCENE_LUNPA_FORTRESS_UPPER_FLOOR ((Sint32)&SceneIdLunpaFortressUpperFloor)
+extern char SceneIdLunpaFortressCave;
+#define SCENE_LUNPA_FORTRESS_CAVE ((Sint32)&SceneIdLunpaFortressCave)
+extern char SceneIdLunpaFortressToadonpa;
+#define SCENE_LUNPA_FORTRESS_TOADONPA ((Sint32)&SceneIdLunpaFortressToadonpa)
+extern char SceneIdSuhallaDesertNorth;
+#define SCENE_SUHALLA_DESERT_NORTH ((Sint32)&SceneIdSuhallaDesertNorth)
+extern char SceneIdSuhallaDesertSouth;
+#define SCENE_SUHALLA_DESERT_SOUTH ((Sint32)&SceneIdSuhallaDesertSouth)
+extern char SceneIdSuhallaDesertCaves;
+#define SCENE_SUHALLA_DESERT_CAVES ((Sint32)&SceneIdSuhallaDesertCaves)
+extern char SceneIdSuhalla;
+#define SCENE_SUHALLA ((Sint32)&SceneIdSuhalla)
+// A rooms map drawn in timber, all of them Suhalla's.
+extern char SceneIdTimberRoomsA;
+#define SCENE_TIMBER_ROOMS_A ((Sint32)&SceneIdTimberRoomsA)
+extern char SceneIdSuhallaGateCheckpoint;
+#define SCENE_SUHALLA_GATE_CHECKPOINT ((Sint32)&SceneIdSuhallaGateCheckpoint)
+extern char SceneIdSuhallaGateDew;
+#define SCENE_SUHALLA_GATE_DEW ((Sint32)&SceneIdSuhallaGateDew)
+extern char SceneIdGatewayCave;
+#define SCENE_GATEWAY_CAVE ((Sint32)&SceneIdGatewayCave)
+extern char SceneIdTunnelRuinsGreatStatue;
+#define SCENE_TUNNEL_RUINS_GREAT_STATUE ((Sint32)&SceneIdTunnelRuinsGreatStatue)
+extern char SceneIdTunnelRuinsLadyStatues;
+#define SCENE_TUNNEL_RUINS_LADY_STATUES ((Sint32)&SceneIdTunnelRuinsLadyStatues)
+extern char SceneIdBabiLighthouseStoneDoor;
+#define SCENE_BABI_LIGHTHOUSE_STONE_DOOR ((Sint32)&SceneIdBabiLighthouseStoneDoor)
+extern char SceneIdBabiLighthouseLuff;
+#define SCENE_BABI_LIGHTHOUSE_LUFF ((Sint32)&SceneIdBabiLighthouseLuff)
+extern char SceneIdBabiLighthouseEntry;
+#define SCENE_BABI_LIGHTHOUSE_ENTRY ((Sint32)&SceneIdBabiLighthouseEntry)
+extern char SceneIdRoadToBabiLighthouse;
+#define SCENE_ROAD_TO_BABI_LIGHTHOUSE ((Sint32)&SceneIdRoadToBabiLighthouse)
+extern char SceneIdLalivero;
+#define SCENE_LALIVERO ((Sint32)&SceneIdLalivero)
+// The first of Lalivero's two rooms maps, drawn in timber.
+extern char SceneIdTimberRoomsB;
+#define SCENE_TIMBER_ROOMS_B ((Sint32)&SceneIdTimberRoomsB)
+// The second of Lalivero's two rooms maps, drawn in timber.
+extern char SceneIdTimberRoomsC;
+#define SCENE_TIMBER_ROOMS_C ((Sint32)&SceneIdTimberRoomsC)
+extern char SceneIdVenusLighthouseEntry;
+#define SCENE_VENUS_LIGHTHOUSE_ENTRY ((Sint32)&SceneIdVenusLighthouseEntry)
+extern char SceneIdVenusLighthouseGroundFloor;
+#define SCENE_VENUS_LIGHTHOUSE_GROUND_FLOOR ((Sint32)&SceneIdVenusLighthouseGroundFloor)
+extern char SceneIdVenusLighthouseFirstFloor;
+#define SCENE_VENUS_LIGHTHOUSE_FIRST_FLOOR ((Sint32)&SceneIdVenusLighthouseFirstFloor)
+extern char SceneIdVenusLighthouseSecondFloor;
+#define SCENE_VENUS_LIGHTHOUSE_SECOND_FLOOR ((Sint32)&SceneIdVenusLighthouseSecondFloor)
+extern char SceneIdVenusLighthouseThirdFloor;
+#define SCENE_VENUS_LIGHTHOUSE_THIRD_FLOOR ((Sint32)&SceneIdVenusLighthouseThirdFloor)
+extern char SceneIdVenusLighthouseFourthFloor;
+#define SCENE_VENUS_LIGHTHOUSE_FOURTH_FLOOR ((Sint32)&SceneIdVenusLighthouseFourthFloor)
+extern char SceneIdVenusLighthouseAerie;
+#define SCENE_VENUS_LIGHTHOUSE_AERIE ((Sint32)&SceneIdVenusLighthouseAerie)
+extern char SceneIdLemurianShip;
+#define SCENE_LEMURIAN_SHIP ((Sint32)&SceneIdLemurianShip)
+extern char SceneIdTolbiSpring;
+#define SCENE_TOLBI_SPRING ((Sint32)&SceneIdTolbiSpring)
+extern char SceneIdBattleArena;
+#define SCENE_BATTLE_ARENA ((Sint32)&SceneIdBattleArena)
+// The debug rooms, which only the debug scene selector reaches. Test 0 to Test 7 are one room
+// (debug/test_scenes.c), where talking to Flint, Fizz, Forge or Gust gives that Djinni.
+extern char SceneIdTest0;
+#define SCENE_TEST_0 ((Sint32)&SceneIdTest0)
+extern char SceneIdTest1;
+#define SCENE_TEST_1 ((Sint32)&SceneIdTest1)
+extern char SceneIdTest2;
+#define SCENE_TEST_2 ((Sint32)&SceneIdTest2)
+extern char SceneIdTest3;
+#define SCENE_TEST_3 ((Sint32)&SceneIdTest3)
+extern char SceneIdTest4;
+#define SCENE_TEST_4 ((Sint32)&SceneIdTest4)
+extern char SceneIdTest5;
+#define SCENE_TEST_5 ((Sint32)&SceneIdTest5)
+extern char SceneIdTest6;
+#define SCENE_TEST_6 ((Sint32)&SceneIdTest6)
+extern char SceneIdTest7;
+#define SCENE_TEST_7 ((Sint32)&SceneIdTest7)
+// Increase item and level, whose actors raise the party's levels and give any item (debug/level.c).
+extern char SceneIdIncreaseItemAndLevel;
+#define SCENE_INCREASE_ITEM_AND_LEVEL ((Sint32)&SceneIdIncreaseItemAndLevel)
+// Menu test, whose actors each test the menus, the shops or the bags (debug/test.c).
+extern char SceneIdMenuTest;
+#define SCENE_MENU_TEST ((Sint32)&SceneIdMenuTest)
+#endif

@@ -19,11 +19,11 @@
 #include "game/game.h"
 
 #define CharacterDefinitionTable Book1CharacterDefinitionTable
-#include "../../../tbs/src/game/character_table.c"
+#include "../../../book1/tbs/src/game/character_table.c"
 #undef CharacterDefinitionTable
 
 #define ClassDefinitionTable Book1ClassDefinitionTable
-#include "../../../tbs/src/game/class_table.c"
+#include "../../../book1/tbs/src/game/class_table.c"
 #undef ClassDefinitionTable
 
 // The enemies: The Lost Age changed many of the rows both games have. The rows are placed by each
@@ -50,12 +50,12 @@ const ENEMY_DEFINITION Book1EnemyDefinitions[BOOK1_ENEMY_COUNT] = {
 // The enemies The Broken Seal's monster battles never draw: its Battle Arena's list, which nothing
 // reads yet (docs/book1/GAPS.md).
 #define BattleFormationExcludedEnemies Book1BattleFormationExcludedEnemies
-#include "../../../tbs/src/battle/formations.c"
+#include "../../../book1/tbs/src/battle/formations.c"
 #undef Formations
 #undef BattleFormationExcludedEnemies
 
 #define EncounterZones Book1EncounterZones
-#include "../../../tbs/src/field/encounter_zones.c"
+#include "../../../book1/tbs/src/field/encounter_zones.c"
 #undef EncounterZones
 
 // The World Map: its graphics sets, in the order of The Lost Age's WorldMapGraphicsResources (the
@@ -111,7 +111,7 @@ typedef Uint16 DJINNI_BATTLE[2]; // a zone, then a slot
 
 #define WorldMapEncounterRules Book1WorldMapEncounterRules
 #define EncounterDjinnBattles  Book1EncounterDjinnBattles
-#include "../../../tbs/src/field/world_map_encounter_rules.c"
+#include "../../../book1/tbs/src/field/world_map_encounter_rules.c"
 #undef WorldMapEncounterRules
 #undef EncounterDjinnBattles
 

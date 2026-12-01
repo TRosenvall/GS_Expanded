@@ -1,0 +1,8 @@
+block	file	pad	edition
+metatile_tiles	metatile_tiles.delta0.lz	4
+shapes	b1_kolima_forest_glade/shapes.table.lz	4
+grid	map.grid.lz	4
+shape_grid	shape_grid.plane.lz	4
+none
+none
+scene	scene.scene.lz	4

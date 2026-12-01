@@ -1,0 +1,10 @@
+part	file	left	pad	fill	edition
+palette	palette.gbapal.lz	71		
+tiles_a	tiles_a.4bpp.mtf			
+tiles_b	tiles_b.4bpp.mtf			
+tiles_c	tiles_c.4bpp.mtf	0090	4		ja
+tiles_c	tiles_c.4bpp.mtf	0090	4		en
+tiles_c	tiles_c.4bpp.mtf	0090	4		de
+tiles_c	tiles_c_es.4bpp.mtf	6082c0	4		es
+tiles_c	tiles_c_es.4bpp.mtf	6082c0	4		fr
+tiles_c	tiles_c_es.4bpp.mtf	6082c0	4		it

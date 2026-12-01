@@ -1,0 +1,18 @@
+block	file	pad	edition
+metatile_tiles	metatile_tiles.delta0.lz	4
+shapes	shapes.table.lz	4
+grid	map_ja.grid.lz	4	ja
+shape_grid	shape_grid_ja.plane.lz	4	ja
+grid	map.grid.lz	4	en
+shape_grid	shape_grid.plane.lz	4	en
+grid	map_ja.grid.lz	4	de
+shape_grid	shape_grid_ja.plane.lz	4	de
+grid	map.grid.lz	4	es
+shape_grid	shape_grid.plane.lz	4	es
+grid	map.grid.lz	4	fr
+shape_grid	shape_grid.plane.lz	4	fr
+grid	map.grid.lz	4	it
+shape_grid	shape_grid.plane.lz	4	it
+none
+none
+scene	scene.scene.lz	4

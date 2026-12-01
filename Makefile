@@ -77,20 +77,13 @@ export GS_LANG := $(BOOK1_LANG)
 $(EXPANDED): gs-%: bootstrap lists book1
 	@$(MAKE) $(SERIAL) -f Makefile EDITION=tla-$* GS=1 rom
 
-# Book 1's maps: The Broken Seal's, converted to The Lost Age's format into
-# games/book1 (which git ignores), with its text, numbers and scene sources.
-# tools/gs-book1/scenes.txt lists the scenes brought over so far.
+# Book 1 (games/book1) is The Broken Seal's scenes, maps, text, sprites and
+# music as they run on The Lost Age's engine. It is source: tools/gs-book1
+# converted it from games/tbs once and is no longer run. Only its map table
+# is written here, as each game's is.
 BOOK1_MAPS := games/book1/src/map/maps.s
 .PHONY: book1
 book1: tools
-	python3 tools/gs-book1/convert_maps.py --all
-	python3 tools/gs-book1/convert_world.py
-	python3 tools/gs-book1/merge_text.py $(BOOK1_LANG)
-	python3 tools/gs-book1/merge_sprites.py
-	python3 tools/gs-book1/gen_music.py
-	python3 tools/gs-book1/gen_ids.py
-	python3 tools/gs-book1/gen_battle.py
-	python3 tools/gs-book1/port_scenes.py
 	@$(MAKE) -f Makefile $(BOOK1_MAPS)
 
 compare-tbs: $(addprefix compare-,$(TBS))
@@ -335,7 +328,7 @@ endif
 # they read The Lost Age's headers behind Book 1's own, and The Broken Seal's
 # for what neither has.
 BOOK1_INCLUDES := -Igames/tla/include/book1/compat -Igames/book1/include
-$(filter $(BUILD)/obj/games/book1/src/scene/% $(BUILD)/obj/games/tla/src/book1/scene/b1_title.o,$(OVERLAY_OBJS)): CFLAGS := $(subst -O2,-Os,$(CFLAGS_$(GAME))) $(BOOK1_INCLUDES) $(INCLUDES) -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD) -idirafter games/tbs/include -Wimplicit-function-declaration
+$(filter $(BUILD)/obj/games/book1/src/scene/% $(BUILD)/obj/games/tla/src/book1/scene/b1_title.o,$(OVERLAY_OBJS)): CFLAGS := $(subst -O2,-Os,$(CFLAGS_$(GAME))) $(BOOK1_INCLUDES) $(INCLUDES) -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD) -idirafter games/book1/tbs/include -Wimplicit-function-declaration
 SRCS := $(foreach object,$(OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object)))
 
 # The overlays' packed streams go into the main image through one source,

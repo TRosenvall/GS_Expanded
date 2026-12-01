@@ -1,3 +1,9 @@
+> **Not used by Golden Sun: Expanded.** This folder is The Broken Seal's original source as the
+> Alchemy project has it, kept so the six original editions still build (`make tbs-en`) and for
+> reference. The expanded build's Book 1 is in [`games/book1/`](../book1), which was converted from
+> this folder once and is now its own source. A change made here does not reach the expanded build.
+> The rest of this page is Alchemy's.
+
 # ☀️ Golden Sun: The Broken Seal
 
 This page is a guide to the `games/tbs/` folder of the Alchemy project, where

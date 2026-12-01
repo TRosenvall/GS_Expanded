@@ -1,0 +1,23 @@
+block	file	pad	edition
+metatile_tiles	metatile_tiles.delta1.lz	4	ja
+metatile_tiles	metatile_tiles.delta1.lz	4	en
+metatile_tiles	metatile_tiles_de.delta1.lz	4	de
+metatile_tiles	metatile_tiles_de.delta1.lz	4	es
+metatile_tiles	metatile_tiles_de.delta1.lz	4	fr
+metatile_tiles	metatile_tiles_de.delta1.lz	4	it
+shapes	shapes.table.lz	4
+grid	map.grid.lz	4	ja
+shape_grid	shape_grid.plane.lz	4	ja
+grid	map.grid.lz	4	en
+shape_grid	shape_grid.plane.lz	4	en
+grid	map_de.grid.lz	4	de
+shape_grid	shape_grid_de.plane.lz	4	de
+grid	map_de.grid.lz	4	es
+shape_grid	shape_grid_de.plane.lz	4	es
+grid	map_de.grid.lz	4	fr
+shape_grid	shape_grid_de.plane.lz	4	fr
+grid	map_de.grid.lz	4	it
+shape_grid	shape_grid_de.plane.lz	4	it
+animation	b1_suhalla/tileset_anims.script.lz	4
+none
+scene	scene.scene.lz	4

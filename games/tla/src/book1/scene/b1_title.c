@@ -1,4 +1,4 @@
-// Book 1's Title scene: The Broken Seal's own (games/tbs/src/scene/title.c), compiled here with
+// Book 1's Title scene: The Broken Seal's own (games/book1/src/scene/shared/b1_title_scene.c), compiled here with
 // its title intro, for the entrances the story sends the party to.
 //
 // - From Vale's plaza, at the end of the prologue (TITLE_FROM_VALE_PLAZA): The Broken Seal's title

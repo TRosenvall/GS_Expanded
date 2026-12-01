@@ -1,0 +1,25 @@
+/* The sound numbers of the tunes only The Broken Seal has, written by
+ * tools/gs-book1/gen_music.py: do not edit. */
+#ifndef BOOK1_MUSIC_H
+#define BOOK1_MUSIC_H
+#define MUS_TOWN_THEME 755
+#define MUS_PALACE_THEME 756
+#define MUS_TEMPLE_THEME 757
+#define MUS_SOL_SANCTUM 758
+#define MUS_FOREST_THEME 759
+#define MUS_CAVE_THEME 760
+#define MUS_DESERT_THEME 761
+#define MUS_DUNGEON 762
+#define MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE 763
+#define MUS_UNUSED 764
+#define MUS_A_LONG_JOURNEY 765
+#define MUS_BATTLE 766
+#define MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES 767
+#define MUS_SHEBA_HANGS_ON 768
+#define MUS_MOUNT_ALEPH_ERUPTS 769
+#define MUS_THE_BROKEN_SEAL_ENDING 770
+#define MUS_FELIXS_RESOLVE 771
+#define MUS_SETTING_OFF 772
+#define MUS_COLOSSEUM_FINALS 773
+#define SE_CART_TURN 312
+#endif

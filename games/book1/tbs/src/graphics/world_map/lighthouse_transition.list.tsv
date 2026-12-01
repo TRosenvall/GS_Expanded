@@ -1,0 +1,4 @@
+name	file	section	align	left	pad	edition	fill
+WorldMapPalettes	lighthouse_transition_palette.gbapal						
+WorldMapPackedPictures	lighthouse_transition_map.tilemap.lz						
+WorldMapPackedTiles	lighthouse_transition.4bpp.lz				4		

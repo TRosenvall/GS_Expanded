@@ -5,8 +5,6 @@ tools/out/
 /tools/alchemy-gcc/
 /tools/compile_flags.txt
 /roms
-# Book 1's converted maps (tools/gs-book1/convert_maps.py)
-/games/book1/
 # Local leftovers and Python's cache
 /to_delete/
 __pycache__/

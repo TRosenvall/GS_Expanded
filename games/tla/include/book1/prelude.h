@@ -278,7 +278,7 @@ extern Uint32 PushedActorRectangleKinds[];
 extern SCENE_ENTRANCE SolSanctumStarRoomEntrances[];
 
 // Sol Sanctum's statue scene's three strips of cloud, packed, which its overlay links from an
-// object of its own (games/tbs/src/graphics/sol_sanctum_statue/rows.list.s).
+// object of its own (games/book1/tbs/src/graphics/sol_sanctum_statue/rows.list.s).
 extern Uint8 SolSanctumStatueSpriteRowsGraphics[];
 
 // The World Map scene's names.

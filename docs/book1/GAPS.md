@@ -17,11 +17,6 @@ the World Map; the pause and Psynergy menus; one random battle in Kolima Forest,
 Not replayed: any scripted battle, Colosso, the lighthouses, the ship, the ending, the arena, or
 anything in Book 2 past its opening.
 
-- **The plain build reads `games/book1`:** `map_resources.s`, `scenes.s`,
-  `resource_directory.s` and `scales.c` include generated Book 1 files under
-  the expanded build's switch, and the dependency scanner follows them in
-  every build. A clone without `games/book1` cannot build the original
-  editions until `make book1` has run.
 - **Names in this file** written before the sync use the old style
   (`Party_EndChildhood` for `gmPartyEndChildhood`, and so on).
 
@@ -805,23 +800,16 @@ anything in Book 2 past its opening.
   opening; nothing checks that a translated line fits its window beyond the File Screen's menus.
 - **Patcher:** the file others apply to The Lost Age is not built yet.
 
-## What still depends on the TBS source tree
+## The Broken Seal's source tree
 
-The plan is to remove `games/tbs` from the project once nothing of The
-Broken Seal would be lost with it. Until then the build reads it:
+Book 1 was frozen on 1 December 2026 (after playtest 64): `games/book1` is source, checked in, and the
+build no longer reads `games/tbs` or runs `tools/gs-book1`. The six expanded ROMs were byte for
+byte the same before and after.
 
-- **Everything under `games/book1`** (git-ignored) is generated from
-  `games/tbs` on each build by `tools/gs-book1`: the scene sources, maps,
-  tilesets, world, text, sprite bank, rule tables, shop stock and id headers.
-  To drop the tree, this output has to be frozen into the project on the TLA
-  side and the generators retired or pointed at the frozen copy.
-- **Compiled straight from TBS files:** `games/tla/src/book1/tables.c`
-  includes The Broken Seal's character, class, formation, encounter zone and
-  World Map encounter tables; Book 1's scenes compile with
-  `-idirafter games/tbs/include`; the resource list in
-  `tools/gs-book1/convert_world.py` and the sprite bank link or copy files
-  under `games/tbs/src`.
-- **Only in TBS so far:** nothing known. Its scenes, maps, text in six
-  languages, sprites, portraits, music, sound effects, credits, map screen
-  and debug rooms are all generated into the build. What is left is making
-  that generated output part of the project (above).
+- **`games/tbs` stays in the repository,** unused by the expanded build, so the six original
+  editions of The Broken Seal still build and upstream merges stay simple.
+- **`games/book1/tbs/`** holds the files Book 1 still takes as The Broken Seal wrote them: its
+  headers, its character, class, formation and encounter tables, and a few pictures and samples.
+- **Sprites The Lost Age also has** are symbolic links into `games/tla/src/graphics/sprite`.
+- **Upstream's later changes to The Broken Seal** do not reach Book 1. Port the ones that matter
+  by hand.
