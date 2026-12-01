@@ -50,9 +50,12 @@ fight Gord. (Look up the golden sun meme)"
 
 Notes (Claude's):
 
-- **Who Gord is has not been found.** Three web searches on 1 December 2026 turned up nothing
-  linking "Gord" to Golden Sun. The user needs to say what the meme is before the enemy can be
-  described: its picture, its name on screen, and whether it should be winnable.
+- **Who Gord is.** The user, the same day: "Gord is literally Gold Password. Some redditor made a
+  post talking about how they hated the Gord fight which is just inputting 6 pages of code. The
+  joke is turning Gord into an actual boss fight." (Claude's earlier searches had not found it.)
+- **What the fight could be** (Claude's suggestions): Gord is the code screen come to life, built
+  from its letters. It has six phases, one for each page of a gold code. Its worst attack is the
+  one every player knows: one wrong character, and the phase starts again.
 - **Where the code goes.** On the entry screen itself the Konami code's buttons already do things:
   the pad moves the cursor, A enters a character and B removes one. The code needs a moment when
   they do nothing, such as while the "that code is wrong" message is showing, or on the prompt

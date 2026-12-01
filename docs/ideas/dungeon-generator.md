@@ -120,3 +120,73 @@ Notes (Claude's, not decided):
   runs from does not count.** Decided by the user the same day: "Yes towns and story dungeons are
   always external, and no. If you run from a battle it doesn't count. That gives the player some
   autonomy", then: "Or rather control over the system".
+
+## How many villains, and how they close in
+
+The user, 1 December 2026, on what happens when the cap is full: "For active dungeons full cap,
+the player isn't going to have an exact location of where the dungeons are. So let's say there are
+five dungeon levels. We might say there can be 3 level 5, 5 level 4, 7 level 3, 9 level 2 and 11
+level 1 dungeons in the world. That number might be high, idk, we can balance it later. But
+dungeons will keep populating until something like that arrives. Then areas that don't have
+dungeons will start growing to that same difficulty level. When two adjacent areas have level 5
+dungeon threshold, that means that the dungeon can now be found in both areas, and it'll select
+the closer one to the player. So the dungeons will slowly move closer and closer to the player and
+the highest difficulty one will take precedence."
+
+Decided:
+
+- **Five dungeon levels, with a cap at each:** 3 at level 5, 5 at level 4, 7 at level 3, 9 at
+  level 2 and 11 at level 1. The numbers are a first guess to balance later.
+- **Dungeons keep appearing until the world holds about that many.**
+- **After that, areas with no dungeon grow towards the same difficulty.**
+- **When two adjacent areas are both at the level 5 threshold, the dungeon can be found in
+  either,** and the game places it in the one nearer the player. So dungeons move towards the
+  player over time, and where more than one could appear, the hardest takes precedence.
+- **The player is never told exactly where a dungeon is.**
+
+Notes (Claude's, not decided):
+
+- Those caps add up to 35 dungeons. Book 1's World Map has about eight encounter regions today,
+  so either areas are cut much smaller than regions, as the user proposed for camps, or the caps
+  are set as a share of however many areas there are.
+- A pyramid is a good shape for it: most of what the player meets is small, and the three at the
+  top are events.
+- Thirty-five villains at a few bytes each is still a small, fixed part of the save.
+
+## Built from parts
+
+The user, the same day: "I think we build camps out of prebuilt sections like you suggested, but
+we keep the tiles as neutral. So like this could be an ancient sand ruin or an abandoned castle,
+etc. we just swap in the tile pallet based on what villain is needed. That works for dungeons, but
+the same process for camp generation. On the note of dungeon design though, I think we can craft a
+LOT of puzzle parts that can fit together. In puzzle A, entrance is foot, exit is using the sand
+psynergy. The player leaves puzzle A with a key. Puzzle B entrance is sand and requires key. We
+effectively just write out a list of requirements - entrances, items acquired, etc., the piece
+them together as needed."
+
+Decided:
+
+- **Camps and dungeons are both assembled from pre-built sections.**
+- **Sections are drawn in neutral tiles,** and the look (sand ruin, abandoned castle and so on)
+  is swapped in to suit the villain, or for a camp the land.
+- **Dungeons are chains of puzzle parts.** Each part lists what it needs to enter, what it needs
+  inside, what the player leaves with, and how it is left. The generator fits parts together by
+  those lists.
+
+Notes (Claude's, not decided):
+
+- **Swapping the look is more than colours on this hardware.** A sand ruin and a castle differ in
+  their drawings, not only their palette. It works if every look is a tileset drawn to one shared
+  plan (this tile is always floor, this one wall, this one a pillar that Move can push), so that
+  a section stored as tile numbers is valid under any of them. That is a rule for the artist, and
+  the engine needs nothing new for it.
+- **The requirement lists make every dungeon solvable by construction.** The generator only
+  places a part whose needs are met by an earlier part or by the party. That is the whole proof,
+  and it means no generated dungeon needs testing by hand; only the parts do.
+- **It has to read the party.** A part that needs Sand cannot be placed for a party without
+  Sand. With classes following elemental power, some Psynergy comes and goes with a build, so the
+  generator should only count on Psynergy someone in the party always has, or that an item gives.
+- **Parts are written once and used in both books.** Book 1's party has fewer field Psynergies
+  than Book 2's, so each part's list also says which book's parties can ever meet it.
+- **A dungeon is still only a seed.** The same seed and the same party give the same chain, so
+  nothing but the seed is saved.

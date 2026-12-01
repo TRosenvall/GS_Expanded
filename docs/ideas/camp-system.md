@@ -645,6 +645,30 @@ Notes (Claude's, not decided):
   is back on the World Map. Who says it changes with the party (Garet grumbling that he is
   hungry, Kraden more polite about it); the user agreed: "Yes, exactly".
 
+### Fighting with less: hand to hand and empty slots
+
+The user, 1 December 2026: "Yes, I think hand to hand should be its own learnable skill like any
+weapon, and I think the character should get a bonus for every slot they don't have equipped. So
+no armor means less defense but also might mean extra speed and greater attack power."
+
+Decided:
+
+- **Hand to hand is a skill of its own, learned like any weapon.** It grows with use as a
+  weapon's familiarity does.
+- **Every empty equipment slot gives a bonus,** slot by slot and not all or nothing. No armour is
+  less defence, and may be more speed and attack.
+
+Notes (Claude's, not decided): the user's answer is about equipment slots. Whether free
+memorization slots pay slot by slot in the same way was not said, though it would be consistent.
+Each slot can pay in what its equipment would have cost: armour slows, so no armour gives speed;
+a shield occupies a hand, so no shield gives attack.
+
+### The west
+
+Decided by the user the same day ("Yes on the west"): in the western continents visitors are rare
+and camps hold traces of people instead, with a visitor from one of the few settlements as the
+exception. Traces and the party's own conversations count as content there.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
