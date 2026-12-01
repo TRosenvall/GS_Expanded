@@ -473,6 +473,28 @@ replay):
 - **Karst and Agatio's praise in Book 2** then lands on someone the player met. It is no longer
   the first sign that there was more to them.
 
+### Flint and Echo at the first camp
+
+The user's idea, 1 December 2026: "I'm thinking we can remove Flint to the first camp. And Echo
+too. GS1 is a little more conducive to this kind of play for now, but I think we can still make
+this all work."
+
+Notes (Claude's, not decided, and from memory):
+
+- **They are the natural first camps.** Flint in Book 1 and Echo in Book 2 are each the first
+  Djinni met, both on the World Map, both joining without a fight, and Flint's meeting is where
+  the game explains Djinn. Moving them into a camp makes one scene teach camping and Djinn
+  together.
+- **The first camp is free by a rule already written.** A Djinni's campsite consumes no provision,
+  so the player can make their first camp before owning one.
+- **It is the first camp, wherever it is made,** or it is a camp at the place each Djinni stands
+  today. The design's rule for the other World Map Djinn is that the place still has to be found.
+  For these two, tying it to the first camp anywhere would mean nobody misses the lesson.
+- **Why Book 2 is harder for this kind of play:** Book 1 is one landmass of regions that touch,
+  crossed on foot. Book 2 has the ship, islands that touch nothing, and the empty west. Two things
+  would help: islets become landings where a camp is made on the shore, and the ship's deck could
+  itself be a place to camp at sea.
+
 ## Notes against the repo
 
 Added by Claude when filing the document. These are observations about how the design meets the
