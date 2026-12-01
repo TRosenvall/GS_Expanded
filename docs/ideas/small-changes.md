@@ -61,5 +61,6 @@ Notes (Claude's):
   fight with a file's party and comes back afterwards. A hidden fight can go the same way, with
   its own enemy group.
 - **Which party fights** needs deciding: the party the entered code describes, or a file's.
-- It adds something neither original game had, so it belongs with the departures and not in the
-  faithful release, unless the user decides a hidden extra is harmless there.
+- **Not for the faithful release.** The user, the same day: "Not for this build of course, this
+  needs to be as close to vanilla as possible, but an Easter egg for when we start building the
+  other parts".
