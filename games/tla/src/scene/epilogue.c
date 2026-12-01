@@ -81,6 +81,9 @@ void scEpiloguePlacePortraitFrame(void)
 }
 
 #include "shared/scene_entrances_mapless.c"
+#if GS_EXPANDED
+#include "book1/scene_ids.h"
+#endif
 
 Uint32 SceneExits[] = {
     SCENE_EXITS_END,
@@ -435,7 +438,12 @@ Sint32 scInit(void)
     syPrintClear();
     OamCopyEnabled = 1;
     fdScriptClearFlag(FLAG_CANNOT_SAVE_HERE);
+#if GS_EXPANDED
+    // The Broken Seal's staff credits, kept from Book 1's ending for here, then the save.
+    fdScriptSetDestination(SCENE_B1_TITLE, B1_TITLE_CREDITS_AFTER_BOOK_2);
+#else
     fdScriptSetDestination(SCENE_CLEAR, CLEAR_FROM_EPILOGUE);
+#endif
     return 0;
 }
 

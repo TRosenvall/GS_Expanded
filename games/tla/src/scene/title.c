@@ -83,6 +83,44 @@ Sint32 scInit(void)
         fdScriptSetDestination(SCENE_TITLE, TITLE_PROLOGUE);
         return 0;
     }
+#if GS_EXPANDED
+    if (MainRoutineStateWork.entrance == TITLE_VIEW_CREDITS)
+    {
+        Sint32 page;
+
+        // The staff credits by themselves: the ending shows each page between its scenes.
+        fdScriptPlaySound(MUS_STAFF_CREDIT);
+        // B or Start ends them early.
+        for (page = 0; page < 6; page++)
+        {
+            if (mnCreditsRun((CREDITS_MODE_FIRST_PAGE + page) | CREDITS_MODE_SKIPPABLE) != 0)
+                break;
+        }
+        fdScriptPlaySound(SOUND_FADE_OUT_BGM);
+        syScreenFadeToBlack(60);
+        syScreenFadeWait();
+        fdScriptWait(page < 6 ? 30 : 120);
+        fdScriptPlaySound(MUS_SILENCE);
+        fdScriptSetDestination(SCENE_CLEAR, CLEAR_FROM_TITLE);
+        return 0;
+    }
+#endif
+#if GS_EXPANDED
+    if (MainRoutineStateWork.entrance == TITLE_VIEW_STORY_CRAWL)
+    {
+        // The story crawl by itself, from the File Screen's Extras; Start ends it.
+        fdScriptPlaySound(MUS_THE_BROKEN_SEAL);
+        mnCreditsRun(CREDITS_MODE_STORY_CRAWL);
+        fdScriptPlaySound(SOUND_FADE_OUT_BGM);
+        syScreenFadeToBlack(60);
+        syScreenFadeWait();
+        mnCreditsStopCrawlSprites();
+        fdScriptWait(30);
+        fdScriptPlaySound(MUS_SILENCE);
+        fdScriptSetDestination(SCENE_CLEAR, CLEAR_FROM_TITLE);
+        return 0;
+    }
+#endif
     if (MainRoutineStateWork.entrance == TITLE_STORY_CRAWL)
     {
         fdScriptPlaySound(MUS_THE_BROKEN_SEAL);

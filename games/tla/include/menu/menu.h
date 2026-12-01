@@ -81,7 +81,9 @@ extern Uint8       MenuSelectionStepDelays[];
 typedef enum CREDITS_MODE
 {
     CREDITS_MODE_STORY_CRAWL = 1,
-    CREDITS_MODE_FIRST_PAGE  = 2
+    CREDITS_MODE_FIRST_PAGE  = 2,
+    // The expanded build's, added to a staff credits mode: B or Start ends them.
+    CREDITS_MODE_SKIPPABLE   = 0x100
 } CREDITS_MODE;
 
 struct WINDOW;
@@ -187,6 +189,9 @@ Sint32 mnTitleIntroRun(Sint32 unused);
 // other mode scrolls the staff credits from page mode - CREDITS_MODE_FIRST_PAGE and returns once
 // they have run out.
 Sint32 mnCreditsRun(Sint32 mode);
+#if GS_EXPANDED
+void mnCreditsStopCrawlSprites(void);
+#endif
 // Starts the ending's images (the epilogue scene calls it first): resets the event table and the
 // scroll, adds mnEndingImageScroll, sets up BG2, BG3 and blending, and builds the border strips. A
 // unit whose ROM code is compiled against another form defines OWN_mnEndingImageStart and declares

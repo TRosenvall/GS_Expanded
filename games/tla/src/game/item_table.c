@@ -1,3 +1,6 @@
+#if GS_EXPANDED
+#include "book1/playtest.h"
+#endif
 // The 516 items, by item id. Each name is the English release's (MsgItemName plus the item id); the
 // 55 rows past the last name have none. Part of game.c.
 
@@ -2863,6 +2866,23 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .effects = {{.kind = EQUIP_EFFECT_ADD_UNLEASH_CHANCE, .amount = 20}},
     },
     // Spirit Gloves
+#if GS_EXPANDED && GS_PLAYTEST
+    // The playtest gloves (book1/playtest.h).
+    [ITEM_SPIRIT_GLOVES_UNUSED] = {
+        .price = 7200,
+        .type = ITEM_TYPE_SHIELD,
+        .flags = ITEM_RARE,
+        .equipMask = EQUIP_ALL_CHARACTERS,
+        .icon = 276,
+        .attack = 999,
+        .defense = 127,
+        .element = ELEMENT_NONE,
+        .effects = {{.kind = EQUIP_EFFECT_SCALE_HP, .amount = 127},
+                    {.kind = EQUIP_EFFECT_SCALE_PP, .amount = 127},
+                    {.kind = EQUIP_EFFECT_SCALE_DEFENSE, .amount = 127},
+                    {.kind = EQUIP_EFFECT_ADD_VENUS_POWER, .amount = 127}},
+    },
+#else
     [ITEM_SPIRIT_GLOVES_UNUSED] = {
         .price = 7200,
         .type = ITEM_TYPE_SHIELD,
@@ -2873,6 +2893,7 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .element = ELEMENT_NONE,
         .effects = {{.kind = EQUIP_EFFECT_ADD_PP, .amount = 20}},
     },
+#endif
     [ITEM_CLEAR_BRACELET] = {
         .price = 3500,
         .type = ITEM_TYPE_SHIELD,

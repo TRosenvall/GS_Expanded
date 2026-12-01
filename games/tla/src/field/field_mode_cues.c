@@ -7,6 +7,10 @@
 
 // EXAMINE_CUE() packs it into.
 #define EXAMINE_TARGET(kind)        (((kind) >> 4) & 0x1f)
+#if GS_EXPANDED
+// The Broken Seal's zone of Mimic battles, by its own number (its field_mode.h).
+#define BOOK1_ENCOUNTER_ZONE_MIMIC 99
+#endif
 // The PP a Psynergy Stone gives each party member, enough to fill it: "The party's PP is fully
 // restored!"
 #define PSYNERGY_STONE_PP           1999
@@ -321,6 +325,13 @@ Sint32 fdTalkToActor(Sint32 id)
                 fdTreasureSpotLaunchMimic(index);
                 if (flag != -1)
                     MainRoutineStateWork.pendingDjinni = flag | CONDITION_FLAG_SET;
+#if GS_EXPANDED
+                // Book 1's Mimics are The Broken Seal's zone of them, by its own number.
+                if (MainRoutineStateWork.book == BOOK_1)
+                    state->encounter =
+                        fdEncounterGetFormationAtSlot(BOOK1_ENCOUNTER_ZONE_MIMIC, contents);
+                else
+#endif
                 if (contents > ENCOUNTER_ZONE_SLOTS - 1)
                     state->encounter = fdEncounterGetFormationAtSlot(
                         ENCOUNTER_ZONE_MIMIC + 1, contents - ENCOUNTER_ZONE_SLOTS);
@@ -692,6 +703,80 @@ Sint32 fdRunPushMetatile(Sint32 attributes)
 // the ..." message, then its message or callback, or the matching "found nothing" message.
 // MsgTileChecked is the base of the "X checked the Y..." lines, MsgTileResult the base of the
 // "found nothing" lines.
+#if GS_EXPANDED
+// Book 1's finds where nothing stands: a jar, a box or a barrel whose examine cue's value is an
+// item or coins, which The Lost Age's fdExamineMetatile does nothing for. As The Broken Seal's:
+// the find is taken while the cue's flag is clear, which sets it; after that the spot is empty.
+// (A chest or a Psynergy Stone is an actor here, and fdTalkToActor opens it.)
+static void fdBook1ExamineFind(CUE *event, Sint32 kind)
+{
+    Sint32 condition = event->condition;
+    Uint32 find      = event->value;
+    ACTOR *shown;
+    Sint32 contents;
+    Sint32 slot;
+
+    fdScriptStart();
+    if (!fdGameFlagIsConditionActive(condition))
+    {
+        // Already taken: the result line for the check message.
+        mnFieldMessageShowStub(kind + (Sint32)&MsgTileResult, FIELD_MESSAGE_ZOOM);
+    }
+    else if ((find & FIND_TYPE_MASK) == FIND_COINS(0))
+    {
+        contents = (Uint16)find;
+        shown    = fdItemDisplayShowItemInFront(MainRoutineStateWork.leaderActorId, 0);
+        sySynch(30);
+        fdItemDisplayRaiseAboveLeader(shown);
+        sySoundPlayStub(MUS_TREASURE_FOUND);
+        mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_NUMBER);
+        mnFieldMessageShowStub((Sint32)&MsgCoinsReceived,
+                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+        gmPartyAdjustCoinsStub(contents);
+        if (condition != -1)
+            syGameFlagSet(condition);
+        fdActorReleaseStub(shown);
+    }
+    else if ((find & FIND_TYPE_MASK) == FIND_ITEM(0))
+    {
+        contents = find & 0xfff;
+        shown    = fdItemDisplayShowItemInFront(MainRoutineStateWork.leaderActorId, contents);
+        sySynch(30);
+        slot = gmPartyInventoryAddStub(contents);
+        if (slot == -1)
+        {
+            mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_ITEM);
+            mnFieldMessageShowStub((Sint32)&MsgFoundItem, FIELD_MESSAGE_ZOOM);
+            // "But <leader>'s party can't carry any more, so they left it behind."
+            mnFieldMessageShowStub((Sint32)&MsgFoundItem + 4, FIELD_MESSAGE_ZOOM);
+            fdActorReleaseIfPresent(shown);
+        }
+        else
+        {
+            fdItemDisplayRaiseAboveLeader(shown);
+            sySoundPlayStub(MUS_TREASURE_FOUND);
+            mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_ITEM);
+            if (slot == MainRoutineStateWork.leaderActorId)
+            {
+                mnFieldMessageShowStub((Sint32)&MsgItemReceived,
+                                       FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+            }
+            else
+            {
+                mnMessageArgumentPushStub(slot, MESSAGE_ARGUMENT_ACTOR);
+                mnFieldMessageShowStub((Sint32)&MsgItemGiven,
+                                       FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
+            }
+            if (condition != -1)
+                syGameFlagSet(condition);
+            fdActorReleaseStub(shown);
+        }
+    }
+    fdScriptEnd();
+    fdPlayQueuedMusic();
+}
+#endif
+
 Sint32 fdExamineMetatile(Sint32 id)
 {
     CUE   *event;
@@ -748,6 +833,12 @@ Sint32 fdExamineMetatile(Sint32 id)
                     mnFieldMessageShowStub((Sint32)&MsgButFoundNothing, FIELD_MESSAGE_ZOOM);
             }
         }
+#if GS_EXPANDED
+        else if (MainRoutineStateWork.book == BOOK_1)
+        {
+            fdBook1ExamineFind(event, kind);
+        }
+#endif
     }
     else
     {

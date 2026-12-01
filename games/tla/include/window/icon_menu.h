@@ -25,7 +25,12 @@ typedef struct ICON_MENU_ENTRY
 // ids, the selection and the layout.
 typedef struct ICON_MENU_STATE
 {
+#if GS_EXPANDED
+    // One more in the expanded build: the File Screen's Credits.
+    ICON_MENU_ENTRY entries[7];
+#else
     ICON_MENU_ENTRY entries[6];
+#endif
     WINDOW         *window; // the label window naming the selected icon
     // The password level and transfer menus' explanation window, below the heading.
     WINDOW         *lowerWindow;
@@ -45,10 +50,12 @@ typedef struct ICON_MENU_STATE
 
 STATIC_ASSERT(sizeof(ICON_MENU_ENTRY) == 20);
 STATIC_ASSERT(offsetof(ICON_MENU_ENTRY, slot) == 18);
+#if !GS_EXPANDED
 STATIC_ASSERT(sizeof(ICON_MENU_STATE) == 152);
 STATIC_ASSERT(offsetof(ICON_MENU_STATE, window) == 120);
 STATIC_ASSERT(offsetof(ICON_MENU_STATE, selection) == 140);
 STATIC_ASSERT(offsetof(ICON_MENU_STATE, labelBase) == 146);
 STATIC_ASSERT(offsetof(ICON_MENU_STATE, drawnSelection) == 150);
+#endif
 
 #endif

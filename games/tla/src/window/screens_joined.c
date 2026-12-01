@@ -322,3 +322,134 @@ void mnSummonShowLearnedMessage(Sint32 summon)
 #undef TO_SUMMON_WINDOW_X
 #undef TO_SUMMON_WINDOW_WIDTH
 #undef TO_SUMMON_WINDOW_HEIGHT
+
+#if GS_EXPANDED
+// Book 1's Colosso choice of what to do before a match: "Descriptions", "Cheer" or "Nothing",
+// chosen with a pointing hand. The Broken Seal's mnColossoMenuChoose (its screens_joined.c), which
+// The Lost Age dropped with Colosso; returns the row chosen, or -1 for B.
+extern Uint8 MsgB1TalkChoice[];
+
+// Puts the tilemap entries of a width by height tile rectangle at (x, y) inside window in palette,
+// clipped to the screen: the choice under the cursor flashes so between WINDOW_PALETTE and
+// HIGHLIGHT_PALETTE, which differ in the palette number's lowest bit alone. The Broken Seal's
+// mnWindowSetInteriorPalette (its screens_name_entry.c), with its bottom clip put right.
+static void mnWindowSetInteriorPalette(
+    const WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height, Uint32 palette)
+{
+    WIN_STATE *state = RamHeapSlots->windowState;
+    Sint32     row;
+    Sint32     column;
+
+    x       += window->x + 1;
+    y       += window->y + 1;
+    palette  = BG_TILE_PALETTE(palette);
+    if (x < 0)
+    {
+        width += x;
+        x      = 0;
+    }
+    if (x + width > DISPLAY_TILE_WIDTH)
+        width = DISPLAY_TILE_WIDTH - x;
+    if (y < 0)
+    {
+        height += y;
+        y       = 0;
+    }
+    if (y + height > DISPLAY_TILE_HEIGHT)
+        height = DISPLAY_TILE_HEIGHT - y;
+    if (width <= 0 || height <= 0)
+        return;
+    for (row = 0; row < height; row++)
+    {
+        for (column = 0; column < width; column++)
+        {
+            Uint16 *cell = &state->tilemap[y + row][x + column];
+
+            *cell = (*cell & ~BG_TILE_PALETTE(1)) | palette;
+        }
+    }
+    state->dirty = 1;
+}
+#if LANGUAGE == LANGUAGE_SPANISH
+#    define B1_TALK_WINDOW_X     9
+#    define B1_TALK_WINDOW_WIDTH 12
+#elif LANGUAGE == LANGUAGE_JAPANESE
+#    define B1_TALK_WINDOW_X     8
+#    define B1_TALK_WINDOW_WIDTH 16
+#else
+#    define B1_TALK_WINDOW_X     7
+#    define B1_TALK_WINDOW_WIDTH 18
+#endif
+Sint32 mnColossoMenuChoose(Sint32 unused)
+{
+    WINDOW     *window;
+    MENU_CURSOR cursor;
+    Sint32      slot;
+    Sint32      row;
+    Bool        moved;
+    Uint16     *palette;
+
+    moved  = TRUE;
+    window = mnWindowCreate(B1_TALK_WINDOW_X, 13, B1_TALK_WINDOW_WIDTH, 7, WINDOW_FLAG_INSTANT);
+    mnTextDrawMessageAsTiles((Sint32)MsgB1TalkChoice, window, 8, 0);
+    mnTextDrawMessageAsTiles((Sint32)MsgB1TalkChoice + 1, window, 8, 16);
+    mnTextDrawMessageAsTiles((Sint32)MsgB1TalkChoice + 2, window, 8, 32);
+    slot = syVRAMCacheFindFreeEntry();
+    row  = 0;
+    if (slot < VRAM_CACHE_ENTRY_COUNT)
+    {
+        syVRAMCacheLoad(slot, 128, PointingHandTiles);
+        cursor.anchor = mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
+        mnCursorSetPosImmediateStub(&cursor, window->x * 8 - 3, window->y * 8 + 9);
+    }
+    // The choice under the cursor flashes between WINDOW_PALETTE and HIGHLIGHT_PALETTE, a copy of
+    // it with WINDOW_BACKGROUND_COLOR grey.
+    palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
+    syDMAXCopy(
+        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
+    palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
+    while (1)
+    {
+        mnWindowSetInteriorPalette(window, 1, row * 2, B1_TALK_WINDOW_WIDTH - 4, 1, HIGHLIGHT_PALETTE);
+        sySynch(1);
+        mnWindowSetInteriorPalette(window, 1, row * 2, B1_TALK_WINDOW_WIDTH - 4, 1, WINDOW_PALETTE);
+        if (moved)
+        {
+            moved = FALSE;
+            mnCursorSetStub(&cursor, window->x * 8 - 3, (window->y + row * 2) * 8 + 9, 3);
+        }
+        mnCursorAdvanceStub(&cursor);
+        if (PerWork.repeat & KEY_UP)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            row--;
+            moved = TRUE;
+            if (row == -1)
+                row = 2;
+        }
+        if (PerWork.repeat & KEY_DOWN)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            row++;
+            moved = TRUE;
+            if (row == 3)
+                row = 0;
+        }
+        if (PerWork.repeat & KEY_B)
+        {
+            sySoundPlayStub(SE_MENU_CANCEL);
+            row = -1;
+            break;
+        }
+        if (PerWork.repeat & KEY_A)
+        {
+            sySoundPlayStub(SE_MENU_CONFIRM);
+            break;
+        }
+    }
+    mnWindowClose(window, 2);
+    sySynch(1);
+    syVRAMCacheFreeEntry(slot);
+    return row;
+}
+#endif

@@ -139,3 +139,9 @@ StubsWindow:
 	stub mnGlyphDrawAsSpriteStub, mnGlyphDrawAsSprite
 	stub mnGlyphDrawToTilesStub, mnGlyphDrawToTiles
 	stub mnGlyphAddBlankSpriteStub, mnGlyphAddBlankSprite
+.ifdef GS_EXPANDED
+@ The expanded build's entries, after the game's own: a table grows at its end.
+	stub mnBookMenuChooseStub, mnBookMenuChoose
+	stub mnColossoMenuChooseStub, mnColossoMenuChoose
+	stub mnCodeViewRunStub, mnCodeViewRun
+.endif

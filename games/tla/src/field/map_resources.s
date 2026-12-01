@@ -353,6 +353,11 @@ MapsWork:
 	map Test6, FieldTest6, TilesetTest6Palette, TilesetTest6TilesA, TilesetTest6TilesB, TilesetTest6TilesC, TilesetTest6TilesD @ test_6
 	map Test7, FieldTest7, TilesetTest7Palette, TilesetTest7TilesA, TilesetTest7TilesB, TilesetTest7TilesC, TilesetTest7TilesD @ test_7
 
+@ Book 1's maps: The Broken Seal's, converted (tools/gs-book1/convert_maps.py).
+	.ifdef GS_EXPANDED
+	.include "games/book1/src/map_rows.inc"
+	.endif
+
 @ Unused: nothing reads these four words after the map table, which The
 @ Broken Seal keeps too.
 	.balign 4

@@ -50,6 +50,50 @@ Sint32 sySoundGetReverbCode(Sint32 sound)
 // jingle or music, as The Broken Seal's with this game's ranges (enum SoundControl). Every sound is
 // first marked as heard (sySoundFlagSet), and none plays while the tick wait runs the driver's
 // update.
+#if GS_EXPANDED
+// A Book 1 file's music, jingles and sound effects are The Broken Seal's own songs, played through
+// its own voices and samples (tools/gs-book1/gen_music.py): Book1SongMap gives the song and the
+// music player for a sound number, where The Lost Age's song table has its own version of the
+// sound, or an empty row.
+extern char SceneIdB1Title;
+typedef struct BOOK1_SONG
+{
+    Sint32                   sound;
+    const struct SongHeader *header;
+    Sint32                   player;
+} BOOK1_SONG;
+extern const BOOK1_SONG Book1SongMap[];
+
+// Returns a Book 1 file's song for a sound number, or NULL: no Book 1 file, or the song table's.
+static const BOOK1_SONG *syBook1FindSong(Sint32 id)
+{
+    const BOOK1_SONG *song;
+
+    // Book 1's Title scene plays The Broken Seal's staff credits for a Book 2 file too.
+    if (MainRoutineStateWork.book != BOOK_1 && MainRoutineStateWork.next != (Sint32)&SceneIdB1Title)
+        return NULL;
+    for (song = Book1SongMap; song->sound != -1; song++)
+    {
+        if (song->sound == id)
+            return song;
+    }
+    return NULL;
+}
+
+// Starts music or a jingle: a Book 1 file's own song for the number, or the song table's.
+static void sySongStart(Sint32 id)
+{
+    const BOOK1_SONG *song = syBook1FindSong(id);
+
+    if (song != NULL)
+        MPlayStart(MPlayTable[song->player].info, song->header);
+    else
+        m4aSongNumStart(id);
+}
+#else
+#    define sySongStart(id) m4aSongNumStart(id)
+#endif
+
 void sySoundPlay(Sint32 id)
 {
     Sint32 flags;
@@ -91,7 +135,13 @@ void sySoundPlay(Sint32 id)
     {
         // A sound on MUSIC_PLAYER_SE_LAST borrows a free effect player, searching back to
         // MUSIC_PLAYER_SE_FIRST; with all four busy, MUSIC_PLAYER_SE_LAST's sound is cut off.
+#if GS_EXPANDED
+        const BOOK1_SONG *song = syBook1FindSong(id);
+
+        player = song != NULL ? song->player : SongTable[id].ms;
+#else
         player = SongTable[id].ms;
+#endif
         if (player == MUSIC_PLAYER_SE_LAST)
         {
             while ((Uint8)MPlayTable[player].info->status != 0)
@@ -104,7 +154,11 @@ void sySoundPlay(Sint32 id)
                 }
             }
         }
+#if GS_EXPANDED
+        MPlayStart(MPlayTable[player].info, song != NULL ? song->header : SongTable[id].header);
+#else
         MPlayStart(MPlayTable[player].info, SongTable[id].header);
+#endif
         MusicPlayerLastSound[player] = id;
     }
     else if (id >= SOUND_JINGLE_FIRST)
@@ -114,7 +168,7 @@ void sySoundPlay(Sint32 id)
         m4aMPlayVolumeControl(&MPlayInfoBGM, TRACKS_ALL, 0);
         BgmVolumeTarget = 0;
         BgmVolume       = 0;
-        m4aSongNumStart(id);
+        sySongStart(id);
         BgmRestoreDelay = BGM_RESTORE_DELAY_FRAMES;
     }
     else
@@ -127,7 +181,7 @@ void sySoundPlay(Sint32 id)
             return;
         CurrentBgm = id;
         sySoundLoadReverbCode(sySoundGetReverbCode(id));
-        m4aSongNumStart(id);
+        sySongStart(id);
         // A silent start fades the new music in over 64 frames.
         if (flags & SOUND_FLAG_FADE_IN)
             BgmVolume = 0;

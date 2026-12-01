@@ -2085,6 +2085,15 @@ syResourceDirectoryTable:
 	resource , 0
 	resource , 0
 
+@ Book 1's resources, after The Lost Age's 2,048 rows: The Broken Seal's maps
+@ and overlays.
+	.ifdef GS_EXPANDED
+	.include "games/book1/src/map_resources.inc"
+	.include "games/book1/src/overlay_rows.inc"
+	.include "games/book1/src/world_resources.inc"
+	.include "games/book1/src/sprite_resources.inc"
+	.endif
+
 @ When the edition was built: year, month, day, hour, minute and second, two
 @ digits each. gmBuildStampGetTime reads its digits.
 	.global ResourceBuildStamp

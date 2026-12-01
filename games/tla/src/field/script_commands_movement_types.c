@@ -304,6 +304,12 @@ Bool fdMapGridBlocksJump(ACTOR *actor, Sint32 *pos)
     MAP_STATE   *map   = RamHeapSlots->mapGrid;
     FIELD_STATE *event = RamHeapSlots->fieldState;
 
+#if GS_EXPANDED
+    // The Broken Seal has no such rule: its jumps land on ground of any shape (Altin Peak's ice
+    // pillars and the ledges beside them are stepped and rounded shapes).
+    if (MainRoutineStateWork.book == BOOK_1)
+        return FALSE;
+#endif
     if (map == 0 || event->mode == ACTOR_SYSTEM_WORLD_MAP
         || fdMapGridGetTerrainKindStub(actor->layer, pos[0], pos[2]) <= TERRAIN_SLOPE_Y)
         return FALSE;
@@ -405,7 +411,13 @@ again:
 
     // A solid object at the landing blocks it.
     entry = RamHeapSlots->actors;
+#if GS_EXPANDED
+    // The Broken Seal looks for no one at the landing: a stump or pillar floating in the water
+    // (Gondowan Cave, Vault Cave) is a solid actor standing on the very metatile the leader hops to.
+    for (i = MainRoutineStateWork.book == BOOK_1 ? ACTOR_COUNT : 0; i < ACTOR_COUNT; i++, entry++)
+#else
     for (i = 0; i < ACTOR_COUNT; i++, entry++)
+#endif
     {
         if (entry->script != NULL && !(entry->priorityFlags & ACTOR_PRIORITY_PLATFORM)
             && entry != leader && entry->collisionFlags != 0
@@ -507,6 +519,21 @@ again:
     return result;
 }
 
+#if GS_EXPANDED
+// Whether two metatiles of the map's first rows, index and index + step, have the same behavior as
+// The Broken Seal counts it: a Book 1 map keeps some of its behaviors as attribute bits.
+Sint32 fdBook1SameBehavior(Sint32 index, Sint32 step)
+{
+    const MAP_METATILE *metatile = (const MAP_METATILE *)RamMapMetatileBuffer + index;
+    const MAP_METATILE *other    = metatile + step;
+    Sint32              bits     = MAP_METATILE_SECOND_ZONE | MAP_METATILE_HAZARD | MAP_METATILE_LEDGE
+                | MAP_METATILE_CLIMBABLE | MAP_METATILE_JUMP;
+
+    return metatile->collisionCode == other->collisionCode
+        && (metatile->attributeB & bits) == (other->attributeB & bits);
+}
+#endif
+
 // Climbs down onto the wall below the leader, as The Broken Seal's fdClimbDown does, or lets go and
 // falls when it cannot.
 Sint32 fdClimbDown(void)
@@ -541,6 +568,12 @@ Sint32 fdClimbDown(void)
         ground   = &map->layers[leader->layer].metatiles[metatileX + metatileZ * MAPGRID_SIZE];
         metatile = ground;
         south    = metatile + MAPGRID_SIZE;
+#if GS_EXPANDED
+        // As in fdClimbUp: The Broken Seal's rule, with the metatile to the south.
+        if (MainRoutineStateWork.book == BOOK_1
+            && fdBook1SameBehavior(metatileX + metatileZ * MAPGRID_SIZE, MAPGRID_SIZE))
+            goto book1Climbable;
+#endif
         if (!(metatile->attributeB & MAP_METATILE_CLIMBABLE)
             || !(south->attributeB & MAP_METATILE_CLIMBABLE))
             goto failure;
@@ -552,6 +585,9 @@ Sint32 fdClimbDown(void)
         if (fdMapGridGetTerrainHeightStub(leader->layer, toFIXED(gridX), toFIXED(gridZ))
             <= fdMapGridGetTerrainHeightStub(leader->layer, toFIXED(gridX), INTtoFIXED(gridZ + 16)))
             goto failure;
+#if GS_EXPANDED
+    book1Climbable:
+#endif
         position[0] = leader->x.fixed;
         position[1] = leader->y.fixed - toFIXED(16);
         position[2] = leader->z.fixed;
@@ -562,7 +598,15 @@ Sint32 fdClimbDown(void)
         position[1] = leader->y.fixed - toFIXED(32);
         position[2] = leader->z.fixed + toFIXED(16);
         entry       = RamHeapSlots->actors;
+#if GS_EXPANDED
+        // The Broken Seal does not look for anyone in the way: its scenes stand people beside a
+        // ladder's top (the warriors in the Tolbi-bound ship's cabin).
+        if (MainRoutineStateWork.book == BOOK_1)
+            entry = NULL;
+        for (i = 0; entry != NULL && i < ACTOR_COUNT; i++, entry++)
+#else
         for (i = 0; i < ACTOR_COUNT; i++, entry++)
+#endif
         {
             if (entry->script != NULL && (entry->collisionFlags & ACTOR_SOLID) && entry != leader
                 && fdCheckSpheresOverlapStub(&entry->x.fixed, radius, position, entry->radius - 2)
@@ -638,6 +682,15 @@ Sint32 fdClimbUp(void)
         ground   = &map->layers[leader->layer].metatiles[metatileX + metatileZ * MAPGRID_SIZE];
         metatile = ground;
         north    = metatile - MAPGRID_SIZE;
+#if GS_EXPANDED
+        // The Broken Seal asks only that the metatile to the north has the same behavior, read
+        // from the map's first rows whatever layer the leader walks on, and that the leader is not
+        // in a wall. A scene may so start a climb where this game's rules see none: the
+        // Tolbi-bound ship's mast, entered at the foot of its ladder.
+        if (MainRoutineStateWork.book == BOOK_1
+            && fdBook1SameBehavior(metatileX + metatileZ * MAPGRID_SIZE, -MAPGRID_SIZE))
+            goto book1Climbable;
+#endif
         if (!(metatile->attributeB & MAP_METATILE_CLIMBABLE)
             || !(north->attributeB & MAP_METATILE_CLIMBABLE))
             goto failure;
@@ -649,6 +702,9 @@ Sint32 fdClimbUp(void)
         if (fdMapGridGetTerrainHeightStub(leader->layer, toFIXED(gridX), toFIXED(gridZ))
             >= fdMapGridGetTerrainHeightStub(leader->layer, toFIXED(gridX), INTtoFIXED(gridZ - 16)))
             goto failure;
+#if GS_EXPANDED
+    book1Climbable:
+#endif
         position[0] = leader->x.fixed;
         position[1] = leader->y.fixed;
         position[2] = leader->z.fixed;
@@ -687,7 +743,14 @@ Sint32 fdClimbUp(void)
         position[2] = leader->z.fixed - toFIXED(16);
         i           = 0;
         entry       = RamHeapSlots->actors;
+#if GS_EXPANDED
+        // As in fdClimbDown: The Broken Seal climbs over the top whoever stands near it.
+        if (MainRoutineStateWork.book == BOOK_1)
+            entry = NULL;
+        for (; entry != NULL && i < ACTOR_COUNT; i++, entry++)
+#else
         for (; i < ACTOR_COUNT; i++, entry++)
+#endif
         {
             if (entry->script != NULL && (entry->collisionFlags & ACTOR_SOLID) && entry != leader
                 && fdCheckSpheresOverlapStub(&entry->x.fixed, radius, position, entry->radius - 2)

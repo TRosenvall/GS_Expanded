@@ -893,6 +893,11 @@ void mnIconMenuDrawIcons(void)
         if (index == iconMenuState->selection)
         {
             Sint32 left = x + pulseScale * 7 / 512 - 20;
+#if GS_EXPANDED
+            // The File Screen's row of seven starts a tile in, where the growing icon's box
+            // starts left of the screen: its x wraps within OAM's 9 bits.
+            left &= 0x1ff;
+#endif
 
             // The icon grows about the middle of its 64-pixel double-size box. On the top row the
             // box starts above the screen, its y wrapped within OAM's 8 bits, and the icon's top
@@ -1348,8 +1353,25 @@ Sint32 mnFileListSelectAction(void)
     fileState = mnSaveScanFileSummaries();
     if (fileState < 0)
         return -1;
+#if GS_EXPANDED
+    // The expanded build's row ends with Credits, under the unused Send icon, and is shown with
+    // no files too: New Game and Credits.
+    if (fileState == 0)
+    {
+        mnIconMenuOpen();
+        mnIconMenuAddIcon(COMMAND_ICON_NEW_GAME);
+        mnIconMenuAddIcon(COMMAND_ICON_SEND);
+        mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, FILE_SCREEN_ICON_ROW_WIDTH, 0);
+        result = mnIconMenuRun(0);
+        mnIconMenuClose();
+        if (result == 1)
+            return SAVE_ACTION_CREDITS;
+        return result == 0 ? SAVE_ACTION_NEW_GAME : -1;
+    }
+#else
     if (fileState == 0)
         return SAVE_ACTION_NEW_GAME;
+#endif
     if (fileState == BUP_FILE_COUNT)
         group = 1;
     else if (fileState == SAVE_SCAN_ALL_CLEARED + BUP_FILE_COUNT)
@@ -1370,9 +1392,44 @@ Sint32 mnFileListSelectAction(void)
         mnIconMenuAddIcon(COMMAND_ICON_BATTLE);
     if (TitleUpdateOptionEnabled != 0)
         mnIconMenuAddIcon(COMMAND_ICON_UPDATE);
+#if GS_EXPANDED
+    mnIconMenuAddIcon(COMMAND_ICON_SEND);
+    // Seven icons centred, which counts only two thirds of the label, run off the screen's right
+    // edge. They start a tile in and stand 22 pixels apart, not 24, their frames overlapping, so
+    // that the label keeps its width and ends at the screen's edge.
+    if (((ICON_MENU_STATE *)RamHeapSlots->iconMenu)->count == 7)
+    {
+        ICON_MENU_STATE *state = RamHeapSlots->iconMenu;
+        Sint32           icon;
+
+        state->width     = FILE_SCREEN_ICON_ROW_WIDTH + 2;
+        state->labelBase = 0;
+        state->row       = ICON_MENU_BOTTOM_ROW;
+        for (icon = 0; icon < state->count; icon++)
+        {
+            state->entries[icon].x = 8 + icon * 22;
+            state->entries[icon].y = ICON_MENU_BOTTOM_ROW * 8;
+        }
+        state->window = mnWindowCreate(DISPLAY_TILE_WIDTH - state->width, ICON_MENU_BOTTOM_ROW,
+                                       state->width, 3, WINDOW_FLAG_INSTANT);
+    }
+    else
+        mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, FILE_SCREEN_ICON_ROW_WIDTH, 0);
+#else
     mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, FILE_SCREEN_ICON_ROW_WIDTH, 0);
+#endif
     result = mnIconMenuRun(init);
     mnIconMenuClose();
+#if GS_EXPANDED
+    // Credits is the last icon, after as many as the group and the enabled options give.
+    {
+        Sint32 before = (group == 0 || group == 3) + (group <= 1) + (group == 0 || group == 3) + 1
+                      + (TitleBattleOptionEnabled != 0) + (TitleUpdateOptionEnabled != 0);
+
+        if (result == before)
+            return SAVE_ACTION_CREDITS;
+    }
+#endif
     // The icon position's action, from the group's row of six.
     if (result >= 0)
     {

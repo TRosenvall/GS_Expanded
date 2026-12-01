@@ -3,6 +3,9 @@
 
 #include "enemy_ids.h"
 #include "sprite_ids.h"
+#if GS_EXPANDED
+#include "b1_sprite_rows.h"
+#endif
 #include "battle/battle_summon.h"
 #include "game/character_ids.h"
 
@@ -2491,7 +2494,14 @@ BATTLE_SPR_DEFINITION BattleSprites[] = {
     },
     // Deadbeard
     [ENEMY_DEADBEARD] = {
+#if GS_EXPANDED
+        // The Lost Age left him out and has no picture of him; Book 1's is The Broken Seal's row.
+        .animation = SPRITE_B1_BATTLE_DEADBEARD,
+        .attackHop = 5,
+        .defeatSound = DEFEAT_SOUND_BEAST_CRY,
+#else
         .animation = 0,
+#endif
     },
     // Mimic
     [ENEMY_MIMIC_KANDOREAN_TEMPLE] = {

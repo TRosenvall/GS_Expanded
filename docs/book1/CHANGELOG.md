@@ -1,0 +1,86 @@
+# Changelog
+
+Changes to Golden Sun: Expanded, newest first. Builds are numbered by playtest; the number is shown
+in Extras, under "Golden Sun: Expanded". There has been no public release yet.
+
+Playtests before 39 were not recorded one by one. Their work is summed up under
+[Foundation](#foundation-playtests-1-to-38). Faults still open are in [GAPS.md](GAPS.md).
+
+## Playtest 62 (2026-11-30)
+
+- Changed: the build's credits name each role: "Decompilation: Pascal Pixel", "Design and direction,
+  Playtesting: Tarosie", "Programming: Claude".
+
+## Playtest 60
+
+- Added: the build's own credits page in Extras, after the playtest number.
+
+## Playtest 59
+
+- Changed: in a Book 2 start, pressing Select three times on the name screen now names Garet, Ivan
+  and Mia as well as Isaac and Felix's party.
+
+## Playtest 57
+
+- Added: a Book 2 file can enter Book 1's Battle Arena with Isaac, Garet, Ivan and Mia as the file
+  holds them.
+- Fixed: the arena's pause menu no longer offers Save.
+
+## Playtest 56
+
+- Changed: Book 1 now ends at its save prompt and goes straight into The Lost Age's opening. The
+  scene of Jenna and Kraden on the World Map and "To Be Continued" are gone.
+- Changed: the story crawl no longer plays between the books. It is in Extras as "Prologue: The Lost
+  Age", and still plays for a file that starts in Book 2.
+- Changed: the File Screen's Credits is now Extras, with four rows: The Broken Seal's credits, The
+  Lost Age's prologue, The Lost Age's credits, and the build's own page.
+- Changed: Battle accepts any file, then asks which book's arena. A file that cannot enter is told
+  why.
+
+## Playtest 55
+
+- Fixed: Iodem stood on the roof of Faran's house during his farewell in Lalivero. The fix is the
+  one later editions of The Broken Seal made; it was not reproduced in testing first.
+
+## Playtest 54
+
+- Fixed: the battle with Deadbeard crashed, because The Lost Age has no picture for him. He now
+  appears as he does in The Broken Seal.
+- Fixed: Lich and Kobold were drawn with The Lost Age's looks in place of The Broken Seal's.
+
+## Playtest 48
+
+- Fixed: the file list showed the wrong names for a Book 1 file.
+- Fixed: chests in six of The Broken Seal's scenes.
+- Fixed: doors stood half open in Babi's Palace.
+
+## Playtest 47
+
+- Fixed: Cloak ended as soon as it was cast.
+
+## Playtest 45
+
+- Fixed: Colosso's races ran through walls.
+
+## Playtest 41
+
+- Added: Code on the File Screen, in place of Update. It shows a file's Golden Sun code, or takes
+  one for a Book 2 start.
+
+## Playtest 39
+
+- Added: a Book 1 start names Isaac and then Felix; Select three times names all eight.
+- Added: Credits on the File Screen, under The Lost Age's unused Send icon.
+- Changed: all staff credits play at the end of Book 2.
+
+## Foundation (playtests 1 to 38)
+
+- The Broken Seal's scenes, maps, tilesets, World Map, text, sprites, portraits, music and sound
+  effects are generated into The Lost Age's build by `tools/gs-book1`.
+- A save file records its book. New Game asks which book to start in, and the File Screen shows a
+  "B1" or "B2" badge.
+- Book 1 uses The Broken Seal's character, class, enemy, formation, encounter and shop tables, so
+  its balance is unchanged.
+- Finishing Book 1 hands the file to Book 2 through The Lost Age's own transfer code.
+- Book 1's Battle Arena runs on The Lost Age's engine.
+- The original editions still build byte for byte; the hack is a separate target, `make gs-en`.

@@ -115,6 +115,9 @@ const Sint16 PortraitCharacterMap[18] ALIGNED(4) = {
     -1, -1,
 };
 
+#if GS_EXPANDED
+#include "b1_portraits.h"
+#endif
 // {sprite, portrait} pairs of the other speakers, ending in -1.
 const Sint16 PortraitSpriteMap[] = {
     SPRITE_JUPITER_DJINNI, SPRITE_PORTRAIT_JUPITER_DJINNI,
@@ -183,6 +186,10 @@ const Sint16 PortraitSpriteMap[] = {
     SPRITE_YOUNG_MAN_WITH_RED_HAIR, SPRITE_PORTRAIT_OLD_WOMAN_WITH_GREY_HAIR,
     SPRITE_WOMAN_WITH_ORANGE_PONYTAIL, SPRITE_PORTRAIT_WOMAN_WITH_ORANGE_PONYTAIL,
     SPRITE_BOY_WITH_ORANGE_HAIR, SPRITE_PORTRAIT_MISSING,
+#if GS_EXPANDED
+// Book 1's speakers, whose sprites are rows of their own.
+#include "../../../book1/src/portrait_pairs.inc"
+#endif
     -1, -1,
 };
 // clang-format on

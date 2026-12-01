@@ -54,6 +54,9 @@
 
 #ifdef OVERLAY
 #include "src/system/overlay/overlay.ld"
+#if GS_EXPANDED
+#include "src/book1/overlay.ld"
+#endif
 #else
 OUTPUT_ARCH(arm)
 ENTRY(Entry)
@@ -193,7 +196,9 @@ SECTIONS
         "*/games/tla/src/window/status_tables.o"(.rodata)
         "*/games/tla/src/window/icon_menu_tables.o"(.data)
         "*/games/tla/src/window/debug_labels.o"(.rodata)
+#if !GS_EXPANDED
         "*/games/tla/text/messages.o"(.rodata)
+#endif
         /* Only German and Italian link the item genders, each its own table. */
 #if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_ITALIAN
         "*/games/tla/src/window/item_genders.o"(.rodata)
@@ -791,7 +796,18 @@ SECTIONS
         "*/games/tla/sound/songs/mus_battle_with_dullahan.o"(.rodata)
         "*/games/tla/sound/songs/mus_to_be_continued.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + 0x08300000);
+#if !GS_EXPANDED
         "*/games/tla/src/graphics/sprite/sprites.o"(.rodata)
+#else
+        /* Both books' sprites no longer fit here and sit past 16 MB. Book 1's
+           maps, world map and music voices fill the space instead. The
+           engine reads a map's blocks from a word boundary. */
+        "*/games/book1/src/map/maps.o"(.rodata)
+        . = ALIGN(4);
+        "*/games/book1/src/world.o"(.rodata)
+        . = ALIGN(4);
+        "*/games/book1/sound/voices.o"(.rodata)
+#endif
         . = ABSOLUTE(ROM_SHIFT + 0x08680000);
         "*/games/tla/src/system/resource_directory.o"(.rodata)
         "*/games/tla/src/graphics/ui/ui.list.o"(.rodata.a)
@@ -853,6 +869,32 @@ SECTIONS
         "*/games/tla/src/graphics/monster/list.o"(.rodata.a)
         "*/games/tla/src/map/maps.o"(.rodata)
         "*/games/tla/src/system/overlay/overlays.list.o"(.rodata)
+#if GS_EXPANDED
+        /* Book 1: The Broken Seal's maps and overlays, past the end of The
+           Lost Age's 16 MB. */
+        . = ABSOLUTE(0x09000000);
+        /* Both games' messages, which no longer fit where The Lost Age's
+           were. */
+        "*/games/tla/text/messages.o"(.rodata)
+        /* Both books' sprites, likewise: The Lost Age's, then Book 1's
+           (tools/gs-book1/merge_sprites.py). */
+        . = ALIGN(4);
+        "*/games/book1/src/sprite_bank.o"(.rodata)
+        . = ALIGN(4);
+        "*/games/book1/src/rules.o"(.rodata)
+        . = ALIGN(4);
+        "*/games/tla/src/book1/tables.o"(.rodata)
+        /* The Broken Seal's formations are not const in its source; nothing
+           writes them, and they stay in the ROM. */
+        "*/games/tla/src/book1/tables.o"(.data)
+        . = ALIGN(4);
+        "*/games/book1/src/overlays.o"(.rodata)
+        /* Book 1's music: The Broken Seal's voices and samples, its songs, and
+           the map from sound numbers to them (tools/gs-book1/gen_music.py). */
+        . = ALIGN(4);
+        "*/games/book1/sound/song_map.o"(.rodata)
+#include "../book1/sound/songs.ld"
+#endif
     } > ROM
     IwramResidentRom = LOADADDR(.iwram_resident);
     sySoundMainRAMRom = LOADADDR(.iwram_mixer) + 1;

@@ -446,7 +446,13 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
         return;
 
     // The anchor, scaled, and turned with the sprite.
+#if GS_EXPANDED
+    // The Broken Seal does not turn the anchor: a turned sprite stays centred where it would stand
+    // unturned, and its scenes lay people on the ground by that (Babi Lighthouse's fallen men).
+    if (sprite->rotation == 0 || MainRoutineStateWork.book == BOOK_1)
+#else
     if (sprite->rotation == 0)
+#endif
     {
         anchorX = sprite->offsetX * scaleX;
         anchorY = ((sprite->height >> 1) - sprite->offsetY) * scaleY;
@@ -558,7 +564,13 @@ void fdRenderApplyProjectedPlacementAtDepth(
     if (scaleX == 0 || scaleY == 0)
         return;
 
+#if GS_EXPANDED
+    // The Broken Seal does not turn the anchor: a turned sprite stays centred where it would stand
+    // unturned, and its scenes lay people on the ground by that (Babi Lighthouse's fallen men).
+    if (sprite->rotation == 0 || MainRoutineStateWork.book == BOOK_1)
+#else
     if (sprite->rotation == 0)
+#endif
     {
         anchorX = sprite->offsetX * scaleX;
         anchorY = ((sprite->height >> 1) - sprite->offsetY) * scaleY;

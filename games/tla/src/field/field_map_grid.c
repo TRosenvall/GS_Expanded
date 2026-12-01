@@ -6,12 +6,22 @@
 #define MAPGRID_ATTRIBUTE_MASK         0xfffff000 // the metatile's attributes
 // The metatile tiles number the renderer draws, the low 11 bits: the copies that use
 // MAPGRID_METATILE_TILES_ID_MASK carry the bit above it as well.
+#if GS_EXPANDED
+// A Book 1 map draws all 12 bits: The Broken Seal's maps have up to 4,096 metatile pictures (its
+// doors' opening pictures in Vale are past 2,048), and its renderer draws them all.
+#    define MAPGRID_DRAWN_PICTURE_MASK (MainRoutineStateWork.book == BOOK_1 ? 0xfff : 0x7ff)
+#else
 #define MAPGRID_DRAWN_PICTURE_MASK     0x7ff
+#endif
 // The shift that leaves a metatile word's drawn picture number on top, the bits above it shifted
 // out. Shifted back down by one less it is the number times 2, the picture's offset in words in
 // syRamMapBlocks (a word for each of its two rows of 2 tiles); by two less, times 4, its offset in
 // halfwords.
+#if GS_EXPANDED
+#    define MAPGRID_DRAWN_PICTURE_SHIFT (MainRoutineStateWork.book == BOOK_1 ? 20 : 21)
+#else
 #define MAPGRID_DRAWN_PICTURE_SHIFT    21
+#endif
 // The map's 128 by 128 metatile words.
 #define MAPGRID_METATILES              ((Uint32 *)RamMapGridMetatileBuffer)
 // A layer's visible area in metatiles: the screen's 15 by 10, and the row and column partly
@@ -195,6 +205,23 @@ Sint32 fdMapGridLoadMap(Sint32 index)
         encodedData = (Uint8 *)sceneHeader + sceneHeader->animation;
         syDecompressTaggedLZ(encodedData, MAPGRID_ANIMATION_SCRIPT);
         fdTilesetAnimationStartAll((const Uint16 *)MAPGRID_ANIMATION_SCRIPT);
+#if GS_EXPANDED
+        // In The Broken Seal a scene starts before its map's tileset animations have moved, and
+        // one it pauses as it starts keeps the tileset's own picture (Babi's Palace's doors,
+        // shut). Here some ticks pass first. A Book 1 map's animations are held
+        // (MAP_ANIMATION_HELD) until its scene's start lets them go (scInit, book1/prelude.h).
+        if (MainRoutineStateWork.book == BOOK_1)
+        {
+            MAP_STATE *held = RamHeapSlots->mapGrid;
+            Uint32     channel;
+
+            for (channel = 0; channel < ARRAY_COUNT(held->animation); channel++)
+            {
+                if (held->animation[channel].start != NULL && held->animation[channel].paused == 0)
+                    held->animation[channel].paused = MAP_ANIMATION_HELD;
+            }
+        }
+#endif
     }
     if (sceneHeader->blend != 0)
     {

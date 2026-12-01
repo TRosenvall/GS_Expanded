@@ -24,6 +24,11 @@ Bool gmItemRaisesStat(Sint32 id)
 // Trial Road takes it away.
 #define INVENTORY_SNAPSHOT_SENTINEL 26484
 
+#if GS_EXPANDED
+// The Broken Seal's FLAG_COLOSSO_HOLDS_EQUIPMENT, which Book 1 keeps at its own number.
+#define BOOK1_FLAG_COLOSSO_HOLDS_EQUIPMENT 0x952
+#endif
+
 // Saves the inventories of Felix's party (FELIX to PIERS), the shortcuts and the party order as the
 // leader and Moapa set off on the Trial Road (scShamanVillageTakeLeftPath and its twin), then drops
 // every weapon, armor, shield and helm not equipped (and, in every edition but the Japanese, every
@@ -40,6 +45,49 @@ void gmInventorySnapshotSave(void)
     Sint16  secondShortcut;
 
     save = (Uint16 *)InventorySnapshot;
+#if GS_EXPANDED
+    // Book 1's Colosso, as The Broken Seal's gmInventorySnapshotSave: Isaac's to Mia's
+    // inventories are put aside and only their Psynergy items kept, Isaac is given the Short
+    // Sword, and FLAG_COLOSSO_HOLDS_EQUIPMENT is set.
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        // A snapshot without the flag is one The Lost Age's code took (of Felix's party, in a
+        // build before this branch): it is taken again.
+        if (*save != INVENTORY_SNAPSHOT_SENTINEL
+            || !syGameFlagGet(BOOK1_FLAG_COLOSSO_HOLDS_EQUIPMENT))
+        {
+            *save++        = INVENTORY_SNAPSHOT_SENTINEL;
+            firstShortcut  = MainRoutineStateWork.firstShortcut;
+            secondShortcut = MainRoutineStateWork.secondShortcut;
+            for (unitId = ISAAC; unitId <= MIA; unitId++)
+            {
+                unit = syUnitGet(unitId);
+                for (slot = 0; slot < INVENTORY_SLOTS; slot++)
+                    *save++ = unit->inventory[slot];
+                for (slot = 0; slot < INVENTORY_SLOTS; slot++)
+                {
+                    if (gmItemGetDirect(unit->inventory[slot])->type != ITEM_TYPE_PSYNERGY)
+                        unit->inventory[slot] = 0;
+                }
+                inventory = (Sint16 *)unit->inventory;
+                gmInventoryCompactSlots(inventory);
+                gmUnitUpdateClass(unitId);
+                gmUnitCalculate(unitId);
+            }
+            *save++ = firstShortcut;
+            *save++ = secondShortcut;
+            save[0] = MainRoutineStateWork.party[0] | (MainRoutineStateWork.party[1] << 8);
+            save[1] = MainRoutineStateWork.party[2] | (MainRoutineStateWork.party[3] << 8);
+            gmInventoryAddItem(ISAAC, ITEM_SHORT_SWORD);
+            slot = gmInventoryFind(ISAAC, ITEM_SHORT_SWORD);
+            if (slot >= 0)
+                gmInventoryEquip(ISAAC, slot);
+            syGameFlagSet(BOOK1_FLAG_COLOSSO_HOLDS_EQUIPMENT);
+        }
+        gmPartyRestoreHpPp(1);
+        return;
+    }
+#endif
     if (*save != INVENTORY_SNAPSHOT_SENTINEL)
     {
         *save++        = INVENTORY_SNAPSHOT_SENTINEL;
@@ -93,6 +141,38 @@ void gmInventorySnapshotRestore(void)
     Uint16 *src = (Uint16 *)InventorySnapshot;
     Sint32  unitId;
 
+#if GS_EXPANDED
+    // Book 1's Colosso, as The Broken Seal's gmInventorySnapshotRestore.
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        // Only a snapshot this branch took is given back (see gmInventorySnapshotSave).
+        if (*src++ == INVENTORY_SNAPSHOT_SENTINEL
+            && syGameFlagGet(BOOK1_FLAG_COLOSSO_HOLDS_EQUIPMENT))
+        {
+            for (unitId = ISAAC; unitId <= MIA; unitId++)
+            {
+                Uint16 *dest = syUnitGet(unitId)->inventory;
+                Sint32  slot;
+
+                for (slot = 0; slot < INVENTORY_SLOTS; slot++)
+                    *dest++ = *src++;
+                gmUnitUpdateClass(unitId);
+                gmUnitCalculate(unitId);
+            }
+            MainRoutineStateWork.firstShortcut  = *src++;
+            MainRoutineStateWork.secondShortcut = *src++;
+            MainRoutineStateWork.party[0]       = src[0];
+            MainRoutineStateWork.party[1]       = src[0] >> 8;
+            MainRoutineStateWork.party[2]       = src[1];
+            MainRoutineStateWork.party[3]       = src[1] >> 8;
+            src                                 = (Uint16 *)InventorySnapshot;
+            *src                                = 0;
+            syGameFlagClear(BOOK1_FLAG_COLOSSO_HOLDS_EQUIPMENT);
+        }
+        *(Uint16 *)InventorySnapshot = 0;
+        return;
+    }
+#endif
     if (*src++ == INVENTORY_SNAPSHOT_SENTINEL)
     {
         for (unitId = FELIX; unitId <= PIERS; unitId++)

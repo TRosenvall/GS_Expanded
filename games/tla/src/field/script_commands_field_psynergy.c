@@ -69,6 +69,12 @@ Sint32 fdMapGridCanScoop(Sint32 x, Sint32 z, Sint32 layer)
 // is METATILE_BEHAVIOR_CLOAK, whatever layer is passed.
 Sint32 fdMapGridIsCloakMetatile(Sint32 x, Sint32 z, Sint32 layer)
 {
+#if GS_EXPANDED
+    // The Broken Seal reads the layer the leader stands on (its fdPsynergyCheckCloakTile), and
+    // Book 1's maps mark their shadows there.
+    if (MainRoutineStateWork.book == BOOK_1)
+        return fdMapGridGetMetatileAt(x, z, layer)->collisionCode == METATILE_BEHAVIOR_CLOAK;
+#endif
     return fdMapGridGetMetatileAt(x, z, MAPGRID_LAYER_OVERHEAD)->collisionCode
         == METATILE_BEHAVIOR_CLOAK;
 }

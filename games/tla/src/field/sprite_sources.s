@@ -117,4 +117,8 @@ SpritePictureCacheSources:
 	sprite_source PurpleBeastSprites, SPRITE_BATTLE_FUSION_DRAGON_RIGHT
 	sprite_source RedWarriorSprites, SPRITE_BATTLE_WARRIOR_IN_GOLDEN_HELMET
 	sprite_source SwordGirlSprites, SPRITE_BATTLE_BANDIT
+	.ifdef GS_EXPANDED
+@ The battle sprites only Book 1 has (tools/gs-book1/merge_sprites.py).
+	.include "games/book1/src/sprite_sources.inc"
+	.endif
 	.2byte 0, 0 @ the end

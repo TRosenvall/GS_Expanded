@@ -223,6 +223,21 @@ Sint32 mnFieldMenuRun(void);
 // is Update's. With no files it returns SAVE_ACTION_NEW_GAME at once, and -1 when cancelled or the
 // backup memory cannot be read.
 Sint32 mnFileListSelectAction(void);
+#if GS_EXPANDED
+Sint32 mnBookMenuChoose(Sint32 mode);
+// mnBookMenuChoose's modes: a new game's book or the credits, and whose arena Battle goes to.
+#define BOOK_MENU_FOR_NEW_GAME 0
+#define BOOK_MENU_FOR_BATTLE   1
+#define BOOK_MENU_FOR_CREDITS  2
+#define BOOK_MENU_FOR_CODE     3 // 0 to show the file's code, 1 to enter one
+void mnCodeViewRun(const Uint8 *text, Sint32 count);
+// mnBookMenuChoose's results past the books: the credits to show, Book 1's first.
+#define BOOK_MENU_CREDITS          2
+#define BOOK_MENU_CREDITS_BOOK_1   (BOOK_MENU_CREDITS + 0)
+#define BOOK_MENU_CREDITS_BOOK_2   (BOOK_MENU_CREDITS + 2)
+#define BOOK_MENU_CREDITS_STORY    (BOOK_MENU_CREDITS + 1) // The Lost Age's story crawl
+#define BOOK_MENU_CREDITS_EXPANDED (BOOK_MENU_CREDITS + 3)
+#endif
 // Selects the transfer method or the password level (`mode`, enum SEND_OPTION_MENU), with a heading
 // window above and an explanation of the selected icon below, redrawn by an event while the menu
 // runs. Returns the place chosen, or -1 when cancelled.

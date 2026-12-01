@@ -10,6 +10,14 @@ typedef enum INN_MESSAGE_ID
     INN_MESSAGE_SLEPT_WELL,       // "I hope you slept well."
 } INN_MESSAGE_ID;
 
+#if GS_EXPANDED
+// The Broken Seal's price per guest by inn (its shop_inn.c): Vale, Vault, Bilibin, Kolima, Imil,
+// Xian, Altin, Kalay, Lunpa, an inn no script opens, Tolbi and Lalivero.
+static const Sint8 Book1InnPricesPerGuest[12] = {
+    2, 4, 7, 8, 8, 10, 12, 15, 20, 0, 18, 25,
+};
+#endif
+
 // Returns the night's price: the inn's price per guest times the party members still standing.
 Sint32 mnInnRoomPrice(Sint32 innId)
 {
@@ -21,6 +29,11 @@ Sint32 mnInnRoomPrice(Sint32 innId)
     shop          = RamHeapSlots->menuState;
     guestCount    = 0;
     pricePerGuest = InnPricesPerGuest[innId];
+#if GS_EXPANDED
+    // A Book 1 file's inns are The Broken Seal's, by its inn numbers and prices.
+    if (MainRoutineStateWork.book == BOOK_1)
+        pricePerGuest = Book1InnPricesPerGuest[innId];
+#endif
     for (memberIndex = 0; memberIndex < shop->partyMemberCount; memberIndex++)
     {
         if (syUnitGet(shop->partyMemberIds[memberIndex])->hp != 0)

@@ -1,5 +1,9 @@
 // The party's sprites, placing a scene's actors, and the actor table. Part of field_mode.c.
 
+#if GS_EXPANDED
+#include "b1_sprite_rows.h"
+#endif
+
 enum
 {
     // DJINN_PER_ELEMENT flags per element: the Djinn flags are 48 to 127, their hiding flags the
@@ -26,6 +30,17 @@ Sint32 fdPartyGetCharacterSprite(Sint32 character)
     Sint32 sprite;
 
     sprite = character;
+#if GS_EXPANDED
+    // Book 1's prologue: Isaac and Garet are children, as The Broken Seal's
+    // fdPartyGetCharacterSprite shows them.
+    if (MainRoutineStateWork.book == BOOK_1 && syGameFlagGet(FLAG_CHILDHOOD))
+    {
+        if (sprite == ISAAC)
+            return SPRITE_B1_ISAAC_CHILD;
+        if (sprite == GARET)
+            return SPRITE_B1_GARET_CHILD;
+    }
+#endif
     if (sprite <= PLACEMENT_SHIP)
     {
         if (sprite == PLACEMENT_SHIP)
@@ -294,6 +309,15 @@ void   fdActorResetForLeader(Sint32 table)
         metatile = ((MAP_STATE *)RamHeapSlots->mapGrid)->layers[actor->layer].metatiles
                  + ((actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS))
                     + ((actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE));
+#if GS_EXPANDED
+        // The Broken Seal reads the metatile from the whole grid, whatever layer the leader is on
+        // (its fdActorSystemSpawnForScene): a Book 1 map's layers start elsewhere in the grid, and
+        // from a layer's own start the metatile under a leader arriving on a vine is another.
+        if (MainRoutineStateWork.book == BOOK_1)
+            metatile = (MAP_METATILE *)RamMapMetatileBuffer
+                     + ((actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS))
+                        + ((actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE));
+#endif
         above = metatile - MAPGRID_SIZE;
         if (MainRoutineStateWork.y != 0 && (metatile->attributeB & MAP_METATILE_CLIMBABLE)
             && (above->attributeB & MAP_METATILE_CLIMBABLE))

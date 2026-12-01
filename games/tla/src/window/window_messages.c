@@ -635,9 +635,66 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas)
 
 // Points reader at the start of message (its compressed bits and first context), running the ARM
 // lookup function from a RAM copy, which it frees before returning.
+#if GS_EXPANDED
+#include "book1/classes.h"
+#include "b1_rules.h"
+extern Uint8 MsgClassName[], MsgB1ClassName[], MsgDebugAreaName[], MsgB1DebugAreaName[];
+extern Uint8 MsgItemName[], MsgB1ItemName[], MsgAbilityName[], MsgB1AbilityName[];
+extern Uint8 MsgGoesDown[], MsgB1GoesDown[], MsgDowned[], MsgB1Downed[], MsgKoDown[], MsgB1KoDown[];
+extern Uint8 MsgSuffocate[], MsgB1Suffocate[], MsgRefrainEnd[], MsgB1RefrainEnd[];
+
+// Single messages the two games number alike and The Lost Age reworded, which a Book 1 file reads
+// as The Broken Seal wrote them: the Kusanagi and the Black Orb (its Masamune and Black Crystal;
+// item 7 is The Broken Seal's own unused Masamune), three enemy abilities (Thunderstorm, Deadly
+// Poison and Demon Fire, its Thunderhead, Poison Death and Demonfire) and the battle's lines for a
+// fighter going down, suffocating and losing Refrain. Their text codes are the same in both.
+static const struct
+{
+    const Uint8 *message;
+    const Uint8 *book1;
+} Book1RewordedMessages[] = {
+    { MsgItemName + 7, MsgB1ItemName + 7 },
+    { MsgItemName + 26, MsgB1ItemName + 26 },
+    { MsgItemName + 242, MsgB1ItemName + 242 },
+    { MsgAbilityName + 190, MsgB1AbilityName + 190 },
+    { MsgAbilityName + 212, MsgB1AbilityName + 212 },
+    { MsgAbilityName + 226, MsgB1AbilityName + 226 },
+    { MsgGoesDown, MsgB1GoesDown },
+    { MsgDowned + 1, MsgB1Downed + 1 },
+    { MsgKoDown, MsgB1KoDown },
+    { MsgSuffocate, MsgB1Suffocate },
+    { MsgRefrainEnd, MsgB1RefrainEnd },
+};
+#endif
+
 void mnMessageFind(TEXT_READER *reader, Sint32 msg)
 {
     void (*routine)(TEXT_READER *, Sint32);
+
+#if GS_EXPANDED
+    // A Book 1 file reads The Broken Seal's text where the two games number a table alike and word
+    // it differently: the class names, whose last three The Lost Age gave to other classes.
+    if (MainRoutineStateWork.book == BOOK_1 && msg >= (Sint32)MsgClassName
+        && msg < (Sint32)MsgClassName + BOOK1_CLASS_COUNT)
+        msg += (Sint32)MsgB1ClassName - (Sint32)MsgClassName;
+    // Likewise the area names, which Book 1's rules index as The Broken Seal numbers them.
+    if (MainRoutineStateWork.book == BOOK_1 && msg >= (Sint32)MsgDebugAreaName
+        && msg < (Sint32)MsgDebugAreaName + BOOK1_AREA_NAME_COUNT)
+        msg += (Sint32)MsgB1DebugAreaName - (Sint32)MsgDebugAreaName;
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        Uint32 i;
+
+        for (i = 0; i < ARRAY_COUNT(Book1RewordedMessages); i++)
+        {
+            if (msg == (Sint32)Book1RewordedMessages[i].message)
+            {
+                msg = (Sint32)Book1RewordedMessages[i].book1;
+                break;
+            }
+        }
+    }
+#endif
 
     RAM_CODE_LOAD(routine, TextLookupSymbolCode, TextLookupSymbolCodeSize);
     routine(reader, msg);
@@ -789,6 +846,19 @@ Sint32 mnPortraitGetForSpeaker(Uint32 value)
         case SPRITE_MIA_SMALL  : value = MIA; break;
     }
     // Both maps are {speaker, portrait} pairs ending in -1.
+#if GS_EXPANDED
+    // Through Book 1's prologue the party's members are children, and speak with the faces The
+    // Broken Seal gives them then (its PortraitChildSpriteMap).
+    if (MainRoutineStateWork.book == BOOK_1 && syGameFlagGet(FLAG_CHILDHOOD))
+    {
+        if (value == ISAAC)
+            return PORTRAIT_FIRST_SPRITE_PORTRAIT + SPRITE_PORTRAIT_ISAAC_CHILD;
+        if (value == GARET)
+            return PORTRAIT_FIRST_SPRITE_PORTRAIT + SPRITE_PORTRAIT_GARET_CHILD;
+        if (value == JENNA)
+            return PORTRAIT_FIRST_SPRITE_PORTRAIT + SPRITE_PORTRAIT_JENNA_CHILD;
+    }
+#endif
     if (value < PORTRAIT_FIRST_SPRITE_SPEAKER)
     {
         for (;;)

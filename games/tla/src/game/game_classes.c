@@ -128,6 +128,10 @@ void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
 // Returns the class a character has with these Djinn: the series of its two strongest elements, or
 // the one its class-changing item (Mysterious Card, Trainer's Whip, Tomegathericon) picks, and the
 // last class of that series whose element requirements it meets.
+#if GS_EXPANDED
+#include "book1/classes.h"
+#endif
+
 Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
 {
     Sint32 levels[ELEMENT_COUNT];
@@ -174,6 +178,36 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
     if (levels[second] < ELEMENT_LEVEL_SCALE)
         second = primary;
     series = ClassSeriesByElements[primary][second];
+#if GS_EXPANDED
+    // A Book 1 file takes its class as The Broken Seal does: Isaac and Garet are children through
+    // the prologue, Jenna is a Flame User whatever her Djinn, and the rest take the last class of
+    // the series in The Broken Seal's table.
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        if (syGameFlagGet(FLAG_CHILDHOOD))
+        {
+            if (character == ISAAC)
+                return CLASS_ISAAC_CHILD;
+            if (character == GARET)
+                return CLASS_GARET_CHILD;
+        }
+        if (character == JENNA)
+            return CLASS_FLAME_USER;
+        for (i = BOOK1_CLASS_COUNT - 1; i >= 0; i--)
+        {
+            if (Book1ClassDefinitionTable[i].series != series)
+                continue;
+            for (j = 0; j < ELEMENT_COUNT; j++)
+            {
+                if (levels[j] < Book1ClassDefinitionTable[i].required[j] * ELEMENT_LEVEL_SCALE)
+                    break;
+            }
+            if (j == ELEMENT_COUNT)
+                return i;
+        }
+        return 0;
+    }
+#endif
     // Jenna and Piers have series of their own where the others would be a Guard or a Water Seer.
     if (series == CLASS_SERIES_GUARD && character == JENNA)
         series = CLASS_SERIES_FLAME_USER;
@@ -210,6 +244,10 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
 // Psynergy it teaches by level.
 CLASS_DEFINITION *gmClassGetDefinition(Sint32 classId)
 {
+#if GS_EXPANDED
+    if (MainRoutineStateWork.book == BOOK_1 && classId < BOOK1_CLASS_COUNT)
+        return (CLASS_DEFINITION *)&Book1ClassDefinitionTable[classId];
+#endif
     return (CLASS_DEFINITION *)&ClassDefinitionTable[classId];
 }
 

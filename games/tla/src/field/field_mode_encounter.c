@@ -7,6 +7,10 @@
 // Marks the world map place the party has just entered as visited: sets FLAG_PLACE_VISITED of the
 // first place whose visitScene is `id` and whose visitEntrance is `variant` (or any, for -1). The
 // main routine calls it at every scene entry; fdMapScreenShow offers the marked places.
+#if GS_EXPANDED
+#include "book1/battle.h"
+#endif
+
 void fdWorldMapMarkPlaceVisited(Sint32 id, Sint32 variant)
 {
     const WORLD_MAP_PLACE *entry = fdWorldMapPlacesGetTable();
@@ -39,6 +43,9 @@ Sint32 fdFlagEntriesGetValue(Sint32 flag)
 // Chooses the current scene's encounter zones, one for each kind of ground the party can stand on
 // (FieldStateWork->encounterZones, read by fdEncounterRollMapStep), from the first rule matching
 // the scene and entrance.
+#if GS_EXPANDED
+extern const SCENE_ENCOUNTER_RULE Book1SceneEncounterRules[];
+#endif
 void fdEncounterSelectMapZones(Sint32 useRules)
 {
     FIELD_STATE                *state       = RamHeapSlots->fieldState;
@@ -50,6 +57,45 @@ void fdEncounterSelectMapZones(Sint32 useRules)
     const SCENE_ENCOUNTER_RULE *rule        = SceneEncounterRules;
     Uint32                      i;
 
+#if GS_EXPANDED
+    // A Book 1 file's scenes take The Broken Seal's rules and its way of laying the zones out (its
+    // fdEncounterSelectMapZones): ground 0 is safe, the rule's first zone is ground 1's, and each
+    // ground after takes the next zone; a rule may put the first zone on ground 0 as well.
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        Uint32 zone     = 0;
+        Uint32 onGround = 0;
+
+        if (useRules != 0)
+        {
+            for (rule = Book1SceneEncounterRules; rule->scene != -1; rule++)
+            {
+                if (rule->scene != sceneId)
+                    continue;
+                if (rule->entrance != -1 && rule->entrance != entrance)
+                    continue;
+                if (rule->flags != -1 && syGameFlagGet(rule->flags))
+                    continue;
+                onGround = rule->groundZone;
+                zone     = rule->secondZone;
+                break;
+            }
+        }
+        groundZones[0] = 0;
+        for (i = 1; i < ARRAY_COUNT(state->encounterZones); i++)
+        {
+            groundZones[i] = zone;
+            if (zone != 0)
+                zone++;
+        }
+        if (onGround != 0)
+        {
+            groundZones[0] = groundZones[1];
+            groundZones[1] = 0;
+        }
+        goto book1ZonesSelected;
+    }
+#endif
     if (useRules != 0)
     {
         for (; rule->scene != -1; rule++)
@@ -69,6 +115,9 @@ void fdEncounterSelectMapZones(Sint32 useRules)
     *groundZones++ = second;
     for (i = 0; i < ARRAY_COUNT(state->encounterZones) - 2; i++)
         *groundZones++ = 0;
+#if GS_EXPANDED
+book1ZonesSelected:
+#endif
     state->encounterBias      = 0;
     // fdEncounterCountStepsAndSelectFormation starts a battle once
     // MainRoutineStateWork.encounterSteps reaches it.
@@ -97,6 +146,11 @@ Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
         return 0;
     if (party->movementMode == LEADER_MOVEMENT_SHIP)
         rule = WorldMapShipEncounterRules;
+#if GS_EXPANDED
+    // Book 1's World Map has The Broken Seal's rules.
+    if (MainRoutineStateWork.book == BOOK_1)
+        rule = Book1WorldMapEncounterRules;
+#endif
     environment  = fdWorldMapGetBattleEnvironmentStub(pos, (Sint32 *)&region);
     region      %= WORLD_MAP_ENCOUNTER_REGIONS;
     zone         = 0;
@@ -137,6 +191,9 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
 #if FIX_UNINITIALIZED_READ
     entry = EncounterZones + zone;
 #endif
+#if GS_EXPANDED
+    entry = BOOK_ENCOUNTER_ZONE(zone);
+#endif
     if (syGameFlagGet(FLAG_IGNORE_ENCOUNTER_CHECKS) == 0)
     {
         if (syGameFlagGet(FLAG_NO_ENCOUNTERS) != 0
@@ -146,7 +203,11 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
             return 0;
         if (MainRoutineStateWork.cloaked != 0)
             return 0;
+#if GS_EXPANDED
+        entry = BOOK_ENCOUNTER_ZONE(zone);
+#else
         entry = EncounterZones + zone;
+#endif
         rate  = entry->rate;
         if (rate == 0)
             return 0;
@@ -221,13 +282,25 @@ Sint32 fdEncounterRollWorldMap(Sint32 pos, FIXED steps)
 // Returns the formation in slot (0 to 7) of zone.
 Uint16 fdEncounterGetFormationAtSlot(Sint32 zone, Sint32 slot)
 {
+#if GS_EXPANDED
+    return BOOK_ENCOUNTER_ZONE(zone)->formations[slot];
+#else
     return EncounterZones[zone].formations[slot];
+#endif
 }
 
 // Returns the formation of Djinni battle djinni, which the table gives as a zone and slot.
 Uint16 fdEncounterGetDjinnFormation(Sint32 djinni)
 {
+#if GS_EXPANDED
+    // A Book 1 file's Djinni battles are The Broken Seal's: its zone and slot for each.
+    Uint16 *zoneAndSlot =
+        (Uint16 *)((MainRoutineStateWork.book == BOOK_1 ? (Uint8 *)Book1EncounterDjinnBattles
+                                                        : EncounterDjinnBattles)
+                   + djinni * 4);
+#else
     Uint16 *zoneAndSlot = (Uint16 *)(EncounterDjinnBattles + djinni * 4);
+#endif
 
 #if FIX_FUNCTION_SIGNATURES
     return fdEncounterGetFormationAtSlot(zoneAndSlot[0], zoneAndSlot[1]);
@@ -246,6 +319,12 @@ void fdChooseMusic(void)
     Sint16                entrance = MainRoutineStateWork.entrance;
     Sint16                group    = MainRoutineStateWork.area;
     const MAP_MUSIC_RULE *rule     = SceneMusicRules;
+
+#if GS_EXPANDED
+    // A Book 1 file's scenes take The Broken Seal's music rules.
+    if (MainRoutineStateWork.book == BOOK_1)
+        rule = Book1SceneMusicRules;
+#endif
 
     for (; rule->id != -1; rule++)
     {
@@ -283,6 +362,13 @@ Sint32 fdAreaGetNameIndex(Sint32 sceneId, Sint32 entrance)
     const AREA_NAME_RULE *rule = AreaNameRules;
     Sint32                name = 0;
     Sint32                area = gmGetArea(sceneId);
+
+#if GS_EXPANDED
+    // A Book 1 file's scenes take The Broken Seal's area names; the messages they index are The
+    // Broken Seal's too (mnMessageFind).
+    if (MainRoutineStateWork.book == BOOK_1)
+        rule = Book1AreaNameRules;
+#endif
 
     for (; rule->id != -1; rule++)
     {
@@ -400,7 +486,13 @@ Sint16 fdBattleBackgroundGetSelected(void)
 void fdBattleBackgroundSelectForMap(void)
 {
     Sint32        target = MainRoutineStateWork.next;
+#if GS_EXPANDED
+    // A Book 1 file's scenes take The Broken Seal's backdrops.
+    const Sint32 *table  = MainRoutineStateWork.book == BOOK_1 ? Book1SceneBattleBackgroundRules
+                                                               : SceneBattleBackgroundRules;
+#else
     const Sint32 *table  = SceneBattleBackgroundRules;
+#endif
     Sint32        entry  = *table++;
     // The first scene_rules.c word names a battle background.
     Sint32        backdrop;
@@ -427,6 +519,26 @@ void fdBattleBackgroundSelectForEnvironment(Sint32 environment)
 {
     Uint16 backdrop;
 
+#if GS_EXPANDED
+    // Book 1's World Map fights on The Broken Seal's grounds (its
+    // fdBattleBackgroundSelectForEnvironment), which The Lost Age kept beside its own.
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        switch (environment)
+        {
+            case BATTLE_ENVIRONMENT_GRASSLAND  : backdrop = RESOURCE_GRASSLAND_BACKDROP; break;
+            case BATTLE_ENVIRONMENT_FOREST     : backdrop = RESOURCE_FOREST_BACKDROP; break;
+            case BATTLE_ENVIRONMENT_DESERT     : backdrop = RESOURCE_DESERT_BACKDROP; break;
+            case BATTLE_ENVIRONMENT_BEACH      :
+            case BATTLE_ENVIRONMENT_SHALLOWS   : backdrop = RESOURCE_BEACH_BACKDROP; break;
+            case BATTLE_ENVIRONMENT_SNOWFIELD  :
+            case BATTLE_ENVIRONMENT_SNOW_FOREST: backdrop = RESOURCE_SNOWFIELD_BACKDROP; break;
+            default                            : backdrop = RESOURCE_SOL_SANCTUM_BACKDROP; break;
+        }
+        MainRoutineStateWork.battleBg = backdrop;
+        return;
+    }
+#endif
     switch (environment - 1)
     {
         case BATTLE_ENVIRONMENT_GRASSLAND - 1      : backdrop = RESOURCE_GRASSLAND_B_BACKDROP; break;
@@ -471,6 +583,12 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
     Uint16        music;
     Uint16        value;
 
+#if GS_EXPANDED
+    // A Book 1 file's zones and slots are The Broken Seal's, and so are its battles with a tune of
+    // their own.
+    if (MainRoutineStateWork.book == BOOK_1)
+        table = Book1EncounterBattleMusic;
+#endif
     if (syGameFlagGet(FLAG_LINK_BATTLE))
     {
         music = SOUND_KEEP_BGM;

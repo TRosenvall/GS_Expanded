@@ -115,7 +115,9 @@ typedef enum FILE_ACTION
     SAVE_ACTION_COPY     = 2,
     SAVE_ACTION_ERASE    = 3,
     SAVE_ACTION_BATTLE   = 4,
-    SAVE_ACTION_UPDATE   = 5
+    SAVE_ACTION_UPDATE   = 5,
+    // The expanded build's: the credits, under the Send icon.
+    SAVE_ACTION_CREDITS  = 6
 } FILE_ACTION;
 
 // The bytes of the menu state, heap block HEAP_SLOT_MENU: SHOP_STATE's size, the largest of the

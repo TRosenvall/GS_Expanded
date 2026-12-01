@@ -47,6 +47,11 @@ Sint32 mnDjinnMenuPlacePartyFigures(Sint32 yOffset)
 // Returns the Djinn tutorial's first line: the second copy's once FLAG_ALREADY_KNOWS_DJINN is set.
 Sint32 mnGetDjinnGiveMessage(void)
 {
+#if GS_EXPANDED
+    // A Book 1 file's lesson is Flint's: The Broken Seal's lines, laid out as these are.
+    if (MainRoutineStateWork.book == BOOK_1)
+        return (Sint32)MsgB1DjinnTutorialGive;
+#endif
     if (syGameFlagGet(FLAG_ALREADY_KNOWS_DJINN))
         return (Sint32)MsgDjinnGiveTutorialB;
     return (Sint32)MsgDjinnGiveTutorialA;

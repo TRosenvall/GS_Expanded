@@ -6,6 +6,12 @@ void fdRequestBattleFromEncounterTable(Sint32 row, Sint32 column)
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
     state->encounter   = fdEncounterGetFormationAtSlot(row, column);
+#if GS_EXPANDED
+    // Book 1's last battle, the Fusion Dragon (The Broken Seal's scripted zone 98, slot 0), is
+    // fought under the aerie's storm, as its fdRequestBattleFromEncounterTable sets.
+    if (MainRoutineStateWork.book == BOOK_1 && row == 98 && column == 0)
+        MainRoutineStateWork.battleBg = RESOURCE_VENUS_LIGHTHOUSE_AERIE_STORM_BACKDROP;
+#endif
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
         fdEncounterResolveWorldMapZoneAndBackdrop(&fdActorLookup(fdPartyGetLeaderActor())->x.fixed);
     fdEncounterSelectBattleMusic(row, column);

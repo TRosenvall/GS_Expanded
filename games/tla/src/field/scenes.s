@@ -347,3 +347,7 @@ ScenesWork:
 	scene PsynergyTest, PsynergyTest, AREA_PSYNERGY_TEST, SCENE_TYPE_OTHER, PsynergyTest, 0
 	scene PsynergyTest2, PsynergyTest2, AREA_PSYNERGY_TEST_2, SCENE_TYPE_OTHER, PsynergyTest, 0
 	scene ShopTest, ShopTest, AREA_SHOP_TEST, SCENE_TYPE_OTHER, ShopTest, 0
+@ Book 1's scenes: The Broken Seal's, after The Lost Age's own.
+	.ifdef GS_EXPANDED
+	.include "games/book1/src/scenes.inc"
+	.endif

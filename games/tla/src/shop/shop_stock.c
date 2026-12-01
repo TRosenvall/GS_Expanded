@@ -90,8 +90,18 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
 // Returns how many stock rows there are; mnShopRun refuses a row past them.
 Sint32 mnShopStockGetRowCount(void)
 {
+#if GS_EXPANDED
+    if (MainRoutineStateWork.book == BOOK_1)
+        return BOOK1_SHOP_STOCK_ROWS;
+#endif
     return SHOP_STOCK_ROWS;
 }
+
+#if GS_EXPANDED
+// A Book 1 file's shops sell The Broken Seal's stock: the functions below read its table.
+#    define ShopStockTable                                                                         \
+        (MainRoutineStateWork.book == BOOK_1 ? Book1ShopStockTable : ShopStockTable)
+#endif
 
 // Adds a shop's artifacts to the shared stock on its first visit, so an item two shops list can be
 // bought twice.

@@ -288,6 +288,10 @@ void mnIconDrawMiscellaneous(Uint32 index)
     mnIconDecode(state, 0);
 }
 
+#if GS_EXPANDED
+#    include "b1_portraits.h"
+#    include "b1_world.h"
+#endif
 // The icon resource's row of the first sprite portrait, PORTRAIT_FIRST_SPRITE_PORTRAIT.
 #define PORTRAIT_FIRST_SPRITE_ICON 16
 
@@ -309,6 +313,14 @@ void mnIconLoadWithPalette(
         index = icon;
     else
         index = icon - PORTRAIT_FIRST_SPRITE_PORTRAIT + PORTRAIT_FIRST_SPRITE_ICON;
+#if GS_EXPANDED
+    // A portrait only The Broken Seal has is a row of Book 1's own icon bank, of the same form.
+    if (icon >= PORTRAIT_FIRST_SPRITE_PORTRAIT + BOOK1_PORTRAIT_FIRST)
+    {
+        table = syResourceGetTableEntry(RESOURCE_B1_ICONS);
+        index = icon - PORTRAIT_FIRST_SPRITE_PORTRAIT - BOOK1_PORTRAIT_FIRST;
+    }
+#endif
     entry          = (Uint8 *)table + table[index];
     state->encoded = entry + PALETTE_COLORS * sizeof(Uint16);
     state->width   = 4;

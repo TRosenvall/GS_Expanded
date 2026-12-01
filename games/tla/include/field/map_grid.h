@@ -29,6 +29,9 @@ typedef struct MAP_ANIMATION
     Uint16        timer;
     Uint16        paused;
 } MAP_ANIMATION;
+// The expanded build's value of MAP_ANIMATION.paused for a Book 1 map's animation that waits for
+// its scene to start: paused, and not by the scene.
+#define MAP_ANIMATION_HELD 2
 
 // The map grid: 128 by 128 metatiles, each MAPGRID_METATILE_PIXELS square, wrapping at its edges.
 #define MAPGRID_SIZE                    128

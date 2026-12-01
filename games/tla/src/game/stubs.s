@@ -107,3 +107,8 @@ StubsGame:
 	stub gmDataTransferGiveDefaultDjinnStub, gmDataTransferGiveDefaultDjinn
 	stub gmOwnerSumDjinnCountsStub, gmOwnerSumDjinnCounts
 	stub gmClearDataApplyStub, gmClearDataApply
+.ifdef GS_EXPANDED
+@ The expanded build's entries, after the game's own: a table grows at its end.
+	stub gmBook1StartNewGameStub, gmBook1StartNewGame
+	stub gmBook1EndChildhoodStub, gmBook1EndChildhood
+.endif

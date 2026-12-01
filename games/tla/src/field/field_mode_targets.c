@@ -133,6 +133,12 @@ Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
     // not their own heights.
     rule   = fdGetPsynergyReach(kind);
     height = toFIXED(rule->height);
+#if GS_EXPANDED
+    // The Broken Seal's Douse reaches 64 pixels up or down, not 24: a sandstorm of Suhalla Desert
+    // holds the leader 32 pixels above itself, and Douse from there has to find it.
+    if (MainRoutineStateWork.book == BOOK_1 && kind == FIELD_PSYNERGY_DOUSE)
+        height = toFIXED(64);
+#endif
     if (kind == FIELD_PSYNERGY_POUND)
     {
         if (ABS(other->groundHeight - self->groundHeight) > height)

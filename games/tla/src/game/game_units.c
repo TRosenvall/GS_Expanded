@@ -7,6 +7,10 @@
 #include "window/window.h"
 
 // Starts a new game: clears the main routine's state and restarts at the opening.
+#if GS_EXPANDED
+#include "book1/battle.h"
+#endif
+
 void gmRestartQuest(void)
 {
     gmMainRoutineStateInitDefaults();
@@ -53,6 +57,12 @@ const ENEMY_DEFINITION *gmEnemyGetDefinition(Sint32 enemyId)
     if (recordIndex > ENEMY_ID_MAX - 1U)
 #endif
         recordIndex = 0;
+#if GS_EXPANDED
+    // A Book 1 file fights The Broken Seal's enemies where it has them.
+    if (MainRoutineStateWork.book == BOOK_1 && recordIndex < BOOK1_ENEMY_COUNT
+        && Book1EnemyDefinitions[recordIndex].name[0] != 0)
+        return &Book1EnemyDefinitions[recordIndex];
+#endif
     return &EnemyDefinitions[recordIndex];
 }
 
@@ -650,6 +660,86 @@ void gmMainRoutineStateInitDefaults(void)
             SceneLocalState[SCENE_STATE_TABLE_COPY + i * 5 + j] = NewGameSceneStateTable[i][j];
     }
 }
+
+#if GS_EXPANDED
+#include "b1_flags.h"
+
+// Starts a new game as Book 1, once the player has chosen it: The Broken Seal's party (its
+// gmMainRoutineStateInitDefaults and gmPartyStartChildhood). The characters are set up again from
+// The Broken Seal's definitions, Isaac is alone and leads with no coins, and the prologue's
+// childhood begins.
+void gmBook1StartNewGame(void)
+{
+    volatile Sint32 zero;
+
+    MainRoutineStateWork.book = BOOK_1;
+    gmPartyRemoveMember(FELIX);
+    gmPartyRemoveMember(JENNA);
+    DMA_FILL32_CELL(zero, 0, CharacterUnits, (PIERS + 1) * sizeof(UNIT));
+    gmWaitDMA(DMA3);
+    gmPartyInitCharacters();
+    MainRoutineStateWork.leaderActorId = ISAAC;
+    gmPartyAddMember(ISAAC);
+    MainRoutineStateWork.coins = 0;
+    syGameFlagSet(FLAG_CHILDHOOD);
+    gmUnitUpdateClass(ISAAC);
+    gmUnitUpdateClass(GARET);
+    gmUnitUpdateClass(JENNA);
+    gmUnitCalculate(ISAAC);
+    gmUnitCalculate(GARET);
+    gmUnitCalculate(JENNA);
+}
+
+// The coins the party sets out with after the prologue.
+#define BOOK1_PROLOGUE_COINS 300
+
+// Book 1's party after the prologue, as The Broken Seal's gmPartyEndChildhood leaves it: Isaac and
+// Garet healed, their Machetes now Short Swords, Move and Retreat for Isaac, Move for Garet, Mind
+// Read for Ivan, and BOOK1_PROLOGUE_COINS.
+#include "book1/playtest.h"
+void gmBook1EndChildhood(void)
+{
+    Sint32 unitId;
+
+    syGameFlagClear(FLAG_CHILDHOOD);
+    syGameFlagClear(FLAG_ISAAC_WEARS_TUNIC);
+    syGameFlagSet(FLAG_VALE_THREE_YEARS_LATER);
+    gmUnitUpdateClass(JENNA);
+    gmUnitCalculate(JENNA);
+    syGameFlagClear(FLAG_KEEP_MUSIC_HELD);
+    syGameFlagSet(FLAG_KEEP_MUSIC_ONCE);
+
+    for (unitId = ISAAC; unitId <= GARET; unitId++)
+    {
+        UNIT  *unit = syUnitGet(unitId);
+        Sint32 slot;
+
+        unit->hp = unit->hpMax;
+        unit->pp = unit->ppMax;
+        gmUnitRecalculateGauges(unitId);
+        for (slot = 0; slot < INVENTORY_SLOTS; slot++)
+        {
+            if ((unit->inventory[slot] & INVENTORY_ITEM_ID_MASK) == ITEM_MACHETE)
+            {
+                unit->inventory[slot] = ITEM_SHORT_SWORD;
+                gmInventoryEquip(unitId, slot);
+                break;
+            }
+        }
+        gmUnitUpdateClass(unitId);
+        gmUnitCalculate(unitId);
+    }
+    gmUnitLearnPsynergy(ISAAC, ABILITY_MOVE);
+    gmUnitLearnPsynergy(ISAAC, ABILITY_RETREAT);
+    gmUnitLearnPsynergy(GARET, ABILITY_MOVE);
+    gmUnitLearnPsynergy(IVAN, ABILITY_MIND_READ);
+    MainRoutineStateWork.coins += BOOK1_PROLOGUE_COINS;
+#if GS_PLAYTEST
+    // A playtest aid (book1/playtest.h): a Psynergy that strikes every foe.
+    gmUnitLearnPsynergy(ISAAC, ABILITY_GRAND_GAIA);
+#endif
+}
+#endif
 
 // Makes Jenna the leader.
 void gmPartySetLeaderJenna(void)

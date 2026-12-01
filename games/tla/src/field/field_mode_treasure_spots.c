@@ -15,6 +15,104 @@ void fdActorSnapToTerrain(void *actorPtr)
 
 // The current scene's rows of the scene item table (SceneItems): those after the first header for
 // this scene whose flag is -1 or not yet set, or NULL.
+#if GS_EXPANDED
+// Book 1's container rows. The Broken Seal keeps a scene's treasure in its cue table: an examine
+// cue on a treasure spot (ids 100 to 239) whose value says what the search finds. A Book 1 scene's
+// rows are made from those cues each time they are asked for, in the form The Lost Age's treasure
+// code reads (CONTAINER_ROW), so the chests, Mimics and Psynergy Stones are The Lost Age's own. The
+// rows are written past the map's scene part, which a Book 1 map hardly uses.
+#define BOOK1_CONTAINER_ROWS    ((Sint16 *)(RamMapScenePoints + 0x1800))
+#define BOOK1_CONTAINER_MAX     15
+#define BOOK1_SPOT_FIRST        100
+#define BOOK1_SPOT_LAST         239
+// An examine cue's kind and what it is on, without its facing.
+#define BOOK1_EXAMINE_CUE_MASK  0x1ff
+// The Broken Seal's finds that The Lost Age gave up (its scene_tables.h).
+#define BOOK1_FIND_PSYNERGY_STONE 0x00300000
+#define BOOK1_FIND_MIMIC          0x00500000
+
+static Sint16 *fdBook1SceneItemGetRows(void)
+{
+    FIELD_STATE *state = RamHeapSlots->fieldState;
+    CUE_VIEW    *cue   = state->cues;
+    Sint16      *rows  = BOOK1_CONTAINER_ROWS;
+    Sint16      *row   = rows;
+    Sint32       count = 0;
+    Sint32       pos[3];
+    Sint32       i;
+
+    if (cue == NULL)
+        return NULL;
+    for (; cue->flags != -1 && count < BOOK1_CONTAINER_MAX; cue++)
+    {
+        Sint32 subject = cue->value;
+        Uint32 find    = cue->result;
+        Sint32 type;
+        Sint32 contents;
+
+        if (subject < BOOK1_SPOT_FIRST || subject > BOOK1_SPOT_LAST)
+            continue;
+        if ((find & FIND_FUNCTION_BITS) != 0)
+            continue;
+        if ((cue->flags & BOOK1_EXAMINE_CUE_MASK) == EXAMINE_CUE(EXAMINE_CHEST))
+        {
+            if ((find & FIND_TYPE_MASK) == BOOK1_FIND_MIMIC)
+            {
+                type     = CONTAINER_MIMIC;
+                contents = (Uint16)find;
+            }
+            else if ((find & FIND_TYPE_MASK) == BOOK1_FIND_PSYNERGY_STONE)
+            {
+                type     = CONTAINER_PSYNERGY_STONE;
+                contents = (Uint16)find;
+            }
+            else if ((find & FIND_TYPE_MASK) == FIND_COINS(0))
+            {
+                type     = CONTAINER_CHEST;
+                contents = CONTAINER_COINS | (Uint16)find;
+            }
+            else if ((find & FIND_TYPE_MASK) == FIND_ITEM(0))
+            {
+                type     = CONTAINER_CHEST;
+                contents = find & 0xfff;
+            }
+            else
+            {
+                continue;
+            }
+        }
+        else if ((cue->flags & BOOK1_EXAMINE_CUE_MASK) == CUE_EXAMINE
+                 && (find & FIND_TYPE_MASK) == BOOK1_FIND_PSYNERGY_STONE)
+        {
+            type     = CONTAINER_PSYNERGY_STONE;
+            contents = (Uint16)find;
+        }
+        else
+        {
+            continue;
+        }
+        // The first cue for a spot is the one that places something there.
+        for (i = 0; i < count; i++)
+        {
+            if (rows[i * 4 + 1] == subject)
+                break;
+        }
+        if (i != count)
+            continue;
+        // A spot the map does not have places nothing.
+        if (fdSceneItemFindPos(subject, pos))
+            continue;
+        *row++ = type;
+        *row++ = subject;
+        *row++ = cue->condition;
+        *row++ = contents;
+        count++;
+    }
+    *row = 0;
+    return count != 0 ? rows : NULL;
+}
+#endif
+
 Sint16 *fdSceneItemGetRows(void)
 {
     Sint32  scene = MainRoutineStateWork.next;
@@ -24,6 +122,10 @@ Sint16 *fdSceneItemGetRows(void)
     Sint32  flag;
     Sint16  value;
 
+#if GS_EXPANDED
+    if (MainRoutineStateWork.book == BOOK_1)
+        return fdBook1SceneItemGetRows();
+#endif
     for (;;)
     {
         header = *p++;
@@ -96,6 +198,32 @@ void fdPlaceTreasureSpots(void)
                 buried = 1;
                 kind   = SPRITE_UNSEEN_MARKER;
             }
+#if GS_EXPANDED
+            // A few of The Broken Seal's scenes stand a chest's actor on the spot themselves
+            // (Gondowan Cave's river room, Lunpa Fortress); most draw the chest in the map. With
+            // this engine's own chest on the spot too, that actor stayed in front of it, shut,
+            // once the chest was opened. The scene's chest on a chest's metatile is let go.
+            if (MainRoutineStateWork.book == BOOK_1 && kind == SPRITE_CHEST)
+            {
+                Sint32 placed;
+
+                for (placed = 1; placed < FIELD_TREASURE_ACTOR; placed++)
+                {
+                    ACTOR *other = state->actors[placed];
+
+                    if (other == NULL || placed == MainRoutineStateWork.leaderActorId)
+                        continue;
+                    if (FIELD_METATILE(other->x.fixed) != FIELD_METATILE(pos[0])
+                        || FIELD_METATILE(other->z.fixed) != FIELD_METATILE(pos[2]))
+                        continue;
+                    // Only another chest: Tunnel Ruins stands a statue on each of two chests'
+                    // metatiles, which Reveal takes away.
+                    if (fdActorGetSpriteId(other) != SPRITE_CHEST)
+                        continue;
+                    fdActorReleaseById(placed);
+                }
+            }
+#endif
             actor = fdActorCreateStub(kind, pos[0], pos[1], pos[2]);
             if (actor != NULL)
             {
@@ -340,6 +468,36 @@ void fdTreasureSpotSetActorPos(Uint32 actorId, FIXED x, FIXED z)
 {
     ACTOR *actor;
 
+#if GS_EXPANDED
+    // A Book 1 scene names the treasure by its spot (100 to 239), as The Broken Seal's does: the
+    // actor is the one fdPlaceTreasureSpots made for the row with that id.
+    if (MainRoutineStateWork.book == BOOK_1 && actorId >= BOOK1_SPOT_FIRST
+        && actorId <= BOOK1_SPOT_LAST)
+    {
+        Sint16 *rows = fdSceneItemGetRows();
+        Sint32  i    = 0;
+        Sint16  type;
+
+        if (rows == NULL)
+            return;
+        type = *rows++;
+        if (type == 0 || (type & SCENE_ITEMS_HEADER))
+            return;
+        for (;;)
+        {
+            if ((Uint32)rows[0] == actorId)
+                break;
+            rows += 3;
+            i++;
+            if (i >= TREASURE_SPOT_MAX)
+                return;
+            type = *rows++;
+            if (type == 0 || (type & SCENE_ITEMS_HEADER))
+                return;
+        }
+        actorId = FIELD_TREASURE_ACTOR + i;
+    }
+#endif
     actor = fdActorLookup(actorId);
     if (actor == 0)
         return;

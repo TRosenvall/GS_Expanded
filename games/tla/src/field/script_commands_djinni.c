@@ -171,6 +171,70 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     fdScriptEnd();
 }
 
+#if GS_EXPANDED
+// The Broken Seal's World Map places far more actors than The Lost Age's (a marker for every town
+// and cave), and with them all in place a join effect's motes and the joined message's portrait
+// find no sprite graphics memory left and take the leader's. As The Broken Seal does, the placed
+// actors far from the view are released while a Djinni joins there (more than 160 pixels to either
+// side, 200 pixels north or 100 pixels south; actors at the map's origin and the joining Djinni
+// stay), and all are placed again afterwards.
+static void fdBook1WorldMapReleaseFarActors(Sint32 joining)
+{
+    FIELD_STATE *state  = RamHeapSlots->fieldState;
+    ACTOR       *camera = state->camera;
+    FIXED        left   = camera->x.fixed - toFIXED(160);
+    FIXED        right  = camera->x.fixed + toFIXED(160);
+    FIXED        top    = camera->z.fixed - toFIXED(200);
+    FIXED        bottom = camera->z.fixed + toFIXED(100);
+    Sint32       id;
+
+    for (id = ACTOR_FIRST_PLACED; id < FIELD_TREASURE_ACTOR; id++)
+    {
+        ACTOR *actor = state->actors[id];
+
+        if (actor == NULL || id == joining || (actor->x.fixed == 0 && actor->z.fixed == 0))
+            continue;
+        if (actor->x.fixed < left || actor->x.fixed > right || actor->z.fixed < top
+            || actor->z.fixed > bottom)
+        {
+            // Free its one sprite and the sprite's graphics with it.
+            actor->spriteStorageKind        = ACTOR_SPRITE_ONE;
+            actor->sprite->retainCacheEntry = 0;
+            fdActorReleaseStub(actor);
+            state->actors[id] = NULL;
+        }
+    }
+}
+
+// Releases every placed actor and places the scene's actors again from its placement table.
+static void fdBook1WorldMapRespawnActors(void)
+{
+    FIELD_STATE       *state = RamHeapSlots->fieldState;
+    const ACTOR_PLACE *placements;
+    Sint32             id;
+
+    placements = state->tables[1];
+    if (placements == NULL)
+        return;
+    for (id = ACTOR_FIRST_PLACED; id < FIELD_TREASURE_ACTOR; id++)
+    {
+        ACTOR *actor = state->actors[id];
+
+        if (actor != NULL)
+        {
+            actor->spriteStorageKind        = ACTOR_SPRITE_ONE;
+            actor->sprite->retainCacheEntry = 0;
+            fdActorReleaseStub(actor);
+            state->actors[id] = NULL;
+        }
+    }
+    state->tables[1] = NULL;
+    state->tables[2] = NULL;
+    state->tables[3] = NULL;
+    fdScriptSpawnActorTable((ACTOR_PLACE *)placements, fdActorFindLastActiveId());
+}
+#endif
+
 // A Djinni joins. The element's last Djinni stands for the one of The Broken Seal's chosen for it
 // (SCENE_STATE_CHOSEN_DJINN; none: nothing happens). While FLAG_DJINN_LESSON is set it joins the
 // leader by its flag alone, otherwise the party member with the fewest; if it found one, the
@@ -201,6 +265,11 @@ void fdDjinnJoinParty(Sint32 actor, Sint32 element, Sint32 djinni)
     if (owner < 0)
         return;
     fdScriptStart();
+#if GS_EXPANDED
+    if (actor != -1 && MainRoutineStateWork.book == BOOK_1
+        && FieldStateWork->mode == ACTOR_SYSTEM_WORLD_MAP)
+        fdBook1WorldMapReleaseFarActors(actor);
+#endif
     if (actor != -1)
     {
         if (element == ELEMENT_VENUS)
@@ -211,6 +280,14 @@ void fdDjinnJoinParty(Sint32 actor, Sint32 element, Sint32 djinni)
             fdDjinnRunMarsJoinEffect(actor);
         else if (element == ELEMENT_JUPITER)
             fdDjinnRunJupiterJoinEffect(actor);
+#if GS_EXPANDED
+        if (MainRoutineStateWork.book == BOOK_1
+            && FieldStateWork->mode == ACTOR_SYSTEM_WORLD_MAP)
+        {
+            FieldStateWork->actors[actor] = NULL;
+            fdBook1WorldMapRespawnActors();
+        }
+#endif
     }
     fdWorldMapFreeze();
     mnDjinnShowJoinedMessageStub(owner, element, djinni);

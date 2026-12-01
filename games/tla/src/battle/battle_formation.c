@@ -2,6 +2,10 @@
 // class's sprite, palette, size and attack effect. Part of battle.c.
 
 // The most formations a monster battle chooses among.
+#if GS_EXPANDED
+#include "book1/battle.h"
+#endif
+
 #define FORMATION_POOL_SIZE       32
 // How far above the party's level a monster battle's formation may be.
 #define FORMATION_LEVEL_MARGIN    3
@@ -364,7 +368,11 @@ Sint32 btFormationGetRandomMember(Sint32 recordId)
     if ((Uint32)recordId >= FORMATION_COUNT)
         recordId = 1;
 
+#if GS_EXPANDED
+    record       = BOOK_FORMATION(recordId);
+#else
     record       = &Formations[recordId];
+#endif
     choicesBase  = choices;
     memberId     = record->memberIds;
     maximumCount = record->maxCounts;
@@ -420,12 +428,20 @@ Sint32 btFormationBuildEnemyList(Sint32 recordId)
         recordId = btFormationSelectLevelMatchedCandidate(&levelAdjustment);
     if ((Uint32)recordId >= FORMATION_COUNT)
         recordId = 1;
+#if GS_EXPANDED
+    record = BOOK_FORMATION(recordId);
+#else
     record = &Formations[recordId];
+#endif
     for (memberIndex = 0; memberIndex < FORMATION_MEMBERS && record->minCounts[memberIndex] == 0;
          memberIndex++)
         ;
     if (memberIndex == FORMATION_MEMBERS)
+#if GS_EXPANDED
+        record = BOOK_FORMATION(1);
+#else
         record = &Formations[1];
+#endif
 
     freeSpriteSlots = ENEMY_SPRITE_SLOTS;
     enemyCount      = 0;

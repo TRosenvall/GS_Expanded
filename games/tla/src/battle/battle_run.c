@@ -123,6 +123,11 @@ void btPlayFormChange(Sint32 value)
 // while FLAG_ALREADY_KNOWS_DJINN is set, as Up held when Echo's tutorial begins sets it.
 Sint32 btTutorialGetDjinnGiveMessage(void)
 {
+#if GS_EXPANDED
+    // A Book 1 file's lesson is Flint's: The Broken Seal's lines, laid out as these are.
+    if (MainRoutineStateWork.book == BOOK_1)
+        return (Sint32)MsgB1DjinnTutorialGive;
+#endif
     if (syGameFlagGet(FLAG_ALREADY_KNOWS_DJINN))
         return (Sint32)MsgDjinnGiveTutorialB;
     return (Sint32)MsgDjinnGiveTutorialA;
@@ -175,6 +180,16 @@ Sint32 btRun(Sint32 enemyGroup)
     syWordsFillEntry(battle, sizeof(BATTLE_STATE), 0);
     battle->arrowTiles = -1;
     battle->formation  = enemyGroup;
+#if GS_EXPANDED
+    // The battle keeps the formation it was given; from here on enemyGroup is only compared with
+    // The Lost Age's own special formations (Karst and Agatio's 74 to 76 and 638, the Doom Dragon's
+    // 78 to 80), which open, run and end differently. A Book 1 file's formations are The Broken
+    // Seal's, by its numbers, and its battle code singles none out: without this its formations
+    // 78 to 80 opened as the Doom Dragon's (the Serpent's starry backdrop, the party drawn small)
+    // and 74 to 76 would end themselves on the second turn.
+    if (MainRoutineStateWork.book == BOOK_1)
+        enemyGroup = -1;
+#endif
     syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MESSAGE, sizeof(BATTLE_MESSAGE_STATE));
     IWRAM_FILL_WORDS(RamHeapSlots->battleMsg, sizeof(BATTLE_MESSAGE_STATE), 0);
     battle->bg = fdBattleBackgroundGetSelectedStub();

@@ -96,12 +96,20 @@ void fdWorldMapPreloadCurrentTileBlock(void)
                 * WORLD_MAP_VIEW_METATILES));
     fdWorldMapUpdateRegionTint(block->region, 1);
     value = block->region;
+#if GS_EXPANDED
+    resources =
+        BOOK_WORLD_GRAPHICS[fdWorldMapGetRegionGroupGraphics(value / WORLD_MAP_REGION_GROUP)];
+#else
     resources =
         WorldMapGraphicsResources[fdWorldMapGetRegionGroupGraphics(value / WORLD_MAP_REGION_GROUP)];
+#endif
     if (resources != perspective->resources)
     {
         perspective->resources   = resources;
         perspective->reloadSteps = WORLD_MAP_RELOAD_STEPS;
+#if GS_EXPANDED
+        fdBook1WorldMapChooseSnowfieldTiles(perspective);
+#endif
     }
     value = fdScreenTransitionIsScanlineActiveStub();
     if (perspective->reloadSteps == 0)
@@ -279,7 +287,11 @@ void fdWorldMapLoadAreaGraphics(void)
     perspective->windowTop    = 0;
     perspective->windowBottom = DISPLAY_HEIGHT - 1;
     sySynch(1);
+#if GS_EXPANDED
+    syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_METATILES), buf);
+#else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES), buf);
+#endif
     fdWorldMapUpdateCurrentTileBlock();
     perspective->animationActive = 0;
     syResumeEvent(fdTilesetAnimationUpdate);
@@ -299,8 +311,12 @@ void fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void)
     perspective->windowTop      = 0;
     perspective->windowBottom   = DISPLAY_HEIGHT - 1;
     sySynch(1);
+#if GS_EXPANDED
+    syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_METATILES), RamMapMetatileBuffer);
+#else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
                          RamMapMetatileBuffer);
+#endif
     fdWorldMapUpdateCurrentTileBlock();
     syResumeEvent(fdTilesetAnimationUpdate);
     sySynch(1);

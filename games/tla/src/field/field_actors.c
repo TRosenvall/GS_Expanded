@@ -774,6 +774,25 @@ void fdActorSystemPlaceSprites(void)
                 // above its own; with ACTOR_PRIORITY_IGNORES_RISES, it keeps its own.
                 if (*priorityFlags & ACTOR_PRIORITY_AUTOMATIC)
                 {
+#if GS_EXPANDED
+                    // A Book 1 map is drawn for The Broken Seal's rule (its
+                    // fdActorSystemPlaceSprites): the sprite takes the priority of the one metatile
+                    // under it, where that has one, and otherwise keeps its own. The rule below,
+                    // which also sends a sprite back where the ground in front rises, hides its
+                    // actors behind its altars, trunks and barricades.
+                    if (MainRoutineStateWork.book == BOOK_1)
+                    {
+                        priority = METATILE_PRIORITY(metatiles, actor->x.fixed, actor->z.fixed);
+                        if (priority != 0 && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
+                        {
+                            SPR *placed = actor->sprite;
+
+                            placed->image.priority  = priority;
+                            placed->shadow.priority = priority;
+                        }
+                        goto book1PriorityDone;
+                    }
+#endif
                     probeX        = actor->x.fixed - toFIXED(7);
                     feetZ         = actor->z.fixed + toFIXED(2);
                     objectHeight  = FIXEDtoINT(actor->groundHeight);
@@ -859,6 +878,9 @@ void fdActorSystemPlaceSprites(void)
                         placed->shadow.priority = priority;
                     }
                 }
+#if GS_EXPANDED
+            book1PriorityDone:
+#endif
                 layerPlusOne = METATILE_LAYER(metatiles, actor->x.fixed, actor->z.fixed);
                 if (layerPlusOne != 0)
                     *terrainId = layerPlusOne - 1;

@@ -1,0 +1,819 @@
+# Book 1 on The Lost Age's engine: gaps to come back to
+
+What the expanded build (`make gs-en`) does not yet do for Book 1, or does
+wrongly. Add to it when a port leaves something behind; strike an entry when it
+is closed and checked in the emulator.
+
+## Base
+
+Synced with upstream `main` at `19a7f1907d` (2026-11-27), after its repo-wide
+restyle. Since that sync, the opening was replayed from the bedroom to the
+first steps outside and Isaac's starting menu rechecked; "Three years
+later..." and Vale's plaza were not replayed.
+
+- **The plain build reads `games/book1`:** `map_resources.s`, `scenes.s`,
+  `resource_directory.s` and `scales.c` include generated Book 1 files under
+  the expanded build's switch, and the dependency scanner follows them in
+  every build. A clone without `games/book1` cannot build the original
+  editions until `make book1` has run.
+- **Names in this file** written before the sync use the old style
+  (`Party_EndChildhood` for `gmPartyEndChildhood`, and so on).
+
+## Scenes
+
+- **Not yet tried in play:** Vale's cutscenes, the log-rolling puzzle and its
+  Psynergy events compile and link but have not been exercised. The prologue
+  has been played from Isaac's bedroom to the first steps outside in the
+  storm, no further.
+- **The interlude after the prologue:** The Broken Seal's title intro (the
+  rise up the peak to the sun, then the title picture) now plays before
+  "Three years later...", its own code compiled into Book 1's Title scene.
+  Seen from a test start in the Title scene, not by playing through the
+  plaza fight. Its tune is The Lost Age's unused copy of "The Passage of
+  Time" (`MUS_UNUSED_TITLE_AFTER_PROLOGUE`), not listened to. The two other
+  entrances of the Title scene are The Broken Seal's own too (below).
+- **Staff credits:** the ending scrolls The Broken Seal's own credits (its
+  menu/credits.c, compiled into the Title scene) over its battle backdrops,
+  drawn with the decoder and font The Lost Age kept. Watched from a test
+  start to their end and on to the save. Two of its backdrops are Book 1's
+  stand-ins elsewhere too: Goma Cave's is brought over, and Fuchin Falls
+  Cave's is The Lost Age's Imil and Fuchin Falls picture. Its tune
+  (`MUS_THE_BROKEN_SEAL_ENDING`) was not checked for being one of the silent
+  ones.
+- **Names and credits** (agreed 29 November 2026; built, playtest 39).
+  - *Names:* a Book 1 start names Isaac, then Felix; with either button code
+    (Select three times) all eight in order. The hand-off no longer asks
+    Felix's name and carries Felix's, Jenna's, Sheba's and Piers's names
+    across. A Book 2 start keeps The Lost Age's own name screens. Seen: both
+    sequences; a renamed Felix in The Lost Age's story crawl after the
+    hand-off. Not seen: a renamed Felix, Jenna or Sheba in Book 1's own
+    lines.
+  - *Credits:* Book 1's ending goes straight to its save; The Broken Seal's
+    staff credits play after Book 2's epilogue, before its save
+    (`B1_TITLE_CREDITS_AFTER_BOOK_2`). The File Screen's row of icons ends
+    with Credits, under The Lost Age's unused Send icon (the row holds seven
+    icons now and is shown with no files too, as New Game and Credits):
+    Book 1's, Book 2's (its six pages on black; the ending shows
+    them between scenes), and the expanded build's own, one message
+    (`MsgGsExpandedCredits` in `tools/gs-book1/merge_text.py`) with no names
+    yet. Seen: all three from the menu, and Book 1's ending reaching the
+    save. Not seen: the roll after Book 2's epilogue; whether Book 1's
+    ending song is missed where the credits were.
+  - *The file list's names* (fixed, playtest 48): while a Book 1 file was
+    played, a Book 2 file's area and class were named from The Broken Seal's
+    lists (a file at Venus Lighthouse read "Vault Sanctum"), because a
+    message is found by the loaded book. Each row and the panel now draw
+    with the file's own book. Not seen: no Book 2 save to test with.
+  - *Battle:* after the file, Battle asks whose arena. A Book 1 file enters
+    Book 1's Battle Arena, started as The Broken Seal's File Screen starts
+    it (before this every file went to Book 2's lobby); a Book 2 file
+    enters Book 2's lobby. The other book's arena is refused with a message:
+    it would read the file's story flags by the other game's numbers and
+    save its tallies back. Letting a Book 2 file into Book 1's arena needs
+    Book 1's monster records kept at the hand-off and a state of its own to
+    fight in. Seen: the menu, the refusal and the arena's welcome with a
+    Book 1 file. Not seen: an arena battle, its tallies, a Book 2 file.
+  - *Code* (playtest 41): the File Screen's Update is Code, for every file.
+    A finished Book 1 file (the one that continues at the hand-off) shows
+    its Golden Sun password at any level, packed from the file by The Lost
+    Age's own unused packer and encoded as The Broken Seal's File Screen
+    does. A Book 2 file asks "Show this file's code" or "Enter a code":
+    the code shown is the one kept in the save when its data arrived (Gold
+    at the hand-off; the level typed, when a password was entered), in two
+    runs of the game state no code names (134 and 44 bytes); entering is
+    Update's own flow, refused after the reunion. Seen: a Book 1 file's
+    Gold code, six pages, which The Lost Age's decoder takes back with a
+    good checksum; the bytes kept at the hand-off and unchanged through
+    The Lost Age's opening. Not seen: a Book 2 save showing its code,
+    entering a code, the refusals, the kept bytes over long play, a code
+    typed into a real cartridge. Not done: data sent by cable keeps no
+    code. The file list's heading reads "Code" in English
+    (`ui/menu_titles/code_en.png`, made of the other headings' letters);
+    the other languages still show their Update heading.
+  - *Later:* a Send option brought over from The Broken Seal (perhaps friend
+    codes) is wanted much later; Credits has its icon until then.
+  - *Rough:* the Credits label is "Credits" in every language. A row of
+    seven icons starts a tile from the left with its icons 22 pixels apart
+    (not 24), so that the label keeps its width and the row fits the screen. From the File Screen, B or Start ends
+    either book's credits and returns there (seen for both); the rolls at
+    the end of Book 2 cannot be ended early.
+- **After the ending, Book 1 becomes Book 2** (agreed 29 November 2026).
+  The order is The Broken Seal's: staff credits, "Save your adventure?",
+  Jenna and Kraden's epilogue on the World Map, "To Be Continued". Then, in
+  place of the logos, the Clear scene's `CLEAR_BOOK1_HANDOFF`
+  (`games/tla/src/scene/clear.c`): the game's state as it stands is put
+  where a link transfer leaves The Broken Seal's save, a new game of The
+  Lost Age is started, and `gmDataTransferApply` takes the image as data
+  sent by cable. Felix is named and the story crawl begins. The play time
+  runs on and the file's slot is kept.
+  - The save at the end is still a Book 1 file ("Continue from this data to
+    begin The Lost Age."), set to continue at the hand-off; declining it
+    hands off all the same. The file list calls it "Clear data".
+  - Seen from test starts (Isaac and Garet at level 40, 20,300 coins): "To
+    Be Continued" to Felix's name, the crawl and Jenna's first scene in
+    Venus Lighthouse; right after the transfer the book is 2, the party is
+    Felix and Jenna, Isaac and Garet keep level 40 and their names, 20,300
+    coins wait as transferred coins, and the transferred and by-link flags
+    are set; the save, the epilogue's first lines, and Continue on the saved
+    file from a fresh boot.
+  - Not seen: the real ending leading here (Venus Lighthouse, the ship,
+    the credits into the save), the epilogue played to "To Be Continued",
+    a save in Book 2 turning the file's badge to B2, the reunion at Contigo
+    with a party that has Djinn, a full inventory and the six story flags,
+    and Book 1's classes read by The Lost Age's tables there.
+  - Open: the new message is English in every language; Felix's name entry
+    shows over the file screen's logo; whether a Book 1 file saved inside
+    Colosso (equipment held) can reach here is not a case, since the palace
+    gives it back first.
+- **Debug rooms:** The Broken Seal's three debug rooms are brought over
+  (the eight test scenes, the item and level room, the menu test) and their
+  ten scenes load from a test start; none of their helpers was talked to.
+  The test scenes' maps are the empty map (The Broken Seal's are copies of
+  it). Their scene rows come after every scene of the story. Nothing in
+  play leads to them; a test start does
+  (`tools/gs-book1/fastload.py`). The item room offers The Broken Seal's
+  270 items by number.
+- **The prologue from the plaza on:** played only as far as the first steps
+  outside. The walk to the plaza, the boulder, the fight and the scenes at
+  Kraden's and the Sanctum have not been run.
+- **Scene numbers 507 to 511:** the engine keeps these (the Lucky games, the
+  battle, an exit table's end). Book 1's scene rows now step over them
+  (`tools/gs-book1/gen_ids.py`) and the main routine's test is narrowed to
+  507 to 510. Built; no scene numbered past 511 has been entered yet, and any
+  other code that compares a scene number against 507 has not been looked for.
+- **Scripted battles:** Book 1's scenes start The Broken Seal's own encounter
+  zones and formations. The Djinn lesson's Zombie fight was played to its end (after the lesson was
+  made to lead Isaac, not Felix); the
+  prologue's fight with the two travellers was not.
+- **Battle music and backdrops:** a Book 1 file reads The Broken Seal's
+  tables for both (`games/book1/src/rules.s`). A World Map battle was seen on
+  its grassland backdrop; no scene's own backdrop and no battle with its own
+  tune has been checked. A tune this build lacks falls back to the engine's
+  choice. Fuchin Falls Cave uses The Lost Age's Imil and Fuchin Falls
+  backdrop, which may not be the same picture; Goma Cave's backdrop is
+  brought over from The Broken Seal and has not been seen in a battle.
+- **Felix as a bystander:** The Lost Age's Felix is a party member, so a
+  Book 1 scene that placed `SPRITE_FELIX` placed no bystander and every actor
+  after him took the wrong slot (in Sol Sanctum's star room, Alex drew for
+  Felix and the Wise One for Alex). Book 1 now has The Broken Seal's Felix as
+  a sprite row of its own, with The Lost Age's adult Felix portrait. Built
+  from the playtest report; not yet seen fixed in play.
+- **Goma Cave to Mercury Lighthouse and Fuchin Temple:** Goma Cave, Bilibin
+  and its barricade, McCoy's palace, Kolima, Kolima Forest, Tret, Bilibin
+  Cave, Imil, Fuchin Falls Cave, Mercury Lighthouse and Fuchin Temple
+  compile, and each of their 42 scenes loads from a test start. None of
+  their story was played. Seen in the load test and not explained: striped
+  grey patches at the edge of some Kolima Forest, Mercury Lighthouse and
+  Fuchin Falls Cave screens.
+- **Mogall Forest to Lalivero and the Lemurian ship:** 34 more overlays
+  compile and each of their 99 scenes loads from a test start
+  (`tools/gs-book1/fastload.py`, which patches `Book1TestStart` in the built
+  ROM). None of their story was played. Fixed since: areas numbered past
+  127 (Tolbi and later) read as negative, so their names, and any other rule
+  by area, were wrong.
+- **Every overlay of The Broken Seal is brought over.** The last eight
+  (Tolbi's houses, Tolbi's games, the three Colosso matches, Venus
+  Lighthouse and its aerie, the Battle Arena) compile and their 14 scenes
+  load from a test start. None was played. In particular:
+  - Colosso's race state sits in a heap slot of The Lost Age's that nothing
+    frees; its choice menu before a match is The Broken Seal's, brought into
+    the window code (`mnColossoMenuChoose`) and never opened in a test;
+  - Tolbi's Lucky Wheels prizes use The Lost Age's own fields for them;
+  - the Battle Arena's link exchange and its tallies were not tried, and a
+    test start at its first entrance shows The Lost Age's title logo;
+  - the Title scene is now The Broken Seal's own: "To Be Continued" shows
+    its logo and lettering, and the ending runs credits and then the save of
+    the finished game. Seen from test starts in the Title scene, not by
+    finishing the game.
+- **Lamakan Desert:** brought over with its heat gauge and shimmer. Its four
+  scenes load; walking on a sand patch raised the heat count and the gauge
+  began to fill. Not played: the party's complaints, the damage at a full
+  gauge, the oases and bathing, Reveal's secrets, the Ant Lion pits, the
+  sand rivers, Smog and the Manticore.
+- **Climbing:** `LEADER_MOVEMENT_CLIMB` and `METATILE_BEHAVIOR_CLIMB` keep
+  The Broken Seal's numbers (1 and 253); whether The Lost Age's engine climbs
+  on them was not tried.
+- **`SE_CART_TURN`** plays The Lost Age's `SE_CART_ROLL`.
+- **Ground mask:** on. Book 1's scenes start The Lost Age's fade overlay
+  (the same code The Broken Seal calls its ground mask) and set its
+  brightening to none, which The Broken Seal's screen transition did for it
+  (`book1/prelude.h`). In Mercury Lighthouse the leader's legs were seen
+  hidden behind a wall's lower rim. Not seen in Fuchin Falls Cave or the
+  later places that use it.
+- **Scene slots:** Mercury Lighthouse's lights and the ground mask use two
+  heap slots no code of The Lost Age's touches; nothing frees them at a
+  scene change as The Broken Seal's engine did.
+- **Footprints in snow:** set through The Lost Age's ground-marks byte,
+  whose other bits (wading) the scenes' writes clear. Not looked at in play.
+- **The leader's bathing pose** (`ANIM_LEADER_BATHE`, 18) keeps The Broken
+  Seal's number; what The Lost Age's Isaac draws for it was not checked.
+- **Playtest aids** (`book1/playtest.h`, `GS_PLAYTEST`): the Herb chest in
+  Sol Sanctum holds overpowered gloves and Isaac learns Grand Gaia after
+  the prologue. Set to 0 before any release. The chest's contents were
+  checked in memory; Grand Gaia was not seen in a battle.
+- **Languages:** the six editions build (`make gs-de`, `gs-es`, `gs-fr`,
+  `gs-it`, `gs-ja`; `gs-en` is the one worked on), with The Broken Seal's
+  text and its pictures that differ by language (the title picture, the
+  logo, "To Be Continued", Colosso's lettering). Each one's Book 1 opening
+  was played to the storm outside. Not done or checked:
+  - `games/book1` holds one language at a time, so editions build one after
+    another, and the last one built is the one left there;
+  - the book menu ("Book 1: The Broken Seal") is English in every edition,
+    and its window cuts it off in Japanese;
+  - nothing past the opening was seen in any language but English: names that
+    are pictures (Colosso's lettering, the sprite bank's Italian and Japanese
+    variants, the Japanese icon bank) and every layout that differs;
+  - Book 1's own portrait bank and the map screen's label were built from the
+    English lists.
+- **Fixed from the Kolima playtest (28 November), each to be seen again in
+  play:**
+  - a metatile behavior a scene sets in play (a floating log's jump, a
+    pushed pillar's) was The Broken Seal's number, which this engine reads
+    as attribute bits: scenes now read and write through translators
+    (`scB1SetMetatileBehavior`, `book1/prelude.h`). Hopping the floodgate's
+    logs was seen working;
+  - an actor's sprite priority follows The Broken Seal's rule in a Book 1
+    file (the one metatile under it), not The Lost Age's, which also sends a
+    sprite back where the ground in front rises: the Sanctum's healer was
+    seen whole. Reported with the same cause and not seen again: Lord McCoy,
+    the rug in Vault's inn, the barricade at Bilibin, the trees of Kolima
+    Forest;
+  - the Fusion Dragon's battle takes the aerie's storm backdrop.
+- **Fixed from the Mercury Lighthouse playtest (28 November):**
+  - the snowy north of the World Map drew its ground black or as garbage:
+    with the snowfield's set six tiles of The Broken Seal's world show
+    alternate tiles, which Book 1 now chooses whenever the set is chosen
+    (`fdBook1WorldMapChooseSnowfieldTiles`). Seen right on arrival, with the
+    menu open and while walking, at Imil and at Bilibin Cave's north mouth;
+  - no dungeon had random battles: Book 1 had no scene encounter rules.
+    The Broken Seal's are generated (`Book1SceneEncounterRules`) and laid
+    out its way. A battle was seen in Kolima Forest; none came in a short
+    walk on Mercury Lighthouse's lower floor.
+- **From that playtest, changed and not confirmed:** arriving on a vine from
+  the room above left the leader standing on it, not climbing: the engine
+  looked the metatile up from the leader's layer, where The Broken Seal reads
+  the whole grid; a Book 1 file now does as The Broken Seal. The climbing
+  mode Book 1's scenes name is The Lost Age's `LEADER_MOVEMENT_KEYS` now
+  (it was 1, the World Map's walking).
+- **Mercury Lighthouse's glow as solid boxes for a moment on arriving:** a
+  scene sets the blend registers as it starts, and the map's blend script,
+  already past its first command, did not put its own blend back until it
+  came round again. A Book 1 scene's start now restarts the map's script
+  (`scInit` in `book1/prelude.h`). Seen right across a room change between
+  lit rooms; to be confirmed in play.
+- **A Sanctum keeper with no portrait** (Imil's apprentices; only Book 1
+  has such keepers): the menu's panels vanished and its text lost its
+  colours. The Sanctum menu gives a keeper without a portrait an empty window
+  five columns off the left edge, and The Lost Age's window code draws every
+  other window wrongly while one stands at a negative column. A Book 1 file
+  puts that window off the right edge (`shop_sanctum.c`). Seen right in
+  Imil's Sanctum through a service and back out. The window code's fault
+  itself was not found; any other window at a negative column would do the
+  same.
+- **From that playtest, still open:** whether the room that fills with water
+  should animate (the player will compare with The Broken Seal).
+- **Goma Cave's pillars and stump (reported 28 November):** a tall log
+  vanished while it was pushed, a stump did not fall as it should and a
+  short log's push glitched. Replayed on 29 November's build from test
+  starts beside each: the middle floor's east pillar is pushed east and then
+  north into its socket and is drawn all the way; Move on the stump tips it
+  over the edge and it drops out of the room with its crash; the tall pillar
+  outside the cave is pushed two steps and stays drawn. So the fixes since
+  the report (the priority rule, and scenes setting metatile behaviors
+  through the translators) are taken to have cured it; the player has not
+  been back. Not replayed: the west pillar's Move, the pond room after the
+  stump lands, and Kolima Forest's logs.
+- **Golden rings of script Psynergy:** Book 1's scenes draw them from the
+  spark tiles of the engine's swelling arcs
+  (`script_commands_field_psynergy_state.c`). Built after the elders at the
+  Boulder drew as garbage in play; not yet seen fixed in play. The rings in
+  Vale's plaza, the cottage, Sol Sanctum's eruption and the World Map use the
+  same slot.
+- **Inns:** a Book 1 file pays The Broken Seal's prices by its inn numbers.
+  Not tried in play. Xian's keeper still loses his own lines.
+- **Shops:** a Book 1 file's shops sell The Broken Seal's stock
+  (`games/book1/include/b1_shop_stock.inc`). Vault's armor shop was opened
+  and a Travel Vest bought. The artifacts' shared stock counts by The Lost
+  Age's item table, and the Game Ticket costs are The Lost Age's; neither
+  was compared.
+- **Vault:** Vault, its houses, shops and inn (LogRoomsA), the stone rooms,
+  Vault Cave, Vale Cave, and Vault after the thieves (VaultRevisit,
+  LogRoomsB) compile and each loads from a test start. Nothing of their
+  story was played: Ivan and the thieves, the jail, the bell tower, the dog
+  and bone, the cave's puddles and pillar, or arriving from the World Map.
+  `SPRITE_NO_IMAGE` (an unseen drift in Vault) is the blank sprite here.
+- **Scene-specific heap slots:** The Broken Seal's slots 35 and 36 (Mercury
+  Lighthouse's lights, the ground mask) are not mapped yet. Slot 33, Sol
+  Sanctum's lights, is: The Lost Age's slot of that number
+  (`unusedAfterPaletteFade`) is one no code of its own allocates or reads, and
+  a scene change clears it with the rest (the prelude's
+  `HEAP_SLOT_SOL_SANCTUM_LIGHTS`). Its slot 35 (`unusedAfterLineScroll`) is
+  free in the same way; its slot 36 is `fadeOverlay`, which its
+  `field/ground_mask.h` calls the ground mask's state, not yet compared with
+  The Broken Seal's.
+- **Sol Sanctum** (eight overlays: the entrance and reliefs, the corridor,
+  the maze, the Psynergy Stone room, the statue hall, the Luna and Sol rooms,
+  the Elemental Star room and its eruption) compiles and links; none of it has
+  been run. Known before playing:
+  - Both Small Jewels, the Herb and the Psynergy Stone come from examine
+    triggers that find something (see Treasure below), so the minotaur reliefs
+    cannot be opened and the Sanctum cannot be finished until those work.
+  - The sparkles after the eruption are The Lost Age's `fdEffectInitSparkles`,
+    the same routine with 64 sparkles for The Broken Seal's 32: a burst starts
+    about twice as often.
+  - A spawned effect (`fdEffectSpawn`: Alex's warp) is made by The Lost Age's
+    copy of the spawner (`games/tla/src/book1/scene/shared/field_effect_spawn.c`),
+    which fixes the effect's sprite priority at the leader's even when the
+    caller gives none; The Broken Seal's leaves it following the map.
+  - The exits into a battle (`EXIT_TO_BATTLE(..., 1)` in the statue hall and
+    the Luna and Sol rooms) name a formation by The Broken Seal's number;
+    nothing has checked which fight that starts here.
+  - The statue hall's clouds use The Broken Seal's packed strips
+    (`games/tbs/src/graphics/sol_sanctum_statue/rows.list.s`), linked into the
+    overlay as its own object.
+- **Placed actors:** The Broken Seal's scenes place actors up to id 65; this
+  engine's treasure spots start at 64, so a loop over the placed actors stops
+  at 63 (the prelude's `ACTOR_LAST_ID`). Not checked whether any scene places
+  more than 56 actors at once.
+- **Rain:** twice as dense as The Broken Seal's (64 drops for 32).
+- **Unported scenes** load the placeholder overlay `B1Stub`: an empty walkable
+  map, entered at the map's corner. `tools/gs-book1/scenes.txt` lists what is
+  ported.
+- **Overlay size:** an overlay may use 32,768 bytes; Vale's is 30,620. The
+  largest Broken Seal scenes may not fit as they are.
+- **World Map:** The Broken Seal's world runs on The Lost Age's engine
+  (`tools/gs-book1/convert_world.py`): the ground, town markers, walking,
+  random battles and Flint's meeting and lesson were played from a test start
+  outside Vale with the post-prologue party. Not yet done or checked:
+  - reaching it by leaving Vale, and entering any town from it;
+  - the six snowfield replacement tiles and The Broken Seal's rule of picking
+    the snow pictures once on arrival (the engine switches them as the party
+    walks, as The Lost Age does);
+  - the map screen (the R button) is The Broken Seal's own now, carried by
+    the World Map scene and handed to the engine (`BOOK1_MAP_SCREEN_HOOK`):
+    its picture, cursor and "Present location" label were seen from a test
+    start; the town markers and their names were not checked one by one, and
+    its marker table holds 66 actors where this engine has 80;
+  - music: The Broken Seal's rules are read now, but not heard on the map;
+  - the Djinn fought on the map (Vine, Corona, Hail): the engine reads Book
+    1's Djinni battle table now; none has been met in play;
+  - the bridge south of Vault, the ship, the storm and the lighthouse scenes;
+  - the world's wrap at its edges, set up but not walked.
+- **Treasure:** chests, Mimics and Psynergy Stones are The Lost Age's own
+  containers, made at run time from a Book 1 scene's examine cues and the
+  map's treasure spots; jars, boxes and barrels take The Broken Seal's find
+  handling. Played: Sol Sanctum's Psynergy Stone and a jar's Smoke Bomb. The
+  Sol Sanctum maze's chest was checked in memory (placed, holding the Small
+  Jewel) but not opened. Not done or checked:
+  - a chest only some characters may open (`FIND_CHEST_LOCKED`) opens for
+    anyone;
+  - Mimics: built on The Broken Seal's Mimic zone, never fought; their battle
+    music comes from The Lost Age's rule;
+  - the leader could walk onto the Psynergy Stone's cell; whether chests block
+    as they should was not checked;
+  - a container is talked to from right beside it; The Broken Seal examined
+    the cell ahead, so the reach may differ by a few pixels;
+  - Reveal's markers over hidden treasure;
+  - at most 15 containers a scene (The Broken Seal places ten).
+  - Fixed, playtest 48: six of The Broken Seal's scenes stand a chest's actor
+    on the spot themselves (Gondowan Cave's river room, Lunpa Fortress,
+    McCoy's Palace, the log rooms, Crossbone Isle's keys, the prologue). With
+    the engine's own chest there too, the scene's stayed in front of it,
+    shut, after the chest was opened. The scene's actor on a chest's metatile
+    is now let go as the chest is stood there. Seen: Gondowan Cave's Apple
+    chest opens and shows open. Not seen: the other five scenes; a scene
+    that names such an actor by number afterwards would find none.
+- **Exit regions:** the engine patch that lets Book 1 maps trigger exits from
+  cell behaviors is untested.
+
+## Maps
+
+- **Colosso's races ran through walls** (fixed, playtest 45). The Broken
+  Seal unpacks each opponent's recorded path into 29 KB of the EWRAM heap
+  (0x02036CF0 to 0x0203DE60 at the race). The expanded build keeps the map's
+  shape grid at 0x0203C000, just past the heap's 32 KB, so the path wiped the
+  grid's first 60 rows and every wall there. The paths are now kept unpacked
+  in the ROM (`tools/gs-book1/convert_world.py`) and read in place. Checked
+  against the real game (`out/tbs-en/tbs-en.gba`, its new game sent to the
+  race with the tester's `poke`): Isaac stops at the same wall. Seen in all
+  three races: the walls hold and the opponent's marker moves on the gauge.
+  Not seen: a race run to the arena. The same button presses (the
+  opponent's recorded run, played as keys) give the same screens in the
+  real game and here for the whole 3,900 ticks. The player still reported
+  walls and heights broken after playtest 45; not reproduced. The file sent
+  as 45 keeps its shape grid in the race and the one sent as 44 does not,
+  so which build was running is the first thing to settle: the File
+  Screen's Credits, Golden Sun: Expanded, now shows the playtest's number
+  (`tools/gs-book1/playtest.txt`).
+- **The heap and the shape grid:** the EWRAM heap has no end of its own, so
+  anything else that takes more than about 21 KB from it in a field scene
+  would run over the shape grid the same way. None is known.
+- **Cloak ended as it was cast** (fixed, playtest 47). The Lost Age looks
+  for a shadow on the overhead layer; The Broken Seal looks on the layer the
+  leader stands on, and Book 1's maps mark their shadows there. A Book 1
+  file now reads the leader's layer (`fdMapGridIsCloakMetatile`). Seen at
+  Lunpa Fortress's gates: Isaac hides, stays hidden along the shadow and
+  shows again on leaving it. Not seen: slipping past the guards, the
+  fortress's floors, the guards' lines under Cloak.
+- **Doors stood half open in Babi's Palace** (fixed, playtest 48). Its doors
+  are tileset animations whose first picture is the door ajar; shut is the
+  tileset's own picture, and the scene pauses them as it starts. In The
+  Broken Seal no animation has moved by then; here some ticks had passed. A
+  Book 1 map's animations are now held from the map's load until its scene's
+  start (`MAP_ANIMATION_HELD`). Checked against the real game at the same
+  door: shut in both. Vale's water still moves. Not seen: a door opening as
+  the party leaves through it, other maps that pause an animation at once.
+- **Slopes:** shape kinds 10 and 11 read differently in The Lost Age. Used in
+  `colosseum_navampa_match`, `hammet_palace`, `kolima_forest_floodgate`
+  (kind 10) and `ship_rooms` (kind 11).
+- **Tolbi:** two cells (18,18 and 19,18) use behavior 239, which The Lost Age
+  reserves for itself.
+- **Debug test maps** (`test_0` to `test_7`) and their scenes are left out.
+- **Tilesets shared with The Lost Age:** `tools/gs-book1/convert_maps.py`
+  leaves out any Book 1 tile sheet or palette whose picture is the same as
+  one The Lost Age places, and the map table names The Lost Age's copy. 27
+  parts match (McCoy and Hammet Palace's four sheets are Lobby's, Sol
+  Sanctum's entrance is Venus Lighthouse's entrance, two of Mercury
+  Lighthouse's sheets are Venus Lighthouse's, Bilibin's third sheet is
+  Suhalla Gate's, four palettes, and the empty sheet 11 times), about 77 KB.
+  The 27 maps checked draw the same as before.
+- **Sprites shared with The Lost Age:** 133 of Book 1's 244 sprite rows draw
+  The Lost Age's pictures and keep only their own animations
+  (`tools/gs-book1/merge_sprites.py`): the sheet, its size, its packing and
+  its picture lists are the same in both games. About 640 KB. Another 28
+  identical sheets are packed differently by the two games (the status
+  marks, the blank, the floating platform) and stay separate; the other 80
+  or so differ in at least one frame.
+- **Samples shared with The Lost Age:** 12 of Book 1's 32 instrument samples
+  are byte for byte The Lost Age's and are played from its copy
+  (`tools/gs-book1/gen_music.py`). About 190 KB. Not listened to.
+- **Where Book 1 sits in the ROM:** its maps, world map and voices fill the
+  3.7 MB The Lost Age's sprite bank left at 0x08300000 (the combined bank is
+  past 16 MB); about 360 KB of that is still free. The ROM ends at 22.0 MB
+  of 32.
+- **Still duplicated, small:** the title's intro peak picture and "To Be
+  Continued" (35 KB) and 23 map files (16 KB) are also in The Lost Age;
+  68 KB of map files repeat between Book 1's own maps. Sharing these needs
+  changes to how maps are packed.
+- **Tilesets that nearly match:** another 40 or so Book 1 sheets hold 95 to
+  100% of their tiles in one Lost Age sheet (Vault, Bilibin, Vale and
+  Kolima's against Suhalla Gate's road; the caves against Suhalla Gate's
+  cave) but in different places, so they cannot be shared as they are.
+  Sharing them means renumbering the tiles in each map that uses them. Not
+  done; the ROM has about 11 MB free.
+
+## Sprites, sound, names
+
+- **Fixed, and it changes earlier reports:** until the World Map work, the
+  engine read every Book 1 sprite's size and placement from Isaac's row (its
+  sprite count stopped at The Lost Age's last). Villagers and town markers
+  drew wrongly; screenshots from before 27 November's World Map round show
+  that.
+
+- **Sprites the engine names:** Book 1 has The Broken Seal's sprites as rows
+  of its own (243 of them), except the ones The Lost Age's engine itself names
+  (party members, battle figures, chests, emotes, effects). Those are The Lost
+  Age's for both books, so a Book 1 scene that plays one of their animations
+  by number may show the wrong frames. Not yet checked sprite by sprite.
+- **Child Isaac's, Garet's and Jenna's portraits:** through the prologue
+  (`FLAG_CHILDHOOD`) a Book 1 file's party members speak with their child
+  portraits, which The Lost Age's icon bank has. Not seen: no line of theirs
+  came up in a test. Isaac's tunic sprite is still not brought over.
+- **Portraits:** the 19 speakers' portraits The Lost Age dropped (McCoy and
+  his wife, Tret and his wrathful face, Laurel, Nyunpa, Hammet, Layana, Feh,
+  Hsu, Donpa, Dodonpa, Babi, Iodem, Hama, Kaja, the man with a white beard in
+  green, and the young men with blue and with red hair) are in an icon bank
+  of Book 1's own, built from The Broken Seal's pictures
+  (`games/book1/src/graphics/ui/icons`), which the portrait loader reads for
+  them. Built; none was seen in a test (no test start reached one of these
+  speakers).
+- **Music:** a Book 1 file plays The Broken Seal's own songs through its
+  own voices, drum kit and samples (`tools/gs-book1/gen_music.py`): its 45
+  music tracks and 13 jingles, looked up by sound number in `Book1SongMap`
+  where The Lost Age's song table has its own version of a tune or an empty
+  row. Checked in memory that ten scenes start The Broken Seal's song
+  (among them four tunes that were silent before); nothing was listened to.
+  Its 203 sound effects come the same way, through its own effect voices
+  (the menu's cursor and cancel were seen in the players' state); the cart's
+  turning sound, which The Lost Age lacks, has a row of its own.
+  Not done or checked:
+  - the reverb The Lost Age gives each music number is its own rule;
+  - battle music was not checked in a battle (the engine's choice for Isaac,
+    `MUS_BATTLE_THE_BROKEN_SEAL`, maps to The Broken Seal's battle theme);
+  - a tune's sound number is The Lost Age's for the tune of the same name,
+    taken to be the same tune except where its notes say otherwise
+    (`MUS_TRIAL_ROAD`).
+- **Area names:** a Book 1 file takes The Broken Seal's name rules and its
+  name messages, on arriving and on the file list. "Vale" was seen on
+  arriving; the file list's name for a Book 1 file was not looked at.
+- **Class Psynergy by number:** Book 1's classes teach abilities by The Lost
+  Age's ability numbers. The two games number player Psynergy alike; not yet
+  checked ability by ability that each does what The Broken Seal's did.
+- **Shared message names:** where both games name a message, Book 1's code
+  gets The Lost Age's text. Compared run by run (370 shared names, English):
+  apart from tables The Lost Age extended and menu labels it shortened for
+  its own layouts, the real differences are a few rewordings. A Book 1 file
+  now reads The Broken Seal's for the ones whose text codes match
+  (`Book1RewordedMessages` in `window_messages.c`): the Kusanagi and Black
+  Orb (Masamune and Black Crystal here), the enemy abilities Thunderstorm,
+  Deadly Poison and Demon Fire (Thunderhead, Poison Death, Demonfire), and
+  the battle lines "goes down...", "goes down!", "'s party goes down!",
+  "suffocates!" and "Refrain no longer affects ...". Checked that each
+  number points at the intended text; none was seen on screen. Left as The
+  Lost Age's: menu labels ("Djinn / Equip" is "Djinn " here, and the like),
+  the save and password screens, "It broke!" (other text codes), three
+  ability descriptions that differ by an article or a full stop, and the
+  other five languages, which were not compared.
+
+## Party and battle
+
+- **Per-book battle rules:** luck immunity, Saturos's and Manticore's move
+  order, item-slot AI, the hard-mode flag (never set in Book 1), Mimic rows,
+  enemy levels and weaknesses, and a build-time check of enemy stats against
+  The Broken Seal's.
+- **Items The Lost Age changed:** compared row by row between the two built
+  ROMs (The Broken Seal's 324 rows against the rows Book 1 reads, who may
+  equip aside). Ten named rows differ: The Broken Seal's Masamune (item 7,
+  The Lost Age's Fire Brand), Sol Blade, Kusanagi (item 26, The Lost Age's
+  Masamune) and Mysterious Robe, which are leftovers nothing in The Broken
+  Seal gives (no chest, shop, drop or scene; one unused Lunpa Fortress
+  pickup names the Masamune); the four Elemental Stars and the Mythril Bag
+  (type and flags; the Mars and Jupiter Stars are items 222 and 223 there and
+  247 and 246 here, and Book 1's scenes name them, so they get the right
+  rows); and Corn (one flag). So no item a Book 1 file can come by has other
+  stats than in The Broken Seal. Book 1 still has no rows of its own.
+- **Summons:** the first 16 rows of The Lost Age's summon table are The
+  Broken Seal's 16, in the same order with the same Djinn costs, and their
+  abilities compared equal. The Lost Age's 13 others stay out of a Book 1
+  file's menu, which lists only summons the party has learned. Not called in
+  a test battle.
+- **Compared and equal:** every ability The Broken Seal uses (519 rows, by
+  name, icons aside) and its 28 Djinn are the same in The Lost Age. The
+  classes differed in 91 rows of 203; Book 1 keeps The Broken Seal's.
+- **Enemy rows:** a Book 1 file fights The Broken Seal's enemies: its 165
+  rows sit at The Lost Age's numbers for the enemies of the same name
+  (`tools/gs-book1/gen_battle.py`). The 23 it alone names take spare rows of
+  The Lost Age's with the same name and look (its Djinni battles, eight
+  Mimics, the World Map's Amaze, Cerberus); two unused ones have numbers past
+  the table and must not be fought. Checked: Vermin's row equals The Broken
+  Seal's; a Slime and two Amaze drew and fought correctly. Not checked row by
+  row against The Broken Seal's ROM. Enemy AI, drops and experience have not
+  been compared in play.
+- **Formation numbers the battle code tests:** The Lost Age's battle code
+  singles out some formations by number (Karst and Agatio's, for one), and
+  Book 1's formations use The Broken Seal's numbers. The Lost Age's special
+  numbers (74 to 76 and 638, Karst and Agatio; 78 to 80, the Doom Dragon) are
+  ordinary groups in The Broken Seal (Creeper and Gnome, Gnome and Troll,
+  Ghoul, Drone Bee with Rat Soldier and Troll, Ghoul and Ooze), so those
+  fights opened on the Doom Dragon's starry backdrop and ran under those
+  bosses' rules. Fixed in `btRun`: a Book 1 file singles none of them out. A
+  random battle was played through after the change; the five groups
+  themselves were not each fought. The Broken Seal's own battle code tests no
+  formation number; its Fusion Dragon (347) is handled by the field code's
+  backdrop choice.
+- **Jumps onto shaped ground:** The Lost Age refuses a jump whose landing is
+  anything but flat ground or a plain slope (`fdMapGridBlocksJump`); The
+  Broken Seal has no such rule, and Altin Peak's ice pillars and the ledges
+  beside them are stepped and rounded shapes, so Isaac could not hop across
+  the first water beast's pillar. A Book 1 file skips the rule. Checked in
+  the first water beast's cave: Isaac hops from the east ledge over the
+  pillar to the west ledge. The other pillars and Spritz's room were not
+  played.
+- **Floating Nuts:** the Nuts that Catch takes (Vale, Kolima Forest, Kalay,
+  Lunpa, McCoy's garden, Mogall Forest, Crossbone Isle) were not drawn. Their
+  code reads the sprite through The Broken Seal's `scene/orbit.h`, whose
+  slot and count are at other offsets than in The Lost Age's sprite, so the
+  icon went to the wrong place. `book1/compat/scene/orbit.h` gives Book 1's
+  scenes the same names over The Lost Age's layout. Seen in Kolima Forest's
+  glade: the Nut sways in its tree. Catching one was not played, and Kalay's
+  own copy of the code was not seen.
+- **Still actors below their ground:** The Lost Age's motion update lifts a
+  falling actor that rests below its ground height up onto it; The Broken
+  Seal leaves it. Altin Peak counts on that: Frost on the puddle by the west
+  ladder raises its metatile 32 pixels and lowers the actor 32, so the pillar
+  keeps its foot on the floor, and here it popped up a level. A Book 1 file
+  keeps The Broken Seal's rule (`field_actor_motion.c`). Not replayed with
+  Frost in the emulator; the opening, a battle and the cave's hop were.
+- **Treasure a scene moves:** The Broken Seal's scenes hide and show a chest
+  or Psynergy Stone by its treasure spot (100 to 239); The Lost Age's
+  `fdTreasureSpotSetActorPos` takes the chest's actor id, so the calls did
+  nothing and Lama Temple's chest showed under its mossy rock without Reveal.
+  A Book 1 file's spot ids are now looked up to their actors. Seen in Lama
+  Temple: the rock stands alone. Reveal itself was not cast, and the other
+  users (Lamakan and Suhalla Deserts' stones, Lunpa, Tolbi, Tunnel Ruins,
+  Crossbone Isle) were not played.
+- **Held by a sandstorm (Suhalla Desert):** while a storm held the party,
+  neither the menu nor a shortcut answered, and Douse could not stop it. Two
+  causes. The Broken Seal's "carried through the air" control
+  (`LEADER_MOVEMENT_AIRBORNE`) had been mapped to The Lost Age's wall
+  climbing, which reads no menu or shortcut key; it is now a mode past
+  `LEADER_MOVEMENT_NONE`, which runs the key check alone as The Broken Seal
+  does (also used for the drop onto the World Map). And The Lost Age's Douse
+  reaches 24 pixels up or down where The Broken Seal's reaches 64; the storm
+  holds the leader 32 above itself, so a Book 1 file's Douse reaches 64
+  (`fdMeasurePsynergyReach`). Seen from a test start with Mia taught Douse:
+  caught by the north half's first storm, menu open, Douse from the menu,
+  the cloud high over the storm, and the Tornado Lizard's battle starting.
+  Not played: Douse from a shortcut key, the win and the storm staying gone,
+  the other nine storms, the red and the chasing storms' lizards.
+- **Colosso guide and climbing:** `scColossoRestoreWarrior` tested the
+  movement mode against The Broken Seal's raw 1 (climbing), which is the
+  World Map's in The Lost Age; it tests `LEADER_MOVEMENT_KEYS` now. Not
+  played.
+- **Hopping onto a floating stump:** The Lost Age's `fdTryJumpForward`
+  refuses a jump when a solid actor stands at the landing; The Broken Seal
+  looks for no one, and its floating stumps and pillars are solid actors on
+  the very metatile the leader hops to. In Gondowan Cave the stump moved into
+  the water could not be hopped on. A Book 1 file skips the check. Seen from
+  a test start with `FLAG_GONDOWAN_CAVE_STUMP_MOVED`: onto the stump, across
+  to the west bank and back. Not played: Move sending the stump in, the
+  dropped pillar there, Goma Cave's stumps.
+- **Turned sprites:** The Lost Age turns a sprite's anchor with the sprite
+  (`fdRenderApplyProjectedPlacement` and its depth twin), so a turned sprite
+  swings round its feet; The Broken Seal keeps it centred where it would
+  stand unturned. Babi Lighthouse's fallen soldier by the entry steps, laid
+  down by a three-quarter turn, landed 14 pixels off and under the logs. A
+  Book 1 file leaves the anchor unturned. Seen beside real TBS at the same
+  spot: the same picture; the other three fallen men lie in place. Every
+  other turned sprite of Book 1 (leaping stumps, effects) now follows The
+  Broken Seal too; none of those was compared.
+- **Statues over chests (Tunnel Ruins):** the release of a scene's own chest
+  standing on a treasure spot (see the chest entry) let go of anything on
+  the chest's metatile, and so the two white statues that hide the Oracle's
+  Robe and the Asura's Armor until Reveal. It now lets go of chests only.
+  Seen: the west statue standing in its room, and Gondowan Cave's Lucky
+  Medal chest still opening. Not played: the east statue, Reveal there.
+- **Steps on a ladder:** The Lost Age's climbing (`fdActorMoveByKeys`) takes
+  a step only between two metatiles with the climbable bit; The Broken Seal
+  asks that the two have the same behavior. Its scenes start climbs on
+  ladders marked only by a cue's behavior, and there the leader stuck at the
+  foot with no key answering: the first ladder on the back wall of Bane's
+  room on Crossbone Isle. A Book 1 file steps by The Broken Seal's rule, the
+  one `fdClimbUp` and `fdClimbDown` already start by. Seen from a test start:
+  up that ladder, off its top, down again and away; the room's west ladder
+  still climbs. Not played: the room's puzzle, other scenes' scripted ladders.
+- **Standing on a pillar (Crossbone Isle, the seventh floor's side room):**
+  the room makes a pillar's top ground to stand on by copying a template
+  metatile over the pillar's cell. The Broken Seal keeps a metatile's ground
+  shape in the metatile's fourth byte; here that byte is the attribute bits
+  and the shape is in the shape grid, so the copy changed the behavior but
+  not the height, and a pillar carried onto a ledge could not be stood on.
+  A port rule makes the room's copies carry the shape grid's byte too. Seen
+  from a test start: both pillars' cells take the template's shape as the
+  room starts, and the leader placed on a pillar's cell stands on its top.
+  Not played: Move or Carry on a pillar, a pillar on a ledge or on another
+  pillar, the crossing itself. Other scenes that copy whole metatiles by hand
+  were not searched for.
+- **Enemies The Lost Age draws differently (playtest 54):** a battle draws an enemy from The Lost Age's battle sprite table by the enemy's number. Three of Book 1's were wrong there. Deadbeard's row is blank in The Lost Age, which drew Isaac in his place; the row now names The Broken Seal's sprite, and `merge_sprites.py` carries its packed pictures into the resource directory and `SpritePictureCacheSources`, without which the fight crashed. The Lost Age gave the names Lich and Kobold to new enemies and kept The Broken Seal's two as unused rows, so Book 1's Lich and Kobold fought with the new ones' looks; `tables.c` now places them at the unused rows. Seen in the emulator: Deadbeard appears, attacks and is hit; a Lich and a Kobold put into his formation for the test show The Broken Seal's looks. Not checked: Deadbeard's defeat and the chest after it, and the Lich and Kobold in their own formations. The comparison of the two games' tables found no other enemy of Book 1's with a different sprite, apart from the unused Chimera and Toadonpa rows, which no formation holds.
+- **Iodem on the roof in Lalivero (playtest 55):** in his farewell after Venus Lighthouse, Iodem was seen standing on the roof of Faran's house, 32 pixels north of where he should be, for the whole scene. The Broken Seal's Japanese and English editions walk him 16 pixels south of wherever a leftover move target puts him; its German, Spanish, French and Italian editions clear the target and walk him to a fixed point (`IODEM_DOOR_WALK_RESET`). Book 1 now takes that fix in every language (`prelude.h`). The fault was not reproduced in the emulator: from a test start the scene played correctly both before and after the change, so what leaves the stale target in a real playthrough is not known, and the fix is unconfirmed until a playthrough reaches the scene again.
+- **Ending, Extras and Battle reworked (asked for at playtest 55; built, playtest 56).** This replaces what the entries "Names and credits" and "After the ending, Book 1 becomes Book 2" above say on these points.
+  - *Book 1's ending:* after "Save your adventure?" the hand-off follows at once. The Broken Seal's epilogue with Jenna and Kraden on the World Map and its "To Be Continued" are no longer played (a fault was seen in the epilogue; it was not looked into). The hand-off goes to The Lost Age's intro and Jenna's prologue (`TITLE_PROLOGUE`), without the story crawl; a new game started on Book 2 still opens with the crawl. Seen from a test start: the save prompt, "Camelot presents", and the prologue's first scene in Venus Lighthouse. Not seen: the real ending leading here, and Continue on a file saved at the prompt.
+  - *Extras:* the File Screen's Credits is Extras (the label is English in every language), with four rows: Book 1's staff credits, "Prologue: The Lost Age" (the story crawl, `TITLE_VIEW_STORY_CRAWL`; Start ends it), Book 2's staff credits and the build's own page (the prologue was moved above Book 2's credits at playtest 58). Seen: the menu, the crawl playing and ended with Start, the File Screen afterwards. The crawl was not watched to its own end from here.
+  - *Battle:* the icon shows whenever a file exists, and any file can be chosen; the book is asked next. The other book's arena is still refused with its message, and a file with no Djinni, which both games keep out of Battle, is told so (`MsgGsArenaNeedsDjinni`). Seen with a finished Book 1 file that has no Djinn: both refusals. Not seen again: a file with Djinn entering Book 1's arena, and any Book 2 file. Not done: a file fighting in the other book's arena (see "Battle" above for what it needs).
+- **A Book 2 file in Book 1's arena (asked for at playtest 56; built, playtest 57).** In Battle, a Book 2 file that chooses Book 1 enters Book 1's Battle Arena with Isaac, Garet, Ivan and Mia as the file holds them: the party carried over from Book 1, or The Lost Age's default one. The state in memory is made a Book 1 one for the visit (`clear.c`): every flag cleared, the party set, their Djinn flagged as found, their classes worked out by Book 1's tables, and `FLAG_MONSTER_BATTLE_ANY_ENEMY` set so that every monster of Book 1's can be drawn, since the file keeps no record of the ones beaten there. Isaac's party must hold a Djinni. The arena saves only its tallies, and the two books' arenas share them in a file. A Book 1 file choosing Book 2 is still refused: it has no Book 2 party.
+  - *The arena's pause menu (fixed here, every file):* Start in Book 1's arena offered Save, Sleep and Change settings, because The Lost Age clears `FLAG_IN_BATTLE_ARENA` on every area change and The Broken Seal sets it only on the File Screen. A save there would have written the arena as the file's place, and from a Book 2 file's visit the made-up Book 1 state. The arena now sets the flag as it starts (`port_scenes.py`); Start answers "The Pause Menu is not available now." The Broken Seal shows Change settings alone there; that difference is left.
+  - Seen in the emulator with a finished Book 1 file changed in memory to read as a Book 2 one with a Djinni: the arena's hall with a party of four, the pause menu refused, the Psynergy menu. Not seen: a real Book 2 file, a monster battle or a linked one from such a visit, the classes and Psynergy of a party that holds The Lost Age's Djinn or items, the tallies saved, leaving the arena.
+- **Naming Isaac's party in a Book 2 start (asked for at playtest 58; built, playtest 59):** The Lost Age names Jenna, Sheba and Piers with its first button code (Select three times) and Garet, Ivan and Mia only with its second, longer one. With either code a new game of Book 2 now names Felix's party and then all of Isaac's, and the same holds where a code is entered later for a file (`clear.c`). Seen: Select three times, then Felix, Jenna, Sheba, Piers, Isaac, Garet, Ivan and Mia asked in turn. Not seen: the names kept to the reunion; the later code entry.
+- **The build's own credits (playtest 60):** Extras' "Golden Sun: Expanded" shows the playtest's number, then a page each for "Decompilation: Pascal Pixel", "Design and direction, Playtesting: Tarosie" (reworded at playtest 62) and "Programming: Claude" (roles added at playtest 61; the wording is a first proposal) (`MsgGsExpandedCredits`, `tools/gs-book1/merge_text.py`). Seen. English in every language.
+- **A Djinni joining on the World Map:** as Vine joined, the leader's sprite
+  turned into a grid of dots when the motes flew in and into garbage while
+  the "found" message showed. Book 1's World Map places a marker actor for
+  every town and cave, and the join's sprites found no graphics memory left
+  and took the leader's. The Broken Seal releases the placed actors far from
+  the view before the effect and places them all again after it; Book 1 does
+  the same now (`fdBook1WorldMapReleaseFarActors`,
+  `fdBook1WorldMapRespawnActors` in `script_commands_djinni.c`). Seen from a
+  test start at the Lamakan Desert cave's way out: Vine's battle, the whole
+  effect and the message with the leader intact, and the cave's marker back
+  afterwards. Not seen: the Djinni itself hopping beside the leader before
+  it shrinks (the test start draws a marker over that spot). Corona's join
+  was then played the same way near Vale: the red tint, the fireballs and
+  the message with the leader intact, the Djinni seen above the leader as it
+  shrinks, and Vale's marker back afterwards. Hail's was not played. The Lost
+  Age still plays the effect over the live map where The Broken Seal froze
+  it first.
+- **Test start at a World Map entrance:** a `Book1TestStart` at entrance 53
+  (from the Lamakan Desert's cave) draws a marker over the leader that
+  follows him, and the ground turns to garbage as he walks, with or without
+  a battle. Play that arrives there from the desert was reported fine, so
+  this is taken to be the test start's own fault; not looked into.
+- **Someone beside a ladder's top:** The Lost Age's `fdClimbUp` will not
+  climb over the top of a ladder, nor `fdClimbDown` start down one, while a
+  solid actor stands near where the leader would land; The Broken Seal looks
+  for no one. With the warriors in the Tolbi-bound ship's cabin one stands
+  beside the ladder's top, and the leader stopped on the top rung. A Book 1
+  file skips the check. Seen from a test start in that state
+  (`FLAG_KALAY_COLOSSO_TOUR_LEFT` and `FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN`):
+  up the ladder, over the top, in among the warriors and back down. The talk
+  with the captain there was not played.
+- **Checked from test starts on 29 November, none of it by the player:**
+  - every one of the 200 Book 1 scenes was started at its default entrance,
+    walked a few steps and the menu opened: none crashed. A scene whose
+    default entrance is off its map shows black there, so this says nothing
+    about how each looks from its real doors;
+  - the Tolbi-bound ship's voyage: each scripted entrance of the mast (10 to
+    14) and the deck (10 to 15, 17, 19) was played with the A button held;
+    the scripts run on through the captain's room, the rowing deck, the
+    World Map crossing and the Kraken's battle without stopping. Nothing was
+    compared with The Broken Seal line by line, and the test party is Isaac
+    and Garet only;
+  - Tolbi's games: Lucky Dice was played for several throws (400 coins a
+    throw at level 40, pairs paid, the coins counted), and Lucky Wheels took
+    the tickets, spun, locked wheels and respun. Neither was played to a
+    prize and back to the tent. Tolbi Spring was entered through its gate,
+    one Lucky Medal tossed and the square walked back to (its gate is
+    behavior 239, past The Lost Age's last cue behavior, 230: Book 1 takes
+    239 as a cue too, and no other Broken Seal map uses 231 to 239); no
+    prize was won, and the rules of the spring and the two games (their
+    odds and prizes) were not compared: the machines are The Lost Age's
+    code;
+  - the Colosso finals: each course's tour, `Lend a Hand`, race and
+    after-match entrance loads and runs (Azart's race shows its gauge and
+    the opponent moving); no course was run, and no friend's Psynergy cast.
+- **Colosso, `Lend a Hand`:** Mia's turn crashed the game. The party's
+  sprites are The Lost Age's for both books, and its Mia, who never leads
+  there, has for animation 9 (the leader looking around after standing a
+  while) a picture her sprite lacks; drawing it ran the decompressor over
+  the engine's code in IWRAM. The expanded build's copy of `mia.tsv` now
+  plays her standing animation, as The Broken Seal's does
+  (`PATCHED` in `tools/gs-book1/merge_sprites.py`). Played from a test start
+  with four in the party: Garet's Move, Ivan's and Mia's turns, Mia left
+  standing and walking for 800 ticks. Not played: Mia's turn ending into the
+  race, the race with the friends' changes, the other two matches' turns.
+- **The party's animation numbers differ between the games** past the first
+  ten: The Lost Age's Garet has one more at 14 (The Broken Seal's 14 to 19
+  are its 15 to 20), its Jenna is renumbered from 5 on, and its Ivan and
+  Isaac only add to the end. Book 1's scenes play The Broken Seal's numbers
+  on The Lost Age's sprites, so a scene that plays Garet's 14 to 19 or
+  Jenna's 5 and later by number shows the wrong pose. Not yet looked for in
+  the scenes.
+- **Colosso's equipment:** `gmInventorySnapshotSave` and `Restore` were The
+  Lost Age's (Felix's party, the Trial Road's flag), so Isaac entered the
+  finals with all his gear. Book 1 now has The Broken Seal's: Isaac's to
+  Mia's inventories put aside but for Psynergy items, the Short Sword for
+  Isaac, `FLAG_COLOSSO_HOLDS_EQUIPMENT` (0x952). Seen at the entrance from a
+  test start (Isaac holds only the sword, the others nothing). The return in
+  Babi's Palace was not played. A save made inside Colosso by an earlier
+  build holds a snapshot of Felix's party: it is not given back (the flag
+  tells them apart), so that party keeps its gear through the finals.
+- **A climb a scene starts:** arriving at the top of the Tolbi-bound ship's
+  mast from the deck, the scene puts the leader on the ladder with
+  `fdClimbUp`. The Lost Age's `fdClimbUp` and `fdClimbDown` test the leader's
+  own layer for climbable metatiles; The Broken Seal's ask only that the next
+  metatile north (or south) has the same behavior, read from the map's first
+  rows whatever the layer. The mast's walking layer starts 46 rows down, so
+  the climb was refused and the leader stood under the ladder and walked out
+  of bounds. Book 1 passes on The Broken Seal's rule now, and on The Lost
+  Age's where that fails. Played from test starts: the deck's ladder up to
+  the mast, the ladder to the mast's top, back down and out to the deck. Not
+  played: the other scenes that start climbs themselves (Babi Lighthouse,
+  Crossbone Isle's keys and stepping stones, the Colosseum's Navampa and
+  Satrage matches). Altin's first cave was replayed after the change: up its
+  ladder, over the top and back down.
+- **Test starts are level 40:** a `Book1TestStart` party is raised to level
+  40 so it wins the battles a test walks into, and has 20,000 coins, four
+  Game Tickets and four Lucky Medals for the games. A test start may also name a
+  place in the scene (x and z in pixels, `Book1TestStart[4]` and `[5]`): the
+  party stands there as one that kept its place, so no arrival script plays.
+- **A battle type only The Broken Seal has:** its scripts mark their battles
+  with type 3, which this engine has no meaning for.
+## Checked against The Broken Seal
+
+`make tbs-en` builds the real game (`out/tbs-en/tbs-en.gba`), which
+`tools/out/gs-shot` runs the same way, for side-by-side screens.
+
+- The storm outside Isaac's house: same colours and rain.
+- Isaac at the start: level 1, PP 13, no Psynergy, 0 coins, class "?". HP is
+  29 or 30 in either game, by the level-up roll.
+- Book 1's character table is byte for byte The Broken Seal's; its class
+  table has the same stats and requirements (its Psynergy lists are stored in
+  The Lost Age's layout).
+
+## Save, handoff, release
+
+- **File screen badge:** shows "B1" / "B2"; the full words do not fit.
+- **Book 1 to Book 2:** built; see "After the ending" above for what was
+  and was not played.
+- **Other languages:** only the English text is merged.
+- **Patcher:** the file others apply to The Lost Age is not built yet.
+
+## What still depends on the TBS source tree
+
+The plan is to remove `games/tbs` from the project once nothing of The
+Broken Seal would be lost with it. Until then the build reads it:
+
+- **Everything under `games/book1`** (git-ignored) is generated from
+  `games/tbs` on each build by `tools/gs-book1`: the scene sources, maps,
+  tilesets, world, text, sprite bank, rule tables, shop stock and id headers.
+  To drop the tree, this output has to be frozen into the project on the TLA
+  side and the generators retired or pointed at the frozen copy.
+- **Compiled straight from TBS files:** `games/tla/src/book1/tables.c`
+  includes The Broken Seal's character, class, formation, encounter zone and
+  World Map encounter tables; Book 1's scenes compile with
+  `-idirafter games/tbs/include`; the resource list in
+  `tools/gs-book1/convert_world.py` and the sprite bank link or copy files
+  under `games/tbs/src`.
+- **Only in TBS so far:** nothing known. Its scenes, maps, text in six
+  languages, sprites, portraits, music, sound effects, credits, map screen
+  and debug rooms are all generated into the build. What is left is making
+  that generated output part of the project (above).

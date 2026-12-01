@@ -154,7 +154,19 @@ Sint32 mnSanctumRun(Sint32 actorId)
     listWindow           = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
     if (listWindow == 0)
     {
+#if GS_EXPANDED
+        // A keeper with no portrait: only Book 1 has them (Imil's apprentices), so only a Book 1
+        // file comes here. The Lost Age's window code draws every other window wrongly while one
+        // stands at a negative column (their panels vanish and their text loses its colours), so
+        // the empty window that carries the cursor is put off the right edge instead, in the two
+        // columns of the tile map the screen does not show.
+        if (MainRoutineStateWork.book == BOOK_1)
+            listWindow = mnWindowCreateStub(DISPLAY_TILE_WIDTH, 0, 2, 2, WINDOW_FLAG_INSTANT);
+        else
+            listWindow = mnWindowCreateStub(-5, 0, 5, 5, WINDOW_FLAG_INSTANT);
+#else
         listWindow = mnWindowCreateStub(-5, 0, 5, 5, WINDOW_FLAG_INSTANT);
+#endif
         if (listWindow == 0)
         {
             listWindow = mnWindowCreateStub(0, 0, 5, 5, WINDOW_FLAG_INSTANT);

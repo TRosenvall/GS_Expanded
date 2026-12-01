@@ -475,8 +475,12 @@ MetatileTiles:
 	.space 0x00000004
 	.space 0x000001fe
 	.space 0x00003dfe
+@ The expanded build keeps the shape grid at Data0203c000 instead: Book 1's
+@ maps have up to 4,096 metatiles, twice what fits before this address.
+	.ifndef GS_EXPANDED
 	.global MapShapeGrid
 MapShapeGrid:
+	.endif
 	.space 0x00002800
 	.global TitleIntroLogoTileBuffer
 TitleIntroLogoTileBuffer:
@@ -560,6 +564,12 @@ Data0203a000:
 	.space 0x00002000
 	.global Data0203c000
 Data0203c000:
+	.ifdef GS_EXPANDED
+@ The shape grid, which only field maps use; the World Map's tile sets, the
+@ other use of these bytes, are loaded only on the World Map.
+	.global MapShapeGrid
+MapShapeGrid:
+	.endif
 	.space 0x00002000
 	.global Data0203e000
 Data0203e000:

@@ -247,11 +247,25 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
     }
     state->prevMetatile    = state->currentMetatile;
     state->currentMetatile = tile;
+#if GS_EXPANDED
+    // Book 1's maps mark their exit regions as The Broken Seal did, by any behavior at all.
+    if (attributes != 0 || (MainRoutineStateWork.book == BOOK_1 && event != 0))
+#else
     if (attributes != 0)
+#endif
         fdCheckExitRegions(x, y, z);
+#if GS_EXPANDED
+    // The Broken Seal's cue behaviors run to 239, past The Lost Age's 230 (Tolbi Spring's gate is
+    // 239). Its 251 (Cloak) arrives as 231, and its maps use nothing else from 231 to 238.
+    if (event - METATILE_BEHAVIOR_CUE_FIRST
+            <= METATILE_BEHAVIOR_CUE_LAST - METATILE_BEHAVIOR_CUE_FIRST
+        || (MainRoutineStateWork.book == BOOK_1 && event == 239))
+        state->stepCue = event;
+#else
     if (event - METATILE_BEHAVIOR_CUE_FIRST
         <= METATILE_BEHAVIOR_CUE_LAST - METATILE_BEHAVIOR_CUE_FIRST)
         state->stepCue = event;
+#endif
     if (attributes
         & (MAP_METATILE_PUSH | MAP_METATILE_LEDGE | MAP_METATILE_CLIMBABLE | MAP_METATILE_JUMP))
         state->pushMetatile = attributes;

@@ -41,7 +41,13 @@ UiLabelBattle:
 UiLabelTransfer:
 	.incbin "games/tla/src/graphics/ui/menu_titles/transfer_en.4bpp32x16.plz"
 UiLabelUpdate:
+	.ifdef GS_EXPANDED
+@ The expanded build's Code, in Update's place: its heading, made of the
+@ other headings' letters.
+	.incbin "games/tla/src/graphics/ui/menu_titles/code_en.4bpp32x16.plz"
+	.else
 	.incbin "games/tla/src/graphics/ui/menu_titles/update_en.4bpp32x16.plz"
+	.endif
 UiLabelPause:
 	.incbin "games/tla/src/graphics/ui/menu_titles/pause_en.4bpp32x16.plz"
 UiLabelSettings:

@@ -352,3 +352,10 @@ const Sint8 InnPricesPerGuest[16] = {
     2, 4, 7, 8, 8, 10, 12, 16, 14, 15, 18, 20, 20, 22, 25, 0,
 };
 // clang-format on
+
+#if GS_EXPANDED
+// Book 1's shops: The Broken Seal's stock, row for row (tools/gs-book1/gen_battle.py).
+const Sint16 Book1ShopStockTable[BOOK1_SHOP_STOCK_ROWS][SHOP_STOCK_COLUMNS] = {
+#include "b1_shop_stock.inc"
+};
+#endif

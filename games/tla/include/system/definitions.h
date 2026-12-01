@@ -1083,7 +1083,13 @@ typedef struct PROJECTION
 #define RamBgTileBuffer            FIXED_ADDRESS((Uint8 *), 0x02038000, BgTileBuffer)
 // The metatile tiles table (MetatileTiles), as fdMapGridRenderMetatileTilesRow reads it.
 #define syRamMapBlocks             FIXED_ADDRESS((Uint8 *), 0x02020000, MetatileTiles)
+#if GS_EXPANDED
+// The expanded build keeps the shape grid higher (system/ewram.s): Book 1's maps have up to 4,096
+// metatiles, twice what fits before the original's address.
+#define RamMapShapeGrid            FIXED_ADDRESS((Uint8 *), 0x0203c000, MapShapeGrid)
+#else
 #define RamMapShapeGrid            FIXED_ADDRESS((Uint8 *), 0x02024000, MapShapeGrid)
+#endif
 
 // The end of the IWRAM heap, which the allocators test against, and the bottom of the stacks.
 #define RamIwramHeapEnd            FIXED_ADDRESS((Uint8 *), 0x03006fc0, IwramSoundMixWorkspace)
@@ -1109,6 +1115,16 @@ typedef struct PROJECTION
 // The game's blocks the system library's RAM holds, complete here so that each variable globals.h
 // declares has its whole type. MainRoutineStateWork, the state a save file keeps: play time, coins,
 // the scene and the leader's position, the active party and the options.
+#if GS_EXPANDED
+// The expanded build holds both games; a save file is in one of them and only ever moves forward,
+// from The Broken Seal into The Lost Age.
+enum Book
+{
+    BOOK_2 = 0, // The Lost Age
+    BOOK_1 = 1  // The Broken Seal
+};
+#endif
+
 typedef struct MAIN_ROUTINE_STATE
 {
     // gmBuildStampGetTime's value when the game was last saved; 0 on a new game.
@@ -1247,7 +1263,14 @@ typedef struct MAIN_ROUTINE_STATE
     // cartridge had been cleared. Nothing reads it back.
     Uint8  clearedFileAtStart;
     Uint8  difficulty;               // the level chosen from a cleared game (Difficulty)
+#if GS_EXPANDED
+    // The expanded build: the book this file is in (enum Book). Zero, as a file of the original
+    // game has it, is The Lost Age.
+    Uint8  book;
+    Uint8  unusedAfterDifficulty[3]; // no code names it
+#else
     Uint8  unusedAfterDifficulty[4]; // no code names it
+#endif
     // The Broken Seal's coins, kept from the data transfer (gmDataTransferApply) until Isaac's
     // party joins and gmPartyAddIsaacsParty adds them.
     Sint32 transferredCoins;
@@ -1433,6 +1456,13 @@ typedef struct BUP_SECTOR_HEADER
 // BUP_IMAGE_UNITS: the Clear scene copies an image it receives by link from the main routine's
 // state on that much further on, its units landing on this game's.
 #define BROKEN_SEAL_SAVE_IMAGE_UNITS 1280
+
+#if GS_EXPANDED
+// The expanded build: a summary's book (enum Book), which syBupLoadFileSummaries reads from the
+// file's saved MainRoutineStateWork. The summary has no room for it, so in RAM it takes the first
+// of the sector header's four reserved bytes, which hold nothing the game reads.
+#define BUP_SUMMARY_BOOK(summary) ((summary)->slotHeader[offsetof(BUP_SECTOR_HEADER, reserved)])
+#endif
 
 STATIC_ASSERT(sizeof(BUP_SUMMARY) == 64);
 STATIC_ASSERT(offsetof(BUP_WORKSPACE, count) == 30);

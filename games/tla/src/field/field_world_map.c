@@ -33,6 +33,10 @@ typedef enum WORLD_MAP_GRAPHICS
 
 // The world map's encounter regions come in groups of ten; three of the groups are drawn with a
 // graphics set of their own, the rest with the default one.
+#if GS_EXPANDED
+#include "book1/world.h"
+#endif
+
 #define WORLD_MAP_REGION_GROUP 10
 
 typedef enum WORLD_MAP_REGION_KIND
@@ -53,6 +57,32 @@ static inline Sint32 fdWorldMapGetRegionGroupGraphics(Sint32 group)
         default                         : return WORLD_MAP_GRAPHICS_DEFAULT;
     }
 }
+
+#if GS_EXPANDED
+// Book 1's snowy north: with the snowfield's graphics set, six tiles of The Broken Seal's world
+// (columns 10 to 12 of its top two rows, around Imil and Mercury Lighthouse) show their alternate
+// tiles, which its tile list keeps four rows below the world's last (its
+// WORLD_MAP_USE_ALTERNATE_TILE); with the green set they show their own. Called whenever the
+// view's graphics set is chosen.
+static void fdBook1WorldMapChooseSnowfieldTiles(WORLD_MAP_VIEW *view)
+{
+    Sint32 snow;
+    Sint32 tileIndex;
+
+    if (!BOOK_IS_1)
+        return;
+    snow = view->resources == Book1WorldMapGraphicsResources[WORLD_MAP_GRAPHICS_SNOWFIELD];
+    for (tileIndex = 0; tileIndex < WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS; tileIndex++)
+    {
+        Sint32 row    = tileIndex / WORLD_MAP_TILES_ACROSS % BOOK1_WORLD_TILES_ACROSS;
+        Sint32 column = tileIndex % WORLD_MAP_TILES_ACROSS % BOOK1_WORLD_TILES_ACROSS;
+
+        if (row <= 1 && column >= 10 && column <= 12)
+            view->tileIds[tileIndex] =
+                ((snow ? BOOK1_WORLD_TILES_ACROSS : 0) + row) * WORLD_MAP_TILES_ACROSS + column;
+    }
+}
+#endif
 
 // A world map graphics set, a row of WorldMapGraphicsResources: its palette, tileset animation
 // script, metatile tiles attributes and six tile sets.
@@ -105,18 +135,30 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     perspective->limitX  = toFIXED(16352);
     perspective->limitY  = toFIXED(16352);
     perspective->script  = NULL;
+#if GS_EXPANDED
+    perspective->tiles   = syResourceGetTableEntry(BOOK_WORLD_BLOCKS);
+#else
     perspective->tiles   = syResourceGetTableEntry(RESOURCE_PERSPECTIVE_DATA_A);
+#endif
     syIOWrite16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ
                     | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
                 &REG_BLDCNT);
     syIOWrite16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
     REG_BLDY = 0;
+#if GS_EXPANDED
+    syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_METATILES), MapGridMetatileBuffer);
+#else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
                          MapGridMetatileBuffer);
+#endif
     perspective->shownLayers =
         DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
     perspective->wideTiles = WORLD_MAP_WIDE_TILES;
+#if GS_EXPANDED
+    syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_ENTRANCES), MapScene);
+#else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_ENTRANCES), MapScene);
+#endif
     syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP
                     | BGCNT_SIZE(2),
                 &REG_BG3CNT);
@@ -207,6 +249,21 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     // Each grid metatile starts on the tile of its own number.
     for (tileIndex = 0; tileIndex < WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS; tileIndex++)
         perspective->tileIds[tileIndex] = tileIndex;
+#if GS_EXPANDED
+    // Book 1's world is 16 tiles square and repeats past its edges, as The Broken Seal's does: each
+    // tile of the 32 by 32 grid shows the one a whole world away.
+    if (BOOK_IS_1)
+    {
+        for (tileIndex = 0; tileIndex < WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS;
+             tileIndex++)
+            perspective->tileIds[tileIndex] =
+                (tileIndex / WORLD_MAP_TILES_ACROSS % BOOK1_WORLD_TILES_ACROSS)
+                    * WORLD_MAP_TILES_ACROSS
+                + tileIndex % WORLD_MAP_TILES_ACROSS % BOOK1_WORLD_TILES_ACROSS;
+        // The graphics set may be chosen already; the snowy tiles follow it.
+        fdBook1WorldMapChooseSnowfieldTiles(perspective);
+    }
+#endif
 }
 
 // Puts world map tile (x / 16, y / 16) at metatile (metatileX / 16, metatileY /
@@ -315,8 +372,15 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
     fdWorldMapUpdateRegionTint(block->region, 0);
     region                  = block->region;
     region                 /= WORLD_MAP_REGION_GROUP;
+#if GS_EXPANDED
+    resources               = BOOK_WORLD_GRAPHICS[fdWorldMapGetRegionGroupGraphics(region)];
+#else
     resources               = WorldMapGraphicsResources[fdWorldMapGetRegionGroupGraphics(region)];
+#endif
     perspective->resources  = resources;
+#if GS_EXPANDED
+    fdBook1WorldMapChooseSnowfieldTiles(perspective);
+#endif
     backdropColor           = WORLD_MAP_BG_PALETTE[0];
     syDecompressByteLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
     *(Sint16 *)buf = backdropColor;
@@ -387,6 +451,13 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
             tilePair       += TILE_PAIR_STEP;
         }
     }
+#if GS_EXPANDED
+    // With the snowfield's set Book 1's snowy tiles have just changed to their alternates: the
+    // tiles around the party are loaded again, as The Broken Seal's fdWorldMapLoadGraphics does.
+    if (BOOK_IS_1
+        && perspective->resources == Book1WorldMapGraphicsResources[WORLD_MAP_GRAPHICS_SNOWFIELD])
+        fdWorldMapUpdateCurrentTileBlock();
+#endif
     syHeapRelease(buf);
 }
 

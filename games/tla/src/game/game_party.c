@@ -3,6 +3,10 @@
 // A unit whose name suffix is below NAME_SUFFIX_COUNT gets one more character after its name,
 // NAME_SUFFIX_BASE plus the suffix: the digits 1 to 9 outside Japan, and the letters A to Z in the
 // Japanese release (btStringFindFirstDigit reads it back).
+#if GS_EXPANDED
+#include "book1/battle.h"
+#endif
+
 #define NAME_SUFFIX_BASE JAPANESE_OR('A', '1')
 
 // Fills a battle unit with an enemy: its stats, its name with its suffix, its items, rewards and
@@ -29,9 +33,24 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
         return FALSE;
     unit = syUnitGet(unitId);
     syWordsClear(unit, BATTLE_UNIT_SIZE);
+#if GS_EXPANDED
+    // A Book 1 file fights The Broken Seal's enemies where it has them.
+    if (MainRoutineStateWork.book == BOOK_1 && index < BOOK1_ENEMY_COUNT
+        && Book1EnemyDefinitions[index].name[0] != 0)
+    {
+        enemy = &Book1EnemyDefinitions[index];
+    }
+    else
+    {
+        if (index >= ENEMY_COUNT)
+            index = 0;
+        enemy = &EnemyDefinitions[index];
+    }
+#else
     if (index >= ENEMY_COUNT)
         index = 0;
     enemy                 = &EnemyDefinitions[index];
+#endif
     unit->level           = enemy->level;
     unit->baseHp          = enemy->hp;
     unit->hp              = enemy->hp;

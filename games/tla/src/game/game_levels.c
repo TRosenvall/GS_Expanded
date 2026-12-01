@@ -237,10 +237,19 @@ LEVEL_UP_RESULT *gmUnitCheckLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
 }
 
 // Returns character `index`'s definition: growth curves, starting level and equipment.
+#if GS_EXPANDED
+extern const CHARACTER_DEFINITION Book1CharacterDefinitionTable[];
+#endif
+
 const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 index)
 {
     const CHARACTER_DEFINITION *base;
 
+#if GS_EXPANDED
+    // A Book 1 file takes The Broken Seal's definition where it has one.
+    if (MainRoutineStateWork.book == BOOK_1 && Book1CharacterDefinitionTable[index].hp[0] != 0)
+        return &Book1CharacterDefinitionTable[index];
+#endif
     base = CharacterDefinitionTable;
     return &base[index];
 }

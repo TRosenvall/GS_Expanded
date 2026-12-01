@@ -31,6 +31,10 @@
 #define CLIMB_STEP_IS_CLEAR(actor, probe, angle)                                                   \
     (SET_CLIMB_STEP(probe, actor, angle), !fdMapGridCheckCollision(actor, probe))
 
+#if GS_EXPANDED
+Sint32 fdBook1SameBehavior(Sint32 index, Sint32 step);
+#endif
+
 // SC_KEYS (LEADER_MOVEMENT_KEYS), the leader's control on a climbable wall: moves it 8 pixels at a
 // time by the direction pad, up and down changing its height rather than its depth, reaching east
 // or west as it goes and clinging while the pad is not held. Refuses a step into a wall, from or
@@ -84,9 +88,25 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
         srcMetatile  = &map->layers[actor->layer].metatiles[fdActorGetMetatileIndexStub(actor)];
         destMetatile = &map->layers[actor->layer]
                             .metatiles[pos.x / toFIXED(16) + (pos.z / toFIXED(16)) * MAPGRID_SIZE];
+#if GS_EXPANDED
+        // The Broken Seal asks that the two metatiles have the same behavior, not that both are
+        // climbable: its scenes start climbs on ladders marked only by a cue's behavior (the
+        // ladder Bane's room on Crossbone Isle raises), and with this game's rule the leader
+        // could not leave such a ladder's foot. fdClimbUp and fdClimbDown start by the same rule.
+        if (MainRoutineStateWork.book == BOOK_1
+                ? (fdMapGridIsWallAt((Sint32 *)&pos) != 0
+                   || !fdBook1SameBehavior(
+                       fdActorGetMetatileIndexStub(actor),
+                       (pos.x / toFIXED(16) + (pos.z / toFIXED(16)) * MAPGRID_SIZE)
+                           - fdActorGetMetatileIndexStub(actor)))
+                : (fdMapGridIsWallAt((Sint32 *)&pos) != 0
+                   || !(srcMetatile->attributeB & MAP_METATILE_CLIMBABLE)
+                   || !(destMetatile->attributeB & MAP_METATILE_CLIMBABLE)))
+#else
         if (fdMapGridIsWallAt((Sint32 *)&pos) != 0
             || !(srcMetatile->attributeB & MAP_METATILE_CLIMBABLE)
             || !(destMetatile->attributeB & MAP_METATILE_CLIMBABLE))
+#endif
         {
             collisionFlags = PLAYER_STEP_STOPPED;
             animation      = ANIM_LEADER_CLING;

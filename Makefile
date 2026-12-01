@@ -42,6 +42,7 @@ help:
 	  'make compare-tbs-en     build one edition and check it against rom.sha1' \
 	  'make compare-tbs        the six ☀️ editions' \
 	  'make compare-editions   all twelve editions' \
+	  'make gs-en              the expanded build: both games on The Lost Age'\''s code, 32 MB, matching no original' \
 	  'make modern             all twelve editions'\'' C through GCC 13.2.1 (MODERN_CC)' \
 	  'make test               test the C build tools and the format' \
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
@@ -57,6 +58,37 @@ $(EDITIONS): bootstrap lists
 
 $(addprefix compare-,$(EDITIONS)): compare-%: %
 	@grep -F ' out/$*/$*.gba' rom.sha1 | $(SHA1) -
+
+# The expanded build: both games in one ROM on The Lost Age's code, a hack
+# that matches no original. `make gs-en` builds The Lost Age's English sources
+# with GS_EXPANDED defined into out/gs-en/gs-en.gba, a 32 MB image; whatever
+# the hack changes is under that name (#if GS_EXPANDED in C and the linker
+# script, .ifdef GS_EXPANDED in assembly), so the twelve editions build as
+# they did and still check against rom.sha1.
+EXPANDED := $(addprefix gs-,$(LANGS))
+# The language Book 1 is generated for: the expanded edition asked for (gs-de
+# is German), English otherwise. games/book1 holds one language at a time.
+BOOK1_LANG := $(or $(patsubst gs-%,%,$(firstword $(filter gs-%,$(MAKECMDGOALS)))),en)
+export GS_LANG := $(BOOK1_LANG)
+.PHONY: $(EXPANDED)
+$(EXPANDED): gs-%: bootstrap lists book1
+	@$(MAKE) $(SERIAL) -f Makefile EDITION=tla-$* GS=1 rom
+
+# Book 1's maps: The Broken Seal's, converted to The Lost Age's format into
+# games/book1 (which git ignores), with its text, numbers and scene sources.
+# tools/gs-book1/scenes.txt lists the scenes brought over so far.
+BOOK1_MAPS := games/book1/src/map/maps.s
+.PHONY: book1
+book1: tools
+	python3 tools/gs-book1/convert_maps.py --all
+	python3 tools/gs-book1/convert_world.py
+	python3 tools/gs-book1/merge_text.py $(BOOK1_LANG)
+	python3 tools/gs-book1/merge_sprites.py
+	python3 tools/gs-book1/gen_music.py
+	python3 tools/gs-book1/gen_ids.py
+	python3 tools/gs-book1/gen_battle.py
+	python3 tools/gs-book1/port_scenes.py
+	@$(MAKE) -f Makefile $(BOOK1_MAPS)
 
 compare-tbs: $(addprefix compare-,$(TBS))
 compare-tla: $(addprefix compare-,$(TLA))
@@ -168,9 +200,12 @@ LANG  := $(word 2,$(subst -, ,$(EDITION)))
 # bytes (a multiple of 4), built into out/shift-n/ so out/<edition> is untouched.
 # make test-linking builds with LINKING=1, into out/linking/, as the shift test
 # builds into its own folder.
-BUILD := out/$(if $(SHIFT),shift-$(SHIFT)/)$(if $(LINKING),linking/)$(EDITION)
-ROM   := $(BUILD)/$(EDITION).gba
-ELF   := $(BUILD)/$(EDITION).elf
+# make gs-en builds The Lost Age's edition with GS=1, the expanded build, under
+# its own name and folder: out/gs-en/gs-en.gba.
+NAME  := $(if $(GS),gs-$(LANG),$(EDITION))
+BUILD := out/$(if $(SHIFT),shift-$(SHIFT)/)$(if $(LINKING),linking/)$(NAME)
+ROM   := $(BUILD)/$(NAME).gba
+ELF   := $(BUILD)/$(NAME).elf
 
 UPPER_tbs := TBS
 UPPER_tla := TLA
@@ -181,29 +216,35 @@ UPPER_es := ES
 UPPER_fr := FR
 UPPER_it := IT
 DEFINE := $(UPPER_$(GAME))_EDITION_$(UPPER_$(LANG))
+# The expanded build's name for the preprocessors and for the assembler.
+# GS_PLAYTEST=1 on the command line puts the playtest aids in (games/tla/include/book1/playtest.h).
+GS_DEFINE := $(if $(GS),-DGS_EXPANDED=1 $(if $(GS_PLAYTEST),-DGS_PLAYTEST=1))
+GS_DEFSYM := $(if $(GS),--defsym GS_EXPANDED=1)
 
 # The Game Pak's last address: objcopy fills the image to it with zeros.
 ROM_END_tbs := 0x08800000
 ROM_END_tla := 0x09000000
+# The expanded build fills the largest Game Pak, 32 MB.
+ROM_END := $(if $(GS),0x0a000000,$(ROM_END_$(GAME)))
 
 # Two include paths: the game's own, then games/common for the development
 # kit's code both games share (#include "sdk/flash.h"). A header names its
 # bank folder in its path, as pret's do (#include "field/actor.h").
-INCLUDES := -Igames/$(GAME)/include -Igames/common
+INCLUDES := -Igames/$(GAME)/include -Igames/common $(if $(GS),-Igames/book1/include)
 
 # Game C: alchemy-gcc's GCC of July 2000, one option set per game;
 # ⚓️'s overlays swap -O2 for -Os below, by file and place in the build.
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4
 CFLAGS_tla := -O2 -mthumb -nostdinc -fcall-used-r4 -mtune=gba
-CFLAGS := $(CFLAGS_$(GAME)) $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
+CFLAGS := $(CFLAGS_$(GAME)) $(INCLUDES) -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD)
 
 # The sound and flash libraries: pret's old_agbcc. ARM C: GCC 2.95.2.
 CPPFLAGS_ARM := -lang-c -nostdinc '-Acpu(arm)' '-Amachine(arm)' -D__CHAR_UNSIGNED__ -D__OPTIMIZE__ \
                 -D__ARM_ARCH_4T__ -D__APCS_32__ -D__ARMEL__ -Darm_elf -D__ELF__
 CPPFLAGS_AGBCC := $(CPPFLAGS_ARM) $(INCLUDES) -D__GNUC__=2 -D__GNUC_MINOR__=9 \
-                  -D__GNUC_PATCHLEVEL__=0 -D__THUMBEL__ -Dthumb -D__thumb__ -D$(DEFINE)=1 -I$(BUILD)
+                  -D__GNUC_PATCHLEVEL__=0 -D__THUMBEL__ -Dthumb -D__thumb__ -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD)
 CPPFLAGS_ARMCC := $(CPPFLAGS_ARM) $(INCLUDES) \
-                  -D__GNUC__=2 -D__GNUC_MINOR__=95 -D__GNUC_PATCHLEVEL__=2 -Darm -D__arm__ -D$(DEFINE)=1 -I$(BUILD)
+                  -D__GNUC__=2 -D__GNUC_MINOR__=95 -D__GNUC_PATCHLEVEL__=2 -Darm -D__arm__ -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD)
 SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c) games/tla/src/sdk/sound/player_work_copy.c
 FLASH_C := $(addprefix games/common/sdk/flash/,flash.c sst.c atmel.c program_flash_sector.c)
 ARM_C   := games/tbs/src/window/glyph_arm.c games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
@@ -211,7 +252,7 @@ ARM_C   := games/tbs/src/window/glyph_arm.c games/tbs/src/field/actor_update_arm
            games/tla/src/field/world_map_lines.c
 
 ASFLAGS := -mcpu=arm7tdmi -mthumb-interwork
-EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))
+EDITION_ASFLAGS := --defsym $(DEFINE)=1 $(GS_DEFSYM) -I$(BUILD) $(ASFLAGS) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))
 
 OVERLAY_STREAM := games/$(GAME)/src/system/overlay/overlays.list
 # The linker script: games/$(GAME)/ld_script.ld, run through the C
@@ -220,8 +261,11 @@ OVERLAY_STREAM := games/$(GAME)/src/system/overlay/overlays.list
 # overlay.ld tests; each image links the objects its script names, in order.
 # An overlay has no number here: that is its row in the resource directory.
 OVERLAY_LD := games/$(GAME)/src/system/overlay/overlay.ld
-OVERLAY_NAMES := $(shell sed -n 's/^\#\(el\)*if defined(OVERLAY_\([A-Za-z0-9]*\))$$/\2/p' $(OVERLAY_LD))
-LD_CPPFLAGS := -P -lang-asm -nostdinc -Igames/$(GAME)/include -D$(DEFINE)=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
+# The expanded build's own overlays, Book 1's, and their packed streams.
+BOOK1_OVERLAY_LD := games/book1/src/overlay.ld
+BOOK1_STREAM := games/book1/src/overlays
+OVERLAY_NAMES := $(shell sed -n 's/^\#\(el\)*if defined(OVERLAY_\([A-Za-z0-9]*\))$$/\2/p' $(OVERLAY_LD) $(if $(GS),$(BOOK1_OVERLAY_LD)))
+LD_CPPFLAGS := -P -lang-asm -nostdinc -Igames/$(GAME)/include -D$(DEFINE)=1 $(GS_DEFINE) $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
 LD_HEADERS := $(addprefix games/$(GAME)/include/,edition.h features.h fixes.h)
 LD_SCRIPT := $(BUILD)/ld/main.ld
 LDFLAGS := -T $(LD_SCRIPT)
@@ -233,12 +277,12 @@ OVERLAY_SCRIPT = -T $(BUILD)/ld/overlay_$*.ld
 # ROM and the modern objects together), so each writes a new file of its own.
 if_missing = $(if $(wildcard $(1)),,FORCE)
 $(BUILD)/ld/main.ld: $(BUILD)/ld/main.stamp ;
-$(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(call if_missing,$(BUILD)/ld/main.ld)
+$(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(if $(GS),games/book1/sound/songs.ld) $(call if_missing,$(BUILD)/ld/main.ld)
 	@mkdir -p $(@D)
 	new=$(@:.stamp=.ld).$$$$.new; $(CPP) $(LD_CPPFLAGS) $< $$new && { cmp -s $$new $(@:.stamp=.ld) && rm $$new || mv $$new $(@:.stamp=.ld); }
 	@touch $@
 $(BUILD)/ld/overlay_%.ld: $(BUILD)/ld/overlay_%.stamp ;
-$(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(LD_HEADERS) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld)
+$(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(if $(GS),$(BOOK1_OVERLAY_LD)) $(LD_HEADERS) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld)
 	@mkdir -p $(@D)
 	new=$(@:.stamp=.ld).$$$$.new; $(CPP) $(LD_CPPFLAGS) -DOVERLAY -DOVERLAY_$* $< $$new && { cmp -s $$new $(@:.stamp=.ld) && rm $$new || mv $$new $(@:.stamp=.ld); }
 	@touch $@
@@ -247,7 +291,7 @@ FORCE:
 # The objects each script names, first mention first, as make variables.
 object_list = grep -o '\*/games/[^"( ]*\.o' $(2) | sed 's|^\*/||; s|\.o$$||' | \
               awk -v name=$(1) '!seen[$$0]++ { list = list " \\\n\t$$(BUILD)/obj/" $$0 ".o" } END { print name " :=" list }'
-$(BUILD)/objects.mk: $(LD_SCRIPT) $(OVERLAY_NAMES:%=$(BUILD)/ld/overlay_%.ld)
+$(BUILD)/objects.mk: $(LD_SCRIPT) $(OVERLAY_NAMES:%=$(BUILD)/ld/overlay_%.ld) $(if $(GS),$(BOOK1_OVERLAY_LD)) $(if $(GS),games/book1/sound/songs.ld)
 	@{ echo '# Written by the Makefile from the linker script: do not edit.'; \
 	  $(call object_list,MAIN_OBJS,$(LD_SCRIPT)); \
 	  echo 'OVERLAYS := $(OVERLAY_NAMES)'; \
@@ -265,11 +309,16 @@ OBJS := $(sort $(MAIN_OBJS) $(OVERLAY_OBJS))
 ifeq ($(GAME),tla)
 $(filter-out $(MAIN_OBJS),$(OVERLAY_OBJS)): CFLAGS := $(subst -O2,-Os,$(CFLAGS))
 endif
+# Book 1's scenes are The Broken Seal's sources (tools/gs-book1/port_scenes.py):
+# they read The Lost Age's headers behind Book 1's own, and The Broken Seal's
+# for what neither has.
+BOOK1_INCLUDES := -Igames/tla/include/book1/compat -Igames/book1/include
+$(filter $(BUILD)/obj/games/book1/src/scene/% $(BUILD)/obj/games/tla/src/book1/scene/b1_title.o,$(OVERLAY_OBJS)): CFLAGS := $(subst -O2,-Os,$(CFLAGS_$(GAME))) $(BOOK1_INCLUDES) $(INCLUDES) -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD) -idirafter games/tbs/include -Wimplicit-function-declaration
 SRCS := $(foreach object,$(OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object)))
 
 # The overlays' packed streams go into the main image through one source,
 # so it is assembled once the overlays are linked against the main image.
-STREAM := $(BUILD)/obj/$(OVERLAY_STREAM).o
+STREAM := $(BUILD)/obj/$(OVERLAY_STREAM).o $(if $(GS),$(BUILD)/obj/$(BOOK1_STREAM).o)
 LINKED := $(filter-out $(STREAM),$(MAIN_OBJS))
 
 $(BUILD)/deps.mk: $(BUILD)/objects.mk $(SCANINC) $(SRCS)
@@ -285,13 +334,13 @@ rom: $(ROM)
 elf: $(ELF)
 
 $(ROM): $(ELF) $(GBAFIX)
-	$(OBJCOPY) -O binary --pad-to $(ROM_END_$(GAME)) $< $@
+	$(OBJCOPY) -O binary --pad-to $(ROM_END) $< $@
 	$(GBAFIX) $@ --silent
 
 # objects.mk is a prerequisite because it holds the link order: an object list
 # change that only moves objects must still relink.
 $(ELF): $(LINKED) $(STREAM) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
-	$(LD) -Map $(BUILD)/$(EDITION).map --no-warn-mismatch $(LDFLAGS) -o $@ $(LINKED) $(STREAM) $(LIBGCC)
+	$(LD) -Map $(BUILD)/$(NAME).map --no-warn-mismatch $(LDFLAGS) -o $@ $(LINKED) $(STREAM) $(LIBGCC)
 
 # The main image without its overlays: the addresses they link against.
 $(BUILD)/symbols.elf: $(LINKED) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
@@ -336,7 +385,9 @@ CHARMAP := $(if $(filter ja,$(LANG)),$(CHARMAP_$(GAME)))
 # ags-text rewrites a file only when its contents change, so a .po edit
 # recompiles only what it affects; the stamp records when it last ran.
 $(BUILD)/text/messages.inc $(BUILD)/text/msg_ids.h: $(BUILD)/text/stamp ;
-$(BUILD)/text/stamp: games/$(GAME)/text/$(LANG).po $(PO2AGS) $(CHARMAP)
+# The expanded build encodes both games' messages (tools/gs-book1/merge_text.py).
+TEXT_PO := $(if $(GS),games/book1/text/$(LANG).po,games/$(GAME)/text/$(LANG).po)
+$(BUILD)/text/stamp: $(TEXT_PO) $(PO2AGS) $(CHARMAP)
 	@mkdir -p $(@D)
 	$(PO2AGS) $< $(@D)/messages.inc $(if $(CHARMAP),--charmap $(CHARMAP))
 	$(PO2AGS) $< $(@D)/msg_ids.h --header $(if $(filter tbs,$(GAME)),--as-value)
@@ -403,8 +454,15 @@ endif
 
 $(BUILD)/obj/%.o: %.S
 	@mkdir -p $(@D)
-	$(CPP) -lang-asm -nostdinc -D$(DEFINE)=1 -I$(BUILD) $< $(@:.o=.i)
+	$(CPP) -lang-asm -nostdinc -D$(DEFINE)=1 $(GS_DEFINE) -I$(BUILD) $< $(@:.o=.i)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $(@:.o=.i)
+
+# Book 1's songs play through its own voices (tools/gs-book1/gen_music.py).
+$(BUILD)/obj/games/book1/sound/songs/%.o: games/book1/sound/songs/%.mid $(MID2AGS)
+	@mkdir -p $(@D)
+	$(MID2AGS) $< $(@:.o=.s)
+	sed -i.bak -e 's/SoundBgmVoices/Book1SoundBgmVoices/' -e 's/SoundSeVoices/Book1SoundSeVoices/' $(@:.o=.s)
+	$(AS) $(ASFLAGS) -o $@ $(@:.o=.s)
 
 $(BUILD)/obj/%.o: %.mid $(MID2AGS)
 	@mkdir -p $(@D)
@@ -543,7 +601,7 @@ $(LISTS): %.s: %.tsv tools/out/ags-list
 # beside the folders gives their order;
 # ags-maps writes maps.s from them.
 MAPS := games/tbs/src/map/maps.s games/tla/src/map/maps.s
-$(MAPS): %/maps.s: %/maps.tsv $$(wildcard $$*/*/header.tsv $$*/*/layers.tsv $$*/*/contents.tsv $$*/*/spots.tsv $$*/*/tilesets.tsv $$*/*/placed.tsv $$*/../graphics/tileset/*/packed.tsv) tools/out/ags-maps
+$(MAPS) $(BOOK1_MAPS): %/maps.s: %/maps.tsv $$(wildcard $$*/*/header.tsv $$*/*/layers.tsv $$*/*/contents.tsv $$*/*/spots.tsv $$*/*/tilesets.tsv $$*/*/placed.tsv $$*/../graphics/tileset/*/packed.tsv) tools/out/ags-maps
 	tools/out/ags-maps $* $@
 
 # --- Tools and tests -------------------------------------------------------

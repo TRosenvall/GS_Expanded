@@ -2,6 +2,14 @@
 
 #include "game/stubs.h"
 
+// Whether Battle's file list lets a file with no Djinni be chosen: the expanded build does, and
+// tells the player afterwards why it cannot enter (scene/clear.c).
+#if GS_EXPANDED
+#define GS_ANY_FILE_BATTLES 1
+#else
+#define GS_ANY_FILE_BATTLES 0
+#endif
+
 // What mnSaveFindFreeFile returns when all BUP_FILE_COUNT files are in use.
 #define SAVE_NO_FREE_FILE        999
 
@@ -339,6 +347,14 @@ Sint32 mnSaveCountFilesExcludingSent(Sint32 excludeSent)
     return count;
 }
 
+// Update takes a file only before the reunion. The expanded build's Code, in its place, shows a
+// file's code as well as taking one, and lists every file.
+#if GS_EXPANDED
+#define UPDATE_REFUSES_REUNITED 0
+#else
+#define UPDATE_REFUSES_REUNITED 1
+#endif
+
 // Loads the save file summaries for the File Screen and returns how many files there are: plus
 // SAVE_SCAN_ALL_CLEARED when every file is cleared (its send flag set), or SAVE_ERROR_NO_MEMORY
 // when the backup memory cannot be read. Sets the title's options from them: Battle when a file has
@@ -369,9 +385,15 @@ Sint32 mnSaveScanFileSummaries(void)
                 AnyFileCleared = 1;
                 sentCount++;
             }
+#if GS_EXPANDED
+            // The expanded build offers Battle with any file, and says why one cannot enter.
+            if (state->summary[i].level != 0)
+#else
             if (state->summary[i].djinnCount != 0)
+#endif
                 TitleBattleOptionEnabled = 1;
-            if (state->summary[i].level != 0 && state->summary[i].reunited == 0)
+            if (state->summary[i].level != 0
+                && (!UPDATE_REFUSES_REUNITED || state->summary[i].reunited == 0))
                 TitleUpdateOptionEnabled = 1;
         }
     }
@@ -1026,7 +1048,19 @@ void mnFileListDrawSummary(WINDOW *window, BUP_SUMMARY *summary)
         mnTextDrawStringInWindow((Uint8 *)StatusMenuLevelLetterString, (Sint32)window, 72, 0);
 #endif
         mnTextDrawNumberAtOffset(summary->level, 2, window, 80, y);
+#if GS_EXPANDED
+        // The class is named as the file's own book names it, whatever book is loaded: a message
+        // is found by the loaded book (mnMessageFind), so the book is the file's while it draws.
+        {
+            Sint32 loaded = MainRoutineStateWork.book;
+
+            MainRoutineStateWork.book = BUP_SUMMARY_BOOK(summary);
+            mnTextDrawMessageAsTiles(summary->classId + (Sint32)MsgClassName, window, 0, 16);
+            MainRoutineStateWork.book = loaded;
+        }
+#else
         mnTextDrawMessageAsTiles(summary->classId + (Sint32)MsgClassName, window, 0, 16);
+#endif
 #if (LANGUAGE == LANGUAGE_JAPANESE)
         y = 32;
         mnTextDrawNumberInWindow(summary->coins, 6, (Sint32)window, 24, y);
@@ -1060,6 +1094,193 @@ void mnFileListDrawSummary(WINDOW *window, BUP_SUMMARY *summary)
 
 // mnFileListSelectFile's result when no file can be chosen in its mode.
 #define SAVE_MENU_NO_FILE  -2
+
+#if GS_EXPANDED
+// Where a file's book badge starts in its row of the file list, in pixels, after the leader's
+// name; the area starts 2 pixels later than the game has it (the English FILE_LIST_AREA_X) to
+// leave a gap after the badge.
+#define FILE_LIST_BOOK_X 54
+#undef FILE_LIST_AREA_X
+#define FILE_LIST_AREA_X 74
+// A file's badge in the file list, by its book.
+static const Uint8 FileListBook1Badge[] = "B1";
+static const Uint8 FileListBook2Badge[] = "B2";
+// The book menu's two rows.
+static const Uint8 BookMenuBook1[] = "Book 1: The Broken Seal";
+static const Uint8 BookMenuBook2[] = "Book 2: The Lost Age";
+static const Uint8 BookMenuExpanded[] = "Golden Sun: Expanded";
+static const Uint8 *const BookMenuRows[]    = { BookMenuBook1, BookMenuBook2 };
+// Extras' four rows: Book 1's staff credits, The Lost Age's story crawl and then its staff
+// credits, the build's own page.
+static const Uint8 ExtrasCreditsBook1[] = "Credits: The Broken Seal";
+static const Uint8 ExtrasCreditsBook2[] = "Credits: The Lost Age";
+static const Uint8 ExtrasStoryBook2[]   = "Prologue: The Lost Age";
+static const Uint8 *const CreditsMenuRows[] = { ExtrasCreditsBook1, ExtrasStoryBook2,
+                                                ExtrasCreditsBook2, BookMenuExpanded };
+static const Uint8 CodeMenuShow[]  = "Show this file's code";
+static const Uint8 CodeMenuEnter[] = "Enter a code";
+static const Uint8 *const CodeMenuRows[] = { CodeMenuShow, CodeMenuEnter };
+
+// A menu of two to four rows of text under the file list's glow, the cursor starting on one.
+// Returns the row chosen, or -1 when cancelled.
+static Sint32 mnBookMenuChooseRow(const Uint8 *const *rows, Sint32 count, Sint32 selected)
+{
+    WINDOW *window;
+    Sint32  dirty = 1;
+    Sint32  result, row;
+
+    window = mnWindowCreate(4, 9 - count, 22, count * 2 + 1, WINDOW_FLAG_INSTANT);
+    for (row = 0; row < count; row++)
+        mnTextDrawString((Uint8 *)rows[row], (Sint32)window, 8, row * 16);
+    sySynch(1);
+    while (1)
+    {
+        if (dirty != 0)
+        {
+            dirty = 0;
+            mnWindowSpriteRedrawSavedRect(window);
+            for (row = 1; row < count; row++)
+                mnWindowDrawDividerLine(window, 0, row * 2, 21, row * 2);
+            mnFileListFillHighlight(window, 0, selected * 2, 20, 1);
+        }
+        sySynch(1);
+        if (PerWork.repeat & KEY_UP)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            selected = selected == 0 ? count - 1 : selected - 1;
+            dirty    = 1;
+        }
+        else if (PerWork.repeat & KEY_DOWN)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            selected = selected == count - 1 ? 0 : selected + 1;
+            dirty    = 1;
+        }
+        else if (PerWork.push & KEY_B)
+        {
+            sySoundPlayStub(SE_MENU_CANCEL);
+            result = -1;
+            break;
+        }
+        else if (PerWork.push & KEY_A)
+        {
+            sySoundPlayStub(SE_MENU_CONFIRM);
+            result = selected;
+            break;
+        }
+    }
+    mnWindowClose(window, 2);
+    sySynch(1);
+    return result;
+}
+
+// The expanded build's book menu. Asked of a new game it returns the book chosen (enum Book); for
+// Battle (BOOK_MENU_FOR_BATTLE) whose arena, the cursor starting on the loaded file's book; for
+// the File Screen's Credits (BOOK_MENU_FOR_CREDITS) BOOK_MENU_CREDITS plus the credits chosen
+// (Book 1's, Book 2's, the expanded build's own). -1 when cancelled.
+Sint32 mnBookMenuChoose(Sint32 mode)
+{
+    Sint32 row;
+
+    mnFileListStartPulse();
+    if (mode == BOOK_MENU_FOR_BATTLE)
+    {
+        row = mnBookMenuChooseRow(BookMenuRows, 2, MainRoutineStateWork.book == BOOK_1 ? 0 : 1);
+        if (row != -1)
+            row = row == 0 ? BOOK_1 : BOOK_2;
+        mnFileListStopPulse();
+        sySynch(1);
+        return row;
+    }
+    if (mode == BOOK_MENU_FOR_CODE)
+    {
+        row = mnBookMenuChooseRow(CodeMenuRows, 2, 0);
+    }
+    else if (mode == BOOK_MENU_FOR_CREDITS)
+    {
+        row = mnBookMenuChooseRow(CreditsMenuRows, 4, 0);
+        if (row != -1)
+            row += BOOK_MENU_CREDITS;
+    }
+    else
+    {
+        row = mnBookMenuChooseRow(BookMenuRows, 2, 0);
+        if (row != -1)
+            row = row == 0 ? BOOK_1 : BOOK_2;
+    }
+    mnFileListStopPulse();
+    sySynch(1);
+    return row;
+}
+#endif
+
+#if GS_EXPANDED
+// Shows a code: `count` characters, five rows of ten to a page, in two groups of five. A and Right
+// turn the page, Left turns back, and B, or A on the last page, closes it.
+void mnCodeViewRun(const Uint8 *text, Sint32 count)
+{
+    WINDOW *window;
+    Sint32  pages = (count + 49) / 50;
+    Sint32  page  = 0;
+    Sint32  drawn = -1;
+
+    window = mnWindowCreate(5, 3, 20, 12, WINDOW_FLAG_INSTANT);
+    sySynch(1);
+    for (;;)
+    {
+        if (drawn != page)
+        {
+            Uint8  line[16];
+            Sint32 row, column, length, index;
+
+            drawn = page;
+            mnWindowSpritePrepareForRedraw(window);
+            for (row = 0; row < 5; row++)
+            {
+                length = 0;
+                for (column = 0; column < 10; column++)
+                {
+                    index = page * 50 + row * 10 + column;
+                    if (column == 5)
+                        line[length++] = ' ';
+                    if (index < count)
+                        line[length++] = text[index];
+                }
+                line[length] = 0;
+                mnTextDrawString(line, (Sint32)window, 8, row * 16);
+            }
+            line[0] = '1' + page;
+            line[1] = '/';
+            line[2] = '0' + pages;
+            line[3] = 0;
+            mnTextDrawString(line, (Sint32)window, 116, 64);
+        }
+        sySynch(1);
+        if (PerWork.push & KEY_B)
+        {
+            sySoundPlayStub(SE_MENU_CANCEL);
+            break;
+        }
+        if (PerWork.push & (KEY_A | KEY_RIGHT))
+        {
+            if ((PerWork.push & KEY_A) && page == pages - 1)
+            {
+                sySoundPlayStub(SE_MENU_CONFIRM);
+                break;
+            }
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            page = (page + 1) % pages;
+        }
+        else if (PerWork.push & KEY_LEFT)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            page = (page + pages - 1) % pages;
+        }
+    }
+    mnWindowClose(window, 2);
+    sySynch(1);
+}
+#endif
 
 // The file list: lists the three files with each one's leader and area (or why it cannot be chosen)
 // and, for the file under the cursor, its summary, its party and its Djinn, with the file's own
@@ -1110,7 +1331,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     {
         for (i = 0; i < BUP_FILE_COUNT
                     && (save->summary[selectedFile].level == 0
-                        || save->summary[selectedFile].djinnCount == 0);
+                        || (!GS_ANY_FILE_BATTLES && save->summary[selectedFile].djinnCount == 0));
              i++)
         {
             selectedFile++;
@@ -1144,7 +1365,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     {
         for (i = 0; i < BUP_FILE_COUNT
                     && (save->summary[selectedFile].level == 0
-                        || save->summary[selectedFile].reunited != 0);
+                        || (UPDATE_REFUSES_REUNITED && save->summary[selectedFile].reunited != 0));
              i++)
         {
             selectedFile++;
@@ -1193,7 +1414,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
         {
             mnTextDrawMessage((Sint32)MsgSaveNotCleared, (Sint32)fileList, 10, i * 16);
         }
-        else if (menuMode == FILE_LIST_UPDATE && save->summary[i].reunited != 0)
+        else if (menuMode == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED && save->summary[i].reunited != 0)
         {
             mnTextDrawMessage((Sint32)MsgSavePostReunion, (Sint32)fileList, 10, i * 16);
         }
@@ -1201,10 +1422,35 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
         {
             y = i * 16;
             mnTextDrawString(summary->name, (Sint32)fileList, FILE_LIST_LEADER_X, y);
+#if GS_EXPANDED
+            // A file's area is named as its own book names it, whatever book is loaded: a
+            // message is found by the loaded book (mnMessageFind), which would give a Book 2
+            // file The Broken Seal's name of the same number while a Book 1 file is played, so
+            // the book is the file's while its row draws.
+            {
+                Sint32 loaded = MainRoutineStateWork.book;
+
+                MainRoutineStateWork.book = BUP_SUMMARY_BOOK(summary);
+                mnTextDrawMessage(save->summary[i].area + (Sint32)MsgDebugAreaName,
+                                  (Sint32)fileList,
+                                  FILE_LIST_AREA_X,
+                                  y);
+                MainRoutineStateWork.book = loaded;
+            }
+#else
             mnTextDrawMessage(save->summary[i].area + (Sint32)MsgDebugAreaName,
                               (Sint32)fileList,
                               FILE_LIST_AREA_X,
                               y);
+#endif
+#if GS_EXPANDED
+            // The file's book, between the leader's name and the area.
+            mnTextDrawString((Uint8 *)(BUP_SUMMARY_BOOK(summary) == BOOK_1 ? FileListBook1Badge
+                                                                           : FileListBook2Badge),
+                             (Sint32)fileList,
+                             FILE_LIST_BOOK_X,
+                             y);
+#endif
         }
     }
     modePicture = mnTitleCreate(menuMode, (WINDOW *)fileList, 72, -24);
@@ -1282,9 +1528,9 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
             } while (
                 save->summary[selectedFile].level == 0
                 || (menuMode == FILE_LIST_CONTINUE && save->summary[selectedFile].sendFlag != 0)
-                || (menuMode == FILE_LIST_BATTLE && save->summary[selectedFile].djinnCount == 0)
+                || (menuMode == FILE_LIST_BATTLE && !GS_ANY_FILE_BATTLES && save->summary[selectedFile].djinnCount == 0)
                 || (menuMode == FILE_LIST_CLEARED && save->summary[selectedFile].sendFlag == 0)
-                || (menuMode == FILE_LIST_UPDATE && save->summary[selectedFile].reunited != 0));
+                || (menuMode == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED && save->summary[selectedFile].reunited != 0));
         }
         else if (PerWork.repeat & KEY_DOWN)
         {
@@ -1298,9 +1544,9 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
             } while (
                 save->summary[selectedFile].level == 0
                 || (menuMode == FILE_LIST_CONTINUE && save->summary[selectedFile].sendFlag != 0)
-                || (menuMode == FILE_LIST_BATTLE && save->summary[selectedFile].djinnCount == 0)
+                || (menuMode == FILE_LIST_BATTLE && !GS_ANY_FILE_BATTLES && save->summary[selectedFile].djinnCount == 0)
                 || (menuMode == FILE_LIST_CLEARED && save->summary[selectedFile].sendFlag == 0)
-                || (menuMode == FILE_LIST_UPDATE && save->summary[selectedFile].reunited != 0));
+                || (menuMode == FILE_LIST_UPDATE && UPDATE_REFUSES_REUNITED && save->summary[selectedFile].reunited != 0));
         }
         else if (PerWork.push & KEY_B)
         {
@@ -1339,6 +1585,7 @@ done:
 #undef FILE_LIST_LEADER_X
 #undef FILE_LIST_AREA_X
 #undef SAVE_MENU_NO_FILE
+#undef FILE_LIST_BOOK_X
 #undef FILE_LIST_HIGHLIGHT_TILE
 #undef BUP_CHECKSUM_WORDS
 #undef FILE_LIST_GLOW_RED

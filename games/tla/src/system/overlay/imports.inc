@@ -498,3 +498,42 @@
 	stub sySoundPlay, sySoundPlayStub
 	stub sySoundWaitForBGMRestore, sySoundWaitForBGMRestoreStub
 	stub sySoundFlagTest, sySoundFlagTestStub
+.ifdef GS_EXPANDED
+@ The expanded build's imports.
+	stub mnBookMenuChoose, mnBookMenuChooseStub
+	stub mnCodeViewRun, mnCodeViewRunStub
+	stub gmBook1StartNewGame, gmBook1StartNewGameStub
+	stub gmBook1EndChildhood, gmBook1EndChildhoodStub
+@ Functions The Broken Seal's scenes call that none of The Lost Age's does.
+	stub mnPartyShowPairJoinedMessage, mnPartyShowPairJoinedMessageStub
+	stub fdPlayQueuedMusic, fdPlayQueuedMusicStub
+	stub fdActorRegisterSpriteMetadata, fdActorRegisterSpriteMetadataStub
+	stub fdActorWatchAndStartScript, fdActorWatchAndStartScriptStub
+	stub fdAssignViewFlags, fdAssignViewFlagsStub
+	stub fdScriptSpawnActorsAfterLast, fdScriptSpawnActorsAfterLastStub
+	stub mnArrowCreate, mnArrowCreateStub
+	stub mnArrowSetPos, mnArrowSetPosStub
+	stub mnArrowRelease, mnArrowReleaseStub
+	stub fdMessageSetVoiceFromActor, fdMessageSetVoiceFromActorStub
+	stub mnSaveCountFilesExcludingSent, mnSaveCountFilesExcludingSentStub
+	stub fdWeatherStartLightning, fdWeatherStartLightningStub
+	stub fdWeatherStopLightning, fdWeatherStopLightningStub
+	stub fdWeatherLastLightning, fdWeatherLastLightningStub
+	stub fdWeatherResumeLightning, fdWeatherResumeLightningStub
+	stub fdWeatherStartLightningFlash, fdWeatherStartLightningFlashStub
+@ The Broken Seal's rain (the prelude's fdWeatherStartRain).
+	stub scBook1WeatherStartRain, fdGroundParticlesStartStub
+@ Sol Sanctum: its sparkles, and the party's packs as Garet's is searched.
+	stub fdEffectInitSparkles, fdEffectInitSparklesStub
+	stub gmInventoryFind, gmInventoryFindStub
+	stub gmInventoryCount, gmInventoryCountStub
+@ Tret's tree: a window transition the scene moves itself.
+	stub fdScreenTransitionStartWindowHeld, fdScreenTransitionStartWindowHeldStub
+@ Colosso: the choice before a match, and the link's reset after the Battle Arena.
+	stub mnColossoMenuChoose, mnColossoMenuChooseStub
+	stub sySerialResetTransferState, syLinkBattleResetTransferState
+@ The ground mask (The Lost Age's fade overlay, which none of its own scenes starts).
+	stub fdEffectStartFadeOverlay, fdEffectStartFadeOverlayStub
+@ Lamakan Desert: its shimmer ends.
+	stub fdLineScrollStop, fdLineScrollStopStub
+.endif

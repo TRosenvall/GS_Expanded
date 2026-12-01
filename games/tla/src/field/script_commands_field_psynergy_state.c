@@ -4,6 +4,11 @@
 
 #include "battle/battle_system.h"
 #include "text/msg_ids.h"
+#if GS_EXPANDED
+#    include "field/arc_effect.h"
+// offsetof(LINKED_EFFECT_STATE, vramBlock) (scene/scene.h)
+#    define BOOK1_RING_TILE_SLOT_OFFSET 1984
+#endif
 
 // How long fdPsynergyEnd waits at most for the World Map's palette fade.
 #define END_FADE_WAIT_TICKS 90
@@ -124,6 +129,15 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
     event->blazeLongSpray    = 0;
     event->psynergyHitObject = -1;
     fdBattleEffectStartArcEffect();
+#if GS_EXPANDED
+    // The Broken Seal's scenes draw their golden rings from the spark tiles its
+    // fdPsynergyLoadResources loads (its FIELD_EFFECT_STATE.tileSlot). Here the swelling arcs own
+    // those tiles, so a Book 1 file's state names their VRAM cache entry where its scenes read it
+    // (LINKED_EFFECT_STATE.vramBlock, bytes this state leaves unnamed).
+    if (MainRoutineStateWork.book == BOOK_1)
+        *(Uint16 *)((Uint8 *)state + BOOK1_RING_TILE_SLOT_OFFSET) =
+            ((ARC_EFFECT_STATE *)RamHeapSlots->arcEffect)->resource;
+#endif
     sySetEvent(fdBattleEffectUpdateAllEffectSlots, EVENT_PASS_TICK);
 }
 

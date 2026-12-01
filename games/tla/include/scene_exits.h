@@ -33,6 +33,12 @@ enum
     // Unused: nothing sends the party here. The Golden Sun logo with "To Be Continued" under it,
     // held up to a minute, then TITLE_PROLOGUE.
     TITLE_TO_BE_CONTINUED = 10,
+    // The expanded build's: the staff credits chosen from the New Game menu, all six pages one
+    // after another, then the File Screen.
+    TITLE_VIEW_CREDITS    = 11,
+    // The expanded build's: the story crawl chosen from the File Screen's Extras, then the File
+    // Screen.
+    TITLE_VIEW_STORY_CRAWL = 12,
 };
 
 // SceneIdClear's entrances.
@@ -42,6 +48,9 @@ enum
     CLEAR_FROM_TITLE    = 1,
     // From the end of the epilogue, which offers to save the cleared game.
     CLEAR_FROM_EPILOGUE = 2,
+    // The expanded build: from Book 1's "To Be Continued", or a file saved at Book 1's end: Book
+    // 1's data is transferred and Book 2 begins.
+    CLEAR_BOOK1_HANDOFF = 3,
 };
 
 // SceneIdWorldMap's entrances.

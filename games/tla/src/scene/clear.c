@@ -25,6 +25,9 @@
 #include "field/field_mode.h"
 #include "graphics/text_font.h"
 #include "shop/shop.h"
+#if GS_EXPANDED
+#include "book1/scene_ids.h"
+#endif
 
 // The two secret button codes: unlocked, held and progress of each.
 extern Sint16 ClearCodeUnlocked;
@@ -45,6 +48,20 @@ extern Uint16 ClearExtraButtonCode[];
 Sint32        scClearReceiveByLink(void);
 
 Sint32        scClearEnterPassword(void);
+#if GS_EXPANDED
+// The expanded build's Code, in Update's place: a file's Golden Sun password is kept in its save
+// when its data arrives (Book 1 finished, or a password entered) and shown on request.
+Sint32        scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out);
+static void   scCodeStore(const Uint8 *data, Sint32 level);
+static Sint32 scCodeStored(Uint8 *data);
+static void   scCodeShow(Uint8 *data, Sint32 level);
+// Room for the largest password's 175 bytes (PASSWORD_GOLD_BYTES), checksum included.
+#define PASSWORD_GOLD_BYTES_FOR_CODE 180
+// The entered password's bytes, decoded; defined with the password screen below.
+extern Uint8  ClearDecodedPassword[];
+// The level of the password scClearEnterPassword last took (enum PASSWORD_LEVEL).
+Sint32        ClearEnteredPasswordLevel BSS_DATA;
+#endif
 
 extern Sint8  ClearCursorBob[];
 void          scClearApplyImportedData(Sint32 mode, Uint8 *data);
@@ -284,6 +301,75 @@ Sint32 scInit(void)
     FieldStateWork->transition = started;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
+#if GS_EXPANDED
+    // After Book 1's ending (The Broken Seal's FILE_SCREEN_FROM_TITLE): the finished book may be
+    // saved, and CLEAR_BOOK1_HANDOFF follows at once. The Broken Seal's epilogue with Jenna and
+    // Kraden on the World Map and its "To Be Continued" are left out: Book 2 opens with them. The
+    // file saved here is still a Book 1 file, and continuing it goes straight to the hand-off.
+    if (MainRoutineStateWork.entrance == CLEAR_FROM_EPILOGUE
+        && MainRoutineStateWork.book == BOOK_1)
+    {
+        do
+        {
+            // "Save your adventure?"
+            mnFieldMessageShow((Sint32)MsgSaveYourAdventure,
+                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
+            i = fdYesNoAsk(1);
+            mnMessageCloseFinishedWindows();
+            if (i != YES)
+                break;
+            // "Continue from this data to begin The Lost Age."
+            mnFieldMessageShow((Sint32)MsgGsBook1SaveLeadsToBook2, FIELD_MESSAGE_ZOOM);
+            // Where the file continues from, saved or restarted: this scene's hand-off.
+            MainRoutineStateWork.entrance        = CLEAR_BOOK1_HANDOFF;
+            MainRoutineStateWork.restartScene    = MainRoutineStateWork.next;
+            MainRoutineStateWork.restartEntrance = CLEAR_BOOK1_HANDOFF;
+            i                                    = mnSaveToChosenFile();
+        } while (i == -1);
+        fdScriptWait(60);
+        MainRoutineStateWork.entrance = CLEAR_BOOK1_HANDOFF;
+    }
+    // Book 1 becomes Book 2. The game's state, a save image as it stands, is put where a link
+    // transfer leaves The Broken Seal's; a new game of The Lost Age is started; and the image is
+    // applied as data sent by cable (gmDataTransferApply): Isaac's party with its levels, items
+    // and Djinn, the coins, the six story flags and the options wait for the reunion. The play
+    // time runs on and the file's slot is kept. The Lost Age's intro follows and then Jenna's
+    // prologue; its story crawl, which retells the book just played, is left to the File Screen's
+    // Extras.
+    if (MainRoutineStateWork.entrance == CLEAR_BOOK1_HANDOFF
+        && MainRoutineStateWork.book == BOOK_1)
+    {
+        Uint8 *image    = BupBuffer;
+        Uint32 playTime = PlayTimeTicks;
+        Sint32 slot     = BupSlot;
+        Uint8  code[PASSWORD_GOLD_BYTES_FOR_CODE];
+
+        // The finished book's Gold password, kept in the Book 2 file for Code to show.
+        scClearPackPasswordData(0, PASSWORD_LEVEL_GOLD, code);
+        fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
+        COPY_SAVE_IMAGE(TRANSFERRED_SAVE, image);
+        gmMainRoutineStateInitDefaults();
+        MainRoutineStateWork.playTime = playTime;
+        BupSlot                       = slot;
+        Call3((void (*)())gmDataTransferApply, (Sint32)TRANSFERRED_SAVE, 0, 0);
+        scCodeStore(code, PASSWORD_LEVEL_GOLD);
+        // Felix's party keeps the names Book 1 began with: all eight were named there.
+        {
+            UNIT *before = (UNIT *)(TRANSFERRED_SAVE + BUP_IMAGE_UNITS);
+            Sint32 member, letter;
+
+            for (member = FELIX; member <= PIERS; member++)
+            {
+                if (before[member].name[0] == 0)
+                    continue;
+                for (letter = 0; letter < UNIT_NAME_SIZE; letter++)
+                    CharacterUnits[member].name[letter] = before[member].name[letter];
+            }
+        }
+        fdScriptSetDestination(SCENE_TITLE, TITLE_PROLOGUE);
+        goto finish;
+    }
+#endif
     // After the epilogue: the cleared game may be saved, then the title.
     if (MainRoutineStateWork.entrance == CLEAR_FROM_EPILOGUE)
     {
@@ -334,15 +420,85 @@ top:
         sySynch(1);
         started = TRUE;
     }
+#if GS_EXPANDED
+    // The expanded build shows the row of icons with no files too, for its Credits.
+    if (result >= 0)
+        result = mnFileListSelectAction();
+    else
+        result = 0;
+    if (result == SAVE_ACTION_CREDITS)
+    {
+        result = mnBookMenuChoose(BOOK_MENU_FOR_CREDITS);
+        if (result == BOOK_MENU_CREDITS_BOOK_1)
+        {
+            // The Broken Seal's staff credits, played by Book 1's Title scene.
+            gmMainRoutineStateInitDefaults();
+            fdScriptSetDestination(SCENE_B1_TITLE, B1_TITLE_CREDITS_VIEWED);
+            goto finish;
+        }
+        if (result == BOOK_MENU_CREDITS_BOOK_2)
+        {
+            gmMainRoutineStateInitDefaults();
+            fdScriptSetDestination(SCENE_TITLE, TITLE_VIEW_CREDITS);
+            goto finish;
+        }
+        if (result == BOOK_MENU_CREDITS_STORY)
+        {
+            // The Lost Age's story crawl, which a new game of Book 2 opens with.
+            gmMainRoutineStateInitDefaults();
+            fdScriptSetDestination(SCENE_TITLE, TITLE_VIEW_STORY_CRAWL);
+            goto finish;
+        }
+        if (result == BOOK_MENU_CREDITS_EXPANDED)
+            mnFieldMessageShow((Sint32)MsgGsExpandedCredits, FIELD_MESSAGE_ZOOM);
+        goto top;
+    }
+#else
     if (result > 0)
         result = mnFileListSelectAction();
     else
         result = 0;
+#endif
     if (result == SAVE_ACTION_NEW_GAME)
     {
         // Felix is named, and with either code Jenna, Sheba and Piers too.
         gmMainRoutineStateInitDefaults();
         mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+#if GS_EXPANDED
+        // The expanded build asks the book first.
+        result = mnBookMenuChoose(BOOK_MENU_FOR_NEW_GAME);
+        if (result == -1)
+            goto top;
+        MainRoutineStateWork.book = result;
+        if (result == BOOK_1)
+        {
+            // The Broken Seal starts with Isaac alone, a child with no coins. It takes no data
+            // from another game: it is that game. Both books' leaders are named here, Isaac and
+            // then Felix, and with either button code all eight in order; Book 2 does not ask
+            // again when the book is handed on.
+            gmBook1StartNewGame();
+            i = ISAAC;
+            for (;;)
+            {
+                Bool all;
+
+                sySynch(6);
+                result = mnNameEntryEditMemberName(i);
+                all    = ClearCodeUnlocked != 0 || ClearExtraCodeUnlocked != 0;
+                if (result == -1)
+                {
+                    if (i == ISAAC)
+                        goto top;
+                    i = (all || i != FELIX) ? i - 1 : ISAAC;
+                    continue;
+                }
+                if (i == PIERS || (!all && i == FELIX))
+                    break;
+                i = (all || i != ISAAC) ? i + 1 : FELIX;
+            }
+            goto leave;
+        }
+#endif
         i     = FELIX;
         limit = FELIX + 1;
         for (;;)
@@ -412,6 +568,9 @@ top:
                     RESTORE_SAVE_IMAGE()
 #endif
                     Call3((void (*)())gmDataTransferApply, (Sint32)TRANSFERRED_SAVE, 1, 0);
+#if GS_EXPANDED
+                    scCodeStore(ClearDecodedPassword, ClearEnteredPasswordLevel);
+#endif
                 }
                 break;
             }
@@ -436,7 +595,13 @@ top:
                 i--;
                 continue;
             }
+#if GS_EXPANDED
+            // The expanded build names all of Isaac's party with either button code, as a Book 1
+            // start names all eight.
+            if (ClearCodeUnlocked != 0 || ClearExtraCodeUnlocked != 0)
+#else
             if (ClearExtraCodeUnlocked != 0)
+#endif
             {
                 limit = MIA + 1;
             }
@@ -495,6 +660,66 @@ top:
                 goto save;
         }
     leave:
+#if GS_EXPANDED
+        if (MainRoutineStateWork.book == BOOK_1)
+        {
+            // The Broken Seal's start (its File Screen): the prologue, in which Isaac and Garet
+            // are children, from Isaac's bedroom.
+            // A test start patched into the ROM (Book1TestStart, book1/scene_ids.h): the party as
+            // it leaves the prologue, with no random battles, at any scene.
+            if (Book1TestStart[0] != BOOK1_TEST_START_NONE)
+            {
+                gmBook1EndChildhood();
+                gmPartyAddMember(GARET);
+                // Strong enough to win the battles a test walks into.
+                gmUnitLevelUpToStub(ISAAC, 40);
+                gmUnitLevelUpToStub(GARET, 40);
+                // Coins, Game Tickets and Lucky Medals for the games a test may play.
+                gmPartyAdjustCoinsStub(20000);
+                {
+                    Sint32 i;
+
+                    for (i = 0; i < 4; i++)
+                    {
+                        gmInventoryAddItemStub(GARET, ITEM_GAME_TICKET);
+                        gmInventoryAddItemStub(GARET, ITEM_LUCKY_MEDAL);
+                    }
+                }
+                // Two story flags to set first (0 for none).
+                if (Book1TestStart[2] != 0)
+                    syGameFlagSet(Book1TestStart[2]);
+                if (Book1TestStart[3] != 0)
+                    syGameFlagSet(Book1TestStart[3]);
+                // The entrance's top bit leaves random battles on.
+                if (!(Book1TestStart[1] & 0x8000))
+                    syGameFlagSet(FLAG_NO_ENCOUNTERS);
+                // The end of the childhood keeps the music through the next arrival (the
+                // interlude's); a test start wants the scene's own.
+                syGameFlagClear(FLAG_KEEP_MUSIC_ONCE);
+                fdScriptSetDestination(Book1TestStart[0], Book1TestStart[1] & 0x7fff);
+                // A place of the test's own: the scene takes it for the party's kept place, so
+                // its arrival scripts do not play.
+                if (Book1TestStart[4] != 0 || Book1TestStart[5] != 0)
+                {
+                    MainRoutineStateWork.x       = toFIXED(Book1TestStart[4]);
+                    MainRoutineStateWork.y       = 0;
+                    MainRoutineStateWork.z       = toFIXED(Book1TestStart[5]);
+                    MainRoutineStateWork.layer   = 0;
+                    fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
+                    // What a fresh arrival resets and a kept place does not (fdModeRun).
+                    MainRoutineStateWork.hazardLimit  = 16; // HAZARD_LIMIT_DEFAULT
+                    MainRoutineStateWork.hazardMode   = HAZARD_COUNT_ON_METATILES;
+                    MainRoutineStateWork.hazardDamage = 1;
+                    MainRoutineStateWork.haltedActor  = -1;
+                    MainRoutineStateWork.cloaked      = 0;
+                }
+                goto finish;
+            }
+            B1_DEBUG_START_SETUP;
+            fdScriptSetDestination(B1_DEBUG_START_SCENE, B1_DEBUG_START_ENTRANCE);
+            goto finish;
+        }
+#endif
         fdScriptSetDestination(SCENE_TITLE, TITLE_STORY_CRAWL);
         goto finish;
     }
@@ -565,6 +790,104 @@ top:
         result = mnSaveChooseAndLoadFile(FILE_LIST_BATTLE);
         if (result == -1)
             goto top;
+#if GS_EXPANDED
+        // The expanded build lets any file be chosen, then asks whose arena: Book 1's Battle
+        // Arena or Book 2's lobby. A file with no Djinni is refused, as both games keep such a
+        // file out of Battle; here it is told why.
+        result = mnBookMenuChoose(BOOK_MENU_FOR_BATTLE);
+        if (result == -1)
+            goto top;
+        if (result == BOOK_2 && MainRoutineStateWork.book == BOOK_1)
+        {
+            // A Book 1 file has no Book 2 party yet.
+            mnFieldMessageShow((Sint32)MsgGsArenaNeedsBook2File, FIELD_MESSAGE_ZOOM);
+            goto top;
+        }
+        if (result == BOOK_1 && MainRoutineStateWork.book == BOOK_2)
+        {
+            // A Book 2 file in Book 1's arena fights with Isaac's party as the file holds it: the
+            // one carried over from Book 1, or The Lost Age's default one. The file's flags are
+            // Book 2's, which Book 1's arena would read by The Broken Seal's numbers, so the
+            // state in memory is made a Book 1 one for the visit: every flag cleared, the party
+            // Isaac, Garet, Ivan and Mia, their Djinn flagged as found, their classes worked out
+            // by Book 1's tables, and every monster of Book 1's open to fight, since the file
+            // keeps no record of the ones beaten there. The arena saves only its tallies, which
+            // the two books' arenas share, so nothing of this reaches the file.
+            Sint32 member, element, djinni, held = 0;
+
+            for (member = ISAAC; member <= MIA; member++)
+            {
+                for (element = 0; element < ELEMENT_COUNT; element++)
+                    held += CharacterUnits[member].djinnHeldCounts[element];
+            }
+            if (held == 0)
+            {
+                mnFieldMessageShow((Sint32)MsgGsArenaNeedsDjinni, FIELD_MESSAGE_ZOOM);
+                goto top;
+            }
+            if (fdScriptGetFlag(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT))
+                gmInventorySnapshotRestore();
+            for (i = 0; i < 0x1000; i++)
+                fdScriptClearFlag(i);
+            MainRoutineStateWork.book = BOOK_1;
+            for (member = ISAAC; member <= PIERS; member++)
+                gmPartyRemoveMember(member);
+            for (member = ISAAC; member <= MIA; member++)
+            {
+                gmPartyAddMember(member);
+                for (element = 0; element < ELEMENT_COUNT; element++)
+                {
+                    for (djinni = 0; djinni < DJINN_PER_ELEMENT; djinni++)
+                    {
+                        if (CharacterUnits[member].djinnHeld[element] & (1 << djinni))
+                            fdScriptSetFlag(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinni));
+                    }
+                }
+                gmUnitCalculate(member);
+            }
+            fdScriptSetFlag(FLAG_MONSTER_BATTLE_ANY_ENEMY);
+        }
+        else
+        {
+            for (i = FLAG_DJINN_FIRST; i <= FLAG_DJINNI(DJINNI_WIND19); i++)
+            {
+                if (fdScriptGetFlag(i))
+                    break;
+            }
+            if (i > FLAG_DJINNI(DJINNI_WIND19))
+            {
+                mnFieldMessageShow((Sint32)MsgGsArenaNeedsDjinni, FIELD_MESSAGE_ZOOM);
+                goto top;
+            }
+        }
+        if (result == BOOK_1)
+        {
+            // The Broken Seal's start of Battle (its File Screen): a file saved while Colosso
+            // held the party's equipment gets it back, and its party is Isaac, Garet, Ivan and
+            // Mia in order.
+            MainRoutineStateWork.leaderActorId = ISAAC;
+            if (fdScriptGetFlag(BOOK1_FLAG_COLOSSO_HOLDS_EQUIPMENT))
+            {
+                gmInventorySnapshotRestore();
+                gmPartyRemoveMember(ISAAC);
+                gmPartyRemoveMember(GARET);
+                gmPartyRemoveMember(IVAN);
+                gmPartyRemoveMember(MIA);
+                gmPartyAddMember(ISAAC);
+                gmPartyAddMember(GARET);
+                gmPartyAddMember(IVAN);
+                gmPartyAddMember(MIA);
+            }
+            mnWindowColorApply(MainRoutineStateWork.windowHue,
+                               MainRoutineStateWork.windowBrightness);
+            fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
+            fdScriptClearFlag(FLAG_MENU_OPEN);
+            fdScriptSetFlag(BOOK1_FLAG_IN_BATTLE_ARENA);
+            SleepDisabled = 1;
+            fdScriptSetDestination((Sint32)&SceneIdB1BattleArena, 1);
+            goto finish;
+        }
+#endif
         {
             MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
@@ -587,6 +910,48 @@ link:
     if (result == -1)
         goto top;
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+#if GS_EXPANDED
+    // The expanded build's Code. A Book 1 file gives its password once the book is finished (the
+    // file that continues at the hand-off), of any level, packed from the file as it stands. A
+    // Book 2 file shows the password kept when its data arrived, or takes one as Update does,
+    // until the reunion.
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        Uint8 code[PASSWORD_GOLD_BYTES_FOR_CODE];
+
+        if (MainRoutineStateWork.entrance != CLEAR_BOOK1_HANDOFF
+            || MainRoutineStateWork.next != SCENE_CLEAR)
+        {
+            mnFieldMessageShow((Sint32)MsgGsCodeFinishBook1, FIELD_MESSAGE_ZOOM);
+            goto top;
+        }
+        result = mnIconMenuChooseSendOption(SEND_OPTION_PASSWORD_LEVEL);
+        if (result == -1)
+            goto link;
+        scClearPackPasswordData(0, result, code);
+        scCodeShow(code, result);
+        goto top;
+    }
+    result = mnBookMenuChoose(BOOK_MENU_FOR_CODE);
+    if (result == -1)
+        goto link;
+    if (result == 0)
+    {
+        Uint8 code[PASSWORD_GOLD_BYTES_FOR_CODE];
+
+        result = scCodeStored(code);
+        if (result == -1)
+            mnFieldMessageShow((Sint32)MsgGsCodeNone, FIELD_MESSAGE_ZOOM);
+        else
+            scCodeShow(code, result);
+        goto top;
+    }
+    if (fdScriptGetFlag(FLAG_REUNION))
+    {
+        mnFieldMessageShow((Sint32)MsgGsCodeAfterReunion, FIELD_MESSAGE_ZOOM);
+        goto top;
+    }
+#endif
     for (;;)
     {
         // The menu reads only its mode's lowest bit: the transfer method.
@@ -621,6 +986,9 @@ link:
                 continue;
             }
             Call3((void (*)())gmDataTransferApply, (Sint32)TRANSFERRED_SAVE, 1, 1);
+#if GS_EXPANDED
+            scCodeStore(ClearDecodedPassword, ClearEnteredPasswordLevel);
+#endif
         }
         break;
     }
@@ -641,7 +1009,13 @@ link:
                 i--;
                 continue;
             }
+#if GS_EXPANDED
+            // The expanded build names all of Isaac's party with either button code, as a Book 1
+            // start names all eight.
+            if (ClearCodeUnlocked != 0 || ClearExtraCodeUnlocked != 0)
+#else
             if (ClearExtraCodeUnlocked != 0)
+#endif
             {
                 limit = MIA + 1;
             }
@@ -1151,6 +1525,9 @@ Sint32 scClearEnterPassword(void)
     mode                             = mnIconMenuChooseSendOption(SEND_OPTION_PASSWORD_LEVEL);
     if (mode == -1)
         return -1;
+#if GS_EXPANDED
+    ClearEnteredPasswordLevel = mode;
+#endif
     sySoundPlay(MUS_PASSWORD_ENTRY);
     cursor        = 0;
     column        = 0;
@@ -2223,3 +2600,118 @@ LATE_DATA Uint16 ClearPasswordStackItems[] = {
     ITEM_CRYSTAL_POWDER,
 };
 // clang-format on
+
+#if GS_EXPANDED
+// A password's bytes by level, before its checksum.
+static const Uint8 CodeBytes[] = {
+    PASSWORD_GOLD_BYTES - PASSWORD_CRC_BYTES,
+    PASSWORD_SILVER_BYTES - PASSWORD_CRC_BYTES,
+    PASSWORD_BRONZE_BYTES - PASSWORD_CRC_BYTES,
+};
+// Where the save keeps a password: bytes of MainRoutineStateWork no code names, the first run
+// and then the second, whose last byte is the level plus one (0: none kept).
+#define CODE_FIRST_RUN  sizeof(MainRoutineStateWork.unusedAfterWheelsPrizes)
+#define CODE_LEVEL_BYTE (sizeof(MainRoutineStateWork.unusedAfterTransferredCoins) - 1)
+
+// Keeps a password's bytes of the given level in the game's state, which the save holds.
+static void scCodeStore(const Uint8 *data, Sint32 level)
+{
+    MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;
+    Sint32              i;
+
+    for (i = 0; i < CodeBytes[level]; i++)
+    {
+        if (i < (Sint32)CODE_FIRST_RUN)
+            state->unusedAfterWheelsPrizes[i] = data[i];
+        else
+            state->unusedAfterTransferredCoins[i - CODE_FIRST_RUN] = data[i];
+    }
+    state->unusedAfterTransferredCoins[CODE_LEVEL_BYTE] = level + 1;
+}
+
+// Reads the kept password into data. Returns its level, or -1 when the file keeps none.
+static Sint32 scCodeStored(Uint8 *data)
+{
+    MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;
+    Sint32              level = state->unusedAfterTransferredCoins[CODE_LEVEL_BYTE] - 1;
+    Sint32              i;
+
+    if (level < PASSWORD_LEVEL_GOLD || level > PASSWORD_LEVEL_BRONZE)
+        return -1;
+    for (i = 0; i < CodeBytes[level]; i++)
+    {
+        if (i < (Sint32)CODE_FIRST_RUN)
+            data[i] = state->unusedAfterWheelsPrizes[i];
+        else
+            data[i] = state->unusedAfterTransferredCoins[i - CODE_FIRST_RUN];
+    }
+    return level;
+}
+
+// Turns a password's bytes, its checksum included, into symbols as The Broken Seal's File Screen
+// does (its scFileScreenEncodePassword): the bytes are masked with the last one, taken six bits
+// at a time, every ninth symbol followed by the sum of its row, and each symbol offset by its
+// place. Returns the symbol count.
+static Sint32 scCodeEncode(Uint8 *data, Sint32 size, Uint8 *out)
+{
+    Sint32 xorKey       = data[size - 1];
+    Sint32 symbolCount  = 0;
+    Sint32 inputBit     = 0;
+    Sint32 inputIndex   = 0;
+    Sint32 groupSum     = 0;
+    Sint32 groupSymbols = 0;
+    Sint32 i, j, symbol, srcBit;
+
+    for (i = 0; i != size - 1; i++)
+        data[i] ^= xorKey;
+    do
+    {
+        symbol = 0;
+        for (j = 0; j != 6; j++)
+        {
+            srcBit = (data[inputIndex] >> (7 - inputBit)) & 1;
+            inputBit++;
+            if (inputBit == 8)
+            {
+                inputBit = 0;
+                inputIndex++;
+            }
+            symbol |= srcBit << (5 - j);
+            if (inputIndex == size)
+                break;
+        }
+        groupSymbols++;
+        out[symbolCount++]  = symbol;
+        groupSum           += symbol;
+        if (groupSymbols == PASSWORD_SYMBOLS_PER_ROW - 1)
+        {
+            out[symbolCount++] = groupSum & PASSWORD_SYMBOL_MASK;
+            groupSum           = 0;
+            groupSymbols       = 0;
+        }
+    } while (inputIndex != size);
+    for (i = 0; i != symbolCount; i++)
+        out[i] = (out[i] + i) & PASSWORD_SYMBOL_MASK;
+    return symbolCount;
+}
+
+// Shows a password of the given level: its checksum is added to data, which has room for it, the
+// whole is turned into symbols and those into the letters the entry screen draws.
+static void scCodeShow(Uint8 *data, Sint32 level)
+{
+    Sint32 size = CodeBytes[level];
+    Sint32 count, i;
+    Uint16 crc, glyph[4];
+
+    crc            = scClearCalculatePasswordCrc16(size, data);
+    data[size]     = crc >> 8;
+    data[size + 1] = crc;
+    count          = scCodeEncode(data, size + PASSWORD_CRC_BYTES, ClearPasswordText);
+    for (i = 0; i < count; i++)
+    {
+        scClearGetPasswordCharacter(ClearPasswordText[i], glyph);
+        ClearPasswordText[i] = glyph[0];
+    }
+    mnCodeViewRun(ClearPasswordText, count);
+}
+#endif

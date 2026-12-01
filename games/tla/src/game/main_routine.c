@@ -174,7 +174,13 @@ void gmReturnFromMode(Sint32 result)
 // flags kept while inside it.
 Sint32 gmGetArea(Sint32 sceneId)
 {
+#if GS_EXPANDED
+    // Book 1's areas are numbered after The Lost Age's and go past 127, which the row's signed
+    // byte cannot hold: read here as the unsigned number it is.
+    return (Uint8)ScenesWork[sceneId].area;
+#else
     return ScenesWork[sceneId].area;
+#endif
 }
 
 // Returns the scene's attributes, the last halfword of its ScenesWork row, which The Broken Seal
@@ -279,7 +285,12 @@ void gmMainRoutineRun(Sint32 start)
         syVRAMCacheReset();
         // The battle and the three minigames return a result, not an exit: the return scene is
         // chosen from the main routine's state, and no overlay is loaded.
+#if GS_EXPANDED
+        // Book 1's scenes go on past these numbers (tools/gs-book1/gen_ids.py steps over them).
+        if (MainRoutineStateWork.next >= MODE_SUPER_DICE && MainRoutineStateWork.next <= MODE_BATTLE)
+#else
         if (MainRoutineStateWork.next >= MODE_SUPER_DICE)
+#endif
         {
             switch (MainRoutineStateWork.next)
             {
@@ -338,7 +349,11 @@ void gmLoadOverlay(Sint32 unused)
 // area's visited flag.
 void gmArrive(Sint32 unused, Sint32 keep)
 {
+#if GS_EXPANDED
+    Sint32 area = (Uint8)MAP_HEADER_AT(MainRoutineStateWork.next)->area;
+#else
     Sint32 area = MAP_HEADER_AT(MainRoutineStateWork.next)->area;
+#endif
     Sint32 flag;
 
     if (keep == 0)

@@ -3,7 +3,13 @@
 #include "field_internal.h"
 
 // The sprite table's rows, one for each sprite id up to the last status sprite.
+#if GS_EXPANDED
+// The expanded build's bank goes on with Book 1's sprites (tools/gs-book1/merge_sprites.py).
+#include "b1_sprite_rows.h"
+#define SPRITE_COUNT BOOK1_SPRITE_BANK_ROWS
+#else
 #define SPRITE_COUNT (SPRITE_STATUS_GRIM_REAPER_7 + 1)
+#endif
 
 // Returns the animation metadata of the sprite id in id's low twelve bits; an id past the last
 // sprite reads the first's.

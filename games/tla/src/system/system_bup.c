@@ -407,6 +407,14 @@ Sint32 syBupLoadFileSummaries(void)
                       BUP_SECOND_PLAY_TIME_OFFSET,
                       (Uint8 *)&summary->secondPartPlayTime,
                       sizeof(summary->secondPartPlayTime));
+#if GS_EXPANDED
+            // The file's book, from its saved MainRoutineStateWork.
+            ReadFlash(sector,
+                      BUP_HEADER_BYTES + BUP_IMAGE_MAIN_ROUTINE_STATE
+                          + offsetof(MAIN_ROUTINE_STATE, book),
+                      &BUP_SUMMARY_BOOK(summary),
+                      1);
+#endif
             count++;
         }
         summary++;

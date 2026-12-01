@@ -344,7 +344,15 @@ void fdActorUpdateAllOnField(void)
                                 object->velocityY = 0;
                             }
                         }
+#if GS_EXPANDED
+                        // The Broken Seal leaves a still actor that is below its ground where it
+                        // is; its scenes count on that (Altin Peak lowers a frozen puddle's actor
+                        // 32 pixels as the ground under it rises 32, so the ice pillar keeps its
+                        // foot on the floor).
+                        else if (MainRoutineStateWork.book != BOOK_1)
+#else
                         else
+#endif
                         {
                             y = ground;
                         }

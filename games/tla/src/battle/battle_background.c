@@ -6,6 +6,10 @@
 
 // The zoomed background's BG2CNT for the first 256 picture tiles: a 256 by 256 affine map in screen
 // block 7, 256 colours, priority 2.
+#if GS_EXPANDED
+#include "book1/battle.h"
+#endif
+
 #define BACKGROUND_PLANE_UPPER                                                                     \
     (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS | BGCNT_CHAR_BASE(2)                  \
      | BGCNT_PRIORITY(2))
@@ -1117,7 +1121,11 @@ Sint32 btFormationAverageLevel(Sint32 recordId)
 
     enemyCount = 0;
     levelTotal = 0;
+#if GS_EXPANDED
+    record     = BOOK_FORMATION(recordId);
+#else
     record     = &Formations[recordId];
+#endif
     for (memberIndex = 0; memberIndex < FORMATION_MEMBERS; memberIndex++)
     {
         if (record->minCounts[memberIndex] != 0)

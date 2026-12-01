@@ -765,6 +765,29 @@ void fdMapScreenUpdateScroll(void)
 // to Teleport (MAP_SCREEN_MODE). While Start is held the cursor glides to the party, and back when
 // it is let go; R and L step it between the places, and Select shows the whole world or the
 // scrolling image.
+#if GS_EXPANDED
+#    include "book1/world.h"
+// A Book 1 file's map screen is The Broken Seal's, which its World Map scene carries and leaves
+// for this to call (BOOK1_MAP_SCREEN_HOOK, book1/world.h): one picture of its world, with its
+// markers. The Lost Age's own follows under another name.
+Sint32 fdMapScreenShowBook2(Sint32 mode);
+Sint32 fdMapScreenShow(Sint32 mode)
+{
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        void (*show)(Sint32) = (void (*)(Sint32))BOOK1_MAP_SCREEN_HOOK;
+
+        if (show != NULL && ((FIELD_STATE *)RamHeapSlots->fieldState)->mode == ACTOR_SYSTEM_WORLD_MAP)
+            show(0);
+        return 0;
+    }
+    return fdMapScreenShowBook2(mode);
+}
+#if GS_EXPANDED
+#    undef fdMapScreenShow
+#endif
+#    define fdMapScreenShow fdMapScreenShowBook2
+#endif
 Sint32 fdMapScreenShow(Sint32 mode)
 {
     Sint32                 savedDelay;

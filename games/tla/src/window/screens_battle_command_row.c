@@ -282,7 +282,15 @@ Sint32 mnBattleCommandRowRun(Sint32 mode, Sint32 fleeAllowed)
             keys = repeat = 0;
             if (navigation->tutorialDelay == 0)
             {
+#if GS_EXPANDED
+                // Book 1's lesson is Flint's: Isaac is led to the commands and Garet defends, as
+                // in The Broken Seal.
+                if (MainRoutineStateWork.book == BOOK_1
+                        ? navigation->commandActor == GARET
+                        : (Uint32)(navigation->commandActor - JENNA) <= SHEBA - JENNA)
+#else
                 if ((Uint32)(navigation->commandActor - JENNA) <= SHEBA - JENNA)
+#endif
                 {
                     if (selectionUi->commandKinds[selectionUi->selectedIndex]
                         == COMMAND_ICON_DEFEND)
@@ -291,7 +299,12 @@ Sint32 mnBattleCommandRowRun(Sint32 mode, Sint32 fleeAllowed)
                         keys = repeat = KEY_LEFT;
                     navigation->tutorialDelay = 30;
                 }
+#if GS_EXPANDED
+                else if (navigation->commandActor
+                         == (MainRoutineStateWork.book == BOOK_1 ? ISAAC : FELIX))
+#else
                 else if (navigation->commandActor == FELIX)
+#endif
                 {
                     Sint32 kind = selectionUi->commandKinds[selectionUi->selectedIndex];
 

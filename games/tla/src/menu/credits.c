@@ -287,6 +287,14 @@ Sint32 mnCreditsRun(Sint32 mode)
     Sint32 slide;
     Sint32 step;
     Sint32 frame;
+#if GS_EXPANDED
+    // Shown from the File Screen (CREDITS_MODE_SKIPPABLE added to the mode), B or Start ends the
+    // staff credits, and 1 is returned.
+    Sint32 skippable = mode & CREDITS_MODE_SKIPPABLE;
+    Sint32 skipped   = 0;
+
+    mode &= ~CREDITS_MODE_SKIPPABLE;
+#endif
 
     OamCopyEnabled        = 0;
     CpuLoadDisplayEnabled = 0;
@@ -354,7 +362,16 @@ Sint32 mnCreditsRun(Sint32 mode)
     {
         mnCreditsInitTextSpritesAtPage(mode - CREDITS_MODE_FIRST_PAGE);
         while (DisplayScrollBusy <= CREDITS_TICKS_AFTER_END)
+        {
+#if GS_EXPANDED
+            if (skippable && (PerWork.push & (KEY_B | KEY_START)))
+            {
+                skipped = 1;
+                break;
+            }
+#endif
             sySynch(1);
+        }
         mnCreditsStopTextSprites();
     }
 
@@ -364,7 +381,11 @@ done:
     syWindowLoadGraphics();
     syPrintClear();
     OamCopyEnabled = 1;
+#if GS_EXPANDED
+    return skipped;
+#else
     return 0;
+#endif
 }
 
 // A tick-pass event added by mnCreditsInitCrawlSprites, as The Broken Seal's
@@ -768,6 +789,24 @@ void mnCreditsStopTextSprites(void)
         *objects++ = 0;
     syDMAXCopy(DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
 }
+
+#if GS_EXPANDED
+// Stops the story crawl's sprites, as mnCreditsStopTextSprites stops the staff credits': a new game
+// leaves them to the scene change, but the File Screen's Extras returns to the File Screen, where
+// they would stay on screen.
+void mnCreditsStopCrawlSprites(void)
+{
+    Sint32  i;
+    Uint32 *objects;
+
+    syCloseEvent(mnCreditsUpdateCrawlSprites);
+    syCloseEvent(mnCreditsDrawEnteringCrawlLine);
+    objects = (Uint32 *)DisplayScrollObjects;
+    for (i = 0; i != CREDITS_OAM_ENTRIES * 2; i++)
+        *objects++ = 0;
+    syDMAXCopy(DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
+}
+#endif
 
 // A credits tile's row of 4 bytes in object VRAM.
 #define OBJ_TILE_ROW(tile, row) (*(Uint32 *)(OBJ_VRAM0 + (row) * 4 + (tile) * TILE_SIZE_4BPP))

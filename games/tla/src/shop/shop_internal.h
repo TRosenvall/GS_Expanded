@@ -266,6 +266,10 @@ extern const Uint16       ShopQuantityBarSegmentOffsets[30];
 extern const Uint16       ShopPriceDigitTileOffsets[5];
 extern const Sint16       ShopGameTicketCreditCosts[30];
 extern const Sint16       ShopStockTable[SHOP_STOCK_ROWS][SHOP_STOCK_COLUMNS];
+#if GS_EXPANDED
+#include "b1_shop_stock.h"
+extern const Sint16       Book1ShopStockTable[BOOK1_SHOP_STOCK_ROWS][SHOP_STOCK_COLUMNS];
+#endif
 extern const FORGE_RECIPE ForgeRecipes[];
 extern const Sint8        SanctumServiceTunes[4];
 extern const Sint8        InnPricesPerGuest[16];
