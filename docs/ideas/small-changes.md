@@ -143,3 +143,32 @@ default end game equipment for the GS2 debug party."
   equipment.
 - **Icons** (Claude's note): the row's icons are 24 by 24 pixels, each in a 32 by 32 cell of
   `games/tla/src/graphics/ui/command_icons.png`, in the game's shared menu palette.
+
+### More decided, 2 December 2026
+
+Asked which party each debug has, what Debug opens into, and when packs are chosen, the user: "1.
+You're correct. 2. The former. 3. Yes, exactly. 4. Set per file, and packs should be marked as
+removeable or addable. If they arent marked as removeable, then they're fixed for the file. If
+they're marked as addable, then they can be activated on a file after the file has been started. We
+can probably use a modified djinn menu. Red is not currently compatible based off active packs.
+Yellow are currently active packs. White are available packs.
+
+Also, whats the chance we can bump up the number of save files to 5 or 7?"
+
+- **Book 1's debug party** is Isaac, Garet, Ivan and Mia at the end of their journey: endgame
+  level, all 28 Djinn, endgame equipment.
+- **Book 2's debug party** is all eight at level 54 with all 72 Djinn.
+- **Debug opens into a scene chooser** with that party; story flags and a switch for random
+  battles come after.
+- **Packs are set for each file.** A pack is marked removable or not, and addable or not: one not
+  marked removable is fixed for the file once on; one marked addable can be turned on after the
+  file has been started.
+- **The Packs screen is a changed Djinn menu.** Red: cannot be combined with the packs now on.
+  Yellow: on. White: available.
+- **More save files** (Claude's note, not decided): the cartridge's 64 KB holds five places of
+  12 KB, of which the game uses three for files and keeps the rest free so that a save is written
+  beside the old copy before the old one is given up. Four files keep that safety. Five give it
+  up. Seven need either the files packed smaller (a finished file measured 923 bytes that are not
+  zero out of 12,288, so they pack well, though saving is the riskiest code to change) or a 128 KB
+  save chip, which real cartridges have but which changes what every emulator and flash cartridge
+  must be told. The File Screen's list of three would also have to scroll.

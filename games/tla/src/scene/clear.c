@@ -289,6 +289,90 @@ Sint32 scClearIsRetreatBlocked(void)
         fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);                                               \
     }
 
+#if GS_EXPANDED
+// Debug's preset parties (docs/ideas/small-changes.md). A member's weapon, armour, shield or
+// glove, and headgear, as he or she starts the test file.
+typedef struct DEBUG_KIT
+{
+    Uint8  unit;
+    Uint16 items[4];
+} DEBUG_KIT;
+
+// Book 1's: The Broken Seal's four at the end of their journey.
+static const DEBUG_KIT DebugBook1Kits[] = {
+    { ISAAC, { ITEM_GAIA_BLADE, ITEM_ASURAS_ARMOR, ITEM_EARTH_SHIELD, ITEM_WARRIORS_HELM } },
+    { GARET, { ITEM_KIKUICHIMONJI, ITEM_DRAGON_SCALES, ITEM_DRAGON_SHIELD, ITEM_KNIGHTS_HELM } },
+    { IVAN, { ITEM_SWIFT_SWORD, ITEM_FEATHERED_ROBE, ITEM_GUARDIAN_ARMLET, ITEM_LUCKY_CAP } },
+    { MIA, { ITEM_ZODIAC_WAND, ITEM_ORACLES_ROBE, ITEM_SPIRIT_ARMLET, ITEM_MYTHRIL_CIRCLET } },
+};
+
+// Book 2's: all eight.
+static const DEBUG_KIT DebugBook2Kits[] = {
+    { FELIX, { ITEM_SOL_BLADE, ITEM_VALKYRIE_MAIL, ITEM_COSMOS_SHIELD, ITEM_MYTHRIL_HELM } },
+    { JENNA, { ITEM_TISIPHONE_EDGE, ITEM_MYSTERIOUS_ROBE, ITEM_AERIAL_GLOVES, ITEM_ALASTORS_HOOD } },
+    { SHEBA, { ITEM_LACHESIS_RULE, ITEM_IRIS_ROBE, ITEM_BIG_BANG_GLOVES, ITEM_PSYCHIC_CIRCLET } },
+    { PIERS, { ITEM_EXCALIBUR, ITEM_XYLION_ARMOR, ITEM_MIRRORED_SHIELD, ITEM_MYTHRIL_HELM } },
+    { ISAAC, { ITEM_MASAMUNE, ITEM_ASURAS_ARMOR, ITEM_AEGIS_SHIELD, ITEM_WARRIORS_HELM } },
+    { GARET, { ITEM_EXCALIBUR, ITEM_DRAGON_SCALES, ITEM_DRAGON_SHIELD, ITEM_KNIGHTS_HELM } },
+    { IVAN, { ITEM_TISIPHONE_EDGE, ITEM_WILD_COAT, ITEM_RIOT_GLOVES, ITEM_LUCKY_CAP } },
+    { MIA, { ITEM_ATROPOS_ROD, ITEM_ARDAGH_ROBE, ITEM_AERIAL_GLOVES, ITEM_MYTHRIL_CIRCLET } },
+};
+
+// Raises each of the kits' members to `level`, hands out and puts on the kit, gives the party
+// `djinnPerElement` Djinn of each element, set, and works out everyone's class and numbers.
+static void scDebugOutfit(const DEBUG_KIT *kit, Sint32 count, Sint32 level, Sint32 djinnPerElement)
+{
+    Sint32 i;
+    Sint32 item;
+    Sint32 element;
+    Sint32 djinni;
+
+    for (i = 0; i < count; i++)
+    {
+        gmPartyAddMember(kit[i].unit);
+        gmUnitLevelUpToStub(kit[i].unit, level);
+        for (item = 0; item < 4; item++)
+        {
+            Sint32 slot = gmInventoryAddItemStub(kit[i].unit, kit[i].items[item]);
+
+            if (slot >= 0)
+                gmInventoryEquip(kit[i].unit, slot);
+        }
+    }
+    for (djinni = 0; djinni < djinnPerElement; djinni++)
+    {
+        for (element = 0; element < 4; element++)
+            gmDjinnGiveToParty(element, djinni);
+    }
+    gmDjinnSetAllForParty();
+    for (i = 0; i < count; i++)
+    {
+        gmUnitUpdateClass(kit[i].unit);
+        gmUnitCalculate(kit[i].unit);
+        gmUnitGet(kit[i].unit)->hp = gmUnitGet(kit[i].unit)->hpMax;
+        gmUnitGet(kit[i].unit)->pp = gmUnitGet(kit[i].unit)->ppMax;
+    }
+    gmPartyAdjustCoinsStub(100000);
+}
+
+// Book 1's test party: Isaac, Garet, Ivan and Mia, grown, at level 30 with The Broken Seal's 28
+// Djinn and its last equipment.
+static void scDebugMakeBook1Party(void)
+{
+    gmBook1EndChildhood();
+    syGameFlagClear(FLAG_KEEP_MUSIC_ONCE);
+    scDebugOutfit(DebugBook1Kits, ARRAY_COUNT(DebugBook1Kits), 30, 7);
+}
+
+// Book 2's test party: all eight at level 54 with the 72 Djinn and late equipment, the two
+// parties together.
+static void scDebugMakeBook2Party(void)
+{
+    syGameFlagSet(FLAG_REUNION);
+    scDebugOutfit(DebugBook2Kits, ARRAY_COUNT(DebugBook2Kits), 54, 18);
+}
+#endif
+
 Sint32 scInit(void)
 {
     Bool   started = FALSE;
@@ -425,11 +509,34 @@ top:
         result = mnFileListSelectAction();
     else
         result = 0;
-    // Packs and Debug: not built yet, and each says so.
-    if (result == FILE_ACTION_PACKS || result == FILE_ACTION_DEBUG)
+    // Packs: not built yet, and it says so.
+    if (result == FILE_ACTION_PACKS)
     {
         mnFieldMessageShow((Sint32)MsgGsNothingHereYet, FIELD_MESSAGE_ZOOM);
         goto top;
+    }
+    // Debug: a test file of the chosen book, with that book's preset party. Nothing is saved
+    // unless the player saves it.
+    if (result == FILE_ACTION_DEBUG)
+    {
+        result = mnBookMenuChoose(BOOK_MENU_FOR_NEW_GAME);
+        if (result == -1)
+            goto top;
+        gmMainRoutineStateInitDefaults();
+        mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+        MainRoutineStateWork.book = result;
+        if (result == BOOK_1)
+        {
+            gmBook1StartNewGame();
+            scDebugMakeBook1Party();
+            fdScriptSetDestination(SCENE_B1_VALE, 1);
+        }
+        else
+        {
+            scDebugMakeBook2Party();
+            fdScriptSetDestination(SCENE_DAILA, 1);
+        }
+        goto finish;
     }
     if (result == FILE_ACTION_CREDITS)
     {

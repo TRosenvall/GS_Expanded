@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 74 (2026-12-02)
+
+- Added: Debug starts a test file. It asks the book, then begins in Vale with Isaac, Garet, Ivan
+  and Mia at level 30, or in Daila with all eight at level 54; each party has all its book's Djinn,
+  set, late equipment and 100,000 coins. Nothing is saved unless you save.
+
 ## Playtest 73 (2026-12-02)
 
 - Added: the File Screen's row of icons scrolls. It shows seven at a time and slides under the
