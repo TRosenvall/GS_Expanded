@@ -8,6 +8,39 @@
 #define DEBUG_ROW_COLON_X  JAPANESE_OR(100, 74)
 #define DEBUG_ROW_SECOND_X JAPANESE_OR(110, 82)
 
+#if GS_EXPANDED
+// Book 1's scenes in the expanded build: The Broken Seal's, numbered after The Lost Age's 325,
+// from its Title (325) to its last test room (529), with five numbers unused.
+#define BOOK1_SCENE_FIRST      325
+#define BOOK1_SCENE_LAST       529
+#define BOOK1_SCENE_GAP_FIRST  507
+#define BOOK1_SCENE_GAP_LAST   511
+extern Uint8 MsgB1DebugSceneCode[];
+
+// The Broken Seal's own number for a Book 1 scene, which its scene codes are listed by; -1 for a
+// number with no scene. The scenes keep that game's order but for the File Screen, which Book 1
+// has none of, and the last few, which the expanded build numbers in another order.
+static Sint32 mnDebugBook1SceneCode(Sint32 scene)
+{
+    if (scene == 325)
+        return 0;
+    if (scene >= 326 && scene <= 506)
+        return scene - 324;
+    if (scene >= 512 && scene <= 519)
+        return scene - 329;
+    if (scene >= 520 && scene <= 521)
+        return scene - 321;
+    if (scene >= 522 && scene <= 529)
+        return scene - 331;
+    return -1;
+}
+#define DEBUG_SCENE_FIRST (MainRoutineStateWork.book == BOOK_1 ? BOOK1_SCENE_FIRST : 0)
+#define DEBUG_SCENE_LAST  (MainRoutineStateWork.book == BOOK_1 ? BOOK1_SCENE_LAST : DEBUG_SCENE_MAX)
+#else
+#define DEBUG_SCENE_FIRST 0
+#define DEBUG_SCENE_LAST  DEBUG_SCENE_MAX
+#endif
+
 // Draws the debug scene and entrance numbers with their scene code and area name. The first line
 // has the scene's code (MsgDebugSceneCode + scene) and, beside it, the area its entrance leads to
 // (MsgDebugAreaName + area); the numbers, three digits each, go under them.
@@ -20,6 +53,17 @@ void mnDebugSceneSelectDrawRow(void *window, Sint16 scene, const Sint16 *entranc
     mnTextDrawNumber(selected, 3, window, 0, 14);
     mnTextDrawNumber(*entrance, 3, window, DEBUG_ROW_SECOND_X, 14);
     mnTextDrawString(MenuColonString, window, DEBUG_ROW_COLON_X, 0);
+#if GS_EXPANDED
+    // A Book 1 scene's code is The Broken Seal's, by that game's number for the scene.
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        Sint32 code = mnDebugBook1SceneCode(selected);
+
+        if (code >= 0)
+            mnTextDrawMessage(code + (Sint32)MsgB1DebugSceneCode, window, 0, 0);
+    }
+    else
+#endif
     mnTextDrawMessage(selected + (Sint32)MsgDebugSceneCode, window, 0, 0);
     mnTextDrawString(MenuColonString, window, DEBUG_ROW_COLON_X, 14);
     mnTextDrawMessage(label, window, DEBUG_ROW_SECOND_X, 0);
@@ -68,6 +112,15 @@ Sint16 mnDebugSceneSelectRun(void)
 
         mnArrowSetPos(
             &arrow, DEBUG_SCENE_SELECTOR_COLON_X, field * 14 + DEBUG_SCENE_SELECTOR_FIRST_ROW_Y);
+#if GS_EXPANDED
+        // Book 1's five unused numbers are stepped over, the way the step was going.
+        if (MainRoutineStateWork.book == BOOK_1 && result >= BOOK1_SCENE_GAP_FIRST
+            && result <= BOOK1_SCENE_GAP_LAST)
+        {
+            result = result > scene ? BOOK1_SCENE_GAP_LAST + 1 : BOOK1_SCENE_GAP_FIRST - 1;
+            mnDebugSceneSelectDrawRow(window, result, &entrance);
+        }
+#endif
         scene = result;
         sySynch(1);
     }
@@ -118,8 +171,8 @@ mnDebugSceneSelectHandleRowInput(Sint32 window, Sint16 scene, Sint16 *entrance, 
             if (*entrance > DEBUG_ENTRANCE_MAX)
                 *entrance = 0;
         }
-        if (scene > DEBUG_SCENE_MAX)
-            scene = 0;
+        if (scene > DEBUG_SCENE_LAST)
+            scene = DEBUG_SCENE_FIRST;
         mnDebugSceneSelectDrawRow(window, scene, entrance);
     }
     else if (PerWork.repeat & KEY_LEFT)
@@ -134,8 +187,8 @@ mnDebugSceneSelectHandleRowInput(Sint32 window, Sint16 scene, Sint16 *entrance, 
             if (*entrance < 0)
                 *entrance = DEBUG_ENTRANCE_MAX;
         }
-        if (scene < 0)
-            scene = DEBUG_SCENE_MAX;
+        if (scene < DEBUG_SCENE_FIRST)
+            scene = DEBUG_SCENE_LAST;
         mnDebugSceneSelectDrawRow(window, scene, entrance);
     }
     else if (PerWork.repeat & KEY_R)
@@ -151,8 +204,8 @@ mnDebugSceneSelectHandleRowInput(Sint32 window, Sint16 scene, Sint16 *entrance, 
             if (*entrance > DEBUG_ENTRANCE_MAX)
                 *entrance -= DEBUG_ENTRANCE_MAX;
         }
-        if (scene > DEBUG_SCENE_MAX)
-            scene = 0;
+        if (scene > DEBUG_SCENE_LAST)
+            scene = DEBUG_SCENE_FIRST;
         mnDebugSceneSelectDrawRow(window, scene, entrance);
     }
     else if (PerWork.repeat & KEY_L)
@@ -168,8 +221,8 @@ mnDebugSceneSelectHandleRowInput(Sint32 window, Sint16 scene, Sint16 *entrance, 
             if (*entrance < 0)
                 *entrance += DEBUG_ENTRANCE_MAX;
         }
-        if (scene < 0)
-            scene = DEBUG_SCENE_MAX;
+        if (scene < DEBUG_SCENE_FIRST)
+            scene = DEBUG_SCENE_LAST;
         mnDebugSceneSelectDrawRow(window, scene, entrance);
     }
     return scene;

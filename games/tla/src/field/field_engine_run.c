@@ -153,6 +153,12 @@ Sint32 fdEngineRun(void)
         fdActorSetSpriteFlagsStub(fdActorGetById(fdPartyGetLeaderActor()), 0);
     }
     fdUpdateHoverReady();
+#if GS_EXPANDED
+    // The developers' tools (DebugMode: the scene selector on Start and B, the flag editor on
+    // Select and B, walking through walls on L and the rest) are on in a file started from the
+    // File Screen's Debug and off in every other.
+    DebugMode = MainRoutineStateWork.debugFile;
+#endif
     sySynch(2);
 #if GS_EXPANDED
     // The Broken Seal starts a scene with no tick run since its actors were made, and its scenes

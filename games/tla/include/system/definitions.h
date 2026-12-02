@@ -1426,8 +1426,11 @@ typedef struct MAIN_ROUTINE_STATE
     // The expanded build: the book this file is in (enum Book). Zero, as a file of the original
     // game has it, is The Lost Age.
     Uint8  book;
+    // 1 for a file started from the File Screen's Debug: the scene's start turns the developers'
+    // tools on for it (DebugMode), and off for every other file.
+    Uint8  debugFile;
     // No code names it.
-    Uint8  unusedAfterDifficulty[3];
+    Uint8  unusedAfterDifficulty[2];
 #else
     // No code names it.
     Uint8  unusedAfterDifficulty[4];

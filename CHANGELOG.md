@@ -6,6 +6,15 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 75 (2026-12-02)
+
+- Added: a file started from Debug has the developers' own tools, which both games shipped with
+  switched off: the scene selector (hold B, press Start), the flag editor (hold B, press Select),
+  walking through walls (hold L), fast-forward in scenes (R on, L off) and the rest listed in
+  `games/tla/src/debug/README.md`. Every other file is as before.
+- Added: in a Book 1 Debug file the scene selector lists Book 1's scenes, by The Broken Seal's
+  codes.
+
 ## Playtest 74 (2026-12-02)
 
 - Added: Debug starts a test file. It asks the book, then begins in Vale with Isaac, Garet, Ivan

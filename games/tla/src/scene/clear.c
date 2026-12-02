@@ -536,6 +536,7 @@ top:
             scDebugMakeBook2Party();
             fdScriptSetDestination(SCENE_DAILA, 1);
         }
+        MainRoutineStateWork.debugFile = 1;
         goto finish;
     }
     if (result == FILE_ACTION_CREDITS)
