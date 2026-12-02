@@ -1532,7 +1532,9 @@ static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
     COLOSSO_RACE_STATE *state    = HEAP_SLOT_BLOCK(HEAP_SLOT_COLOSSO_RACE);
     PATH_RECORDER      *recorder = (PATH_RECORDER *)SceneLocalState;
 
-    scFieldDecompressTaggedLZ(syResourceGetTableEntry(pathResource), state->path);
+    // The path is read where the ROM holds it, unpacked: The Broken Seal unpacks it into 29 KB of
+    // the heap, which in this engine would run over the map's shape grid.
+    state->path = (Sint16 *)syResourceGetTableEntry(pathResource);
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         recorder->mode      = PATH_RECORDER_PLAY;

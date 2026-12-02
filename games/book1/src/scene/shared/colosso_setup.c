@@ -60,7 +60,9 @@ void scColossoStartOpponent(Sint32 resource)
     COLOSSO_RACE_STATE *state    = (COLOSSO_RACE_STATE *)ColossoState;
     PATH_RECORDER      *recorder = (PATH_RECORDER *)SceneLocalState;
 
-    scFieldDecompressTaggedLZ(syResourceGetTableEntry(resource), state->path);
+    // The path is read where the ROM holds it, unpacked: The Broken Seal unpacks it into 29 KB of
+    // the heap, which in this engine would run over the map's shape grid.
+    state->path = (Sint16 *)syResourceGetTableEntry(resource);
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         recorder->mode      = PATH_RECORDER_PLAY;

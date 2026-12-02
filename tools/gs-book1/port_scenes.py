@@ -40,7 +40,7 @@ EVERYWHERE = [
     # of the heap, which here would run over the map's shape grid.
     (r"Sint16(\s+)path\[COLOSSO_PATH_HALFWORDS\];", r"Sint16\1*path;"),
     (r"STATIC_ASSERT\(sizeof\(COLOSSO_RACE_STATE\) == 29040\);\n", ""),
-    (r"syFieldDecompressTaggedLZ\(syResourceGetTableEntry\((\w+)\), state->path\);",
+    (r"s[cy]FieldDecompressTaggedLZ\(syResourceGetTableEntry\((\w+)\), state->path\);",
      r"state->path = (Sint16 *)syResourceGetTableEntry(\1);"),
     # The map grid's state and metatiles, by The Lost Age's names.
     (r"\bMAP_GRID_SCROLL_STATE\b", "MAP_STATE"),
