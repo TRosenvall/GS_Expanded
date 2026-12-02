@@ -276,6 +276,15 @@ anything in Book 2 past its opening.
   to the second floor. Not played: Tret's other vines, Altin Peak's ladders,
   other scenes entered on a climb; loading a file saved on raised ground
   (a finished file's save loads).
+- **A white arc over Isaac in Mercury Lighthouse's waterfall room (asked 2
+  December, playtest 67):** by the scene's code this is the lights the pool's
+  heart gives, shown as arcs over the leader, one for each light left, 24
+  pixels up and flickering white (`shared/mercury_lighthouse_column.c`,
+  `SPRITE_GOLDEN_RINGS`). Only a pool's stepping square or Retreat takes them
+  away, so they follow him through a waterfall. Not reproduced: a test start
+  on the heart tile gave no lights, so the charge, the three-light column
+  and the hops were not seen here, and none of it was compared with the real
+  game.
 - **Mercury Lighthouse's glow as solid boxes for a moment on arriving:** a
   scene sets the blend registers as it starts, and the map's blend script,
   already past its first command, did not put its own blend back until it
