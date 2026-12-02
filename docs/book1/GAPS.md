@@ -491,6 +491,27 @@ anything in Book 2 past its opening.
   drew wrongly; screenshots from before 27 November's World Map round show
   that.
 
+- **Shadows on a scrolling map (reported 1 December, playtest 66):** a
+  tester said the shadows were off and did not say where. The Lost Age draws
+  every shadow at one size, unturned, and sorts each among the sprites by its
+  screen row. The Broken Seal scales, mirrors and turns a shadow with its
+  sprite, and puts every shadow behind every sprite; a sprite sunk 100 pixels
+  or more goes behind those. So a Book 1 actor a scene draws small (a
+  droplet, a puddle, a spark), large (Mogall Forest's ape, the Boulder) or
+  turned (the fallen men, Xian's log) had a full-size level shadow, and a
+  shadow could lie over the foot of a tall sprite just above it. A Book 1
+  file now follows The Broken Seal (`fdRenderApplyProjectedPlacement`).
+  Compared with `tbs-en` in the opening: people standing have the same shadow
+  to the pixel, before and after. Compared with playtest 65: nothing changes
+  where no one is scaled or mirrored; a mirrored villager's shadow in Xian
+  moves by a pixel, which is the sprite's own matrix at work. Not seen: a
+  scaled or turned actor beside the real game's, since none comes early
+  enough to reach in both; the change there rests on the two sources. Left
+  alone and not shadows: The Lost Age also sorts a raised sprite further
+  forward by its height, where The Broken Seal sorts by the ground row only.
+  Unchanged and the same in both games' code: the World Map's shadows, and
+  battle's. If the tester meant something else, where they saw it is needed.
+
 - **Sprites the engine names:** Book 1 has The Broken Seal's sprites as rows
   of its own (243 of them), except the ones The Lost Age's engine itself names
   (party members, battle figures, chests, emotes, effects). Those are The Lost
@@ -804,6 +825,8 @@ anything in Book 2 past its opening.
 `tools/out/gs-shot` runs the same way, for side-by-side screens.
 
 - The storm outside Isaac's house: same colours and rain.
+- Dora, Kyle and Isaac standing outside the house: the same shadows, pixel
+  for pixel.
 - Isaac at the start: level 1, PP 13, no Psynergy, 0 coins, class "?". HP is
   29 or 30 in either game, by the level-up roll.
 - Book 1's character table is byte for byte The Broken Seal's; its class

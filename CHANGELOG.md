@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 66 (2026-12-01)
+
+- Fixed: in Book 1, a shadow now takes its sprite's size, mirroring and turn, and every shadow lies
+  under every sprite, as in The Broken Seal. Before, anything a scene drew smaller, larger or
+  turned kept a full-size level shadow, and a shadow could cover the foot of a tall sprite just
+  above it.
+
 ## Playtest 65 (2026-12-01)
 
 - Fixed: in Goma Cave, the stump pushed with Move in the room of two pillars dropped straight to

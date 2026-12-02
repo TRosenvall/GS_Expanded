@@ -374,6 +374,14 @@ void fdRenderPlaceSpritePartPair(
 // own, PLACEMENT_IMAGE_DEPTH (field/field.h).
 #define PLACEMENT_SHADOW_DEPTH (PLACEMENT_IMAGE_DEPTH - 2)
 
+#if GS_EXPANDED
+// The Broken Seal's three back slots, behind every sprite's own: a sunk sprite's shadow, a sunk
+// sprite, and every other shadow.
+#define BOOK1_DEPTH_BACK_SHADOWS 0
+#define BOOK1_DEPTH_BACK         1
+#define BOOK1_DEPTH_SHADOWS      2
+#endif
+
 // Places a sprite for the scrolling camera and queues it for drawing: the sprite at the screen
 // point of a projected position (x, height, y, ground), scaled by scale[0] and scale[1] and turned
 // by its rotation, and its shadow on the ground below; both go into the depth list by their screen
@@ -433,6 +441,47 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
         halfHeight <<= 1;
     }
 
+#if GS_EXPANDED
+    // The Broken Seal's shadows (its fdRenderApplyProjectedPlacement): a shadow is scaled, mirrored
+    // and turned with its sprite, in a double-size box where the sprite has one, and every shadow
+    // lies in one slot behind every sprite, where The Lost Age sorts each by its screen row among
+    // the sprites. A sprite sunk 100 pixels or more (ACTOR_PRIORITY_UNDERFOOT sinks one 320) goes
+    // behind those shadows, and its own shadow behind it.
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        Sint32 sunk       = py <= -toFIXED(100);
+        Sint32 shadowHalf = affine == OAM_AFFINE_DOUBLE_SIZE ? 2 : 1;
+
+        y = FIXEDtoINT(pz - pw) - shadowHalf * SHADOW_HALF_HEIGHT;
+        if ((sprite->flags & SPRITE_FLAG_SHADOW) && y < DISPLAY_HEIGHT)
+        {
+            part              = &sprite->shadow;
+            part->affine      = affine;
+            part->affineIndex = matrix;
+            part->x           = FIXEDtoINT(px) - shadowHalf * SHADOW_HALF_WIDTH;
+            part->y           = y;
+            syOAMAddSpriteAtDepthClamped(part, sunk ? BOOK1_DEPTH_BACK_SHADOWS : BOOK1_DEPTH_SHADOWS);
+        }
+        if (sunk)
+        {
+            x = FIXEDtoINT(px) - halfWidth + FIXEDtoINT(sprite->offsetX * scaleX + (toFIXED(1) - 1));
+            y = FIXEDtoINT(pz - py) - halfHeight
+              - FIXEDtoINT(scaleY * ((sprite->height >> 1) - sprite->offsetY) + (toFIXED(1) - 1));
+            if (x < DISPLAY_WIDTH && y < DISPLAY_HEIGHT)
+            {
+                part              = &sprite->image;
+                part->x           = x;
+                part->y           = y;
+                part->affine      = affine;
+                part->affineIndex = matrix;
+                syOAMAddSpriteAtDepthClamped(part, BOOK1_DEPTH_BACK);
+            }
+            return;
+        }
+        goto book1ShadowDone;
+    }
+#endif
+
     // The shadow, centred on the ground below the sprite.
     y = FIXEDtoINT(pz - pw) - SHADOW_HALF_HEIGHT;
     if ((sprite->flags & SPRITE_FLAG_SHADOW) && y < DISPLAY_HEIGHT)
@@ -444,6 +493,9 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
         syOAMAddSpriteAtDepthClamped(part, FIXEDtoINT(pz + pw) + PLACEMENT_SHADOW_DEPTH);
     }
 
+#if GS_EXPANDED
+book1ShadowDone:
+#endif
     if (scaleX == 0 || scaleY == 0)
         return;
 
