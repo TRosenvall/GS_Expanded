@@ -38,7 +38,7 @@ PLAYTEST = (Path(__file__).resolve().parent / "playtest.txt").read_text().strip(
 def _credits(test, decompilation, design, playtesting, programming):
     return [["Golden Sun: Expanded", f"{test} {PLAYTEST}"], [decompilation, "Pascal Pixel"],
             [design, playtesting, "Tarosie"], [playtesting, "NeoRhaek", "MrEmptySet"],
-            ["Xeyzov_Qayly", "PyroBob", "IcyFire90"], [programming, "Claude"]]
+            ["Xeyzov_Qayly", "PyroBob", "IcyFire90"], ["cdubb_2"], [programming, "Claude"]]
 
 
 EXTRA = [
