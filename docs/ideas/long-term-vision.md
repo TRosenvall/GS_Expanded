@@ -129,5 +129,20 @@ Notes (Claude's, not decided):
 - **The Fallen Star and Risen Star are other people's work,** and they exist as patches to the
   retail ROMs, not as source. To be a toggle here each would have to be rebuilt in this source
   tree, and that needs its authors' agreement first.
+- **Permission for Reloaded and the Fallen Star / Risen Star** (the user, 1 December 2026): "I
+  have permission from the original creators to implement both golden sun reloaded and golden sun
+  fallen/risen star. Both of those are hacks that modify which psynergies are available to the
+  characters, as well as change items, item locations, item stats, and enemy stats. I can pull the
+  files, and I know what tool was used to create them, but I'm not sure how to get you the data
+  for them, thoughts?" This answers the note above about the authors' agreement, and adds Golden
+  Sun Reloaded as a third pack. Not started; both wait for the faithful release like every pack.
+  - *How the data would come in (Claude's, not decided):* each hack is a patch to a retail ROM.
+    Patched onto the user's own ROM in a folder outside the repository, it can be compared byte
+    for byte with the retail build this tree makes (`make tbs-en`, `make tla-en`), and the link
+    map names the table every changed byte falls in. Changed tables (enemies, items, classes'
+    Psynergy, chests, shops) come out as rows of this tree's own source. Changed code, moved
+    tables and anything written into free space do not come out that way and would be read by
+    hand, with the authors' notes if they have any. No patched ROM and no patch file goes into
+    the repository.
 - **Compatibility is a table:** for each pair of packs, whether they can be on together. The
   menu's greying-out reads it.
