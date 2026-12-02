@@ -6,8 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
-## Unreleased
+## Playtest 67 (2026-12-01)
 
+- Fixed: coming down a vine inside Tret, the leader arrived above the doorway he had come
+  through, so climbing down led straight back to the floor above. He now arrives below it, as in
+  The Broken Seal. The same holds for every ladder and vine a Book 1 scene is entered on.
 - Added: the build's credits (Extras, Golden Sun: Expanded) name the playtesters: NeoRhaek,
   MrEmptySet, Xeyzov_Qayly, PyroBob and IcyFire90.
 

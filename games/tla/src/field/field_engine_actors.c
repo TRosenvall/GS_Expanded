@@ -279,7 +279,16 @@ void   fdActorResetForLeader(Sint32 table)
     {
         FIXED y = MainRoutineStateWork.y;
 
+#if GS_EXPANDED
+        // The Broken Seal leaves the leader at the height its placement gives (its
+        // fdActorSystemSpawnForScene): an entrance's height only says that the leader arrives on a
+        // climb, which is then measured down from the ground above. Taken as a height too, it
+        // put a leader arriving on one of Tret's vines above the exit region he came through, so
+        // climbing down led back up.
+        if (y != 0 && MainRoutineStateWork.book != BOOK_1)
+#else
         if (y != 0)
+#endif
         {
             actor               = state->actors[leader];
             actor->y.fixed      = y;

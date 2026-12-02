@@ -264,6 +264,18 @@ anything in Book 2 past its opening.
   the whole grid; a Book 1 file now does as The Broken Seal. The climbing
   mode Book 1's scenes name is The Lost Age's `LEADER_MOVEMENT_KEYS` now
   (it was 1, the World Map's walking).
+- **Arriving on a vine above its doorway (reported 1 December, fixed,
+  playtest 67):** inside Tret, coming down a vine put the leader above the
+  exit region he had come through, and climbing down led back to the floor
+  above. An entrance that arrives on a climb has a height (24); The Broken
+  Seal uses it only as the sign of a climb and measures the leader down from
+  the ground above, where The Lost Age also sets the leader to that height
+  first. A Book 1 file now does as The Broken Seal
+  (`fdActorResetForLeader`). Seen from a test start at Tret's entrance room
+  arriving from the second floor: down the vine to the floor, and back up it
+  to the second floor. Not played: Tret's other vines, Altin Peak's ladders,
+  other scenes entered on a climb; loading a file saved on raised ground
+  (a finished file's save loads).
 - **Mercury Lighthouse's glow as solid boxes for a moment on arriving:** a
   scene sets the blend registers as it starts, and the map's blend script,
   already past its first command, did not put its own blend back until it

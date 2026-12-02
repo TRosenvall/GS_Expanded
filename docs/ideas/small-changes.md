@@ -107,3 +107,11 @@ Notes (Claude's, not decided):
 - **Debug** would be in playtest builds only (`GS_PLAYTEST=1`), like the other playtest aids. Both
   games already hold test scenes of their own that it could open: the scene chooser, the menu,
   icon, shop and Psynergy tests, and The Broken Seal's item and level room.
+- **A scrolling icon row** (the user, 1 December 2026): "Can we make it so the menu scrolls? Like
+  unless we're on the first or last option, we at most stay on the second left or second right
+  option and each time we go over, all the buttons slide over until the last. Does that make
+  sense?" As Claude reads it: the row shows as many icons as fit; the cursor moves freely until it
+  reaches the second place from either end of what is shown, and from there the row slides one
+  icon at a time under it, until the first or last icon is in view and the cursor can go to the
+  end. That lets the row hold any number of options, Modifications and Debug among them, with the
+  label where it is. Not built: it shows nothing until there is an eighth icon.
