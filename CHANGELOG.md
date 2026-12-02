@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Unreleased
+
+- Added: the build's credits (Extras, Golden Sun: Expanded) name the playtesters: NeoRhaek,
+  MrEmptySet, Xeyzov_Qayly, PyroBob and IcyFire90.
+
 ## Playtest 66 (2026-12-01)
 
 - Fixed: in Book 1, a shadow now takes its sprite's size, mirroring and turn, and every shadow lies

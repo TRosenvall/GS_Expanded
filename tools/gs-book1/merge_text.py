@@ -37,7 +37,8 @@ PLAYTEST = (Path(__file__).resolve().parent / "playtest.txt").read_text().strip(
 # menu row). The translations are the expanded build's own, not Camelot's.
 def _credits(test, decompilation, design, playtesting, programming):
     return [["Golden Sun: Expanded", f"{test} {PLAYTEST}"], [decompilation, "Pascal Pixel"],
-            [design, playtesting, "Tarosie"], [programming, "Claude"]]
+            [design, playtesting, "Tarosie"], [playtesting, "NeoRhaek", "MrEmptySet"],
+            ["Xeyzov_Qayly", "PyroBob", "IcyFire90"], [programming, "Claude"]]
 
 
 EXTRA = [

@@ -134,4 +134,5 @@ it. Please do not share built ROMs.
 - **Decompilation:** Pascal Pixel, and the Alchemy project's own acknowledgements: pret, GBATEK,
   decomp-permuter, Telago's walkthroughs, and the Golden Sun community's earlier research.
 - **Design and direction, playtesting:** Tarosie
+- **Playtesting:** NeoRhaek, MrEmptySet, Xeyzov_Qayly, PyroBob, IcyFire90
 - **Programming:** Claude
