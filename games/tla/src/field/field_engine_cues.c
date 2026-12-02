@@ -717,6 +717,28 @@ static void fdBook1ExamineFind(CUE *event, Sint32 kind)
     Sint32 slot;
 
     fdScriptStart();
+    // A chest that is searched from where its actor is out of reach (from lower ground, across a
+    // gap: Crossbone Isle's two outside, Mercury Lighthouse's Psynergy Armor) comes here by its
+    // cue, not by fdTalkToActor, and would stay shut on screen until the scene was entered again.
+    // The chest standing on the cue's treasure spot is opened first.
+    if (fdGameFlagIsConditionActive(condition))
+    {
+        Sint16 *row = fdSceneItemGetRows();
+        Sint32  i;
+
+        if (row != NULL)
+        {
+            for (i = 0; i < TREASURE_SPOT_MAX && row[0] != 0; i++, row += 4)
+            {
+                if (row[0] == CONTAINER_CHEST && row[1] == (event->subject & 0xff)
+                    && fdTreasureSpotGetActor(FIELD_TREASURE_ACTOR + i) != NULL)
+                {
+                    fdTreasureSpotOpenChest(FIELD_TREASURE_ACTOR + i);
+                    break;
+                }
+            }
+        }
+    }
     if (!fdGameFlagIsConditionActive(condition))
     {
         // Already taken: the result line for the check message.

@@ -451,6 +451,47 @@ anything in Book 2 past its opening.
 - **Exit regions:** the engine patch that lets Book 1 maps trigger exits from
   cell behaviors is untested.
 
+## A playtester's list (NeoRhaek, 2 December)
+
+Which build the list was made on is not known; several items match faults fixed
+after playtest 64. Each is marked with what was done.
+
+- **Colosso could not be finished (fixed, playtest 70):** the opponent never
+  ran, so the race had no end once Isaac reached the arena. The converter's
+  patch that reads his path from the ROM (playtest 45) stopped matching when
+  upstream renamed the decompressor, and since the 30 November merge the
+  path was unpacked through an unset pointer. Both places are put right by
+  hand (`shared/colosso_setup.c`, `colosseum_satrage_match.c`). Seen: Azart's
+  marker crossing the gauge to the finish. Not seen: Isaac arriving first and
+  the fight starting; the other two matches. The converter's other 84
+  patches were checked against the current upstream source for the same
+  loss: the ones that match nothing there now are either applied to already
+  rewritten text or would have stopped the build, so no other was lost
+  silently.
+- **A chest shut again after it was opened (changed, playtest 70, not
+  seen):** Mercury Lighthouse's Psynergy Armor chest and Crossbone Isle's
+  Mint and 1-coin chests outside. Read from the code: a chest searched from
+  where its actor is out of reach comes by its examine cue
+  (`fdBook1ExamineFind`), which gave the find without opening the chest.
+  It now opens the chest on the cue's spot first.
+- **Reveal showed no hidden items:** fixed, playtest 69 (see Treasure).
+- **Goma Cave's stump:** fixed, playtest 65.
+- **Shadows ("the stone after the lizard" in Mercury Lighthouse):** the
+  shadow rule was changed at playtest 66; whether that is what was seen is
+  not known.
+- Open, not yet looked at:
+  - encounters of four or more enemies seem more common than in the real
+    game;
+  - jars, boxes and barrels that hold nothing cannot be searched. Both games
+    answer those by the same metatile behaviors (242 to 247) and the same
+    code; where a Book 1 map's search fails is not found;
+  - the prologue: Isaac and Garet have no raincoats;
+  - Kalay's docks: the man who talks to Garet walks in place before he
+    speaks;
+  - the Tolbi-bound ship: small faults in the scenes as the monsters come
+    aboard, and in the detour to Crossbone Isle;
+  - Crossbone Isle: a Mimic's chest can be pushed, past the first room.
+
 ## Maps
 
 - **Colosso's races ran through walls** (fixed, playtest 45). The Broken

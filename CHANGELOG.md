@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 70 (2026-12-02)
+
+- Fixed: Colosso could not be finished. The opponent never ran his course, so the race had no end
+  once Isaac reached the arena. (Broken since playtest 63.)
+- Changed: a chest searched from a distance (Mercury Lighthouse's Psynergy Armor, Crossbone Isle's
+  two outside) now opens on screen when its find is taken.
+
 ## Playtest 69 (2026-12-02)
 
 - Fixed: in Book 1, Reveal now puts a sparkle on each jar, box, barrel or bare spot nearby that
