@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 68 (2026-12-02)
+
+- Fixed: in Mercury Lighthouse, a glowing layer showed as a dark solid shape for a moment after a
+  fade: the goddess's glow on falling into her room, and the platforms in the room whose water
+  rises. Any Book 1 map with such a layer gets it back as soon as a fade in ends.
+
 ## Playtest 67 (2026-12-01)
 
 - Fixed: coming down a vine inside Tret, the leader arrived above the doorway he had come

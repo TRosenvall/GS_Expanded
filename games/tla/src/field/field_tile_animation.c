@@ -492,6 +492,25 @@ void fdBlendScriptRun(void)
     if (blend->paused != 0)
         return;
 
+#if GS_EXPANDED
+    // A screen fade writes BLDCNT each frame and leaves its own value there when it ends; the
+    // script writes BLDCNT only where it loops, so after a fade in a blended layer (Mercury
+    // Lighthouse's glow, its pools' platforms) showed solid until the script came round, up to a
+    // second. The Broken Seal's scenes open with such fades where The Lost Age's maps use window
+    // wipes (arriving by a fall, a room redrawn in a flash), so for a Book 1 file the map's own
+    // blend is put back as soon as a fade in has finished.
+    if (MainRoutineStateWork.book == BOOK_1 && ScreenFadeFrames == 0 && ScreenFadeTargetLevel == 0
+        && (map->blendControl & BLDCNT_EFFECT_MASK) == BLDCNT_EFFECT_BLEND
+        && (REG_BLDCNT & BLDCNT_EFFECT_MASK) != BLDCNT_EFFECT_BLEND
+        && (REG_BLDCNT & BLDCNT_EFFECT_MASK) != 0)
+    {
+        // The map keeps only BLDCNT's low byte, so the script is started again from its top,
+        // where it writes the whole of it.
+        blend->cursor = blend->script;
+        blend->delay  = 0;
+    }
+#endif
+
     // As with the tileset animations, commands run in one tick until a level sets a wait; a BLDCNT
     // command and the jumps take no time.
 again:

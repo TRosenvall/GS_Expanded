@@ -276,15 +276,28 @@ anything in Book 2 past its opening.
   to the second floor. Not played: Tret's other vines, Altin Peak's ladders,
   other scenes entered on a climb; loading a file saved on raised ground
   (a finished file's save loads).
-- **A white arc over Isaac in Mercury Lighthouse's waterfall room (asked 2
-  December, playtest 67):** by the scene's code this is the lights the pool's
-  heart gives, shown as arcs over the leader, one for each light left, 24
-  pixels up and flickering white (`shared/mercury_lighthouse_column.c`,
-  `SPRITE_GOLDEN_RINGS`). Only a pool's stepping square or Retreat takes them
-  away, so they follow him through a waterfall. Not reproduced: a test start
-  on the heart tile gave no lights, so the charge, the three-light column
-  and the hops were not seen here, and none of it was compared with the real
-  game.
+- **A white arc over Isaac in Mercury Lighthouse's waterfall room (reported
+  2 December, playtest 67, open):** it appeared as he pushed at a waterfall
+  in the first room of waterfalls, and stayed over his head afterwards. Not
+  reproduced: arriving in that room through a waterfall, walking its grate
+  and pushing at its waterfalls from a test start showed nothing. Two things
+  in the scene draw over the leader's head: the lights a pool's heart gives
+  (`shared/mercury_lighthouse_column.c`, arcs 24 pixels up, flickering white)
+  and the sparks of a passage (`shared/mercury_lighthouse_sparks.c`, 26
+  pixels up, which here look like blobs, not arcs). Which waterfall, whether
+  a pool's heart had been stood on first, and whether the arc goes away on
+  leaving the room are needed.
+- **A blended layer solid for a moment after a fade (reported 2 December,
+  fixed, playtest 68):** falling into the goddess's room, her glow was a
+  dark solid shape for the first second; the same in the room whose water
+  rises. A screen fade writes BLDCNT every frame and leaves its value there;
+  the map's blend script writes BLDCNT only where it loops. For a Book 1
+  file the script now starts again from its top as soon as a fade in has
+  ended and BLDCNT is not the map's blend (`fdBlendScriptRun`). Seen: the
+  fall into the goddess's room, right from the first frame. Not seen: the
+  room whose water rises; other maps with a blend script after a fade. One
+  scene sets a brightening blend by hand (`lemurian_ship.c`); if its map has
+  a blend script, that would now be cut short.
 - **Mercury Lighthouse's glow as solid boxes for a moment on arriving:** a
   scene sets the blend registers as it starts, and the map's blend script,
   already past its first command, did not put its own blend back until it
