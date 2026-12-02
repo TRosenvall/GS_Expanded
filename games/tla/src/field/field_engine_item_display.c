@@ -289,6 +289,87 @@ void fdRevealEmitSparkles(ACTOR *actor)
     SPAWN_SPARKLE_NEAR(actor);
 }
 
+#if GS_EXPANDED
+// The Broken Seal's finds that The Lost Age gave up (its scene_tables.h).
+#define BOOK1_FIND_PSYNERGY_STONE 0x00300000
+#define BOOK1_FIND_MIMIC          0x00500000
+#define BOOK1_SPOT_FIRST          100
+#define BOOK1_SPOT_LAST           239
+
+// Reveal's markers for a Book 1 scene, as The Broken Seal places them (its
+// fdEffectSpawnRevealMarkers): a sparkle on each of the map's treasure spots (ids 100 to 239) that
+// has no actor of its own, lies within 8 metatiles left or right and 5 up or down of the leader,
+// and has an examine cue that gives an item, coins, a Psynergy Stone or a Mimic and whose flag is
+// not yet set. Those are the jars, boxes, barrels and bare spots that hold something; a chest or a
+// Psynergy Stone that stands on its spot is not marked.
+static void fdBook1SpawnRevealMarkers(void)
+{
+    FIELD_STATE *state  = RamHeapSlots->fieldState;
+    CUE_VIEW    *cue    = state->cues;
+    ACTOR       *leader = fdActorLookup(fdPartyGetLeaderActor());
+    Sint32       leaderColumn;
+    Sint32       leaderRow;
+
+    if (cue == NULL || leader == NULL)
+        return;
+    leaderColumn = FIELD_METATILE(leader->x.fixed);
+    leaderRow    = FIELD_METATILE(leader->z.fixed);
+    for (; cue->flags != -1; cue++)
+    {
+        Sint32  subject = cue->value;
+        Uint32  find    = cue->result & FIND_TYPE_MASK;
+        Sint32  pos[3];
+        Sint32  distance;
+        Sint16 *row;
+        Sint32  i;
+        Bool    placed;
+        ACTOR  *marker;
+
+        if (subject < BOOK1_SPOT_FIRST || subject > BOOK1_SPOT_LAST)
+            continue;
+        if ((cue->flags & CUE_KIND_MASK) != CUE_EXAMINE)
+            continue;
+        if (find != 0 && find != FIND_ITEM(0) && find != FIND_COINS(0)
+            && find != BOOK1_FIND_PSYNERGY_STONE && find != BOOK1_FIND_MIMIC)
+            continue;
+        if (cue->condition == -1 || syGameFlagGet(cue->condition))
+            continue;
+        if (fdSceneItemFindPos(subject, pos))
+            continue;
+        distance = leaderColumn - FIELD_METATILE(pos[0]);
+        if (distance > 8 || distance < -8)
+            continue;
+        distance = leaderRow - FIELD_METATILE(pos[2]);
+        if (distance > 5 || distance < -5)
+            continue;
+        // A spot with a container standing on it (a chest, a Mimic, a Psynergy Stone) is not
+        // hidden.
+        placed = FALSE;
+        row    = fdSceneItemGetRows();
+        if (row != NULL)
+        {
+            for (i = 0; i < TREASURE_SPOT_MAX && row[0] != 0; i++, row += 4)
+            {
+                if (row[1] == subject && fdTreasureSpotGetActor(i + FIELD_TREASURE_ACTOR) != NULL)
+                    placed = TRUE;
+            }
+        }
+        if (placed)
+            continue;
+        marker = fdActorCreateStub(
+            SPRITE_SPARKLE, pos[0], fdMapGridGetTerrainHeightStub(0, pos[0], pos[2]), pos[2]);
+        if (marker != NULL)
+        {
+            marker->motionFlags = 0;
+            fdActorStartScriptStub(marker, RevealMarkerScript);
+            fdActorSetSpriteFlagsStub(marker, 0);
+            fdActorSelectAnimationStub(marker, ANIM_STAND);
+            ((SPR *)marker->sprite)->image.priority = 1;
+        }
+    }
+}
+#endif
+
 // Places Reveal's markers from the scene's item rows (a type, a script id, a flag and a pad): for
 // each of the treasure spots' rows whose flag is clear and whose script has not run, a sparkle
 // marker goes at its actor, or at the map metatile of a tile script, when that point is on screen.
@@ -317,6 +398,13 @@ void fdEffectSpawnRevealMarkers(void)
     Sint32 dx;
     Sint32 dz;
 
+#if GS_EXPANDED
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        fdBook1SpawnRevealMarkers();
+        return;
+    }
+#endif
     // DEAD: the followed point's height is never read; the ROM keeps its load and store.
     found.headerWord = map->origin[1];
     if (entry == NULL)

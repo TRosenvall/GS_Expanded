@@ -675,6 +675,8 @@ top:
                 // Strong enough to win the battles a test walks into.
                 gmUnitLevelUpToStub(ISAAC, 40);
                 gmUnitLevelUpToStub(GARET, 40);
+                // Reveal, to test its markers with.
+                gmUnitLearnPsynergyStub(ISAAC, ABILITY_REVEAL);
                 // Coins, Game Tickets and Lucky Medals for the games a test may play.
                 gmPartyAdjustCoinsStub(20000);
                 {

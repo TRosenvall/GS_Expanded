@@ -428,7 +428,17 @@ anything in Book 2 past its opening.
     as they should was not checked;
   - a container is talked to from right beside it; The Broken Seal examined
     the cell ahead, so the reach may differ by a few pixels;
-  - Reveal's markers over hidden treasure;
+  - Reveal's markers over hidden treasure (asked 2 December; built, playtest
+    69): The Lost Age marks its own container rows, and a Book 1 scene's
+    jars, boxes and barrels are not among them, so Reveal marked nothing. A
+    Book 1 file now places the markers as The Broken Seal does
+    (`fdBook1SpawnRevealMarkers`): a sparkle on each treasure spot with no
+    container standing on it, within 8 metatiles across and 5 up or down,
+    whose examine cue gives an item, coins, a Psynergy Stone or a Mimic not
+    yet taken. Seen from a test start in Vault: the sparkle on the box by the
+    house that holds the Nut. Not seen: the sparkle going once the item is
+    taken, a spot with coins, a hidden Mimic or Psynergy Stone, and the real
+    game beside it;
   - at most 15 containers a scene (The Broken Seal places ten).
   - Fixed, playtest 48: six of The Broken Seal's scenes stand a chest's actor
     on the spot themselves (Gondowan Cave's river room, Lunpa Fortress,

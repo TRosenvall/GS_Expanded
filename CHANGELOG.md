@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 69 (2026-12-02)
+
+- Fixed: in Book 1, Reveal now puts a sparkle on each jar, box, barrel or bare spot nearby that
+  still holds something, as in The Broken Seal. Before, it marked nothing.
+
 ## Playtest 68 (2026-12-02)
 
 - Fixed: in Mercury Lighthouse, a glowing layer showed as a dark solid shape for a moment after a
