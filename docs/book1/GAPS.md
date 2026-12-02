@@ -493,14 +493,26 @@ after playtest 64. Each is marked with what was done.
   no such layer, so it was lost at the first change of scene. Book 1 adds it
   (`fdScriptSpawnActorTable`). Seen beside the real game outside Isaac's
   house: the same tan tunic. Not seen: Garet's.
-- **Encounters of four or more seem more common (open, cause not found):**
-  ruled out by reading both games: the roll of how many of each enemy (the
-  same code), which enemies take two slots (`isSmall` is the same for every
-  enemy both games have), the formations and zones (The Broken Seal's own
-  tables, compiled in), and the draw of a formation from a zone (the same
-  weights). Not ruled out: which zone a step of ground picks, since The
-  Broken Seal has two kinds of encounter ground and The Lost Age one. Where
-  it was noticed would help.
+- **Encounters of four or more seem more common (looked into 2 December;
+  no difference found):** everything that decides a random battle was
+  compared with the real game and is the same:
+  - the encounter zones: byte for byte The Broken Seal's table in the built
+    ROM;
+  - the formations: all 380 decoded from both ROMs, with the same layout,
+    fewest and most of each enemy, and the same one-slot or two-slot size
+    for every member;
+  - the code that rolls how many of each enemy appear, and the code that
+    draws a formation from a zone by weight: the same in both games;
+  - the dungeons' rules (which zone a scene and entrance take): all 198 rows
+    the same. No map of The Broken Seal uses its second kind of encounter
+    ground (241), so folding both kinds into one bit loses nothing;
+  - the World Map's rules: the same but for the snowfield and Fuchin, which
+    were renumbered with the map (47 and 8) so that this engine's fold of
+    regions into twenty lands on them (7 and 8). A snowfield battle was seen
+    (a Mauler's group, snow backdrop).
+  So with the same zone underfoot the game should draw the same groups as
+  often. What is left is a place where the wrong zone is underfoot, or the
+  impression. Needed from the tester: where, and which enemies.
 - **Kalay Docks' man walked in place before he spoke (fixed, playtest
   72):** the scene holds him still by `paused` as it starts. The Lost Age
   runs two ticks between making a scene's actors and starting the scene; The
