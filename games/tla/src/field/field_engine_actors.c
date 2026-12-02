@@ -156,6 +156,15 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
                     sprite->slot = spriteSlot;
                 }
             }
+#if GS_EXPANDED
+            // Book 1's prologue: the tunic Dora hands Isaac is a second layer over the child
+            // sprites of Isaac and Garet, as in The Broken Seal's fdScriptSpawnActorPlacements.
+            // Without it they went through the storm with no raincoats.
+            if (MainRoutineStateWork.book == BOOK_1 && actor != NULL
+                && syGameFlagGet(FLAG_ISAAC_WEARS_TUNIC)
+                && (spriteId == SPRITE_B1_ISAAC_CHILD || spriteId == SPRITE_B1_GARET_CHILD))
+                fdActorAddSpriteAnimation(actor, SPRITE_B1_TUNIC);
+#endif
         }
         else
         {

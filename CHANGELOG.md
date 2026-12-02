@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 71 (2026-12-02)
+
+- Fixed: in the prologue, Isaac and Garet wear the tunic Dora hands over, as in The Broken Seal.
+- Changed: a jar, box or barrel that holds nothing can be searched where it stands higher than the
+  leader, as The Broken Seal allows.
+
 ## Playtest 70 (2026-12-02)
 
 - Fixed: Colosso could not be finished. The opponent never ran his course, so the race had no end

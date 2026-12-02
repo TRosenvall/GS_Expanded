@@ -659,7 +659,17 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
         {
             groundHeight = fdMapGridGetTerrainHeightStub(
                 leader->layer, probePosition.vector.x, probePosition.vector.z);
+#if GS_EXPANDED
+            // The Broken Seal searches a spot whose ground is up to 64 pixels above the leader,
+            // and its maps stand their jars, boxes and barrels higher than 16: with The Lost
+            // Age's reach the ones that hold nothing could not be searched.
+            if (groundHeight >= leader->y.fixed
+                && groundHeight
+                       <= leader->y.fixed
+                              + (MainRoutineStateWork.book == BOOK_1 ? toFIXED(64) : toFIXED(16)))
+#else
             if (groundHeight >= leader->y.fixed && groundHeight <= leader->y.fixed + toFIXED(16))
+#endif
             {
                 result = behavior;
             }

@@ -479,13 +479,29 @@ after playtest 64. Each is marked with what was done.
 - **Shadows ("the stone after the lizard" in Mercury Lighthouse):** the
   shadow rule was changed at playtest 66; whether that is what was seen is
   not known.
+- **Jars, boxes and barrels that hold nothing could not be searched
+  (changed, playtest 71, not seen):** The Broken Seal searches a fixed spot
+  whose ground is up to 64 pixels above the leader; The Lost Age only up to
+  16, and Book 1's maps stand such things higher. A Book 1 file has the 64
+  (`fdActorGetCueMetatileAheadOfCurrent`). Ones that hold something have a
+  cue and were never tested for height, which fits the report. Three tries
+  to stand in front of one from a test start in Vault missed.
+- **No raincoats in the prologue (fixed, playtest 71):** the tunic Dora
+  hands Isaac is a second layer the engine puts over the child sprites of
+  Isaac and Garet whenever they are made while `FLAG_ISAAC_WEARS_TUNIC` is
+  set (The Broken Seal's `fdScriptSpawnActorPlacements`); The Lost Age has
+  no such layer, so it was lost at the first change of scene. Book 1 adds it
+  (`fdScriptSpawnActorTable`). Seen beside the real game outside Isaac's
+  house: the same tan tunic. Not seen: Garet's.
+- **Encounters of four or more seem more common (open, cause not found):**
+  ruled out by reading both games: the roll of how many of each enemy (the
+  same code), which enemies take two slots (`isSmall` is the same for every
+  enemy both games have), the formations and zones (The Broken Seal's own
+  tables, compiled in), and the draw of a formation from a zone (the same
+  weights). Not ruled out: which zone a step of ground picks, since The
+  Broken Seal has two kinds of encounter ground and The Lost Age one. Where
+  it was noticed would help.
 - Open, not yet looked at:
-  - encounters of four or more enemies seem more common than in the real
-    game;
-  - jars, boxes and barrels that hold nothing cannot be searched. Both games
-    answer those by the same metatile behaviors (242 to 247) and the same
-    code; where a Book 1 map's search fails is not found;
-  - the prologue: Isaac and Garet have no raincoats;
   - Kalay's docks: the man who talks to Garet walks in place before he
     speaks;
   - the Tolbi-bound ship: small faults in the scenes as the monsters come
