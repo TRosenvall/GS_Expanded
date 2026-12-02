@@ -6,8 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
-## Unreleased
+## Playtest 73 (2026-12-02)
 
+- Added: the File Screen's row of icons scrolls. It shows seven at a time and slides under the
+  cursor, which keeps one icon between it and either end until the first or last is in view.
+- Added: two icons after Extras, Packs and Debug. Neither does anything yet; each says so. Their
+  pictures are stand-ins (the Artifacts and Repair icons).
 - Added: cdubb_2 joins the playtesters in the build's credits.
 
 ## Playtest 72 (2026-12-02)

@@ -425,6 +425,12 @@ top:
         result = mnFileListSelectAction();
     else
         result = 0;
+    // Packs and Debug: not built yet, and each says so.
+    if (result == FILE_ACTION_PACKS || result == FILE_ACTION_DEBUG)
+    {
+        mnFieldMessageShow((Sint32)MsgGsNothingHereYet, FIELD_MESSAGE_ZOOM);
+        goto top;
+    }
     if (result == FILE_ACTION_CREDITS)
     {
         result = mnBookMenuChoose(BOOK_MENU_FOR_CREDITS);

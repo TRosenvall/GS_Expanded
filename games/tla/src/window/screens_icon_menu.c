@@ -1052,6 +1052,72 @@ void mnIconMenuClose(void)
     sySynch(1U);
 }
 
+#if GS_EXPANDED
+// The File Screen's row in the expanded build: at most FILE_ROW_SHOWN icons are drawn,
+// FILE_ROW_STEP pixels apart from FILE_ROW_X, and the row slides under the cursor.
+#define FILE_ROW_SHOWN       7
+#define FILE_ROW_X           8
+#define FILE_ROW_STEP        22
+// Ticks a slide of one icon takes.
+#define FILE_ROW_SLIDE_TICKS 6
+// The icons Packs and Debug borrow until they have pictures of their own.
+#define FILE_SCREEN_ICON_PACKS COMMAND_ICON_ARTIFACTS
+#define FILE_SCREEN_ICON_DEBUG COMMAND_ICON_REPAIR
+
+// Places the row's icons with icon `first` in the first place, moved `offset` pixels to the right;
+// an icon outside the places shown is not drawn (x 0).
+static void mnFileRowPlace(ICON_MENU_STATE *state, Sint32 first, Sint32 offset)
+{
+    Sint32 i;
+
+    for (i = 0; i < state->count; i++)
+    {
+        Sint32 x = FILE_ROW_X + (i - first) * FILE_ROW_STEP + offset;
+
+        if (x < FILE_ROW_X || x > FILE_ROW_X + (state->shown - 1) * FILE_ROW_STEP)
+            x = 0;
+        state->entries[i].x = x;
+    }
+}
+
+// Slides a scrolling row so that the selection is shown: the cursor keeps one icon between it and
+// either end of what is shown, until the row's own first or last icon is in view.
+static void mnFileRowScrollToSelection(ICON_MENU_STATE *state)
+{
+    Sint32 first = state->first;
+    Sint32 last;
+    Sint32 goal;
+    Sint32 tick;
+    Sint32 ticks;
+
+    if (state->shown == 0 || state->count <= state->shown)
+        return;
+    last = state->count - state->shown;
+    goal = first;
+    if (state->selection < goal + 1)
+        goal = state->selection - 1;
+    if (state->selection > goal + state->shown - 2)
+        goal = state->selection - state->shown + 2;
+    if (goal < 0)
+        goal = 0;
+    if (goal > last)
+        goal = last;
+    if (goal == first)
+    {
+        mnFileRowPlace(state, first, 0);
+        return;
+    }
+    ticks = FILE_ROW_SLIDE_TICKS;
+    for (tick = 1; tick <= ticks; tick++)
+    {
+        mnFileRowPlace(state, first, (first - goal) * FILE_ROW_STEP * tick / ticks);
+        sySynch(1);
+    }
+    state->first = goal;
+    mnFileRowPlace(state, goal, 0);
+}
+#endif
+
 // Selects an icon position with wrapped directional input. A returns the position; B or Start
 // returns -1. Redraws the label only after a move: the message labelBase + position when the layout
 // set a labelBase, else the icon's command name.
@@ -1062,11 +1128,21 @@ Sint32 mnIconMenuRun(Sint32 init)
 
     state->selection = init;
 redraw:
+#if GS_EXPANDED
+    mnFileRowScrollToSelection(state);
+#endif
     mnWindowSpritePrepareForRedraw(state->window);
     if (state->labelBase != 0)
         resource = state->labelBase + state->selection;
     else
         resource = state->commandIcons[state->selection] + (Sint32)MsgCommandName;
+#if GS_EXPANDED
+    // Packs and Debug stand under icons whose own names are another command's.
+    if (state->fileScreen && state->commandIcons[state->selection] == FILE_SCREEN_ICON_PACKS)
+        resource = (Sint32)MsgGsMenuPacks;
+    if (state->fileScreen && state->commandIcons[state->selection] == FILE_SCREEN_ICON_DEBUG)
+        resource = (Sint32)MsgGsMenuDebug;
+#endif
     mnTextDrawMessageAsTiles(resource, state->window, 0, 0);
     for (;;)
     {
@@ -1363,11 +1439,18 @@ Sint32 mnFileListSelectAction(void)
         mnIconMenuOpen();
         mnIconMenuAddIcon(COMMAND_ICON_NEW_GAME);
         mnIconMenuAddIcon(COMMAND_ICON_SEND);
+        mnIconMenuAddIcon(FILE_SCREEN_ICON_PACKS);
+        mnIconMenuAddIcon(FILE_SCREEN_ICON_DEBUG);
+        ((ICON_MENU_STATE *)RamHeapSlots->iconMenu)->fileScreen = 1;
         mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, FILE_SCREEN_ICON_ROW_WIDTH, 0);
         result = mnIconMenuRun(0);
         mnIconMenuClose();
         if (result == 1)
             return FILE_ACTION_CREDITS;
+        if (result == 2)
+            return FILE_ACTION_PACKS;
+        if (result == 3)
+            return FILE_ACTION_DEBUG;
         return result == 0 ? FILE_ACTION_NEW_GAME : -1;
     }
 #else
@@ -1396,10 +1479,14 @@ Sint32 mnFileListSelectAction(void)
         mnIconMenuAddIcon(COMMAND_ICON_UPDATE);
 #if GS_EXPANDED
     mnIconMenuAddIcon(COMMAND_ICON_SEND);
+    mnIconMenuAddIcon(FILE_SCREEN_ICON_PACKS);
+    mnIconMenuAddIcon(FILE_SCREEN_ICON_DEBUG);
+    ((ICON_MENU_STATE *)RamHeapSlots->iconMenu)->fileScreen = 1;
     // Seven icons centred, which counts only two thirds of the label, run off the screen's right
     // edge. They start a tile in and stand 22 pixels apart, not 24, their frames overlapping, so
-    // that the label keeps its width and ends at the screen's edge.
-    if (((ICON_MENU_STATE *)RamHeapSlots->iconMenu)->count == 7)
+    // that the label keeps its width and ends at the screen's edge. With more than seven the row
+    // shows seven and slides under the cursor (mnFileRowScrollToSelection).
+    if (((ICON_MENU_STATE *)RamHeapSlots->iconMenu)->count >= FILE_ROW_SHOWN)
     {
         ICON_MENU_STATE *state = RamHeapSlots->iconMenu;
         Sint32           icon;
@@ -1407,10 +1494,12 @@ Sint32 mnFileListSelectAction(void)
         state->width     = FILE_SCREEN_ICON_ROW_WIDTH + 2;
         state->labelBase = 0;
         state->row       = ICON_MENU_BOTTOM_ROW;
+        state->shown     = FILE_ROW_SHOWN;
+        state->first     = 0;
         for (icon = 0; icon < state->count; icon++)
-        {
-            state->entries[icon].x = 8 + icon * 22;
             state->entries[icon].y = ICON_MENU_BOTTOM_ROW * 8;
+        mnFileRowPlace(state, 0, 0);
+        {
         }
         state->window = mnWindowCreate(DISPLAY_TILE_WIDTH - state->width, ICON_MENU_BOTTOM_ROW,
                                        state->width, 3, WINDOW_FLAG_INSTANT);
@@ -1430,6 +1519,10 @@ Sint32 mnFileListSelectAction(void)
 
         if (result == before)
             return FILE_ACTION_CREDITS;
+        if (result == before + 1)
+            return FILE_ACTION_PACKS;
+        if (result == before + 2)
+            return FILE_ACTION_DEBUG;
     }
 #endif
     // The icon position's action, from the group's row of six.

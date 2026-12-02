@@ -97,7 +97,10 @@ typedef enum FILE_ACTION
     FILE_ACTION_BATTLE   = 4,
     FILE_ACTION_UPDATE   = 5,
     // The expanded build's: the credits, under the Send icon.
-    FILE_ACTION_CREDITS  = 6
+    FILE_ACTION_CREDITS  = 6,
+    // Packs and Debug, the icons after it.
+    FILE_ACTION_PACKS    = 7,
+    FILE_ACTION_DEBUG    = 8
 } FILE_ACTION;
 
 // The bytes of the menu state, heap block HEAP_SLOT_MENU: SHOP_STATE's size, the largest of the

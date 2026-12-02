@@ -25,21 +25,32 @@ typedef struct ICON_MENU_ENTRY
 typedef struct ICON_MENU_STATE
 {
 #if GS_EXPANDED
-    // One more in the expanded build: the File Screen's Credits.
-    ICON_MENU_ENTRY entries[7];
+    // More in the expanded build: the File Screen's Extras, Packs and Debug.
+    ICON_MENU_ENTRY entries[9];
 #else
     ICON_MENU_ENTRY entries[6];
 #endif
     WINDOW         *window;          // the label window naming the selected icon
     WINDOW         *lowerWindow;     // password level / transfer explanation window, below heading
     WINDOW         *upperWindow;     // those menus' heading window
+#if GS_EXPANDED
+    Uint8           commandIcons[12]; // icon ids, also command names (MsgCommandName + id)
+#else
     Uint8           commandIcons[8]; // icon ids, also command names (MsgCommandName + id)
+#endif
     Sint16          selection;       // the icon chosen, 0 to count - 1
     Sint16          count;           // icons in the row, up to 6
     Sint16          width;           // tiles
     Sint16          labelBase;       // first label msg (+ selection), or 0 for command names
     Sint16          row;             // tiles
     Sint16          drawnSelection;  // selection explanation was last drawn for; -1 redraws
+#if GS_EXPANDED
+    // The File Screen's row: `shown` icons are drawn at a time (0 for a row that does not
+    // scroll), the first of them icon `first`; `fileScreen` gives Packs and Debug their names.
+    Sint16          first;
+    Sint16          shown;
+    Sint16          fileScreen;
+#endif
 } ICON_MENU_STATE;
 
 STATIC_ASSERT(sizeof(ICON_MENU_ENTRY) == 20);
