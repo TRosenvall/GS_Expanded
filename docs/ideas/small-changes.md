@@ -89,3 +89,21 @@ Notes (Claude's, not decided):
   who can be taken along as a temporary party member, as the non-Adept guests are. Book 1 has
   four of the eight player-character slots free for that.
 - It would be Mercury, and it pours water, so its Psynergy more or less writes itself.
+
+## File Screen: a Modifications option and a Debug option
+
+The user, 1 December 2026: "Is there another menu option we can use for modifications? I'd also
+like one for debug"
+
+Notes (Claude's, not decided):
+
+- **The icon row is full.** It holds seven icons (Continue, New Game, Copy, Erase, Battle, Code,
+  Extras) and the label box beside them. An eighth needs the label moved or the icons drawn
+  closer together.
+- **Extras is a list and can take more rows.** Modifications and Debug fit there with no change
+  to the row of icons.
+- **Modifications** is the packs menu of [long-term-vision.md](long-term-vision.md#packs-on-the-main-menu).
+  It belongs to the pack work, not to the faithful release.
+- **Debug** would be in playtest builds only (`GS_PLAYTEST=1`), like the other playtest aids. Both
+  games already hold test scenes of their own that it could open: the scene chooser, the menu,
+  icon, shop and Psynergy tests, and The Broken Seal's item and level room.
