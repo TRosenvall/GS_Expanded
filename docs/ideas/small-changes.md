@@ -115,3 +115,31 @@ Notes (Claude's, not decided):
   icon at a time under it, until the first or last icon is in view and the cursor can go to the
   end. That lets the row hold any number of options, Modifications and Debug among them, with the
   label where it is. Not built: it shows nothing until there is an eighth icon.
+
+### Decided, 2 December 2026
+
+The user: "I want all of them in this one actually. let's keep them here in this repo for now. We
+may come back and put in the other rom hacks, but that's not for now. With the packs option, people
+can still just get the standard vanilla experience and I think that's enough for me. The first pack
+will actually be one that replaces the GS1 map with the GS2 map, I think. And I think that's
+reasonable for this repo, yeah? We can do Extras -> Packs -> Debug. What resolution do you need the
+icons?
+
+For packs, I imagine we'd have something like if a pack requires another pack, and you activate it,
+it automatically activates all the required packs, and deactivates all the incompatible packs.
+
+For Debug, I want it in permanently for everyone. But I would have a preset test party for all of
+them, like the default GS1 party for the GS1 debug. Maybe everyone is level 54 with all djinn and
+default end game equipment for the GS2 debug party."
+
+- **Built in this repository,** not a separate one. With every pack off the game is the faithful
+  one.
+- **The icon row ends Extras, Packs, Debug,** and scrolls as described above.
+- **A pack's requirements and conflicts are applied when it is turned on:** every pack it requires
+  comes on, every pack it cannot be combined with goes off.
+- **The first pack** replaces Book 1's World Map with The Lost Age's. (The user: "I think".)
+- **Debug is in every build.** Each book's debug starts from a preset party: Book 1's the default
+  party of The Broken Seal; Book 2's everyone at level 54 with every Djinni and default endgame
+  equipment.
+- **Icons** (Claude's note): the row's icons are 24 by 24 pixels, each in a 32 by 32 cell of
+  `games/tla/src/graphics/ui/command_icons.png`, in the game's shared menu palette.
