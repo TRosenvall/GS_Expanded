@@ -26,7 +26,10 @@ static ACTOR *scPushedActorFindAtTile(const FIELD_POS *pos, const ACTOR *origin)
     ACTOR      **slots = state->actors;
     Uint32       i;
 
-    for (i = ACTOR_FIRST_PLACED; i < sizeof(state->actors) / sizeof(state->actors[0]); i++)
+    // Only the scene's own actors: in this engine a chest is an actor too (from
+    // FIELD_TREASURE_ACTOR), which The Broken Seal keeps apart, and a Mimic's chest standing where
+    // a pillar is pushed (Crossbone Isle's cave floors) could be pushed like one.
+    for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
         ACTOR *actor = slots[i];
 

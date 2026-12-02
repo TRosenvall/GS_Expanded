@@ -8,7 +8,9 @@ static void *scActorFindAtPos(const FIELD_POS *pos, void *self)
     ACTOR      **slots = state->actors;
     Uint32       i;
 
-    for (i = ACTOR_FIRST_PLACED; i < sizeof(state->actors) / sizeof(state->actors[0]); i++)
+    // Only the scene's own actors: in this engine a chest is an actor too (from
+    // FIELD_TREASURE_ACTOR), which The Broken Seal keeps apart.
+    for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
         ACTOR *actor = slots[i];
 

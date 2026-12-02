@@ -501,12 +501,27 @@ after playtest 64. Each is marked with what was done.
   weights). Not ruled out: which zone a step of ground picks, since The
   Broken Seal has two kinds of encounter ground and The Lost Age one. Where
   it was noticed would help.
-- Open, not yet looked at:
-  - Kalay's docks: the man who talks to Garet walks in place before he
-    speaks;
+- **Kalay Docks' man walked in place before he spoke (fixed, playtest
+  72):** the scene holds him still by `paused` as it starts. The Lost Age
+  runs two ticks between making a scene's actors and starting the scene; The
+  Broken Seal runs none, so there he is still standing when he is held, and
+  here he had begun a wandering step and kept its animation. A Book 1
+  scene's wanderers are now put back as they were made, standing at their
+  places, before the scene starts (`fdEngineRun`). Seen beside playtest 71 at
+  the docks: he stands. Vale and Tolbi walked for a moment after the change.
+  The same two ticks are behind the blend script and the tileset animations
+  entries above; anything else a Book 1 scene expects untouched at its start
+  could show the same.
+- **A Mimic's chest could be pushed on Crossbone Isle (changed, playtest
+  72, not seen):** the pushing code looks for whatever actor stands on the
+  metatile ahead, over every actor slot. In this engine a chest is an actor
+  too, which The Broken Seal keeps apart, so a chest standing where a floor's
+  pillar is pushed was found. The search stops before the chests now
+  (`shared/pushed_actor.c`), and so does the like one the Colosso matches
+  and Venus Lighthouse use (`shared/actor_find_at_position.c`).
+- Open:
   - the Tolbi-bound ship: small faults in the scenes as the monsters come
-    aboard, and in the detour to Crossbone Isle;
-  - Crossbone Isle: a Mimic's chest can be pushed, past the first room.
+    aboard, and in the detour to Crossbone Isle. What was seen is needed.
 
 ## Maps
 

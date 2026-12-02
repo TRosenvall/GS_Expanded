@@ -154,6 +154,37 @@ Sint32 fdEngineRun(void)
     }
     fdUpdateHoverReady();
     sySynch(2);
+#if GS_EXPANDED
+    // The Broken Seal starts a scene with no tick run since its actors were made, and its scenes
+    // count on it: one that holds a wandering person still for its opening (Kalay Docks' man, by
+    // `paused`) finds him standing. After this engine's two ticks he had already begun a step and
+    // was held walking in place. A Book 1 scene's wanderers are put back as they were made:
+    // standing at their places, their wander not yet begun.
+    if (MainRoutineStateWork.book == BOOK_1 && mode != ACTOR_SYSTEM_WORLD_MAP)
+    {
+        Sint32 id;
+
+        for (id = ACTOR_FIRST_PLACED; id < FIELD_TREASURE_ACTOR; id++)
+        {
+            ACTOR       *placed = state->actors[id];
+            ACTOR_PLACE *row    = (ACTOR_PLACE *)fdFindActorPlacement(id);
+
+            if (placed == NULL || row == NULL)
+                continue;
+            if (row->behavior < MOVEMENT_TYPE_WANDER || row->behavior > MOVEMENT_TYPE_WANDER_CLOSE)
+                continue;
+            placed->x.fixed   = toFIXED(placed->homeX);
+            placed->z.fixed   = toFIXED(placed->homeZ);
+            placed->velocityX = 0;
+            placed->velocityZ = 0;
+            placed->targetX   = ACTOR_NO_TARGET;
+            placed->targetY   = ACTOR_NO_TARGET;
+            placed->targetZ   = ACTOR_NO_TARGET;
+            fdActorSetMovementType(placed, row->behavior);
+            fdActorSelectAnimationStub(placed, ANIM_STAND);
+        }
+    }
+#endif
     SCENE_ENTRIES->initialize();
     // The scene's initialization may already have taken an exit.
     code = state->exit;

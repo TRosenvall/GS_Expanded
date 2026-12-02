@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 72 (2026-12-02)
+
+- Fixed: at Kalay Docks the man who speaks to Garet stands until he does, where he had walked in
+  place. Any wandering person a Book 1 scene holds still as it starts is now standing.
+- Changed: on Crossbone Isle a Mimic's chest can no longer be pushed like the cave's pillars.
+
 ## Playtest 71 (2026-12-02)
 
 - Fixed: in the prologue, Isaac and Garet wear the tunic Dora hands over, as in The Broken Seal.
