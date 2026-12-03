@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 115 (2026-12-03)
+
+- Changed, in the Quality of Life pack: a front member whose sprite has no pictures for a climb
+  makes it as the leader (Isaac, or Felix in Book 2) and is themself again on the ground. Garet
+  climbs ladders as himself; Ivan, Mia and Sheba have no climbing pictures at all. Before, Mia
+  went up a ladder standing side-on.
+
 ## Playtest 114 (2026-12-03)
 
 - Fixed, with "Book 2 Map in Book 1" on: patches of green among the snow behind the mountains

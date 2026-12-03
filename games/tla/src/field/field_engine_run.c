@@ -100,6 +100,11 @@ static Uint8 *fdQolLastPsynergy(Sint32 unitId)
 // yet shown the leader as himself.
 #define fdQolPlayerWalked (FieldStateWork->unusedAfterFastForward[0])
 #define fdQolSelfWaits    (FieldStateWork->unusedAfterFastForward[1])
+// A third: a script has shown the leader as himself. A fourth and fifth are fdQolLeaderAnimation's:
+// the leader shows as himself for want of the front member's pictures, and it is at work.
+#define fdQolIsSelf       (FieldStateWork->unusedAfterFastForward[2])
+#define fdQolFellBack     (FieldStateWork->unusedAfterFastForward[3])
+#define fdQolAtWork       (FieldStateWork->unusedAfterFastForward[4])
 
 void fdQolSceneArrives(void)
 {
@@ -107,6 +112,9 @@ void fdQolSceneArrives(void)
         return;
     fdQolPlayerWalked = 0;
     fdQolSelfWaits    = 0;
+    fdQolIsSelf       = 0;
+    fdQolFellBack     = 0;
+    fdQolAtWork       = 0;
 }
 
 void fdQolPlayerControls(void)
@@ -126,7 +134,10 @@ void fdQolScriptStarts(void)
     if (fdQolPlayerWalked)
         fdQolSelfWaits = 1;
     else
+    {
+        fdQolIsSelf = 1;
         fdQolShowLeaderAs(0);
+    }
 }
 
 void fdQolScriptSpeaks(void)
@@ -136,6 +147,7 @@ void fdQolScriptSpeaks(void)
     if (fdQolSelfWaits)
     {
         fdQolSelfWaits = 0;
+        fdQolIsSelf    = 1;
         fdQolShowLeaderAs(0);
     }
 }
@@ -148,7 +160,64 @@ void fdQolScriptEnds(void)
         return;
     }
     fdQolSelfWaits = 0;
+    fdQolIsSelf    = 0;
+    fdQolFellBack  = 0;
     fdQolShowLeaderAs(1);
+}
+
+// The poses only a leader's sprite sheet is sure to have: climbing (ANIM_LEADER_CLIMB to
+// ANIM_LEADER_SWING) and crossing a rope. The other six's sheets fill the ones they lack with
+// another pose's pictures (sprite/<name>.animations.tsv gives two animations the same script), so
+// Mia went up a ladder standing side-on. Which of them each member has, a bit an animation:
+static const Uint32 QolLeaderPoses[PIERS + 1] = {
+    [ISAAC] = ~0u,
+    [GARET] = 1 << ANIM_LEADER_CLIMB | 1 << ANIM_LEADER_CLIMB_OVER_TOP | 1 << ANIM_LEADER_CLING
+              | 1 << ANIM_LEADER_CLIMB_DOWN_FROM_TOP | 1 << ANIM_LEADER_CLIMB_EAST,
+    [FELIX] = ~0u,
+    [JENNA] = 1 << ANIM_LEADER_CLIMB | 1 << ANIM_LEADER_CLIMB_OVER_TOP | 1 << ANIM_LEADER_CLING
+              | 1 << ANIM_LEADER_CLIMB_DOWN_FROM_TOP,
+};
+
+// Called as any sprite starts an animation. When it is the leader's, shown as a front member whose
+// sheet lacks the pose, he is shown as himself for it, and stays so until he next stands, walks
+// or runs, so that one climb is not made as two people.
+void fdQolLeaderAnimation(SPR *sprite, Sint32 animation)
+{
+    Sint32 leaderId = MainRoutineStateWork.leaderActorId;
+    Sint32 front    = MainRoutineStateWork.party[0];
+    Sint32 pose     = (animation >= ANIM_LEADER_CLIMB && animation <= ANIM_LEADER_SWING)
+                      || animation == ANIM_LEADER_CROSS_ROPE;
+    ACTOR *leader;
+
+    if (!(MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE) || FieldStateWork == NULL)
+        return;
+    if (fdQolAtWork || (!pose && !fdQolFellBack))
+        return;
+    if (leaderId > PIERS || MainRoutineStateWork.ownerOverride != 0)
+        return;
+    leader = fdActorLookup(leaderId);
+    if (leader == NULL || leader->sprite != sprite)
+        return;
+    if (pose)
+    {
+        if (front > PIERS || front == leaderId || (QolLeaderPoses[front] >> animation & 1)
+            || fdActorGetSpriteId(leader) != fdPartyGetCharacterSprite(front))
+            return;
+        fdQolAtWork = 1;
+        fdQolShowLeaderAs(0);
+        fdQolAtWork   = 0;
+        fdQolFellBack = 1;
+    }
+    else if (animation < ANIM_LEADER_CLIMB)
+    {
+        fdQolFellBack = 0;
+        if (!fdQolIsSelf)
+        {
+            fdQolAtWork = 1;
+            fdQolShowLeaderAs(1);
+            fdQolAtWork = 0;
+        }
+    }
 }
 
 // The leader is drawn as whoever is in front of the party.

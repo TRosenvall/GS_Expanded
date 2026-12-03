@@ -144,6 +144,7 @@ void   fdQolPlayerControls(void);
 void   fdQolScriptStarts(void);
 void   fdQolScriptSpeaks(void);
 void   fdQolScriptEnds(void);
+void   fdQolLeaderAnimation(SPR *sprite, Sint32 animation);
 #endif
 
 #endif

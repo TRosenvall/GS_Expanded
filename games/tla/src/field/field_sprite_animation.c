@@ -332,6 +332,11 @@ Sint32 fdSpriteStartAnimation(SPR *sprite, Sint32 animation)
     keepPlace  = animation & SPRITE_ANIMATION_KEEP_PLACE;
     animation &= SPRITE_ANIMATION_INDEX_MASK;
 
+#if GS_EXPANDED
+    // The Quality of Life pack: the leader as himself for a pose the front member's sheet lacks
+    // (field_engine_run.c).
+    fdQolLeaderAnimation(sprite, animation);
+#endif
     if (sprite->lastNo != animation)
     {
         i = 0;

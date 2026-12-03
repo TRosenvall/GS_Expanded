@@ -518,3 +518,17 @@ had the controls there, shows the leader as himself from its start; one that sta
 player walks shows him as himself only from its first message, so a script with no text (a hop, a
 push, a ladder) never changes him. A scene set off by walking onto a spot therefore shows the front
 member until its first line.
+
+### Climbing as the front member (3 December, playtest 115)
+
+The user, as written: "What about climbing animations as well?" and, told Mia has none: "Let's
+default to Isaac for missing frames, I'll see if I can get some climbing frames for Mia for you".
+
+Done. Which poses a member has is read from the sprite sheets' animation tables
+(`games/tla/src/graphics/sprite/<name>.animations.tsv`: a pose that shares its script with another
+is a stand-in). Of climbing, the swing from a vine and crossing a rope: Garet has the climb, over
+the top, cling, down from the top and the reach east; Jenna the first four; Ivan, Mia, Sheba and
+Piers none. Nobody but the leaders has the reach west, the swing or the rope. Claude's choices,
+not decided: once the leader shows as himself for a pose he stays so until he next stands, walks
+or runs, so one climb is not made as two people. When Mia's frames come they go in her sheet and
+her row of `QolLeaderPoses` (`field_engine_run.c`).
