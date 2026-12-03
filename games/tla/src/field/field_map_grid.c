@@ -1194,9 +1194,17 @@ static const BOOK1_WORLD_TILE Book1WorldTiles[] = {
 #include "../book1/world_tiles.inc"
 };
 
-// Kept for its callers: no metatile is added now (a cell with no match keeps The Lost Age's).
+// Adds the metatiles those tiles need after The Lost Age's last, in the metatile buffer just
+// filled (it has room for some 1,300 more).
 void fdBook1WorldAddSnowViewMetatiles(void)
 {
+    Uint32 i;
+
+    if (!BOOK1_ON_BOOK2_WORLD)
+        return;
+    for (i = 0; i < sizeof(Book1SnowViewAdded); i++)
+        RamMapMetatileBuffer[BOOK1_SNOW_VIEW_FIRST_ADDED * 4 + i] =
+            ((const Uint8 *)Book1SnowViewAdded)[i];
 }
 
 static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
