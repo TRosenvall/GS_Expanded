@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 109 (2026-12-03)
+
+- Fixed, in the Quality of Life pack: with a companion in front, the leader was still left as a
+  shadow in scenes that begin with him standing still (seen on the Tolbi-bound ship's rowing deck
+  at the island). Playtest 105's fix only worked when he had been walking.
+
 ## Playtest 108 (2026-12-03)
 
 - Fixed, with "Book 2 Map in Book 1" on: a black square on the snow south-west of Bilibin Cave's

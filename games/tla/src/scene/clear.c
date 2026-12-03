@@ -918,7 +918,13 @@ top:
                 // The end of the childhood keeps the music through the next arrival (the
                 // interlude's); a test start wants the scene's own.
                 syGameFlagClear(FLAG_KEEP_MUSIC_ONCE);
-                fdScriptSetDestination(Book1TestStart[0], Book1TestStart[1] & 0x7fff);
+                // The next bit puts Garet in front of the party (the Quality of Life pack's L).
+                if (Book1TestStart[1] & 0x4000)
+                {
+                    MainRoutineStateWork.party[0] = GARET;
+                    MainRoutineStateWork.party[1] = ISAAC;
+                }
+                fdScriptSetDestination(Book1TestStart[0], Book1TestStart[1] & 0x3fff);
                 // A place of the test's own: the scene takes it for the party's kept place, so
                 // its arrival scripts do not play.
                 if (Book1TestStart[4] != 0 || Book1TestStart[5] != 0)

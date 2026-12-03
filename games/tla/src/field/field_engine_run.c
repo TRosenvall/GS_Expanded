@@ -123,8 +123,10 @@ void fdQolShowLeaderAs(Sint32 front)
     fdActorSetFirstSpriteAnimation(leader, fdPartyGetCharacterSprite(shownAs));
     // Changing the picture leaves the sprite with none shown until an animation starts. While the
     // player walks, the next step starts one; in a scene the leader may stand a long while, and
-    // without this he was a shadow with nobody over it (the Kraken's attack on the Tolbi-bound
-    // ship, with Garet in front).
+    // without this he was a shadow with nobody over it (the Tolbi-bound ship's scenes, with Garet
+    // in front). The sprite starts nothing when asked for the animation it remembers as its last,
+    // which a leader standing still would be, so that memory is cleared first.
+    ((SPR *)leader->sprite)->lastNo = -1;
     fdActorSelectAnimationStub(leader, ANIM_STAND);
 }
 
