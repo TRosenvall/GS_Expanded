@@ -373,6 +373,43 @@ static void scDebugMakeBook2Party(void)
 }
 #endif
 
+#if GS_EXPANDED
+// Vale Plaza's entrance for the farewell (The Broken Seal's VALE_PLAZA_FROM_SANCTUM).
+#define B1_VALE_PLAZA_FROM_SANCTUM 12
+// The level Isaac and Garet leave Vale at with the prologue skipped.
+#define PROLOGUE_SKIP_LEVEL        3
+
+static const Uint16 PrologueSkipFlags[] = {
+#include "../book1/prologue_flags.inc"
+};
+
+// The prologue skipped: a new Book 1 file as it stands when Isaac and Garet take their leave of
+// Vale. The two are grown and together, at PROLOGUE_SKIP_LEVEL, with what the end of the childhood
+// gives them (Short Swords, Move and Retreat, the coins) and the Mars Star; every story flag of
+// the stormy night, the day at Kraden's and Sol Sanctum is set, and no flag of a chest or a find,
+// so everything there is still to be taken.
+static void scPackSkipPrologue(void)
+{
+    Uint32 i;
+
+    gmBook1EndChildhood();
+    syGameFlagClear(FLAG_KEEP_MUSIC_ONCE);
+    gmPartyAddMember(GARET);
+    gmUnitLevelUpToStub(ISAAC, PROLOGUE_SKIP_LEVEL);
+    gmUnitLevelUpToStub(GARET, PROLOGUE_SKIP_LEVEL);
+    for (i = 0; i < ARRAY_COUNT(PrologueSkipFlags); i++)
+        syGameFlagSet(PrologueSkipFlags[i]);
+    gmInventoryAddItemStub(ISAAC, ITEM_MARS_STAR);
+    for (i = ISAAC; i <= GARET; i++)
+    {
+        gmUnitUpdateClass(i);
+        gmUnitCalculate(i);
+        gmUnitGet(i)->hp = gmUnitGet(i)->hpMax;
+        gmUnitGet(i)->pp = gmUnitGet(i)->ppMax;
+    }
+}
+#endif
+
 Sint32 scInit(void)
 {
     Bool   started = FALSE;
@@ -872,6 +909,13 @@ top:
                     MainRoutineStateWork.haltedActor  = -1;
                     MainRoutineStateWork.cloaked      = 0;
                 }
+                goto finish;
+            }
+            // The pack that skips the prologue: the file starts as the village sees the two off.
+            if (MainRoutineStateWork.packs[0] & GS_PACK_PROLOGUE_SKIP)
+            {
+                scPackSkipPrologue();
+                fdScriptSetDestination(SCENE_B1_VALE_PLAZA, B1_VALE_PLAZA_FROM_SANCTUM);
                 goto finish;
             }
             B1_DEBUG_START_SETUP;

@@ -222,3 +222,24 @@ What was found (Claude's):
   regions were renumbered for Book 1's own map; Crossbone Isle and Idejima's land, missing from
   The Lost Age's map; the alternate tiles; the map screen; whether the ground is walkable the
   same way everywhere (it was between Vale and Vault).
+
+### A second pack: Prologue Skip (2 December 2026)
+
+The user: "Well… how about we put in another pack — Prologue Skip, which starts at the cutscene
+where Isaac and Garet are leaving vale at level 3. Make it as if they never opened any chests in Sol
+Sanctum."
+
+Built the same day (playtest 79, `GS_PACK_PROLOGUE_SKIP`):
+
+- **A new Book 1 file with it on opens on the farewell at Vale's gate,** after the names are
+  asked. Isaac and Garet are grown, together and at level 3.
+- **The story flags** are Camelot's own list: the preset The Broken Seal's Vale scene sets for its
+  debug entrance, up to the return from Mt. Aleph (45 flags, `prologue_flags.inc`).
+- **No chest or find is marked taken,** so everything in the prologue and Sol Sanctum is still
+  there.
+- **It acts once, when the file starts,** so it can be neither added to nor removed from a
+  started file. A Book 2 start ignores it.
+- Claude's notes, not decided: whether a file that skips should start with anything a careful
+  player would have by then (it has only the starting kit, the Short Swords, the coins the end of
+  the childhood gives, and the Mars Star); and whether Jenna's and Kraden's time in the party
+  leaves anything behind that a later scene reads.

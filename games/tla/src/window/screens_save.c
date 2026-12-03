@@ -1249,6 +1249,7 @@ typedef struct GS_PACK
 // a section of its own that the ROM's layout has no place for, and shifts everything after it.
 static const Uint8 PacksCursorText[] = ">";
 static const Uint8 PackWorldName[] = "Book 1 on Book 2's map (test)";
+static const Uint8 PackSkipName[]  = "Book 1: skip the prologue";
 #if GS_PLAYTEST
 static const Uint8 PackTestAName[] = "Test A";
 static const Uint8 PackTestBName[] = "Test B: needs A";
@@ -1262,11 +1263,15 @@ static const GS_PACK GsPacks[] = {
     // Book 1 is played on The Lost Age's World Map (GS_PACK_WORLD, book1/world.h). A first trial:
     // the land and the places are there; what plays on the map has not been gone through.
     { PackWorldName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
+    // A new Book 1 file starts as Isaac and Garet take their leave of Vale, at level 3, with no
+    // chest of the prologue or Sol Sanctum opened (GS_PACK_PROLOGUE_SKIP, clear.c). It acts once,
+    // as the file starts, so it is neither added nor removed afterwards.
+    { PackSkipName, 0, 0, 0 },
 #if GS_PLAYTEST
     // Four packs that change nothing, in playtest builds only, to try the menu's rules with.
     { PackTestAName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
-    { PackTestBName, 1 << 1, 0, GS_PACK_ADDABLE },
-    { PackTestCName, 0, 1 << 1, 0 },
+    { PackTestBName, 1 << 2, 0, GS_PACK_ADDABLE },
+    { PackTestCName, 0, 1 << 2, 0 },
     { PackTestDName, 0, 0, GS_PACK_REMOVABLE },
 #endif
     { NULL, 0, 0, 0 } // the end

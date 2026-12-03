@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 79 (2026-12-02)
+
+- Added: a second pack, "Book 1: skip the prologue". A new Book 1 file with it on starts as the
+  village sees Isaac and Garet off at Vale's gate: the two at level 3, the story as it stands
+  after Sol Sanctum, and no chest there or in Vale opened. It is chosen when the file starts and
+  cannot be changed afterwards.
+
 ## Playtest 78 (2026-12-02)
 
 - Added: a first pack, as a trial: "Book 1 on Book 2's map (test)". With it on, a Book 1 file's

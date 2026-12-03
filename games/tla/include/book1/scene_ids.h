@@ -29,6 +29,9 @@ extern char SceneIdB1BattleArena;
 
 extern char SceneIdB1Vale;
 #define SCENE_B1_VALE ((Sint32)&SceneIdB1Vale)
+/// Vale's plaza, where the village sees Isaac and Garet off.
+extern char SceneIdB1ValePlaza;
+#define SCENE_B1_VALE_PLAZA ((Sint32)&SceneIdB1ValePlaza)
 /// Isaac's house, where Book 1 starts: his mother wakes him on the night of
 /// the storm.
 extern char SceneIdB1CottageRoomsB;
