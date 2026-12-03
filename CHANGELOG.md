@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 81 (2026-12-02)
+
+- Changed: "Book 1: skip the prologue" is the first pack in the list and "Book 1 on Book 2's map
+  (test)" the second. The four test packs of playtest builds are gone. The two packs changed
+  places in a file too, so a file started on playtests 77 to 80 with only one of them on now
+  shows the other one on; a file with both, or neither, is unchanged.
+
 ## Playtest 80 (2026-12-02)
 
 - Fixed: in Flint's lesson on the World Map, the row of menu icons stood at the left of the screen

@@ -243,3 +243,11 @@ Built the same day (playtest 79, `GS_PACK_PROLOGUE_SKIP`):
   player would have by then (it has only the starting kit, the Short Swords, the coins the end of
   the childhood gives, and the Mars Star); and whether Jenna's and Kraden's time in the party
   leaves anything behind that a later scene reads.
+
+### Packs put in order (2 December, playtest 81)
+
+The user, as written: "Can you swap the prologue skip to the front of the packs and remove the
+test packs. They look great and work properly."
+
+Done: Prologue Skip is the first pack (bit 0 of a file's packs), the map pack the second (bit 1),
+and the test packs are removed. From here a pack's bit is not to change again.
