@@ -1180,6 +1180,20 @@ typedef struct BOOK1_WORLD_PLACE
 // snow_view.py): The Lost Age's map has them only as the snowfield's graphics set shows them.
 #include "../book1/world_snow_view.inc"
 
+// Whole tiles of The Broken Seal's world that the pack shows in place of The Lost Age's
+// (tools/gs-packs/world_tiles.py): Crossbone Isle and the sea round it, where The Lost Age has
+// Kalt Island and an icy sea of the snowfield's regions.
+typedef struct BOOK1_WORLD_TILE
+{
+    Uint8  column;
+    Uint8  row;
+    Uint32 cells[2][256]; // by layer
+} BOOK1_WORLD_TILE;
+
+static const BOOK1_WORLD_TILE Book1WorldTiles[] = {
+#include "../book1/world_tiles.inc"
+};
+
 // Kept for its callers: no metatile is added now (a cell with no match keeps The Lost Age's).
 void fdBook1WorldAddSnowViewMetatiles(void)
 {
@@ -1231,6 +1245,25 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
                               * sizeof(WORLD_MAP_METATILE));
 
 #if GS_EXPANDED
+    // Book 1 on The Lost Age's map: a tile Book 1 needs as The Broken Seal has it is written over
+    // The Lost Age's, whole.
+    if (BOOK1_ON_BOOK2_WORLD)
+    {
+        Uint32 i;
+
+        for (i = 0; i < ARRAY_COUNT(Book1WorldTiles); i++)
+        {
+            if (Book1WorldTiles[i].column == (worldTileX & 31)
+                && Book1WorldTiles[i].row == (worldTileY & 31))
+            {
+                Uint32 cell;
+
+                for (cell = 0; cell < WORLD_MAP_TILE_METATILES * WORLD_MAP_TILE_METATILES; cell++)
+                    ((Uint32 *)decodedTile)[cell] = Book1WorldTiles[i].cells[layer][cell];
+                break;
+            }
+        }
+    }
     // Book 1 on The Lost Age's map: the ground's cells lose that map's place codes (the byte the
     // World Map's scene answers as a metatile behavior) and take The Broken Seal's for the same
     // spot, so that Book 1's towns and caves are entered and The Lost Age's are not.

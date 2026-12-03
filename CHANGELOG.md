@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 95 (2026-12-02)
+
+- Added, with "Book 2 Map in Book 1" on: Crossbone Isle and the sea round it are on the World Map
+  as The Broken Seal has them. The Lost Age's map has Kalt Island there, in an icy sea. Only a
+  Book 1 file with the pack sees the change; Book 2 is untouched.
+
 ## Playtest 94 (2026-12-02)
 
 - Added to the Quality of Life pack: in Book 1, Kolima is entered at its east edge when walked
