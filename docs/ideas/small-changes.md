@@ -541,3 +541,15 @@ the standard characters walking animations."
 Done: a push is made as the leader. Claude's choice, not decided: walking into a townsperson who
 gives way plays the same animation and stays the front member's, so the picture does not change
 every time someone is in the way.
+
+### Turning the view to show side doors (3 December, a question)
+
+The user, as written: "the battle system is 2d, but it features what looks like a rotating 3d
+background. Could we use something like that to get a way to shift buildings slightly so we can
+have like side doors and stuff?"
+
+Not started. Claude's, not decided: the battle's turn is a flat backdrop scrolled sideways with the
+fighters moved round a ring and scaled, and the World Map's is one flat ground picture turned; neither
+has a building's other sides to show. A town is tiles drawn from one angle, so a turned view would
+need every building drawn again from each angle. A side door can be had without turning anything:
+a door drawn on a side wall in the tile set (both games do this in places) with an exit behind it.
