@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 98 (2026-12-02)
+
+- Changed, with "Book 2 Map in Book 1" on: the map on R shows Idejima against Gondowan's
+  south-east coast, with land running south from it, in place of the patch of plain sea playtest
+  96 drew there.
+
 ## Playtest 97 (2026-12-02)
 
 - Changed, with "Book 2 Map in Book 1" on: Kalt Island stands where The Lost Age has it, and
