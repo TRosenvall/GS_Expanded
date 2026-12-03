@@ -486,3 +486,17 @@ The user, the same day, as written: "We could host the official patcher on a git
 Claude's, not decided: a static page suits it, since the patching can run in the browser and no ROM
 leaves the player's machine. The repository is on GitHub, which has the same kind of page; either
 works. A public page is an announcement in itself, so it waits until Pascal has made his.
+
+### The chosen rowers after a load during the Kraken's attack (3 December, not decided)
+
+The user, on playtest 111, as written: "I did notice when I loaded in to go fight the kraken. All
+the other npcs below deck just disappeared, at least the ones I chose".
+
+Claude's, not decided: read from the code, this is The Broken Seal's own behaviour, not checked on
+the original ROM. The passengers chosen to row are put in their seats by the scene that plays as
+the ship starts rocking (`scShipRoomsNoticeShipRocking`, which calls
+`scShipRoomsInstallRowingDeckActors`). A file loaded on the rowing deck while the Kraken is on deck
+arrives with its place kept (`FLAG_KEEP_PARTY_POSITION`), and that branch only starts the shaking
+and the drummer's pose; nobody is seated. `games/tbs/src/scene/ship_rooms.c` has the same lines.
+Seating them on a load too would be a small fix of the original's fault, of the kind the rain's
+was; one call in that branch.
