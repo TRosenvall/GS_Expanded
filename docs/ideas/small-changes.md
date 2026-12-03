@@ -331,3 +331,18 @@ Done:
   adds or takes up to 40 points of the hundred by the sides' averages, and a level counts half.
   Agility is the stat as it stands in the battle, so a raised or lowered Agility counts. Luck is
   not counted. To tune: the 40 and the half are two constants in `btFleeCheckSuccess`.
+
+### Crossbone Isle off the map; Kolima from either side (2 December, playtest 94)
+
+The user, as written: "I think with Crossbone, let's just have the not found message that's
+normally there. I think that actually heightens the mystery of it. Can you also make it so
+entering Kolima from the left or right actually enters Kolima from the left side or the right
+side?"
+
+- Crossbone Isle (decided): under the map pack it stays off the map on R, with the original's
+  "This place doesn't seem to be on the map..." Nothing was changed for it; the map screen
+  already answers so there. (Claude's note, not decided: the island's own shore on the World Map,
+  where the ship lands and the party walks, is still missing from The Lost Age's map; that is a
+  separate matter from the map on R.)
+- Kolima: in the Quality of Life pack, with Vault. The Broken Seal's Kolima has an entrance at its
+  east edge that its World Map never uses.

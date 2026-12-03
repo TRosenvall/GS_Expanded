@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 94 (2026-12-02)
+
+- Added to the Quality of Life pack: in Book 1, Kolima is entered at its east edge when walked
+  onto from the east; from the west, and with the pack off, at its west edge as in The Broken
+  Seal.
+
 ## Playtest 93 (2026-12-02)
 
 - Fixed, with "Book 2 Map in Book 1" on: a sand-coloured patch on a mountain between Bilibin and

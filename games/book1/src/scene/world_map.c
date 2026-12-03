@@ -686,6 +686,27 @@ static void scWorldMapEnterBilibinBarricade(void)
                             WORLD_MAP_TO_BILIBIN_BARRICADE_EAST);
 }
 
+// The Quality of Life pack's way into Kolima from the east: Kolima's entrance 2, at its east edge
+// facing west, which The Broken Seal's scene has and no exit of its World Map leads to. The exit's
+// number is one The Broken Seal's World Map does not use.
+#define WORLD_MAP_TO_KOLIMA_EAST_SIDE 120
+#define KOLIMA_FROM_WORLD_MAP_EAST    2
+
+// Walking onto Kolima on the World Map enters it at its west edge, as The Broken Seal always does;
+// with the Quality of Life pack on, at its east edge when the party comes from the east.
+static void scWorldMapEnterKolima(void)
+{
+    if (MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE)
+    {
+        scWorldMapSelectExitByX(STEP_CUE_AREA(ACTOR_TO_KOLIMA),
+                                WORLD_MAP_TO_KOLIMA_WEST,
+                                WORLD_MAP_TO_KOLIMA_EAST_SIDE);
+        return;
+    }
+    sySoundPlay(SE_MAP_EXIT);
+    syImportScriptSetExitRequest(WORLD_MAP_TO_KOLIMA_WEST);
+}
+
 // Walking onto Kolima Bridge on the World Map enters it at its north end from the north, or at its
 // south end from the south.
 static void scWorldMapEnterKolimaBridge(void)
@@ -3857,6 +3878,7 @@ Uint32 WorldMapExits[] = {
                BilibinBarricade,
                BILIBIN_BARRICADE_FROM_WORLD_MAP_WEST),
     SCENE_EXIT(WORLD_MAP_TO_KOLIMA_WEST, Kolima, KOLIMA_FROM_WORLD_MAP),
+    SCENE_EXIT(WORLD_MAP_TO_KOLIMA_EAST_SIDE, Kolima, KOLIMA_FROM_WORLD_MAP_EAST),
     SCENE_EXIT(WORLD_MAP_TO_KOLIMA_FOREST_ENTRANCE,
                KolimaForestEntrance,
                KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP),
@@ -4264,7 +4286,8 @@ CUE WorldMapCues[] = {
     { CUE_EXIT, STEP_CUE_AREA(ACTOR_TO_BILIBIN), CONDITION_ALWAYS, WORLD_MAP_TO_BILIBIN },
     { CUE_STEP, STEP_CUE_AREA(ACTOR_TO_BILIBIN_BARRICADE), CONDITION_ALWAYS,
       SCRIPT_REF(scWorldMapEnterBilibinBarricade) },
-    { CUE_EXIT, STEP_CUE_AREA(ACTOR_TO_KOLIMA), CONDITION_ALWAYS, WORLD_MAP_TO_KOLIMA_WEST },
+    { CUE_STEP, STEP_CUE_AREA(ACTOR_TO_KOLIMA), CONDITION_ALWAYS,
+      SCRIPT_REF(scWorldMapEnterKolima) },
     { CUE_STEP, STEP_CUE_AREA(ACTOR_TO_KOLIMA_BRIDGE), CONDITION_ALWAYS,
       SCRIPT_REF(scWorldMapEnterKolimaBridge) },
     { CUE_EXIT, STEP_CUE_AREA(ACTOR_TO_KOLIMA_FOREST), CONDITION_ALWAYS,
