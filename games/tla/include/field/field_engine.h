@@ -130,5 +130,13 @@ void fdPsynergyLift(void);
 #define ACT_ITEM_ID(c) ((c) & ACT_ID_MASK)
 #define ACT_UNIT(c)    (((c) >> ACT_UNIT_SHIFT) & 15) // who uses it
 #define ACT_PACKED     0x2000                         // use it without paying PP
+#if GS_EXPANDED
+// The Quality of Life pack's request for its Psynergy wheel, in place of a Psynergy: no ability
+// has this number.
+#    define FD_QOL_WHEEL_REQUEST 0x1fff
+Uint32 fdQolChoosePsynergy(void);
+void   fdQolRotateParty(void);
+void   fdQolShowLeaderAs(Sint32 front);
+#endif
 
 #endif

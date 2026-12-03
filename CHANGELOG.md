@@ -6,6 +6,16 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 100 (2026-12-02)
+
+- Added to the Quality of Life pack, on local maps (towns, caves and the like; not the World Map):
+  - L turns the order of the four who fight, the one in front going to the back, and the party
+    is shown as whoever is in front. During a scene the leader shows as himself again.
+  - R is the front member's field Psynergy (Move, Mind Read, Frost and the like). A tap casts the
+    one that member used last; held, R shows a wheel of them, turned with Up and Down, and letting
+    go casts the one chosen. Each character's last choice is kept in the save.
+  With the pack on, the L and R shortcuts set in the Psynergy menu do not apply on local maps.
+
 ## Playtest 99 (2026-12-02)
 
 - Changed back, with "Book 2 Map in Book 1" on: the map on R shows The Lost Age's picture as it

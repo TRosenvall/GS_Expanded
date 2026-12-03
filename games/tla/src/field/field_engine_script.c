@@ -62,6 +62,10 @@ void fdLeaderStopMoving(void)
 void fdScriptStart(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
+#if GS_EXPANDED
+    // The Quality of Life pack: a script sees the leader as himself (field_engine_run.c).
+    fdQolShowLeaderAs(0);
+#endif
     mnAreaNameWindowHideStub();
     fdLeaderStopMoving();
     if (state->busy != 0)
@@ -99,6 +103,10 @@ void fdScriptEnd(void)
             fdCameraFollowActor(ACTOR_FIRST_PLACED, 1);
         gmFlagRefreshLureCapStub();
     }
+#if GS_EXPANDED
+    // The Quality of Life pack: the leader shows as the front member again.
+    fdQolShowLeaderAs(1);
+#endif
 }
 
 // An empty function nothing calls.

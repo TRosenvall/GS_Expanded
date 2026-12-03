@@ -378,10 +378,34 @@ Sint32 fdCheckConfiguredKeys(void)
             state->pauseMenu = 1;
             result           = 1;
         }
+#if GS_EXPANDED
+        // The Quality of Life pack: on a local map L turns the party's order (fdQolRotateParty),
+        // not the shortcut set in the Psynergy menu. Not in a Debug file, where L walks through
+        // walls.
+        else if ((PerWork.push & MainRoutineStateWork.firstShortcutKeys)
+                 && (MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE)
+                 && state->mode != ACTOR_SYSTEM_WORLD_MAP && DebugMode == 0
+                 && syGameFlagGet(FLAG_MENUS_RAISE_CUE) == 0)
+        {
+            fdQolRotateParty();
+        }
+#endif
         else if (PerWork.push & MainRoutineStateWork.firstShortcutKeys)
         {
             result = fdRequestShortcut(MainRoutineStateWork.firstShortcut);
         }
+#if GS_EXPANDED
+        // The Quality of Life pack: on a local map R is the front member's Psynergy wheel
+        // (fdQolChoosePsynergy), not the shortcut set in the Psynergy menu.
+        else if ((PerWork.push & MainRoutineStateWork.secondShortcutKeys)
+                 && (MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE)
+                 && state->mode != ACTOR_SYSTEM_WORLD_MAP
+                 && syGameFlagGet(FLAG_MENUS_RAISE_CUE) == 0)
+        {
+            state->psynergy = FD_QOL_WHEEL_REQUEST;
+            result          = 1;
+        }
+#endif
         else if (PerWork.push & MainRoutineStateWork.secondShortcutKeys)
         {
             result = fdRequestShortcut(MainRoutineStateWork.secondShortcut);

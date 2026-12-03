@@ -36,6 +36,161 @@ Bool fdLeaderStepOffTightrope(void);
 // returns the exit kind it left by, for gmTakeExit, or EXIT_KEEP_DESTINATION when the next scene is
 // already in MainRoutineStateWork: a random battle, a party that fell outside battle, Retreat or a
 // script's destination.
+#if GS_EXPANDED
+// The Quality of Life pack's R on a local map: the front party member's field Psynergy. A tap
+// casts the one that member used last; held, R shows a wheel of them, turned with Up and Down, and
+// letting go casts the one chosen. fdCheckConfiguredKeys asks for it with FD_QOL_WHEEL_REQUEST in
+// place of a Psynergy, and fdEngineRun has fdQolChoosePsynergy turn that into one (or 0: none).
+extern Uint8 MsgAbilityName[];
+// Ticks R is held before the wheel shows.
+#    define QOL_WHEEL_HOLD_TICKS 12
+
+// The field Psynergy kind (FIELD_PSY) each character used last by the wheel, kept in bytes of the
+// game's state no code names (five after the party, three after the window's brightness).
+static Uint8 *fdQolLastPsynergy(Sint32 unitId)
+{
+    if (unitId < 5)
+        return &MainRoutineStateWork.unusedAfterParty[unitId];
+    return &MainRoutineStateWork.unusedAfterBrightness[unitId - 5];
+}
+
+// The Quality of Life pack's L on a local map: the party's front four change places, the first
+// going to the back, and the leader is drawn as whoever is in front now.
+//
+// The leader's actor stays the story's own (Isaac's or Felix's): only the picture it shows
+// changes, so every scene that moves the leader by name still moves the right actor. While a script
+// runs the leader shows as himself (fdQolShowLeaderAs with front 0, from fdScriptStart), and as
+// the front member again when it ends (front 1, from fdScriptEnd and as a scene starts).
+void fdQolShowLeaderAs(Sint32 front)
+{
+    Sint32 leaderId = MainRoutineStateWork.leaderActorId;
+    Sint32 shownAs  = leaderId;
+    ACTOR *leader;
+    Sint32 current;
+    Sint32 unit;
+
+    if (!(MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE) && front != 0)
+        return;
+    if (leaderId > PIERS || MainRoutineStateWork.ownerOverride != 0)
+        return;
+    if (front != 0 && gmPartyCountMembersStub() > 1 && MainRoutineStateWork.party[0] <= PIERS)
+        shownAs = MainRoutineStateWork.party[0];
+    leader = fdActorLookup(leaderId);
+    if (leader == NULL)
+        return;
+    // Only a leader who shows as one of the eight is changed: not the ship, nor a scene's own
+    // picture for him.
+    current = fdActorGetSpriteId(leader);
+    for (unit = ISAAC; unit <= PIERS; unit++)
+    {
+        if (current == fdPartyGetCharacterSprite(unit))
+            break;
+    }
+    if (unit > PIERS || current == fdPartyGetCharacterSprite(shownAs))
+        return;
+    fdActorSetFirstSpriteAnimation(leader, fdPartyGetCharacterSprite(shownAs));
+}
+
+void fdQolRotateParty(void)
+{
+    Sint32 count = gmPartyCountMembersStub();
+    Sint32 first;
+    Sint32 i;
+
+    // The four who fight; with more in the party the rest keep their places.
+    if (count > 4)
+        count = 4;
+    if (count < 2)
+        return;
+    first = MainRoutineStateWork.party[0];
+    for (i = 0; i < count - 1; i++)
+        MainRoutineStateWork.party[i] = MainRoutineStateWork.party[i + 1];
+    MainRoutineStateWork.party[count - 1] = first;
+    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+    fdQolShowLeaderAs(1);
+}
+
+Uint32 fdQolChoosePsynergy(void)
+{
+    Sint32  unitId = MainRoutineStateWork.party[0];
+    UNIT   *unit   = gmUnitGet(unitId);
+    Uint16  list[PSYNERGY_SLOTS];
+    Sint32  count  = 0;
+    Sint32  chosen = 0;
+    Sint32  held   = 0;
+    Sint32  i;
+    WINDOW *window = NULL;
+    Sint32  dirty  = 1;
+
+    for (i = 0; i < PSYNERGY_SLOTS; i++)
+    {
+        Sint32 ability = ABILITY_ID(unit->psynergy[i].encodedAction);
+
+        if (unit->psynergy[i].encodedAction != 0
+            && gmAbilityGetDefinitionStub(ability)->fieldPsynergy != 0)
+        {
+            if (gmAbilityGetDefinitionStub(ability)->fieldPsynergy == *fdQolLastPsynergy(unitId))
+                chosen = count;
+            list[count++] = ability;
+        }
+    }
+    if (count == 0)
+        return 0;
+    fdLeaderStopMoving();
+    while (PerWork.data & MainRoutineStateWork.secondShortcutKeys)
+    {
+        if (held < QOL_WHEEL_HOLD_TICKS)
+        {
+            held++;
+        }
+        else
+        {
+            if (window == NULL)
+                window = mnWindowCreateStub(1, 1, 12, 7, WINDOW_FLAG_INSTANT);
+            if (PerWork.repeat & KEY_UP)
+            {
+                chosen = chosen == 0 ? count - 1 : chosen - 1;
+                dirty  = 1;
+                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            }
+            else if (PerWork.repeat & KEY_DOWN)
+            {
+                chosen = chosen == count - 1 ? 0 : chosen + 1;
+                dirty  = 1;
+                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            }
+            if (dirty != 0)
+            {
+                // Three of the wheel show: the one before, the one chosen in yellow, the next.
+                dirty = 0;
+                mnWindowSpritePrepareForRedrawStub(window);
+                for (i = -1; i <= 1; i++)
+                {
+                    Sint32 shown = (chosen + i + count) % count;
+
+                    if (count == 1 && i != 0)
+                        continue;
+                    if (count == 2 && i == -1)
+                        continue;
+                    mnTextSetColorStub(i == 0 ? TEXT_COLOR_YELLOW : TEXT_COLOR_WHITE);
+                    mnTextDrawMessageStub(
+                        (Sint32)MsgAbilityName + list[shown], (Sint32)window, 4, (i + 1) * 16);
+                }
+                mnTextSetColorStub(TEXT_COLOR_WHITE);
+            }
+        }
+        sySynch(1);
+    }
+    if (window != NULL)
+    {
+        mnWindowCloseStub(window, 2);
+        sySynch(1);
+    }
+    *fdQolLastPsynergy(unitId) = gmAbilityGetDefinitionStub(list[chosen])->fieldPsynergy;
+    return (unitId << ACT_UNIT_SHIFT) | list[chosen];
+}
+#endif
+
 Sint32 fdEngineRun(void)
 {
     FIELD_STATE        *state;
@@ -158,6 +313,8 @@ Sint32 fdEngineRun(void)
     // Select and B, walking through walls on L and the rest) are on in a file started from the
     // File Screen's Debug and off in every other.
     DebugMode = MainRoutineStateWork.debugFile;
+    // The Quality of Life pack: the leader arrives showing as the party's front member.
+    fdQolShowLeaderAs(1);
 #endif
     sySynch(2);
 #if GS_EXPANDED
@@ -524,6 +681,13 @@ Sint32 fdEngineRun(void)
                 fdWorldMapReloadPendingAreaGraphics();
                 state->examineMetatile = 0;
             }
+#if GS_EXPANDED
+            else if (state->psynergy == FD_QOL_WHEEL_REQUEST
+                     && (state->psynergy = fdQolChoosePsynergy()) == 0)
+            {
+                // The front member has no field Psynergy: nothing is cast.
+            }
+#endif
             else if (state->psynergy != 0)
             {
                 packed = state->psynergy & ACT_PACKED;

@@ -380,3 +380,27 @@ picture's source (`games/tla/src/graphics/title/world_map_picture_large.png`, 51
 colours) to redraw Idejima on Gondowan. When it comes back it goes in as a picture of the pack's
 own (The Lost Age's must stay as it is for the original build to match), read by
 `scB1MapScreenShow` in place of `RESOURCE_WORLD_MAP_PICTURE_LARGE`.
+
+### L and R on local maps (2 December, playtest 100)
+
+The user, as written: "can you edit the l and r commands on local maps? l should rotate party
+members as well as make whatever party member is in front the active player sprite. I want r to
+show a scroll wheel of the front players utility psynergies, like mind read or move or frost. The
+last used psynergy for that character should remain as the next psynergy to use on tapping r.
+Holding it down should display the scroll wheel. This should be apart of the QoL pack."
+
+Built as (Claude's choices where the request left room, not decided):
+
+- L turns the first four of the party (the four who fight), so with eight in Book 2 the reserve
+  stays in reserve.
+- The leader's actor is still the story's (Isaac's or Felix's); only the picture it shows changes
+  (`fdQolShowLeaderAs`, `field_engine_run.c`). A script that starts sees him as himself, and he
+  shows as the front member again when it ends. Swapping the actor itself would break every scene
+  that moves the leader or a companion by name.
+- The wheel is a small window of three names (the one before, the one chosen in yellow, the
+  next), not a drawn wheel of icons.
+- "Utility" Psynergy is every Psynergy the member knows that has a field effect, the same rule
+  the Psynergy menu uses for what can be made a shortcut. Cure and the like are not on it.
+- The last choice is kept per character as the kind of field Psynergy, in eight bytes of the
+  save no code used.
+- Not in a Debug file for L, where L walks through walls.
