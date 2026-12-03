@@ -1288,13 +1288,17 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
                       + 2] = place->code;
         }
     }
-    // Seen from the green lands, the six tiles around Imil show The Broken Seal's own form of
-    // them, with the snow drawn white; each cell keeps the rest of its word (the region, the place
-    // code, what may be walked on).
+    // The six tiles around Imil show The Broken Seal's own form of them: seen from the green
+    // lands, the one with the snow drawn white; each cell keeps the rest of its word (the region,
+    // the place code, what may be walked on).
     if (BOOK1_ON_BOOK2_WORLD && (worldTileY & 31) <= 1 && (worldTileX & 31) >= 10
-        && (worldTileX & 31) <= 12 && !fdWorldMapShowsSnowfield())
+        && (worldTileX & 31) <= 12)
     {
-        const Uint16 *view = Book1SnowViewTiles[(worldTileY & 31) * 3 + (worldTileX & 31) - 10][layer];
+        // With the snowfield's set shown they take The Broken Seal's form for that set too: The
+        // Lost Age never shows this ground, and some of its cells there draw nothing.
+        const Uint16 *view =
+            (fdWorldMapShowsSnowfield() ? Book1SnowfieldTiles : Book1SnowViewTiles)
+                [(worldTileY & 31) * 3 + (worldTileX & 31) - 10][layer];
         Uint32        cell;
 
         for (cell = 0; cell < WORLD_MAP_TILE_METATILES * WORLD_MAP_TILE_METATILES; cell++)

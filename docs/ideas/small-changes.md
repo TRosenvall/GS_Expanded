@@ -480,3 +480,9 @@ Claude's, not decided:
 - Open: the address the note names; whether the patcher is a web page that runs on the player's
   own machine (nothing uploaded), a program, or both; which revisions and languages of each ROM it
   accepts.
+
+The user, the same day, as written: "We could host the official patcher on a gitlab page".
+
+Claude's, not decided: a static page suits it, since the patching can run in the browser and no ROM
+leaves the player's machine. The repository is on GitHub, which has the same kind of page; either
+works. A public page is an announcement in itself, so it waits until Pascal has made his.
