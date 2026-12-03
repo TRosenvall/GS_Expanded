@@ -1167,6 +1167,12 @@ typedef struct BOOK1_WORLD_PLACE
     Uint8 code;
 } BOOK1_WORLD_PLACE;
 
+// The bridge south of Vault: its cell of the upper layer, and The Broken Seal's flag for the
+// Manticore beaten, after which it is whole again (FLAG_LAMAKAN_MANTICORE_BEATEN).
+#define BOOK1_VAULT_BRIDGE_COLUMN  176
+#define BOOK1_VAULT_BRIDGE_ROW     56
+#define BOOK1_VAULT_BRIDGE_IS_DOWN (!syGameFlagGet(0x90a))
+
 static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
 #include "../book1/world_places.inc"
     { 0, 0, 0 } // the end
@@ -1226,11 +1232,28 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
             cells[cell * sizeof(WORLD_MAP_METATILE) + 2] = 0;
         for (place = Book1WorldPlaces; place->code != 0; place++)
         {
+            // Until the bridge south of Vault is mended, the ground beyond it where Vine is met
+            // has no code, as in the tile The Broken Seal shows meanwhile.
+            if (BOOK1_VAULT_BRIDGE_IS_DOWN && place->column >= 184 && place->column <= 186
+                && place->row >= 56 && place->row <= 57)
+                continue;
             if ((place->column >> 4) == (worldTileX & 31) && (place->row >> 4) == (worldTileY & 31))
                 cells[((place->row & 15) * WORLD_MAP_TILE_METATILES + (place->column & 15))
                           * sizeof(WORLD_MAP_METATILE)
                       + 2] = place->code;
         }
+    }
+    // The bridge south of Vault is one cell of the upper layer. The quake breaks it as Hammet's
+    // caravan leaves, and The Broken Seal shows a tile with the broken bridge there until the
+    // Lamakan Desert's Manticore is beaten; The Lost Age's map has only the whole one. Under the
+    // pack the cell is emptied meanwhile, which leaves the river: no bridge, and no way across.
+    if (layer == 1 && BOOK1_ON_BOOK2_WORLD && BOOK1_VAULT_BRIDGE_IS_DOWN
+        && (worldTileX & 31) == BOOK1_VAULT_BRIDGE_COLUMN >> 4
+        && (worldTileY & 31) == BOOK1_VAULT_BRIDGE_ROW >> 4)
+    {
+        decodedTile[((BOOK1_VAULT_BRIDGE_ROW & 15) * WORLD_MAP_TILE_METATILES
+                     + (BOOK1_VAULT_BRIDGE_COLUMN & 15))
+                    * (sizeof(WORLD_MAP_METATILE) / 2)] = 0;
     }
 #endif
     // The layer's metatiles in view are 2 by 2 world map tiles of 16 by 16 metatiles; the quarter

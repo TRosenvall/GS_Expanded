@@ -6,6 +6,15 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 80 (2026-12-02)
+
+- Fixed: in Flint's lesson on the World Map, the row of menu icons stood at the left of the screen
+  with no label. It is centred with its label, as in The Broken Seal.
+- Fixed, with the trial pack "Book 1 on Book 2's map" on: the bridge south of Vault was whole from
+  the start, so Kalay could be reached before the story allows. It is gone until the Lamakan
+  Desert's Manticore is beaten, as the broken bridge is in The Broken Seal. The map on R still
+  shows The Broken Seal's picture under the pack.
+
 ## Playtest 79 (2026-12-02)
 
 - Added: a second pack, "Book 1: skip the prologue". A new Book 1 file with it on starts as the

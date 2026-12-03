@@ -1406,6 +1406,12 @@ Sint32 mnAnimateSelectionToEntry(Sint32 start, Sint32 command)
     // Only Japanese centres the entries before selecting.
 #if !FIELD_MENU_DEMO_NO_LABEL_WINDOW
     mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, FIELD_MENU_ICON_ROW_WIDTH, 0);
+#elif GS_EXPANDED
+    // The Broken Seal centres them in every language, with the label beside them (Flint's lesson
+    // on the World Map): left as The Lost Age has it, a Book 1 file's row stood at the screen's
+    // left with no label.
+    if (MainRoutineStateWork.book == BOOK_1)
+        mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, FIELD_MENU_ICON_ROW_WIDTH, 0);
 #endif
     command = mnIconMenuAnimateTo(start, command - 1);
     mnIconMenuClose();
