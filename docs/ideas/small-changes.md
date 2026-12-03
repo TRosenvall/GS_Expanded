@@ -500,3 +500,9 @@ arrives with its place kept (`FLAG_KEEP_PARTY_POSITION`), and that branch only s
 and the drummer's pose; nobody is seated. `games/tbs/src/scene/ship_rooms.c` has the same lines.
 Seating them on a load too would be a small fix of the original's fault, of the kind the rain's
 was; one call in that branch.
+
+The user, the same day, as written: "Go ahead and fix it for everyone, not a pack fix".
+
+Done in playtest 112 (`ship_rooms.c`, the kept-place branch of `SHIP_ROOMS_FROM_WORLD_MAP`): the
+oars are put away, the crewman stood aside, and the rowers seated and turned as
+`scShipRoomsNoticeShipRocking` leaves them.

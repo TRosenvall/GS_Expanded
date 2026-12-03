@@ -167,6 +167,7 @@ extern char SceneIdB1SolSanctumLunaSolRooms;
 // The scene, its entrance, two flags to set, and a place in pixels (x, z; 0, 0 for the entrance's)
 // to stand at instead, kept as a party returning from battle keeps its place.
 extern const volatile Uint16 Book1TestStart[6];
+extern const volatile Uint16 Book1TestFlags[12];
 
 /// Where a new Book 1 game starts. Define B1_DEBUG_START_SCENE (and
 /// B1_DEBUG_START_ENTRANCE) before this header to start somewhere else while

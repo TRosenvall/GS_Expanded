@@ -2738,6 +2738,28 @@ Sint32 scInit(void)
         case SHIP_ROOMS_FROM_WORLD_MAP:
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
             {
+                // A file loaded here, while the Kraken is on deck. The Broken Seal seats nobody
+                // then: the passengers chosen to row are gone and the oarsmen they replaced sit
+                // rowing with their oars. The deck is put as scShipRoomsNoticeShipRocking left it.
+                {
+                    Sint32 firstRower  = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
+                    Sint32 secondRower = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0);
+                    Sint32 thirdRower  = scShipRoomsFindSeatRower(SEAT_SECOND_WEST, 0);
+
+                    fdScriptStart();
+                    scShipRoomsRunScriptCommand(SHIP_HIDE_OARS, 0, 0);
+                    fdActorSetPos(ACTOR_ROWING_CREWMAN, 472, 152);
+                    fdActorSetPos(ACTOR_ROWING_KAJA, 0, 0);
+                    scShipRoomsInstallRowingDeckActors(0);
+                    scShipRoomsRunScriptCommand(SHIP_RESTORE_ROWER_POSE, firstRower, 0);
+                    scShipRoomsRunScriptCommand(SHIP_RESTORE_ROWER_POSE, secondRower, 1);
+                    scShipRoomsRunScriptCommand(SHIP_RESTORE_ROWER_POSE, thirdRower, 0);
+                    scShipRoomsRunScriptCommand(SHIP_RESTORE_ROWING_DECK_POSES, 1, 0);
+                    fdActorFaceDirection(firstRower, FACING_NORTH_NORTHEAST, 0);
+                    fdActorFaceDirection(secondRower, FACING_NORTH_NORTHWEST, 0);
+                    fdActorFaceDirection(thirdRower, FACING_NORTH_NORTHEAST, 0);
+                    fdScriptEnd();
+                }
                 if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_ON_DECK) != 0)
                 {
                     ShipRoomsShakeTimer = 0;

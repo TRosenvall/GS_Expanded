@@ -118,3 +118,5 @@ typedef Uint16 DJINNI_BATTLE[2]; // a zone, then a slot
 // A test start, unset in the build (book1/scene_ids.h).
 #include "book1/scene_ids.h"
 const volatile Uint16 Book1TestStart[6] = {BOOK1_TEST_START_NONE, 0, 0, 0, 0, 0};
+// More story flags for a test start to set (0 for none).
+const volatile Uint16 Book1TestFlags[12] = {0};

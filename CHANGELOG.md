@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 112 (2026-12-03)
+
+- Fixed, for everyone: a file loaded on the Tolbi-bound ship's rowing deck while the Kraken is on
+  deck showed none of the passengers chosen to row. This is The Broken Seal's own fault (its code
+  seats them only in the scene before); they now sit where that scene left them.
+
 ## Playtest 111 (2026-12-03)
 
 - Changed, with "Book 2 Map in Book 1" on: each middle leg of the Tolbi-bound ship's crossing now

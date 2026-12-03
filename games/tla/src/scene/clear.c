@@ -912,6 +912,15 @@ top:
                     syGameFlagSet(Book1TestStart[2]);
                 if (Book1TestStart[3] != 0)
                     syGameFlagSet(Book1TestStart[3]);
+                {
+                    Sint32 i;
+
+                    for (i = 0; i < 12; i++)
+                    {
+                        if (Book1TestFlags[i] != 0)
+                            syGameFlagSet(Book1TestFlags[i]);
+                    }
+                }
                 // The entrance's top bit leaves random battles on.
                 if (!(Book1TestStart[1] & 0x8000))
                     syGameFlagSet(FLAG_NO_ENCOUNTERS);
