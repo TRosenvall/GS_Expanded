@@ -166,7 +166,8 @@ void fdQolScriptEnds(void)
 }
 
 // The poses only a leader's sprite sheet is sure to have: climbing (ANIM_LEADER_CLIMB to
-// ANIM_LEADER_SWING) and crossing a rope. The other six's sheets fill the ones they lack with
+// ANIM_LEADER_SWING), tumbling in water (which in Book 1 is bathing in a Mercury Lighthouse pool,
+// its ANIM_LEADER_BATHE) and crossing a rope. The other six's sheets fill the ones they lack with
 // another pose's pictures (sprite/<name>.animations.tsv gives two animations the same script), so
 // Mia went up a ladder standing side-on. Which of them each member has, a bit an animation:
 static const Uint32 QolLeaderPoses[PIERS + 1] = {
@@ -186,6 +187,7 @@ void fdQolLeaderAnimation(SPR *sprite, Sint32 animation)
     Sint32 leaderId = MainRoutineStateWork.leaderActorId;
     Sint32 front    = MainRoutineStateWork.party[0];
     Sint32 pose     = (animation >= ANIM_LEADER_CLIMB && animation <= ANIM_LEADER_SWING)
+                      || animation == ANIM_LEADER_TUMBLE_IN_WATER
                       || animation == ANIM_LEADER_CROSS_ROPE;
     ACTOR *leader;
 
