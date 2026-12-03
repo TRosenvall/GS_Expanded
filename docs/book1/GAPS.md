@@ -276,6 +276,15 @@ anything in Book 2 past its opening.
   to the second floor. Not played: Tret's other vines, Altin Peak's ladders,
   other scenes entered on a climb; loading a file saved on raised ground
   (a finished file's save loads).
+- **Rows of scrambled tiles across the World Map at Flint's meeting
+  (reported 2 December, playtest 79, open):** on the player's phone, two
+  parallel stepped lines of noise ran across the turned map as Flint spoke,
+  after a start with the Prologue Skip pack; the game went on. Not
+  reproduced in the headless emulator with that pack alone or with the map
+  pack too, walking straight, diagonally, and left and right to turn the
+  view. The lines look like single rows of the ground's tile map, 32 rows
+  apart, seen under the view's turn. Which packs were on, and whether it
+  shows with none, are needed.
 - **A white arc over Isaac in Mercury Lighthouse's waterfall room (reported
   2 December, playtest 67, open):** it appeared as he pushed at a waterfall
   in the first room of waterfalls, and stayed over his head afterwards. Not
