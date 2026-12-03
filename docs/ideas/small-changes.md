@@ -453,3 +453,30 @@ Done: item 269 is of the Psynergy items' type, indispensable, with the Douse Dro
 effect holds while it is carried, worn or not (Claude's choice: Colosso and other scenes take off
 what a character wears, so "worn" would fail there). To play a character as normal with the pack
 on, hand the relic to someone else.
+
+### A patch that needs both games (3 December, not started)
+
+The user, as written: "If we cut this into an ips file or whatever and someone uses this on their
+copy of TLA, can we make it fail unless they use our own patcher? As in we're adding all of TBS to
+TLA, can we make it so they need to use our own patcher that requires a copy of TBS and TLA both to
+successfully apply the patch. If they just use TLA and the patch, when they open the game, they get
+a not that says to use the official patcher at…"
+
+Claude's, not decided:
+
+- A plain IPS or BPS made against The Lost Age alone would have to carry everything of The Broken
+  Seal's that the build uses (maps, pictures, music, text), which is that game's data given away.
+  So a patcher of our own that reads both ROMs is needed whatever is decided here: the patch then
+  holds only what is in neither game, and everything else is copied out of the player's own two
+  ROMs.
+- How: the patcher checks each ROM's checksum, treats the two as one source, and applies a delta
+  whose copy instructions point into either. Without The Broken Seal the copies have nothing to
+  read, so the patch cannot be applied by any ordinary tool.
+- The note on the screen: only useful if a plain patch against The Lost Age is also put out on
+  purpose, holding our code and none of The Broken Seal's data. At power-on the game would check a
+  few of Book 1's data blocks and, finding them empty, show the note and stop. Nothing stops
+  someone making an ordinary patch from a finished ROM and passing that round; that one would
+  carry the data and pass the check.
+- Open: the address the note names; whether the patcher is a web page that runs on the player's
+  own machine (nothing uploaded), a program, or both; which revisions and languages of each ROM it
+  accepts.
