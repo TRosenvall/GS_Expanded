@@ -553,3 +553,16 @@ fighters moved round a ring and scaled, and the World Map's is one flat ground p
 has a building's other sides to show. A town is tiles drawn from one angle, so a turned view would
 need every building drawn again from each angle. A side door can be had without turning anything:
 a door drawn on a side wall in the tile set (both games do this in places) with an exit behind it.
+
+### Missing sprite frames rendered from 3D models (3 December, a question)
+
+The user, as written: "I can pull sketchfab models of all the characters. Including the
+antagonists. Credit the artist, drop the resolution, and can we animate them and pull out the
+needed animation frames?"
+
+Not started. Claude's, not decided: workable as a pipeline (pose the model, render it small from
+the game's camera angle with no smoothing, reduce it to the character's own 15 colours, clean up
+by hand), but each model's licence decides whether it may be used (credit alone is enough only for
+the attribution licences; "no derivatives" rules it out), a model needs a skeleton to be posed, and
+a rendered frame beside the game's own drawn frames of the same character will show unless it is
+touched up. A first trial worth making: Mia's climb, a back view of a few frames.
