@@ -126,6 +126,26 @@ void fdQolPlayerControls(void)
     fdQolPlayerWalked = 1;
 }
 
+// Whether an actor other than the leader shows the front member's picture.
+static Sint32 fdQolFrontMemberStandsBy(void)
+{
+    Sint32 front = MainRoutineStateWork.party[0];
+    ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
+    Sint32 id;
+
+    if (front > PIERS || front == MainRoutineStateWork.leaderActorId)
+        return 0;
+    for (id = 0; id < FIELD_ACTOR_COUNT; id++)
+    {
+        ACTOR *actor = FieldStateWork->actors[id];
+
+        if (actor != NULL && actor != leader
+            && fdActorGetSpriteId(actor) == fdPartyGetCharacterSprite(front))
+            return 1;
+    }
+    return 0;
+}
+
 void fdQolScriptStarts(void)
 {
     if (FieldStateWork == NULL)
@@ -133,7 +153,12 @@ void fdQolScriptStarts(void)
         fdQolShowLeaderAs(0);
         return;
     }
-    if (fdQolPlayerWalked)
+    // The leader stays the front member until the script's first message. A script that only
+    // moves him (a push, a hop, a fall through a floor into the next room, a lift) then never
+    // changes him. But where the front member is in the scene as himself (a cutscene with the
+    // party standing by), the leader is himself from the start, or there would be two of the
+    // one; one who comes into the scene later in the script is seen by fdQolLeaderAnimation.
+    if (!fdQolFrontMemberStandsBy())
         fdQolSelfWaits = 1;
     else
     {
@@ -199,7 +224,22 @@ void fdQolLeaderAnimation(SPR *sprite, Sint32 animation)
 
     if (!(MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE) || FieldStateWork == NULL)
         return;
-    if (fdQolAtWork || (!pose && !fdQolFellBack))
+    if (fdQolAtWork)
+        return;
+    // A script has not yet shown the leader as himself, and the front member comes into the
+    // scene as himself (the party stepping out from behind the leader): the leader is himself
+    // from here.
+    if (fdQolSelfWaits && fdQolFrontMemberStandsBy())
+    {
+        fdQolSelfWaits = 0;
+        fdQolIsSelf    = 1;
+        fdQolFellBack  = 0;
+        fdQolAtWork    = 1;
+        fdQolShowLeaderAs(0);
+        fdQolAtWork = 0;
+        return;
+    }
+    if (!pose && !fdQolFellBack)
         return;
     if (leaderId > PIERS || MainRoutineStateWork.ownerOverride != 0)
         return;

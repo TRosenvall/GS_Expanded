@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 124 (2026-12-03)
+
+- Fixed, in the Quality of Life pack: with a companion in front, arriving in a room by a fall, a
+  lift or a slide showed Isaac landing (the platform to Venus Lighthouse's aerie). The companion
+  now stays until a scene's first line of text, or until he appears in the scene himself.
+
 ## Playtest 123 (2026-12-03)
 
 - Changed, in the Quality of Life pack: with a companion in front, a pillar or crate is pushed as
