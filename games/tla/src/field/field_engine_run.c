@@ -392,7 +392,18 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
                     sprites[i].size   = 1; // 16 by 16
                 }
             }
-            box = mnWindowCreateStub(8, 16, 14, 3, WINDOW_FLAG_INSTANT);
+            // The name's box is at the foot of the screen, or at its head when the ring would
+            // reach it there: the ring is drawn in front of everything, the box too.
+            {
+                struct VECTOR3 at;
+
+                at.x = leader->x.fixed;
+                at.y = leader->y.fixed;
+                at.z = leader->z.fixed;
+                fdCameraWorldToScreen(&at);
+                box = mnWindowCreateStub(
+                    8, at.z / toFIXED(1) + 26 > 16 * 8 ? 1 : 16, 14, 3, WINDOW_FLAG_INSTANT);
+            }
             // The ring itself, a band of white drawn a fifth see-through: under the icons, or on
             // the ground under the party, flattened as the view is.
             if (party != 0)

@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 119 (2026-12-03)
+
+- Fixed, in the Quality of Life pack: the rings on L and R no longer cover their own name box.
+  The box goes to the top of the screen when the ring would reach it at the bottom.
+
 ## Playtest 118 (2026-12-03)
 
 - Fixed, with "Book 2 Map in Book 1" on: the green patches left among the snow north of the
