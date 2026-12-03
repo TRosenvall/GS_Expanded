@@ -1252,6 +1252,7 @@ static const Uint8 PackPlaytestName[]  = "Playtest";
 static const Uint8 PackSkipName[]      = "Book 1 Prologue Skip";
 static const Uint8 PackBook2SkipName[] = "Book 2 Prologue Skip";
 static const Uint8 PackWorldName[]     = "Book 2 Map in Book 1";
+static const Uint8 PackQolName[]       = "Quality of Life";
 
 // A pack's place in this table is its bit in a file (GS_PACK_PLAYTEST and the rest,
 // system/definitions.h).
@@ -1269,6 +1270,9 @@ static const GS_PACK GsPacks[] = {
     // Book 1 is played on The Lost Age's World Map (book1/world.h). A trial: the land and the
     // places are there; what plays on the map has not all been gone through.
     { PackWorldName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
+    // Small conveniences the original games do not have (GS_PACK_QUALITY_OF_LIFE). So far: Book 1's
+    // Vault is entered by its north gate when walked onto from the north (world_map.c).
+    { PackQolName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
     { NULL, 0, 0, 0 } // the end
 };
 

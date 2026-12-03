@@ -803,7 +803,14 @@ static void scWorldMapEnterVault(void)
     else
     {
         sySoundPlay(SE_MAP_EXIT);
-        syImportScriptSetExitRequest(WORLD_MAP_TO_VAULT_SOUTH);
+        // The Quality of Life pack: walked onto from the north, Vault is entered by its north
+        // gate, an entrance The Broken Seal's table has and nothing in it leads to.
+        if ((MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE)
+            && fdActorGet(MainRoutineStateWork.leaderActorId)->z.fixed
+                   < fdActorGet(ACTOR_TO_VAULT)->z.fixed)
+            syImportScriptSetExitRequest(WORLD_MAP_TO_VAULT_NORTH);
+        else
+            syImportScriptSetExitRequest(WORLD_MAP_TO_VAULT_SOUTH);
     }
 }
 

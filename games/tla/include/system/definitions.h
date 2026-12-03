@@ -1436,6 +1436,7 @@ typedef struct MAIN_ROUTINE_STATE
 #    define GS_PACK_PROLOGUE_SKIP        (1 << 1)
 #    define GS_PACK_BOOK2_PROLOGUE_SKIP  (1 << 2)
 #    define GS_PACK_WORLD                (1 << 3)
+#    define GS_PACK_QUALITY_OF_LIFE      (1 << 4)
 #else
     // No code names it.
     Uint8  unusedAfterDifficulty[4];

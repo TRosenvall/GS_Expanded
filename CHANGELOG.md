@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 86 (2026-12-02)
+
+- Added: the pack "Quality of Life", fifth in the list, for small conveniences the original
+  games do not have. It can be turned on and off on a started file. Its first: in Book 1, Vault
+  is entered by its north gate when walked onto from the north; from the south, and with the pack
+  off, by its south gate as in The Broken Seal.
+
 ## Playtest 85 (2026-12-02)
 
 - Fixed, with "Book 2 Map in Book 1" on: the bridge south of Vault was missing altogether before

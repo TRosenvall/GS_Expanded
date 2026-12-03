@@ -283,3 +283,14 @@ north entrance that nothing leads to (docs/book1/GAPS.md). Using it when the par
 Vault from the north is a small change: `scWorldMapEnterVault` would compare the leader's place
 with the town's and take `WORLD_MAP_TO_VAULT_NORTH`. It departs from the original, so it would go
 in a pack, or in the faithful game only on the user's word.
+
+### The Quality of Life pack (2 December, playtest 86)
+
+The user, as written: "Having a major Mandela effect right now, I could have sworn in many of my
+play throughs that entering in through the top of Vault lead to the north part of Vault. Let's
+make a pack called Quality of Life features. And can we put that in it?"
+
+Done: the fifth pack, "Quality of Life" (bit 4), which can be added and removed on a started file.
+Its first feature is Vault's north entrance, above. Small departures from the originals that are
+wanted go here from now on, each listed in the pack's comment in `screens_save.c` and in the
+changelog.
