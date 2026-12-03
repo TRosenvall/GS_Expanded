@@ -194,3 +194,31 @@ Notes (Claude's, not decided):
 - **Not known yet:** how much of Angara and Gondowan is walkable on The Lost Age's map, and whether
   the Karagol Sea is there in a shape the ship's crossing can use. A picture of each map with land,
   walls and Book 1's places marked comes first.
+
+### The first pack, tried (2 December 2026)
+
+The user: "Can you create a small test pack for it maybe with just vault and master hammet? And
+yes, we'll need to figure out the Karagol. I know in the overworld of book 2, it's way smaller in
+appearance than in book 1. But that's an exaggeration, I don't think anything there has really
+changed. Ultimately though, some of my mod ideas will be dependent on a unified world map."
+
+What was found (Claude's):
+
+- **The Lost Age's World Map holds The Broken Seal's.** The same land is there at the same scale,
+  128 cells (4,096 pixels) further east and south. Matched by the two maps' encounter regions,
+  which keep the same numbers (1 to 6): nine in ten of Book 1's regioned cells fall on the same
+  region there. Land and sea agree over Angara and Gondowan but for Crossbone Isle and the land
+  that becomes Idejima (in The Broken Seal only) and The Lost Age's own additions (Kalt Island and
+  the like).
+- **So a Book 1 file can be shown The Lost Age's map shifted by that much,** and everything Book
+  1 names by position (arrival points, the people and wagons of its scenes, the camera) stays
+  where it is. Nothing is re-placed.
+- **What does not come across by itself:** the place codes a town or cave is entered by (The
+  Broken Seal's 81 coded cells are laid over the map, `tools/gs-packs/world_places.py`), and the
+  spare tiles Book 1 swaps in as its story goes, such as the broken bridge south of Vault, which
+  The Lost Age's data does not have.
+- **Built as a trial pack** (`GS_PACK_WORLD`): see docs/book1/GAPS.md for what was seen.
+- **Still to look at:** the Karagol Sea and the ship's crossing; the snowfield and Fuchin, whose
+  regions were renumbered for Book 1's own map; Crossbone Isle and Idejima's land, missing from
+  The Lost Age's map; the alternate tiles; the map screen; whether the ground is walkable the
+  same way everywhere (it was between Vale and Vault).

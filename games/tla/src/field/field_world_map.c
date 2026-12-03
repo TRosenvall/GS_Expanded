@@ -72,7 +72,7 @@ static void fdBook1WorldMapChooseSnowfieldTiles(WORLD_MAP_VIEW *view)
     Sint32 snow;
     Sint32 tileIndex;
 
-    if (!BOOK_IS_1)
+    if (!BOOK1_OWN_WORLD)
         return;
     snow = view->resources == Book1WorldMapGraphicsResources[WORLD_MAP_GRAPHICS_SNOWFIELD];
     for (tileIndex = 0; tileIndex < WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS; tileIndex++)
@@ -255,7 +255,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
 #if GS_EXPANDED
     // Book 1's world is 16 tiles square and repeats past its edges, as The Broken Seal's does: each
     // tile of the 32 by 32 grid shows the one a whole world away.
-    if (BOOK_IS_1)
+    if (BOOK1_OWN_WORLD)
     {
         for (tileIndex = 0; tileIndex < WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS;
              tileIndex++)
@@ -265,6 +265,19 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
                 + tileIndex % WORLD_MAP_TILES_ACROSS % BOOK1_WORLD_TILES_ACROSS;
         // The graphics set may be chosen already; the snowy tiles follow it.
         fdBook1WorldMapChooseSnowfieldTiles(perspective);
+    }
+    // Book 1 on The Lost Age's map: each place shows that map's tile BOOK1_WORLD_SHIFT_TILES
+    // further east and south, where the same land lies.
+    if (BOOK1_ON_BOOK2_WORLD)
+    {
+        for (tileIndex = 0; tileIndex < WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS;
+             tileIndex++)
+            perspective->tileIds[tileIndex] =
+                ((tileIndex / WORLD_MAP_TILES_ACROSS + BOOK1_WORLD_SHIFT_TILES)
+                 % WORLD_MAP_TILES_ACROSS)
+                    * WORLD_MAP_TILES_ACROSS
+                + (tileIndex % WORLD_MAP_TILES_ACROSS + BOOK1_WORLD_SHIFT_TILES)
+                      % WORLD_MAP_TILES_ACROSS;
     }
 #endif
 }
@@ -285,6 +298,13 @@ void fdWorldMapSetWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint3
     Sint32          originY;
     Sint32          tile;
 
+#if GS_EXPANDED
+    // Book 1 on The Lost Age's map: the tiles Book 1 swaps in as its story goes (the broken bridge
+    // south of Vault, and the like) are spare tiles of The Broken Seal's own world, which that map
+    // does not have. The swap is left out and the map shows the place as The Lost Age has it.
+    if (BOOK1_ON_BOOK2_WORLD)
+        return;
+#endif
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
     originX     = 0;
     originY     = 0;
@@ -458,7 +478,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
 #if GS_EXPANDED
     // With the snowfield's set Book 1's snowy tiles have just changed to their alternates: the
     // tiles around the party are loaded again, as The Broken Seal's fdWorldMapLoadGraphics does.
-    if (BOOK_IS_1
+    if (BOOK1_OWN_WORLD
         && perspective->resources == Book1WorldMapGraphicsResources[WORLD_MAP_GRAPHICS_SNOWFIELD])
         fdWorldMapUpdateCurrentTileBlock();
 #endif

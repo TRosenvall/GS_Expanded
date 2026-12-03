@@ -35,13 +35,27 @@ extern const Uint16         Book1EncounterDjinnBattles[][2];
 #define BOOK1_WORLD_TILES_ACROSS 16
 
 #define BOOK_IS_1                (MainRoutineStateWork.book == BOOK_1)
-// The file's book's world: its ground, the metatiles the ground draws, its entrances and its
-// graphics sets.
-#define BOOK_WORLD_BLOCKS        (BOOK_IS_1 ? RESOURCE_B1_WORLD_BLOCKS : RESOURCE_PERSPECTIVE_DATA_A)
+
+// The pack that plays Book 1 on The Lost Age's World Map (GsPacks' first, screens_save.c). That
+// map has The Broken Seal's land at the same scale, BOOK1_WORLD_SHIFT_TILES tiles (4,096 pixels)
+// further east and south. A Book 1 file with the pack on is shown The Lost Age's tiles that far
+// along, so every place Book 1's scenes name stays where it is; the place codes its World Map
+// scene answers are laid over the cells (Book1WorldPlaces).
+#define GS_PACK_WORLD            (1 << 0)
+#define BOOK1_ON_BOOK2_WORLD     (BOOK_IS_1 && (MainRoutineStateWork.packs[0] & GS_PACK_WORLD))
+#define BOOK1_WORLD_SHIFT_TILES  8
+// A Book 1 file on The Broken Seal's own world.
+#define BOOK1_OWN_WORLD          (BOOK_IS_1 && !(MainRoutineStateWork.packs[0] & GS_PACK_WORLD))
+
+// The file's world: its ground, the metatiles the ground draws, its entrances and its graphics
+// sets.
+#define BOOK_WORLD_BLOCKS                                                                          \
+    (BOOK1_OWN_WORLD ? RESOURCE_B1_WORLD_BLOCKS : RESOURCE_PERSPECTIVE_DATA_A)
 #define BOOK_WORLD_METATILES                                                                       \
-    (BOOK_IS_1 ? RESOURCE_B1_WORLD_METATILES : RESOURCE_DEFAULT_MAP_METATILES)
+    (BOOK1_OWN_WORLD ? RESOURCE_B1_WORLD_METATILES : RESOURCE_DEFAULT_MAP_METATILES)
 #define BOOK_WORLD_ENTRANCES                                                                       \
-    (BOOK_IS_1 ? RESOURCE_B1_WORLD_ENTRANCES : RESOURCE_DEFAULT_MAP_ENTRANCES)
-#define BOOK_WORLD_GRAPHICS      (BOOK_IS_1 ? Book1WorldMapGraphicsResources : WorldMapGraphicsResources)
+    (BOOK1_OWN_WORLD ? RESOURCE_B1_WORLD_ENTRANCES : RESOURCE_DEFAULT_MAP_ENTRANCES)
+#define BOOK_WORLD_GRAPHICS                                                                        \
+    (BOOK1_OWN_WORLD ? Book1WorldMapGraphicsResources : WorldMapGraphicsResources)
 
 #endif // ALCHEMY_BOOK1_WORLD_H

@@ -6,6 +6,14 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 78 (2026-12-02)
+
+- Added: a first pack, as a trial: "Book 1 on Book 2's map (test)". With it on, a Book 1 file's
+  World Map is The Lost Age's, which holds the same land at the same scale. Tried from Vale to
+  Vault only, where Hammet's caravan leaves as it does on Book 1's own map. Known: the bridge south
+  of Vault shows whole, since the broken one is a piece of map The Lost Age does not have.
+- Added: Debug asks for a test file's packs too.
+
 ## Playtest 77 (2026-12-02)
 
 - Added: the packs menu. A new game asks for its packs after the book; the File Screen's Packs

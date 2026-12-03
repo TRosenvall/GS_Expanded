@@ -557,6 +557,17 @@ top:
             fdScriptSetDestination(SCENE_DAILA, 1);
         }
         MainRoutineStateWork.debugFile = 1;
+        // A test file can try packs too.
+        if (mnPacksCount() != 0)
+        {
+            Sint32 packs = mnPacksMenuRun(0, 0);
+
+            if (packs != -1)
+            {
+                MainRoutineStateWork.packs[0] = packs;
+                MainRoutineStateWork.packs[1] = packs >> 8;
+            }
+        }
         goto finish;
     }
     if (result == FILE_ACTION_CREDITS)

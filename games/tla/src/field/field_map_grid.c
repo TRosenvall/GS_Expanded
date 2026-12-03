@@ -1157,6 +1157,22 @@ void fdMapLoadMetatilesAndShapes(void)
     syDecompressTaggedLZ(src, MapShapeGrid);
 }
 
+#if GS_EXPANDED
+#include "book1/world.h"
+// A cell of The Broken Seal's World Map that carries a place code (tools/gs-packs/world_places.py).
+typedef struct BOOK1_WORLD_PLACE
+{
+    Uint8 column;
+    Uint8 row;
+    Uint8 code;
+} BOOK1_WORLD_PLACE;
+
+static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
+#include "../book1/world_places.inc"
+    { 0, 0, 0 } // the end
+};
+#endif
+
 // Loads world map tile `tile` into quarter (x & 1, y & 1) of a layer's metatiles in view,
 // decompressing it from the area's graphics, and with update set also draws it into the layer's
 // tile map. Returns 0, doing nothing, when the quarter already holds the tile and update is clear;
@@ -1175,6 +1191,11 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
     Uint32          columnIndex;
     Uint32          metatileTilesId;
 
+#if GS_EXPANDED
+    Sint32          worldTileX = x;
+    Sint32          worldTileY = y;
+#endif
+
     x            &= 1;
     y            &= 1;
     shownQuarter  = &perspective->quarterTiles[(layer * 2 + y) * 2 + x];
@@ -1191,6 +1212,27 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
                           WORLD_MAP_TILE_METATILES * WORLD_MAP_TILE_METATILES
                               * sizeof(WORLD_MAP_METATILE));
 
+#if GS_EXPANDED
+    // Book 1 on The Lost Age's map: the ground's cells lose that map's place codes (the byte the
+    // World Map's scene answers as a metatile behavior) and take The Broken Seal's for the same
+    // spot, so that Book 1's towns and caves are entered and The Lost Age's are not.
+    if (layer == 0 && BOOK1_ON_BOOK2_WORLD)
+    {
+        Uint8                  *cells = (Uint8 *)decodedTile;
+        const BOOK1_WORLD_PLACE *place;
+        Uint32                   cell;
+
+        for (cell = 0; cell < WORLD_MAP_TILE_METATILES * WORLD_MAP_TILE_METATILES; cell++)
+            cells[cell * sizeof(WORLD_MAP_METATILE) + 2] = 0;
+        for (place = Book1WorldPlaces; place->code != 0; place++)
+        {
+            if ((place->column >> 4) == (worldTileX & 31) && (place->row >> 4) == (worldTileY & 31))
+                cells[((place->row & 15) * WORLD_MAP_TILE_METATILES + (place->column & 15))
+                          * sizeof(WORLD_MAP_METATILE)
+                      + 2] = place->code;
+        }
+    }
+#endif
     // The layer's metatiles in view are 2 by 2 world map tiles of 16 by 16 metatiles; the quarter
     // starts 16 metatiles in for x and 16 rows down for y.
     srcTiles         = decodedTile;

@@ -1248,6 +1248,7 @@ typedef struct GS_PACK
 // Text is kept in arrays, which the compiler puts with the code: a string written in place goes to
 // a section of its own that the ROM's layout has no place for, and shifts everything after it.
 static const Uint8 PacksCursorText[] = ">";
+static const Uint8 PackWorldName[] = "Book 1 on Book 2's map (test)";
 #if GS_PLAYTEST
 static const Uint8 PackTestAName[] = "Test A";
 static const Uint8 PackTestBName[] = "Test B: needs A";
@@ -1255,12 +1256,17 @@ static const Uint8 PackTestCName[] = "Test C: not with A";
 static const Uint8 PackTestDName[] = "Test D";
 #endif
 
+// A pack's place in this table is its bit in a file, so packs are only ever added at the end,
+// after the last real one and before the test packs.
 static const GS_PACK GsPacks[] = {
+    // Book 1 is played on The Lost Age's World Map (GS_PACK_WORLD, book1/world.h). A first trial:
+    // the land and the places are there; what plays on the map has not been gone through.
+    { PackWorldName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
 #if GS_PLAYTEST
     // Four packs that change nothing, in playtest builds only, to try the menu's rules with.
     { PackTestAName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
-    { PackTestBName, 1 << 0, 0, GS_PACK_ADDABLE },
-    { PackTestCName, 0, 1 << 0, 0 },
+    { PackTestBName, 1 << 1, 0, GS_PACK_ADDABLE },
+    { PackTestCName, 0, 1 << 1, 0 },
     { PackTestDName, 0, 0, GS_PACK_REMOVABLE },
 #endif
     { NULL, 0, 0, 0 } // the end
