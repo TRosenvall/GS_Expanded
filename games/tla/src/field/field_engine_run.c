@@ -38,7 +38,8 @@ Bool fdLeaderStepOffTightrope(void);
 // script's destination.
 #if GS_EXPANDED
 // The Quality of Life pack's R on a local map: the front party member's field Psynergy. A tap
-// casts the one that member used last; held, R shows a wheel of them, turned with Up and Down, and
+// casts the one that member used last; held, R shows a wheel of them, turned with Left and Right
+// (or Up and Down), and
 // letting go casts the one chosen. fdCheckConfiguredKeys asks for it with FD_QOL_WHEEL_REQUEST in
 // place of a Psynergy, and fdEngineRun has fdQolChoosePsynergy turn that into one (or 0: none).
 extern Uint8 MsgAbilityName[];
@@ -91,8 +92,8 @@ void fdQolShowLeaderAs(Sint32 front)
     fdActorSetFirstSpriteAnimation(leader, fdPartyGetCharacterSprite(shownAs));
 }
 
-// A tap of L turns the order by one. Held, L shows a wheel of the four who fight, turned with Up
-// and Down, and letting go turns the order until the one chosen is in front.
+// A tap of L turns the order by one. Held, L shows a wheel of the four who fight, turned with Left
+// and Right (or Up and Down), and letting go turns the order until the one chosen is in front.
 // fdCheckConfiguredKeys asks for it with FD_QOL_PARTY_REQUEST in place of a Psynergy.
 void fdQolRotateParty(void)
 {
@@ -120,13 +121,13 @@ void fdQolRotateParty(void)
         {
             if (window == NULL)
                 window = mnWindowCreateStub(1, 1, 12, 7, WINDOW_FLAG_INSTANT);
-            if (PerWork.repeat & KEY_UP)
+            if (PerWork.repeat & (KEY_LEFT | KEY_UP))
             {
                 chosen = chosen == 0 ? count - 1 : chosen - 1;
                 dirty  = 1;
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
-            else if (PerWork.repeat & KEY_DOWN)
+            else if (PerWork.repeat & (KEY_RIGHT | KEY_DOWN))
             {
                 chosen = chosen == count - 1 ? 0 : chosen + 1;
                 dirty  = 1;
@@ -214,13 +215,13 @@ Uint32 fdQolChoosePsynergy(void)
         {
             if (window == NULL)
                 window = mnWindowCreateStub(1, 1, 12, 7, WINDOW_FLAG_INSTANT);
-            if (PerWork.repeat & KEY_UP)
+            if (PerWork.repeat & (KEY_LEFT | KEY_UP))
             {
                 chosen = chosen == 0 ? count - 1 : chosen - 1;
                 dirty  = 1;
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
-            else if (PerWork.repeat & KEY_DOWN)
+            else if (PerWork.repeat & (KEY_RIGHT | KEY_DOWN))
             {
                 chosen = chosen == count - 1 ? 0 : chosen + 1;
                 dirty  = 1;

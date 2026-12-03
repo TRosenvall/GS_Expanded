@@ -11,6 +11,8 @@ Playtests before 39 were not recorded one by one. Their work is summed up under
 - Added to the Quality of Life pack, on local maps: held, L shows a wheel of the four who fight,
   turned with Up and Down; letting go puts the one chosen in front. A tap of L still turns the
   order by one.
+- Changed: both wheels (L's and R's) are turned with Left and Right while the button is held;
+  Up and Down still work too.
 
 ## Playtest 100 (2026-12-02)
 

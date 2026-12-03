@@ -409,3 +409,8 @@ The user, later the same day, as written: "l can also pop up a scroll wheel for 
 that might be easier. Tapping the l button can rotate the party by one member." Done in playtest
 101: held L shows the four who fight by name; the order is turned until the one chosen is in
 front, so the others keep their order round the ring.
+
+And: "We use the left and right buttons on hold to rotate the icons instead of l and r". Done in
+the same playtest: both wheels turn with Left and Right while the button is held (Up and Down
+still do too). The wheels show names, not icons (Claude's note: icons would need each Psynergy's
+and each character's small picture drawn into the window; not done).
