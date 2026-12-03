@@ -310,3 +310,24 @@ are to be kept up as packs change: a pack's feature is not done until its note s
 Two limits found on the way (Claude's notes): the File Screen's windows draw letters as sprites,
 so the Packs screen cannot show more text than it does (a description under the list was cut
 short); and one message of all the notes was too long to show, hence one a pack.
+
+### Three more (2 December, playtest 92)
+
+The user, as written: "In QoL, we should add a dialogue to Flint and Echo to ask if the player
+wants an explanation, if they say no, skip the tutorial altogether and just give the player flint
+or echo. Let's fix the glitch, just make it a part of the normal game. I know it's a slight
+departure, but… I think that might work better. In QoL, I'm not sure how we should balance it, but
+it'd be nice to tie the probability of successfully running from standard opponents to stats
+rather than just level."
+
+Done:
+
+- The rain's stray marks are mended in the faithful game (both books), by the user's choice: the
+  one known place where the expanded build mends an original's fault with every pack off.
+- Flint: a new question after "Flint ... is now Isaac's ally!"; "No" joins him set and ends the
+  scene. The meeting itself and his pleading still play. Echo already asks whether to teach, and
+  his "No" went on to his parting words and one more Djinn screen; under the pack it ends there.
+- Running away (Claude's numbers, not decided; the user was unsure how to balance it): Agility
+  adds or takes up to 40 points of the hundred by the sides' averages, and a level counts half.
+  Agility is the stat as it stands in the battle, so a raised or lowered Agility counts. Luck is
+  not counted. To tune: the 40 and the half are two constants in `btFleeCheckSuccess`.

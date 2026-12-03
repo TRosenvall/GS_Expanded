@@ -113,6 +113,36 @@ Sint32 btFleeCheckSuccess(void)
             levelTotal += gmUnitGet((Sint32)livingUnits[unitIndex])->level;
         }
         chance -= levelTotal * FLEE_CHANCE_PER_LEVEL / livingCount;
+#if GS_EXPANDED
+        // The Quality of Life pack: the stats count as well as the levels. A level is worth half
+        // what it was (2.5 percent), and the sides' average Agility, as it stands in the battle,
+        // adds or takes up to 40 percent: 40 times the difference over the larger of the two.
+        if (MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE)
+        {
+            Sint32 enemyLevel   = levelTotal / livingCount;
+            Sint32 enemyAgility = 0;
+            Sint32 partyLevel   = 0;
+            Sint32 partyAgility = 0;
+            Sint32 larger;
+
+            for (unitIndex = 0; unitIndex < livingCount; unitIndex++)
+                enemyAgility += gmUnitGet((Sint32)livingUnits[unitIndex])->agility;
+            enemyAgility /= livingCount;
+            livingCount   = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, livingUnits);
+            for (unitIndex = 0; unitIndex < livingCount; unitIndex++)
+            {
+                partyLevel   += gmUnitGet((Sint32)livingUnits[unitIndex])->level;
+                partyAgility += gmUnitGet((Sint32)livingUnits[unitIndex])->agility;
+            }
+            partyLevel   /= livingCount;
+            partyAgility /= livingCount;
+            larger        = partyAgility > enemyAgility ? partyAgility : enemyAgility;
+            chance        = FLEE_BASE_CHANCE + battle->fleeFailures * FLEE_CHANCE_PER_FAILURE
+                          + (partyLevel - enemyLevel) * (FLEE_CHANCE_PER_LEVEL / 2);
+            if (larger > 0)
+                chance += (partyAgility - enemyAgility) * 4000 / larger;
+        }
+#endif
         if ((chance > 0)
             && ((Uint32)((Uint32)(FLEE_ROLL_RANGE * syRandom()) >> 16) < (Uint32)chance))
         {

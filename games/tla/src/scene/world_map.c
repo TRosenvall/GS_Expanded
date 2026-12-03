@@ -1679,6 +1679,20 @@ tutorial:
     fdWorldMapReloadPendingAreaGraphics();
     return;
 refused:
+#if GS_EXPANDED
+    // The Quality of Life pack: a "No" to Echo's offer of a lesson (or of hearing it again) ends
+    // it there. He joins at once, set, without his parting words and the Djinn screen they open.
+    if (MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE)
+    {
+        owner = MainRoutineStateWork.leaderActorId;
+        gmDjinnRecoveryRemove(owner, element, DJINNI_INDEX(DJINNI_ECHO));
+        gmDjinnSet(owner, element, DJINNI_INDEX(DJINNI_ECHO));
+        gmUnitUpdateClass(owner);
+        gmUnitCalculate(owner);
+    }
+    else
+    {
+#endif
     fdActorSetAnimationById(owner, ANIM_LEADER_LEAN_BACK);
     fdScriptSetMessageId(TUTORIAL_MESSAGE(MsgWellThatS));
     fdActorJump(ACTOR_ECHO, 2, 20);
@@ -1691,6 +1705,9 @@ refused:
     mnDjinnMenuRun();
     fdActorJump(ACTOR_ECHO, 2, 20);
     fdScriptShowMessageAndWait(ACTOR_ECHO, 0);
+#if GS_EXPANDED
+    }
+#endif
     fdWorldMapReloadPendingAreaGraphics();
     scFieldDjinnJoinParty(ACTOR_ECHO, element, DJINNI_INDEX(DJINNI_ECHO));
     gmPlayMusic();

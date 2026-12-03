@@ -6,6 +6,19 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 92 (2026-12-02)
+
+- Fixed, for everyone: the stray white marks on the rain while the storm stands still in the
+  prologue's lightning are gone. This mends a fault The Broken Seal itself has, a small departure
+  from the original made on purpose.
+- Added to the Quality of Life pack: in Book 1, once Flint has joined he asks "Shall I teach you
+  how to use us Djinn?" On "No" he joins at once, set, with no lesson and no lesson battle. In
+  Book 2 a "No" to Echo's own offer of a lesson ends it at once the same way.
+- Added to the Quality of Life pack: running away counts the sides' Agility. The chance is 50
+  percent, 20 more for each failed try, 2.5 for each level the party's average is above the
+  enemies' (half what it was), and up to 40 more or less by Agility: 40 times the difference of
+  the two sides' averages over the larger one. Striking first still always gets away.
+
 ## Playtest 91 (2026-12-02)
 
 - Added: Extras has a fifth row, "Pack Notes", which lists what each pack changes, a page or more

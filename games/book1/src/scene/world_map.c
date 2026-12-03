@@ -1555,6 +1555,8 @@ static void scWorldMapExplainSettingDjinn(void)
 // Back from it, still on his ground (FLAG_DJINN_LESSON set), he leaps up again: "See! We Djinn can
 // be very useful, can't we?" He shows the Djinn screen once more for standby and recovery, offers
 // to explain it all again, and at last joins for good.
+extern Uint8 MsgGsDjinnLessonAsk[];
+
 static void scWorldMapMeetFlint(void)
 {
     ACTOR *djinni;
@@ -1718,6 +1720,31 @@ static void scWorldMapMeetFlint(void)
         count = MsgWorldMapAbilityVenusDjinni;
         // "Flint, the Venus Djinni, is now Isaac's ally!"
         mnMessageShowCentered(count++, 3);
+        // The Quality of Life pack: Flint asks whether to teach, and on "No" joins at once, set,
+        // with no lesson and no lesson battle.
+        if (MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE)
+        {
+            fdScriptSetMessageId((Sint32)MsgGsDjinnLessonAsk);
+            fdActorJump(ACTOR_VENUS_DJINNI, 2, 20);
+            fdScriptOpenMessage(ACTOR_VENUS_DJINNI, 0);
+            if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
+            {
+                gmDjinnRecoveryRemove(ISAAC, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_FLINT));
+                gmDjinnSet(ISAAC, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_FLINT));
+                gmUnitUpdateClass(ISAAC);
+                gmUnitCalculate(ISAAC);
+                fdWorldMapUnfreeze();
+                fdWorldMapStartZoom(toFIXED(1), 6);
+                fdScriptWaitForZoomTransition();
+                fdDjinnJoinParty(ACTOR_VENUS_DJINNI, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_FLINT));
+                sySoundPlay(MUS_A_LONG_JOURNEY);
+                fdScriptEnd();
+                gmFlagClear(FLAG_DJINN_LESSON);
+                gmFlagClear(FLAG_DJINN_LESSON_PART_A);
+                gmFlagClear(FLAG_DJINN_LESSON_PART_B);
+                return;
+            }
+        }
         fdScriptSetMessageId(count);
         fdActorJump(ACTOR_VENUS_DJINNI, 2, 20);
         // "Now, I'll briefly teach you how to use Djinn."
