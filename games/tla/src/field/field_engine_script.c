@@ -63,8 +63,9 @@ void fdScriptStart(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 #if GS_EXPANDED
-    // The Quality of Life pack: a script sees the leader as himself (field_engine_run.c).
-    fdQolShowLeaderAs(0);
+    // The Quality of Life pack: a script sees the leader as himself, from its start or from its
+    // first message (field_engine_run.c).
+    fdQolScriptStarts();
 #endif
     mnAreaNameWindowHideStub();
     fdLeaderStopMoving();
@@ -105,7 +106,7 @@ void fdScriptEnd(void)
     }
 #if GS_EXPANDED
     // The Quality of Life pack: the leader shows as the front member again.
-    fdQolShowLeaderAs(1);
+    fdQolScriptEnds();
 #endif
 }
 

@@ -87,6 +87,70 @@ static Uint8 *fdQolLastPsynergy(Sint32 unitId)
     return &MainRoutineStateWork.unusedAfterBrightness[unitId - 5];
 }
 
+// When a script sees the leader as himself.
+//
+// A script that starts as a scene arrives, before the player has walked in it, is the story's: the
+// leader is himself from its start. One that starts while the player walks may be only a movement
+// (a hop over a gap, a ladder, a push), which the front member should make as himself; so there the
+// change waits for the script's first message (fdQolScriptSpeaks) and a script with none never
+// changes him.
+//
+// Both are kept in two spare bytes of the scene's state (the engine has no variables of its own):
+// the player has had the controls since the scene arrived, and a script is running that has not
+// yet shown the leader as himself.
+#define fdQolPlayerWalked (FieldStateWork->unusedAfterFastForward[0])
+#define fdQolSelfWaits    (FieldStateWork->unusedAfterFastForward[1])
+
+void fdQolSceneArrives(void)
+{
+    if (FieldStateWork == NULL)
+        return;
+    fdQolPlayerWalked = 0;
+    fdQolSelfWaits    = 0;
+}
+
+void fdQolPlayerControls(void)
+{
+    if (FieldStateWork == NULL)
+        return;
+    fdQolPlayerWalked = 1;
+}
+
+void fdQolScriptStarts(void)
+{
+    if (FieldStateWork == NULL)
+    {
+        fdQolShowLeaderAs(0);
+        return;
+    }
+    if (fdQolPlayerWalked)
+        fdQolSelfWaits = 1;
+    else
+        fdQolShowLeaderAs(0);
+}
+
+void fdQolScriptSpeaks(void)
+{
+    if (FieldStateWork == NULL)
+        return;
+    if (fdQolSelfWaits)
+    {
+        fdQolSelfWaits = 0;
+        fdQolShowLeaderAs(0);
+    }
+}
+
+void fdQolScriptEnds(void)
+{
+    if (FieldStateWork == NULL)
+    {
+        fdQolShowLeaderAs(1);
+        return;
+    }
+    fdQolSelfWaits = 0;
+    fdQolShowLeaderAs(1);
+}
+
 // The leader is drawn as whoever is in front of the party.
 //
 // The leader's actor stays the story's own (Isaac's or Felix's): only the picture it shows
@@ -592,6 +656,7 @@ Sint32 fdEngineRun(void)
     // File Screen's Debug and off in every other.
     DebugMode = MainRoutineStateWork.debugFile;
     // The Quality of Life pack: the leader arrives showing as the party's front member.
+    fdQolSceneArrives();
     fdQolShowLeaderAs(1);
 #endif
     sySynch(2);

@@ -139,6 +139,11 @@ void fdPsynergyLift(void);
 Uint32 fdQolChoosePsynergy(void);
 void   fdQolRotateParty(void);
 void   fdQolShowLeaderAs(Sint32 front);
+void   fdQolSceneArrives(void);
+void   fdQolPlayerControls(void);
+void   fdQolScriptStarts(void);
+void   fdQolScriptSpeaks(void);
+void   fdQolScriptEnds(void);
 #endif
 
 #endif

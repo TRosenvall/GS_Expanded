@@ -33,6 +33,11 @@ Sint32 fdMessageShowAtActor(Sint32 speaker, Sint32 unused)
     Sint32       found;
     Sint32       column;
 
+#if GS_EXPANDED
+    // The Quality of Life pack: a script that speaks is the story's (field_engine_run.c).
+    fdQolScriptSpeaks();
+#endif
+
     window          = (WIN_STATE *)RamHeapSlots->windowState;
     state           = FieldStateWork;
     handle          = 0;

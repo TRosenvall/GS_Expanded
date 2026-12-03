@@ -506,3 +506,15 @@ The user, the same day, as written: "Go ahead and fix it for everyone, not a pac
 Done in playtest 112 (`ship_rooms.c`, the kept-place branch of `SHIP_ROOMS_FROM_WORLD_MAP`): the
 oars are put away, the crewman stood aside, and the rowers seated and turned as
 `scShipRoomsNoticeShipRocking` leaves them.
+
+### The front member hops as himself (3 December, playtest 113)
+
+The user, as written: "Do the other sprites have a jumping animations? When ever I hop with Garet,
+Ivan, or Mia, it pops into Isaac's sprite for the jump".
+
+Done. They have the animations; the leader was shown as himself for every script, and a hop is a
+script. Claude's rule, not decided: a script that starts as a scene arrives, before the player has
+had the controls there, shows the leader as himself from its start; one that starts while the
+player walks shows him as himself only from its first message, so a script with no text (a hop, a
+push, a ladder) never changes him. A scene set off by walking onto a spot therefore shows the front
+member until its first line.

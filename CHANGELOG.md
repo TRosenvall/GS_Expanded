@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 113 (2026-12-03)
+
+- Changed, in the Quality of Life pack: with a companion in front, a hop, a push or a climb is
+  made as that companion. Before, any scripted movement turned the leader's picture back to
+  Isaac's for as long as it lasted. He shows as himself when a scene plays as a place is entered,
+  and otherwise from the first line of text.
+
 ## Playtest 112 (2026-12-03)
 
 - Fixed, for everyone: a file loaded on the Tolbi-bound ship's rowing deck while the Kraken is on

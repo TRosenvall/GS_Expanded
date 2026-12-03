@@ -348,6 +348,10 @@ Sint32 fdCheckConfiguredKeys(void)
 
     if (state == NULL)
         return 0;
+#if GS_EXPANDED
+    // The Quality of Life pack: the player has the controls (field_engine_run.c).
+    fdQolPlayerControls();
+#endif
     if (state->ringActive != 0)
     {
         if ((PerWork.push & MainRoutineStateWork.selectKeys)
