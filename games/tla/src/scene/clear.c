@@ -919,12 +919,28 @@ top:
                 // interlude's); a test start wants the scene's own.
                 syGameFlagClear(FLAG_KEEP_MUSIC_ONCE);
                 // The next bit puts Garet in front of the party (the Quality of Life pack's L).
-                if (Book1TestStart[1] & 0x4000)
+                // and the one after adds Ivan and Mia first, so that Isaac goes to the back.
+                if (Book1TestStart[1] & 0x2000)
                 {
-                    MainRoutineStateWork.party[0] = GARET;
-                    MainRoutineStateWork.party[1] = ISAAC;
+                    gmPartyAddMember(IVAN);
+                    gmPartyAddMember(MIA);
                 }
-                fdScriptSetDestination(Book1TestStart[0], Book1TestStart[1] & 0x3fff);
+                // 0x4000 turns the party's order by one and 0x1000 by two.
+                {
+                    Sint32 turns = ((Book1TestStart[1] >> 14) & 1) + ((Book1TestStart[1] >> 12) & 1) * 2;
+                    Sint32 count = gmPartyCountMembersStub();
+                    Sint32 i;
+
+                    while (turns-- > 0)
+                    {
+                        Sint32 first = MainRoutineStateWork.party[0];
+
+                        for (i = 0; i < count - 1; i++)
+                            MainRoutineStateWork.party[i] = MainRoutineStateWork.party[i + 1];
+                        MainRoutineStateWork.party[count - 1] = first;
+                    }
+                }
+                fdScriptSetDestination(Book1TestStart[0], Book1TestStart[1] & 0x0fff);
                 // A place of the test's own: the scene takes it for the party's kept place, so
                 // its arrival scripts do not play.
                 if (Book1TestStart[4] != 0 || Book1TestStart[5] != 0)
