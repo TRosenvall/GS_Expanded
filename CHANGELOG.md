@@ -6,6 +6,20 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 83 (2026-12-02)
+
+- Added: the pack "Playtest", for either book. Every character carries a Playtest Ring from the
+  start of the file, or from joining, and wearing it puts every stat at its limit (1999 HP and
+  PP, 999 Attack, Defense and Agility, 99 Luck, 200 in each element's power and resistance). Taken
+  off, or with the pack turned off, the character is as normal. The pack can be turned on and off
+  on a started file.
+- Added: the pack "Book 2 Prologue Skip". A new Book 2 file with it on starts as Felix wakes on
+  Idejima, with Jenna, Sheba and Kraden still to wake. Names are the defaults.
+- Changed: the packs are now, in order, Playtest, Book 1 Prologue Skip, Book 2 Prologue Skip and
+  Book 2 Map in Book 1. Their places in a file changed with the order, so a file started on
+  playtests 77 to 82 shows the wrong packs on; set them again from Packs on the File Screen (the
+  map pack and Playtest can be; the two skips only matter as a file starts).
+
 ## Playtest 82 (2026-12-02)
 
 - Fixed, with the map pack on: rocks of The Lost Age's sea came into view as the Tolbi-bound ship

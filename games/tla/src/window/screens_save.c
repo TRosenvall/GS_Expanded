@@ -1248,17 +1248,26 @@ typedef struct GS_PACK
 // Text is kept in arrays, which the compiler puts with the code: a string written in place goes to
 // a section of its own that the ROM's layout has no place for, and shifts everything after it.
 static const Uint8 PacksCursorText[] = ">";
-static const Uint8 PackWorldName[] = "Book 1 on Book 2's map (test)";
-static const Uint8 PackSkipName[]  = "Book 1: skip the prologue";
+static const Uint8 PackPlaytestName[]  = "Playtest";
+static const Uint8 PackSkipName[]      = "Book 1 Prologue Skip";
+static const Uint8 PackBook2SkipName[] = "Book 2 Prologue Skip";
+static const Uint8 PackWorldName[]     = "Book 2 Map in Book 1";
 
-// A pack's place in this table is its bit in a file, so packs are only ever added at the end.
+// A pack's place in this table is its bit in a file (GS_PACK_PLAYTEST and the rest,
+// system/definitions.h).
 static const GS_PACK GsPacks[] = {
+    // Every character carries a Playtest Ring from the start, or from joining, which takes each
+    // stat to its limit while it is worn (gmPackPlaytestOutfit, game_units.c). Either book.
+    { PackPlaytestName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
     // A new Book 1 file starts as Isaac and Garet take their leave of Vale, at level 3, with no
-    // chest of the prologue or Sol Sanctum opened (GS_PACK_PROLOGUE_SKIP, clear.c). It acts once,
-    // as the file starts, so it is neither added nor removed afterwards.
+    // chest of the prologue or Sol Sanctum opened (clear.c). It acts once, as the file starts, so
+    // it is neither added nor removed afterwards.
     { PackSkipName, 0, 0, 0 },
-    // Book 1 is played on The Lost Age's World Map (GS_PACK_WORLD, book1/world.h). A first trial:
-    // the land and the places are there; what plays on the map has not been gone through.
+    // A new Book 2 file starts as Felix wakes on Idejima, run aground near Daila (clear.c). It acts
+    // once too.
+    { PackBook2SkipName, 0, 0, 0 },
+    // Book 1 is played on The Lost Age's World Map (book1/world.h). A trial: the land and the
+    // places are there; what plays on the map has not all been gone through.
     { PackWorldName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
     { NULL, 0, 0, 0 } // the end
 };

@@ -1933,6 +1933,16 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .element = ELEMENT_NONE,
         .effects = {{.kind = EQUIP_EFFECT_CURSE_REMOVABLE}},
     },
+#if GS_EXPANDED
+    // The Playtest pack's ring (game/item.h). What it does is in gmUnitCalculate.
+    [ITEM_GS_PLAYTEST_RING] = {
+        .type = ITEM_TYPE_RING,
+        .flags = ITEM_RARE,
+        .equipMask = EQUIP_ALL_CHARACTERS,
+        .icon = 162,
+        .element = ELEMENT_NONE,
+    },
+#endif
     [ITEM_HUGE_SWORD] = {
         .price = 14000,
         .type = ITEM_TYPE_WEAPON,

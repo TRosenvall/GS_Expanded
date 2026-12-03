@@ -648,6 +648,7 @@ extern Uint8 MsgClassName[], MsgB1ClassName[], MsgDebugAreaName[], MsgB1DebugAre
 extern Uint8 MsgItemName[], MsgB1ItemName[], MsgAbilityName[], MsgB1AbilityName[];
 extern Uint8 MsgGoesDown[], MsgB1GoesDown[], MsgDowned[], MsgB1Downed[], MsgKoDown[], MsgB1KoDown[];
 extern Uint8 MsgSuffocate[], MsgB1Suffocate[], MsgRefrainEnd[], MsgB1RefrainEnd[];
+extern Uint8 MsgItemDescription[], MsgGsPlaytestRing[], MsgGsPlaytestRingHelp[];
 
 // Single messages the two games number alike and The Lost Age reworded, which a Book 1 file reads
 // as The Broken Seal wrote them: the Kusanagi and the Black Orb (its Masamune and Black Crystal;
@@ -678,6 +679,12 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
     void (*routine)(TEXT_READER *, Sint32);
 
 #if GS_EXPANDED
+    // The Playtest pack's ring takes a spare row of the items, whose name and description in the
+    // text are "?": it reads the build's own.
+    if (msg == (Sint32)MsgItemName + ITEM_GS_PLAYTEST_RING)
+        msg = (Sint32)MsgGsPlaytestRing;
+    else if (msg == (Sint32)MsgItemDescription + ITEM_GS_PLAYTEST_RING)
+        msg = (Sint32)MsgGsPlaytestRingHelp;
     // A Book 1 file reads The Broken Seal's text where the two games number a table alike and word
     // it differently: the class names, whose last three The Lost Age gave to other classes.
     if (MainRoutineStateWork.book == BOOK_1 && msg >= (Sint32)MsgClassName

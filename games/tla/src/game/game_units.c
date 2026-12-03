@@ -11,6 +11,42 @@
 #include "book1/battle.h"
 #endif
 
+#if GS_EXPANDED
+// The Playtest pack's kit: each party member who has no Playtest Ring is given one and puts it on,
+// at full HP and PP. Called as a file with the pack starts, as the pack is turned on, and as a
+// member joins (gmPartyAddMember). Nothing is done with the pack off or the pack full.
+void gmPackPlaytestOutfit(void)
+{
+    Sint32 count;
+    Sint32 i;
+
+    if (!(MainRoutineStateWork.packs[0] & GS_PACK_PLAYTEST))
+        return;
+    count = gmPartyCountMembers();
+    for (i = 0; i < count; i++)
+    {
+        Sint32 unitId = MainRoutineStateWork.party[i];
+        UNIT  *unit   = gmUnitGet(unitId);
+        Sint32 slot;
+
+        for (slot = 0; slot < INVENTORY_SLOTS; slot++)
+        {
+            if ((unit->inventory[slot] & INVENTORY_ITEM_ID_MASK) == ITEM_GS_PLAYTEST_RING)
+                break;
+        }
+        if (slot < INVENTORY_SLOTS)
+            continue;
+        slot = gmInventoryAddItemStub(unitId, ITEM_GS_PLAYTEST_RING);
+        if (slot < 0)
+            continue;
+        gmInventoryEquip(unitId, slot);
+        gmUnitCalculate(unitId);
+        unit->hp = unit->hpMax;
+        unit->pp = unit->ppMax;
+    }
+}
+#endif
+
 void gmRestartQuest(void)
 {
     gmMainRoutineStateInitDefaults();
@@ -285,6 +321,31 @@ void gmUnitCalculate(Sint32 unitId)
         }
     }
 
+#if GS_EXPANDED
+    // The Playtest pack: a character wearing its ring has every stat at its limit.
+    if (unit->classId != CLASS_NONE && (MainRoutineStateWork.packs[0] & GS_PACK_PLAYTEST))
+    {
+        for (index = 0; index < INVENTORY_SLOTS; index++)
+        {
+            if ((unit->inventory[index] & INVENTORY_EQUIPPED)
+                && (unit->inventory[index] & INVENTORY_ITEM_ID_MASK) == ITEM_GS_PLAYTEST_RING)
+            {
+                stats->hp      = UNIT_CHARACTER_HP_MAX;
+                stats->pp      = UNIT_CHARACTER_HP_MAX;
+                stats->attack  = UNIT_STAT_MAX;
+                stats->defense = UNIT_STAT_MAX;
+                stats->agility = UNIT_STAT_MAX;
+                stats->luck    = UNIT_LUCK_MAX;
+                for (elementIndex = 0; elementIndex < ELEMENT_COUNT; elementIndex++)
+                {
+                    stats->element[elementIndex].power      = UNIT_ELEMENT_MAX;
+                    stats->element[elementIndex].resistance = UNIT_ELEMENT_MAX;
+                }
+                break;
+            }
+        }
+    }
+#endif
     // Then the battle's changes apply: the Attack, Defense and Agility stages, each an eighth of
     // the stat, a summon's boost to each element's power, and the Resistance stage.
     stats->attack  = stats->attack * (unit->attackStage + 8) / 8;

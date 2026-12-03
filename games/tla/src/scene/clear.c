@@ -565,6 +565,8 @@ top:
             {
                 MainRoutineStateWork.packs[0] = result;
                 MainRoutineStateWork.packs[1] = result >> 8;
+                // The Playtest pack, turned on, kits the party out.
+                gmPackPlaytestOutfit();
                 mnSaveBuildFileSummary();
                 if (mnSaveWriteFile(BupSlot) == 0)
                     mnFieldMessageShow((Sint32)MsgGameSaved, FIELD_MESSAGE_ZOOM);
@@ -922,6 +924,15 @@ top:
             fdScriptSetDestination(B1_DEBUG_START_SCENE, B1_DEBUG_START_ENTRANCE);
             goto finish;
         }
+        // The pack that skips Book 2's prologue: the file starts as Felix wakes on Idejima, run
+        // aground near Daila, with Jenna, Sheba and Kraden still to wake (idejima.c's
+        // ENTRANCE_WAKE). The title scene makes Felix the leader the same way after the prologue.
+        if (MainRoutineStateWork.packs[0] & GS_PACK_BOOK2_PROLOGUE_SKIP)
+        {
+            gmPartySetLeaderFelix();
+            fdScriptSetDestination(SCENE_IDEJIMA, 2);
+            goto finish;
+        }
 #endif
         fdScriptSetDestination(SCENE_TITLE, TITLE_STORY_CRAWL);
         goto finish;
@@ -1233,6 +1244,10 @@ link:
     fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
 #endif
 finish:
+#if GS_EXPANDED
+    // The Playtest pack: whoever is in the party as the file starts or is taken up has its ring.
+    gmPackPlaytestOutfit();
+#endif
     FieldStateWork->exit = EXIT_KEEP_DESTINATION;
     fdScriptWait(30);
     sySoundPlay(SOUND_FADE_OUT_BGM);

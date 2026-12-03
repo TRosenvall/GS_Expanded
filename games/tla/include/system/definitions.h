@@ -1431,6 +1431,11 @@ typedef struct MAIN_ROUTINE_STATE
     Uint8  debugFile;
     // The packs that are on in this file, a bit each (GsPacks, screens_save.c), low byte first.
     Uint8  packs[2];
+// The packs, by their bit in a file, in the order the menu lists them.
+#    define GS_PACK_PLAYTEST             (1 << 0)
+#    define GS_PACK_PROLOGUE_SKIP        (1 << 1)
+#    define GS_PACK_BOOK2_PROLOGUE_SKIP  (1 << 2)
+#    define GS_PACK_WORLD                (1 << 3)
 #else
     // No code names it.
     Uint8  unusedAfterDifficulty[4];

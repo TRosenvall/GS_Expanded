@@ -1385,7 +1385,7 @@ static void scWorldMapSailToFirstMonsterAttack(void)
 // Where the open sea of the crossing's middle legs is sailed. On The Lost Age's World Map (the
 // map pack, book1/world.h) rocks stand north-west of The Broken Seal's stretch and came into
 // view, so the ship sails further south there.
-#define CROSSING_OPEN_SEA_Z ((MainRoutineStateWork.packs[0] & (1 << 1)) ? 520 : 200)
+#define CROSSING_OPEN_SEA_Z ((MainRoutineStateWork.packs[0] & (1 << 3)) ? 520 : 200)
 
 // A middle leg of the Karagol Sea crossing: the ship, seen from above, sails west over open sea
 // with the camera following it, until the screen closes on the scene `exit` leads to.

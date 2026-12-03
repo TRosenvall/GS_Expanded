@@ -132,6 +132,10 @@ Sint32 gmPartyAddMember(Sint32 unitId)
             return partySize;
     }
     MainRoutineStateWork.party[partyIndex] = unitId;
+#if GS_EXPANDED
+    // The Playtest pack kits out whoever joins.
+    gmPackPlaytestOutfit();
+#endif
     return partySize + 1;
 }
 

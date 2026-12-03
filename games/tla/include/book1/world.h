@@ -36,12 +36,11 @@ extern const Uint16         Book1EncounterDjinnBattles[][2];
 
 #define BOOK_IS_1                (MainRoutineStateWork.book == BOOK_1)
 
-// The pack that plays Book 1 on The Lost Age's World Map (GsPacks' second, screens_save.c). That
+// The pack that plays Book 1 on The Lost Age's World Map (GS_PACK_WORLD, system/definitions.h). That
 // map has The Broken Seal's land at the same scale, BOOK1_WORLD_SHIFT_TILES tiles (4,096 pixels)
 // further east and south. A Book 1 file with the pack on is shown The Lost Age's tiles that far
 // along, so every place Book 1's scenes name stays where it is; the place codes its World Map
 // scene answers are laid over the cells (Book1WorldPlaces).
-#define GS_PACK_WORLD            (1 << 1)
 #define BOOK1_ON_BOOK2_WORLD     (BOOK_IS_1 && (MainRoutineStateWork.packs[0] & GS_PACK_WORLD))
 #define BOOK1_WORLD_SHIFT_TILES  8
 // A Book 1 file on The Broken Seal's own world.

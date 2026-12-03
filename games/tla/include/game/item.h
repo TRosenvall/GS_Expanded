@@ -119,6 +119,13 @@ typedef enum ITEM_TYPE
 
 // How many effects an item has while equipped (ITEM_DEFINITION.effects).
 #define EQUIP_EFFECT_SLOTS 4
+#if GS_EXPANDED
+// The Playtest pack's ring, in the first spare row after the rings: worn in a file with the pack
+// on, it takes every stat to its limit (gmUnitCalculate). gmPackPlaytestOutfit gives one to each
+// party member who has none.
+#    define ITEM_GS_PLAYTEST_RING 269
+void gmPackPlaytestOutfit(void);
+#endif
 // A multiplier of 10 tenths, which keeps a stat as it is: the classes' stats (CLASS_DEFINITION) and
 // the EQUIP_EFFECT_SCALE_ effects are in tenths.
 #define STAT_SCALE_ONE     10

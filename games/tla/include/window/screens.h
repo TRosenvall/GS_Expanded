@@ -108,8 +108,6 @@ typedef enum FILE_ACTION
 // mnPacksMenuRun shows them with `packs` on and returns the set chosen, or -1 when cancelled.
 // `started` is 1 for a file already begun, where only a pack marked addable can be turned on and
 // only one marked removable turned off.
-// The pack that starts a Book 1 file as Isaac and Garet take their leave of Vale (GsPacks' first).
-#define GS_PACK_PROLOGUE_SKIP (1 << 0)
 Sint32 mnPacksCount(void);
 Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started);
 #endif

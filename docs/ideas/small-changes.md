@@ -251,3 +251,24 @@ test packs. They look great and work properly."
 
 Done: Prologue Skip is the first pack (bit 0 of a file's packs), the map pack the second (bit 1),
 and the test packs are removed. From here a pack's bit is not to change again.
+
+### Four packs (2 December, playtest 83)
+
+The user, as written: "can you put a Testing pack in that gives the characters test equipment that
+maxes out all stats? For both books too. So every characters starting equipment kits them out
+hard. Make it the first pack and call it Playtest. Second pack should be called Book 1 Prologue
+Skip. Third pack should be called Book 2 Prologue Skip that starts you out waking up as Felix. The
+fourth pack should be called Book 2 Map in Book 1."
+
+Built as (Claude's choices where the request left room, not decided):
+
+- Playtest is one item, a Playtest Ring in a spare row of the items (269), given to and worn by
+  every party member as the file starts and as each joins. The stats are set in the stat
+  calculation while it is worn and the pack is on, not by the item's own numbers, which cannot
+  reach the limits. One ring was chosen over a full set so each character keeps the rest of their
+  real equipment.
+- A lost ring is given again the next time the file is taken up.
+- Book 2 Prologue Skip sets no story flags of the prologue: the only ones it sets belong to Venus
+  Lighthouse and Suhalla Gate's road as Jenna leaves them, which the story does not return to.
+- The packs' bits follow the list's order again (0 to 3). This overrides the note above that a
+  bit was not to change; it should hold from here, since files of testers will carry them.
