@@ -56,6 +56,8 @@ extern Uint8 MsgAbilityName[];
 // The ring's radius, and how far above the leader's feet its centre is, in pixels.
 #    define QOL_WHEEL_RADIUS     30
 #    define QOL_WHEEL_RISE       22
+// How far the party ring's members are raised and set south to be drawn in front of the map.
+#    define QOL_WHEEL_LIFT       120
 // How much of the way to the one chosen the ring turns each tick: a quarter.
 #    define QOL_WHEEL_EASE       4
 
@@ -479,9 +481,10 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
             at.z = leader->z.fixed;
             fdCameraWorldToScreen(&at);
             if (party != 0)
-                // Behind the party standing on it: a slot below theirs, at their priority, which is
-                // in front of every layer of the map.
-                fdQolRingDraw(ring, ringTile, at.x / toFIXED(1), at.z / toFIXED(1) - 4, 2, 0);
+                // In front of every layer of the map and everything standing on it, and behind
+                // the party standing in the ring, whose slots are the last before the windows'.
+                fdQolRingDraw(
+                    ring, ringTile, at.x / toFIXED(1), at.z / toFIXED(1) - 4, OAM_DEPTH_WINDOW - 4, 0);
             else
                 fdQolRingDraw(ring,
                               ringTile,
@@ -505,9 +508,17 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
                 // view is; the one chosen is the one in front, nearest the screen.
                 if (actors[i] != NULL)
                 {
+                    // A sprite's place in front of or behind the others is its height and its
+                    // distance down the screen added together. Raised and set as far south, a
+                    // member is drawn where it would stand but in front of everything on the
+                    // map, the ring's band too, which is in front of everything else: a pillar
+                    // standing in the ring used to be drawn over the band. (A shadow would fall
+                    // where the member "really" is, so they have none.)
                     actors[i]->x.fixed = leader->x.fixed - toFIXED(dx);
-                    actors[i]->y.fixed = leader->y.fixed;
-                    actors[i]->z.fixed = leader->z.fixed - toFIXED(dy) * 2 / 3;
+                    actors[i]->y.fixed = leader->y.fixed + toFIXED(QOL_WHEEL_LIFT);
+                    actors[i]->z.fixed =
+                        leader->z.fixed - toFIXED(dy) * 2 / 3 + toFIXED(QOL_WHEEL_LIFT);
+                    fdActorSetSpriteFlagsStub(actors[i], 0);
                     // In front of every layer of the map: a wall or a roof drawn over the
                     // ground would cover the ring's members.
                     if ((actors[i]->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE
