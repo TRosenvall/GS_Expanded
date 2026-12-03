@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 82 (2026-12-02)
+
+- Fixed, with the map pack on: rocks of The Lost Age's sea came into view as the Tolbi-bound ship
+  crossed open water between attacks. The ship sails that stretch further south there, over clear
+  water.
+
 ## Playtest 81 (2026-12-02)
 
 - Changed: "Book 1: skip the prologue" is the first pack in the list and "Book 1 on Book 2's map

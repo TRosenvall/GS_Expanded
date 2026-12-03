@@ -1382,6 +1382,11 @@ static void scWorldMapSailToFirstMonsterAttack(void)
     fdScriptEnd();
 }
 
+// Where the open sea of the crossing's middle legs is sailed. On The Lost Age's World Map (the
+// map pack, book1/world.h) rocks stand north-west of The Broken Seal's stretch and came into
+// view, so the ship sails further south there.
+#define CROSSING_OPEN_SEA_Z ((MainRoutineStateWork.packs[0] & (1 << 1)) ? 520 : 200)
+
 // A middle leg of the Karagol Sea crossing: the ship, seen from above, sails west over open sea
 // with the camera following it, until the screen closes on the scene `exit` leads to.
 static inline void scWorldMapSailCrossingLeg(Sint32 exit)
@@ -1393,7 +1398,7 @@ static inline void scWorldMapSailCrossingLeg(Sint32 exit)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     sySynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
-    fdActorSetPos(ACTOR_CROSSING_SHIP, 7944, 200);
+    fdActorSetPos(ACTOR_CROSSING_SHIP, 7944, CROSSING_OPEN_SEA_Z);
     actor->scaleX = toFIXED(5) / 4;
     actor->scaleY = toFIXED(5) / 4;
     sySynch(1);
@@ -1444,7 +1449,7 @@ static void scWorldMapSailUntilLandSighted(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     sySynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
-    fdActorSetPos(ACTOR_CROSSING_SHIP, 7944, 200);
+    fdActorSetPos(ACTOR_CROSSING_SHIP, 7944, CROSSING_OPEN_SEA_Z);
     actor->scaleX = toFIXED(5) / 4;
     actor->scaleY = toFIXED(5) / 4;
     sySynch(1);
