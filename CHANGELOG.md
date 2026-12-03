@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 103 (2026-12-02)
+
+- Changed, in the Quality of Life pack: each ring is drawn as a band of white, a fifth
+  see-through, under the Psynergy icons or on the ground under the party. In the party's ring the
+  leader stands aside, so whoever is in front is seen once, on the ring.
+
 ## Playtest 102 (2026-12-02)
 
 - Changed, in the Quality of Life pack: the two wheels are drawn as rings round the leader, after

@@ -432,3 +432,14 @@ choices, not decided:
   the ground round the leader; the one chosen is the one in front.
 - The leader stays where he is in the middle of the party's ring, so the front member is seen
   twice while it shows.
+
+The user, on playtest 102, as written: "I do want it, yes, you're right on track, thank you. And
+this should only be active while Quality of Life is active. Can you make the rings a slight
+translucent white? Maybe with transparency ~20%?"
+
+Done in playtest 103. The rings' band is a sprite drawn in code (a quarter of it, shown four times
+flipped), blended 13 parts to 3 with what is behind it. Claude's notes: the blend is set by the
+wheel only where the map blends nothing of its own (most maps); on a map with its own blend the
+band takes that map's. While a ring shows, shadows are blended the same and look a little
+lighter. L and R were already tied to the pack; with it off they are the Psynergy menu's
+shortcuts as before.

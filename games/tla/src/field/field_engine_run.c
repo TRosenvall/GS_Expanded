@@ -123,6 +123,67 @@ void fdQolShowLeaderAs(Sint32 front)
     fdActorSetFirstSpriteAnimation(leader, fdPartyGetCharacterSprite(shownAs));
 }
 
+// Draws a quarter of a ring into sprite tiles, the lower right one, its centre at the picture's top
+// left corner: white where a point lies inside the ellipse of half-axes (outerX, outerY) and
+// outside that of (innerX, innerY). The picture is 64 by 64 pixels of 16 colours, eight rows of
+// eight tiles. Returns its first tile, with its VRAM cache entry in *slot.
+static Sint32 fdQolRingBuild(Sint32 outerX, Sint32 outerY, Sint32 innerX, Sint32 innerY, Sint32 *slot)
+{
+    Uint8 *tiles = syHeapAllocate(64 * TILE_SIZE_4BPP);
+    Sint32 x;
+    Sint32 y;
+    Sint32 tile;
+
+    DMA_FILL32(0, tiles, 64 * TILE_SIZE_4BPP);
+    for (y = 0; y < 64; y++)
+    {
+        for (x = 0; x < 64; x++)
+        {
+            if (x * x * outerY * outerY + y * y * outerX * outerX <= outerX * outerX * outerY * outerY
+                && x * x * innerY * innerY + y * y * innerX * innerX
+                       > innerX * innerX * innerY * innerY)
+            {
+                // Colour 15 of the windows' sprite palette is white.
+                tiles[((y >> 3) * 8 + (x >> 3)) * TILE_SIZE_4BPP + (y & 7) * 4 + ((x & 7) >> 1)] |=
+                    15 << ((x & 1) * 4);
+            }
+        }
+    }
+    *slot = syVRAMCacheFindFreeEntry();
+    tile  = syVRAMCacheLoad(*slot, 64 * TILE_SIZE_4BPP, tiles);
+    syHeapRelease(tiles);
+    return tile;
+}
+
+// Draws the ring whose quarter fdQolRingBuild made, centred on (x, y) of the screen: the quarter
+// four times, flipped across and down. It is drawn part see-through (the sprites' semi-transparent
+// mode), at the given depth slot and priority: a sprite of a higher priority number is behind
+// one of a lower, whatever their slots.
+static void fdQolRingDraw(
+    QOL_SPR *quarters, Sint32 tile, Sint32 x, Sint32 y, Sint32 depth, Sint32 priority)
+{
+    Sint32 i;
+
+    for (i = 0; i < 4; i++)
+    {
+        QOL_SPR *quarter = &quarters[i];
+
+        *(Uint32 *)&quarter->link       = 0;
+        *(Uint32 *)(&quarter->link + 1) = 0;
+        *(Uint32 *)(&quarter->link + 2) = 0;
+        quarter->tile                   = tile;
+        quarter->mode                   = OBJ_MODE_SEMI_TRANSPARENT;
+        quarter->shape                  = OBJ_SHAPE_SQUARE;
+        quarter->size                   = 3; // 64 by 64
+        // Bits 3 and 4 of the field flip a sprite across and down.
+        quarter->affineIndex            = ((i & 1) ? 8 : 0) | ((i & 2) ? 16 : 0);
+        quarter->x                      = x - ((i & 1) ? 64 : 0);
+        quarter->y                      = y - ((i & 2) ? 64 : 0);
+        quarter->priority               = priority;
+        syOAMAddSpriteAtDepthClamped(quarter, depth);
+    }
+}
+
 // Runs a wheel of `count` things while `keys` is held, starting on `chosen`. `party` is 1 for the
 // wheel of the party's members (drawn as the characters themselves, standing in a ring round the
 // leader) and 0 for a wheel of Psynergy (`list`'s abilities, drawn as their icons). Returns the
@@ -132,7 +193,13 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
     ACTOR  *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
     ACTOR  *actors[QOL_WHEEL_MAX];
     QOL_SPR sprites[QOL_WHEEL_MAX];
+    QOL_SPR ring[4];
     Sint32  slots[QOL_WHEEL_MAX];
+    Sint32  ringSlot   = 0;
+    Sint32  ringTile   = 0;
+    Sint32  blendTaken = 0;
+    Uint16  savedBlend = 0;
+    Uint8   leaderShown = 0;
     WINDOW *box    = NULL;
     Sint32  held   = 0;
     Sint32  shown  = 0;
@@ -175,15 +242,45 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
                     Sint32 tile;
 
                     mnAbilityBuildIconTilesStub(list[i], 1, &slots[i], &tile, 0);
-                    *(Uint32 *)&sprites[i].link   = 0;
+                    *(Uint32 *)&sprites[i].link       = 0;
                     *(Uint32 *)(&sprites[i].link + 1) = 0;
-                    sprites[i].unused = 0;
+                    *(Uint32 *)(&sprites[i].link + 2) = 0;
                     sprites[i].tile   = tile;
                     sprites[i].shape  = OBJ_SHAPE_SQUARE;
                     sprites[i].size   = 1; // 16 by 16
                 }
             }
             box = mnWindowCreateStub(8, 16, 14, 3, WINDOW_FLAG_INSTANT);
+            // The ring itself, a band of white drawn a fifth see-through: under the icons, or on
+            // the ground under the party, flattened as the view is.
+            if (party != 0)
+                ringTile = fdQolRingBuild(QOL_WHEEL_RADIUS + 9,
+                                          (QOL_WHEEL_RADIUS + 9) * 2 / 3,
+                                          QOL_WHEEL_RADIUS - 9,
+                                          (QOL_WHEEL_RADIUS - 9) * 2 / 3,
+                                          &ringSlot);
+            else
+                ringTile = fdQolRingBuild(QOL_WHEEL_RADIUS + 10,
+                                          QOL_WHEEL_RADIUS + 10,
+                                          QOL_WHEEL_RADIUS - 10,
+                                          QOL_WHEEL_RADIUS - 10,
+                                          &ringSlot);
+            // Where the map blends nothing, the ring's own blend is set for as long as it shows
+            // (13 parts of the ring to 3 of what lies behind); a map with a blend of its own
+            // keeps it, and the ring is as see-through as that makes it.
+            if (REG_BLDCNT == 0)
+            {
+                blendTaken = 1;
+                savedBlend = REG_BLDALPHA;
+                IO_WRITE16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
+                IO_WRITE16(BLEND_ALPHA(13, 3), &REG_BLDALPHA);
+            }
+            // The leader stands aside for the party's ring: whoever he shows as is on it.
+            if (party != 0)
+            {
+                leaderShown               = leader->spriteStorageKind;
+                leader->spriteStorageKind = ACTOR_SPRITE_NONE;
+            }
         }
         if (PerWork.repeat & (KEY_LEFT | KEY_UP))
         {
@@ -221,6 +318,24 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
             if (turn >= toFIXED(count))
                 turn -= toFIXED(count);
         }
+        {
+            struct VECTOR3 at;
+
+            at.x = leader->x.fixed;
+            at.y = leader->y.fixed;
+            at.z = leader->z.fixed;
+            fdCameraWorldToScreen(&at);
+            if (party != 0)
+                // Behind the party standing on it: the actors' own priority, and a slot below theirs.
+                fdQolRingDraw(ring, ringTile, at.x / toFIXED(1), at.z / toFIXED(1) - 4, 2, 2);
+            else
+                fdQolRingDraw(ring,
+                              ringTile,
+                              at.x / toFIXED(1),
+                              at.z / toFIXED(1) - QOL_WHEEL_RISE,
+                              OAM_DEPTH_WINDOW,
+                              1);
+        }
         for (i = 0; i < count; i++)
         {
             // A place's angle: a quarter turn back (the top) for the one the ring has turned to,
@@ -251,7 +366,7 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
                 fdCameraWorldToScreen(&at);
                 sprites[i].x = (at.x / toFIXED(1)) + dx - 8;
                 sprites[i].y = (at.z / toFIXED(1)) - QOL_WHEEL_RISE + dy - 8;
-                syOAMAddSpriteAtDepthClamped(&sprites[i], OAM_DEPTH_WINDOW);
+                syOAMAddSpriteAtDepthClamped(&sprites[i], OAM_DEPTH_WINDOW + 1);
             }
         }
         sySynch(1);
@@ -270,6 +385,14 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
             syVRAMCacheFreeEntry(slots[i]);
         }
     }
+    syVRAMCacheFreeEntry(ringSlot);
+    if (blendTaken != 0)
+    {
+        IO_WRITE16(0, &REG_BLDCNT);
+        IO_WRITE16(savedBlend, &REG_BLDALPHA);
+    }
+    if (party != 0)
+        leader->spriteStorageKind = leaderShown;
     mnWindowCloseStub(box, 2);
     sySynch(1);
     return chosen;
