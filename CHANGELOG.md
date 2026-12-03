@@ -6,6 +6,14 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 84 (2026-12-02)
+
+- Fixed: after the map on R was opened and closed on Book 1's World Map, stepped rows of
+  scrambled tiles could run across the ground until it was drawn afresh. This was the fault seen
+  at Flint's meeting, and it did not need a pack.
+- Changed, with "Book 2 Map in Book 1" on: the map on R shows The Lost Age's map picture, the
+  part of it where Book 1 is played, with Book 1's own markers and names on it.
+
 ## Playtest 83 (2026-12-02)
 
 - Added: the pack "Playtest", for either book. Every character carries a Playtest Ring from the

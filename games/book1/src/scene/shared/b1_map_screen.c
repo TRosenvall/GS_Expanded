@@ -21,6 +21,23 @@
 #define WORLD_MAP_WORLD_SIZE             4096
 // Field x of the image's left edge.
 #define WORLD_MAP_X_ORIGIN               toFIXED(4096)
+// The pack that plays Book 1 on The Lost Age's World Map shows that game's map picture instead
+// (RESOURCE_WORLD_MAP_PICTURE_LARGE, 64 by 48 tiles, each row of tiles packed on its own after a
+// table of offsets whose first is the palette's): the 30 by 20 tiles from MAP_SCREEN_PACK_COLUMN,
+// MAP_SCREEN_PACK_ROW, where Book 1's land lies. The Lost Age draws a place at field x on its
+// picture at x * 853 / 16384 - 269 (MAP_SCREEN_X, field/world_map.h), and Book 1's field x is
+// 4096 less than that world's; down the screen the two pictures have the same scale, and the
+// rows chosen start where Book 1's world does.
+#define MAP_SCREEN_ON_PACK       (MainRoutineStateWork.packs[0] & GS_PACK_WORLD)
+#define MAP_SCREEN_PACK_COLUMN   18
+#define MAP_SCREEN_PACK_ROW      6
+#define MAP_SCREEN_PACK_ACROSS   64
+#define MAP_SCREEN_PACK_COLORS   240
+// A field x, 16.16, as a column of the screen.
+#define MAP_SCREEN_COLUMN(x)                                                                       \
+    (MAP_SCREEN_ON_PACK                                                                            \
+         ? (FIXEDtoINT(x) + 4096) * 853 / 16384 - 269 - MAP_SCREEN_PACK_COLUMN * 8                 \
+         : FIXEDtoINT((x) - WORLD_MAP_X_ORIGIN) * MAP_SCREEN_WIDTH / WORLD_MAP_WORLD_SIZE)
 // The first ordinary area actor, the first slot with a row of MapScreenAreaMarkers whatever the
 // leader is.
 #define WORLD_MAP_FIRST_AREA_ACTOR       11
@@ -130,8 +147,7 @@ void scB1MapScreenInit(void)
     }
     else
     {
-        state->cursorX.fixed = toFIXED(FIXEDtoINT(actor->x.fixed - WORLD_MAP_X_ORIGIN)
-                                       * MAP_SCREEN_WIDTH / WORLD_MAP_WORLD_SIZE);
+        state->cursorX.fixed = toFIXED(MAP_SCREEN_COLUMN(actor->x.fixed));
         state->cursorY.fixed =
             toFIXED((actor->z.part[0].integer * MAP_SCREEN_HEIGHT) / WORLD_MAP_WORLD_SIZE);
     }
@@ -230,8 +246,7 @@ void scB1MapScreenUpdateMarkers(void)
 #endif
         if (areaActor != NULL)
         {
-            cursorX = FIXEDtoINT(areaActor->x.fixed - WORLD_MAP_X_ORIGIN) * MAP_SCREEN_WIDTH
-                    / WORLD_MAP_WORLD_SIZE;
+            cursorX = MAP_SCREEN_COLUMN(areaActor->x.fixed);
             cursorY = areaActor->z.part[0].integer * MAP_SCREEN_HEIGHT / WORLD_MAP_WORLD_SIZE;
         }
     }
@@ -304,8 +319,7 @@ void scB1MapScreenUpdateMarkers(void)
             continue;
 
         // Field x starts at 4096; the image covers 4096 square world pixels.
-        x = FIXEDtoINT(areaActor->x.fixed - WORLD_MAP_X_ORIGIN) * MAP_SCREEN_WIDTH
-          / WORLD_MAP_WORLD_SIZE;
+        x = MAP_SCREEN_COLUMN(areaActor->x.fixed);
         y = areaActor->z.part[0].integer * MAP_SCREEN_HEIGHT / WORLD_MAP_WORLD_SIZE;
         marker->objectMode = mode;
         marker->tile       = tileBase + tile;
@@ -431,6 +445,7 @@ void scB1MapScreenShow(Sint32 picture)
     Sint32 i;
     Uint8 *graphics;
     Sint32 savedTransitionTicks;
+    void  *savedCells;
 
     if (state->mode != ACTOR_SYSTEM_WORLD_MAP)
         return;
@@ -453,6 +468,32 @@ void scB1MapScreenShow(Sint32 picture)
 
         // The image's BG colours, then its 240 by 160 pixels of 256 colours, a byte each, decoded
         // into the borrowed buffer and copied to BG1's tiles.
+        if (MAP_SCREEN_ON_PACK)
+        {
+            // The Lost Age's picture: its colours, then each row of tiles decoded whole and the
+            // 30 tiles shown copied out of it.
+            Uint32 *rows = syResourceGetTableEntry(RESOURCE_WORLD_MAP_PICTURE_LARGE);
+            Sint32  row;
+
+            syDMAXCopy((Uint8 *)rows + rows[0],
+                       (void *)BG_PLTT,
+                       DMA_COPY_WORDS(MAP_SCREEN_PACK_COLORS / 2),
+                       REG_DMA3);
+            BG_PLTT[0] = 0;
+            for (row = 0; row < DISPLAY_TILE_HEIGHT; row++)
+            {
+                syDecompressTaggedLZ((Uint8 *)rows + rows[MAP_SCREEN_PACK_ROW + row + 1],
+                                     MapGridMetatileBuffer);
+                syDMAXCopy((Uint8 *)MapGridMetatileBuffer + MAP_SCREEN_PACK_COLUMN * TILE_SIZE_8BPP,
+                           BG_CHAR_BLOCK(0)
+                               + (WORLD_MAP_STILL_FIRST_TILE + row * DISPLAY_TILE_WIDTH)
+                                     * TILE_SIZE_8BPP,
+                           DMA_COPY_WORDS(DISPLAY_TILE_WIDTH * TILE_SIZE_8BPP / 4),
+                           REG_DMA3);
+            }
+        }
+        else
+        {
         graphics     = syResourceGetTableEntry(resource);
         syDMAXCopy(
             graphics, (void *)BG_PLTT, DMA_COPY_WORDS(MAP_SCREEN_PALETTE_BYTES / 4), REG_DMA3);
@@ -461,6 +502,16 @@ void scB1MapScreenShow(Sint32 picture)
         syDMAXCopy(MapGridMetatileBuffer,
                    BG_CHAR_BLOCK(0) + WORLD_MAP_STILL_FIRST_TILE * TILE_SIZE_8BPP,
                    DMA_COPY_WORDS(MAP_SCREEN_WIDTH * MAP_SCREEN_HEIGHT / 4),
+                   REG_DMA3);
+        }
+        // The Lost Age's World Map keeps BG1's map numbered for its own ground and never writes
+        // it again, where The Broken Seal's is free for this screen to number: the cells are
+        // kept and put back as the screen closes. Left as this screen numbers them, the ground
+        // came back with stepped rows of scrambled tiles across it.
+        savedCells = syHeapAllocateEWRAM(BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT * 2);
+        syDMAXCopy((void *)BG_SCREEN_BLOCK(6),
+                   savedCells,
+                   DMA_COPY_WORDS(BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT * 2 / 4),
                    REG_DMA3);
         {
             Uint16 *cell = (Uint16 *)BG_SCREEN_BLOCK(6);
@@ -492,6 +543,11 @@ void scB1MapScreenShow(Sint32 picture)
         syCloseEvent(scB1MapScreenUpdateMarkers);
         scB1MapScreenRelease();
         IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+        syDMAXCopy(savedCells,
+                   (void *)BG_SCREEN_BLOCK(6),
+                   DMA_COPY_WORDS(BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT * 2 / 4),
+                   REG_DMA3);
+        syHeapRelease(savedCells);
         fdWorldMapLoadAreaGraphics();
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA, (Uint16)blend, IO_WRITE_HALFWORD);
         layer = gridState->animation;

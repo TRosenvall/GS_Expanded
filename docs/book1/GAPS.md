@@ -277,7 +277,14 @@ anything in Book 2 past its opening.
   other scenes entered on a climb; loading a file saved on raised ground
   (a finished file's save loads).
 - **Rows of scrambled tiles across the World Map at Flint's meeting
-  (reported 2 December, playtest 79, open):** on the player's phone, two
+  (reported 2 December, playtest 79; fixed, playtest 84):** the cause was
+  the map on R. The Broken Seal's map screen numbers BG1's map for its
+  picture; The Lost Age's World Map keeps that map numbered for its ground
+  and never writes it again, so the ground came back scrambled in rows after
+  the screen closed, with or without a pack. `scB1MapScreenShow` now keeps
+  the cells and puts them back. Reproduced in the emulator (R, B, then walk
+  to Flint) and seen clean after the fix, pack on and off. What follows is
+  the report as first written. on the player's phone, two
   parallel stepped lines of noise ran across the turned map as Flint spoke,
   after a start with the Prologue Skip pack; the game went on. Not
   reproduced in the headless emulator with that pack alone or with the map
@@ -999,3 +1006,4 @@ byte the same before and after.
 - **Flint's lesson, the icon row at the left (fixed, playtest 80):** `mnAnimateSelectionToEntry` centres the row only in Japanese in The Lost Age; The Broken Seal centres it in every language. A Book 1 file now centres it. Seen in the emulator at Flint's meeting: the four icons and the "Djinn" label in the middle of the bottom row. Not compared pixel for pixel with The Broken Seal.
 - **Map pack, the Karagol crossing (seen in part, playtest 81):** The Broken Seal does not sail the Karagol in its middle legs: it puts the ship on open sea at (7944, 200), the far north-east of its map, and sails it west until the screen closes, once for each attack. Only the sailing out of Kalay Docks and into Tolbi is on the Karagol itself. With the pack on, seen in the emulator: the sailing out of Kalay Docks, a middle leg, and the arrival on Tolbi's deck all play. In the middle leg The Lost Age's sea has rocks that come into the top left corner of the view near the end, where The Broken Seal has none; fixed in playtest 82 by sailing 320 pixels further south under the pack (`CROSSING_OPEN_SEA_Z`, `world_map.c`), seen clear of rocks for a whole leg. Not seen: the leg that drifts north when the rowing went badly, and the detour to Crossbone Isle, whose land The Lost Age's map does not have.
 - **Packs: Playtest and Book 2 Prologue Skip (playtest 83):** seen in the emulator: the four packs listed in order; a Book 1 file with Playtest and Book 1 Prologue Skip reaches the World Map with Isaac and Garet at 1999 HP and PP and 999 Attack, Defense and Agility, the Playtest Ring worn and named in the Item menu; a Book 2 file with Playtest and Book 2 Prologue Skip starts at Felix waking on Idejima with 1999 HP and PP. Not seen: Jenna, Sheba and Kraden woken and the walk to Daila after the skip; a character joining later in either book getting the ring (it goes through `gmPartyAddMember`, as Garet's did); a battle with the ring on; the pack turned on or off on a started file; a full inventory, where no ring is given. The skip sets none of the prologue's flags (Venus Lighthouse's and Suhalla Gate's), and leaves Jenna at her starting level with nothing gained on the way out of the lighthouse.
+- **Map pack, the map on R (playtest 84):** under the pack Book 1's map screen draws 30 by 20 tiles of The Lost Age's large map picture from tile (18, 6), where Book 1's land lies, and places the cursor and markers across the screen by The Lost Age's own rule (`MAP_SCREEN_COLUMN`, `b1_map_screen.c`); down the screen the two pictures already agree. Seen in the emulator: the picture, and the cursor on Vale at the file's start. Not seen: the other places' markers, each against its spot on the picture; the picture does not scroll or zoom as The Lost Age's own screen does, and shows a little of that world beyond Book 1's edges to the west and east.
