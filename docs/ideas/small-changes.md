@@ -172,3 +172,25 @@ Also, whats the chance we can bump up the number of save files to 5 or 7?"
   zero out of 12,288, so they pack well, though saving is the riskiest code to change) or a 128 KB
   save chip, which real cartridges have but which changes what every emulator and flash cartridge
   must be told. The File Screen's list of three would also have to scroll.
+
+### The first pack: Book 1 on The Lost Age's World Map (talked through, 2 December 2026)
+
+The user: "How hard would it be to reimplement the GS2 map in Book 1 and get the locations and
+triggers implemented with it?" Then: "Like the trigger for when you first enter vault that makes
+master hammet appear?" And: "Yeah, I've wondered about that. It also impacts the world map because
+it's different between the two games. As in with and around Venus lighthouse"
+
+Notes (Claude's, not decided):
+
+- **What moves with the map** is everything Book 1's World Map scene does (`world_map.c`): about
+  80 arrival points, the town and cave entry triggers, Flint and the Djinn met on the map, Hammet's
+  caravan at Vault, Mercury Lighthouse lit, Bunza's wagon, the Tolbi-bound ship's crossing and its
+  detour to Crossbone Isle, Suhalla's storms, the buried Turtle Boots, and the gates entered from
+  two sides. Scenes inside towns and dungeons read story flags, not the map, and are untouched.
+- **The Lost Age's map shows the world after Book 1.** Round Venus Lighthouse it differs because
+  of what happens there at Book 1's end, so Book 1 on that map as it stands would show the land
+  as it is afterwards. The pack needs its own copy of the map in any case (The Lost Age's has no
+  entry triggers for Book 1's towns), and that copy can put that coast back as Book 1 has it.
+- **Not known yet:** how much of Angara and Gondowan is walkable on The Lost Age's map, and whether
+  the Karagol Sea is there in a shape the ship's crossing can use. A picture of each map with land,
+  walls and Book 1's places marked comes first.
