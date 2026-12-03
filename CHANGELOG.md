@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 93 (2026-12-02)
+
+- Fixed, with "Book 2 Map in Book 1" on: a sand-coloured patch on a mountain between Bilibin and
+  Bilibin Cave, and other stray pieces like it around Imil's mountains, brought in by playtest
+  87's snowy view.
+
 ## Playtest 92 (2026-12-02)
 
 - Fixed, for everyone: the stray white marks on the rain while the storm stands still in the

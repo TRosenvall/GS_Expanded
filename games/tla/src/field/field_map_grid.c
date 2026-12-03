@@ -1180,16 +1180,9 @@ typedef struct BOOK1_WORLD_PLACE
 // snow_view.py): The Lost Age's map has them only as the snowfield's graphics set shows them.
 #include "../book1/world_snow_view.inc"
 
-// Adds the metatiles those tiles need after The Lost Age's own, in the metatile buffer just
-// filled.
+// Kept for its callers: no metatile is added now (a cell with no match keeps The Lost Age's).
 void fdBook1WorldAddSnowViewMetatiles(void)
 {
-    Uint32 i;
-
-    if (!BOOK1_ON_BOOK2_WORLD)
-        return;
-    for (i = 0; i < sizeof(Book1SnowViewAdded); i++)
-        RamMapMetatileBuffer[BOOK1_SNOW_VIEW_FIRST_ADDED * 4 + i] = ((const Uint8 *)Book1SnowViewAdded)[i];
 }
 
 static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
@@ -1272,7 +1265,10 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
         Uint32        cell;
 
         for (cell = 0; cell < WORLD_MAP_TILE_METATILES * WORLD_MAP_TILE_METATILES; cell++)
-            decodedTile[cell * (sizeof(WORLD_MAP_METATILE) / 2)] = view[cell];
+        {
+            if (view[cell] != BOOK1_SNOW_VIEW_KEEP)
+                decodedTile[cell * (sizeof(WORLD_MAP_METATILE) / 2)] = view[cell];
+        }
     }
     // The bridge south of Vault is one cell of the upper layer. The quake breaks it as Hammet's
     // caravan leaves, and The Broken Seal shows a tile with the broken bridge there until the
