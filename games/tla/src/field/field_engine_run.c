@@ -466,15 +466,16 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
             at.z = leader->z.fixed;
             fdCameraWorldToScreen(&at);
             if (party != 0)
-                // Behind the party standing on it: the actors' own priority, and a slot below theirs.
-                fdQolRingDraw(ring, ringTile, at.x / toFIXED(1), at.z / toFIXED(1) - 4, 2, 2);
+                // Behind the party standing on it: a slot below theirs, at their priority, which is
+                // in front of every layer of the map.
+                fdQolRingDraw(ring, ringTile, at.x / toFIXED(1), at.z / toFIXED(1) - 4, 2, 0);
             else
                 fdQolRingDraw(ring,
                               ringTile,
                               at.x / toFIXED(1),
                               at.z / toFIXED(1) - QOL_WHEEL_RISE,
                               OAM_DEPTH_WINDOW,
-                              1);
+                              0);
         }
         for (i = 0; i < count; i++)
         {
@@ -494,6 +495,11 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
                     actors[i]->x.fixed = leader->x.fixed - toFIXED(dx);
                     actors[i]->y.fixed = leader->y.fixed;
                     actors[i]->z.fixed = leader->z.fixed - toFIXED(dy) * 2 / 3;
+                    // In front of every layer of the map: a wall or a roof drawn over the
+                    // ground would cover the ring's members.
+                    if ((actors[i]->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE
+                        && actors[i]->sprite != NULL)
+                        ((PLACED_SPR *)actors[i]->sprite)->priority = 0;
                 }
             }
             else

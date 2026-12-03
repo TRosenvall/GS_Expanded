@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 116 (2026-12-03)
+
+- Fixed, in the Quality of Life pack: the rings on L and R, and the party standing in L's, are
+  drawn in front of every layer of the map. Walls and roofs drawn over the ground used to cover
+  them (Colosso's waiting rooms, Mercury Lighthouse).
+
 ## Playtest 115 (2026-12-03)
 
 - Changed, in the Quality of Life pack: a front member whose sprite has no pictures for a climb
