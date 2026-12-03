@@ -468,7 +468,15 @@ Sint32 scInit(void)
         scClearPackPasswordData(0, PASSWORD_LEVEL_GOLD, code);
         fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
         COPY_SAVE_IMAGE(TRANSFERRED_SAVE, image);
-        gmMainRoutineStateInitDefaults();
+        {
+            // The file's packs go with it into Book 2.
+            Uint8 packs0 = MainRoutineStateWork.packs[0];
+            Uint8 packs1 = MainRoutineStateWork.packs[1];
+
+            gmMainRoutineStateInitDefaults();
+            MainRoutineStateWork.packs[0] = packs0;
+            MainRoutineStateWork.packs[1] = packs1;
+        }
         MainRoutineStateWork.playTime = playTime;
         BupSlot                       = slot;
         Call3((void (*)())gmDataTransferApply, (Sint32)TRANSFERRED_SAVE, 0, 0);
@@ -979,13 +987,12 @@ top:
             fdScriptSetDestination(B1_DEBUG_START_SCENE, B1_DEBUG_START_ENTRANCE);
             goto finish;
         }
-        // The pack that skips Book 2's prologue: the file starts as Felix wakes on Idejima, run
-        // aground near Daila, with Jenna, Sheba and Kraden still to wake (idejima.c's
-        // ENTRANCE_WAKE). The title scene makes Felix the leader the same way after the prologue.
+        // The pack that skips Book 2's prologue: the story crawl is passed over, The Lost Age's
+        // intro plays ("Camelot presents") and the title scene then starts the file as Felix
+        // wakes on Idejima (title.c, TITLE_PROLOGUE).
         if (MainRoutineStateWork.packs[0] & GS_PACK_BOOK2_PROLOGUE_SKIP)
         {
-            gmPartySetLeaderFelix();
-            fdScriptSetDestination(SCENE_IDEJIMA, 2);
+            fdScriptSetDestination(SCENE_TITLE, TITLE_PROLOGUE);
             goto finish;
         }
 #endif

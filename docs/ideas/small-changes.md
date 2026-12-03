@@ -566,3 +566,10 @@ by hand), but each model's licence decides whether it may be used (credit alone 
 the attribution licences; "no derivatives" rules it out), a model needs a skeleton to be posed, and
 a rendered frame beside the game's own drawn frames of the same character will show unless it is
 touched up. A first trial worth making: Mia's climb, a back view of a few frames.
+
+### Book 2 Prologue Skip shows the intro (3 December, playtest 125)
+
+The user, as written: "With book 2 skip prologue on, we should display the book 2 presented by
+Camelot thing, and then just cut to Felix waking up on Idejima"
+
+Done, for a new game of Book 2 and for Book 1's end leading into Book 2.

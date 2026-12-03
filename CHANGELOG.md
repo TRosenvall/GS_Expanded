@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 125 (2026-12-03)
+
+- Changed, Book 2 Prologue Skip: Book 2 shows its intro ("Camelot presents") and then starts as
+  Felix wakes on Idejima, both for a new game and when Book 1's end leads into Book 2. Before, a
+  new game showed no intro and the end of Book 1 played the whole prologue.
+- Fixed: a file's packs were turned off as Book 1 became Book 2.
+
 ## Playtest 124 (2026-12-03)
 
 - Fixed, in the Quality of Life pack: with a companion in front, arriving in a room by a fall, a

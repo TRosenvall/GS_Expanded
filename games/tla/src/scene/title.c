@@ -181,8 +181,22 @@ Sint32 scInit(void)
             mnTitleIntroRun(0);
             scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                                     MainRoutineStateWork.windowBrightness);
-            gmPartySetLeaderJenna();
-            fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE, VENUS_LIGHTHOUSE_FROM_TITLE);
+#if GS_EXPANDED
+            // The pack that skips Book 2's prologue: after the intro the file starts as Felix
+            // wakes on Idejima, run aground near Daila, with Jenna, Sheba and Kraden still to
+            // wake (idejima.c's ENTRANCE_WAKE), whether Book 2 was started new or came to from
+            // Book 1's end. Felix is made the leader as TITLE_FROM_IDEJIMA makes him.
+            if (MainRoutineStateWork.packs[0] & GS_PACK_BOOK2_PROLOGUE_SKIP)
+            {
+                gmPartySetLeaderFelix();
+                fdScriptSetDestination(SCENE_IDEJIMA, 2);
+            }
+            else
+#endif
+            {
+                gmPartySetLeaderJenna();
+                fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE, VENUS_LIGHTHOUSE_FROM_TITLE);
+            }
         }
         if (MainRoutineStateWork.entrance == TITLE_FROM_IDEJIMA)
         {
