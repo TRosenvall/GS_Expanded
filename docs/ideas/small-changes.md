@@ -414,3 +414,21 @@ And: "We use the left and right buttons on hold to rotate the icons instead of l
 the same playtest: both wheels turn with Left and Right while the button is held (Up and Down
 still do too). The wheels show names, not icons (Claude's note: icons would need each Psynergy's
 and each character's small picture drawn into the window; not done).
+
+### The wheels as rings (2 December, playtest 102)
+
+The user, as written: "Hm… can we make a "small" change to the UI? In the cave with Babi, you go
+rotate 5 rocks and a wheel appears on the wall. Can we use the wheel instead of the menu? But
+instead of colors, let's use the icons for the psynergies or the characters. And we can put a
+small text box at the bottom with the name of the character or psynergy. Instead of up or down*"
+
+Done (`fdQolWheelRun`, `field_engine_run.c`). Altmiller Cave's wheel is a ring of five things spun
+round a centre, with the chosen one at the top; the rings here are built the same way. Claude's
+choices, not decided:
+
+- Psynergy: each one's menu icon as a sprite on a ring 30 pixels round the leader on the screen.
+- Characters: there is no small icon of a character in the game (portraits are 32 pixels and each
+  needs a sprite palette of its own), so the characters themselves stand in the ring, as actors on
+  the ground round the leader; the one chosen is the one in front.
+- The leader stays where he is in the middle of the party's ring, so the front member is seen
+  twice while it shows.

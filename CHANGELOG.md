@@ -6,6 +6,14 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 102 (2026-12-02)
+
+- Changed, in the Quality of Life pack: the two wheels are drawn as rings round the leader, after
+  the ring of lights in Altmiller Cave, in place of the small lists of names. Held R shows the
+  front member's field Psynergy as icons in a ring, the one chosen at the top; held L shows the
+  four who fight standing in a ring on the ground, the one chosen in front. Left and Right turn
+  the ring, and a box at the foot of the screen names the one chosen.
+
 ## Playtest 101 (2026-12-02)
 
 - Added to the Quality of Life pack, on local maps: held, L shows a wheel of the four who fight,
