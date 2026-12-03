@@ -188,7 +188,11 @@ void fdQolLeaderAnimation(SPR *sprite, Sint32 animation)
 {
     Sint32 leaderId = MainRoutineStateWork.leaderActorId;
     Sint32 front    = MainRoutineStateWork.party[0];
+    // Pushing too: the other six's ANIM_PUSH is their walk slowed down, with no leaning into it.
+    // (Walking into someone who gives way is the same animation and is left as the front member's:
+    // fdQolLeaderShoves.)
     Sint32 pose     = (animation >= ANIM_LEADER_CLIMB && animation <= ANIM_LEADER_SWING)
+                      || animation == ANIM_PUSH
                       || animation == ANIM_LEADER_TUMBLE_IN_WATER
                       || animation == ANIM_LEADER_CROSS_ROPE;
     ACTOR *leader;
@@ -222,6 +226,21 @@ void fdQolLeaderAnimation(SPR *sprite, Sint32 animation)
             fdQolAtWork = 0;
         }
     }
+}
+
+// The leader walks into an actor that gives way (a townsperson on a walk): ANIM_PUSH, but not a
+// push to turn into the leader for, or the front member would change every time someone was in the
+// way.
+void fdQolLeaderShoves(ACTOR *actor)
+{
+    if (FieldStateWork == NULL)
+    {
+        fdActorSelectAnimationStub(actor, ANIM_PUSH);
+        return;
+    }
+    fdQolAtWork++;
+    fdActorSelectAnimationStub(actor, ANIM_PUSH);
+    fdQolAtWork--;
 }
 
 // The leader is drawn as whoever is in front of the party.

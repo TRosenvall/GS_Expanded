@@ -268,7 +268,11 @@ record_step:
     }
     if (pushed != 0)
     {
+#if GS_EXPANDED
+        fdQolLeaderShoves(actor);
+#else
         fdActorSelectAnimation(actor, ANIM_PUSH);
+#endif
     }
     else if (collision != 0)
     {
@@ -687,7 +691,11 @@ record_step:
     }
     if (pushed != 0)
     {
+#if GS_EXPANDED
+        fdQolLeaderShoves(actor);
+#else
         fdActorSelectAnimation(actor, ANIM_PUSH);
+#endif
     }
     else if (collision != 0)
     {

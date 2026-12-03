@@ -532,3 +532,12 @@ Piers none. Nobody but the leaders has the reach west, the swing or the rope. Cl
 not decided: once the leader shows as himself for a pose he stays so until he next stands, walks
 or runs, so one climb is not made as two people. When Mia's frames come they go in her sheet and
 her row of `QolLeaderPoses` (`field_engine_run.c`).
+
+Pushing (3 December, playtest 123). The user, as written: "pushing I think should also use the
+active character sprite if it's available", and after looking at the sprites: "There isn't a push
+animation unfortunately, so let's default to Isaac's push. It looks like whatever is there is just
+the standard characters walking animations."
+
+Done: a push is made as the leader. Claude's choice, not decided: walking into a townsperson who
+gives way plays the same animation and stays the front member's, so the picture does not change
+every time someone is in the way.

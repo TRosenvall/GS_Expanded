@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 123 (2026-12-03)
+
+- Changed, in the Quality of Life pack: with a companion in front, a pillar or crate is pushed as
+  the leader, who has the pose of leaning into it; the companions have none and pushed at a slow
+  walk. He is the companion again when the push is done.
+
 ## Playtest 122 (2026-12-03)
 
 - Fixed, in the Quality of Life pack: with a companion in front, leaving a place for the World
