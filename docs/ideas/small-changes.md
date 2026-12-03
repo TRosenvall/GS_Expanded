@@ -272,3 +272,14 @@ Built as (Claude's choices where the request left room, not decided):
   Lighthouse and Suhalla Gate's road as Jenna leaves them, which the story does not return to.
 - The packs' bits follow the list's order again (0 to 3). This overrides the note above that a
   bit was not to change; it should hold from here, since files of testers will carry them.
+
+### Vault entered from the side walked in from (2 December)
+
+The user, as written: "Also, Vault always enters from the bottom now, it should be both a top and
+bottom entrance".
+
+(Claude's, not decided.) The Broken Seal always enters Vault at its south gate; its table has a
+north entrance that nothing leads to (docs/book1/GAPS.md). Using it when the party walks onto
+Vault from the north is a small change: `scWorldMapEnterVault` would compare the leader's place
+with the town's and take `WORLD_MAP_TO_VAULT_NORTH`. It departs from the original, so it would go
+in a pack, or in the faithful game only on the user's word.

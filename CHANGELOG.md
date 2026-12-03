@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 85 (2026-12-02)
+
+- Fixed, with "Book 2 Map in Book 1" on: the bridge south of Vault was missing altogether before
+  the Manticore is beaten. It shows broken, as in The Broken Seal.
+
 ## Playtest 84 (2026-12-02)
 
 - Fixed: after the map on R was opened and closed on Book 1's World Map, stepped rows of

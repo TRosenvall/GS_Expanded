@@ -1171,6 +1171,9 @@ typedef struct BOOK1_WORLD_PLACE
 // Manticore beaten, after which it is whole again (FLAG_LAMAKAN_MANTICORE_BEATEN).
 #define BOOK1_VAULT_BRIDGE_COLUMN  176
 #define BOOK1_VAULT_BRIDGE_ROW     56
+// The broken bridge among The Lost Age's metatiles: the one with the four tiles of The Broken
+// Seal's (its 0x10fa), which The Lost Age's own map never shows.
+#define BOOK1_VAULT_BRIDGE_BROKEN  0xee
 #define BOOK1_VAULT_BRIDGE_IS_DOWN (!syGameFlagGet(0x90a))
 
 static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
@@ -1253,7 +1256,7 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
     {
         decodedTile[((BOOK1_VAULT_BRIDGE_ROW & 15) * WORLD_MAP_TILE_METATILES
                      + (BOOK1_VAULT_BRIDGE_COLUMN & 15))
-                    * (sizeof(WORLD_MAP_METATILE) / 2)] = 0;
+                    * (sizeof(WORLD_MAP_METATILE) / 2)] = BOOK1_VAULT_BRIDGE_BROKEN;
     }
 #endif
     // The layer's metatiles in view are 2 by 2 world map tiles of 16 by 16 metatiles; the quarter
