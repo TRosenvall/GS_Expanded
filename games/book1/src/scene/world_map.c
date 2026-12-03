@@ -1441,6 +1441,10 @@ static inline void scWorldMapSailCrossingLeg(Sint32 exit)
     }
     sySynch(1);
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
+    // Following the ship, the view rests a few pixels from where it was sent; it is given the
+    // time to settle there before the screen opens.
+    if (CROSSING_OPEN_SEA_Z != 200)
+        fdScriptWait(40);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_CROSSING_SHIP, 0.6);
     actor->scriptParameter = 0;
@@ -1502,6 +1506,10 @@ static void scWorldMapSailUntilLandSighted(void)
     }
     sySynch(1);
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
+    // Following the ship, the view rests a few pixels from where it was sent; it is given the
+    // time to settle there before the screen opens.
+    if (CROSSING_OPEN_SEA_Z != 200)
+        fdScriptWait(40);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_CROSSING_SHIP, 0.6);
     actor->scriptParameter = 0;

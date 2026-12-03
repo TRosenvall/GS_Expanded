@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 110 (2026-12-03)
+
+- Fixed, with "Book 2 Map in Book 1" on: as each leg of the Tolbi-bound ship's crossing opened,
+  the view still slid a few pixels onto the ship for a moment. It now rests on the ship before the
+  screen opens.
+
 ## Playtest 109 (2026-12-03)
 
 - Fixed, in the Quality of Life pack: with a companion in front, the leader was still left as a
