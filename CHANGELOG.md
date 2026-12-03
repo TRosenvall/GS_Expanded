@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 121 (2026-12-03)
+
+- Fixed, with "Book 2 Map in Book 1" on: the Suhalla Desert's pink tornado set the party down in
+  open sea. It sets them down on Crossbone Isle's beach again.
+
 ## Playtest 120 (2026-12-03)
 
 - Fixed, in the Quality of Life pack: the party's ring on L is drawn in front of whatever stands

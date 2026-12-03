@@ -48,7 +48,7 @@ extern const Uint16         Book1EncounterDjinnBattles[][2];
 // the scene runs on The Broken Seal's own world, as with the pack off.
 #define BOOK1_AT_CROSSBONE                                                                         \
     (MainRoutineStateWork.entrance == 74 || MainRoutineStateWork.entrance == 75                    \
-     || MainRoutineStateWork.entrance == 76)
+     || MainRoutineStateWork.entrance == 76 || MainRoutineStateWork.entrance == 77)
 #define BOOK1_PACK_WORLD_SHOWN                                                                     \
     ((MainRoutineStateWork.packs[0] & GS_PACK_WORLD) && !BOOK1_AT_CROSSBONE)
 #define BOOK1_ON_BOOK2_WORLD     (BOOK_IS_1 && BOOK1_PACK_WORLD_SHOWN)
