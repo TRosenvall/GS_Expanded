@@ -41,14 +41,24 @@ extern const Uint16         Book1EncounterDjinnBattles[][2];
 // further east and south. A Book 1 file with the pack on is shown The Lost Age's tiles that far
 // along, so every place Book 1's scenes name stays where it is; the place codes its World Map
 // scene answers are laid over the cells (Book1WorldPlaces).
-#define BOOK1_ON_BOOK2_WORLD     (BOOK_IS_1 && (MainRoutineStateWork.packs[0] & GS_PACK_WORLD))
+// Crossbone Isle keeps a World Map of its own. The Lost Age's map has Kalt Island where The Broken
+// Seal has Crossbone Isle, and Kalt Island stays (the user's choice, 2 December 2026): while Book
+// 1's World Map is entered by one of the three entrances of the visit to Crossbone Isle (the
+// ship's landing, back from the isle's cave, back ashore from the deck), the pack stands aside and
+// the scene runs on The Broken Seal's own world, as with the pack off.
+#define BOOK1_AT_CROSSBONE                                                                         \
+    (MainRoutineStateWork.entrance == 74 || MainRoutineStateWork.entrance == 75                    \
+     || MainRoutineStateWork.entrance == 76)
+#define BOOK1_PACK_WORLD_SHOWN                                                                     \
+    ((MainRoutineStateWork.packs[0] & GS_PACK_WORLD) && !BOOK1_AT_CROSSBONE)
+#define BOOK1_ON_BOOK2_WORLD     (BOOK_IS_1 && BOOK1_PACK_WORLD_SHOWN)
 #define BOOK1_WORLD_SHIFT_TILES  8
 // The pack's snowy north (field_map_grid.c): the metatiles it adds, and whether the World Map is
 // drawn with the snowfield's graphics set now (field_world_map.c).
 void   fdBook1WorldAddSnowViewMetatiles(void);
 Sint32 fdWorldMapShowsSnowfield(void);
 // A Book 1 file on The Broken Seal's own world.
-#define BOOK1_OWN_WORLD          (BOOK_IS_1 && !(MainRoutineStateWork.packs[0] & GS_PACK_WORLD))
+#define BOOK1_OWN_WORLD          (BOOK_IS_1 && !BOOK1_PACK_WORLD_SHOWN)
 
 // The file's world: its ground, the metatiles the ground draws, its entrances and its graphics
 // sets.

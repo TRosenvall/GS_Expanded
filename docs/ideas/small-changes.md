@@ -357,3 +357,15 @@ Done as whole tiles of The Broken Seal's world written over The Lost Age's for a
 the pack (`tools/gs-packs/world_tiles.py`). Book 2 never sees them: Felix's map is The Lost Age's
 own, with Kalt Island where Crossbone Isle is. (Claude's note, not decided: a world shared by both
 books would have to settle which of the two islands stands there.)
+
+### Kalt Island stays; Crossbone Isle gets a world of its own (2 December, playtest 97)
+
+The user, as written: "Kalt needs to take precedence of course. It would be better if we could
+just shove the map off the side of the world or move it to a new overworld altogether?"
+
+Done as the second: while Book 1's World Map is entered by one of the three entrances of the
+Crossbone visit (74, 75, 76), the map pack stands aside and the scene runs on The Broken Seal's
+own world (`BOOK1_AT_CROSSBONE`, `book1/world.h`). Nothing of The Broken Seal's Crossbone is lost
+that way (playtest 95's copy left out 133 pieces), and The Lost Age's map is as it was there.
+(Claude's note, not decided: in a world shared by both books the same rule would serve, Crossbone
+Isle being a place the ship is carried to and not one that is sailed to.)

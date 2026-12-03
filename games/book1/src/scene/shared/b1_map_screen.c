@@ -28,7 +28,10 @@
 // picture at x * 853 / 16384 - 269 (MAP_SCREEN_X, field/world_map.h), and Book 1's field x is
 // 4096 less than that world's; down the screen the two pictures have the same scale, and the
 // rows chosen start where Book 1's world does.
-#define MAP_SCREEN_ON_PACK       (MainRoutineStateWork.packs[0] & GS_PACK_WORLD)
+// Not at Crossbone Isle, which keeps The Broken Seal's own world and picture (book1/world.h).
+#define MAP_SCREEN_ON_PACK                                                                         \
+    ((MainRoutineStateWork.packs[0] & GS_PACK_WORLD) && MainRoutineStateWork.entrance != 74        \
+     && MainRoutineStateWork.entrance != 75 && MainRoutineStateWork.entrance != 76)
 #define MAP_SCREEN_PACK_COLUMN   18
 #define MAP_SCREEN_PACK_ROW      6
 #define MAP_SCREEN_PACK_ACROSS   64

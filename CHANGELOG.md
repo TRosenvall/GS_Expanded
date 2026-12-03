@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 97 (2026-12-02)
+
+- Changed, with "Book 2 Map in Book 1" on: Kalt Island stands where The Lost Age has it, and
+  Crossbone Isle is no longer laid over it. The visit to Crossbone Isle (the ship's landing, the
+  isle's shore, the way back aboard) plays on The Broken Seal's own World Map instead, whole, and
+  the map on R there says the place is not on the map.
+
 ## Playtest 96 (2026-12-02)
 
 - Changed, with "Book 2 Map in Book 1" on: Idejima is part of Gondowan again, east of Venus
