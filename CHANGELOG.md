@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 111 (2026-12-03)
+
+- Changed, with "Book 2 Map in Book 1" on: each middle leg of the Tolbi-bound ship's crossing now
+  begins with the view on the ship, where before the view travelled to it as the leg began and
+  could be seen panning down over the sea.
+
 ## Playtest 110 (2026-12-03)
 
 - Fixed, with "Book 2 Map in Book 1" on: as each leg of the Tolbi-bound ship's crossing opened,
