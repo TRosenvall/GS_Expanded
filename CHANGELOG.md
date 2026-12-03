@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 90 (2026-12-02)
+
+- Changed: in Book 1's prologue, while the storm stands still in the lightning as the Boulder
+  comes down the river, stray white marks show on the rain. The Broken Seal has this fault too;
+  here the marks were drawn from other pictures than the original's (a window's letters could
+  show). They are now drawn as The Broken Seal's code draws them.
+
 ## Playtest 89 (2026-12-02)
 
 - Changed: with the Playtest pack on, Isaac also carries a Hermes' Water in Book 1, from the

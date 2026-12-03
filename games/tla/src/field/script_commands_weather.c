@@ -35,6 +35,19 @@ void fdGroundParticlesUpdate(void)
         if (syGameFlagGet(FLAG_WEATHER_HELD))
             particle->timer++;
         frame = &WeatherRainSplashFrames[particle->timer * 5];
+#if GS_EXPANDED
+        // A drop held at 16 ticks reads the row past the table's end, in both games (The Broken
+        // Seal's own bug, in the frozen lightning of its prologue). What lies there differs: The
+        // Broken Seal's table is followed by its sparkles' pictures, this game's by its rain's
+        // offsets, which drew the stray sprite from tiles 48 before the rain's, where a window's
+        // letters may be. A Book 1 file reads The Broken Seal's values.
+        if (particle->timer == RAIN_SPLASH_FRAMES && MainRoutineStateWork.book == BOOK_1)
+        {
+            static const Sint16 heldPastEnd[5] = { -2, 12, -4, 12, -6 };
+
+            frame = heldPastEnd;
+        }
+#endif
         x     = (particle->posX - originX) / toFIXED(1) + *frame++;
         y     = (particle->posZ - particle->posY - originZ) / toFIXED(1) + *frame++;
         if (x >= -16 && x < DISPLAY_WIDTH && y >= -32 && y < DISPLAY_HEIGHT)
