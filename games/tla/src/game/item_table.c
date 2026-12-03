@@ -1934,12 +1934,14 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .effects = {{.kind = EQUIP_EFFECT_CURSE_REMOVABLE}},
     },
 #if GS_EXPANDED
-    // The Playtest pack's ring (game/item.h). What it does is in gmUnitCalculate.
+    // The Playtest pack's relic (game/item.h): an item of the kind the Douse Drop and the Orb of
+    // Force are, that is carried and not worn, and cannot be dropped or sold. What it does is in
+    // gmUnitCalculate. (It was a ring until playtest 107: Colosso takes what Isaac wears.)
     [ITEM_GS_PLAYTEST_RING] = {
-        .type = ITEM_TYPE_RING,
-        .flags = ITEM_RARE,
+        .type = ITEM_TYPE_PSYNERGY,
+        .flags = ITEM_INDISPENSABLE,
         .equipMask = EQUIP_ALL_CHARACTERS,
-        .icon = 162,
+        .icon = 125,
         .element = ELEMENT_NONE,
     },
 #endif

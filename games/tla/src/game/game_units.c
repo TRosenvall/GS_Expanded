@@ -12,8 +12,8 @@
 #endif
 
 #if GS_EXPANDED
-// The Playtest pack's kit: each party member who has no Playtest Ring is given one and puts it on,
-// at full HP and PP. Called as a file with the pack starts, as the pack is turned on, and as a
+// The Playtest pack's kit: each party member who has no Playtest Relic is given one, at full HP
+// and PP. Called as a file with the pack starts, as the pack is turned on, and as a
 // member joins (gmPartyAddMember). Nothing is done with the pack off or the pack full.
 void gmPackPlaytestOutfit(void)
 {
@@ -39,7 +39,6 @@ void gmPackPlaytestOutfit(void)
         slot = gmInventoryAddItemStub(unitId, ITEM_GS_PLAYTEST_RING);
         if (slot < 0)
             continue;
-        gmInventoryEquip(unitId, slot);
         gmUnitCalculate(unitId);
         unit->hp = unit->hpMax;
         unit->pp = unit->ppMax;
@@ -342,13 +341,12 @@ void gmUnitCalculate(Sint32 unitId)
     }
 
 #if GS_EXPANDED
-    // The Playtest pack: a character wearing its ring has every stat at its limit.
+    // The Playtest pack: a character carrying its relic has every stat at its limit, worn or not.
     if (unit->classId != CLASS_NONE && (MainRoutineStateWork.packs[0] & GS_PACK_PLAYTEST))
     {
         for (index = 0; index < INVENTORY_SLOTS; index++)
         {
-            if ((unit->inventory[index] & INVENTORY_EQUIPPED)
-                && (unit->inventory[index] & INVENTORY_ITEM_ID_MASK) == ITEM_GS_PLAYTEST_RING)
+            if ((unit->inventory[index] & INVENTORY_ITEM_ID_MASK) == ITEM_GS_PLAYTEST_RING)
             {
                 stats->hp      = UNIT_CHARACTER_HP_MAX;
                 stats->pp      = UNIT_CHARACTER_HP_MAX;

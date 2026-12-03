@@ -443,3 +443,13 @@ wheel only where the map blends nothing of its own (most maps); on a map with it
 band takes that map's. While a ring shows, shadows are blended the same and look a little
 lighter. L and R were already tied to the pack; with it off they are the Psynergy menu's
 shortcuts as before.
+
+### The Playtest Ring becomes a relic (3 December, playtest 107)
+
+The user, as written: "Can you switch the playtest rings to relics like the douse drop? During
+Colosso, everything else almost disappears".
+
+Done: item 269 is of the Psynergy items' type, indispensable, with the Douse Drop's icon, and its
+effect holds while it is carried, worn or not (Claude's choice: Colosso and other scenes take off
+what a character wears, so "worn" would fail there). To play a character as normal with the pack
+on, hand the relic to someone else.

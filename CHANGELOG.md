@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 107 (2026-12-03)
+
+- Changed: the Playtest pack's ring is a relic, an item of the kind the Douse Drop is. It is
+  carried and not worn, takes no place among a character's equipment, cannot be dropped or sold,
+  and puts every stat at its limit for whoever carries it. A file that already has the rings
+  finds them turned into relics.
+
 ## Playtest 106 (2026-12-03)
 
 - Fixed, with "Book 2 Map in Book 1" on: each time the Tolbi-bound ship set off again between

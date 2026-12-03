@@ -1260,8 +1260,8 @@ static const Uint8 PackQolName[]       = "Quality of Life";
 // A pack's place in this table is its bit in a file (GS_PACK_PLAYTEST and the rest,
 // system/definitions.h).
 static const GS_PACK GsPacks[] = {
-    // Every character carries a Playtest Ring from the start, or from joining, which takes each
-    // stat to its limit while it is worn (gmPackPlaytestOutfit, game_units.c). Either book.
+    // Every character carries a Playtest Relic from the start, or from joining, which takes each
+    // stat to its limit while it is carried (gmPackPlaytestOutfit, game_units.c). Either book.
     { PackPlaytestName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
     // A new Book 1 file starts as Isaac and Garet take their leave of Vale, at level 3, with no
     // chest of the prologue or Sol Sanctum opened (clear.c). It acts once, as the file starts, so

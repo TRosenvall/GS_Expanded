@@ -1269,7 +1269,7 @@ link:
 #endif
 finish:
 #if GS_EXPANDED
-    // The Playtest pack: whoever is in the party as the file starts or is taken up has its ring.
+    // The Playtest pack: whoever is in the party as the file starts or is taken up has its relic.
     gmPackPlaytestOutfit();
 #endif
     FieldStateWork->exit = EXIT_KEEP_DESTINATION;
