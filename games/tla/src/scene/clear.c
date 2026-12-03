@@ -555,6 +555,13 @@ top:
             mnFieldMessageShow((Sint32)MsgGsPacksNone, FIELD_MESSAGE_ZOOM);
             goto top;
         }
+        // With no file saved there is none whose packs could be changed, and the list would
+        // answer "Failed to load."
+        if (mnSaveScanFileSummaries() == 0)
+        {
+            mnFieldMessageShow((Sint32)MsgGsPacksNoFile, FIELD_MESSAGE_ZOOM);
+            goto top;
+        }
         if (mnSaveChooseAndLoadFile(FILE_LIST_COPY) != 0)
             goto top;
         {

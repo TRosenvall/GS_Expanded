@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 88 (2026-12-02)
+
+- Fixed: Packs on the File Screen answered "Failed to load." when no file had been saved. It
+  says there is no saved file yet, and that a new game's packs are chosen as it starts.
+
 ## Playtest 87 (2026-12-02)
 
 - Fixed, with "Book 2 Map in Book 1" on: seen from the green lands (Bilibin Cave's mouth, the
