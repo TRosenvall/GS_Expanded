@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 76 (2026-12-02)
+
+- Added: in a Debug file's Pause menu, Select turns random battles off or on and says which. (It
+  is the developers' own switch, so poison and PP coming back by walking stop with them.)
+
 ## Playtest 75 (2026-12-02)
 
 - Added: a file started from Debug has the developers' own tools, which both games shipped with

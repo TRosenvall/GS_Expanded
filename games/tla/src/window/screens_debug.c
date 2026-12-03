@@ -458,6 +458,25 @@ again:
         if (mnSettingsMenuRun() == -1)
             goto again;
     }
+#if GS_EXPANDED
+    // A Debug file's switch for random battles: the developers' own flag, which stops everything a
+    // step counts towards (battles, poison, PP coming back).
+    else if (selection == PAUSE_MENU_GS_BATTLES)
+    {
+        if (syGameFlagGet(FLAG_DEBUG_STEPS_OFF))
+        {
+            syGameFlagClear(FLAG_DEBUG_STEPS_OFF);
+            mnFieldMessageShow((Sint32)MsgGsDebugBattlesOn, FIELD_MESSAGE_ZOOM);
+        }
+        else
+        {
+            syGameFlagSet(FLAG_DEBUG_STEPS_OFF);
+            mnFieldMessageShow((Sint32)MsgGsDebugBattlesOff, FIELD_MESSAGE_ZOOM);
+        }
+        selection = 0;
+        goto again;
+    }
+#endif
     return 0;
 }
 

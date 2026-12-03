@@ -769,6 +769,14 @@ Sint32 mnPauseMenuChoose(Sint32 init)
                 sySoundPlayStub(SE_MENU_CONFIRM);
                 break;
             }
+#if GS_EXPANDED
+            if (PerWork.push & KEY_SELECT)
+            {
+                result = PAUSE_MENU_GS_BATTLES - first;
+                sySoundPlayStub(SE_MENU_CONFIRM);
+                break;
+            }
+#endif
         }
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);

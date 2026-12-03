@@ -1099,7 +1099,9 @@ typedef enum PAUSE_MENU_ENTRY
     PAUSE_MENU_CHANGE_SETTINGS = 2,
     // In debug mode, R and L also leave the menu with these; mnPauseMenuRun acts on neither.
     PAUSE_MENU_DEBUG_R         = 20,
-    PAUSE_MENU_DEBUG_L         = 21
+    PAUSE_MENU_DEBUG_L         = 21,
+    // The expanded build's, in a Debug file: Select turns random battles off or on.
+    PAUSE_MENU_GS_BATTLES      = 22
 } PAUSE_MENU_ENTRY;
 
 #define WINDOW_COLOR_COUNT              24 // "Window color" takes 0 to 23
