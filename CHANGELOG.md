@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 104 (2026-12-03)
+
+- Fixed: on the Packs screen the letters shivered as the cursor moved. The names are no longer
+  drawn again on each move; the cursor is the file list's highlight bar.
+
 ## Playtest 103 (2026-12-02)
 
 - Changed, in the Quality of Life pack: each ring is drawn as a band of white, a fifth

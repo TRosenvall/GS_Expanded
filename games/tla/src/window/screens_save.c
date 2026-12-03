@@ -1251,7 +1251,6 @@ typedef struct GS_PACK
 
 // Text is kept in arrays, which the compiler puts with the code: a string written in place goes to
 // a section of its own that the ROM's layout has no place for, and shifts everything after it.
-static const Uint8 PacksCursorText[] = ">";
 static const Uint8 PackPlaytestName[]  = "Playtest";
 static const Uint8 PackSkipName[]      = "Book 1 Prologue Skip";
 static const Uint8 PackBook2SkipName[] = "Book 2 Prologue Skip";
@@ -1393,8 +1392,11 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
     Sint32  count    = mnPacksCount();
     Sint32  selected = 0;
     Sint32  dirty    = 1;
-    Sint32  ticks    = 0;
-    Sint32  hint     = 0;
+    Sint32  ticks     = 0;
+    Sint32  hint      = 0;
+    Sint32  moved     = 0;
+    Sint32  notedMsg  = 0;
+    Sint32  notedHint = -1;
     Sint32  result;
     Sint32  row, other;
     WINDOW *window;
@@ -1412,10 +1414,14 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
     sySynch(1);
     while (1)
     {
+        Sint32 msg;
+
+        // The names are drawn only when a pack's colour may have changed (at the start, and after
+        // a pack is turned on or off): drawing them again each time the cursor moved made the
+        // letters shiver. The cursor is the file list's highlight bar, laid over the window as it
+        // was last drawn.
         if (dirty != 0)
         {
-            Sint32 msg;
-
             dirty = 0;
             mnWindowSpritePrepareForRedraw(window);
             for (row = 0; row < count; row++)
@@ -1432,21 +1438,32 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
                             color = TEXT_COLOR_RED;
                     }
                 }
-                mnTextSetColor(TEXT_COLOR_WHITE);
-                if (row == selected)
-                    mnTextDrawString((Uint8 *)PacksCursorText, (Sint32)window, 0, row * 16);
                 mnTextSetColor(color);
                 mnTextDrawString((Uint8 *)GsPacks[row].name, (Sint32)window, 12, row * 16);
             }
             mnTextSetColor(TEXT_COLOR_WHITE);
+            sySynch(1);
+            moved = 1;
+        }
+        if (moved != 0)
+        {
+            moved = 0;
+            mnWindowSpriteRedrawSavedRect(window);
+            mnFileListFillHighlight(window, 0, selected * 2, 24, 1);
+        }
+        // The note is drawn again only when its words change.
+        switch (GsPacks[selected].flags & (GS_PACK_REMOVABLE | GS_PACK_ADDABLE))
+        {
+            case GS_PACK_REMOVABLE | GS_PACK_ADDABLE: msg = (Sint32)MsgGsPackBoth; break;
+            case GS_PACK_REMOVABLE                  : msg = (Sint32)MsgGsPackRemovable; break;
+            case GS_PACK_ADDABLE                    : msg = (Sint32)MsgGsPackAddable; break;
+            default                                 : msg = (Sint32)MsgGsPackFixed; break;
+        }
+        if (msg != notedMsg || hint != notedHint)
+        {
+            notedMsg  = msg;
+            notedHint = hint;
             mnWindowSpritePrepareForRedraw(note);
-            switch (GsPacks[selected].flags & (GS_PACK_REMOVABLE | GS_PACK_ADDABLE))
-            {
-                case GS_PACK_REMOVABLE | GS_PACK_ADDABLE: msg = (Sint32)MsgGsPackBoth; break;
-                case GS_PACK_REMOVABLE                  : msg = (Sint32)MsgGsPackRemovable; break;
-                case GS_PACK_ADDABLE                    : msg = (Sint32)MsgGsPackAddable; break;
-                default                                 : msg = (Sint32)MsgGsPackFixed; break;
-            }
             mnTextDrawMessage(msg, (Sint32)note, 0, 0);
             mnTextDrawMessage(
                 (Sint32)(hint != 0 ? MsgGsPacksSeeExtras : MsgGsPacksKeys), (Sint32)note, 0, 16);
@@ -1457,19 +1474,18 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
         {
             ticks = 0;
             hint ^= 1;
-            dirty = 1;
         }
         if (PerWork.repeat & KEY_UP)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             selected = selected == 0 ? count - 1 : selected - 1;
-            dirty    = 1;
+            moved    = 1;
         }
         else if (PerWork.repeat & KEY_DOWN)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             selected = selected == count - 1 ? 0 : selected + 1;
-            dirty    = 1;
+            moved    = 1;
         }
         else if (PerWork.push & KEY_A)
         {
