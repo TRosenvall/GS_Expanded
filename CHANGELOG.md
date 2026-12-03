@@ -6,6 +6,19 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 77 (2026-12-02)
+
+- Added: the packs menu. A new game asks for its packs after the book; the File Screen's Packs
+  shows a file's packs and writes the file back when they change. A pack that is on is yellow, one
+  that cannot be combined with a pack that is on is red, the rest white. Turning a pack on turns
+  on what it needs and turns off what cannot go with it. Once a file is started, only a pack
+  marked addable can be turned on and only one marked removable turned off.
+- There are no packs yet: a build for players says so. Playtest builds have four test packs that
+  change nothing, to try the rules with.
+- Fixed (found while building it): constants in the expanded build's own C code had no place in
+  the ROM's layout and sat ahead of the code the game copies to RAM as it starts; an odd size
+  there gave a black screen. They have a place of their own now.
+
 ## Playtest 76 (2026-12-02)
 
 - Added: in a Debug file's Pause menu, Select turns random battles off or on and says which. (It

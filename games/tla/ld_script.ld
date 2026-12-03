@@ -895,6 +895,14 @@ SECTIONS
         . = ALIGN(4);
         "*/games/book1/sound/song_map.o"(.rodata)
 #include "../book1/sound/songs.ld"
+        /* The constants and strings of the expanded build's own C code (its
+           menus' tables and labels), which no object above lists. Left out,
+           the linker put them before the IWRAM image and moved its load
+           address, by an odd amount when their size was odd: the game then
+           started to a black screen. */
+        . = ALIGN(4);
+        *(.rodata .rodata.*)
+        . = ALIGN(4);
 #endif
     } > ROM
     IwramResidentRom = LOADADDR(.iwram_resident);

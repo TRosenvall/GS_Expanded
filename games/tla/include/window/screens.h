@@ -103,6 +103,15 @@ typedef enum FILE_ACTION
     FILE_ACTION_DEBUG    = 8
 } FILE_ACTION;
 
+#if GS_EXPANDED
+// The expanded build's packs (screens_save.c). mnPacksCount is how many there are;
+// mnPacksMenuRun shows them with `packs` on and returns the set chosen, or -1 when cancelled.
+// `started` is 1 for a file already begun, where only a pack marked addable can be turned on and
+// only one marked removable turned off.
+Sint32 mnPacksCount(void);
+Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started);
+#endif
+
 // The bytes of the menu state, heap block HEAP_SLOT_MENU: SHOP_STATE's size, the largest of the
 // screens' views of it. Each screen's run function takes the block as it opens and releases it as
 // it closes.

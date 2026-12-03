@@ -1429,8 +1429,8 @@ typedef struct MAIN_ROUTINE_STATE
     // 1 for a file started from the File Screen's Debug: the scene's start turns the developers'
     // tools on for it (DebugMode), and off for every other file.
     Uint8  debugFile;
-    // No code names it.
-    Uint8  unusedAfterDifficulty[2];
+    // The packs that are on in this file, a bit each (GsPacks, screens_save.c), low byte first.
+    Uint8  packs[2];
 #else
     // No code names it.
     Uint8  unusedAfterDifficulty[4];

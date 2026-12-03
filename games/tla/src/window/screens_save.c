@@ -1227,6 +1227,252 @@ Sint32 mnBookMenuChoose(Sint32 mode)
     sySynch(1);
     return row;
 }
+
+// The packs: changes to the games that a file can have on. With none on, a file is the faithful
+// game. A pack names the packs it needs and the packs it cannot be combined with, as bits by their
+// places in this table; turning one on turns on every pack it needs and turns off every pack that
+// cannot be combined with those. Once a file is started, a pack can be turned on only if it is
+// GS_PACK_ADDABLE and off only if it is GS_PACK_REMOVABLE.
+#define GS_PACK_REMOVABLE 1
+#define GS_PACK_ADDABLE   2
+#define GS_PACK_MAX       8 // rows the menu shows
+
+typedef struct GS_PACK
+{
+    const Uint8 *name; // plain text
+    Uint16       needs;
+    Uint16       conflicts;
+    Uint8        flags;
+} GS_PACK;
+
+// Text is kept in arrays, which the compiler puts with the code: a string written in place goes to
+// a section of its own that the ROM's layout has no place for, and shifts everything after it.
+static const Uint8 PacksCursorText[] = ">";
+#if GS_PLAYTEST
+static const Uint8 PackTestAName[] = "Test A";
+static const Uint8 PackTestBName[] = "Test B: needs A";
+static const Uint8 PackTestCName[] = "Test C: not with A";
+static const Uint8 PackTestDName[] = "Test D";
+#endif
+
+static const GS_PACK GsPacks[] = {
+#if GS_PLAYTEST
+    // Four packs that change nothing, in playtest builds only, to try the menu's rules with.
+    { PackTestAName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
+    { PackTestBName, 1 << 0, 0, GS_PACK_ADDABLE },
+    { PackTestCName, 0, 1 << 0, 0 },
+    { PackTestDName, 0, 0, GS_PACK_REMOVABLE },
+#endif
+    { NULL, 0, 0, 0 } // the end
+};
+
+Sint32 mnPacksCount(void)
+{
+    Sint32 count = 0;
+
+    while (GsPacks[count].name != NULL)
+        count++;
+    return count;
+}
+
+// Whether packs a and b cannot be on together: either names the other.
+static Bool mnPacksConflict(Sint32 a, Sint32 b)
+{
+    return ((GsPacks[a].conflicts >> b) & 1) || ((GsPacks[b].conflicts >> a) & 1);
+}
+
+// The set `packs` with pack `pack` turned on or off and the rules applied, or -1 when a rule
+// forbids it for a file already started.
+static Sint32 mnPacksToggle(Sint32 packs, Sint32 pack, Sint32 started)
+{
+    Sint32 count = mnPacksCount();
+    Sint32 next  = packs;
+    Sint32 i, j;
+    Bool   changed;
+
+    if ((packs >> pack) & 1)
+    {
+        // Off, and with it every pack that needs one turned off.
+        next &= ~(1 << pack);
+        do
+        {
+            changed = FALSE;
+            for (i = 0; i < count; i++)
+            {
+                if (((next >> i) & 1) && (GsPacks[i].needs & ~next))
+                {
+                    next    &= ~(1 << i);
+                    changed  = TRUE;
+                }
+            }
+        } while (changed);
+    }
+    else
+    {
+        // On, with every pack it needs; then off with whatever cannot be combined with those, and
+        // with what needed the ones turned off.
+        Sint32 on = 1 << pack;
+
+        do
+        {
+            changed = FALSE;
+            for (i = 0; i < count; i++)
+            {
+                if (((on >> i) & 1) && (GsPacks[i].needs & ~on))
+                {
+                    on      |= GsPacks[i].needs;
+                    changed  = TRUE;
+                }
+            }
+        } while (changed);
+        next |= on;
+        for (i = 0; i < count; i++)
+        {
+            if (!((on >> i) & 1))
+                continue;
+            for (j = 0; j < count; j++)
+            {
+                if (((next >> j) & 1) && !((on >> j) & 1) && mnPacksConflict(i, j))
+                    next &= ~(1 << j);
+            }
+        }
+        do
+        {
+            changed = FALSE;
+            for (i = 0; i < count; i++)
+            {
+                if (((next >> i) & 1) && (GsPacks[i].needs & ~next))
+                {
+                    next    &= ~(1 << i);
+                    changed  = TRUE;
+                }
+            }
+        } while (changed);
+        // A pack that was to come on and cannot stay on with what it needs: nothing changes.
+        if (!((next >> pack) & 1))
+            return -1;
+    }
+    if (started)
+    {
+        for (i = 0; i < count; i++)
+        {
+            Sint32 was = (packs >> i) & 1;
+            Sint32 is  = (next >> i) & 1;
+
+            if (!was && is && !(GsPacks[i].flags & GS_PACK_ADDABLE))
+                return -1;
+            if (was && !is && !(GsPacks[i].flags & GS_PACK_REMOVABLE))
+                return -1;
+        }
+    }
+    return next;
+}
+
+// The packs menu: a row for each pack, yellow when it is on, red when it is off and cannot be
+// combined with one that is on, white otherwise, and under them what can still be done with the
+// pack the cursor is on. A turns that pack on or off by the rules; Start accepts and returns the
+// set; B returns -1.
+Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
+{
+    Sint32  count    = mnPacksCount();
+    Sint32  selected = 0;
+    Sint32  dirty    = 1;
+    Sint32  result;
+    Sint32  row, other;
+    WINDOW *window;
+    WINDOW *note;
+
+    if (count > GS_PACK_MAX)
+        count = GS_PACK_MAX;
+    mnFileListStartPulse();
+    window = mnWindowCreate(2, 1, 26, count * 2 + 1, WINDOW_FLAG_INSTANT);
+    note   = mnWindowCreate(2, count * 2 + 3, 26, 5, WINDOW_FLAG_INSTANT);
+    sySynch(1);
+    while (1)
+    {
+        if (dirty != 0)
+        {
+            Sint32 msg;
+
+            dirty = 0;
+            mnWindowSpritePrepareForRedraw(window);
+            for (row = 0; row < count; row++)
+            {
+                Sint32 color = TEXT_COLOR_WHITE;
+
+                if ((packs >> row) & 1)
+                    color = TEXT_COLOR_YELLOW;
+                else
+                {
+                    for (other = 0; other < count; other++)
+                    {
+                        if (((packs >> other) & 1) && mnPacksConflict(row, other))
+                            color = TEXT_COLOR_RED;
+                    }
+                }
+                mnTextSetColor(TEXT_COLOR_WHITE);
+                if (row == selected)
+                    mnTextDrawString((Uint8 *)PacksCursorText, (Sint32)window, 0, row * 16);
+                mnTextSetColor(color);
+                mnTextDrawString((Uint8 *)GsPacks[row].name, (Sint32)window, 12, row * 16);
+            }
+            mnTextSetColor(TEXT_COLOR_WHITE);
+            mnWindowSpritePrepareForRedraw(note);
+            switch (GsPacks[selected].flags & (GS_PACK_REMOVABLE | GS_PACK_ADDABLE))
+            {
+                case GS_PACK_REMOVABLE | GS_PACK_ADDABLE: msg = (Sint32)MsgGsPackBoth; break;
+                case GS_PACK_REMOVABLE                  : msg = (Sint32)MsgGsPackRemovable; break;
+                case GS_PACK_ADDABLE                    : msg = (Sint32)MsgGsPackAddable; break;
+                default                                 : msg = (Sint32)MsgGsPackFixed; break;
+            }
+            mnTextDrawMessage(msg, (Sint32)note, 0, 0);
+            mnTextDrawMessage((Sint32)MsgGsPacksKeys, (Sint32)note, 0, 16);
+        }
+        sySynch(1);
+        if (PerWork.repeat & KEY_UP)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            selected = selected == 0 ? count - 1 : selected - 1;
+            dirty    = 1;
+        }
+        else if (PerWork.repeat & KEY_DOWN)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            selected = selected == count - 1 ? 0 : selected + 1;
+            dirty    = 1;
+        }
+        else if (PerWork.push & KEY_A)
+        {
+            Sint32 next = mnPacksToggle(packs, selected, started);
+
+            if (next == -1)
+                sySoundPlayStub(SE_MENU_CANCEL);
+            else
+            {
+                sySoundPlayStub(SE_MENU_CONFIRM);
+                packs = next;
+                dirty = 1;
+            }
+        }
+        else if (PerWork.push & KEY_START)
+        {
+            sySoundPlayStub(SE_MENU_CONFIRM);
+            result = packs;
+            break;
+        }
+        else if (PerWork.push & KEY_B)
+        {
+            sySoundPlayStub(SE_MENU_CANCEL);
+            result = -1;
+            break;
+        }
+    }
+    mnWindowClose(note, 2);
+    mnWindowClose(window, 2);
+    mnFileListStopPulse();
+    sySynch(1);
+    return result;
+}
 #endif
 
 #if GS_EXPANDED

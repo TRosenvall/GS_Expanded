@@ -509,10 +509,30 @@ top:
         result = mnFileListSelectAction();
     else
         result = 0;
-    // Packs: not built yet, and it says so.
+    // Packs: a file's packs, turned on and off as each allows once its file is started, and the
+    // file written back. With no pack in the build it says so.
     if (result == FILE_ACTION_PACKS)
     {
-        mnFieldMessageShow((Sint32)MsgGsNothingHereYet, FIELD_MESSAGE_ZOOM);
+        if (mnPacksCount() == 0)
+        {
+            mnFieldMessageShow((Sint32)MsgGsPacksNone, FIELD_MESSAGE_ZOOM);
+            goto top;
+        }
+        if (mnSaveChooseAndLoadFile(FILE_LIST_COPY) != 0)
+            goto top;
+        {
+            Sint32 packs = MainRoutineStateWork.packs[0] | MainRoutineStateWork.packs[1] << 8;
+
+            result = mnPacksMenuRun(packs, 1);
+            if (result != -1 && result != packs)
+            {
+                MainRoutineStateWork.packs[0] = result;
+                MainRoutineStateWork.packs[1] = result >> 8;
+                mnSaveBuildFileSummary();
+                if (mnSaveWriteFile(BupSlot) == 0)
+                    mnFieldMessageShow((Sint32)MsgGameSaved, FIELD_MESSAGE_ZOOM);
+            }
+        }
         goto top;
     }
     // Debug: a test file of the chosen book, with that book's preset party. Nothing is saved
@@ -583,6 +603,17 @@ top:
         if (result == -1)
             goto top;
         MainRoutineStateWork.book = result;
+        // The file's packs are chosen before it starts, when there are any.
+        if (mnPacksCount() != 0)
+        {
+            Sint32 packs = mnPacksMenuRun(0, 0);
+
+            if (packs == -1)
+                goto top;
+            MainRoutineStateWork.packs[0] = packs;
+            MainRoutineStateWork.packs[1] = packs >> 8;
+            result                        = MainRoutineStateWork.book;
+        }
         if (result == BOOK_1)
         {
             // The Broken Seal starts with Isaac alone, a child with no coins. It takes no data
