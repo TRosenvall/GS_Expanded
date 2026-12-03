@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 105 (2026-12-03)
+
+- Fixed, in the Quality of Life pack: with a companion in front, the leader could be left as a
+  shadow with nobody standing over it when a scene began (seen at the Kraken's attack with Garet
+  in front). He now shows the moment his picture changes.
+
 ## Playtest 104 (2026-12-03)
 
 - Fixed: on the Packs screen the letters shivered as the cursor moved. The names are no longer
