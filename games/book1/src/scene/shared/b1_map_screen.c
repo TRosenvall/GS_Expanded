@@ -33,6 +33,12 @@
 #define MAP_SCREEN_PACK_ROW      6
 #define MAP_SCREEN_PACK_ACROSS   64
 #define MAP_SCREEN_PACK_COLORS   240
+// The tiles of the part shown that hold Idejima on Indra's coast (its last two rows, six columns),
+// and a column of open sea beside them to draw in their place.
+#define MAP_SCREEN_PACK_IDEJIMA_ROW   18
+#define MAP_SCREEN_PACK_IDEJIMA_FIRST 14
+#define MAP_SCREEN_PACK_IDEJIMA_LAST  19
+#define MAP_SCREEN_PACK_SEA_COLUMN    20
 // A field x, 16.16, as a column of the screen.
 #define MAP_SCREEN_COLUMN(x)                                                                       \
     (MAP_SCREEN_ON_PACK                                                                            \
@@ -490,6 +496,27 @@ void scB1MapScreenShow(Sint32 picture)
                                      * TILE_SIZE_8BPP,
                            DMA_COPY_WORDS(DISPLAY_TILE_WIDTH * TILE_SIZE_8BPP / 4),
                            REG_DMA3);
+                // The Lost Age's picture shows Idejima run aground on Indra, at the foot of the
+                // part shown. In Book 1 that has not happened: those tiles are drawn as the open
+                // sea beside them. (Idejima is not drawn back on Gondowan's coast, where it is a
+                // few pixels of the picture.)
+                if (row >= MAP_SCREEN_PACK_IDEJIMA_ROW)
+                {
+                    Sint32 column;
+
+                    for (column = MAP_SCREEN_PACK_IDEJIMA_FIRST;
+                         column <= MAP_SCREEN_PACK_IDEJIMA_LAST;
+                         column++)
+                        syDMAXCopy((Uint8 *)MapGridMetatileBuffer
+                                       + (MAP_SCREEN_PACK_COLUMN + MAP_SCREEN_PACK_SEA_COLUMN)
+                                             * TILE_SIZE_8BPP,
+                                   BG_CHAR_BLOCK(0)
+                                       + (WORLD_MAP_STILL_FIRST_TILE + row * DISPLAY_TILE_WIDTH
+                                          + column)
+                                             * TILE_SIZE_8BPP,
+                                   DMA_COPY_WORDS(TILE_SIZE_8BPP / 4),
+                                   REG_DMA3);
+                }
             }
         }
         else

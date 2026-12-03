@@ -346,3 +346,14 @@ side?"
   separate matter from the map on R.)
 - Kolima: in the Quality of Life pack, with Vault. The Broken Seal's Kolima has an entrance at its
   east edge that its World Map never uses.
+
+### Crossbone Isle and Idejima under the map pack (2 December, playtests 95 and 96)
+
+The user, as written: "Crossbone first, since this goes into book 2 as well, are Felix and crew
+going to accident on Crossbone though? And then definitely 3 for Idejima" (3 being: put Idejima
+back on Gondowan in the picture and in the walkable map).
+
+Done as whole tiles of The Broken Seal's world written over The Lost Age's for a Book 1 file with
+the pack (`tools/gs-packs/world_tiles.py`). Book 2 never sees them: Felix's map is The Lost Age's
+own, with Kalt Island where Crossbone Isle is. (Claude's note, not decided: a world shared by both
+books would have to settle which of the two islands stands there.)

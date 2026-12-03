@@ -5,7 +5,9 @@ map, where the two worlds differ and Book 1 needs its own.
   tools/gs-packs/world_tiles.py
 
 Crossbone Isle and the sea round it (The Broken Seal's tiles at columns 8 and 9 of its top three
-rows): The Lost Age's map has an icy sea there, with icebergs and the snowfield's region numbers.
+rows): The Lost Age's map has Kalt Island there, in an icy sea of the snowfield's regions.
+Idejima and the land south of it (columns 11 and 12 of its bottom two rows): The Lost Age's map
+has Idejima broken away, on Indra's coast.
 
 Each tile is written whole, both layers, a cell a word as the map keeps it (the metatile, and for
 the lower layer the region and the rest), into
@@ -23,6 +25,9 @@ UPPER_FIRST = 0x2000  # The Lost Age's metatiles for the upper layer start here
 # (name, [(column, row), ...]) by The Broken Seal's tile coordinates.
 GROUPS = [
     ("CrossboneIsle", [(8, 0), (9, 0), (8, 1), (9, 1), (8, 2), (9, 2)]),
+    # Idejima, still part of Gondowan east of Venus Lighthouse, and the land south of it: The Lost
+    # Age's map has it broken away and run aground on Indra, whose northern tip lies here.
+    ("Idejima", [(11, 6), (12, 6), (13, 6), (11, 7), (12, 7), (13, 7)]),
 ]
 
 
