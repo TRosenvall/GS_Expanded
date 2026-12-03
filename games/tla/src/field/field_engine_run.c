@@ -257,7 +257,16 @@ void fdQolShowLeaderAs(Sint32 front)
     }
     if (unit > PIERS || current == fdPartyGetCharacterSprite(shownAs))
         return;
-    fdActorSetFirstSpriteAnimation(leader, fdPartyGetCharacterSprite(shownAs));
+    // Changing the picture sets the sprite's scale back to its sheet's, full size. On the World
+    // Map the leader is drawn at half size, and at full size he reached the place he had just
+    // left and went straight back in (Goma Cave, with Mia in front). The eight's sheets are all
+    // one size, so the scale he had is his scale still.
+    {
+        FIXED scale = ((PLACED_SPR *)leader->sprite)->scale;
+
+        fdActorSetFirstSpriteAnimation(leader, fdPartyGetCharacterSprite(shownAs));
+        ((PLACED_SPR *)leader->sprite)->scale = scale;
+    }
     // Changing the picture leaves the sprite with none shown until an animation starts. While the
     // player walks, the next step starts one; in a scene the leader may stand a long while, and
     // without this he was a shadow with nobody over it (the Tolbi-bound ship's scenes, with Garet
