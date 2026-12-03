@@ -574,6 +574,8 @@ top:
                 MainRoutineStateWork.packs[1] = result >> 8;
                 // The Playtest pack, turned on, kits the party out.
                 gmPackPlaytestOutfit();
+                if (!(packs & GS_PACK_PLAYTEST) && syGameFlagGet(FLAG_IN_PARTY(ISAAC)))
+                    gmPackPlaytestGiveItems(ISAAC);
                 mnSaveBuildFileSummary();
                 if (mnSaveWriteFile(BupSlot) == 0)
                     mnFieldMessageShow((Sint32)MsgGameSaved, FIELD_MESSAGE_ZOOM);

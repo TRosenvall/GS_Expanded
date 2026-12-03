@@ -45,6 +45,26 @@ void gmPackPlaytestOutfit(void)
         unit->pp = unit->ppMax;
     }
 }
+
+// The Playtest pack's items beside the ring: in Book 1 Isaac carries a Hermes' Water. Given once,
+// as he first joins a file with the pack or as the pack is turned on, and not if he has one; it is
+// not given again once used, so the story's own is not doubled each time the file is taken up.
+void gmPackPlaytestGiveItems(Sint32 unitId)
+{
+    UNIT  *unit;
+    Sint32 slot;
+
+    if (!(MainRoutineStateWork.packs[0] & GS_PACK_PLAYTEST) || MainRoutineStateWork.book != BOOK_1
+        || unitId != ISAAC)
+        return;
+    unit = gmUnitGet(ISAAC);
+    for (slot = 0; slot < INVENTORY_SLOTS; slot++)
+    {
+        if ((unit->inventory[slot] & INVENTORY_ITEM_ID_MASK) == ITEM_HERMES_WATER)
+            return;
+    }
+    gmInventoryAddItemStub(ISAAC, ITEM_HERMES_WATER);
+}
 #endif
 
 void gmRestartQuest(void)

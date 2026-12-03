@@ -135,6 +135,7 @@ Sint32 gmPartyAddMember(Sint32 unitId)
 #if GS_EXPANDED
     // The Playtest pack kits out whoever joins.
     gmPackPlaytestOutfit();
+    gmPackPlaytestGiveItems(unitId);
 #endif
     return partySize + 1;
 }

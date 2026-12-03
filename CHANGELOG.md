@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 89 (2026-12-02)
+
+- Changed: with the Playtest pack on, Isaac also carries a Hermes' Water in Book 1, from the
+  start of the file or from the pack being turned on. It is given once.
+
 ## Playtest 88 (2026-12-02)
 
 - Fixed: Packs on the File Screen answered "Failed to load." when no file had been saved. It

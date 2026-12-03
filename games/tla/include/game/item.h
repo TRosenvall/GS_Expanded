@@ -125,6 +125,7 @@ typedef enum ITEM_TYPE
 // party member who has none.
 #    define ITEM_GS_PLAYTEST_RING 269
 void gmPackPlaytestOutfit(void);
+void gmPackPlaytestGiveItems(Sint32 unitId);
 #endif
 // A multiplier of 10 tenths, which keeps a stat as it is: the classes' stats (CLASS_DEFINITION) and
 // the EQUIP_EFFECT_SCALE_ effects are in tenths.
