@@ -643,6 +643,16 @@ top:
         }
         if (result == BOOK_MENU_CREDITS_EXPANDED)
             mnFieldMessageShow((Sint32)MsgGsExpandedCredits, FIELD_MESSAGE_ZOOM);
+        // Each pack's changes, a page or more a pack (MsgGsPackNotes; kept up with the packs).
+        // A message a pack, in the packs' order and numbered on from the first: one message of
+        // them all was too long to show.
+        if (result == BOOK_MENU_CREDITS_PACKS)
+        {
+            Sint32 pack;
+
+            for (pack = 0; pack < mnPacksCount(); pack++)
+                mnFieldMessageShow((Sint32)MsgGsPackNotes + pack, FIELD_MESSAGE_ZOOM);
+        }
         goto top;
     }
 #else
@@ -686,7 +696,12 @@ top:
                 Bool all;
 
                 sySynch(6);
+                // The Broken Seal names Isaac before his childhood starts, so the name screen
+                // shows him grown; here the childhood has started (gmBook1StartNewGame), and is
+                // set aside while the name is entered.
+                syGameFlagClear(FLAG_CHILDHOOD);
                 result = mnNameEntryEditMemberName(i);
+                syGameFlagSet(FLAG_CHILDHOOD);
                 all    = ClearCodeUnlocked != 0 || ClearExtraCodeUnlocked != 0;
                 if (result == -1)
                 {

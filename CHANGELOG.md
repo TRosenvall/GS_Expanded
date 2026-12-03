@@ -6,6 +6,16 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 91 (2026-12-02)
+
+- Added: Extras has a fifth row, "Pack Notes", which lists what each pack changes, a page or more
+  a pack. The Packs screen points to it: its second line shows the keys and "Extras: Pack Notes"
+  by turns.
+- Fixed: the screen where Isaac is named at the start of Book 1 showed him as a child. It shows
+  him grown, as The Broken Seal does; the childhood starts after it.
+- Fixed: on the Packs screen "Start: done" was cut short for a pack that is fixed once the file
+  starts.
+
 ## Playtest 90 (2026-12-02)
 
 - Changed: in Book 1's prologue, while the storm stands still in the lightning as the Boulder

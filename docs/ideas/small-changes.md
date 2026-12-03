@@ -294,3 +294,19 @@ Done: the fifth pack, "Quality of Life" (bit 4), which can be added and removed 
 Its first feature is Vault's north entrance, above. Small departures from the originals that are
 wanted go here from now on, each listed in the pack's comment in `screens_save.c` and in the
 changelog.
+
+### Pack Notes under Extras (2 December, playtest 91)
+
+The user, as written: "when you get a moment, we should give a brief description of each pack in
+the pack set menu I think", and then: "Let's actually go back to how the packs screen was, but
+leave note that says to check extras for a list of changes in the pack. And then under extras, we
+can add a more detailed changelog."
+
+Done: Extras' fifth row, "Pack Notes", shows a message a pack (`MsgGsPackNotes` and the four after
+it, in the packs' order, in `games/book1/text/*.po`), and the Packs screen's second line turns
+between the keys and "Extras: Pack Notes". The notes are English in every language for now. They
+are to be kept up as packs change: a pack's feature is not done until its note says so.
+
+Two limits found on the way (Claude's notes): the File Screen's windows draw letters as sprites,
+so the Packs screen cannot show more text than it does (a description under the list was cut
+short); and one message of all the notes was too long to show, hence one a pack.

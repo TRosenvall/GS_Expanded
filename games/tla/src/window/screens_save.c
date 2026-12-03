@@ -1129,10 +1129,12 @@ static const Uint8 FileListBook2Badge[] = "B2";
 // The menus' rows are messages of the expanded build's own (tools/gs-book1/merge_text.py), so each
 // language has its own. The book menu's two rows.
 static const Uint8 *const BookMenuRows[]    = { MsgGsMenuBook1, MsgGsMenuBook2 };
-// Extras' four rows: Book 1's staff credits, The Lost Age's story crawl and then its staff
-// credits, the build's own page.
+// Extras' five rows: Book 1's staff credits, The Lost Age's story crawl and then its staff
+// credits, the build's own page, and what each pack changes.
+extern Uint8 MsgGsMenuPackNotes[];
 static const Uint8 *const CreditsMenuRows[] = { MsgGsMenuCreditsBook1, MsgGsMenuStoryBook2,
-                                                MsgGsMenuCreditsBook2, MsgGsMenuExpanded };
+                                                MsgGsMenuCreditsBook2, MsgGsMenuExpanded,
+                                                MsgGsMenuPackNotes };
 // Code's two rows.
 static const Uint8 *const CodeMenuRows[]    = { MsgGsMenuCodeShow, MsgGsMenuCodeEnter };
 
@@ -1213,7 +1215,7 @@ Sint32 mnBookMenuChoose(Sint32 mode)
     }
     else if (mode == BOOK_MENU_FOR_CREDITS)
     {
-        row = mnBookMenuChooseRow(CreditsMenuRows, 4, 0);
+        row = mnBookMenuChooseRow(CreditsMenuRows, 5, 0);
         if (row != -1)
             row += BOOK_MENU_CREDITS;
     }
@@ -1235,7 +1237,9 @@ Sint32 mnBookMenuChoose(Sint32 mode)
 // GS_PACK_ADDABLE and off only if it is GS_PACK_REMOVABLE.
 #define GS_PACK_REMOVABLE 1
 #define GS_PACK_ADDABLE   2
-#define GS_PACK_MAX       8 // rows the menu shows
+#define GS_PACK_MAX       5 // rows the menu shows above its three lines of notes
+
+extern Uint8 MsgGsPacksSeeExtras[];
 
 typedef struct GS_PACK
 {
@@ -1382,11 +1386,15 @@ static Sint32 mnPacksToggle(Sint32 packs, Sint32 pack, Sint32 started)
 // combined with one that is on, white otherwise, and under them what can still be done with the
 // pack the cursor is on. A turns that pack on or off by the rules; Start accepts and returns the
 // set; B returns -1.
+#define PACKS_HINT_TICKS 180
+
 Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
 {
     Sint32  count    = mnPacksCount();
     Sint32  selected = 0;
     Sint32  dirty    = 1;
+    Sint32  ticks    = 0;
+    Sint32  hint     = 0;
     Sint32  result;
     Sint32  row, other;
     WINDOW *window;
@@ -1395,6 +1403,10 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
     if (count > GS_PACK_MAX)
         count = GS_PACK_MAX;
     mnFileListStartPulse();
+    // The list, and under it two lines: whether the chosen pack can be changed later, and by
+    // turns the keys and where each pack's changes are listed (Extras' Pack Notes). The File
+    // Screen's windows draw their letters as sprites, and the screen has room for about 114 of
+    // them with the five names shown: a third line, or longer ones, are cut short.
     window = mnWindowCreate(2, 1, 26, count * 2 + 1, WINDOW_FLAG_INSTANT);
     note   = mnWindowCreate(2, count * 2 + 3, 26, 5, WINDOW_FLAG_INSTANT);
     sySynch(1);
@@ -1436,9 +1448,17 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
                 default                                 : msg = (Sint32)MsgGsPackFixed; break;
             }
             mnTextDrawMessage(msg, (Sint32)note, 0, 0);
-            mnTextDrawMessage((Sint32)MsgGsPacksKeys, (Sint32)note, 0, 16);
+            mnTextDrawMessage(
+                (Sint32)(hint != 0 ? MsgGsPacksSeeExtras : MsgGsPacksKeys), (Sint32)note, 0, 16);
         }
         sySynch(1);
+        // The second line changes every PACKS_HINT_TICKS.
+        if (++ticks >= PACKS_HINT_TICKS)
+        {
+            ticks = 0;
+            hint ^= 1;
+            dirty = 1;
+        }
         if (PerWork.repeat & KEY_UP)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
