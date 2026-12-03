@@ -36,12 +36,6 @@
 #define MAP_SCREEN_PACK_ROW      6
 #define MAP_SCREEN_PACK_ACROSS   64
 #define MAP_SCREEN_PACK_COLORS   240
-// The tiles of the part shown that hold Idejima on Indra's coast (its last two rows, six columns),
-// and a column of open sea beside them to draw in their place.
-#define MAP_SCREEN_PACK_IDEJIMA_ROW   18
-#define MAP_SCREEN_PACK_IDEJIMA_FIRST 14
-#define MAP_SCREEN_PACK_IDEJIMA_LAST  19
-#define MAP_SCREEN_PACK_SEA_COLUMN    20
 // A field x, 16.16, as a column of the screen.
 #define MAP_SCREEN_COLUMN(x)                                                                       \
     (MAP_SCREEN_ON_PACK                                                                            \
@@ -499,34 +493,6 @@ void scB1MapScreenShow(Sint32 picture)
                                      * TILE_SIZE_8BPP,
                            DMA_COPY_WORDS(DISPLAY_TILE_WIDTH * TILE_SIZE_8BPP / 4),
                            REG_DMA3);
-                // The Lost Age's picture shows Idejima run aground on Indra, at the foot of the
-                // part shown, a tile south of where it lay as part of Gondowan. In Book 1 it has
-                // not broken away: those tiles of the picture are drawn a row higher, against
-                // Gondowan's coast, the last row taking the picture's next.
-                if (row >= MAP_SCREEN_PACK_IDEJIMA_ROW - 1)
-                {
-                    Uint8 *from = (Uint8 *)MapGridMetatileBuffer;
-                    Sint32 fromColumn;
-                    Sint32 column;
-
-                    // The picture's next row, decoded after this one; for the last row shown it
-                    // is the first row past the part shown, with the rest of the island.
-                    from += MAP_SCREEN_PACK_ACROSS * TILE_SIZE_8BPP;
-                    syDecompressTaggedLZ((Uint8 *)rows + rows[MAP_SCREEN_PACK_ROW + row + 2], from);
-                    for (column = MAP_SCREEN_PACK_IDEJIMA_FIRST;
-                         column <= MAP_SCREEN_PACK_IDEJIMA_LAST;
-                         column++)
-                    {
-                        fromColumn = column;
-                        syDMAXCopy(from + (MAP_SCREEN_PACK_COLUMN + fromColumn) * TILE_SIZE_8BPP,
-                                   BG_CHAR_BLOCK(0)
-                                       + (WORLD_MAP_STILL_FIRST_TILE + row * DISPLAY_TILE_WIDTH
-                                          + column)
-                                             * TILE_SIZE_8BPP,
-                                   DMA_COPY_WORDS(TILE_SIZE_8BPP / 4),
-                                   REG_DMA3);
-                    }
-                }
             }
         }
         else

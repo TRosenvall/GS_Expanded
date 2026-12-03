@@ -369,3 +369,14 @@ own world (`BOOK1_AT_CROSSBONE`, `book1/world.h`). Nothing of The Broken Seal's 
 that way (playtest 95's copy left out 133 pieces), and The Lost Age's map is as it was there.
 (Claude's note, not decided: in a world shared by both books the same rule would serve, Crossbone
 Isle being a place the ship is carried to and not one that is sailed to.)
+
+### The map picture, to be redrawn by the user (2 December, playtest 99)
+
+The user, as written: "Hm… let's revert, can you hand me the original r map, I want to give it a
+shot myself, but I need the whole map methinks."
+
+Reverted: the pack's map on R shows The Lost Age's picture unaltered. The user was given the
+picture's source (`games/tla/src/graphics/title/world_map_picture_large.png`, 512 by 384, 240
+colours) to redraw Idejima on Gondowan. When it comes back it goes in as a picture of the pack's
+own (The Lost Age's must stay as it is for the original build to match), read by
+`scB1MapScreenShow` in place of `RESOURCE_WORLD_MAP_PICTURE_LARGE`.
