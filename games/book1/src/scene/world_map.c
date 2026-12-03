@@ -1429,6 +1429,16 @@ static inline void scWorldMapSailCrossingLeg(Sint32 exit)
     fdActorSetPos(ACTOR_CROSSING_SHIP, 7944, CROSSING_OPEN_SEA_Z);
     actor->scaleX = toFIXED(5) / 4;
     actor->scaleY = toFIXED(5) / 4;
+    // Under the map pack the ship sails south of where the entrance sets the view down. The view
+    // travels to it before the screen opens, where it used to fly over the sea in plain sight as
+    // the leg began. (Setting it there in one jump leaves the ground's tiles wrong: they are
+    // loaded as the view crosses them.)
+    if (CROSSING_OPEN_SEA_Z != 200)
+    {
+        fdCameraSetSpeed(8);
+        fdCameraMoveTo(7944, CAMERA_KEEP, CROSSING_OPEN_SEA_Z, 1);
+        fdCameraWaitForMove();
+    }
     sySynch(1);
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
     fdScriptStartScreenTransition();
@@ -1480,6 +1490,16 @@ static void scWorldMapSailUntilLandSighted(void)
     fdActorSetPos(ACTOR_CROSSING_SHIP, 7944, CROSSING_OPEN_SEA_Z);
     actor->scaleX = toFIXED(5) / 4;
     actor->scaleY = toFIXED(5) / 4;
+    // Under the map pack the ship sails south of where the entrance sets the view down. The view
+    // travels to it before the screen opens, where it used to fly over the sea in plain sight as
+    // the leg began. (Setting it there in one jump leaves the ground's tiles wrong: they are
+    // loaded as the view crosses them.)
+    if (CROSSING_OPEN_SEA_Z != 200)
+    {
+        fdCameraSetSpeed(8);
+        fdCameraMoveTo(7944, CAMERA_KEEP, CROSSING_OPEN_SEA_Z, 1);
+        fdCameraWaitForMove();
+    }
     sySynch(1);
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
     fdScriptStartScreenTransition();
