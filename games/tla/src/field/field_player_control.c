@@ -387,7 +387,8 @@ Sint32 fdCheckConfiguredKeys(void)
                  && state->mode != ACTOR_SYSTEM_WORLD_MAP && DebugMode == 0
                  && syGameFlagGet(FLAG_MENUS_RAISE_CUE) == 0)
         {
-            fdQolRotateParty();
+            state->psynergy = FD_QOL_PARTY_REQUEST;
+            result          = 1;
         }
 #endif
         else if (PerWork.push & MainRoutineStateWork.firstShortcutKeys)

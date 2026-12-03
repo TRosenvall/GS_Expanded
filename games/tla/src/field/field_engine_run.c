@@ -91,21 +91,88 @@ void fdQolShowLeaderAs(Sint32 front)
     fdActorSetFirstSpriteAnimation(leader, fdPartyGetCharacterSprite(shownAs));
 }
 
+// A tap of L turns the order by one. Held, L shows a wheel of the four who fight, turned with Up
+// and Down, and letting go turns the order until the one chosen is in front.
+// fdCheckConfiguredKeys asks for it with FD_QOL_PARTY_REQUEST in place of a Psynergy.
 void fdQolRotateParty(void)
 {
-    Sint32 count = gmPartyCountMembersStub();
-    Sint32 first;
-    Sint32 i;
+    Sint32  count  = gmPartyCountMembersStub();
+    Sint32  chosen = 0;
+    Sint32  held   = 0;
+    Sint32  dirty  = 1;
+    WINDOW *window = NULL;
+    Sint32  first;
+    Sint32  i;
 
     // The four who fight; with more in the party the rest keep their places.
     if (count > 4)
         count = 4;
     if (count < 2)
         return;
-    first = MainRoutineStateWork.party[0];
-    for (i = 0; i < count - 1; i++)
-        MainRoutineStateWork.party[i] = MainRoutineStateWork.party[i + 1];
-    MainRoutineStateWork.party[count - 1] = first;
+    fdLeaderStopMoving();
+    while (PerWork.data & MainRoutineStateWork.firstShortcutKeys)
+    {
+        if (held < QOL_WHEEL_HOLD_TICKS)
+        {
+            held++;
+        }
+        else
+        {
+            if (window == NULL)
+                window = mnWindowCreateStub(1, 1, 12, 7, WINDOW_FLAG_INSTANT);
+            if (PerWork.repeat & KEY_UP)
+            {
+                chosen = chosen == 0 ? count - 1 : chosen - 1;
+                dirty  = 1;
+                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            }
+            else if (PerWork.repeat & KEY_DOWN)
+            {
+                chosen = chosen == count - 1 ? 0 : chosen + 1;
+                dirty  = 1;
+                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            }
+            if (dirty != 0)
+            {
+                dirty = 0;
+                mnWindowSpritePrepareForRedrawStub(window);
+                for (i = -1; i <= 1; i++)
+                {
+                    Sint32 shown = (chosen + i + count) % count;
+
+                    if (count == 2 && i == -1)
+                        continue;
+                    mnTextSetColorStub(i == 0 ? TEXT_COLOR_YELLOW : TEXT_COLOR_WHITE);
+                    mnTextDrawStringAtOffsetStub(
+                        gmUnitGet(MainRoutineStateWork.party[shown])->name,
+                        (Sint32)window,
+                        4,
+                        (i + 1) * 16);
+                }
+                mnTextSetColorStub(TEXT_COLOR_WHITE);
+            }
+        }
+        sySynch(1);
+    }
+    if (window != NULL)
+    {
+        mnWindowCloseStub(window, 2);
+        sySynch(1);
+    }
+    else
+    {
+        // A tap.
+        chosen = 1;
+    }
+    if (chosen == 0)
+        return;
+    while (chosen-- > 0)
+    {
+        first = MainRoutineStateWork.party[0];
+        for (i = 0; i < count - 1; i++)
+            MainRoutineStateWork.party[i] = MainRoutineStateWork.party[i + 1];
+        MainRoutineStateWork.party[count - 1] = first;
+    }
     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
     fdQolShowLeaderAs(1);
 }
@@ -682,6 +749,11 @@ Sint32 fdEngineRun(void)
                 state->examineMetatile = 0;
             }
 #if GS_EXPANDED
+            else if (state->psynergy == FD_QOL_PARTY_REQUEST)
+            {
+                fdQolRotateParty();
+                state->psynergy = 0;
+            }
             else if (state->psynergy == FD_QOL_WHEEL_REQUEST
                      && (state->psynergy = fdQolChoosePsynergy()) == 0)
             {

@@ -404,3 +404,8 @@ Built as (Claude's choices where the request left room, not decided):
 - The last choice is kept per character as the kind of field Psynergy, in eight bytes of the
   save no code used.
 - Not in a Debug file for L, where L walks through walls.
+
+The user, later the same day, as written: "l can also pop up a scroll wheel for the party members,
+that might be easier. Tapping the l button can rotate the party by one member." Done in playtest
+101: held L shows the four who fight by name; the order is turned until the one chosen is in
+front, so the others keep their order round the ring.

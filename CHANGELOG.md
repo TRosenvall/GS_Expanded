@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 101 (2026-12-02)
+
+- Added to the Quality of Life pack, on local maps: held, L shows a wheel of the four who fight,
+  turned with Up and Down; letting go puts the one chosen in front. A tap of L still turns the
+  order by one.
+
 ## Playtest 100 (2026-12-02)
 
 - Added to the Quality of Life pack, on local maps (towns, caves and the like; not the World Map):

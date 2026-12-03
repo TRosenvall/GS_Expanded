@@ -134,6 +134,8 @@ void fdPsynergyLift(void);
 // The Quality of Life pack's request for its Psynergy wheel, in place of a Psynergy: no ability
 // has this number.
 #    define FD_QOL_WHEEL_REQUEST 0x1fff
+// Likewise for its wheel of the party on L.
+#    define FD_QOL_PARTY_REQUEST 0x1ffe
 Uint32 fdQolChoosePsynergy(void);
 void   fdQolRotateParty(void);
 void   fdQolShowLeaderAs(Sint32 front);
