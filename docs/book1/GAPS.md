@@ -284,7 +284,8 @@ anything in Book 2 past its opening.
   pack too, walking straight, diagonally, and left and right to turn the
   view. The lines look like single rows of the ground's tile map, 32 rows
   apart, seen under the view's turn. Which packs were on, and whether it
-  shows with none, are needed.
+  shows with none, are needed. Later from the player: the map pack was on,
+  it happened once, and the map was right again by the end of the scene.
 - **A white arc over Isaac in Mercury Lighthouse's waterfall room (reported
   2 December, playtest 67, open):** it appeared as he pushed at a waterfall
   in the first room of waterfalls, and stayed over his head afterwards. Not
