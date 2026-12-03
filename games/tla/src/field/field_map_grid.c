@@ -1176,6 +1176,22 @@ typedef struct BOOK1_WORLD_PLACE
 #define BOOK1_VAULT_BRIDGE_BROKEN  0xee
 #define BOOK1_VAULT_BRIDGE_IS_DOWN (!syGameFlagGet(0x90a))
 
+// The six tiles around Imil as the green lands see them, snow drawn white (tools/gs-packs/
+// snow_view.py): The Lost Age's map has them only as the snowfield's graphics set shows them.
+#include "../book1/world_snow_view.inc"
+
+// Adds the metatiles those tiles need after The Lost Age's own, in the metatile buffer just
+// filled.
+void fdBook1WorldAddSnowViewMetatiles(void)
+{
+    Uint32 i;
+
+    if (!BOOK1_ON_BOOK2_WORLD)
+        return;
+    for (i = 0; i < sizeof(Book1SnowViewAdded); i++)
+        RamMapMetatileBuffer[BOOK1_SNOW_VIEW_FIRST_ADDED * 4 + i] = ((const Uint8 *)Book1SnowViewAdded)[i];
+}
+
 static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
 #include "../book1/world_places.inc"
     { 0, 0, 0 } // the end
@@ -1245,6 +1261,18 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
                           * sizeof(WORLD_MAP_METATILE)
                       + 2] = place->code;
         }
+    }
+    // Seen from the green lands, the six tiles around Imil show The Broken Seal's own form of
+    // them, with the snow drawn white; each cell keeps the rest of its word (the region, the place
+    // code, what may be walked on).
+    if (BOOK1_ON_BOOK2_WORLD && (worldTileY & 31) <= 1 && (worldTileX & 31) >= 10
+        && (worldTileX & 31) <= 12 && !fdWorldMapShowsSnowfield())
+    {
+        const Uint16 *view = Book1SnowViewTiles[(worldTileY & 31) * 3 + (worldTileX & 31) - 10][layer];
+        Uint32        cell;
+
+        for (cell = 0; cell < WORLD_MAP_TILE_METATILES * WORLD_MAP_TILE_METATILES; cell++)
+            decodedTile[cell * (sizeof(WORLD_MAP_METATILE) / 2)] = view[cell];
     }
     // The bridge south of Vault is one cell of the upper layer. The quake breaks it as Hammet's
     // caravan leaves, and The Broken Seal shows a tile with the broken bridge there until the

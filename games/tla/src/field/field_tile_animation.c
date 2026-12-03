@@ -110,6 +110,10 @@ void fdWorldMapPreloadCurrentTileBlock(void)
         perspective->reloadSteps = WORLD_MAP_RELOAD_STEPS;
 #if GS_EXPANDED
         fdBook1WorldMapChooseSnowfieldTiles(perspective);
+        // Under the map pack the tiles around Imil have a form for each set: they are loaded
+        // again as the set changes.
+        if (BOOK1_ON_BOOK2_WORLD)
+            fdWorldMapUpdateCurrentTileBlock();
 #endif
     }
     value = fdScreenTransitionIsScanlineActiveStub();
@@ -290,6 +294,7 @@ void fdWorldMapLoadAreaGraphics(void)
     sySynch(1);
 #if GS_EXPANDED
     syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_METATILES), buf);
+    fdBook1WorldAddSnowViewMetatiles();
 #else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES), buf);
 #endif
@@ -314,6 +319,7 @@ void fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void)
     sySynch(1);
 #if GS_EXPANDED
     syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_METATILES), RamMapMetatileBuffer);
+    fdBook1WorldAddSnowViewMetatiles();
 #else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
                          RamMapMetatileBuffer);

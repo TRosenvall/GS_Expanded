@@ -62,6 +62,14 @@ static inline Sint32 fdWorldMapGetRegionGroupGraphics(Sint32 group)
 }
 
 #if GS_EXPANDED
+// Whether the World Map is drawn with the snowfield's graphics set.
+Sint32 fdWorldMapShowsSnowfield(void)
+{
+    WORLD_MAP_VIEW *view = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
+
+    return view->resources == WorldMapGraphicsResources[WORLD_MAP_GRAPHICS_SNOWFIELD];
+}
+
 // Book 1's snowy north: with the snowfield's graphics set, six tiles of The Broken Seal's world
 // (columns 10 to 12 of its top two rows, around Imil and Mercury Lighthouse) show their alternate
 // tiles, which its tile list keeps four rows below the world's last (its
@@ -150,6 +158,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     REG_BLDY = 0;
 #if GS_EXPANDED
     syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_METATILES), MapGridMetatileBuffer);
+    fdBook1WorldAddSnowViewMetatiles();
 #else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
                          MapGridMetatileBuffer);
@@ -480,6 +489,9 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
     // tiles around the party are loaded again, as The Broken Seal's fdWorldMapLoadGraphics does.
     if (BOOK1_OWN_WORLD
         && perspective->resources == Book1WorldMapGraphicsResources[WORLD_MAP_GRAPHICS_SNOWFIELD])
+        fdWorldMapUpdateCurrentTileBlock();
+    // Under the map pack the tiles around Imil change with the set both ways.
+    if (BOOK1_ON_BOOK2_WORLD)
         fdWorldMapUpdateCurrentTileBlock();
 #endif
     syHeapRelease(buf);

@@ -43,6 +43,10 @@ extern const Uint16         Book1EncounterDjinnBattles[][2];
 // scene answers are laid over the cells (Book1WorldPlaces).
 #define BOOK1_ON_BOOK2_WORLD     (BOOK_IS_1 && (MainRoutineStateWork.packs[0] & GS_PACK_WORLD))
 #define BOOK1_WORLD_SHIFT_TILES  8
+// The pack's snowy north (field_map_grid.c): the metatiles it adds, and whether the World Map is
+// drawn with the snowfield's graphics set now (field_world_map.c).
+void   fdBook1WorldAddSnowViewMetatiles(void);
+Sint32 fdWorldMapShowsSnowfield(void);
 // A Book 1 file on The Broken Seal's own world.
 #define BOOK1_OWN_WORLD          (BOOK_IS_1 && !(MainRoutineStateWork.packs[0] & GS_PACK_WORLD))
 

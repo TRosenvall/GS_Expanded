@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 87 (2026-12-02)
+
+- Fixed, with "Book 2 Map in Book 1" on: seen from the green lands (Bilibin Cave's mouth, the
+  road north of Bilibin), the land around Imil beyond the mountains showed green with a white
+  fringe. It shows as snow, as in The Broken Seal.
+
 ## Playtest 86 (2026-12-02)
 
 - Added: the pack "Quality of Life", fifth in the list, for small conveniences the original
