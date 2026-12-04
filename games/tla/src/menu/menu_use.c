@@ -13,6 +13,17 @@ Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
     UNIT            *unit;
     ITEM_DEFINITION *item;
 
+#if GS_EXPANDED
+// Reloaded: every revival restores its ability's power in tenths of a percent of max HP and one
+// more, up to max HP, in the menu as in battle (btAbilityApplyToTarget).
+#define MN_RELOADED_REVIVE(target, power)                                                          \
+    if (GS_BOOK1_RELOADED)                                                                         \
+    {                                                                                              \
+        Sint32 revived = (Uint16)(target)->hpMax * (power) / 1000;                                 \
+        (target)->hp   = revived < (Uint16)(target)->hpMax ? revived + 1 : (target)->hpMax;        \
+    }
+#endif
+
     unit   = gmUnitGet(memberId);
     menu   = RamHeapSlots->menuState;
     itemId = INVENTORY_ITEM_ID_MASK & unit->inventory[slot];
@@ -154,6 +165,11 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                     else
                         randomAdjust = 0;
                 }
+#if GS_EXPANDED
+                // Reloaded: a stat item gives exactly its power.
+                if (GS_BOOK1_RELOADED)
+                    randomAdjust = 0;
+#endif
 
                 switch (abilityId & PSYNERGY_ABILITY_MASK)
                 {
@@ -289,6 +305,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                 if (target->hp == 0)
                 {
                     target->hp = target->hpMax;
+#if GS_EXPANDED
+                    MN_RELOADED_REVIVE(target, amount);
+#endif
                     gmUnitRecalculateGaugesStub(targetId);
                     changed = 1;
                     if (partyMsgChosen == 0)
@@ -306,6 +325,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                 if (target->hp == 0)
                 {
                     target->hp = target->hpMax / 2;
+#if GS_EXPANDED
+                    MN_RELOADED_REVIVE(target, amount);
+#endif
                     gmUnitRecalculateGaugesStub(targetId);
                     if (partyMsgChosen == 0)
                         result = ITEM_USE_RESULT_REVIVED;
@@ -320,6 +342,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                 if (target->hp == 0)
                 {
                     target->hp = target->hpMax * 7 / 10;
+#if GS_EXPANDED
+                    MN_RELOADED_REVIVE(target, amount);
+#endif
                     gmUnitRecalculateGaugesStub(targetId);
                     if (partyMsgChosen == 0)
                         result = ITEM_USE_RESULT_REVIVED;

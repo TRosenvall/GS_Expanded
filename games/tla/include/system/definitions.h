@@ -1945,6 +1945,8 @@ extern const Uint32 ReloadedBook1ItemWords[];
 extern const Uint32 ReloadedBook1AbilityWords[];
 extern const Uint32 ReloadedBook1PresetWords[];
 extern const Uint32 ReloadedBook1EnemyWords[];
+extern const Uint32 ReloadedBook1DjinnWords[];
+extern const Uint32 ReloadedBook1ShopWords[];
 // Its two tables of the base chance of each ability effect, 96 entries each: for a target of
 // ordinary Luck, then for one with 40 or more.
 extern const unsigned char ReloadedBook1EffectRates[];

@@ -1,0 +1,771 @@
+- formation 251:
+    clean: layout 0; row109:Wild Wolf x1-1
+    hack:  layout 0; row109:Wild Wolf x1-1, row319:Amaze x1-1
+- formation 254:
+    clean: layout 0; row112:Angle Worm x1-1
+    hack:  layout 0; row112:Angle Worm x1-1, row319:Amaze x1-1
+- formation 255:
+    clean: layout 0; row109:Wild Wolf x1-1, row63:Punch Ant x1-2
+    hack:  layout 0; row109:Wild Wolf x1-1, row63:Punch Ant x0-2
+- formation 257:
+    clean: layout 0; row112:Angle Worm x1-1, row63:Punch Ant x0-2
+    hack:  layout 0; row112:Angle Worm x1-1, row63:Punch Ant x1-2
+- formation 272:
+    clean: layout 0; row112:Angle Worm x1-1, row230:Ghost x0-1
+    hack:  layout 0; row112:Angle Worm x1-1, row230:Ghost x1-1
+- formation 273:
+    clean: layout 0; row240:Skeleton x1-1, row230:Ghost x0-1
+    hack:  layout 0; row240:Skeleton x1-1, row230:Ghost x1-2
+- formation 275:
+    clean: layout 0; row115:Mini-Goblin x1-1
+    hack:  layout 0; row115:Mini-Goblin x1-3
+- formation 276:
+    clean: layout 0; row115:Mini-Goblin x1-1, row112:Angle Worm x0-2
+    hack:  layout 0; row115:Mini-Goblin x1-2, row249:Rat Soldier x1-1
+- formation 277:
+    clean: layout 0; row249:Rat Soldier x1-1
+    hack:  layout 0; row249:Rat Soldier x1-2
+- formation 281:
+    clean: layout 0; row249:Rat Soldier x1-1, row112:Angle Worm x0-1
+    hack:  layout 0; row249:Rat Soldier x1-1, row252:Drone Bee x1-2
+- formation 282:
+    clean: layout 0; row115:Mini-Goblin x1-1, row109:Wild Wolf x0-1
+    hack:  layout 0; row115:Mini-Goblin x1-1, row246:Rat x1-2
+- formation 283:
+    clean: layout 0; row115:Mini-Goblin x1-1, row112:Angle Worm x0-1
+    hack:  layout 2; row255:Troll x1-1, row246:Rat x1-2
+- formation 284:
+    clean: layout 0; row115:Mini-Goblin x1-1, row249:Rat Soldier x0-1
+    hack:  layout 0; row115:Mini-Goblin x1-1, row249:Rat Soldier x1-1
+- formation 285:
+    clean: layout 0; row246:Rat x1-1
+    hack:  layout 0; row246:Rat x1-3
+- formation 287:
+    clean: layout 0; row243:Will Head x1-2
+    hack:  layout 2; row240:Skeleton x1-1, row252:Drone Bee x1-2
+- formation 288:
+    clean: layout 0; row255:Troll x1-1
+    hack:  layout 0; row255:Troll x1-2
+- formation 291:
+    clean: layout 0; row115:Mini-Goblin x1-1, row252:Drone Bee x0-1
+    hack:  layout 2; row240:Skeleton x1-1, row243:Will Head x1-2
+- formation 292:
+    clean: layout 0; row115:Mini-Goblin x0-2, row252:Drone Bee x1-1
+    hack:  layout 0; row240:Skeleton x1-2, row246:Rat x1-1
+- formation 293:
+    clean: layout 0; row249:Rat Soldier x0-1, row252:Drone Bee x1-1
+    hack:  layout 0; row243:Will Head x1-2, row249:Rat Soldier x0-1
+- formation 294:
+    clean: layout 0; row249:Rat Soldier x1-1, row115:Mini-Goblin x0-1
+    hack:  layout 0; row249:Rat Soldier x1-1, row240:Skeleton x1-1
+- formation 295:
+    clean: layout 0; row255:Troll x1-1, row246:Rat x0-1
+    hack:  layout 0; row255:Troll x1-2
+- formation 296:
+    clean: layout 0; row255:Troll x1-2
+    hack:  layout 2; row255:Troll x1-1, row246:Rat x1-2
+- formation 301:
+    clean: layout 0; row118:Momonga x1-1
+    hack:  layout 0; row118:Momonga x0-1, row141:Dino x1-1, row121:Kobold x1-1
+- formation 302:
+    clean: layout 0; row141:Dino x1-1
+    hack:  layout 0; row141:Dino x1-2
+- formation 303:
+    clean: layout 0; row121:Kobold x1-1
+    hack:  layout 0; row121:Kobold x1-1, row118:Momonga x1-2
+- formation 304:
+    clean: layout 0; row141:Dino x0-1, row118:Momonga x1-1
+    hack:  layout 0; row141:Dino x1-1, row118:Momonga x1-2
+- formation 305:
+    clean: layout 0; row141:Dino x1-1, row118:Momonga x0-1
+    hack:  layout 0; row255:Troll x1-2
+- formation 306:
+    clean: layout 0; row121:Kobold x1-1, row141:Dino x0-1
+    hack:  layout 0; row121:Kobold x1-2, row141:Dino x0-1
+- formation 307:
+    clean: layout 0; row121:Kobold x1-1, row141:Dino x0-1, row118:Momonga x0-1
+    hack:  layout 2; row255:Troll x1-1, row118:Momonga x0-2
+- formation 308:
+    clean: layout 0; row255:Troll x1-1, row121:Kobold x0-2
+    hack:  layout 2; row255:Troll x1-1, row121:Kobold x0-2
+- formation 311:
+    clean: layout 0; row121:Kobold x1-1, row118:Momonga x0-2
+    hack:  layout 2; row121:Kobold x1-1, row118:Momonga x0-2
+- formation 312:
+    clean: layout 0; row121:Kobold x1-1, row141:Dino x0-1
+    hack:  layout 0; row121:Kobold x1-2, row141:Dino x0-1
+- formation 313:
+    clean: layout 0; row129:Emu x1-1, row118:Momonga x0-2
+    hack:  layout 2; row129:Emu x1-1, row261:Gnome x0-2
+- formation 315:
+    clean: layout 0; row258:Spider x1-1, row118:Momonga x0-2
+    hack:  layout 0; row258:Spider x1-1, row118:Momonga x1-2
+- formation 316:
+    clean: layout 0; row258:Spider x1-1, row141:Dino x0-2
+    hack:  layout 0; row258:Spider x1-1, row141:Dino x1-2
+- formation 317:
+    clean: layout 0; row261:Gnome x1-1
+    hack:  layout 0; row261:Gnome x1-3
+- formation 318:
+    clean: layout 0; row261:Gnome x1-1, row141:Dino x0-1
+    hack:  layout 2; row141:Dino x1-1, row261:Gnome x0-2
+- formation 321:
+    clean: layout 0; row121:Kobold x1-1, row141:Dino x0-1
+    hack:  layout 0; row121:Kobold x1-2, row270:Harpy x0-1
+- formation 322:
+    clean: layout 0; row129:Emu x1-1, row141:Dino x0-1
+    hack:  layout 0; row129:Emu x1-2, row141:Dino x0-1
+- formation 323:
+    clean: layout 0; row129:Emu x1-1, row121:Kobold x0-1
+    hack:  layout 0; row264:Ghoul x1-2
+- formation 324:
+    clean: layout 0; row129:Emu x1-1, row121:Kobold x0-2
+    hack:  layout 2; row129:Emu x1-1, row121:Kobold x1-2
+- formation 325:
+    clean: layout 0; row264:Ghoul x1-1, row141:Dino x0-1
+    hack:  layout 0; row264:Ghoul x1-1, row141:Dino x1-2
+- formation 326:
+    clean: layout 0; row270:Harpy x1-1, row121:Kobold x0-1
+    hack:  layout 0; row270:Harpy x1-2, row264:Ghoul x0-1
+- formation 327:
+    clean: layout 0; row270:Harpy x1-1, row129:Emu x0-1
+    hack:  layout 0; row270:Harpy x1-1, row129:Emu x1-1
+- formation 331:
+    clean: layout 0; row129:Emu x1-2
+    hack:  layout 0; row111:Brutal Wolf (clean name: White Wolf) x1-3
+- formation 332:
+    clean: layout 0; row129:Emu x1-1, row264:Ghoul x0-1
+    hack:  layout 0; row320:Creeper x0-2, row264:Ghoul x1-1
+- formation 333:
+    clean: layout 0; row270:Harpy x1-1, row129:Emu x0-1, row264:Ghoul x1-1
+    hack:  layout 0; row270:Harpy x1-1, row129:Emu x0-1, row320:Creeper x1-1
+- formation 334:
+    clean: layout 0; row320:Creeper x1-1, row129:Emu x0-1
+    hack:  layout 0; row111:Brutal Wolf (clean name: White Wolf) x1-2, row129:Emu x0-1
+- formation 335:
+    clean: layout 0; row132:Mummy x1-1, row264:Ghoul x0-1
+    hack:  layout 0; row132:Mummy x1-2, row264:Ghoul x0-1
+- formation 336:
+    clean: layout 0; row132:Mummy x1-1, row270:Harpy x0-1
+    hack:  layout 0; row132:Mummy x1-1, row320:Creeper x1-2
+- formation 337:
+    clean: layout 0; row320:Creeper x0-1, row270:Harpy x1-1
+    hack:  layout 0; row111:Brutal Wolf (clean name: White Wolf) x0-2, row270:Harpy x1-1
+- formation 338:
+    clean: layout 0; row270:Harpy x1-1, row132:Mummy x0-1
+    hack:  layout 0; row270:Harpy x1-2, row132:Mummy x0-1
+- formation 341:
+    clean: layout 0; row64:Flash Ant x1-2
+    hack:  layout 0; row64:Flash Ant x2-3
+- formation 342:
+    clean: layout 0; row135:Wyvern Chick x1-1
+    hack:  layout 0; row74:Crab (clean name: Champa 2) x1-1, row276:Mole x0-1, row64:Flash Ant x0-1
+- formation 343:
+    clean: layout 0; row64:Flash Ant x1-1, row135:Wyvern Chick x0-1
+    hack:  layout 0; row276:Mole x1-3
+- formation 344:
+    clean: layout 0; row135:Wyvern Chick x1-1, row64:Flash Ant x0-1
+    hack:  layout 0; row135:Wyvern Chick x0-1, row138:Wolfkin Cub x1-1
+- formation 345:
+    clean: layout 0; row138:Wolfkin Cub x1-1
+    hack:  layout 0; row135:Wyvern Chick x1-1, row74:Crab (clean name: Champa 2) x0-2
+- formation 346:
+    clean: layout 0; row138:Wolfkin Cub x1-1, row135:Wyvern Chick x0-1
+    hack:  layout 0; row138:Wolfkin Cub x1-1, row276:Mole x1-2
+- formation 347:
+    clean: layout 0; row67:Wild Gorilla x1-2
+    hack:  layout 0; row74:Crab (clean name: Champa 2) x1-3
+- formation 348:
+    clean: layout 0; row67:Wild Gorilla x1-1, row138:Wolfkin Cub x0-1
+    hack:  layout 0; row135:Wyvern Chick x1-1, row64:Flash Ant x1-2
+- formation 362:
+    clean: layout 0; row67:Wild Gorilla x1-2, row150:Pixie x0-1
+    hack:  layout 2; row67:Wild Gorilla x1-1, row150:Pixie x1-2
+- formation 363:
+    clean: layout 0; row150:Pixie x1-1, row321:Spirit x0-1
+    hack:  layout 2; row144:Assassin x0-1, row321:Spirit x1-2
+- formation 364:
+    clean: layout 0; row150:Pixie x1-2, row67:Wild Gorilla x0-1
+    hack:  layout 0; row144:Assassin x1-2, row279:Dirge x0-1
+- formation 365:
+    clean: layout 0; row279:Dirge x1-1, row150:Pixie x0-2
+    hack:  layout 0; row279:Dirge x1-2, row321:Spirit x0-1
+- formation 366:
+    clean: layout 0; row144:Assassin x1-1, row150:Pixie x0-2
+    hack:  layout 0; row321:Spirit x1-2, row150:Pixie x0-1
+- formation 368:
+    clean: layout 0; row150:Pixie x2-3
+    hack:  layout 0; row150:Pixie x1-3
+- formation 371:
+    clean: layout 0; row241:Bone Fighter x1-2
+    hack:  layout 0; row241:Bone Fighter x1-3
+- formation 372:
+    clean: layout 0; row147:Doomsayer x1-1, row241:Bone Fighter x0-1
+    hack:  layout 2; row241:Bone Fighter x1-1, row147:Doomsayer x0-2
+- formation 373:
+    clean: layout 0; row147:Doomsayer x1-2, row241:Bone Fighter x0-1
+    hack:  layout 0; row321:Spirit x1-2, row244:Death Head x1-1
+- formation 374:
+    clean: layout 0; row291:Salamander x1-1
+    hack:  layout 0; row291:Salamander x1-2, row147:Doomsayer x0-1
+- formation 375:
+    clean: layout 0; row244:Death Head x1-1, row241:Bone Fighter x0-2
+    hack:  layout 0; row244:Death Head x0-1, row241:Bone Fighter x1-2
+- formation 376:
+    clean: layout 0; row291:Salamander x0-1, row321:Spirit x1-1
+    hack:  layout 0; row291:Salamander x1-1, row321:Spirit x1-2
+- formation 377:
+    clean: layout 0; row195:Red Demon x1-1, row147:Doomsayer x1-1
+    hack:  layout 2; row195:Red Demon x1-1, row147:Doomsayer x0-2
+- formation 391:
+    clean: layout 0; row159:Urchin Beast x1-3
+    hack:  layout 0; row162:Conch Shell x2-4
+- formation 392:
+    clean: layout 0; row159:Urchin Beast x1-1, row77:Calamar x0-2
+    hack:  layout 0; row159:Urchin Beast x1-1, row77:Calamar x1-2
+- formation 393:
+    clean: layout 0; row171:Seabird x1-3
+    hack:  layout 0; row162:Conch Shell x1-2, row159:Urchin Beast x1-2
+- formation 394:
+    clean: layout 0; row171:Seabird x1-1, row159:Urchin Beast x0-2
+    hack:  layout 0; row77:Calamar x1-2, row159:Urchin Beast x0-2
+- formation 395:
+    clean: layout 0; row253:Fighter Bee x1-2
+    hack:  layout 0; row165:Merman x1-2, row273:Siren x0-1
+- formation 396:
+    clean: layout 0; row253:Fighter Bee x1-1, row171:Seabird x0-2
+    hack:  layout 0; row162:Conch Shell x1-1, row171:Seabird x1-2
+- formation 397:
+    clean: layout 0; row165:Merman x1-1, row77:Calamar x0-2
+    hack:  layout 0; row165:Merman x1-3
+- formation 398:
+    clean: layout 0; row165:Merman x1-3
+    hack:  layout 0; row273:Siren x1-2, row171:Seabird x0-1
+- formation 401:
+    clean: layout 0; row218:Mad Vermin x1-1, row110:Dire Wolf x0-1
+    hack:  layout 2; row122:Wargold x1-1, row65:Numb Ant x0-2
+- formation 402:
+    clean: layout 0; row65:Numb Ant x1-1, row225:Death Cap x0-2
+    hack:  layout 2; row289:Orc Captain x1-1, row110:Dire Wolf x0-2
+- formation 403:
+    clean: layout 0; row110:Dire Wolf x1-2
+    hack:  layout 0; row289:Orc Captain x1-3
+- formation 404:
+    clean: layout 0; row110:Dire Wolf x1-1, row65:Numb Ant x0-2
+    hack:  layout 0; row65:Numb Ant x1-2, row130:Talon Runner x0-1
+- formation 405:
+    clean: layout 0; row116:Alec Goblin x1-1, row268:Brown Bear (clean name: Ravager) x0-1
+    hack:  layout 0; row130:Talon Runner x1-2, row271:Virago x0-1
+- formation 406:
+    clean: layout 0; row116:Alec Goblin x1-1, row110:Dire Wolf x0-2
+    hack:  layout 0; row110:Dire Wolf x1-2, row122:Wargold x0-1
+- formation 407:
+    clean: layout 0; row231:Ghost Mage x1-1, row235:Undead x0-1
+    hack:  layout 0; row271:Virago x1-2, row231:Ghost Mage x0-1
+- formation 408:
+    clean: layout 0; row235:Undead x1-1, row65:Numb Ant x0-2
+    hack:  layout 0; row231:Ghost Mage x1-3
+- formation 411:
+    clean: layout 0; row218:Mad Vermin x1-1, row225:Death Cap x1-1
+    hack:  layout 0; row122:Wargold x1-2, row225:Death Cap x0-2
+- formation 412:
+    clean: layout 0; row256:Cave Troll x1-1
+    hack:  layout 0; row280:Foul Dirge x2-4
+- formation 413:
+    clean: layout 0; row110:Dire Wolf x1-2
+    hack:  layout 0; row235:Undead x1-3
+- formation 414:
+    clean: layout 0; row110:Dire Wolf x1-1, row231:Ghost Mage x0-1
+    hack:  layout 2; row235:Undead x1-1, row225:Death Cap x1-2
+- formation 415:
+    clean: layout 0; row235:Undead x1-1, row256:Cave Troll x0-1
+    hack:  layout 2; row256:Cave Troll x1-1, row122:Wargold x0-2
+- formation 416:
+    clean: layout 0; row225:Death Cap x0-2, row110:Dire Wolf x1-1
+    hack:  layout 0; row231:Ghost Mage x1-2, row280:Foul Dirge x0-1
+- formation 417:
+    clean: layout 0; row151:Faery x1-1, row110:Dire Wolf x0-2
+    hack:  layout 0; row231:Ghost Mage x1-3
+- formation 418:
+    clean: layout 0; row151:Faery x1-2, row218:Mad Vermin x1-1
+    hack:  layout 0; row256:Cave Troll x1-2, row225:Death Cap x0-1
+- formation 421:
+    clean: layout 0; row78:Man o' War x1-1, row151:Faery x0-1
+    hack:  layout 0; row151:Faery x1-1, row78:Man o' War x1-2
+- formation 422:
+    clean: layout 0; row174:Roc x1-1, row151:Faery x0-2
+    hack:  layout 2; row322:Lizard Man x1-1, row151:Faery x0-2
+- formation 423:
+    clean: layout 0; row174:Roc x1-2
+    hack:  layout 2; row274:Succubus x1-1, row151:Faery x0-2
+- formation 424:
+    clean: layout 0; row271:Virago x1-1, row151:Faery x0-1
+    hack:  layout 0; row322:Lizard Man x1-2, row78:Man o' War x0-1
+- formation 425:
+    clean: layout 0; row271:Virago x1-2, row231:Ghost Mage x0-1
+    hack:  layout 0; row274:Succubus x1-2, row174:Roc x0-1
+- formation 426:
+    clean: layout 0; row168:Sea Dragon x1-1, row323:Lizard Fighter x1-1
+    hack:  layout 0; row174:Roc x1-3
+- formation 427:
+    clean: layout 0; row168:Sea Dragon x1-1, row174:Roc x1-1
+    hack:  layout 2; row168:Sea Dragon x1-1, row322:Lizard Man x0-2
+- formation 428:
+    clean: layout 0; row168:Sea Dragon x1-2
+    hack:  layout 2; row168:Sea Dragon x1-1, row274:Succubus x0-2
+- formation 431:
+    clean: layout 0; row113:Fire Worm x1-2
+    hack:  layout 0; row277:Mad Mole x1-2, row262:Gnome Mage x1-1
+- formation 432:
+    clean: layout 0; row236:Wight x1-1, row113:Fire Worm x1-2
+    hack:  layout 0; row153:Wood Walker x1-3
+- formation 433:
+    clean: layout 0; row262:Gnome Mage x1-1, row113:Fire Worm x0-2
+    hack:  layout 0; row153:Wood Walker x1-1, row312:Stone Soldier x0-2
+- formation 434:
+    clean: layout 0; row306:Golem x1-1, row301:Clay Gargoyle x1-1
+    hack:  layout 2; row307:Earth Golem x1-1, row312:Stone Soldier x0-2
+- formation 435:
+    clean: layout 0; row309:Cerberus (clean name: Dread Hound) x1-1, row113:Fire Worm x0-1
+    hack:  layout 2; row307:Earth Golem x0-1, row262:Gnome Mage x1-2
+- formation 436:
+    clean: layout 0; row153:Wood Walker x1-1, row218:Mad Vermin x1-1, row113:Fire Worm x1-1
+    hack:  layout 0; row307:Earth Golem x1-1, row301:Clay Gargoyle x1-1
+- formation 437:
+    clean: layout 0; row153:Wood Walker x1-1, row301:Clay Gargoyle x0-1
+    hack:  layout 0; row301:Clay Gargoyle x1-2, row153:Wood Walker x0-1
+- formation 438:
+    clean: layout 0; row153:Wood Walker x2-2
+    hack:  layout 0; row312:Stone Soldier x1-2, row277:Mad Mole x1-1
+- formation 441:
+    clean: layout 0; row119:Squirrelfang x1-2
+    hack:  layout 0; row242:Skull Warrior x1-2, row260:Recluse x0-1
+- formation 442:
+    clean: layout 0; row142:Dinox x1-2
+    hack:  layout 0; row290:Orc Lord x1-2, row204:Living Armor x0-1
+- formation 443:
+    clean: layout 0; row153:Wood Walker x1-1, row119:Squirrelfang x0-2
+    hack:  layout 0; row260:Recluse x2-4
+- formation 444:
+    clean: layout 0; row189:Minotaurus x1-1, row119:Squirrelfang x0-2
+    hack:  layout 2; row290:Orc Lord x1-1, row309:Cerberus (clean name: Dread Hound) x0-2
+- formation 445:
+    clean: layout 0; row189:Minotaurus x1-1, row142:Dinox x0-2
+    hack:  layout 0; row242:Skull Warrior x1-1, row153:Wood Walker x0-2
+- formation 446:
+    clean: layout 0; row272:Harridan x1-2
+    hack:  layout 0; row204:Living Armor x1-3
+- formation 447:
+    clean: layout 0; row204:Living Armor x1-1, row189:Minotaurus x1-1
+    hack:  layout 0; row309:Cerberus (clean name: Dread Hound) x1-2, row242:Skull Warrior x0-1
+- formation 448:
+    clean: layout 0; row204:Living Armor x1-3
+    hack:  layout 0; row153:Wood Walker x1-3
+- formation 452:
+    clean: layout 0; row160:Needle Egg x1-3
+    hack:  layout 0; row269:Savage Bear (clean name: Grisly) x1-3
+- formation 453:
+    clean: layout 0; row160:Needle Egg x1-2, row119:Squirrelfang x0-2
+    hack:  layout 0; row266:Cannibal Ghoul x1-2, row119:Squirrelfang x0-1
+- formation 454:
+    clean: layout 0; row142:Dinox x1-2, row119:Squirrelfang x0-1
+    hack:  layout 2; row269:Savage Bear (clean name: Grisly) x1-1, row119:Squirrelfang x0-2
+- formation 455:
+    clean: layout 0; row189:Minotaurus x1-2
+    hack:  layout 0; row189:Minotaurus x1-2, row302:Ice Gargoyle x0-1
+- formation 456:
+    clean: layout 0; row204:Living Armor x1-2, row272:Harridan x0-1
+    hack:  layout 0; row302:Ice Gargoyle x1-2, row266:Cannibal Ghoul x0-1
+- formation 457:
+    clean: layout 0; row295:Magicore x1-1, row119:Squirrelfang x0-2
+    hack:  layout 0; row295:Magicore x1-1, row189:Minotaurus x0-2
+- formation 458:
+    clean: layout 0; row312:Stone Soldier x1-2, row160:Needle Egg x0-1
+    hack:  layout 0; row295:Magicore x1-2
+- formation 462:
+    clean: layout 0; row166:Gillman x1-1, row163:Spiral Shell x0-2
+    hack:  layout 2; row275:Nightmare x1-1, row163:Spiral Shell x0-2
+- formation 463:
+    clean: layout 0; row166:Gillman x1-1, row172:Seafowl x0-2
+    hack:  layout 2; row166:Gillman x1-1, row172:Seafowl x0-2
+- formation 464:
+    clean: layout 0; row281:Vile Dirge x1-1, row172:Seafowl x0-2
+    hack:  layout 0; row172:Seafowl x1-1, row160:Needle Egg x1-2
+- formation 465:
+    clean: layout 0; row81:Hydra x1-1, row172:Seafowl x0-2
+    hack:  layout 2; row166:Gillman x1-1, row275:Nightmare x1-1, row160:Needle Egg x0-1
+- formation 466:
+    clean: layout 0; row81:Hydra x1-1, row166:Gillman x0-2
+    hack:  layout 0; row163:Spiral Shell x1-2, row160:Needle Egg x1-2
+- formation 467:
+    clean: layout 0; row169:Turtle Dragon x2-2
+    hack:  layout 0; row169:Turtle Dragon x1-2
+- formation 468:
+    clean: layout 0; row169:Turtle Dragon x1-1, row81:Hydra x1-1
+    hack:  layout 2; row169:Turtle Dragon x1-1, row166:Gillman x0-1, row275:Nightmare x0-1
+- formation 471:
+    clean: layout 0; row136:Pteranodon x1-3
+    hack:  layout 0; row116:Alec Goblin x2-3
+- formation 472:
+    clean: layout 0; row122:Wargold x1-1, row136:Pteranodon x0-2
+    hack:  layout 0; row136:Pteranodon x1-2, row142:Dinox x0-1
+- formation 473:
+    clean: layout 0; row130:Talon Runner x1-2, row136:Pteranodon x0-1
+    hack:  layout 0; row145:Slayer x1-3
+- formation 474:
+    clean: layout 0; row130:Talon Runner x1-3
+    hack:  layout 0; row142:Dinox x1-2, row145:Slayer x0-1
+- formation 475:
+    clean: layout 0; row139:Wolfkin x1-1, row136:Pteranodon x0-2
+    hack:  layout 0; row142:Dinox x1-2, row116:Alec Goblin x0-1
+- formation 476:
+    clean: layout 0; row139:Wolfkin x1-1, row122:Wargold x0-2
+    hack:  layout 0; row116:Alec Goblin x1-2, row152:Weird Nypmh x0-1
+- formation 477:
+    clean: layout 0; row145:Slayer x1-2, row122:Wargold x0-1
+    hack:  layout 0; row154:Elder Wood x1-2, row136:Pteranodon x0-1
+- formation 478:
+    clean: layout 0; row145:Slayer x1-1, row139:Wolfkin x0-2
+    hack:  layout 2; row154:Elder Wood x0-1, row152:Weird Nypmh x1-2
+- formation 481:
+    clean: layout 0; row70:Devil Scorpion x1-3
+    hack:  layout 0; row70:Devil Scorpion x2-3
+- formation 483:
+    clean: layout 0; row91:Macetail x1-1, row70:Devil Scorpion x0-2
+    hack:  layout 2; row91:Macetail x1-2, row70:Devil Scorpion x0-1
+- formation 484:
+    clean: layout 0; row177:Wyvern x1-2
+    hack:  layout 0; row177:Wyvern x1-2, row207:Ghost Army x0-1
+- formation 485:
+    clean: layout 0; row207:Ghost Army x1-1, row177:Wyvern x0-1
+    hack:  layout 0; row207:Ghost Army x1-2, row91:Macetail x0-1
+- formation 486:
+    clean: layout 0; row207:Ghost Army x1-1, row133:Foul Mummy x0-2
+    hack:  layout 2; row304:Wild Gryphon x1-2, row133:Foul Mummy x0-1
+- formation 487:
+    clean: layout 0; row183:Blue Dragon x1-1, row177:Wyvern x1-1
+    hack:  layout 0; row183:Blue Dragon x1-2
+- formation 488:
+    clean: layout 0; row183:Blue Dragon x1-2
+    hack:  layout 2; row183:Blue Dragon x1-1, row304:Wild Gryphon x0-1, row177:Wyvern x0-1
+- formation 491:
+    clean: layout 0; row314:Raging Rock x1-3
+    hack:  layout 0; row113:Fire Worm x1-2, row314:Raging Rock x1-2
+- formation 492:
+    clean: layout 0; row305:Wise Gryphon x1-1, row314:Raging Rock x0-2
+    hack:  layout 0; row305:Wise Gryphon x1-1, row113:Fire Worm x1-2
+- formation 493:
+    clean: layout 0; row148:Lich x1-1, row305:Wise Gryphon x0-1
+    hack:  layout 0; row317:Hell Chimera (clean name: Grand Chimera) x1-1, row314:Raging Rock x1-2
+- formation 494:
+    clean: layout 0; row193:Little Death x1-1, row148:Lich x0-2
+    hack:  layout 2; row317:Hell Chimera (clean name: Grand Chimera) x1-1, row305:Wise Gryphon x1-1, row193:Little Death x0-1
+- formation 495:
+    clean: layout 0; row180:Phoenix x1-1, row193:Little Death x0-1, row148:Lich x0-1
+    hack:  layout 2; row180:Phoenix x1-1, row113:Fire Worm x0-1, row314:Raging Rock x0-1
+- formation 497:
+    clean: layout 0; row196:Lesser Demon x1-2, row193:Little Death x0-1
+    hack:  layout 2; row196:Lesser Demon x1-1, row193:Little Death x1-2
+- formation 498:
+    clean: layout 0; row317:Hell Chimera (clean name: Grand Chimera) x1-2
+    hack:  layout 0; row196:Lesser Demon x1-2
+- formation 501:
+    clean: layout 0; row327:Doodle Bug x1-3
+    hack:  layout 0; row327:Doodle Bug x2-3
+- formation 502:
+    clean: layout 0; row181:Fire Bird x1-2
+    hack:  layout 0; row175:Raptor x1-2, row190:Minos Warrior x1-1
+- formation 503:
+    clean: layout 0; row175:Raptor x1-2
+    hack:  layout 2; row175:Raptor x1-1, row330:Devil Frog x1-2
+- formation 504:
+    clean: layout 0; row330:Devil Frog x1-1, row175:Raptor x0-1
+    hack:  layout 2; row198:Aka Manah x1-1, row190:Minos Warrior x1-1
+- formation 505:
+    clean: layout 0; row190:Minos Warrior x1-1, row181:Fire Bird x0-1
+    hack:  layout 0; row190:Minos Warrior x1-2, row181:Fire Bird x1-1
+- formation 506:
+    clean: layout 0; row190:Minos Warrior x1-2
+    hack:  layout 0; row330:Devil Frog x1-2, row327:Doodle Bug x1-1
+- formation 507:
+    clean: layout 0; row198:Aka Manah x1-1, row190:Minos Warrior x0-1
+    hack:  layout 0; row198:Aka Manah x1-2, row175:Raptor x0-1
+- formation 508:
+    clean: layout 0; row198:Aka Manah x1-2
+    hack:  layout 0; row181:Fire Bird x1-2
+- formation 512:
+    clean: layout 0; row228:Ooze x1-1, row261:Gnome x0-1
+    hack:  layout 0; row228:Ooze x1-2, row261:Gnome x1-1
+- formation 513:
+    clean: layout 0; row264:Ghoul x1-2
+    hack:  layout 0; row261:Gnome x1-3
+- formation 514:
+    clean: layout 0; row264:Ghoul x1-1, row228:Ooze x0-1
+    hack:  layout 0; row264:Ghoul x1-1, row228:Ooze x1-2
+- formation 515:
+    clean: layout 0; row264:Ghoul x1-1, row261:Gnome x0-1
+    hack:  layout 0; row264:Ghoul x1-2, row261:Gnome x0-1
+- formation 516:
+    clean: layout 0; row270:Harpy x1-1, row228:Ooze x0-2
+    hack:  layout 0; row258:Spider x1-2, row228:Ooze x1-2
+- formation 517:
+    clean: layout 0; row270:Harpy x1-1, row264:Ghoul x0-1
+    hack:  layout 0; row258:Spider x1-2, row264:Ghoul x1-1
+- formation 518:
+    clean: layout 0; row270:Harpy x1-2
+    hack:  layout 0; row258:Spider x2-3
+- formation 521:
+    clean: layout 0; row147:Doomsayer x1-2, row241:Bone Fighter x0-1
+    hack:  layout 2; row241:Bone Fighter x1-1, row147:Doomsayer x0-2
+- formation 522:
+    clean: layout 0; row244:Death Head x2-2
+    hack:  layout 0; row244:Death Head x2-3
+- formation 523:
+    clean: layout 0; row241:Bone Fighter x1-1, row244:Death Head x0-2
+    hack:  layout 0; row241:Bone Fighter x1-2, row244:Death Head x0-1
+- formation 525:
+    clean: layout 0; row321:Spirit x1-1, row241:Bone Fighter x1-1
+    hack:  layout 2; row241:Bone Fighter x0-1, row291:Salamander x1-2
+- formation 526:
+    clean: layout 0; row244:Death Head x1-1, row321:Spirit x0-2
+    hack:  layout 0; row244:Death Head x1-2, row321:Spirit x1-1
+- formation 527:
+    clean: layout 0; row195:Red Demon x1-1, row147:Doomsayer x1-1
+    hack:  layout 0; row195:Red Demon x1-1, row147:Doomsayer x0-2
+- formation 531:
+    clean: layout 0; row113:Fire Worm x1-2
+    hack:  layout 0; row236:Wight x1-1, row192:Gressil x0-2
+- formation 532:
+    clean: layout 0; row236:Wight x1-1, row113:Fire Worm x1-2
+    hack:  layout 0; row307:Earth Golem x1-2, row301:Clay Gargoyle x0-1
+- formation 533:
+    clean: layout 0; row262:Gnome Mage x1-1, row113:Fire Worm x0-2
+    hack:  layout 0; row192:Gressil x1-2, row245:Willowisp x1-1
+- formation 534:
+    clean: layout 0; row306:Golem x1-1, row236:Wight x1-1
+    hack:  layout 0; row301:Clay Gargoyle x1-3
+- formation 535:
+    clean: layout 0; row262:Gnome Mage x1-1, row301:Clay Gargoyle x0-1
+    hack:  layout 0; row307:Earth Golem x1-1, row236:Wight x0-2
+- formation 536:
+    clean: layout 0; row192:Gressil x1-1, row309:Cerberus (clean name: Dread Hound) x1-1
+    hack:  layout 0; row245:Willowisp x1-2, row326:Roach x1-1
+- formation 537:
+    clean: layout 0; row192:Gressil x1-1, row153:Wood Walker x1-1
+    hack:  layout 0; row326:Roach x2-3
+- formation 538:
+    clean: layout 0; row153:Wood Walker x2-2
+    hack:  layout 2; row307:Earth Golem x1-1, row326:Roach x0-1, row192:Gressil x0-1
+- formation 541:
+    clean: layout 0; row272:Harridan x1-1
+    hack:  layout 0; row281:Vile Dirge x1-2, row75:Pebble Crab (clean name: Champa 3) x1-2
+- formation 542:
+    clean: layout 0; row295:Magicore x1-1
+    hack:  layout 0; row266:Cannibal Ghoul x1-2, row281:Vile Dirge x0-1
+- formation 543:
+    clean: layout 0; row295:Magicore x1-1, row312:Stone Soldier x0-1
+    hack:  layout 2; row189:Minotaurus x0-1, row309:Cerberus (clean name: Dread Hound) x1-2
+- formation 544:
+    clean: layout 0; row119:Squirrelfang x1-1
+    hack:  layout 2; row204:Living Armor x1-1, row75:Pebble Crab (clean name: Champa 3) x1-2
+- formation 545:
+    clean: layout 0; row119:Squirrelfang x1-1, row272:Harridan x0-1
+    hack:  layout 0; row204:Living Armor x1-2, row266:Cannibal Ghoul x0-1
+- formation 546:
+    clean: layout 0; row119:Squirrelfang x1-1, row295:Magicore x0-1
+    hack:  layout 0; row266:Cannibal Ghoul x1-2, row309:Cerberus (clean name: Dread Hound) x0-1
+- formation 547:
+    clean: layout 0; row142:Dinox x1-1, row119:Squirrelfang x0-1
+    hack:  layout 0; row189:Minotaurus x1-2, row281:Vile Dirge x0-1
+- formation 548:
+    clean: layout 0; row142:Dinox x1-2
+    hack:  layout 0; row75:Pebble Crab (clean name: Champa 3) x2-3
+- formation 551:
+    clean: layout 0; row272:Harridan x1-2
+    hack:  layout 0; row316:Chimera Mage x1-2, row272:Harridan x0-1
+- formation 552:
+    clean: layout 0; row169:Turtle Dragon x2-2
+    hack:  layout 0; row281:Vile Dirge x1-2, row75:Pebble Crab (clean name: Champa 3) x1-2
+- formation 553:
+    clean: layout 0; row312:Stone Soldier x1-2
+    hack:  layout 0; row272:Harridan x1-3
+- formation 554:
+    clean: layout 0; row232:Horned Ghost x1-1, row266:Cannibal Ghoul x0-1
+    hack:  layout 0; row81:Hydra x1-2, row275:Nightmare x0-1
+- formation 555:
+    clean: layout 0; row272:Harridan x1-1, row169:Turtle Dragon x0-1
+    hack:  layout 0; row275:Nightmare x1-2, row75:Pebble Crab (clean name: Champa 3) x0-1
+- formation 556:
+    clean: layout 0; row312:Stone Soldier x1-2
+    hack:  layout 2; row81:Hydra x1-1, row75:Pebble Crab (clean name: Champa 3) x0-2
+- formation 557:
+    clean: layout 0; row307:Earth Golem x1-1, row266:Cannibal Ghoul x0-1
+    hack:  layout 0; row281:Vile Dirge x2-4
+- formation 558:
+    clean: layout 0; row307:Earth Golem x1-1, row312:Stone Soldier x0-1
+    hack:  layout 2; row316:Chimera Mage x1-1, row275:Nightmare x0-1, row272:Harridan x0-1
+- formation 561:
+    clean: layout 0; row130:Talon Runner x1-2
+    hack:  layout 0; row116:Alec Goblin x2-3
+- formation 562:
+    clean: layout 0; row122:Wargold x1-1, row139:Wolfkin x0-2
+    hack:  layout 0; row145:Slayer x1-3
+- formation 563:
+    clean: layout 0; row122:Wargold x1-1, row136:Pteranodon x0-2
+    hack:  layout 0; row257:Brutal Troll x1-2, row152:Weird Nypmh x0-1
+- formation 564:
+    clean: layout 0; row139:Wolfkin x1-1, row122:Wargold x0-2
+    hack:  layout 0; row136:Pteranodon x1-2, row145:Slayer x0-1
+- formation 565:
+    clean: layout 0; row130:Talon Runner x1-2, row136:Pteranodon x0-1
+    hack:  layout 0; row232:Horned Ghost x1-2, row116:Alec Goblin x0-1
+- formation 566:
+    clean: layout 0; row145:Slayer x1-1, row139:Wolfkin x0-2
+    hack:  layout 0; row116:Alec Goblin x1-2, row257:Brutal Troll x0-1
+- formation 567:
+    clean: layout 0; row145:Slayer x1-1, row122:Wargold x0-2
+    hack:  layout 0; row152:Weird Nypmh x1-2, row136:Pteranodon x0-1
+- formation 568:
+    clean: layout 0; row304:Wild Gryphon x1-1
+    hack:  layout 0; row145:Slayer x1-2, row232:Horned Ghost x0-1
+- formation 571:
+    clean: layout 0; row136:Pteranodon x1-1
+    hack:  layout 0; row123:Kobold King x2-3
+- formation 572:
+    clean: layout 0; row136:Pteranodon x1-3
+    hack:  layout 0; row139:Wolfkin x1-2, row278:Mole Mage x1-1
+- formation 573:
+    clean: layout 0; row139:Wolfkin x1-1, row122:Wargold x0-2
+    hack:  layout 0; row123:Kobold King x1-2, row278:Mole Mage x1-2
+- formation 574:
+    clean: layout 0; row139:Wolfkin x1-1, row278:Mole Mage x0-2
+    hack:  layout 0; row293:Thunder Lizard x1-1, row139:Wolfkin x1-2
+- formation 575:
+    clean: layout 0; row122:Wargold x1-1, row139:Wolfkin x0-2
+    hack:  layout 0; row293:Thunder Lizard x1-3
+- formation 576:
+    clean: layout 0; row122:Wargold x1-1, row136:Pteranodon x0-2
+    hack:  layout 2; row139:Wolfkin x0-1, row177:Wyvern x1-2
+- formation 577:
+    clean: layout 0; row275:Nightmare x1-1, row136:Pteranodon x0-1
+    hack:  layout 2; row308:Grand Golem x1-1, row177:Wyvern x0-2
+- formation 578:
+    clean: layout 0; row275:Nightmare x1-2
+    hack:  layout 0; row308:Grand Golem x1-2, row123:Kobold King x0-1
+- formation 581:
+    clean: layout 0; row163:Spiral Shell x4-5
+    hack:  layout 0; row117:Artic Goblin (clean name: Baboon Goblin) x2-3
+- formation 582:
+    clean: layout 0; row81:Hydra x2-2
+    hack:  layout 0; row140:Skinwalker x1-3
+- formation 583:
+    clean: layout 0; row169:Turtle Dragon x2-2
+    hack:  layout 0; row131:Winged Runner x1-2, row140:Skinwalker x0-1
+- formation 584:
+    clean: layout 0; row317:Hell Chimera (clean name: Grand Chimera) x1-2
+    hack:  layout 0; row310:Fenrir (clean name: Cerberus) x1-2, row140:Skinwalker x0-1
+- formation 585:
+    clean: layout 0; row317:Hell Chimera (clean name: Grand Chimera) x1-1, row169:Turtle Dragon x0-1
+    hack:  layout 0; row310:Fenrir (clean name: Cerberus) x1-2, row117:Artic Goblin (clean name: Baboon Goblin) x0-1
+- formation 586:
+    clean: layout 0; row180:Phoenix x1-2
+    hack:  layout 0; row117:Artic Goblin (clean name: Baboon Goblin) x1-2, row148:Lich x1-1
+- formation 587:
+    clean: layout 0; row180:Phoenix x1-1, row317:Hell Chimera (clean name: Grand Chimera) x1-1
+    hack:  layout 2; row131:Winged Runner x1-1, row194:Mini Death (clean name: Mini-Death) x1-2
+- formation 588:
+    clean: layout 0; row180:Phoenix x1-1, row169:Turtle Dragon x1-1
+    hack:  layout 0; row194:Mini Death (clean name: Mini-Death) x1-1, row148:Lich x1-2
+- formation 591:
+    clean: layout 0; row161:Sea Hedgehog x1-3
+    hack:  layout 0; row161:Sea Hedgehog x2-3
+- formation 592:
+    clean: layout 0; row173:Great Seagull x1-2, row161:Sea Hedgehog x0-1
+    hack:  layout 0; row173:Great Seagull x1-2, row161:Sea Hedgehog x1-2
+- formation 593:
+    clean: layout 0; row167:Gillman Lord x1-1, row205:Puppet Warrior x0-2
+    hack:  layout 0; row167:Gillman Lord x1-1, row205:Puppet Warrior x1-2
+- formation 594:
+    clean: layout 0; row205:Puppet Warrior x1-3
+    hack:  layout 0; row167:Gillman Lord x1-2, row173:Great Seagull x1-1
+- formation 595:
+    clean: layout 0; row82:Pyrodra x1-1, row173:Great Seagull x0-2
+    hack:  layout 0; row82:Pyrodra x1-2, row173:Great Seagull x1-1
+- formation 596:
+    clean: layout 0; row82:Pyrodra x1-1, row161:Sea Hedgehog x0-1
+    hack:  layout 2; row82:Pyrodra x1-1, row205:Puppet Warrior x1-2
+- formation 597:
+    clean: layout 0; row170:Ocean Dragon x1-1, row82:Pyrodra x1-1
+    hack:  layout 2; row170:Ocean Dragon x1-1, row167:Gillman Lord x1-2
+- formation 601:
+    clean: layout 0; row71:Sand Scorpion x1-2
+    hack:  layout 0; row71:Sand Scorpion x2-3
+- formation 602:
+    clean: layout 0; row137:Winged Lizard x1-2
+    hack:  layout 0; row71:Sand Scorpion x1-2, row137:Winged Lizard x1-1
+- formation 603:
+    clean: layout 0; row191:Minos Knight x1-1, row71:Sand Scorpion x0-1
+    hack:  layout 2; row208:Soul Army x1-1, row137:Winged Lizard x1-2
+- formation 604:
+    clean: layout 0; row191:Minos Knight x1-1, row137:Winged Lizard x0-1
+    hack:  layout 0; row191:Minos Knight x1-2, row208:Soul Army x1-1
+- formation 605:
+    clean: layout 0; row208:Soul Army x1-1, row71:Sand Scorpion x0-1
+    hack:  layout 2; row191:Minos Knight x1-1, row71:Sand Scorpion x1-2
+- formation 606:
+    clean: layout 0; row208:Soul Army x1-3
+    hack:  layout 2; row185:Nue (clean name: Dragon) x1-1, row208:Soul Army x1-2
+- formation 607:
+    clean: layout 0; row188:Fire Dragon x1-1, row137:Winged Lizard x0-1
+    hack:  layout 2; row188:Fire Dragon x1-1, row191:Minos Knight x1-2
+- formation 608:
+    clean: layout 0; row188:Fire Dragon x1-2
+    hack:  layout 0; row188:Fire Dragon x1-1, row185:Nue (clean name: Dragon) x1-1
+- formation 611:
+    clean: layout 0; row114:Chimera Worm x1-2
+    hack:  layout 0; row114:Chimera Worm x2-4
+- formation 612:
+    clean: layout 0; row114:Chimera Worm x1-2, row199:Druj x0-1
+    hack:  layout 0; row206:Estre Baron x1-2, row114:Chimera Worm x1-1
+- formation 613:
+    clean: layout 0; row182:Wonder Bird x1-1, row114:Chimera Worm x1-1
+    hack:  layout 2; row199:Druj x1-1, row149:Bane Wight x1-2
+- formation 614:
+    clean: layout 0; row182:Wonder Bird x1-2
+    hack:  layout 0; row206:Estre Baron x1-1, row149:Bane Wight x1-2
+- formation 615:
+    clean: layout 0; row199:Druj x1-1, row114:Chimera Worm x1-1
+    hack:  layout 0; row199:Druj x1-2, row206:Estre Baron x1-1
+- formation 616:
+    clean: layout 0; row199:Druj x1-1, row184:Cruel Dragon x1-1
+    hack:  layout 0; row182:Wonder Bird x1-2
+- formation 617:
+    clean: layout 0; row184:Cruel Dragon x1-1, row182:Wonder Bird x1-1
+    hack:  layout 2; row184:Cruel Dragon x1-1, row182:Wonder Bird x1-2
+- formation 618:
+    clean: layout 0; row184:Cruel Dragon x1-2
+    hack:  layout 0; row184:Cruel Dragon x2-2
+- formation 621:
+    clean: layout 0; row134:Grave Wight x1-3
+    hack:  layout 0; row134:Grave Wight x2-3
+- formation 622:
+    clean: layout 0; row134:Grave Wight x1-1, row92:Bombander x0-1
+    hack:  layout 2; row209:Spirit Army x1-1, row178:Sky Dragon x1-2
+- formation 623:
+    clean: layout 0; row92:Bombander x1-1, row178:Sky Dragon x0-1
+    hack:  layout 0; row178:Sky Dragon x2-3
+- formation 624:
+    clean: layout 0; row92:Bombander x1-1, row197:Mad Demon x0-1
+    hack:  layout 0; row92:Bombander x1-2, row134:Grave Wight x1-1
+- formation 625:
+    clean: layout 0; row178:Sky Dragon x1-1, row134:Grave Wight x0-2
+    hack:  layout 0; row92:Bombander x1-1, row209:Spirit Army x1-1, row178:Sky Dragon x0-1
+- formation 626:
+    clean: layout 0; row178:Sky Dragon x1-2
+    hack:  layout 2; row197:Mad Demon x1-1, row92:Bombander x1-2
+- formation 627:
+    clean: layout 0; row197:Mad Demon x1-1, row178:Sky Dragon x0-1
+    hack:  layout 2; row200:Aeshma x1-1, row209:Spirit Army x1-2
+- formation 628:
+    clean: layout 0; row197:Mad Demon x2-2
+    hack:  layout 0; row197:Mad Demon x1-1, row200:Aeshma x1-1

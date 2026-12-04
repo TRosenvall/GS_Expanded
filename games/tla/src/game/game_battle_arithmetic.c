@@ -103,7 +103,13 @@ Sint32 gmBattleCalculateRecovery(Sint32 power, Sint32 elementPower, Sint32 power
     Uint32 scaledRecovery;
 
     scaledRecovery =
-        gmBattleGetElementMultiplier((elementPower - HEALING_BASE_POWER) * 2, 0) * power;
+        gmBattleGetElementMultiplier((elementPower - HEALING_BASE_POWER) * 2,
+#if GS_EXPANDED
+                                     // Reloaded halves healing's gain from elemental power.
+                                     GS_BOOK1_RELOADED ? 1 :
+#endif
+                                     0)
+        * power;
     scaledRecovery = powerMultiplier * scaledRecovery;
     signedProduct  = scaledRecovery;
     return signedProduct / (BATTLE_MULTIPLIER_ONE * BATTLE_MULTIPLIER_ONE);
@@ -159,6 +165,11 @@ Sint32 gmEquipmentRollUnleash(UNIT *owner)
     ITEM_DEFINITION *item;
     FIXED            rate;
 
+#if GS_EXPANDED
+    // Reloaded: a deluded unit never unleashes (its first test, before the class).
+    if (GS_BOOK1_RELOADED && owner->delusion != 0)
+        return ABILITY_ATTACK;
+#endif
     if (owner->classId == CLASS_NONE)
     {
         return ABILITY_ATTACK;

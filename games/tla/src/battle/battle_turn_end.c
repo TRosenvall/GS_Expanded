@@ -18,6 +18,13 @@ typedef enum EARLY_END_BIAS
     EARLY_END_BIND            = 30 // Bind's seal, once Luff's is gone
 } EARLY_END_BIAS;
 
+// The bias of a counter, which Reloaded changed for six of the nine.
+#if GS_EXPANDED
+#define EARLY_END(bias, reloaded) (GS_BOOK1_RELOADED ? (reloaded) : (bias))
+#else
+#define EARLY_END(bias, reloaded) (bias)
+#endif
+
 // Rolls whether a stat change or status with five turns or fewer left ends early, at `luck * 3 -
 // turns * 5 + bias` percent, and returns 1 when it does.
 Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
@@ -28,6 +35,12 @@ Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
     {
         // 65536 / 100, rounded down, scales the percentage to the 16-bit random range.
         Sint32 threshold = ((unit->luck * 3 - turns * 5) + bias) * (65536 / 100);
+#if GS_EXPANDED
+        // Reloaded: Luck counts once and half the unit's level counts against it (read from its
+        // btUnitRollCounterEarlyEnd; docs/reloaded/tbs-battle-rules.md, section 7).
+        if (GS_BOOK1_RELOADED)
+            threshold = (unit->luck - (unit->level >> 1) - turns * 5 + bias) * (65536 / 100);
+#endif
         if (threshold >= (gmBattleRandomStub() & 0xffff))
             return TRUE;
     }
@@ -49,7 +62,7 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
         }
         if (unit->attackStage < 0)
         {
-            if (btUnitRollCounterEarlyEnd(unitId, unit->attackTurns, EARLY_END_ATTACK_DOWN) != 0)
+            if (btUnitRollCounterEarlyEnd(unitId, unit->attackTurns, EARLY_END(EARLY_END_ATTACK_DOWN, 10)) != 0)
             {
                 unit->attackStage = 0;
                 unit->attackTurns = 0;
@@ -74,7 +87,7 @@ Bool btUnitCountDownDefenseStage(Sint32 unitId)
             return TRUE;
         }
         if (unit->defenseStage < 0
-            && btUnitRollCounterEarlyEnd(unitId, unit->defenseTurns, EARLY_END_DEFENSE_DOWN) != 0)
+            && btUnitRollCounterEarlyEnd(unitId, unit->defenseTurns, EARLY_END(EARLY_END_DEFENSE_DOWN, 5)) != 0)
         {
             unit->defenseStage = 0;
             unit->defenseTurns = 0;
@@ -99,7 +112,8 @@ Bool btUnitCountDownResistanceStage(Sint32 unitId)
             return TRUE;
         }
         if (unit->resistanceStage < 0
-            && btUnitRollCounterEarlyEnd(unitId, unit->resistanceTurns, EARLY_END_RESISTANCE_DOWN)
+            && btUnitRollCounterEarlyEnd(unitId, unit->resistanceTurns,
+                                         EARLY_END(EARLY_END_RESISTANCE_DOWN, 5))
                    != 0)
         {
             unit->resistanceStage = 0;
@@ -173,7 +187,7 @@ Bool btUnitCountDownStun(Sint32 unitId)
         unit->stun--;
         if (unit->stun == 0)
             return TRUE;
-        if (btUnitRollCounterEarlyEnd(unitId, unit->stun, EARLY_END_STUN) != 0)
+        if (btUnitRollCounterEarlyEnd(unitId, unit->stun, EARLY_END(EARLY_END_STUN, 50)) != 0)
         {
             unit->stun = 0;
             return TRUE;
@@ -191,7 +205,7 @@ Bool btUnitCountDownSleep(Sint32 unitId)
         unit->sleep--;
         if (unit->sleep == 0)
             return TRUE;
-        if (btUnitRollCounterEarlyEnd(unitId, unit->sleep, EARLY_END_SLEEP) != 0)
+        if (btUnitRollCounterEarlyEnd(unitId, unit->sleep, EARLY_END(EARLY_END_SLEEP, 40)) != 0)
         {
             unit->sleep = 0;
             return TRUE;
@@ -215,7 +229,7 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
         if (unit->psySeal == 0)
             return TRUE;
         if (unit->psySeal <= PSY_SEAL_BIND_MASK
-            && btUnitRollCounterEarlyEnd(unitId, unit->psySeal, EARLY_END_BIND) != 0)
+            && btUnitRollCounterEarlyEnd(unitId, unit->psySeal, EARLY_END(EARLY_END_BIND, 40)) != 0)
         {
             unit->psySeal = 0;
             return TRUE;

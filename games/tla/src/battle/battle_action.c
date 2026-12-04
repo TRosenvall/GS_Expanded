@@ -629,7 +629,13 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             if (target->hp == 0 || target->sleep != 0 || target->stun != 0 || target->immobile != 0
                 || target->charm != 0)
                 break;
-            if (actor->delusion != 0 && (gmBattleRandomStub() & 255) < CHANCE_DELUDED_MISS)
+            if (actor->delusion != 0 && (gmBattleRandomStub() & 255)
+#if GS_EXPANDED
+                       < (GS_BOOK1_RELOADED ? 180 /* Reloaded: 180 times in 256 */
+                                            : CHANCE_DELUDED_MISS))
+#else
+                       < CHANCE_DELUDED_MISS)
+#endif
                 plan->targetMultiplier[0] = 0;
             if ((gmBattleRandomStub() & 31) == 0)
                 plan->targetMultiplier[0] = 0;

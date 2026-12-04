@@ -1,0 +1,634 @@
+message	name	group	index_in_group	old	new
+152		item descriptions	item 6	Long Sword: Unleashes Aqua Sock	Long Sword: Unleashes Aqua Strike
+156		item descriptions	item 10	Long Sword: Unleashes Megiddo	Long Sword: Unleashes Armageddon
+157		item descriptions	item 11	Cursed Long Sword: Unleashes Demonfire	Cursed Sword: Unleashes Demonfire
+158		item descriptions	item 12	?	Long Sword: Unleashes Tidal Wave
+182		item descriptions	item 36	Axe: Unleashes Barrage	Axe: Unleashes Explosion
+183		item descriptions	item 37	Axe: Unleashes Broil	Axe: Unleashes Fire Attack
+184		item descriptions	item 38	Axe: Unleashes Poison Cloud	Cursed Axe: Unleashes Poison Cloud
+195		item descriptions	item 49	Mace: Replenishes 200 HP	Mace: Replenishes 220 HP
+196		item descriptions	item 50	Cursed Mace: Unleashes Poison Death	Cursed Mace: Unleashes Deadly Poison
+197		item descriptions	item 51	?	Mace: Unleashes Punishing Fire
+202		item descriptions	item 56	Staff: Unleashes Murk	Staff: Unleashes Milky Cloud
+204		item descriptions	item 58	Staff: Unleashes Psyphon Seal	Ankh: Unleashes Psynergy Leech
+205		item descriptions	item 59	Staff: Unleashes Psy Leech	Staff: Unleashes Psyphon Seal
+206		item descriptions	item 60	Staff: Unleashes Frost Bite	Staff: Unleashes Frostbite
+207		item descriptions	item 61	Staff: Unleashes Life Leech	Ankh: Unleashes Life Leech
+208		item descriptions	item 62	Staff: Unleashes Bad Omen	Cursed Staff: Unleashes Bad Omen
+212		item descriptions	item 66	?	Cursed Staff: Unleashes Soul Doom
+228		item descriptions	item 82	Armor: Resists Water & Fire	Armor: Resists Fire & Water
+229		item descriptions	item 83	Cursed Armor: Weak against Wind	Armor: Boosts HP, Criticals & Ailments
+230		item descriptions	item 84	Armor: Boosts Attack; restores HP	Armor: Boosts Attack; replenishes HP
+231		item descriptions	item 85	Armor: Boosts Attack	Armor: Boosts Attack & Critical Hits
+238		item descriptions	item 92	Clothing: Boosts PP	Clothing
+244		item descriptions	item 98	Clothing: Boosts Agility; resists Wind	Clothing: Boosts Agility & Ailments
+252		item descriptions	item 106	Robe: Drops enemy's Attack	Robe: Use to drop an enemy's Attack
+257		item descriptions	item 111	Robe: Replenishes HP and PP	Robe: Boosts Earth & Water Power
+258		item descriptions	item 112	Robe: Resists Wind	Robe: Boosts Agility & Wind
+259		item descriptions	item 113	Robe: Boosts HP recovery	Robe: Boosts Water, replenishes HP
+275		item descriptions	item 129	Gloves	Gloves: Boost Attack
+276		item descriptions	item 130	Gloves: Boosts Attack	Gloves: Boost Attack
+277		item descriptions	item 131	Gloves: Boosts Attack	Gloves: Boost Attack & Critical Hits
+278		item descriptions	item 132	Gloves: Boosts Elemental pwr	Gloves: Boost elemental Power
+279		item descriptions	item 133	Gloves: Boosts Attack	Gloves: Boost Attack & Critical Hits
+280		item descriptions	item 134	Gloves: Use to resist elements	Gloves: Boost Attack & Critical Hits
+286		item descriptions	item 140	Bracelet: Use to cure ailments	Bracelet: Boosts Earth & Water Power
+287		item descriptions	item 141	Bracelet: Use to restore 100 HP	Bracelet: Boosts Fire & Wind Power
+297		item descriptions	item 151	Helm: Boosts Earth pwr & Criticals	Helm: Boosts Earth Power & Criticals
+305	MsgCrownBoostsLuck	item descriptions	item 159	Crown: Boosts Luck	Hat: Boosts Luck
+307		item descriptions	item 161	Crown: Boosts Criticals; restores PP	Hat: Boosts Criticals & PP
+308		item descriptions	item 162	Cursed Crown: Replenishes PP	Cursed Hat: Boosts PP & Ailments
+317		item descriptions	item 171	Circlet: Prevents delusions	Circlet: Deludes enemies
+328		item descriptions	item 182	Replenishes 500 HP	Replenishes 350 HP
+329		item descriptions	item 183	Replenishes all HP	Replenishes 600 HP
+332		item descriptions	item 186	Replenishes all PP	Replenishes 200 PP
+336		item descriptions	item 190	Restores 300 HP to all	Replenishes 180 HP to all
+343		item descriptions	item 197	?	Replenishes 20 PP
+357		item descriptions	item 211	?	Bestows Mind Read when equipped
+374		item descriptions	item 228	Ticket for use in special game	Ticket for use in a special game
+379		item descriptions	item 233	Replenishes 100 HP when used	Replenishes 100 HP
+396		item descriptions	item 250	Shirt: Boosts Defense & HP	Shirt: Boosts HP
+397		item descriptions	item 251	Shirt: Boosts Defense & Luck	Shirt: Boosts PP
+402		item descriptions	item 256	Boots: Boosts Defense & Criticals	Boots: Boost Critical Hits
+403		item descriptions	item 257	Boots: Boosts Defense & Agility	Boots: Boost Agility
+404		item descriptions	item 258	Boots: Boosts Defense; resists Water	Boots: Boost HP
+405		item descriptions	item 259	Boots: Boosts Defense; lowers Agility	Boots: Decrease Agility
+408		item descriptions	item 262	Ring: Use to restore 7 PP	Ring: Boosts PP
+409		item descriptions	item 263	Ring: Use to boost Attack	Ring: Boosts Critical Hits
+410		item descriptions	item 264	Ring: Use to Lull enemies to sleep	Ring: Boosts Agility
+411		item descriptions	item 265	Ring: Use to restore 70 HP	Ring: Use to restore 100 HP
+413		item descriptions	item 267	Ring: Acts like an Elixir in battle	Ring: Cures Delusion, Stun, & Sleep
+419		item descriptions	item 273	Long Sword: Unleashes Lethe Albion	Light Blade: Unleashes Lethe Albion
+422		item descriptions	item 276	Long Sword: Unleashes Legend	Long Sword: Unleashes Ceres' Legend
+439		item descriptions	item 293	Light Blade: Unleashes Vengeance	Light Blade: Unleashes Heaven Vengeance
+442		item descriptions	item 296	Axe: Unleashes Mother Earth	Staff: Unleashes Mother Earth
+443		item descriptions	item 297	Axe: Unleashes Supernova	Axe: Unleashes Olympus Rage
+444		item descriptions	item 298	Axe: Use to boost Defense	Axe: Unleashes Sargasso
+448		item descriptions	item 302	Axe: Unleashes Heat Shatter	Axe: Unleashes Ocean's Roar
+457		item descriptions	item 311	Mace: Unleashes Heartbreak	Mace: Unleashes Death Call
+463		item descriptions	item 317	Staff: Unleashes Flash Force	Staff: Unleashes Bursting Star
+464		item descriptions	item 318	Staff: Unleashes Sargasso	Staff: Unleashes Impious Flame
+465		item descriptions	item 319	Staff: Unleashes Nirvana	Ankh: Unleashes Nirvana
+466		item descriptions	item 320	Staff: Use to resist Elements	Ankh: Use to resist elements
+468		item descriptions	item 322	Staff: Unleashes Apocalypse	Staff: Unleashes Final Judgement
+469		item descriptions	item 323	Staff: Use to restore 1000 HP	Ankh: Use to restore 700 HP
+470		item descriptions	item 324	Staff: Unleashes Sarcophagus	Staff: Unleashes Pharaoh's Curse
+474		item descriptions	item 328	Armor: Raises elemental power	Armor: Boosts elemental Power
+475		item descriptions	item 329	Armor: Resists Water & Fire	Armor: Boosts HP & Criticals
+476		item descriptions	item 330	Armor: Raises HP	Armor: Boosts HP & Luck; resists Earth
+477		item descriptions	item 331	Cursed Armor: Weak against Earth	Cursed Armor: Boosts HP & Criticals
+478		item descriptions	item 332	Armor: Raises Attack	Armor: Boosts elemental Power
+480		item descriptions	item 334	Armor: Use for some magical luck	Armor: Deludes enemies
+481		item descriptions	item 335	Armor: Restores HP	Armor: Replenishes HP
+482		item descriptions	item 336	Armor: Raises Evade	Armor: Boosts Critical Hits
+484		item descriptions	item 338	Clothes: Use to restore 200 HP	Clothing: Use to restore 180 HP
+485		item descriptions	item 339	Clothes: Raises Evade	Clothing: Boosts Critical Hits
+486		item descriptions	item 340	Clothes	Clothing
+487		item descriptions	item 341	Clothes: Raises Speed	Clothing: Boosts Agility
+488		item descriptions	item 342	Clothes: Use to put enemies to sleep	Clothing: Use to lull enemies to sleep
+489		item descriptions	item 343	Clothes: Raises Luck	Clothing: Boosts Luck
+490		item descriptions	item 344	Clothes: Raises Attack and Evade	Clothing: Boosts Attack & Critical Hits
+491		item descriptions	item 345	Clothes: Raises Water Power & Resist	Clothing: Boosts Water & Fire Power
+493		item descriptions	item 347	Robe: Resists Fire & Water	Robe: Boosts Fire, replenishes PP
+494		item descriptions	item 348	Robe: Raises Fire Power & Resist	Robe: Boosts Fire & Wind Power
+495		item descriptions	item 349	Robe: Restores HP	Robe: Replenishes & boosts HP
+496		item descriptions	item 350	Robe: Raises Wind Power	Robe: Boosts Wind & Earth Power
+497		item descriptions	item 351	Robe: Raises Luck, Restores PP	Robe: Boosts Ailm. & Atk, rep. HP & PP
+498		item descriptions	item 352	?	Cursed Robe: Boosts elemental Power
+499		item descriptions	item 353	Shield: Resists Earth	Shield: Resists Earth, replenishes PP
+500		item descriptions	item 354	Shield: Resists Water & Fire	Shield: Resists Fire & Water
+501		item descriptions	item 355	Shield: Resists Fire	Shield: Resists Fire, replenishes HP
+502		item descriptions	item 356	Cursed Shield: Raises Attack	Cursed Shield: Boosts Atk, Ailm. & Crits
+503		item descriptions	item 357	Shield: Resists all elements	Shield: Boosts Jupiter, replenishes PP
+505		item descriptions	item 359	Shield: Raises Evade	Shield: Boosts Criticals
+507		item descriptions	item 361	Gloves: Raises Speed & Wind pwr	Gloves: Boost Agility & Wind Power
+508		item descriptions	item 362	Gloves: Raises HP	Gloves: Boost Earth Power & HP
+509		item descriptions	item 363	Gloves: Raises Fire Power	Gloves: Boost Earth & Fire Power
+510		item descriptions	item 364	Gloves: Raises Attack	Gloves: Boost Water & Fire Power
+511		item descriptions	item 365	Gloves: Raises Attack & Evade	Gloves: Boost Attack & Critical Hits
+512		item descriptions	item 366	Gloves: Raises PP	Gloves: Replenish & boost PP
+514		item descriptions	item 368	Bracelet: Raises Water Power	Bracelet: Boosts Water Power
+515		item descriptions	item 369	Bracelet: Raises Evade	Bracelet: Boosts Critical Hits
+517		item descriptions	item 371	Bracelet: Raises PP	Bracelet: Boosts PP & Ailments
+518		item descriptions	item 372	Bracelet: Raises Wind Power	Bracelet: Boosts Wind & Earth Power
+519		item descriptions	item 373	?	Bracelet: Boosts Water & Wind Power
+520		item descriptions	item 374	Helm: Resists Water & Fire	Helm: Bestows Fire Breath
+521		item descriptions	item 375	Helm: Raises Evade	Helm: Boosts Critical Hits
+522		item descriptions	item 376	Cursed Helm: Raises Attack	Cursed Helm: Boosts Attack & Criticals
+523		item descriptions	item 377	Helm: Raises HP	Helm: Boosts PP & Luck
+525		item descriptions	item 379	Helm: Restores HP	Helm: Replenishes HP
+526		item descriptions	item 380	Helm: Raises PP	Helm: Boosts PP
+528		item descriptions	item 382	Hat: Raises Luck, Resists Wind	Hat: Boosts Luck, Resists Wind
+529		item descriptions	item 383	Cap: Use to release healing power	Hat: Use to restore 70 HP
+530		item descriptions	item 384	Crown: Raises Attack	Hat: Boosts Attack
+531		item descriptions	item 385	Mask: Use to release Water Breath	Hat: Use to release Water Breath
+532		item descriptions	item 386	Mask: Use to release Fire Breath	Hat: Use to release Fire Breath
+533		item descriptions	item 387	Crown: Restores PP over time	Hat: Replenishes PP
+534		item descriptions	item 388	Hood: Use to Haunt a foe	Hat: Boosts Attack & Ailments
+536		item descriptions	item 390	Circlet: Raises Water Power	Circlet: Boosts Water Resistance
+537		item descriptions	item 391	Circlet: Raises PP	Circlet: Boosts PP & Ailments
+538		item descriptions	item 392	Circlet: Restores PP	Circlet: Boosts Luck, replenishes PP
+539		item descriptions	item 393	Cursed Circlet: Raises Evade	Cursed Circlet: Boosts PP & Criticals
+540		item descriptions	item 394	Circlet: Raises Wind Power	Circlet: Boosts Wind Power
+541		item descriptions	item 395	Circlet: Raises Luck	Circlet: Boosts Luck
+542		item descriptions	item 396	Circlet: Raises Attack	Circlet: Boosts PP & Ailments
+544		item descriptions	item 398	Shirt: Raises Defense and Luck	Shirt: Boosts Luck
+545		item descriptions	item 399	Shirt: Reduces Defense	Shirt: Replenishes HP
+546		item descriptions	item 400	Shirt: Raises HP & DEF	Shirt: Replenishes PP
+547		item descriptions	item 401	Shirt: Restores HP & Raises DEF	Shirt: Boosts Critical Hits
+548		item descriptions	item 402	Boots: Raise Defense	Boots
+549		item descriptions	item 403	Boots: Raise Defense & Resist	Boots: Boost Resist
+550		item descriptions	item 404	Boots: Raise Defense, lower Speed	Boots: Resist Earth
+551		item descriptions	item 405	Boots: Raise Defense & HP	Greaves: Boost Earth Power
+552		item descriptions	item 406	Boots: Raise Defense & Luck	Greaves: Boost Water Power
+553		item descriptions	item 407	Boots: Raise Defense & Evade	Boots: Boost Critical Hits
+554		item descriptions	item 408	Boots: Raise Defense & Speed	Boots: Boost Luck
+555		item descriptions	item 409	Ring: Restores 160 HP to all allies	Ring: Restores 80 HP to all allies
+556		item descriptions	item 410	Ring: Use to seal enemy's Psynergy	Ring: Boosts Ailments
+557		item descriptions	item 411	Ring: Restores 100 HP to all allies	Ring: Boosts Defense & Resist
+558		item descriptions	item 412	Ring: Deludes multiple enemies	Ring: Replenishes & boosts PP
+559		item descriptions	item 413	Ring: Use to raise downed ally	Ring: Boosts Attack & Critical Hits
+560		item descriptions	item 414	Ring: Increases HP	Ring: Boosts HP
+561		item descriptions	item 415	Ring: Raises elemental resistance	Ring: Boosts elemental Power
+617		item names	item 10	{article_class:2}Sol Blade	{article_class:6}Sol Blade
+619		item names	item 12	?	{article_class:5}Caladbolg
+632		item names	item 25	{article_class:2}Kikuichimonji	Kikuichimonji
+642		item names	item 35	{article_class:2}Giant Axe	{article_class:2}Gigant Axe
+658		item names	item 51	?	Alecto's Mace
+666		item names	item 59	{article_class:2}Psynergy Rod	{article_class:2}Psychic Rod
+673		item names	item 66	?	Ker's Weight
+682		item names	item 75	{article_class:5}Leather Armor	{article_class:2}Leather Armor
+683		item names	item 76	{article_class:5}Psynergy Armor	{article_class:2}Psynergy Armor
+684		item names	item 77	{article_class:5}Chain Mail	{article_class:2}Chain Mail
+687		item names	item 80	{article_class:5}Steel Armor	{article_class:2}Steel Armor
+688		item names	item 81	{article_class:5}Spirit Armor	{article_class:2}Spirit Armor
+692		item names	item 85	{article_class:5}Spiked Armor	{article_class:2}Spiked Armor
+699		item names	item 92	{article_class:5}Adept's Clothes	{article_class:4}Adept's Clothes
+705		item names	item 98	{article_class:5}Ninja Garb	{article_class:2}Black Garb
+713		item names	item 106	{article_class:2}China Dress	{article_class:2}Cheongsam
+720		item names	item 113	{article_class:3}Oracle's Robe	{article_class:5}Princess' Robe
+729		item names	item 122	{article_class:2}Mirrored Shield	{article_class:2}Mirror Shield
+735		item names	item 128	{article_class:5}Leather Gloves	{article_class:4}Leather Gloves
+738		item names	item 131	{article_class:5}War Gloves	{article_class:4}War Gloves
+739		item names	item 132	{article_class:5}Spirit Gloves	{article_class:4}Mystery Gloves
+740		item names	item 133	{article_class:5}Battle Gloves	{article_class:4}Battle Gloves
+741		item names	item 134	{article_class:5}Aura Gloves	{article_class:4}Aura Gloves
+759		item names	item 152	{article_class:3}Adept's Helm	{article_class:5}Ceres' Helm
+765		item names	item 158	{article_class:2}Mail Cap	{article_class:2}Chain Hood
+767		item names	item 160	{article_class:2}Ninja Hood	{article_class:2}Black Hood
+768		item names	item 161	{article_class:2}Lucky Cap	{article_class:2}Ninja Headband
+769		item names	item 162	{article_class:6}Thunder Crown	{article_class:6}Devil's Crown
+771		item names	item 164	{article_class:6}Lure Cap	{article_class:6}Lure Hat
+804		item names	item 197	?	{article_class:4}Mountain Water
+818		item names	item 211	?	{article_class:6}Mind Ribbon
+849		item names	item 242	{article_class:6}Black Crystal	{article_class:6}Black Orb
+858		item names	item 251	{article_class:2}Silk Shirt	{article_class:2}Silk Bustier
+871		item names	item 264	{article_class:2}Sleep Ring	{article_class:2}Wind Ring
+875		item names	item 268	{article_class:2}Cleric's Ring	{article_class:3}Angel's Ring
+881		item names	item 274	{article_class:5}Levatine	{article_class:5}Laevateinn
+890		item names	item 283	{article_class:6}Cloud Brand	{article_class:5}Murakumo
+895		item names	item 288	{article_class:2}Corsair's Edge	{article_class:2}Sidereal Edge
+900		item names	item 293	{article_class:6}Tisiphone Edge	{article_class:5}Tisiphone Edge
+903		item names	item 296	{article_class:5}Gaia's Axe	{article_class:5}Gaia's Staff
+904		item names	item 297	{article_class:6}Stellar Axe	{article_class:6}Herculean Axe
+909		item names	item 302	{article_class:2}Mighty Axe	{article_class:2}Deepsea Axe
+917		item names	item 310	{article_class:2}Rising Mace	{article_class:6}Rising Mace
+924		item names	item 317	{article_class:6}Glower Staff	{article_class:6}Asteria's Staff
+925		item names	item 318	{article_class:2}Goblin's Rod	{article_class:2}Cultist's Rod
+927		item names	item 320	{article_class:2}Fireman's Pole	{article_class:2}Matoi
+935		item names	item 328	{article_class:5}Planet Armor	{article_class:6}Planet Armor
+936		item names	item 329	{article_class:5}Dragon Mail	{article_class:2}Dragon Mail
+941		item names	item 334	{article_class:6}Phantasmal Mail	{article_class:5}Arcadia Mail
+943		item names	item 336	{article_class:5}Valkyrie Mail	{article_class:6}Valkyrie Mail
+950		item names	item 343	{article_class:2}Festival Coat	{article_class:2}Festival Happi
+959		item names	item 352	?	{article_class:6}Dark Robe
+963		item names	item 356	{article_class:2}Terra Shield	{article_class:6}Terror Shield
+964		item names	item 357	{article_class:2}Cosmos Shield	{article_class:6}Cosmos Shield
+980		item names	item 373	?	Selene's Armlet
+983		item names	item 376	{article_class:2}Fear Helm	{article_class:6}Fear Helm
+984		item names	item 377	{article_class:2}Millenium Helm	{article_class:6}Millenium Helm
+1000		item names	item 393	{article_class:2}Demon Circlet	{article_class:6}Demon Circlet
+1003		item names	item 396	{article_class:2}Berserker Band	{article_class:2}Berserk Circlet
+1012		item names	item 405	{article_class:2}Knight's Greave	Knight Greaves
+1013		item names	item 406	{article_class:2}Silver Greave	{article_class:5}Silver Greaves
+1018		item names	item 411	{article_class:3}Aroma Ring	{article_class:6}Luna Ring
+1019		item names	item 412	{article_class:2}Rainbow Ring	{article_class:6}Iridial Ring
+1020		item names	item 413	{article_class:2}Soul Ring	{article_class:6}Sol Ring
+1044		item names	item 437	{article_class:6}Orihalcon	{article_class:6}Orichalcum
+1052		item names	item 445	{article_class:5}Tomegathericon	{article_class:5}Necronomicon
+1142		enemy names	enemy row 74	Champa 2	Crab
+1143		enemy names	enemy row 75	Champa 3	Pebble Crab
+1151		enemy names	enemy row 83	Serpent	Orochi
+1152		enemy names	enemy row 84	Serpent	Orochi
+1153		enemy names	enemy row 85	Serpent	Orochi
+1154		enemy names	enemy row 86	Serpent	Orochi
+1155		enemy names	enemy row 87	Serpent	Orochi
+1156		enemy names	enemy row 88	Serpent 6	Orochi 6
+1157		enemy names	enemy row 89	Serpent 7	Orochi 7
+1179		enemy names	enemy row 111	White Wolf	Brutal Wolf
+1185		enemy names	enemy row 117	Baboon Goblin	Artic Goblin
+1253		enemy names	enemy row 185	Dragon	Nue
+1262		enemy names	enemy row 194	Mini-Death	Mini Death
+1269		enemy names	enemy row 201	Valukar	Balrog
+1270		enemy names	enemy row 202	Valukar	Balrog
+1271		enemy names	enemy row 203	Valukar	Balrog
+1301		enemy names	enemy row 233	Lich	Lich Ghost
+1335		enemy names	enemy row 267	Mauler	Grizzly
+1336		enemy names	enemy row 268	Ravager	Brown Bear
+1337		enemy names	enemy row 269	Grisly	Savage Bear
+1354		enemy names	enemy row 286	Worm	Spear Grub
+1377		enemy names	enemy row 309	Dread Hound	Cerberus
+1378		enemy names	enemy row 310	Cerberus	Fenrir
+1379		enemy names	enemy row 311	Fenrir	Hell Hound
+1385		enemy names	enemy row 317	Grand Chimera	Hell Chimera
+1465		ability names	ability 18	?	Heal
+1466		ability names	ability 19	?	Heal Well
+1467		ability names	ability 20	?	Potent Heal
+1468		ability names	ability 21	?	Blessing
+1469		ability names	ability 22	?	Waterspout
+1470		ability names	ability 23	?	Remedy
+1489		ability names	ability 42	?	Wave
+1490		ability names	ability 43	?	Tidal Wave
+1491		ability names	ability 44	?	Tidal Surge
+1504		ability names	ability 57	Blast	Starburst
+1528		ability names	ability 81	?	Punishment
+1529		ability names	ability 82	?	Retribution
+1530		ability names	ability 83	?	Scourge
+1531		ability names	ability 84	?	Boon
+1532		ability names	ability 85	?	Nature Boon
+1533		ability names	ability 86	?	Vital Boon
+1561		ability names	ability 114	Taint	Poison
+1562		ability names	ability 115	Poison	Toxic
+1577		ability names	ability 130	?	Psy Drain
+1578		ability names	ability 131	?	Raise
+1579		ability names	ability 132	?	Astral Veil
+1605		ability names	ability 158	?	Veil
+1606		ability names	ability 159	?	Screen
+1617		ability names	ability 170	Demon Spear	Bravery
+1618		ability names	ability 171	Angel Spear	Courage
+1655		ability names	ability 208	?	Tyrfing
+1656		ability names	ability 209	?	Meltdown
+1659		ability names	ability 212	Poison Death	Deadly Poison
+1663		ability names	ability 216	Aqua Sock	Aqua Strike
+1665		ability names	ability 218	Frost Bite	Frostbite
+1668		ability names	ability 221	Psy Leech	Psynergy Leech
+1669		ability names	ability 222	Broil	Fire Attack
+1672		ability names	ability 225	Barrage	Explosion
+1678		ability names	ability 231	Murk	Milky Cloud
+1686		ability names	ability 239	?	Rolling Fire
+1687		ability names	ability 240	?	Anathema
+1688		ability names	ability 241	?	Swiftness
+1713		ability names	ability 266	?	{article_class:4}Mountain Water
+1716		ability names	ability 269	{article_class:3}Adept Ring	{article_class:2}Unicorn Ring
+1718		ability names	ability 271	?	{article_class:2}Fairy Ring
+1719		ability names	ability 272	?	{article_class:2}Spirit Ring
+1860		ability names	ability 413	?	Cutting Edge
+1861		ability names	ability 414	?	Ice Breath
+1862		ability names	ability 415	?	Drain Soul
+1863		ability names	ability 416	?	Typhoon Blow
+1864		ability names	ability 417	?	Hell Blades
+1865		ability names	ability 418	?	Water Breath
+1866		ability names	ability 419	?	Fire Breath
+1880		ability names	ability 433	Storm Breath	Thunder Breath
+1881		ability names	ability 434	Storm Breath	Thunder Breath
+1894		ability names	ability 447	?	Thunder Breath
+1895		ability names	ability 448	?	Ghostly Rumble
+1896		ability names	ability 449	?	Ghostly Rumble
+1897		ability names	ability 450	Rumble	Ghostly Rumble
+1920		ability names	ability 473	Forcible Arm	Forcible Blow
+1936		ability names	ability 489	Mad Spatter	Mud Spatter
+1965		ability names	ability 518	Thrash	Ribbit Stomp
+1966		ability names	ability 519	?	Poison Tail
+1968		ability names	ability 521	Sarcophagus	Punishing Fire
+1975		ability names	ability 528	Heartbreak	Death Call
+1976		ability names	ability 529	Vengeance	Heaven Vengeance
+1978		ability names	ability 531	Megiddo	Armageddon
+1979		ability names	ability 532	?	Tidal Wave
+1980		ability names	ability 533	?	Soul Doom
+1981		ability names	ability 534	?	Pharaoh's Curse
+1987		ability names	ability 540	Flash Force	Ocean's Roar
+2009		ability names	ability 562	?	Impious Flame
+2010		ability names	ability 563	?	Bursting Star
+2024		ability names	ability 577	Supernova	Olympus Rage
+2025		ability names	ability 578	Apocalypse	Final Judgement
+2026		ability names	ability 579	Legend	Ceres' Legend
+2030		ability names	ability 583	?	Sabre Rain
+2067		ability names	ability 620	Ghost Soldier	Ghost Army
+2083		ability names	ability 636	Fire Puppet	Fear Puppet
+2085		ability names	ability 638	?	Sand Breath
+2086		ability names	ability 639	?	Final Nemesis
+2089		ability names	ability 642	Black Ice	Black Blizzard
+2098		ability names	ability 651	Chill Breath	Aqua Breath
+2104		ability names	ability 657	?	Giga Impact
+2105		ability names	ability 658	?	Harden
+2106		ability names	ability 659	?	Axe Throw
+2138		ability names	ability 691	Doublestep	Triplestep
+2148		ability names	ability 701	Kill Sting	Deathstab
+2164		ability names	ability 717	Formina Sage	Fulminous Edge
+2165		ability names	ability 718	True Collide	Dark Contact
+2166		ability names	ability 719	Armor Crush	Mind Crush
+2178		ability names	ability 731	Earnest Ply	Pure Ply
+2199		ability descriptions	ability 18	?	Restore 75 HP to the whole party.
+2200		ability descriptions	ability 19	?	Restore 160 HP to the whole party.
+2201		ability descriptions	ability 20	?	Restore 320 HP to the whole party.
+2202		ability descriptions	ability 21	?	Maximize ally's Attack.
+2203		ability descriptions	ability 22	?	Strike with a water tornado.
+2204		ability descriptions	ability 23	?	Heal all ailments.
+2223		ability descriptions	ability 42	?	Attack with the power of the sea.
+2224		ability descriptions	ability 43	?	Attack with the power of the sea.
+2225		ability descriptions	ability 44	?	Attack with the power of the sea.
+2262		ability descriptions	ability 81	?	Attack with bolts from the heavens.
+2263		ability descriptions	ability 82	?	Attack with bolts from the heavens.
+2264		ability descriptions	ability 83	?	Attack with bolts from the heavens.
+2265		ability descriptions	ability 84	?	Restore 80 HP.
+2266		ability descriptions	ability 85	?	Restore 180 HP.
+2267		ability descriptions	ability 86	?	Restore 600 HP.
+2268		ability descriptions	ability 87	Restore 50 HP to the whole party.	Restore 60 HP to the whole party.
+2269		ability descriptions	ability 88	Restore 100 HP to the whole party.	Restore 130 HP to the whole party.
+2270		ability descriptions	ability 89	Restore 200 HP to the whole party.	Restore 260 HP to the whole party.
+2273		ability descriptions	ability 92	Restore 300 HP.	Restore 500 HP.
+2275		ability descriptions	ability 94	Restore 200 HP with faith's power.	Restore 220 HP with faith's power.
+2276		ability descriptions	ability 95	Restore 1000 HP with faith's power.	Restore 700 HP with faith's power.
+2278		ability descriptions	ability 97	Restore 160 HP to the whole party.	Restore 170 HP to the whole party.
+2279		ability descriptions	ability 98	Restore 400 HP to the whole party.	Restore 340 HP to the whole party.
+2285		ability descriptions	ability 104	Drop enemy Attack.	Drop enemy's Attack.
+2286		ability descriptions	ability 105	Drop enemy Attack.	Drop enemy party's Attack.
+2291		ability descriptions	ability 110	Boost Resistance.	Boost ally's Resistance.
+2292		ability descriptions	ability 111	Boost Resistance.	Boost party's Resistance.
+2295		ability descriptions	ability 114	?	Poison multiple foes.
+2300		ability descriptions	ability 119	?	Paralyze a foe.
+2311		ability descriptions	ability 130	?	Drain enemy's PP into yourself.
+2312		ability descriptions	ability 131	?	Revive a downed ally.
+2339		ability descriptions	ability 158	?	Boost ally's Resistance.
+2340		ability descriptions	ability 159	?	Boost party's Resistance.
+2351		ability descriptions	ability 170	Boost Attack with a demonic blade.	Boost ally's Attack.
+2352		ability descriptions	ability 171	Boost Attack with a heavenly blade.	Boost party's Attack.
+2389		ability descriptions	ability 208	?	Strike with a legendary sword.
+2390		ability descriptions	ability 209	?	Attack with pillars of flames.
+2420		ability descriptions	ability 239	?	Fling a ball of fire at the enemy.
+2484		Djinn descriptions	ability 303	Tangle foes to drop Agility.	Damage foes and drop their Agility.
+2491		Djinn descriptions	ability 310	Slow a foe with sticky mud.	Damage and slow foes with mud.
+2497		Djinn descriptions	ability 316	Strike a foe.	A foe attacks itself or other enemies.
+2509		Djinn descriptions	ability 328	Reduce a foe's resistance.	Strike to reduce a foe's Resistance.
+2512		Djinn descriptions	ability 331	Strike to reduce a foe's defense.	Strike to reduce a foe's Defense.
+2513		Djinn descriptions	ability 332	Increase all allies' Elemental strength.	Boost party Resistance.
+2515		Djinn descriptions	ability 334	Weaken a foe's Attack.	Strike and reduce a foe's Attack.
+2531		Djinn descriptions	ability 350	Paralyze foes with a strong blow.	Stun foes with a strong blow.
+2533		Djinn descriptions	ability 352	Counter an enemy's attack.	Counter the enemies' attacks.
+2764		ability descriptions	ability 583	?	Attack with raining blades.
+2776		ability descriptions	ability 595	Reduce a foe's attack.	Reduce a foe's Attack.
+2790		ability descriptions	ability 609	Conjure pixies to restore 115 HP.	Conjure pixies to restore 120 HP.
+2796		ability descriptions	ability 615	Conjure faeries to restore 120 HP.	Conjure faeries to restore 180 HP.
+2804		ability descriptions	ability 623	Conjure pixies to restore 125 HP.	Conjure pixies to restore 260 HP.
+2805		ability descriptions	ability 624	Conjure faeries to restore 250 HP.	Conjure a succubus to restore 500 HP.
+2806		ability descriptions	ability 625	Restore 180 HP to all allies.	Restore 200 HP to all allies.
+2807		ability descriptions	ability 626	Restore 300 HP with cleansing flame.	Restore 120 PP with cleansing flame.
+2817		ability descriptions	ability 636	Paralyze your foes with fear.	Strike with a dreadful spirit.
+2912		ability descriptions	ability 731	Restore 1000 HP with faith's power.	Restore 700 HP with faith's power.
+2920		class names	class 5	Slayer	Sovereign
+2921		class names	class 6	?	Guard
+2922		class names	class 7	?	Soldier
+2923		class names	class 8	?	Warrior
+2924		class names	class 9	?	Baron
+2925		class names	class 10	Guard	Phalanx
+2926		class names	class 11	Soldier	Bolt User
+2927		class names	class 12	Warrior	Magician
+2928		class names	class 13	Champion	Illusionist
+2929		class names	class 14	Hero	Archmage
+2930		class names	class 15	?	Sorcerer
+2931		class names	class 16	?	Water User
+2932		class names	class 17	?	Officiant
+2933		class names	class 18	?	Cleric
+2934		class names	class 19	?	Saint
+2935		class names	class 20	Wind Seer	Angel
+2936		class names	class 21	Magician	?
+2937		class names	class 22	Mage	Rogue
+2938		class names	class 23	Magister	Knave
+2939		class names	class 24	Sorcerer	Outlaw
+2940		class names	class 25	?	Veteran
+2941		class names	class 26	?	Conqueror
+2942		class names	class 27	?	Flame User
+2943		class names	class 28	?	Witch
+2944		class names	class 29	?	Hex
+2945		class names	class 30	Water Seer	Fire Master
+2946		class names	class 31	Scribe	Incendiary
+2947		class names	class 32	Cleric	Wind User
+2948		class names	class 33	Paragon	Sybil
+2949		class names	class 34	Angel	Mystic
+2950		class names	class 35	?	Priestess
+2951		class names	class 36	?	Prophet
+2952		class names	class 37	?	Mariner
+2953		class names	class 38	?	Privateer
+2954		class names	class 39	?	Captain
+2955		class names	class 40	Swordsman	Commander
+2956		class names	class 41	Defender	Admiral
+2957		class names	class 42	Cavalier	?
+2958		class names	class 43	Guardian	Swordsman
+2959		class names	class 44	Protector	Defender
+2960		class names	class 45	?	Valiant
+2961		class names	class 46	?	Fearless
+2962		class names	class 47	?	Paragon
+2963		class names	class 48	?	Protector
+2964		class names	class 49	?	Armed
+2965		class names	class 50	Swordsman	Fair
+2966		class names	class 51	Defender	Virtuous
+2967		class names	class 52	Cavalier	Righteous
+2970		class names	class 55	?	White Knight
+2971		class names	class 56	?	Templar
+2972		class names	class 57	?	Paladin
+2974		class names	class 59	?	Apprentice
+2975		class names	class 60	Dragoon	Practicant
+2976		class names	class 61	Templar	Psionicist
+2977		class names	class 62	Paladin	Spellblade
+2978		class names	class 63	?	Psy Knight
+2979		class names	class 64	?	Psy Champion
+2980		class names	class 65	?	Page
+2981		class names	class 66	?	Pupil
+2982		class names	class 67	?	Fated
+2983		class names	class 68	?	Mystic Knight
+2984		class names	class 69	?	Star Knight
+2985		class names	class 70	Apprentice	Sun Champion
+2986		class names	class 71	Illusionist	Shinobi
+2987		class names	class 72	Enchanter	Ninja
+2988		class names	class 73	Conjurer	Jonin
+2989		class names	class 74	War Adept	?
+2990		class names	class 75	?	Herbalist
+2991		class names	class 76	?	Naturalist
+2992		class names	class 77	?	Therapist
+2993		class names	class 78	?	Healer
+2994		class names	class 79	?	Thaumaturge
+2995		class names	class 80	Page	Druid
+2996		class names	class 81	Illusionist	Seer
+2997		class names	class 82	Enchanter	Haruspex
+2998		class names	class 83	Conjurer	Diviner
+2999		class names	class 84	War Adept	Clairvoyant
+3000		class names	class 85	?	Augur
+3001		class names	class 86	?	Oracle
+3002		class names	class 87	?	Elementalist
+3003		class names	class 88	?	Planar Mage
+3004		class names	class 89	?	Worldwaker
+3005		class names	class 90	Ninja	?
+3006		class names	class 91	Disciple	Monk
+3007		class names	class 92	Master	Yamabushi
+3008		class names	class 93	?	Ascetic
+3009		class names	class 94	?	Shugenja
+3010		class names	class 95	?	Enlightened
+3011		class names	class 96	?	Guru
+3012		class names	class 97	?	Disciple
+3013		class names	class 98	?	Acolyte
+3014		class names	class 99	?	Cultist
+3015		class names	class 100	Seer	Zealot
+3016		class names	class 101	Diviner	Fanatic
+3017		class names	class 102	Shaman	Inquisitor
+3018		class names	class 103	Druid	Wild Mage
+3019		class names	class 104	Oracle	Channeler
+3020		class names	class 105	?	Fury
+3022		class names	class 107	?	Brute
+3023		class names	class 108	?	Ruffian
+3024		class names	class 109	?	Savage
+3025		class names	class 110	Seer	Berserker
+3026		class names	class 111	Diviner	Black Knight
+3027		class names	class 112	Shaman	Chaos Lord
+3028		class names	class 113	Druid	Samurai
+3029		class names	class 114	Oracle	Shogun
+3030		class names	class 115	?	Leader
+3031		class names	class 116	?	Warlord
+3033		class names	class 118	?	Student
+3034		class names	class 119	?	Researcher
+3035		class names	class 120	Medium	Scholar
+3036		class names	class 121	Conjurer	Savant
+3037		class names	class 122	Dark Mage	Wise
+3038		class names	class 123	?	Arcanist
+3039		class names	class 124	?	White Mage
+3040		class names	class 125	?	Pure Mage
+3041		class names	class 126	?	Divine Mage
+3042		class names	class 127	?	Fateweaver
+3044		class names	class 129	?	Monk
+3045		class names	class 130	Pilgrim	Yamabushi
+3046		class names	class 131	Wanderer	Ascetic
+3047		class names	class 132	Ascetic	Shugenja
+3048		class names	class 133	Water Monk	Enlightened
+3050		class names	class 135	?	Duelist
+3051		class names	class 136	?	Vanguard
+3052		class names	class 137	?	Valkyrie
+3054		class names	class 139	?	Disciple
+3055		class names	class 140	Pilgrim	Acolyte
+3056		class names	class 141	Wanderer	Cultist
+3057		class names	class 142	Ascetic	Zealot
+3058		class names	class 143	Fire Monk	Fanatic
+3059		class names	class 144	Guru	Inquisitor
+3060		class names	class 145	?	Infidel
+3061		class names	class 146	?	Apostate
+3062		class names	class 147	?	Heretic
+3064		class names	class 149	?	Novice
+3065		class names	class 150	Ranger	Miko
+3066		class names	class 151	Bard	High Miko
+3067		class names	class 152	Warlock	Master Miko
+3068		class names	class 153	?	Mystic Miko
+3069		class names	class 154	?	Radiant Miko
+3070		class names	class 155	?	Red Mage
+3071		class names	class 156	?	Incantatrix
+3072		class names	class 157	?	Warden
+3073		class names	class 158	?	Guardian
+3075		class names	class 160	Brute	Swordsman
+3076		class names	class 161	Ruffian	Defender
+3077		class names	class 162	Savage	Valiant
+3078		class names	class 163	Barbarian	Fearless
+3079		class names	class 164	Berserker	Paragon
+3080		class names	class 165	Chaos Lord	Protector
+3081		class names	class 166	?	Counselor
+3082		class names	class 167	?	Strategist
+3083		class names	class 168	?	General
+3085		class names	class 170	Samurai	Armed
+3086		class names	class 171	Ronin	Fair
+3087		class names	class 172	?	Virtuous
+3088		class names	class 173	?	Righteous
+3089		class names	class 174	?	Luminier
+3090		class names	class 175	?	Radiant
+3091		class names	class 176	?	Renegade
+3092		class names	class 177	?	Avenger
+3093		class names	class 178	?	Destroyer
+3095		class names	class 180	Hermit	Seafarer
+3096		class names	class 181	Elder	Explorer
+3097		class names	class 182	Scholar	Globetrotter
+3098		class names	class 183	Savant	Waverider
+3099		class names	class 184	Sage	Windrider
+3100		class names	class 185	Wizard	Sea Lord
+3101		class names	class 186	?	Saint Knight
+3102		class names	class 187	?	Holy Knight
+3103		class names	class 188	?	Herald
+3104		class names	class 189	?	Archon
+3105		class names	class 190	White Mage	?
+3106		class names	class 191	Pure Mage	Pierrot
+3107		class names	class 192	?	Jester
+3108		class names	class 193	?	Jester
+3109		class names	class 194	?	Jester
+3110		class names	class 195	?	Juggler
+3111		class names	class 196	?	Juggler
+3112		class names	class 197	?	Acrobat
+3114		class names	class 199	?	Trainer
+3115		class names	class 200	Flame User	Wild Tamer
+3116		class names	class 201	Witch	Wild Tamer
+3117		class names	class 202	Hex	Wild Tamer
+3118		class names	class 203	Fire Master	Beast Tamer
+3119		class names	class 204	Justice	Beast Tamer
+3120		class names	class 205	?	Dragontamer
+3122		class names	class 207	?	Dark Mage
+3123		class names	class 208	?	Necrolyte
+3124		class names	class 209	?	Necrolyte
+3125		class names	class 210	Mariner	Necrolyte
+3126		class names	class 211	Privateer	Death Mage
+3127		class names	class 212	Commander	Death Mage
+3128		class names	class 213	Captain	Necromancer
+3129		class names	class 214	Admiral	?
+3135		class names	class 220	Pierrot	?
+3136		class names	class 221	Harlequin	?
+3137		class names	class 222	Punchinello	?
+3138		class names	class 223	Acrobat	?
+3145		class names	class 230	Tamer	?
+3146		class names	class 231	Trainer	?
+3147		class names	class 232	Beastkeeper	?
+3148		class names	class 233	Beast Lord	?
+3155		class names	class 240	Dark Mage	?
+3156		class names	class 241	Crypt Lord	?
+3157		class names	class 242	Necrolyte	?
+3158		class names	class 243	Necromage	?
+4226		other		Increases Criticals	Criticals
+4227		other		Counterstrike rate	Ailments
+4228		other		Curse is removable	Nullifies curse
+4881	MsgHereSThe	dialogue		Here's the item you wanted.\nNow, about the payment...{page_break}We only take cash. Is that\nall right with you?{end_now}	Here's the item you wanted.\nNow, about the payment...{page_break}Is {argument_signed_number} coins\nall right with you?{end_now}
+4906		dialogue		Hm...{argument_item_name:2}...\nDoes {argument_signed_number} coin{plural_suffix} sound fair?{end_now}	Hm... {argument_item_name:2}...\nDoes {argument_signed_number} coin{plural_suffix} sound fair?{end_now}
+4910		dialogue		Hm...{argument_item_name:2}... How\ndoes {argument_signed_number} coin{plural_suffix} sound?{end_now}	Hm... {argument_item_name:2}... How\ndoes {argument_signed_number} coin{plural_suffix} sound?{end_now}
+4968		dialogue		Hamma{end_wait}	Hama{end_wait}
+5680		dialogue		Don't you remember that\ncrystal Saturos was\ncarrying?{end_wait}	Don't you remember that\norb Saturos was\ncarrying?{end_wait}
+8848	MsgNoOneShips	dialogue		No one ships to Garapas so\nI wonder if wares are scarce.{page_break}On the other hand, I suppose some\nwares are unique to Garapas.{end_wait}	No one ships to Apojii so\nI wonder if wares are scarce.{page_break}On the other hand, I suppose some\nwares are unique to Apojii.{end_wait}
+9104		dialogue		Finishing blow? All I\ndid was stab it with\nthe Cloud Brand.{end_wait}	Finishing blow? All I\ndid was stab it with\nMurakumo.{end_wait}
+9105		dialogue		That's right. Piercing it\nwith the Cloud Brand was\nhardly a finishing blow.{end_wait}	That's right. Piercing\nit with Murakumo was\nhardly a finishing blow.{end_wait}
+9146		dialogue		Where its tail fell, the\nCloud Brand lay hidden.\nThat's the legend, anyway.{end_wait}	Where its tail fell,\nMurakumo lay hidden.\nThat's the legend, anyway.{end_wait}
+9151	MsgTheLegendSays	dialogue		The legend says that the Cloud\nBrand is a powerful weapon\nfor fighting dragons.{page_break}I trust you'll test the legend,\nshould the time come.{end_wait}	The legend says that Murakumo\nis a powerful weapon for\nfighting dragons.{page_break}I trust you'll test the legend,\nshould the time come.{end_wait}
+9803		dialogue		No, we paid for everthing we\nbrought back with us.{end_wait}	No, we paid for everything\nwe brought back with us.{end_wait}
+11148		dialogue		Hamma!{end_wait}	Hama!{end_wait}
+11150		dialogue		Hamma! You...know {actor_name:1}?\nAnd his companions, too?{end_wait}	Hama! You...know {actor_name:1}?\nAnd his companions, too?{end_wait}
+11152		dialogue		I'm Hamma, descendant\nof the Anemos.	I'm Hama, descendant\nof the Anemos.
+11181		dialogue		But Hamma's waiting for us.\nLet's go to our ship!{end_wait}	But Hama's waiting for us.\nLet's go to our ship!{end_wait}
+11192	MsgHammaReturnedTo	dialogue		Hamma returned to Contigo\nafter all these years... Right\nwhen we finished the wings!{end_wait}	Hama returned to Contigo\nafter all these years... Right\nwhen we finished the wings!{end_wait}
+11203	MsgHammaWouldnT	dialogue		Hamma wouldn't let us get\nany closer, so we're waiting\nhere to watch the ship leave.{end_wait}	Hama wouldn't let us get\nany closer, so we're waiting\nhere to watch the ship leave.{end_wait}
+11207	MsgHammaIsThe	dialogue		Hamma is the new leader of\nContigo. She bears the powers\nof the Anemos, after all.{page_break}But I still think she shouldn't\nbe ordering us to help fix\nup your boat.{end_wait}	Hama is the new leader of\nContigo. She bears the powers\nof the Anemos, after all.{page_break}But I still think she shouldn't\nbe ordering us to help fix\nup your boat.{end_wait}
+11210	MsgHammaSaysThat	dialogue		Hamma says that our own\nhopes and dreams might\nprevent the boat from flying.{page_break}It's as though, by wanting it\ntoo much, we'll actually\nprevent it from happening.{end_wait}	Hama says that our own\nhopes and dreams might\nprevent the boat from flying.{page_break}It's as though, by wanting it\ntoo much, we'll actually\nprevent it from happening.{end_wait}
+11213	MsgIfEveryoneWill	dialogue		If everyone will just obey\nHamma's request, the ship\nwill surely fly.{end_wait}	If everyone will just obey\nHama's request, the ship\nwill surely fly.{end_wait}
+11239	MsgContigoHammaWasTellingUsThat	dialogue		Hamma was telling us that the\nworld is a dangerous place.\nI wonder what she meant.{page_break}I think she's concerned about\nthe elemental balance...{end_wait}	Hama was telling us that the\nworld is a dangerous place.\nI wonder what she meant.{page_break}I think she's concerned about\nthe elemental balance...{end_wait}
+11248	MsgContigoIGuessTheLighthouseWas	dialogue		I guess the lighthouse was\nlit because {actor_name:3} and Hamma\nfinally returned to Contigo.{end_wait}	I guess the lighthouse was\nlit because {actor_name:3} and Hama\nfinally returned to Contigo.{end_wait}
+11251	MsgContigoHammaWillStayWithUs	dialogue		Hamma will stay with us, but\n{actor_name:3} is leaving again.{page_break}The power of Anemos must\nbe a terrible responsibility\nfor such a young boy.{end_wait}	Hama will stay with us, but\n{actor_name:3} is leaving again.{page_break}The power of Anemos must\nbe a terrible responsibility\nfor such a young boy.{end_wait}
+11252	MsgContigoIWonderHowIvanFeels	dialogue		I wonder how {actor_name:3} feels\nnow that he knows what\nhappened to his mother.{page_break}Hamma seems so closed up...\nI wonder if she'll talk to him\nabout it...{end_wait}	I wonder how {actor_name:3} feels\nnow that he knows what\nhappened to his mother.{page_break}Hama seems so closed up...\nI wonder if she'll talk to him\nabout it...{end_wait}
+11257	MsgContigoHammaSaysThatIfIvan	dialogue		Hamma says that if {actor_name:3}\nfails, it will continue to get\ncolder and colder.{end_wait}	Hama says that if {actor_name:3}\nfails, it will continue to get\ncolder and colder.{end_wait}
+11270		dialogue		Hamma...{end_wait}	Hama...{end_wait}
+11280		dialogue		What? Hamma, what do you\nmean? What's happening?{end_wait}	What? Hama, what do you\nmean? What's happening?{end_wait}
+11313		dialogue		If what Hamma's saying is\ntrue, we'd better get moving\nagain, {actor_name:5}.{end_wait}	If what Hama's saying is\ntrue, we'd better get moving\nagain, {actor_name:5}.{end_wait}
+11363		dialogue		Hamma told us that we wouldn't\nbe able to fly very high until we\nwere more familiar with Hover.{end_wait}	Hama told us that we wouldn't\nbe able to fly very high until we\nwere more familiar with Hover.{end_wait}
+11851		dialogue		Hamma...{pause_20_skippable} Sister...{end_wait}	Hama...{pause_20_skippable} Sister...{end_wait}
+11852		dialogue		Master Hamma! Did you receive\na message, too?{end_wait}	Master Hama! Did you receive\na message, too?{end_wait}
+11855		dialogue		Master Hamma... My parents...{end_wait}	Master Hama... My parents...{end_wait}
+11857		dialogue		What do you mean,\nMaster Hamma?{end_wait}	What do you mean,\nMaster Hama?{end_wait}
+11920		dialogue		But their can be no doubt. The\nfire Psynergy released by the\nbeacon rekindled their spirits.{end_wait}	But there can be no doubt. The\nfire Psynergy released by the\nbeacon rekindled their spirits.{end_wait}
+11950	MsgProxWhenFelixLeftTownHe	dialogue		When {actor_name:5} left town, he\nof a fighter... He wasn't much\nof anything, really...{page_break}When did he become\nmightier than the mightiest\nof Prox's warriors?{end_wait}	When {actor_name:5} left the town, he wasn't\nmuch of a fighter... He wasn't\nmuch of anything, really...{page_break}When did he become\nmightier than the mightiest\nof Prox's warriors?{end_wait}
+12051		dialogue		Our conversation with Hamma\nafter we ignited the beacon...{end_wait}	Our conversation with Hama\nafter we ignited the beacon...{end_wait}

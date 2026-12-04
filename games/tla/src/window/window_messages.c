@@ -649,6 +649,10 @@ extern Uint8 MsgItemName[], MsgB1ItemName[], MsgAbilityName[], MsgB1AbilityName[
 extern Uint8 MsgGoesDown[], MsgB1GoesDown[], MsgDowned[], MsgB1Downed[], MsgKoDown[], MsgB1KoDown[];
 extern Uint8 MsgSuffocate[], MsgB1Suffocate[], MsgRefrainEnd[], MsgB1RefrainEnd[];
 extern Uint8 MsgItemDescription[], MsgGsPlaytestRing[], MsgGsPlaytestRingHelp[];
+// The Reloaded pack's words for Book 1 (tools/gs-packs/reloaded_text.py).
+extern Uint8 MsgAbilityDescription[], MsgEnemyName[], MsgB1DebugAreaName[], MsgEquipEffectName[];
+extern Uint8 MsgReloadedBook1Text[];
+#include "../book1/reloaded_text.inc"
 
 // Single messages the two games number alike and The Lost Age reworded, which a Book 1 file reads
 // as The Broken Seal wrote them: the Kusanagi and the Black Orb (its Masamune and Black Crystal;
@@ -698,6 +702,19 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
     {
         Uint32 i;
 
+        // With the Reloaded pack on, the names and descriptions it reworded are read in its words.
+        if (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
+        {
+            for (i = 0; i < ARRAY_COUNT(ReloadedBook1Messages); i++)
+            {
+                if (msg == (Sint32)ReloadedBook1Messages[i].message)
+                {
+                    msg = (Sint32)MsgReloadedBook1Text + ReloadedBook1Messages[i].text;
+                    goto found;
+                }
+            }
+        }
+
         for (i = 0; i < ARRAY_COUNT(Book1RewordedMessages); i++)
         {
             if (msg == (Sint32)Book1RewordedMessages[i].message)
@@ -707,6 +724,7 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
             }
         }
     }
+found:
 #endif
 
     RAM_CODE_LOAD(routine, TextLookupSymbolCode, TextLookupSymbolCodeSize);

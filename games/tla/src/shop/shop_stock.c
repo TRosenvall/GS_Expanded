@@ -99,8 +99,13 @@ Sint32 mnShopStockGetRowCount(void)
 
 #if GS_EXPANDED
 // A Book 1 file's shops sell The Broken Seal's stock: the functions below read its table.
+// With the Reloaded pack on it is Reloaded's stock (tools/gs-packs/reloaded.py).
 #    define ShopStockTable                                                                         \
-        (MainRoutineStateWork.book == BOOK_1 ? Book1ShopStockTable : ShopStockTable)
+        (MainRoutineStateWork.book != BOOK_1                                                       \
+             ? ShopStockTable                                                                      \
+             : (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)                                  \
+                   ? (const Sint16 (*)[SHOP_STOCK_COLUMNS])ReloadedBook1ShopWords                  \
+                   : Book1ShopStockTable)
 #endif
 
 // Adds a shop's artifacts to the shared stock on its first visit, so an item two shops list can be

@@ -2258,6 +2258,20 @@ void         mnItemMenuDrawItemDetailsWithCount(Sint32 window, Sint32 item, Sint
         if (definition->effects[i].kind == EQUIP_EFFECT_NONE)
             continue;
         amount = definition->effects[i].amount;
+#if GS_EXPANDED
+        // Reloaded shows the amount beside two effects' names, as for the ones that add to a stat:
+        // the unleash chance, and the one it gave a meaning of its own (gmUnitCalculate).
+        if (GS_BOOK1_RELOADED
+            && (definition->effects[i].kind == EQUIP_EFFECT_ADD_UNLEASH_CHANCE
+                || definition->effects[i].kind == EQUIP_EFFECT_ADD_COUNTERSTRIKE_RATE))
+        {
+            mnTextDrawMessageAsTilesStub(
+                definition->effects[i].kind + (Sint32)MsgEquipEffectName, window, 0, row * 8);
+            mnItemMenuDrawStat(amount, 3, window, ITEM_DETAILS_VALUE_X, row * 8);
+            row++;
+            continue;
+        }
+#endif
         switch (definition->effects[i].kind)
         {
             case EQUIP_EFFECT_NONE: break;

@@ -22,8 +22,8 @@ each field Reloaded changed set to Reloaded's value and every other field left a
 it. The enemies are Book 1's own rows, which stand at The Lost Age's numbers: each of The Broken
 Seal's rows is found among them by its contents.
 
-So far: the classes, the characters, the items, the abilities, the enemies and the element
-presets. Needs `make gs-en` first, for the build's own tables.
+So far: the classes, the characters, the shops, the items, the abilities, the Djinn, the enemies
+and the element presets. Needs `make gs-en` first, for the build's own tables.
 """
 import hashlib
 import re
@@ -38,6 +38,7 @@ CLEAN_SHA1 = "5c4695205413df7db52b9a184815a07783999971"
 # Where The Broken Seal keeps each table, and its records' size there (out/tbs-en/tbs-en.elf).
 CLASSES = (0x084b1c, 203, 84)       # ClassDefinitionTable
 CHARACTERS = (0x0844ec, 8, 180)     # CharacterDefinitionTable
+SHOPS = (0x0b41ac, 35, 66)          # ShopStockTable
 
 
 def records(rom, where):
@@ -65,12 +66,14 @@ def same_row(row):
 TABLES = [
     ("ReloadedBook1ClassWords", CLASSES, class_row, "Book1ClassDefinitionTable"),
     ("ReloadedBook1CharacterWords", CHARACTERS, same_row, "Book1CharacterDefinitionTable"),
+    ("ReloadedBook1ShopWords", SHOPS, same_row, "Book1ShopStockTable"),
 ]
 
 ITEMS = (0x07b6a8, 324, 44)         # ItemDefinitionTable
 ABILITIES = (0x07ee58, 519, 16)     # AbilityDefinitions
 ENEMIES = (0x080ec8, 165, 84)       # EnemyDefinitions
 PRESETS = (0x088e38, 44, 24)        # EnemyElementPresetTable
+DJINN = (0x08926c, 80, 12)          # DjinnDefinitionTable: four elements of twenty
 
 
 def ability_row(row):
@@ -135,7 +138,7 @@ def enemies(build, symbols, clean, hack):
 
 
 def emit(out, name, data, note):
-    assert len(data) % 4 == 0
+    data += b"\0" * (-len(data) % 4)
     words = struct.unpack("<%dI" % (len(data) // 4), data)
     out.append("// " + note)
     out.append("const Uint32 %s[%d] = {" % (name, len(words)))
@@ -200,6 +203,10 @@ def main():
     emit(out, "ReloadedBook1PresetWords", table,
          "The Lost Age's 48 element presets with Reloaded's changes to %d of the 44 both games have."
          % changed)
+    table, changed = overlaid(build, symbols, "DjinnDefinitionTable", 80, DJINN, same_row,
+                              clean, hack)
+    emit(out, "ReloadedBook1DjinnWords", table,
+         "The Lost Age's 80 Djinn rows with Reloaded's changes to %d." % changed)
     table, changed, unplaced = enemies(build, symbols, clean, hack)
     emit(out, "ReloadedBook1EnemyWords", table,
          "Book 1's 382 enemy rows with Reloaded's changes to %d; its changed rows %s have no row here."

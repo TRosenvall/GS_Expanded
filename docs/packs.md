@@ -166,16 +166,34 @@ Done for Book 1 (playtest 132):
   effects Reloaded gave new meanings (`btReloadedEffect`), durations of two-stage boosts and the
   curse, Luff's seal, Ember, the haunting's backlash.
 
-Not done, in the order planned: a deluded unit never unleashing and missing more; healing's
-element bonus halved; the early end of stat changes and statuses; summons held back on a battle's
-first two turns (needs a turn counter); revival and stat items from the menu; the item screen's
-lines for two effects; the status screen's Resistance; Djinn, shops, formations, the abilities'
-battle animations, two rare-item entries and nine World Map cells; the 226 messages and eleven
-icons; cosmetic changes (menu layout, Djinn sheets in two animations, one battle sprite). Then
-all of The Lost Age half, which has not been read. One byte Reloaded sets in ten enemy rows
-(offset 30, spare in the clean ROM) has no place in The Lost Age's row and no reader was found.
-Two packs, this and the one planned from Fallen Star and Risen Star, are to name each other in
-`conflicts`.
+Added in playtest 133: the smaller rules (a deluded unit never unleashing and missing 180 times
+in 256, healing's halved element bonus, the early end of stat changes and statuses, the stronger
+summons held back on a battle's first two turns in `btRun`, revival and exact stat items from the
+menu, the item screen's amounts for two effects, the status screen's Resistance); the Djinn and
+shop tables and the two changed formations; and 218 of its 226 reworded messages
+(`tools/gs-packs/reloaded_text.py` writes them at the end of the text files and
+`mnMessageFind` reads them in place of the build's own).
+
+Not done for Book 1: the eight reworded lines of dialogue; eleven icons; the battle animations it
+gave 33 abilities (`AbilityBattleEffects`, numbered differently in the two games); two rare-item
+entries; nine World Map cells whose encounter region it changed; cosmetic changes (menu layout,
+Djinn sheets in two animations, one battle sprite's palette); one byte it sets in ten enemy rows
+(offset 30, spare in the clean ROM, no reader found). Nothing has been compared with the hack
+itself running.
+
+**The Lost Age half** was read out on 4 December (`tla-code.md`, `tla-data.md`,
+`tla-text-changes.tsv` and the `tla-*.txt` lists in `docs/reloaded/`) and is not started. Most of
+its rules are the Golden Sun half's, so they become "the pack is on" in place of
+`GS_BOOK1_RELOADED`; `tla-code.md`'s summary lists the differences (the guard, the summons' table
+and seven-step hold-back, effect 40, Bind's bias, no exact stat items, four more effects, Aroma
+and Ether, the classes worked out a new way, the new game's coins and Psynergy, Poseidon and
+Dullahan) and three faults in the hack itself that should not be copied (a counter kept in the
+sound work area, a new game's message speed, effect 75's broken jump). Its tables need no
+turning, being The Lost Age's own. Two packs, this and the one planned from Fallen Star and Risen
+Star, are to name each other in `conflicts`.
+
+A table added to `reloaded.py` needs a placeholder in `reloaded_tables.inc` first (an empty array
+of its name), since the tool reads the build and the build needs the table.
 
 The first five packs' notes are the messages `MsgGsPackNotes` and on; this pack's is
 `MsgGsPackNotesReloaded`, at the end of the text files, and `clear.c` picks it by the pack's

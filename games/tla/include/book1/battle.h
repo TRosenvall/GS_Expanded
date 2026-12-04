@@ -27,7 +27,16 @@ extern const ENCOUNTER_ZONE   Book1EncounterZones[];
 
 // A formation's row for the file's book.
 #define BOOK_FORMATION(id)                                                                         \
-    (MainRoutineStateWork.book == BOOK_1 ? &Book1Formations[id] : &Formations[id])
+    (MainRoutineStateWork.book != BOOK_1                                                           \
+         ? &Formations[id]                                                                         \
+         : !(MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)                                     \
+               ? &Book1Formations[id]                                                              \
+               : (id) == 126 ? (FORMATION *)&ReloadedBook1Formation126                             \
+                             : (id) == 280 ? (FORMATION *)&ReloadedBook1Formation280               \
+                                           : &Book1Formations[id])
+// The two formations Golden Sun Reloaded changes (tables.c).
+extern const FORMATION ReloadedBook1Formation126;
+extern const FORMATION ReloadedBook1Formation280;
 // An encounter zone's row for the file's book.
 #define BOOK_ENCOUNTER_ZONE(zone)                                                                  \
     (MainRoutineStateWork.book == BOOK_1 ? Book1EncounterZones + (zone) : EncounterZones + (zone))

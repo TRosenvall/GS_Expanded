@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 133 (2026-12-04)
+
+- Added to the unfinished Reloaded pack, for Book 1: its names and descriptions for classes,
+  Psynergy, items and enemies; its Djinn and shop stock; and its smaller battle rules (delusion,
+  healing, how soon stat changes and statuses wear off, stronger summons held back on a battle's
+  first two turns, revival and stat items from the menu). Book 2 still has none of it.
+
 ## Playtest 132 (2026-12-04)
 
 - Added to the unfinished Reloaded pack, for Book 1: its items, Psynergy and other abilities,

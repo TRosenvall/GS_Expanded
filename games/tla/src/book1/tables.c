@@ -57,6 +57,19 @@ const ENEMY_DEFINITION Book1EnemyDefinitions[BOOK1_ENEMY_COUNT] = {
 #undef Formations
 #undef BattleFormationExcludedEnemies
 
+// The two formations Golden Sun Reloaded changes: one Skeleton becomes one or two Bone Fighters,
+// and one Magicore two (read from its Formations, rows 126 and 280).
+const FORMATION ReloadedBook1Formation126 = {
+    .memberIds = {ENEMY_ROW(ENEMY_BONE_FIGHTER)},
+    .minCounts = {1},
+    .maxCounts = {2},
+};
+const FORMATION ReloadedBook1Formation280 = {
+    .memberIds = {ENEMY_ROW(ENEMY_MAGICORE)},
+    .minCounts = {2},
+    .maxCounts = {2},
+};
+
 #define EncounterZones Book1EncounterZones
 #include "../../../book1/tbs/src/field/encounter_zones.c"
 #undef EncounterZones

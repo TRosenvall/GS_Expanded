@@ -302,6 +302,15 @@ Sint32 btRun(Sint32 formationId)
             btPartySwapInReserves();
         btTurnStartNoOperation();
         btSummonUpdateAvailability();
+#if GS_EXPANDED
+        // Reloaded holds the stronger summons back as a battle opens: only the first eight (one
+        // and two Djinn) on its first turn and the first twelve on its second. Read from its
+        // gmDjinnGetRecoveryTable and the turn counter it added (docs/reloaded/
+        // tbs-battle-rules.md, section 6); here the mask is cut as each turn works it out.
+        if (GS_BOOK1_RELOADED && turn <= 2)
+            gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask &=
+                ~0xffffu | (turn == 1 ? 0x00ffu : 0x0fffu);
+#endif
         if ((Uint16)gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask != 0)
             battle->partyStatus = PARTY_STATUS_SUMMONS;
         else
