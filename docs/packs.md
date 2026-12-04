@@ -132,7 +132,7 @@ message `MsgGsMenuPackNotes` is left in the text files unused.
 
 ## The Reloaded pack
 
-Golden Sun Reloaded is Caledor's rebalance of both games, included with his permission; its notes
+Golden Sun Reloaded is Caledor's rebalance of both games, included with their permission; its notes
 in Extras say so. The hack's ROMs are not in the repository. What is:
 
 - `tools/gs-packs/reloaded.py CLEAN.gba RELOADED.gba [--check]` reads the hack's tables out of the

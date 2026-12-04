@@ -647,7 +647,7 @@ created by Caledor. That can be in the extras. I would make the extras menu scro
 each pack individually there."
 
 Done (playtest 129): Extras scrolls and has a row for each pack, which shows that pack's notes.
-The Reloaded pack's notes are to say it is Caledor's work, included with his permission.
+The Reloaded pack's notes are to say it is Caledor's work, included with their permission.
 
 Claude's, not decided: Reloaded first, its Golden Sun half before its Lost Age half. Counted from
 the two ROMs (record sizes partly guessed, so the counts are rough): in Golden Sun it changes 133

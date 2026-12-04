@@ -1280,7 +1280,7 @@ static const GS_PACK GsPacks[] = {
     // Small conveniences the original games do not have (GS_PACK_QUALITY_OF_LIFE). So far: Book 1's
     // Vault is entered by its north gate when walked onto from the north (world_map.c).
     { PackQolName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
-    // Golden Sun Reloaded, Caledor's rebalance of both games, included with his permission
+    // Golden Sun Reloaded, Caledor's rebalance of both games, included with their permission
     // (GS_PACK_RELOADED; tools/gs-packs/reloaded.py). It changes what a file is from its first
     // battle, so it is chosen as the file starts and neither added nor removed afterwards.
     { PackReloadedName, 0, 0, 0 },

@@ -6,9 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 131 (2026-12-04)
+
+- Changed: the Reloaded pack's notes say "their permission".
+
 ## Playtest 130 (2026-12-04)
 
-- Added, unfinished: a Reloaded pack, from Golden Sun Reloaded, Caledor's work, included with his
+- Added, unfinished: a Reloaded pack, from Golden Sun Reloaded, Caledor's work, included with their
   permission. It is chosen as a file starts and stays for that file. So far it gives Book 1
   Reloaded's classes, its characters' growth and starting kit, level-ups that give the same gains
   every time, and elemental power and resistance up to 255. Its items, Psynergy, enemies, battle
