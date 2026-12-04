@@ -241,6 +241,50 @@ The first five packs' notes are the messages `MsgGsPackNotes` and on; this pack'
 `MsgGsPackNotesReloaded`, at the end of the text files, and `clear.c` picks it by the pack's
 number. A seventh pack needs the same.
 
+## The Fallen & Risen Star pack
+
+Golden Sun: Fallen Star (for Book 1) and Risen Star (for Book 2) are VanishMantle's hacks,
+included with their permission as one pack, `GS_PACK_STAR`; its notes in Extras say so. It and
+Reloaded name each other in `conflicts`. What the two hacks change was read out on 4 December and
+is in [docs/star/](star/): `fallen-code.md`, `fallen-data.md`, `risen-code.md`, `risen-data.md`,
+the two text lists and Risen Star's table lists.
+
+**They are tables and text.** Neither hack changes a scene (every scene unpacks to the game's
+own; the hacks' editor only packed them again), an icon or a map. Fallen Star changes no code but
+five stray bytes; Risen Star changes six small things.
+
+How it is built:
+
+- `tools/gs-packs/reloaded.py --pack star CLEAN.gba FALLEN_STAR.gba RISEN_STAR.gba` writes
+  `star_tables.inc`, `star2_tables.inc` and `star_icons.inc`, the twins of Reloaded's files, with
+  every name Star in place of Reloaded. The engine reads either pack's table of a name through
+  `GS_PACK12(name)` under `GS_REBALANCED` (definitions.h), so a table both packs have needs
+  nothing more.
+- For Book 1 the tool also writes what only Fallen Star changes: its four new enemies, given
+  spare rows of The Lost Age's enemy table (`SPARE_ENEMY_ROWS`; `docs/star/fallen-enemy-rows.tsv`
+  lists every row); Book 1's formations (the clean table, turned, must be Book 1's own); and The
+  Lost Age's battle sprites, battle animations, experience table and summons with Fallen Star's
+  changes, the sprite and animation numbers turned to The Lost Age's by the rows both games hold.
+- `tools/gs-packs/reloaded_text.py` writes both packs' text: Fallen Star's 299 names and
+  descriptions and Risen Star's 634 messages.
+- Risen Star's rules, under `GS_BOOK2_STAR`: HP and PP up to 9999; the curse lasting four turns;
+  the four of Book 2 taking class series twenty on and two more class items (`gmClassDetermine`);
+  Jenna knowing Move and Piers not knowing Douse (`gmReloadedBook2Begin`, clear.c); the battles'
+  random numbers started from the play time as a file loads. Both packs give battle effect kind
+  48 a handler (`battle_effect_dispatch.c`).
+
+Left out: the banners both hacks put in place of the saving messages; Fallen Star's rare-item
+stock numbers for 23 items (The Lost Age counts rare items its own way); its five stray bytes in
+the Djinn trade preview. Risen Star starts all eight at level 50 with an experience table that
+holds 1 at nearly every level, and turns two dungeons' random battles into boss fights by their
+formations and encounter rules: both are its design and are carried as they are. Nothing has been
+compared with the hacks running.
+
+**The game's bank of code is nearly full.** `game.o` (0x080ad000 to 0x080c8000) had 24 bytes free
+when this pack went in; the expanded build now keeps The Lost Age's experience table with its own
+tables (`experience_table.c`, `GS_MOVED_TABLES`), which left about 3 KB. A function called from
+one overlay only can live in that overlay (`gmReloadedBook2Begin` does).
+
 ## Adding a pack: the steps
 
 1. Add `GS_PACK_<NAME>` with the next free bit in

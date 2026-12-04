@@ -653,6 +653,9 @@ extern Uint8 MsgItemDescription[], MsgGsPlaytestRing[], MsgGsPlaytestRingHelp[];
 extern Uint8 MsgAbilityDescription[], MsgEnemyName[], MsgB1DebugAreaName[], MsgEquipEffectName[];
 extern Uint8 MsgReloadedBook1Text[], MsgReloadedBook2Text[];
 #include "../book1/reloaded_text.inc"
+// And the Fallen & Risen Star pack's.
+extern Uint8 MsgStarBook1Text[], MsgStarBook2Text[];
+#include "../book1/star_text.inc"
 
 // Single messages the two games number alike and The Lost Age reworded, which a Book 1 file reads
 // as The Broken Seal wrote them: the Kusanagi and the Black Orb (its Masamune and Black Crystal;
@@ -698,22 +701,25 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
     if (MainRoutineStateWork.book == BOOK_1 && msg >= (Sint32)MsgDebugAreaName
         && msg < (Sint32)MsgDebugAreaName + BOOK1_AREA_NAME_COUNT)
         msg += (Sint32)MsgB1DebugAreaName - (Sint32)MsgDebugAreaName;
-    // A Book 2 file with the Reloaded pack on reads the messages it reworded in its words.
-    if (MainRoutineStateWork.book != BOOK_1 && (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED))
+    // A Book 2 file with a rebalance pack on reads the messages the pack reworded in its words.
+    if (MainRoutineStateWork.book != BOOK_1 && GS_REBALANCED)
     {
-        Sint32 low  = 0;
-        Sint32 high = ARRAY_COUNT(ReloadedBook2Messages) - 1;
+        const Uint16 (*list)[2] = GS_STAR ? StarBook2Messages : ReloadedBook2Messages;
+        Sint32 low              = 0;
+        Sint32 high             = (GS_STAR ? ARRAY_COUNT(StarBook2Messages)
+                                           : ARRAY_COUNT(ReloadedBook2Messages))
+                    - 1;
 
         while (low <= high)
         {
             Sint32 middle = (low + high) >> 1;
 
-            if (ReloadedBook2Messages[middle][0] == msg)
+            if (list[middle][0] == msg)
             {
-                msg = (Sint32)MsgReloadedBook2Text + ReloadedBook2Messages[middle][1];
+                msg = (Sint32)(GS_STAR ? MsgStarBook2Text : MsgReloadedBook2Text) + list[middle][1];
                 break;
             }
-            if (ReloadedBook2Messages[middle][0] < msg)
+            if (list[middle][0] < msg)
                 low = middle + 1;
             else
                 high = middle - 1;
@@ -723,18 +729,25 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
     {
         Uint32 i;
 
-        // With the Reloaded pack on, the names and descriptions it reworded are read in its words.
+        // With a rebalance pack on, the names and descriptions it reworded are read in its words.
+#define PACK_BOOK1_WORDS(list, first)                                                              \
+    for (i = 0; i < ARRAY_COUNT(list); i++)                                                        \
+    {                                                                                              \
+        if (msg == (Sint32)list[i].message)                                                        \
+        {                                                                                          \
+            msg = (Sint32)first + list[i].text;                                                    \
+            goto found;                                                                            \
+        }                                                                                          \
+    }
         if (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
         {
-            for (i = 0; i < ARRAY_COUNT(ReloadedBook1Messages); i++)
-            {
-                if (msg == (Sint32)ReloadedBook1Messages[i].message)
-                {
-                    msg = (Sint32)MsgReloadedBook1Text + ReloadedBook1Messages[i].text;
-                    goto found;
-                }
-            }
+            PACK_BOOK1_WORDS(ReloadedBook1Messages, MsgReloadedBook1Text)
         }
+        else if (MainRoutineStateWork.packs[0] & GS_PACK_STAR)
+        {
+            PACK_BOOK1_WORDS(StarBook1Messages, MsgStarBook1Text)
+        }
+#undef PACK_BOOK1_WORDS
 
         for (i = 0; i < ARRAY_COUNT(Book1RewordedMessages); i++)
         {

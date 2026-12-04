@@ -26,10 +26,19 @@
 #include "../../../book1/tbs/src/game/class_table.c"
 #undef ClassDefinitionTable
 
+// The Lost Age's experience table, moved here from the game's full bank (experience_table.c).
+#define GS_MOVED_TABLES
+#include "../game/experience_table.c"
+#undef GS_MOVED_TABLES
+
 // The Reloaded pack's tables (book1/classes.h).
 #include "reloaded_tables.inc"
 #include "reloaded2_tables.inc"
 #include "reloaded_icons.inc"
+// The Fallen & Risen Star pack's (tools/gs-packs/reloaded.py --pack star).
+#include "star_tables.inc"
+#include "star2_tables.inc"
+#include "star_icons.inc"
 
 // The enemies: The Lost Age changed many of the rows both games have. The rows are placed by each
 // enemy's name (tools/gs-book1/gen_battle.py), so they sit at The Lost Age's numbers.

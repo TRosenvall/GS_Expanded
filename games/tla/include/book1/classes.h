@@ -30,8 +30,7 @@ extern const CLASS_DEFINITION Book1ClassDefinitionTable[];
 extern const Uint32 ReloadedBook1ClassWords[];
 extern const Uint32 ReloadedBook1CharacterWords[];
 #define BOOK1_CLASS_TABLE                                                                          \
-    ((MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)                                            \
-         ? (const CLASS_DEFINITION *)ReloadedBook1ClassWords                                       \
+    (GS_REBALANCED ? (const CLASS_DEFINITION *)GS_PACK12(Book1ClassWords)                          \
          : Book1ClassDefinitionTable)
 
 #endif // ALCHEMY_BOOK1_CLASSES_H

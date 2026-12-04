@@ -1443,6 +1443,13 @@ typedef struct MAIN_ROUTINE_STATE
 // for Book 1 and Risen Star for Book 2).
 #    define GS_STAR       (MainRoutineStateWork.packs[0] & GS_PACK_STAR)
 #    define GS_BOOK1_STAR (MainRoutineStateWork.book == BOOK_1 && GS_STAR)
+// Either rebalance pack is on (a file has at most one), and its table of a name: the packs keep
+// the same tables under their own names (ReloadedBook1ItemWords, StarBook1ItemWords).
+#    define GS_REBALANCED                                                                          \
+        (MainRoutineStateWork.packs[0] & (GS_PACK_RELOADED | GS_PACK_STAR))
+#    define GS_BOOK1_REBALANCED (MainRoutineStateWork.book == BOOK_1 && GS_REBALANCED)
+#    define GS_BOOK2_REBALANCED (MainRoutineStateWork.book != BOOK_1 && GS_REBALANCED)
+#    define GS_PACK12(name)     (GS_STAR ? Star##name : Reloaded##name)
 #    define GS_BOOK2_STAR (MainRoutineStateWork.book != BOOK_1 && GS_STAR)
 // The Reloaded pack is on in this file: its rules apply. Most are the same in both books
 // (docs/reloaded/tla-code.md); what differs is tested by the book.
@@ -1989,8 +1996,50 @@ extern const unsigned short ReloadedBook1ItemIcons[];
 extern const unsigned short ReloadedBook1PsynergyIcons[];
 extern const unsigned short ReloadedBook2ItemIcons[];
 extern const unsigned short ReloadedBook2PsynergyIcons[];
-// A table a Book 2 file reads: Reloaded's with its pack on, else the game's own.
-#define GS_TABLE2(type, reloaded, own) (GS_BOOK2_RELOADED ? (type)(reloaded) : (own))
+// The Fallen & Risen Star pack's tables, the twins of Reloaded's (tools/gs-packs/reloaded.py
+// --pack star; star_tables.inc, star2_tables.inc, star_icons.inc).
+extern const Uint32 StarBook1ItemWords[];
+extern const Uint32 StarBook1AbilityWords[];
+extern const Uint32 StarBook1PresetWords[];
+extern const Uint32 StarBook1EnemyWords[];
+extern const Uint32 StarBook1DjinnWords[];
+extern const Uint32 StarBook1ShopWords[];
+extern const Uint32 StarBook2ItemDefinitionTable[];
+extern const Uint32 StarBook2AbilityDefinitions[];
+extern const Uint32 StarBook2EnemyDefinitions[];
+extern const Uint32 StarBook2ClassDefinitionTable[];
+extern const Uint32 StarBook2CharacterDefinitionTable[];
+extern const Uint32 StarBook2DjinnDefinitionTable[];
+extern const Uint32 StarBook2EnemyElementPresetTable[];
+extern const Uint32 StarBook2ShopStockTable[];
+extern const Uint32 StarBook2Formations[];
+extern const Uint32 StarBook2CharacterLevelExpTable[];
+extern const Uint32 StarBook2SummonDefinitionTable[];
+extern const Uint32 StarBook2SceneItems[];
+extern const Uint32 StarBook2ForgeRecipes[];
+extern const Uint32 StarBook2SceneEncounterRules[];
+extern const Uint32 StarBook2WorldMapEncounterRules[];
+extern const Uint32 StarBook2ItemRareItemCounters[];
+extern const Uint32 StarBook2BattleUnitWeaponKinds[];
+extern const Uint32 StarBook2AbilityBattleEffects[];
+extern const Uint32 StarBook2BattleSprites[];
+extern const unsigned char StarIconData[];
+extern const unsigned short StarBook1ItemIcons[];
+extern const unsigned short StarBook1PsynergyIcons[];
+extern const unsigned short StarBook2ItemIcons[];
+extern const unsigned short StarBook2PsynergyIcons[];
+extern const Uint32 StarBook1ClassWords[];
+// What only the Star pack changes in Book 1: Book 1's formations, and The Lost Age's battle
+// sprites, battle animations, experience and summons with Fallen Star's changes.
+extern const Uint32 StarBook1FormationWords[];
+extern const Uint32 StarBook1BattleSpriteWords[];
+extern const Uint32 StarBook1BattleEffectWords[];
+extern const Uint32 StarBook1ExperienceWords[];
+extern const Uint32 StarBook1SummonWords[];
+extern const Uint32 StarBook1CharacterWords[];
+// A table a Book 2 file reads: a rebalance pack's with the pack on, else the game's own. `name`
+// is the table's name without the pack's (Book2SceneItems for ReloadedBook2SceneItems).
+#define GS_TABLE2(type, name, own) (GS_BOOK2_REBALANCED ? (type)GS_PACK12(name) : (own))
 #else
 #define GS_TABLE2(type, reloaded, own) (own)
 #endif

@@ -1,0 +1,1421 @@
+## DjinnDefinitionTable (0xc6bb0, 12-byte rows, 20 per element, 80 rows)
+
+## EnemyElementPresetTable (0xc6684, 24-byte rows, 48 rows)
+
+## ElementPowerResistCurve .. DjinnDefinitionTable (0xc6b04-0xc6bb0)
+identical
+
+## ShopStockTable (0x10c3f4, 32 rows x 33 s16: 24 items + 8 artifacts + type)
+- shop row 2 (type 2):
+    clean: items 89:Cotton Shirt, 90:Travel Vest, 103:One-Piece Dress, 118:Wooden Shield, 127:Padded Gloves, 156:Leather Cap | artifacts 
+    hack:  items 89:Cotton Shirt, 90:Travel Vest, 103:One-Piece Dress, 118:Wooden Shield, 127:Padded Gloves, 156:Leather Cap | artifacts 447:All Stone (clean name: ?), 446:White Stone (clean name: ?)
+    slots changed: [24] 0->447, [25] 0->446
+- shop row 3 (type 0):
+    clean: items 180:Herb, 187:Psy Shard (clean name: Antidote) | artifacts 
+    hack:  items 180:Herb, 187:Psy Shard (clean name: Antidote), 236:Sacred Water (clean name: Sacred Feather), 188:Water of Life (clean name: Elixir) | artifacts 
+    slots changed: [2] 0->236, [3] 0->188
+- shop row 6 (type 0):
+    clean: items 180:Herb, 187:Psy Shard (clean name: Antidote) | artifacts 
+    hack:  items 180:Herb, 187:Psy Shard (clean name: Antidote), 236:Sacred Water (clean name: Sacred Feather), 188:Water of Life (clean name: Elixir) | artifacts 
+    slots changed: [2] 0->236, [3] 0->188
+- shop row 31 (type 3):
+    clean: items 180:Herb, 181:Nut, 182:Vial, 190:Mist Potion, 187:Psy Shard (clean name: Antidote), 188:Water of Life (clean name: Elixir), 236:Sacred Water (clean name: Sacred Feather) | artifacts 111:Mysterious Robe, 183:Potion, 186:Psy Crystal, 189:Water of Aleph (clean name: Water of Life)
+    hack:  items 429:Tear Stone, 430:Star Dust, 431:Sylph Feather, 432:Dragon Skin, 433:Salamander Tail, 434:Golem Core, 435:Mythril Silver, 436:Dark Matter, 437:Orihalcon, 191:Power Bread, 192:Cookie, 193:Apple, 194:Hard Nut, 195:Mint | artifacts 111:Mysterious Robe, 183:Potion, 186:Psy Crystal, 189:Water of Aleph (clean name: Water of Life)
+    slots changed: [0] 180->429, [1] 181->430, [2] 182->431, [3] 190->432, [4] 187->433, [5] 188->434, [6] 236->435, [7] 0->436, [8] 0->437, [9] 0->191, [10] 0->192, [11] 0->193, [12] 0->194, [13] 0->195
+
+## ForgeRecipes (0x10cc34, 36-byte rows: item, condition, results[8], weights[8])
+
+## Formations (0x12ce7c, 24-byte rows, 660 rows)
+rows changed: 50; rows with member ids changed 49, with min/max counts changed 36, with layout/reserved changed 14
+
+## CharacterLevelExpTable (0xb12c8, 8 x 99 u32)
+- [1] char 0 level 2->3: 24->1
+- [2] char 0 level 3->4: 67->1
+- [3] char 0 level 4->5: 144->1
+- [4] char 0 level 5->6: 283->1
+- [5] char 0 level 6->7: 519->1
+- [6] char 0 level 7->8: 873->1
+- [7] char 0 level 8->9: 1369->1
+- [8] char 0 level 9->10: 2039->1
+- [9] char 0 level 10->11: 2910->1
+- [10] char 0 level 11->12: 3999->1
+- [11] char 0 level 12->13: 5306->1
+- [12] char 0 level 13->14: 6861->1
+- [13] char 0 level 14->15: 8696->1
+- [14] char 0 level 15->16: 10843->1
+- [15] char 0 level 16->17: 13334->1
+- [16] char 0 level 17->18: 16224->1
+- [17] char 0 level 18->19: 19548->1
+- [18] char 0 level 19->20: 23371->1
+- [19] char 0 level 20->21: 27767->1
+- [20] char 0 level 21->22: 32778->1
+- [21] char 0 level 22->23: 38491->1
+- [22] char 0 level 23->24: 45004->1
+- [23] char 0 level 24->25: 52429->1
+- [24] char 0 level 25->26: 60893->1
+- [25] char 0 level 26->27: 70457->1
+- [26] char 0 level 27->28: 81264->1
+- [27] char 0 level 28->29: 93476->1
+- [28] char 0 level 29->30: 107276->1
+- [29] char 0 level 30->31: 122732->1
+- [30] char 0 level 31->32: 140043->1
+- [31] char 0 level 32->33: 159431->1
+- [32] char 0 level 33->34: 181146->1
+- [33] char 0 level 34->35: 205467->1
+- [34] char 0 level 35->36: 232463->1
+- [35] char 0 level 36->37: 262429->1
+- [36] char 0 level 37->38: 295691->1
+- [37] char 0 level 38->39: 332612->1
+- [38] char 0 level 39->40: 373594->1
+- [39] char 0 level 40->41: 418674->1
+- [40] char 0 level 41->42: 468262->1
+- [41] char 0 level 42->43: 522809->1
+- [42] char 0 level 43->44: 582811->1
+- [43] char 0 level 44->45: 648813->1
+- [44] char 0 level 45->46: 720095->1
+- [45] char 0 level 46->47: 797080->1
+- [46] char 0 level 47->48: 880224->1
+- [47] char 0 level 48->49: 970020->1
+- [48] char 0 level 49->50: 1067000->1
+- [49] char 0 level 50->51: 1171738->1
+- [50] char 0 level 51->52: 1281713->120001
+- [51] char 0 level 52->53: 1397187->1
+- [52] char 0 level 53->54: 1518435->1
+- [53] char 0 level 54->55: 1645745->1
+- [54] char 0 level 55->56: 1775601->1
+- [55] char 0 level 56->57: 1908054->0
+- [56] char 0 level 57->58: 2043156->1
+- [57] char 0 level 58->59: 2180960->1
+- [58] char 0 level 59->60: 2321520->1
+- [59] char 0 level 60->61: 2464891->1
+- [60] char 0 level 61->62: 2608262->1
+- [61] char 0 level 62->63: 2751633->1
+- [62] char 0 level 63->64: 2895004->1
+- [63] char 0 level 64->65: 3038375->1
+- [64] char 0 level 65->66: 3181746->1
+- [65] char 0 level 66->67: 3325117->1
+- [66] char 0 level 67->68: 3468488->1
+- [67] char 0 level 68->69: 3611859->1
+- [68] char 0 level 69->70: 3755230->1
+- [69] char 0 level 70->71: 3898601->1
+- [70] char 0 level 71->72: 4041972->1
+- [71] char 0 level 72->73: 4185343->1
+- [72] char 0 level 73->74: 4328714->1
+- [73] char 0 level 74->75: 4472085->1
+- [74] char 0 level 75->76: 4615456->1
+- [75] char 0 level 76->77: 4758827->1
+- [76] char 0 level 77->78: 4902198->1
+- [77] char 0 level 78->79: 5045569->1
+- [78] char 0 level 79->80: 5188940->1
+- [79] char 0 level 80->81: 5332311->1
+- [80] char 0 level 81->82: 5475682->1
+- [81] char 0 level 82->83: 5619053->1
+- [82] char 0 level 83->84: 5762424->1
+- [83] char 0 level 84->85: 5905795->1
+- [84] char 0 level 85->86: 6049166->1
+- [85] char 0 level 86->87: 6192537->1
+- [86] char 0 level 87->88: 6335908->1
+- [87] char 0 level 88->89: 6479279->1
+- [88] char 0 level 89->90: 6622650->1
+- [89] char 0 level 90->91: 6766021->1
+- [90] char 0 level 91->92: 6909392->1
+- [91] char 0 level 92->93: 7052763->1
+- [92] char 0 level 93->94: 7196134->1
+- [93] char 0 level 94->95: 7339505->1
+- [94] char 0 level 95->96: 7482876->1
+- [95] char 0 level 96->97: 7626247->1
+- [96] char 0 level 97->98: 7769618->1
+- [97] char 0 level 98->99: 7912989->1
+- [98] char 0 level 99->100: 8056360->1
+- [100] char 1 level 2->3: 30->1
+- [101] char 1 level 3->4: 84->1
+- [102] char 1 level 4->5: 176->1
+- [103] char 1 level 5->6: 332->1
+- [104] char 1 level 6->7: 582->1
+- [105] char 1 level 7->8: 957->1
+- [106] char 1 level 8->9: 1482->1
+- [107] char 1 level 9->10: 2191->1
+- [108] char 1 level 10->11: 3113->1
+- [109] char 1 level 11->12: 4265->1
+- [110] char 1 level 12->13: 5647->1
+- [111] char 1 level 13->14: 7292->1
+- [112] char 1 level 14->15: 9233->1
+- [113] char 1 level 15->16: 11504->1
+- [114] char 1 level 16->17: 14138->1
+- [115] char 1 level 17->18: 17193->1
+- [116] char 1 level 18->19: 20706->1
+- [117] char 1 level 19->20: 24746->1
+- [118] char 1 level 20->21: 29271->1
+- [119] char 1 level 21->22: 34339->1
+- [120] char 1 level 22->23: 40015->1
+- [121] char 1 level 23->24: 46372->1
+- [122] char 1 level 24->25: 53492->1
+- [123] char 1 level 25->26: 61894->1
+- [124] char 1 level 26->27: 71808->1
+- [125] char 1 level 27->28: 83308->1
+- [126] char 1 level 28->29: 96418->1
+- [127] char 1 level 29->30: 111232->1
+- [128] char 1 level 30->31: 127824->1
+- [129] char 1 level 31->32: 146407->1
+- [130] char 1 level 32->33: 167220->1
+- [131] char 1 level 33->34: 190531->1
+- [132] char 1 level 34->35: 216639->1
+- [133] char 1 level 35->36: 245619->1
+- [134] char 1 level 36->37: 277787->1
+- [135] char 1 level 37->38: 313493->1
+- [136] char 1 level 38->39: 353127->1
+- [137] char 1 level 39->40: 397121->1
+- [138] char 1 level 40->41: 445514->1
+- [139] char 1 level 41->42: 498746->1
+- [140] char 1 level 42->43: 557301->1
+- [141] char 1 level 43->44: 621711->1
+- [142] char 1 level 44->45: 692562->1
+- [143] char 1 level 45->46: 769081->1
+- [144] char 1 level 46->47: 851722->1
+- [145] char 1 level 47->48: 940974->1
+- [146] char 1 level 48->49: 1035581->1
+- [147] char 1 level 49->50: 1135864->1
+- [148] char 1 level 50->51: 1242164->1
+- [149] char 1 level 51->52: 1353779->120001
+- [150] char 1 level 52->53: 1470975->1
+- [151] char 1 level 53->54: 1594031->1
+- [152] char 1 level 54->55: 1723240->1
+- [153] char 1 level 55->56: 1855033->1
+- [154] char 1 level 56->57: 1989462->1
+- [155] char 1 level 57->58: 2126580->1
+- [156] char 1 level 58->59: 2266440->1
+- [157] char 1 level 59->60: 2409097->1
+- [158] char 1 level 60->61: 2554607->1
+- [159] char 1 level 61->62: 2700117->1
+- [160] char 1 level 62->63: 2845627->1
+- [161] char 1 level 63->64: 2991137->1
+- [162] char 1 level 64->65: 3136647->1
+- [163] char 1 level 65->66: 3282157->1
+- [164] char 1 level 66->67: 3427667->1
+- [165] char 1 level 67->68: 3573177->1
+- [166] char 1 level 68->69: 3718687->1
+- [167] char 1 level 69->70: 3864197->1
+- [168] char 1 level 70->71: 4009707->1
+- [169] char 1 level 71->72: 4155217->1
+- [170] char 1 level 72->73: 4300727->1
+- [171] char 1 level 73->74: 4446237->1
+- [172] char 1 level 74->75: 4591747->1
+- [173] char 1 level 75->76: 4737257->1
+- [174] char 1 level 76->77: 4882767->1
+- [175] char 1 level 77->78: 5028277->1
+- [176] char 1 level 78->79: 5173787->1
+- [177] char 1 level 79->80: 5319297->1
+- [178] char 1 level 80->81: 5464807->1
+- [179] char 1 level 81->82: 5610317->1
+- [180] char 1 level 82->83: 5755827->1
+- [181] char 1 level 83->84: 5901337->1
+- [182] char 1 level 84->85: 6046847->1
+- [183] char 1 level 85->86: 6192357->1
+- [184] char 1 level 86->87: 6337867->1
+- [185] char 1 level 87->88: 6483377->1
+- [186] char 1 level 88->89: 6628887->1
+- [187] char 1 level 89->90: 6774397->1
+- [188] char 1 level 90->91: 6919907->1
+- [189] char 1 level 91->92: 7065417->1
+- [190] char 1 level 92->93: 7210927->1
+- [191] char 1 level 93->94: 7356437->1
+- [192] char 1 level 94->95: 7501947->1
+- [193] char 1 level 95->96: 7647457->1
+- [194] char 1 level 96->97: 7792967->1
+- [195] char 1 level 97->98: 7938477->1
+- [196] char 1 level 98->99: 8083987->1
+- [197] char 1 level 99->100: 8229497->1
+- [199] char 2 level 2->3: 32->1
+- [200] char 2 level 3->4: 90->1
+- [201] char 2 level 4->5: 194->1
+- [202] char 2 level 5->6: 350->1
+- [203] char 2 level 6->7: 568->1
+- [204] char 2 level 7->8: 895->1
+- [205] char 2 level 8->9: 1418->1
+- [206] char 2 level 9->10: 2150->1
+- [207] char 2 level 10->11: 3102->1
+- [208] char 2 level 11->12: 4292->1
+- [209] char 2 level 12->13: 5720->1
+- [210] char 2 level 13->14: 7419->1
+- [211] char 2 level 14->15: 9424->1
+- [212] char 2 level 15->16: 11770->1
+- [213] char 2 level 16->17: 14491->1
+- [214] char 2 level 17->18: 17647->1
+- [215] char 2 level 18->19: 21276->1
+- [216] char 2 level 19->20: 25449->1
+- [217] char 2 level 20->21: 30248->1
+- [218] char 2 level 21->22: 35719->1
+- [219] char 2 level 22->23: 41956->1
+- [220] char 2 level 23->24: 49066->1
+- [221] char 2 level 24->25: 57171->1
+- [222] char 2 level 25->26: 66411->1
+- [223] char 2 level 26->27: 76852->1
+- [224] char 2 level 27->28: 88650->1
+- [225] char 2 level 28->29: 101982->1
+- [226] char 2 level 29->30: 117047->1
+- [227] char 2 level 30->31: 133619->1
+- [228] char 2 level 31->32: 151848->1
+- [229] char 2 level 32->33: 171900->1
+- [230] char 2 level 33->34: 193957->1
+- [231] char 2 level 34->35: 218220->1
+- [232] char 2 level 35->36: 245152->1
+- [233] char 2 level 36->37: 275047->1
+- [234] char 2 level 37->38: 308230->1
+- [235] char 2 level 38->39: 345063->1
+- [236] char 2 level 39->40: 385948->1
+- [237] char 2 level 40->41: 430922->1
+- [238] char 2 level 41->42: 480393->1
+- [239] char 2 level 42->43: 534811->1
+- [240] char 2 level 43->44: 594671->1
+- [241] char 2 level 44->45: 660517->1
+- [242] char 2 level 45->46: 731631->1
+- [243] char 2 level 46->47: 808434->1
+- [244] char 2 level 47->48: 891381->1
+- [245] char 2 level 48->49: 980964->1
+- [246] char 2 level 49->50: 1077714->1
+- [247] char 2 level 50->51: 1182204->1
+- [248] char 2 level 51->52: 1294008->120001
+- [249] char 2 level 52->53: 1413638->1
+- [250] char 2 level 53->54: 1540446->1
+- [251] char 2 level 54->55: 1673594->1
+- [252] char 2 level 55->56: 1810736->1
+- [253] char 2 level 56->57: 1950621->1
+- [254] char 2 level 57->58: 2093304->1
+- [255] char 2 level 58->59: 2238841->1
+- [256] char 2 level 59->60: 2387289->1
+- [257] char 2 level 60->61: 2538706->1
+- [258] char 2 level 61->62: 2690123->1
+- [259] char 2 level 62->63: 2841540->1
+- [260] char 2 level 63->64: 2992957->1
+- [261] char 2 level 64->65: 3144374->1
+- [262] char 2 level 65->66: 3295791->1
+- [263] char 2 level 66->67: 3447208->1
+- [264] char 2 level 67->68: 3598625->1
+- [265] char 2 level 68->69: 3750042->1
+- [266] char 2 level 69->70: 3901459->1
+- [267] char 2 level 70->71: 4052876->1
+- [268] char 2 level 71->72: 4204293->1
+- [269] char 2 level 72->73: 4355710->1
+- [270] char 2 level 73->74: 4507127->1
+- [271] char 2 level 74->75: 4658544->1
+- [272] char 2 level 75->76: 4809961->1
+- [273] char 2 level 76->77: 4961378->1
+- [274] char 2 level 77->78: 5112795->1
+- [275] char 2 level 78->79: 5264212->1
+- [276] char 2 level 79->80: 5415629->1
+- [277] char 2 level 80->81: 5567046->1
+- [278] char 2 level 81->82: 5718463->1
+- [279] char 2 level 82->83: 5869880->1
+- [280] char 2 level 83->84: 6021297->1
+- [281] char 2 level 84->85: 6172714->1
+- [282] char 2 level 85->86: 6324131->1
+- [283] char 2 level 86->87: 6475548->1
+- [284] char 2 level 87->88: 6626965->1
+- [285] char 2 level 88->89: 6778382->1
+- [286] char 2 level 89->90: 6929799->1
+- [287] char 2 level 90->91: 7081216->1
+- [288] char 2 level 91->92: 7232633->1
+- [289] char 2 level 92->93: 7384050->1
+- [290] char 2 level 93->94: 7535467->1
+- [291] char 2 level 94->95: 7686884->1
+- [292] char 2 level 95->96: 7838301->1
+- [293] char 2 level 96->97: 7989718->1
+- [294] char 2 level 97->98: 8141135->1
+- [295] char 2 level 98->99: 8292552->1
+- [296] char 2 level 99->100: 8443969->1
+- [298] char 3 level 2->3: 31->1
+- [299] char 3 level 3->4: 87->1
+- [300] char 3 level 4->5: 188->1
+- [301] char 3 level 5->6: 350->1
+- [302] char 3 level 6->7: 609->1
+- [303] char 3 level 7->8: 997->1
+- [304] char 3 level 8->9: 1540->1
+- [305] char 3 level 9->10: 2273->1
+- [306] char 3 level 10->11: 3226->1
+- [307] char 3 level 11->12: 4341->1
+- [308] char 3 level 12->13: 5657->1
+- [309] char 3 level 13->14: 7197->1
+- [310] char 3 level 14->15: 8999->1
+- [311] char 3 level 15->16: 11107->1
+- [312] char 3 level 16->17: 13594->1
+- [313] char 3 level 17->18: 16529->1
+- [314] char 3 level 18->19: 19992->1
+- [315] char 3 level 19->20: 24078->1
+- [316] char 3 level 20->21: 28899->1
+- [317] char 3 level 21->22: 34395->1
+- [318] char 3 level 22->23: 40660->1
+- [319] char 3 level 23->24: 47802->1
+- [320] char 3 level 24->25: 55944->1
+- [321] char 3 level 25->26: 65226->1
+- [322] char 3 level 26->27: 75715->1
+- [323] char 3 level 27->28: 87568->1
+- [324] char 3 level 28->29: 100962->1
+- [325] char 3 level 29->30: 116097->1
+- [326] char 3 level 30->31: 133048->1
+- [327] char 3 level 31->32: 152033->1
+- [328] char 3 level 32->33: 173296->1
+- [329] char 3 level 33->34: 197111->1
+- [330] char 3 level 34->35: 223784->1
+- [331] char 3 level 35->36: 253391->1
+- [332] char 3 level 36->37: 286255->1
+- [333] char 3 level 37->38: 322077->1
+- [334] char 3 level 38->39: 361123->1
+- [335] char 3 level 39->40: 403683->1
+- [336] char 3 level 40->41: 450073->1
+- [337] char 3 level 41->42: 501102->1
+- [338] char 3 level 42->43: 557234->1
+- [339] char 3 level 43->44: 618979->1
+- [340] char 3 level 44->45: 686899->1
+- [341] char 3 level 45->46: 760253->1
+- [342] char 3 level 46->47: 839475->1
+- [343] char 3 level 47->48: 925035->1
+- [344] char 3 level 48->49: 1017440->1
+- [345] char 3 level 49->50: 1117237->1
+- [346] char 3 level 50->51: 1225018->1
+- [347] char 3 level 51->52: 1338188->120001
+- [348] char 3 level 52->53: 1457016->1
+- [349] char 3 level 53->54: 1581785->1
+- [350] char 3 level 54->55: 1712792->1
+- [351] char 3 level 55->56: 1846419->1
+- [352] char 3 level 56->57: 1982719->1
+- [353] char 3 level 57->58: 2121745->1
+- [354] char 3 level 58->59: 2263552->1
+- [355] char 3 level 59->60: 2408195->1
+- [356] char 3 level 60->61: 2555731->1
+- [357] char 3 level 61->62: 2703267->1
+- [358] char 3 level 62->63: 2850803->1
+- [359] char 3 level 63->64: 2998339->1
+- [360] char 3 level 64->65: 3145875->1
+- [361] char 3 level 65->66: 3293411->1
+- [362] char 3 level 66->67: 3440947->1
+- [363] char 3 level 67->68: 3588483->1
+- [364] char 3 level 68->69: 3736019->1
+- [365] char 3 level 69->70: 3883555->1
+- [366] char 3 level 70->71: 4031091->1
+- [367] char 3 level 71->72: 4178627->1
+- [368] char 3 level 72->73: 4326163->1
+- [369] char 3 level 73->74: 4473699->1
+- [370] char 3 level 74->75: 4621235->1
+- [371] char 3 level 75->76: 4768771->1
+- [372] char 3 level 76->77: 4916307->1
+- [373] char 3 level 77->78: 5063843->1
+- [374] char 3 level 78->79: 5211379->1
+- [375] char 3 level 79->80: 5358915->1
+- [376] char 3 level 80->81: 5506451->1
+- [377] char 3 level 81->82: 5653987->1
+- [378] char 3 level 82->83: 5801523->1
+- [379] char 3 level 83->84: 5949059->1
+- [380] char 3 level 84->85: 6096595->1
+- [381] char 3 level 85->86: 6244131->1
+- [382] char 3 level 86->87: 6391667->1
+- [383] char 3 level 87->88: 6539203->1
+- [384] char 3 level 88->89: 6686739->1
+- [385] char 3 level 89->90: 6834275->1
+- [386] char 3 level 90->91: 6981811->1
+- [387] char 3 level 91->92: 7129347->1
+- [388] char 3 level 92->93: 7276883->1
+- [389] char 3 level 93->94: 7424419->1
+- [390] char 3 level 94->95: 7571955->1
+- [391] char 3 level 95->96: 7719491->1
+- [392] char 3 level 96->97: 7867027->1
+- [393] char 3 level 97->98: 8014563->1
+- [394] char 3 level 98->99: 8162099->1
+- [395] char 3 level 99->100: 8309635->1
+- [397] char 4 level 2->3: 25->1
+- [398] char 4 level 3->4: 70->1
+- [399] char 4 level 4->5: 151->1
+- [400] char 4 level 5->6: 289->1
+- [401] char 4 level 6->7: 524->1
+- [402] char 4 level 7->8: 876->1
+- [403] char 4 level 8->9: 1369->1
+- [404] char 4 level 9->10: 2035->1
+- [405] char 4 level 10->11: 2901->1
+- [406] char 4 level 11->12: 3983->1
+- [407] char 4 level 12->13: 5281->1
+- [408] char 4 level 13->14: 6826->1
+- [409] char 4 level 14->15: 8649->1
+- [410] char 4 level 15->16: 10782->1
+- [411] char 4 level 16->17: 13256->1
+- [412] char 4 level 17->18: 16126->1
+- [413] char 4 level 18->19: 19426->1
+- [414] char 4 level 19->20: 23221->1
+- [415] char 4 level 20->21: 27585->1
+- [416] char 4 level 21->22: 32560->1
+- [417] char 4 level 22->23: 38232->1
+- [418] char 4 level 23->24: 44698->1
+- [419] char 4 level 24->25: 52069->1
+- [420] char 4 level 25->26: 60472->1
+- [421] char 4 level 26->27: 69967->1
+- [422] char 4 level 27->28: 80696->1
+- [423] char 4 level 28->29: 92820->1
+- [424] char 4 level 29->30: 106520->1
+- [425] char 4 level 30->31: 121864->1
+- [426] char 4 level 31->32: 139049->1
+- [427] char 4 level 32->33: 158296->1
+- [428] char 4 level 33->34: 179853->1
+- [429] char 4 level 34->35: 203997->1
+- [430] char 4 level 35->36: 230797->1
+- [431] char 4 level 36->37: 260545->1
+- [432] char 4 level 37->38: 293565->1
+- [433] char 4 level 38->39: 330217->1
+- [434] char 4 level 39->40: 370901->1
+- [435] char 4 level 40->41: 415653->1
+- [436] char 4 level 41->42: 464880->1
+- [437] char 4 level 42->43: 519030->1
+- [438] char 4 level 43->44: 578595->1
+- [439] char 4 level 44->45: 644117->1
+- [440] char 4 level 45->46: 714881->1
+- [441] char 4 level 46->47: 791306->1
+- [442] char 4 level 47->48: 873845->1
+- [443] char 4 level 48->49: 962987->1
+- [444] char 4 level 49->50: 1059260->1
+- [445] char 4 level 50->51: 1163235->1
+- [446] char 4 level 51->52: 1272409->120001
+- [447] char 4 level 52->53: 1387042->1
+- [448] char 4 level 53->54: 1507407->1
+- [449] char 4 level 54->55: 1633790->1
+- [450] char 4 level 55->56: 1762701->1
+- [451] char 4 level 56->57: 1894190->1
+- [452] char 4 level 57->58: 2028309->1
+- [453] char 4 level 58->59: 2165110->1
+- [454] char 4 level 59->60: 2304647->1
+- [455] char 4 level 60->61: 2446975->1
+- [456] char 4 level 61->62: 2589303->1
+- [457] char 4 level 62->63: 2731631->1
+- [458] char 4 level 63->64: 2873959->1
+- [459] char 4 level 64->65: 3016287->1
+- [460] char 4 level 65->66: 3158615->1
+- [461] char 4 level 66->67: 3300943->1
+- [462] char 4 level 67->68: 3443271->1
+- [463] char 4 level 68->69: 3585599->1
+- [464] char 4 level 69->70: 3727927->1
+- [465] char 4 level 70->71: 3870255->1
+- [466] char 4 level 71->72: 4012583->1
+- [467] char 4 level 72->73: 4154911->1
+- [468] char 4 level 73->74: 4297239->1
+- [469] char 4 level 74->75: 4439567->1
+- [470] char 4 level 75->76: 4581895->1
+- [471] char 4 level 76->77: 4724223->1
+- [472] char 4 level 77->78: 4866551->1
+- [473] char 4 level 78->79: 5008879->1
+- [474] char 4 level 79->80: 5151207->1
+- [475] char 4 level 80->81: 5293535->1
+- [476] char 4 level 81->82: 5435863->1
+- [477] char 4 level 82->83: 5578191->1
+- [478] char 4 level 83->84: 5720519->1
+- [479] char 4 level 84->85: 5862847->1
+- [480] char 4 level 85->86: 6005175->1
+- [481] char 4 level 86->87: 6147503->1
+- [482] char 4 level 87->88: 6289831->1
+- [483] char 4 level 88->89: 6432159->1
+- [484] char 4 level 89->90: 6574487->1
+- [485] char 4 level 90->91: 6716815->1
+- [486] char 4 level 91->92: 6859143->1
+- [487] char 4 level 92->93: 7001471->1
+- [488] char 4 level 93->94: 7143799->1
+- [489] char 4 level 94->95: 7286127->1
+- [490] char 4 level 95->96: 7428455->1
+- [491] char 4 level 96->97: 7570783->1
+- [492] char 4 level 97->98: 7713111->1
+- [493] char 4 level 98->99: 7855439->1
+- [494] char 4 level 99->100: 7997767->1
+- [496] char 5 level 2->3: 28->1
+- [497] char 5 level 3->4: 76->1
+- [498] char 5 level 4->5: 158->1
+- [499] char 5 level 5->6: 297->1
+- [500] char 5 level 6->7: 533->1
+- [501] char 5 level 7->8: 889->1
+- [502] char 5 level 8->9: 1391->1
+- [503] char 5 level 9->10: 2079->1
+- [504] char 5 level 10->11: 2973->1
+- [505] char 5 level 11->12: 4091->1
+- [506] char 5 level 12->13: 5433->1
+- [507] char 5 level 13->14: 7030->1
+- [508] char 5 level 14->15: 8914->1
+- [509] char 5 level 15->16: 11118->1
+- [510] char 5 level 16->17: 13675->1
+- [511] char 5 level 17->18: 16641->1
+- [512] char 5 level 18->19: 20052->1
+- [513] char 5 level 19->20: 23975->1
+- [514] char 5 level 20->21: 28486->1
+- [515] char 5 level 21->22: 33629->1
+- [516] char 5 level 22->23: 39492->1
+- [517] char 5 level 23->24: 46176->1
+- [518] char 5 level 24->25: 53796->1
+- [519] char 5 level 25->26: 62483->1
+- [520] char 5 level 26->27: 72299->1
+- [521] char 5 level 27->28: 83391->1
+- [522] char 5 level 28->29: 95925->1
+- [523] char 5 level 29->30: 110088->1
+- [524] char 5 level 30->31: 125951->1
+- [525] char 5 level 31->32: 143718->1
+- [526] char 5 level 32->33: 163617->1
+- [527] char 5 level 33->34: 185904->1
+- [528] char 5 level 34->35: 210865->1
+- [529] char 5 level 35->36: 238572->1
+- [530] char 5 level 36->37: 269327->1
+- [531] char 5 level 37->38: 303465->1
+- [532] char 5 level 38->39: 341358->1
+- [533] char 5 level 39->40: 383419->1
+- [534] char 5 level 40->41: 429686->1
+- [535] char 5 level 41->42: 480580->1
+- [536] char 5 level 42->43: 536563->1
+- [537] char 5 level 43->44: 598144->1
+- [538] char 5 level 44->45: 665883->1
+- [539] char 5 level 45->46: 739041->1
+- [540] char 5 level 46->47: 818052->1
+- [541] char 5 level 47->48: 903384->1
+- [542] char 5 level 48->49: 995543->1
+- [543] char 5 level 49->50: 1095075->1
+- [544] char 5 level 50->51: 1202570->1
+- [545] char 5 level 51->52: 1315440->120001
+- [546] char 5 level 52->53: 1433954->1
+- [547] char 5 level 53->54: 1558394->1
+- [548] char 5 level 54->55: 1689056->1
+- [549] char 5 level 55->56: 1822331->1
+- [550] char 5 level 56->57: 1958271->1
+- [551] char 5 level 57->58: 2096930->1
+- [552] char 5 level 58->59: 2238362->1
+- [553] char 5 level 59->60: 2382623->1
+- [554] char 5 level 60->61: 2529769->1
+- [555] char 5 level 61->62: 2676915->1
+- [556] char 5 level 62->63: 2824061->1
+- [557] char 5 level 63->64: 2971207->1
+- [558] char 5 level 64->65: 3118353->1
+- [559] char 5 level 65->66: 3265499->1
+- [560] char 5 level 66->67: 3412645->1
+- [561] char 5 level 67->68: 3559791->1
+- [562] char 5 level 68->69: 3706937->1
+- [563] char 5 level 69->70: 3854083->1
+- [564] char 5 level 70->71: 4001229->1
+- [565] char 5 level 71->72: 4148375->1
+- [566] char 5 level 72->73: 4295521->1
+- [567] char 5 level 73->74: 4442667->1
+- [568] char 5 level 74->75: 4589813->1
+- [569] char 5 level 75->76: 4736959->1
+- [570] char 5 level 76->77: 4884105->1
+- [571] char 5 level 77->78: 5031251->1
+- [572] char 5 level 78->79: 5178397->1
+- [573] char 5 level 79->80: 5325543->1
+- [574] char 5 level 80->81: 5472689->1
+- [575] char 5 level 81->82: 5619835->1
+- [576] char 5 level 82->83: 5766981->1
+- [577] char 5 level 83->84: 5914127->1
+- [578] char 5 level 84->85: 6061273->1
+- [579] char 5 level 85->86: 6208419->1
+- [580] char 5 level 86->87: 6355565->1
+- [581] char 5 level 87->88: 6502711->1
+- [582] char 5 level 88->89: 6649857->1
+- [583] char 5 level 89->90: 6797003->1
+- [584] char 5 level 90->91: 6944149->1
+- [585] char 5 level 91->92: 7091295->1
+- [586] char 5 level 92->93: 7238441->1
+- [587] char 5 level 93->94: 7385587->1
+- [588] char 5 level 94->95: 7532733->1
+- [589] char 5 level 95->96: 7679879->1
+- [590] char 5 level 96->97: 7827025->1
+- [591] char 5 level 97->98: 7974171->1
+- [592] char 5 level 98->99: 8121317->1
+- [593] char 5 level 99->100: 8268463->1
+- [595] char 6 level 2->3: 29->1
+- [596] char 6 level 3->4: 81->1
+- [597] char 6 level 4->5: 169->1
+- [598] char 6 level 5->6: 319->1
+- [599] char 6 level 6->7: 559->1
+- [600] char 6 level 7->8: 919->1
+- [601] char 6 level 8->9: 1423->1
+- [602] char 6 level 9->10: 2103->1
+- [603] char 6 level 10->11: 2987->1
+- [604] char 6 level 11->12: 4092->1
+- [605] char 6 level 12->13: 5473->1
+- [606] char 6 level 13->14: 7199->1
+- [607] char 6 level 14->15: 9270->1
+- [608] char 6 level 15->16: 11693->1
+- [609] char 6 level 16->17: 14504->1
+- [610] char 6 level 17->18: 17765->1
+- [611] char 6 level 18->19: 21515->1
+- [612] char 6 level 19->20: 25827->1
+- [613] char 6 level 20->21: 30656->1
+- [614] char 6 level 21->22: 36064->1
+- [615] char 6 level 22->23: 42121->1
+- [616] char 6 level 23->24: 48905->1
+- [617] char 6 level 24->25: 56639->1
+- [618] char 6 level 25->26: 65456->1
+- [619] char 6 level 26->27: 75507->1
+- [620] char 6 level 27->28: 86865->1
+- [621] char 6 level 28->29: 99700->1
+- [622] char 6 level 29->30: 114204->1
+- [623] char 6 level 30->31: 130448->1
+- [624] char 6 level 31->32: 148641->1
+- [625] char 6 level 32->33: 169017->1
+- [626] char 6 level 33->34: 191838->1
+- [627] char 6 level 34->35: 217398->1
+- [628] char 6 level 35->36: 245770->1
+- [629] char 6 level 36->37: 277263->1
+- [630] char 6 level 37->38: 312220->1
+- [631] char 6 level 38->39: 351022->1
+- [632] char 6 level 39->40: 394092->1
+- [633] char 6 level 40->41: 441469->1
+- [634] char 6 level 41->42: 493584->1
+- [635] char 6 level 42->43: 550910->1
+- [636] char 6 level 43->44: 613969->1
+- [637] char 6 level 44->45: 683334->1
+- [638] char 6 level 45->46: 758248->1
+- [639] char 6 level 46->47: 839155->1
+- [640] char 6 level 47->48: 926535->1
+- [641] char 6 level 48->49: 1020905->1
+- [642] char 6 level 49->50: 1122825->1
+- [643] char 6 level 50->51: 1232899->1
+- [644] char 6 level 51->52: 1348477->120001
+- [645] char 6 level 52->53: 1469834->1
+- [646] char 6 level 53->54: 1597259->1
+- [647] char 6 level 54->55: 1731055->1
+- [648] char 6 level 55->56: 1867527->1
+- [649] char 6 level 56->57: 2006728->1
+- [650] char 6 level 57->58: 2148713->1
+- [651] char 6 level 58->59: 2293538->1
+- [652] char 6 level 59->60: 2441260->1
+- [653] char 6 level 60->61: 2591936->1
+- [654] char 6 level 61->62: 2742612->1
+- [655] char 6 level 62->63: 2893288->1
+- [656] char 6 level 63->64: 3043964->1
+- [657] char 6 level 64->65: 3194640->1
+- [658] char 6 level 65->66: 3345316->1
+- [659] char 6 level 66->67: 3495992->1
+- [660] char 6 level 67->68: 3646668->1
+- [661] char 6 level 68->69: 3797344->1
+- [662] char 6 level 69->70: 3948020->1
+- [663] char 6 level 70->71: 4098696->1
+- [664] char 6 level 71->72: 4249372->1
+- [665] char 6 level 72->73: 4400048->1
+- [666] char 6 level 73->74: 4550724->1
+- [667] char 6 level 74->75: 4701400->1
+- [668] char 6 level 75->76: 4852076->1
+- [669] char 6 level 76->77: 5002752->1
+- [670] char 6 level 77->78: 5153428->1
+- [671] char 6 level 78->79: 5304104->1
+- [672] char 6 level 79->80: 5454780->1
+- [673] char 6 level 80->81: 5605456->1
+- [674] char 6 level 81->82: 5756132->1
+- [675] char 6 level 82->83: 5906808->1
+- [676] char 6 level 83->84: 6057484->1
+- [677] char 6 level 84->85: 6208160->1
+- [678] char 6 level 85->86: 6358836->1
+- [679] char 6 level 86->87: 6509512->1
+- [680] char 6 level 87->88: 6660188->1
+- [681] char 6 level 88->89: 6810864->1
+- [682] char 6 level 89->90: 6961540->1
+- [683] char 6 level 90->91: 7112216->1
+- [684] char 6 level 91->92: 7262892->1
+- [685] char 6 level 92->93: 7413568->1
+- [686] char 6 level 93->94: 7564244->1
+- [687] char 6 level 94->95: 7714920->1
+- [688] char 6 level 95->96: 7865596->1
+- [689] char 6 level 96->97: 8016272->1
+- [690] char 6 level 97->98: 8166948->1
+- [691] char 6 level 98->99: 8317624->1
+- [692] char 6 level 99->100: 8468300->1
+- [694] char 7 level 2->3: 33->1
+- [695] char 7 level 3->4: 92->1
+- [696] char 7 level 4->5: 198->1
+- [697] char 7 level 5->6: 368->1
+- [698] char 7 level 6->7: 640->1
+- [699] char 7 level 7->8: 1051->1
+- [700] char 7 level 8->9: 1631->1
+- [701] char 7 level 9->10: 2414->1
+- [702] char 7 level 10->11: 3432->1
+- [703] char 7 level 11->12: 4704->1
+- [704] char 7 level 12->13: 6294->1
+- [705] char 7 level 13->14: 8282->1
+- [706] char 7 level 14->15: 10668->1
+- [707] char 7 level 15->16: 13531->1
+- [708] char 7 level 16->17: 16909->1
+- [709] char 7 level 17->18: 20827->1
+- [710] char 7 level 18->19: 25333->1
+- [711] char 7 level 19->20: 30425->1
+- [712] char 7 level 20->21: 36128->1
+- [713] char 7 level 21->22: 42401->1
+- [714] char 7 level 22->23: 49301->1
+- [715] char 7 level 23->24: 56891->1
+- [716] char 7 level 24->25: 65240->1
+- [717] char 7 level 25->26: 74424->1
+- [718] char 7 level 26->27: 84526->1
+- [719] char 7 level 27->28: 95941->1
+- [720] char 7 level 28->29: 108840->1
+- [721] char 7 level 29->30: 123416->1
+- [722] char 7 level 30->31: 139741->1
+- [723] char 7 level 31->32: 158025->1
+- [724] char 7 level 32->33: 178503->1
+- [725] char 7 level 33->34: 201438->1
+- [726] char 7 level 34->35: 227125->1
+- [727] char 7 level 35->36: 255638->1
+- [728] char 7 level 36->37: 287287->1
+- [729] char 7 level 37->38: 322417->1
+- [730] char 7 level 38->39: 361411->1
+- [731] char 7 level 39->40: 404694->1
+- [732] char 7 level 40->41: 452305->1
+- [733] char 7 level 41->42: 504677->1
+- [734] char 7 level 42->43: 562286->1
+- [735] char 7 level 43->44: 625656->1
+- [736] char 7 level 44->45: 695363->1
+- [737] char 7 level 45->46: 770647->1
+- [738] char 7 level 46->47: 851954->1
+- [739] char 7 level 47->48: 939766->1
+- [740] char 7 level 48->49: 1034603->1
+- [741] char 7 level 49->50: 1137027->1
+- [742] char 7 level 50->51: 1247645->1
+- [743] char 7 level 51->52: 1363794->120001
+- [744] char 7 level 52->53: 1485750->1
+- [745] char 7 level 53->54: 1613804->1
+- [746] char 7 level 54->55: 1748261->1
+- [747] char 7 level 55->56: 1885407->1
+- [748] char 7 level 56->57: 2025296->1
+- [749] char 7 level 57->58: 2167983->1
+- [750] char 7 level 58->59: 2313524->1
+- [751] char 7 level 59->60: 2461976->1
+- [752] char 7 level 60->61: 2613397->1
+- [753] char 7 level 61->62: 2764818->1
+- [754] char 7 level 62->63: 2916239->1
+- [755] char 7 level 63->64: 3067660->1
+- [756] char 7 level 64->65: 3219081->1
+- [757] char 7 level 65->66: 3370502->1
+- [758] char 7 level 66->67: 3521923->1
+- [759] char 7 level 67->68: 3673344->1
+- [760] char 7 level 68->69: 3824765->1
+- [761] char 7 level 69->70: 3976186->1
+- [762] char 7 level 70->71: 4127607->1
+- [763] char 7 level 71->72: 4279028->1
+- [764] char 7 level 72->73: 4430449->1
+- [765] char 7 level 73->74: 4581870->1
+- [766] char 7 level 74->75: 4733291->1
+- [767] char 7 level 75->76: 4884712->1
+- [768] char 7 level 76->77: 5036133->1
+- [769] char 7 level 77->78: 5187554->1
+- [770] char 7 level 78->79: 5338975->1
+- [771] char 7 level 79->80: 5490396->1
+- [772] char 7 level 80->81: 5641817->1
+- [773] char 7 level 81->82: 5793238->1
+- [774] char 7 level 82->83: 5944659->1
+- [775] char 7 level 83->84: 6096080->1
+- [776] char 7 level 84->85: 6247501->1
+- [777] char 7 level 85->86: 6398922->1
+- [778] char 7 level 86->87: 6550343->1
+- [779] char 7 level 87->88: 6701764->1
+- [780] char 7 level 88->89: 6853185->1
+- [781] char 7 level 89->90: 7004606->1
+- [782] char 7 level 90->91: 7156027->1
+- [783] char 7 level 91->92: 7307448->1
+- [784] char 7 level 92->93: 7458869->1
+- [785] char 7 level 93->94: 7610290->1
+- [786] char 7 level 94->95: 7761711->1
+- [787] char 7 level 95->96: 7913132->1
+- [788] char 7 level 96->97: 8064553->1
+- [789] char 7 level 97->98: 8215974->1
+- [790] char 7 level 98->99: 8367395->1
+- [791] char 7 level 99->100: 8518816->1
+ExperienceOneTenth etc 0xb1f28-0xb1f40: identical
+
+## ItemRareItemCounters (0xb1f40, u16[512])
+- [12] (12:Sun Crest (clean name: ?)) 0->275
+- [13] (13:Pyre Form (clean name: ?)) 0->281
+- [14] (14:Iris Band (clean name: ?)) 0->280
+- [28] (28:Forming Edge (clean name: ?)) 0->277
+- [39] (39:Cinder (clean name: ?)) 0->276
+- [40] (40:Aero Form (clean name: ?)) 0->282
+- [41] (41:Aqua Form (clean name: ?)) 0->283
+- [42] (42:Terra Form (clean name: ?)) 0->284
+- [51] (51:Ice Cap (clean name: ?)) 0->278
+- [87] (87:Vanish Mantle (clean name: ?)) 0->279
+- [114] (114:Fallen Venus (clean name: ?)) 0->271
+- [115] (115:Fallen Mars (clean name: ?)) 0->272
+- [116] (116:Fallen Jupiter (clean name: ?)) 0->273
+- [117] (117:Fallen Mercury (clean name: ?)) 0->274
+- [191] (191:Power Bread) 78->0
+- [192] (192:Cookie) 79->0
+- [193] (193:Apple) 80->0
+- [194] (194:Hard Nut) 81->0
+- [195] (195:Mint) 82->0
+- [211] (211:Burst Ring (clean name: ?)) 0->262
+- [212] (212:Mizu Ring (clean name: ?)) 0->263
+- [218] (218:Taika Ring (clean name: ?)) 0->264
+- [219] (219:Gravity Ring (clean name: ?)) 0->265
+- [230] (230:Dragon's Eye) 0->270
+- [253] (253:Vortex Ring (clean name: ?)) 0->266
+- [254] (254:Tidal Ring (clean name: ?)) 0->267
+- [260] (260:Glaive Ring (clean name: ?)) 0->268
+- [261] (261:Phoenix Ring (clean name: ?)) 0->269
+- [429] (429:Tear Stone) 239->0
+- [430] (430:Star Dust) 240->0
+- [431] (431:Sylph Feather) 241->0
+- [432] (432:Dragon Skin) 242->0
+- [433] (433:Salamander Tail) 243->0
+- [434] (434:Golem Core) 244->0
+- [435] (435:Mythril Silver) 245->0
+- [436] (436:Dark Matter) 246->0
+- [437] (437:Orihalcon) 247->0
+- [442] (442:Psynergy Bomb (clean name: ?)) 0->285
+- [446] (446:White Stone (clean name: ?)) 0->261
+- [447] (447:All Stone (clean name: ?)) 0->260
+
+## SummonDefinitionTable (0xc150c, 8-byte rows, 29 rows)
+- summon 8: ability 382:Cybele -> 382:Cybele; djinn V/Me/Ma/J [3, 0, 0, 0] -> [4, 0, 0, 0]; raw 7e01000003000000 -> 7e01000004000000
+- summon 9: ability 390:Neptune -> 390:Neptune; djinn V/Me/Ma/J [0, 3, 0, 0] -> [0, 4, 0, 0]; raw 8601000000030000 -> 8601000000040000
+- summon 10: ability 398:Tiamat -> 398:Tiamat; djinn V/Me/Ma/J [0, 0, 3, 0] -> [0, 0, 4, 0]; raw 8e01000000000300 -> 8e01000000000400
+- summon 11: ability 408:Procne -> 408:Procne; djinn V/Me/Ma/J [0, 0, 0, 3] -> [0, 0, 0, 4]; raw 9801000000000003 -> 9801000000000004
+- summon 12: ability 383:Judgment -> 383:Judgment; djinn V/Me/Ma/J [4, 0, 0, 0] -> [7, 0, 0, 0]; raw 7f01000004000000 -> 7f01000007000000
+- summon 13: ability 391:Boreas -> 391:Boreas; djinn V/Me/Ma/J [0, 4, 0, 0] -> [0, 7, 0, 0]; raw 8701000000040000 -> 8701000000070000
+- summon 14: ability 399:Meteor -> 399:Meteor; djinn V/Me/Ma/J [0, 0, 4, 0] -> [0, 0, 7, 0]; raw 8f01000000000400 -> 8f01000000000700
+- summon 15: ability 409:Thor -> 409:Thor; djinn V/Me/Ma/J [0, 0, 0, 4] -> [0, 0, 0, 7]; raw 9901000000000004 -> 9901000000000007
+- summon 18: ability 410:Flora -> 410:Flora; djinn V/Me/Ma/J [1, 0, 0, 2] -> [2, 0, 0, 2]; raw 9a01000001000002 -> 9a01000002000002
+- summon 19: ability 392:Moloch -> 392:Moloch; djinn V/Me/Ma/J [0, 2, 0, 1] -> [0, 2, 0, 2]; raw 8801000000020001 -> 8801000000020002
+- summon 21: ability 385:Haures -> 385:Haures; djinn V/Me/Ma/J [3, 0, 2, 0] -> [4, 0, 4, 0]; raw 8101000003000200 -> 8101000004000400
+- summon 22: ability 411:Eclipse -> 411:Eclipse; djinn V/Me/Ma/J [0, 2, 0, 3] -> [0, 4, 0, 4]; raw 9b01000000020003 -> 9b01000000040004
+- summon 24: ability 402:Daedalus -> 402:Daedalus; djinn V/Me/Ma/J [3, 0, 4, 0] -> [5, 0, 5, 0]; raw 9201000003000400 -> 9201000005000500
+- summon 25: ability 394:Azul -> 394:Azul; djinn V/Me/Ma/J [3, 4, 0, 0] -> [5, 5, 0, 0]; raw 8a01000003040000 -> 8a01000005050000
+- summon 26: ability 412:Catastrophe -> 412:Catastrophe; djinn V/Me/Ma/J [0, 0, 3, 5] -> [0, 0, 5, 5]; raw 9c01000000000305 -> 9c01000000000505
+- summon 27: ability 386:Charon -> 386:Charon; djinn V/Me/Ma/J [8, 0, 0, 2] -> [6, 0, 0, 6]; raw 8201000008000002 -> 8201000006000006
+- summon 28: ability 404:Iris -> 404:Iris; djinn V/Me/Ma/J [0, 4, 9, 0] -> [6, 6, 6, 6]; raw 9401000000040900 -> 9401000006060606
+
+## AbilityBattleEffects (0x128c50, u32 x 733)
+- ability 18:Earth Glaves (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1140 (effect 320, variant 1)
+- ability 19:Sand Blades (clean name: ?): 0x0 (effect 0, variant 0) -> 0x36 (effect 54, variant 0)
+- ability 20:Grand Saber (clean name: ?): 0x0 (effect 0, variant 0) -> 0x207a (effect 122, variant 2)
+- ability 21:Prism Light (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1d0 (effect 464, variant 0)
+- ability 22:Heat Vein (clean name: ?): 0x0 (effect 0, variant 0) -> 0x40b5 (effect 181, variant 4)
+- ability 23:Psy Storm (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2030 (effect 48, variant 2)
+- ability 33:Douse: 0x9 (effect 9, variant 0) -> 0x401d2 (effect 466, variant 64)
+- ability 42:Rift (clean name: ?): 0x0 (effect 0, variant 0) -> 0xd1 (effect 209, variant 0)
+- ability 43:Rending Shadow (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1041 (effect 65, variant 1)
+- ability 44:Dragon Arte (clean name: ?): 0x0 (effect 0, variant 0) -> 0x31 (effect 49, variant 0)
+- ability 81:Solar Ray (clean name: ?): 0x0 (effect 0, variant 0) -> 0xd4 (effect 212, variant 0)
+- ability 82:Cure (clean name: ?): 0x0 (effect 0, variant 0) -> 0x16 (effect 22, variant 0)
+- ability 83:Cura (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1016 (effect 22, variant 1)
+- ability 84:Curaga (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2016 (effect 22, variant 2)
+- ability 85:Raise (clean name: ?): 0x0 (effect 0, variant 0) -> 0xd1 (effect 209, variant 0)
+- ability 86:Regen (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2c (effect 44, variant 0)
+- ability 115:Venom (clean name: Poison): 0x20 (effect 32, variant 0) -> 0x2020 (effect 32, variant 2)
+- ability 117:Cutlass Fury (clean name: Confuse): 0x1021 (effect 33, variant 1) -> 0x1aa (effect 426, variant 0)
+- ability 118:Cross Aura (clean name: Charm): 0x0 (effect 0, variant 0) -> 0x4018c (effect 396, variant 64)
+- ability 119:Drive Aura (clean name: Paralyze): 0x24 (effect 36, variant 0) -> 0x401d2 (effect 466, variant 64)
+- ability 124:Condemn: 0x28 (effect 40, variant 0) -> 0x2028 (effect 40, variant 2)
+- ability 128:Aegis Aura (clean name: Regenerate): 0x2c (effect 44, variant 0) -> 0x40019 (effect 25, variant 64)
+- ability 129:Ward Aura (clean name: Reflect): 0x2d (effect 45, variant 0) -> 0x400d1 (effect 209, variant 64)
+- ability 130:Astral Line (clean name: ?): 0x0 (effect 0, variant 0) -> 0x3e (effect 62, variant 0)
+- ability 131:Pirate Brand (clean name: ?): 0x0 (effect 0, variant 0) -> 0x34 (effect 52, variant 0)
+- ability 132:Air Render (clean name: ?): 0x0 (effect 0, variant 0) -> 0x3136 (effect 310, variant 3)
+- ability 155:Gravity Well (clean name: Ma????): 0x0 (effect 0, variant 0) -> 0x801cb (effect 459, variant 128)
+- ability 157:Zeal (clean name: A??): 0x0 (effect 0, variant 0) -> 0xd4 (effect 212, variant 0)
+- ability 158:Healing Zeal (clean name: ?): 0x0 (effect 0, variant 0) -> 0x10d4 (effect 212, variant 1)
+- ability 159:Cool Zeal (clean name: ?): 0x0 (effect 0, variant 0) -> 0x20d4 (effect 212, variant 2)
+- ability 208:Gather Burst (clean name: ?): 0x0 (effect 0, variant 0) -> 0x401d2 (effect 466, variant 64)
+- ability 209:Noburu Taika (clean name: ?): 0x0 (effect 0, variant 0) -> 0x306e (effect 110, variant 3)
+- ability 239:Protect (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2017 (effect 23, variant 2)
+- ability 240:Shell (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2018 (effect 24, variant 2)
+- ability 241:Esuna (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2015 (effect 21, variant 2)
+- ability 242:Detox (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1018 (effect 24, variant 1)
+- ability 243:Holy (clean name: ?): 0x0 (effect 0, variant 0) -> 0x78 (effect 120, variant 0)
+- ability 244:Burst Edge (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2068 (effect 104, variant 2)
+- ability 245:Shatter (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1d (effect 29, variant 0)
+- ability 246:Numbing Strike (clean name: ?): 0x0 (effect 0, variant 0) -> 0x24 (effect 36, variant 0)
+- ability 247:Ruin (clean name: ?): 0x0 (effect 0, variant 0) -> 0x26 (effect 38, variant 0)
+- ability 248:Rending Edge (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1b (effect 27, variant 0)
+- ability 249:Psyphon (clean name: ?): 0x0 (effect 0, variant 0) -> 0x102a (effect 42, variant 1)
+- ability 256:Frostbite Pinion (clean name: Antidote): 0x18 (effect 24, variant 0) -> 0x4092 (effect 146, variant 4)
+- ability 257:Reverse (clean name: Elixir): 0x1018 (effect 24, variant 1) -> 0x200a (effect 10, variant 2)
+- ability 266:Psy Shard (clean name: ?): 0x0 (effect 0, variant 0) -> 0xd4 (effect 212, variant 0)
+- ability 267:Cleansing (clean name: Smoke Bomb): 0x17c (effect 380, variant 0) -> 0x3055 (effect 85, variant 3)
+- ability 268:Mercury Rush (clean name: Sleep Bomb): 0x17c (effect 380, variant 0) -> 0x1a9 (effect 425, variant 0)
+- ability 271:Water of Aleph (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2009 (effect 9, variant 2)
+- ability 272:Draw Out (clean name: ?): 0x0 (effect 0, variant 0) -> 0x80181 (effect 385, variant 128)
+- ability 273:Psyphon Feather (clean name: ?): 0x0 (effect 0, variant 0) -> 0x4083 (effect 131, variant 4)
+- ability 274:Sacred Water (clean name: ?): 0x0 (effect 0, variant 0) -> 0x16 (effect 22, variant 0)
+- ability 275:Psy Shard (clean name: ?): 0x0 (effect 0, variant 0) -> 0xd4 (effect 212, variant 0)
+- ability 276:Ni Mizu Hebi (clean name: ?): 0x0 (effect 0, variant 0) -> 0x206c (effect 108, variant 2)
+- ability 277:Burning Brand (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2073 (effect 115, variant 2)
+- ability 278:Illusion Flame (clean name: ?): 0x0 (effect 0, variant 0) -> 0x4098 (effect 152, variant 4)
+- ability 279:Seething Cloud (clean name: ?): 0x0 (effect 0, variant 0) -> 0x409f (effect 159, variant 4)
+- ability 280:Acid Flames (clean name: ?): 0x0 (effect 0, variant 0) -> 0x801a0 (effect 416, variant 128)
+- ability 281:Counter Flares (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2047 (effect 71, variant 2)
+- ability 282:Phoenix Soul (clean name: ?): 0x0 (effect 0, variant 0) -> 0x200c (effect 12, variant 2)
+- ability 283:Earth Glaive (clean name: ?): 0x0 (effect 0, variant 0) -> 0x3140 (effect 320, variant 3)
+- ability 284:Haste (clean name: ?): 0x0 (effect 0, variant 0) -> 0x20d8 (effect 216, variant 2)
+- ability 285:Aqua Rift (clean name: ?): 0x0 (effect 0, variant 0) -> 0x203f (effect 63, variant 2)
+- ability 286:Void Vortex (clean name: ?): 0x0 (effect 0, variant 0) -> 0x4082 (effect 130, variant 4)
+- ability 287:Spirit Surge (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2c (effect 44, variant 0)
+- ability 288:Ember Wraith (clean name: ?): 0x0 (effect 0, variant 0) -> 0x4087 (effect 135, variant 4)
+- ability 289:Terra Wraith (clean name: ?): 0x0 (effect 0, variant 0) -> 0x406f (effect 111, variant 4)
+- ability 290:Fulmination (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2195 (effect 405, variant 2)
+- ability 291:Living Water (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2187 (effect 391, variant 2)
+- ability 292:Ether Flames (clean name: ?): 0x0 (effect 0, variant 0) -> 0x2040 (effect 64, variant 2)
+- ability 293:Legacy (clean name: ?): 0x0 (effect 0, variant 0) -> 0x80198 (effect 408, variant 128)
+- ability 294:Zero Degree (clean name: ?): 0x0 (effect 0, variant 0) -> 0x80192 (effect 402, variant 128)
+- ability 295:Singe (clean name: ?): 0x0 (effect 0, variant 0) -> 0x152 (effect 338, variant 0)
+- ability 296:Breeze Bite (clean name: ?): 0x0 (effect 0, variant 0) -> 0x144 (effect 324, variant 0)
+- ability 297:Solar (clean name: ?): 0x0 (effect 0, variant 0) -> 0x19 (effect 25, variant 0)
+- ability 318:Ice Vortex (clean name: Earth18): 0x0 (effect 0, variant 0) -> 0x801d6 (effect 470, variant 128)
+- ability 319:Dream Flare (clean name: Earth19): 0x0 (effect 0, variant 0) -> 0x2190 (effect 400, variant 2)
+- ability 338:Heaven's Brand (clean name: Water18): 0x0 (effect 0, variant 0) -> 0x4003d (effect 61, variant 64)
+- ability 339:Grand Gale (clean name: Water19): 0x0 (effect 0, variant 0) -> 0x42014 (effect 20, variant 66)
+- ability 358:Arcana (clean name: Fire18): 0x0 (effect 0, variant 0) -> 0x42042 (effect 66, variant 66)
+- ability 359:Magna (clean name: Fire19): 0x0 (effect 0, variant 0) -> 0x40064 (effect 100, variant 64)
+- ability 378:Fortuna (clean name: Wind18): 0x0 (effect 0, variant 0) -> 0x460b7 (effect 183, variant 70)
+- ability 379:Divina (clean name: Wind19): 0x0 (effect 0, variant 0) -> 0x4099 (effect 153, variant 4)
+- ability 387:Calamity (clean name: ?): 0x0 (effect 0, variant 0) -> 0x8180 (effect 384, variant 8)
+- ability 395:Fissure (clean name: ?): 0x0 (effect 0, variant 0) -> 0x80003 (effect 3, variant 128)
+- ability 405:Curse Pyre (clean name: ?): 0x0 (effect 0, variant 0) -> 0x5200c (effect 12, variant 82)
+- ability 413:Mourning Blade (clean name: ?): 0x0 (effect 0, variant 0) -> 0x40076 (effect 118, variant 64)
+- ability 414:Perish Blade (clean name: ?): 0x0 (effect 0, variant 0) -> 0x408f (effect 143, variant 4)
+- ability 415:Soul Void (clean name: ?): 0x0 (effect 0, variant 0) -> 0x408e (effect 142, variant 4)
+- ability 416:Jimen Ora (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1019 (effect 25, variant 1)
+- ability 417:Flame Brand (clean name: ?): 0x0 (effect 0, variant 0) -> 0x40ae (effect 174, variant 4)
+- ability 418:Heizubasuto (clean name: ?): 0x0 (effect 0, variant 0) -> 0x80181 (effect 385, variant 128)
+- ability 419:Focus Freeze (clean name: ?): 0x0 (effect 0, variant 0) -> 0xd1 (effect 209, variant 0)
+- ability 420:Killing Strike (clean name: Fire Breath): 0x80190 (effect 400, variant 128) -> 0x213d (effect 317, variant 2)
+- ability 421:Solar Flash (clean name: Fire Breath): 0x80190 (effect 400, variant 128) -> 0x20d6 (effect 214, variant 2)
+- ability 423:Ashe Flames (clean name: Water Breath): 0x80191 (effect 401, variant 128) -> 0x80190 (effect 400, variant 128)
+- ability 424:Phoenix Ashe (clean name: Water Breath): 0x80191 (effect 401, variant 128) -> 0x200c (effect 12, variant 2)
+- ability 426:Sacred Ashe (clean name: Ice Breath): 0x192 (effect 402, variant 0) -> 0xd4 (effect 212, variant 0)
+- ability 427:Heat Field (clean name: Ice Breath): 0x192 (effect 402, variant 0) -> 0xd5 (effect 213, variant 0)
+- ability 428:Alpha (clean name: Ice Breath): 0x192 (effect 402, variant 0) -> 0x40c2 (effect 194, variant 4)
+- ability 429:Doom (clean name: Dark Breath): 0x80193 (effect 403, variant 128) -> 0x28 (effect 40, variant 0)
+- ability 431:Life Render (clean name: Acid Breath): 0x80194 (effect 404, variant 128) -> 0x40ad (effect 173, variant 4)
+- ability 433:Black Feathers (clean name: Storm Breath): 0x80195 (effect 405, variant 128) -> 0x193 (effect 403, variant 0)
+- ability 435:? (clean name: Sonic Wave): 0x12c (effect 300, variant 0) -> 0x40c2 (effect 194, variant 4)
+- ability 442:Beta (clean name: Wing Beat): 0x132 (effect 306, variant 0) -> 0x40b0 (effect 176, variant 4)
+- ability 443:Gamma (clean name: Wing Flutter): 0x133 (effect 307, variant 0) -> 0x40077 (effect 119, variant 64)
+- ability 447:Delta (clean name: ?): 0x0 (effect 0, variant 0) -> 0xe6 (effect 230, variant 0)
+- ability 448:Void Lightning (clean name: ?): 0x0 (effect 0, variant 0) -> 0x801d7 (effect 471, variant 128)
+- ability 449:Hikariuzu (clean name: ?): 0x0 (effect 0, variant 0) -> 0x31ce (effect 462, variant 3)
+- ability 494:Cutlass (clean name: Worms): 0x160 (effect 352, variant 0) -> 0x41 (effect 65, variant 0)
+- ability 506:Prism Veil (clean name: Total Defense): 0x0 (effect 0, variant 0) -> 0x2d (effect 45, variant 0)
+- ability 519:Valkyrie (clean name: ?): 0x0 (effect 0, variant 0) -> 0x40ba (effect 186, variant 4)
+- ability 532:Gravitation (clean name: ?): 0x0 (effect 0, variant 0) -> 0x31cb (effect 459, variant 3)
+- ability 533:Supersonic Gale (clean name: ?): 0x0 (effect 0, variant 0) -> 0x136 (effect 310, variant 0)
+- ability 534:R - Cannon (clean name: ?): 0x0 (effect 0, variant 0) -> 0x401ce (effect 462, variant 64)
+- ability 545:Stone Strike (clean name: ?): 0x0 (effect 0, variant 0) -> 0x408a (effect 138, variant 4)
+- ability 546:Aqua Strike (clean name: ?): 0x0 (effect 0, variant 0) -> 0x42 (effect 66, variant 0)
+- ability 547:Ember Strike (clean name: ?): 0x0 (effect 0, variant 0) -> 0x6d (effect 109, variant 0)
+- ability 548:Aero Strike (clean name: ?): 0x0 (effect 0, variant 0) -> 0x409f (effect 159, variant 4)
+- ability 562:Monadoburst (clean name: ?): 0x0 (effect 0, variant 0) -> 0x401c0 (effect 448, variant 64)
+- ability 563:Spiral Flare (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1b2 (effect 434, variant 0)
+- ability 564:Indignation (clean name: ?): 0x0 (effect 0, variant 0) -> 0x42012 (effect 18, variant 66)
+- ability 580:Eagle Drive (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1c6 (effect 454, variant 0)
+- ability 581:Fox Drive (clean name: ?): 0x0 (effect 0, variant 0) -> 0x1a8 (effect 424, variant 0)
+- ability 582:Bear Drive (clean name: ?): 0x0 (effect 0, variant 0) -> 0x150 (effect 336, variant 0)
+- ability 583:Snake Drive (clean name: ?): 0x0 (effect 0, variant 0) -> 0x151 (effect 337, variant 0)
+- ability 590:Strike Aura (clean name: Flame Card): 0x4f (effect 79, variant 0) -> 0x400e0 (effect 224, variant 64)
+- ability 591:Gait Aura (clean name: Thunder Card): 0x59 (effect 89, variant 0) -> 0x400d8 (effect 216, variant 64)
+- ability 592:Nature Aura (clean name: Bramble Card): 0x58 (effect 88, variant 0) -> 0x400e2 (effect 226, variant 64)
+- ability 593:Aerate Aura (clean name: Frost Card): 0x57 (effect 87, variant 0) -> 0x400e5 (effect 229, variant 64)
+- ability 594:Void Aura (clean name: Baffle Card): 0x5a (effect 90, variant 0) -> 0x401cc (effect 460, variant 64)
+- ability 595:Giga Impact (clean name: Sword Card): 0x5b (effect 91, variant 0) -> 0x152 (effect 338, variant 0)
+- ability 596:Limit Aura (clean name: Sleep Card): 0x5c (effect 92, variant 0) -> 0x401d4 (effect 468, variant 64)
+- ability 597:Vanishaga (clean name: Death Card): 0x5d (effect 93, variant 0) -> 0x21 (effect 33, variant 0)
+- ability 598:Soul Grasp (clean name: ?): 0x0 (effect 0, variant 0) -> 0x27 (effect 39, variant 0)
+- ability 601:Emu: 0x801be (effect 446, variant 128) -> 0x801d5 (effect 469, variant 128)
+- ability 628:Life Tap (clean name: ?): 0x0 (effect 0, variant 0) -> 0x300e (effect 14, variant 3)
+- ability 635:Megabuster (clean name: Poison Flow): 0x51 (effect 81, variant 0) -> 0x1cf (effect 463, variant 0)
+- ability 636:Zero Saber (clean name: Fire Puppet): 0x52 (effect 82, variant 0) -> 0x40186 (effect 390, variant 64)
+- ability 637:Dragon Rage (clean name: ?): 0x0 (effect 0, variant 0) -> 0x190 (effect 400, variant 0)
+- ability 638:Surf (clean name: ?): 0x0 (effect 0, variant 0) -> 0x80188 (effect 392, variant 128)
+- ability 639:Icarus (clean name: ?): 0x0 (effect 0, variant 0) -> 0x7e (effect 126, variant 0)
+- ability 652:Stone Flow (clean name: ?): 0x0 (effect 0, variant 0) -> 0x8019d (effect 413, variant 128)
+- ability 653:Aqua Flow (clean name: ?): 0x0 (effect 0, variant 0) -> 0x189 (effect 393, variant 0)
+- ability 654:Ember Flow (clean name: ?): 0x0 (effect 0, variant 0) -> 0x70 (effect 112, variant 0)
+- ability 655:Aero Flow (clean name: ?): 0x0 (effect 0, variant 0) -> 0x74 (effect 116, variant 0)
+- ability 656:Stone Void (clean name: ?): 0x0 (effect 0, variant 0) -> 0x303d (effect 61, variant 3)
+- ability 657:Aqua Void (clean name: ?): 0x0 (effect 0, variant 0) -> 0x40ab (effect 171, variant 4)
+- ability 658:Ember Void (clean name: ?): 0x0 (effect 0, variant 0) -> 0x72 (effect 114, variant 0)
+- ability 659:Aero Void (clean name: ?): 0x0 (effect 0, variant 0) -> 0x40b6 (effect 182, variant 4)
+
+## BattleSprites (0x130d0c, 8-byte rows; row = enemy id; rows 0-7 party)
+- unit 20 (row12:Venus Shade (clean name: Venus Djinni)):
+    clean: animation 600, isSmall 0, attackEffect 4, attackHop 2, heavyImpact 0, palette 0, defeatSound 0, effectHeight 32, reserved 000000
+    hack:  animation 490, isSmall 0, attackEffect 4, attackHop 2, heavyImpact 0, palette 0, defeatSound 0, effectHeight 32, reserved 000000
+- unit 21 (row13:Venus Shade (clean name: Venus Djinni)):
+    clean: animation 600, isSmall 0, attackEffect 4, attackHop 2, heavyImpact 0, palette 0, defeatSound 0, effectHeight 32, reserved 000000
+    hack:  animation 508, isSmall 0, attackEffect 4, attackHop 2, heavyImpact 0, palette 0, defeatSound 0, effectHeight 32, reserved 000000
+- unit 33 (row25:Mercury Shade (clean name: Mercury Djinni)):
+    clean: animation 603, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 504, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+- unit 34 (row26:Mercury Shade (clean name: Mercury Djinni)):
+    clean: animation 603, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 521, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+- unit 48 (row40:Mars Shade (clean name: Mars Djinni)):
+    clean: animation 602, isSmall 0, attackEffect 4, attackHop 2, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 495, isSmall 0, attackEffect 4, attackHop 2, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+- unit 49 (row41:Mars Shade (clean name: Mars Djinni)):
+    clean: animation 602, isSmall 0, attackEffect 4, attackHop 2, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 513, isSmall 0, attackEffect 4, attackHop 2, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+- unit 60 (row52:Jupiter Shade (clean name: Jupiter Djinni)):
+    clean: animation 601, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 500, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+- unit 62 (row54:Jupiter Shade (clean name: Jupiter Djinni)):
+    clean: animation 601, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 517, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+- unit 65 (row57:Raiden (clean name: Jupiter Djinni)):
+    clean: animation 601, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 575, isSmall 0, attackEffect 4, attackHop 5, heavyImpact 0, palette 1, defeatSound 0, effectHeight 0, reserved 000000
+- unit 67 (row59:Rise (clean name: ?)):
+    clean: animation 0, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 508, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 3, defeatSound 0, effectHeight 0, reserved 000000
+- unit 68 (row60:Brute (clean name: Ruffian)):
+    clean: animation 570, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 0, palette 0, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 570, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 0, palette 2, defeatSound 1, effectHeight 0, reserved 000000
+- unit 70 (row62:Raziel (clean name: Ruffian 3)):
+    clean: animation 570, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 0, palette 0, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 634, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 0, palette 3, defeatSound 1, effectHeight 0, reserved 000000
+- unit 76 (row68:Chestbeater Ex (clean name: Crazy Gorilla)):
+    clean: animation 531, isSmall 0, attackEffect 1, attackHop 6, heavyImpact 0, palette 5, defeatSound 2, effectHeight 0, reserved 000000
+    hack:  animation 531, isSmall 0, attackEffect 1, attackHop 6, heavyImpact 0, palette 2, defeatSound 2, effectHeight 0, reserved 000000
+- unit 79 (row71:King Scorpion Ex (clean name: Sand Scorpion)):
+    clean: animation 572, isSmall 0, attackEffect 4, attackHop 0, heavyImpact 0, palette 5, defeatSound 2, effectHeight 0, reserved 000000
+    hack:  animation 572, isSmall 0, attackEffect 4, attackHop 0, heavyImpact 0, palette 2, defeatSound 2, effectHeight 0, reserved 000000
+- unit 82 (row74:Briggs Ex (clean name: Champa 2)):
+    clean: animation 574, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 0, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 564, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 0, defeatSound 1, effectHeight 0, reserved 000000
+- unit 90 (row82:Aqua Hydra Ex (clean name: Pyrodra)):
+    clean: animation 556, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 0, palette 3, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 556, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 0, palette 5, defeatSound 1, effectHeight 0, reserved 000000
+- unit 91 (row83:Serpent):
+    clean: animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 0, defeatSound 3, effectHeight 0, reserved 000000
+    hack:  animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 3, defeatSound 3, effectHeight 0, reserved 000000
+- unit 92 (row84:Serpent):
+    clean: animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 0, defeatSound 3, effectHeight 0, reserved 000000
+    hack:  animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 4, defeatSound 3, effectHeight 0, reserved 000000
+- unit 93 (row85:Serpent):
+    clean: animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 0, defeatSound 3, effectHeight 0, reserved 000000
+    hack:  animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 2, defeatSound 3, effectHeight 0, reserved 000000
+- unit 94 (row86:Serpent):
+    clean: animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 0, defeatSound 3, effectHeight 0, reserved 000000
+    hack:  animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 1, defeatSound 3, effectHeight 0, reserved 000000
+- unit 96 (row88:Serpent Ex (clean name: Serpent 6)):
+    clean: animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 0, defeatSound 3, effectHeight 0, reserved 000000
+    hack:  animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 3, defeatSound 3, effectHeight 0, reserved 000000
+- unit 97 (row89:? (clean name: Serpent 7)):
+    clean: animation 561, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 0, defeatSound 3, effectHeight 0, reserved 000000
+    hack:  animation 569, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 2, defeatSound 3, effectHeight 0, reserved 000000
+- unit 103 (row95:Poseidon Ex (clean name: Poseidon 3)):
+    clean: animation 585, isSmall 0, attackEffect 7, attackHop 0, heavyImpact 1, palette 0, defeatSound 2, effectHeight 0, reserved 000000
+    hack:  animation 585, isSmall 0, attackEffect 7, attackHop 0, heavyImpact 1, palette 2, defeatSound 2, effectHeight 0, reserved 000000
+- unit 109 (row101:Zodiac (clean name: Knight 3)):
+    clean: animation 577, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 0, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 633, isSmall 0, attackEffect 1, attackHop 4, heavyImpact 1, palette 1, defeatSound 1, effectHeight 0, reserved 000000
+- unit 116 (row108:Kyouzan (clean name: ?)):
+    clean: animation 0, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 564, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 3, defeatSound 0, effectHeight 0, reserved 000000
+- unit 190 (row182:Royal Phoenix (clean name: Wonder Bird)):
+    clean: animation 546, isSmall 0, attackEffect 9, attackHop 6, heavyImpact 0, palette 5, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 546, isSmall 0, attackEffect 9, attackHop 6, heavyImpact 0, palette 3, defeatSound 1, effectHeight 0, reserved 000000
+- unit 192 (row184:Isutodoragon (clean name: Cruel Dragon)):
+    clean: animation 526, isSmall 0, attackEffect 2, attackHop 5, heavyImpact 0, palette 1, defeatSound 2, effectHeight 0, reserved 000000
+    hack:  animation 533, isSmall 0, attackEffect 2, attackHop 5, heavyImpact 0, palette 0, defeatSound 2, effectHeight 0, reserved 000000
+- unit 196 (row188:Avimander Ex (clean name: Fire Dragon)):
+    clean: animation 530, isSmall 0, attackEffect 2, attackHop 5, heavyImpact 1, palette 4, defeatSound 2, effectHeight 0, reserved 000000
+    hack:  animation 569, isSmall 0, attackEffect 2, attackHop 5, heavyImpact 1, palette 2, defeatSound 2, effectHeight 0, reserved 000000
+- unit 221 (row213:Sentinel):
+    clean: animation 554, isSmall 0, attackEffect 1, attackHop 7, heavyImpact 1, palette 0, defeatSound 2, effectHeight 0, reserved 000000
+    hack:  animation 554, isSmall 0, attackEffect 1, attackHop 7, heavyImpact 1, palette 2, defeatSound 2, effectHeight 0, reserved 000000
+- unit 291 (row283:Wraith Ape (clean name: Killer Ape)):
+    clean: animation 619, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 0, palette 3, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 619, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 0, palette 5, defeatSound 1, effectHeight 0, reserved 000000
+- unit 299 (row291:Luna (clean name: Salamander)):
+    clean: animation 620, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 0, defeatSound 1, effectHeight 32, reserved 000000
+    hack:  animation 634, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 1, defeatSound 1, effectHeight 32, reserved 000000
+- unit 302 (row294:Wraith Core (clean name: Manticore)):
+    clean: animation 596, isSmall 0, attackEffect 2, attackHop 7, heavyImpact 0, palette 0, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 596, isSmall 0, attackEffect 2, attackHop 7, heavyImpact 0, palette 2, defeatSound 1, effectHeight 0, reserved 000000
+- unit 312 (row304:Teruko (clean name: Wild Gryphon)):
+    clean: animation 592, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 1, defeatSound 1, effectHeight 64, reserved 000000
+    hack:  animation 504, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 4, defeatSound 1, effectHeight 64, reserved 000000
+- unit 336 (row328:Toadonpa Ex (clean name: Toadonpa)):
+    clean: animation 628, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 0, palette 0, defeatSound 1, effectHeight 42, reserved 000000
+    hack:  animation 628, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 0, palette 2, defeatSound 1, effectHeight 42, reserved 000000
+- unit 337 (row329:Alice (clean name: Poison Toad)):
+    clean: animation 628, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 0, palette 3, defeatSound 1, effectHeight 42, reserved 000000
+    hack:  animation 513, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 0, palette 2, defeatSound 1, effectHeight 42, reserved 000000
+- unit 340 (row332:Wraith Statue (clean name: Hydros Statue)):
+    clean: animation 621, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 0, defeatSound 1, effectHeight 48, reserved 000000
+    hack:  animation 621, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 1, defeatSound 1, effectHeight 48, reserved 000000
+- unit 347 (row339:Wraith Tret (clean name: Tret)):
+    clean: animation 636, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 0, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 636, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 3, defeatSound 1, effectHeight 0, reserved 000000
+- unit 348 (row340:Wraith Kraken (clean name: Kraken)):
+    clean: animation 631, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 0, defeatSound 2, effectHeight 0, reserved 000000
+    hack:  animation 631, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 2, defeatSound 2, effectHeight 0, reserved 000000
+- unit 350 (row342:Wraith Lizard (clean name: Storm Lizard)):
+    clean: animation 625, isSmall 0, attackEffect 2, attackHop 5, heavyImpact 0, palette 1, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 625, isSmall 0, attackEffect 2, attackHop 5, heavyImpact 0, palette 5, defeatSound 1, effectHeight 0, reserved 000000
+- unit 351 (row343:Tempest Lizard):
+    clean: animation 625, isSmall 0, attackEffect 2, attackHop 5, heavyImpact 0, palette 4, defeatSound 1, effectHeight 0, reserved 000000
+    hack:  animation 625, isSmall 0, attackEffect 2, attackHop 5, heavyImpact 0, palette 3, defeatSound 1, effectHeight 0, reserved 000000
+- unit 352 (row344:Agatio Ex (clean name: Mystery Man)):
+    clean: animation 633, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 575, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 0, palette 3, defeatSound 0, effectHeight 0, reserved 000000
+- unit 354 (row346:Wraith Saturos (clean name: Saturos)):
+    clean: animation 633, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 1, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 633, isSmall 0, attackEffect 0, attackHop 5, heavyImpact 1, palette 2, defeatSound 0, effectHeight 0, reserved 000000
+- unit 355 (row347:Karst Ex (clean name: Mystery Woman)):
+    clean: animation 634, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 568, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 0, palette 2, defeatSound 0, effectHeight 0, reserved 000000
+- unit 356 (row348:Wraith Menardi (clean name: Menardi)):
+    clean: animation 634, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 1, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 634, isSmall 0, attackEffect 5, attackHop 0, heavyImpact 1, palette 2, defeatSound 0, effectHeight 0, reserved 000000
+- unit 357 (row349:Wraith Dragon (clean name: Fusion Dragon)):
+    clean: animation 638, isSmall 0, attackEffect 0, attackHop 6, heavyImpact 1, palette 0, defeatSound 3, effectHeight 0, reserved 000000
+    hack:  animation 638, isSmall 0, attackEffect 0, attackHop 6, heavyImpact 1, palette 1, defeatSound 3, effectHeight 0, reserved 000000
+- unit 358 (row350:Deadbeard Ex (clean name: Deadbeard)):
+    clean: animation 0, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 0, defeatSound 0, effectHeight 0, reserved 000000
+    hack:  animation 547, isSmall 0, attackEffect 0, attackHop 0, heavyImpact 0, palette 2, defeatSound 0, effectHeight 0, reserved 000000
+- unit 364 (row356:Replica (clean name: Mimic)):
+    clean: animation 627, isSmall 0, attackEffect 0, attackHop 6, heavyImpact 0, palette 0, defeatSound 0, effectHeight 32, reserved 000000
+    hack:  animation 538, isSmall 0, attackEffect 0, attackHop 6, heavyImpact 0, palette 1, defeatSound 0, effectHeight 32, reserved 000000
+- unit 366 (row358:Mimic Ex (clean name: Mimic)):
+    clean: animation 627, isSmall 0, attackEffect 0, attackHop 6, heavyImpact 0, palette 0, defeatSound 0, effectHeight 32, reserved 000000
+    hack:  animation 538, isSmall 0, attackEffect 0, attackHop 6, heavyImpact 0, palette 5, defeatSound 0, effectHeight 32, reserved 000000
+- unit 367 (row359:Mimic Ex Plus (clean name: Mimic)):
+    clean: animation 627, isSmall 0, attackEffect 0, attackHop 6, heavyImpact 0, palette 0, defeatSound 0, effectHeight 32, reserved 000000
+    hack:  animation 538, isSmall 0, attackEffect 0, attackHop 6, heavyImpact 0, palette 3, defeatSound 0, effectHeight 32, reserved 000000
+
+## BattleUnitWeaponKinds (0x12cad0, u16 x 112: item | kind<<9)
+
+## SceneItems (0xf2204, s16 stream: header 0x4000+scene, flag; rows kind, point, flag, contents)
+(table walked to 0xf2e98)
+
+## SceneEncounterRules (0xee6d4, 8-byte rows: scene, entrance, flag, groundZone, secondZone)
+- rule 10: scene 25 (ShrineOfTheSeaGodCrossroads) entrance 3 flag -0x1 ground zone 19 second zone 0 -> scene 25 entrance 3 flag -0x1 ground zone 18 second zone 0
+- rule 11: scene 25 (ShrineOfTheSeaGodCrossroads) entrance 4 flag -0x1 ground zone 19 second zone 0 -> scene 25 entrance 4 flag -0x1 ground zone 18 second zone 0
+- rule 12: scene 25 (ShrineOfTheSeaGodCrossroads) entrance 5 flag -0x1 ground zone 19 second zone 0 -> scene 25 entrance 5 flag -0x1 ground zone 18 second zone 0
+- rule 13: scene 25 (ShrineOfTheSeaGodCrossroads) entrance -1 flag -0x1 ground zone 20 second zone 0 -> scene 25 entrance -1 flag -0x1 ground zone 18 second zone 0
+- rule 14: scene 26 (ShrineOfTheSeaGodFootprints) entrance -1 flag -0x1 ground zone 19 second zone 0 -> scene 26 entrance -1 flag -0x1 ground zone 18 second zone 0
+- rule 15: scene 27 (ShrineOfTheSeaGodBreath) entrance -1 flag -0x1 ground zone 19 second zone 0 -> scene 27 entrance -1 flag -0x1 ground zone 18 second zone 0
+- rule 16: scene 29 (ShrineOfTheSeaGodBrokenBridges) entrance -1 flag -0x1 ground zone 20 second zone 0 -> scene 29 entrance -1 flag -0x1 ground zone 18 second zone 0
+- rule 83: scene 126 (GabombaCatacombsTeleporters) entrance -1 flag -0x1 ground zone 49 second zone 0 -> scene 126 entrance -1 flag -0x1 ground zone 19 second zone 0
+- rule 84: scene 127 (GabombaCatacombsMud) entrance -1 flag -0x1 ground zone 49 second zone 0 -> scene 127 entrance -1 flag -0x1 ground zone 19 second zone 0
+- rule 85: scene 128 (GabombaCatacombsHiddenWall) entrance -1 flag -0x1 ground zone 50 second zone 0 -> scene 128 entrance -1 flag -0x1 ground zone 19 second zone 0
+- rule 86: scene 129 (GabombaCatacombsTomegathericon) entrance -1 flag -0x1 ground zone 50 second zone 0 -> scene 129 entrance -1 flag -0x1 ground zone 19 second zone 0
+- rule 87: scene 130 (GabombaCatacombsStream) entrance -1 flag -0x1 ground zone 50 second zone 0 -> scene 130 entrance -1 flag -0x1 ground zone 19 second zone 0
+- rule 215: scene 305 (AnemosInnerSanctumBoulder) entrance -1 flag -0x1 ground zone 100 second zone 0 -> scene 305 entrance -1 flag -0x1 ground zone 95 second zone 0
+- rule 216: scene 306 (AnemosInnerSanctumCrackedFloor) entrance 1 flag -0x1 ground zone 100 second zone 0 -> scene 306 entrance 1 flag -0x1 ground zone 97 second zone 0
+- rule 217: scene 306 (AnemosInnerSanctumCrackedFloor) entrance 2 flag -0x1 ground zone 100 second zone 0 -> scene 306 entrance 2 flag -0x1 ground zone 98 second zone 0
+- rule 218: scene 306 (AnemosInnerSanctumCrackedFloor) entrance -1 flag -0x1 ground zone 101 second zone 0 -> scene 306 entrance -1 flag -0x1 ground zone 19 second zone 0
+
+## WorldMapEncounterRules (0xeedbc, 8-byte rows: region, environment, flag, zone)
+    rule 0: region 1 env 4 flag -0x1 zone 14
+    rule 1: region 1 env 7 flag -0x1 zone 14
+    rule 2: region 1 env 1 flag -0x1 zone 14
+    rule 3: region 1 env 2 flag -0x1 zone 15
+    rule 4: region 11 env 4 flag -0x1 zone 25
+    rule 5: region 11 env 7 flag -0x1 zone 25
+    rule 6: region 11 env 1 flag -0x1 zone 25
+    rule 7: region 11 env 2 flag -0x1 zone 26
+    rule 8: region 2 env 4 flag -0x1 zone 29
+    rule 9: region 2 env 7 flag -0x1 zone 29
+    rule 10: region 2 env 1 flag -0x1 zone 29
+    rule 11: region 2 env 2 flag -0x1 zone 30
+    rule 12: region 12 env 4 flag -0x1 zone 29
+    rule 13: region 12 env 7 flag -0x1 zone 29
+    rule 14: region 12 env 1 flag -0x1 zone 29
+    rule 15: region 12 env 2 flag -0x1 zone 30
+    rule 16: region 3 env 3 flag -0x1 zone 42
+    rule 17: region 3 env 4 flag -0x1 zone 42
+    rule 18: region 3 env 7 flag -0x1 zone 42
+    rule 19: region 3 env 1 flag -0x1 zone 42
+    rule 20: region 3 env 2 flag -0x1 zone 43
+    rule 21: region 18 env 3 flag 0x8ef zone 42
+    rule 22: region 18 env 4 flag 0x8ef zone 42
+    rule 23: region 18 env 7 flag 0x8ef zone 42
+    rule 24: region 18 env 1 flag 0x8ef zone 42
+    rule 25: region 18 env 2 flag 0x8ef zone 43
+    rule 26: region 4 env 3 flag -0x1 zone 53
+    rule 27: region 4 env 4 flag -0x1 zone 53
+    rule 28: region 4 env 7 flag -0x1 zone 53
+    rule 29: region 4 env 1 flag -0x1 zone 53
+    rule 30: region 4 env 2 flag -0x1 zone 54
+    rule 31: region 4 env 5 flag -0x1 zone 107
+    rule 32: region 4 env 6 flag -0x1 zone 107
+    rule 33: region 5 env 3 flag -0x1 zone 78
+    rule 34: region 5 env 4 flag -0x1 zone 78
+    rule 35: region 5 env 7 flag -0x1 zone 78
+    rule 36: region 5 env 1 flag -0x1 zone 78
+    rule 37: region 5 env 2 flag -0x1 zone 79
+    rule 38: region 5 env 5 flag -0x1 zone 78
+    rule 39: region 5 env 6 flag -0x1 zone 79
+    rule 40: region 15 env 3 flag -0x1 zone 78
+    rule 41: region 15 env 7 flag -0x1 zone 78
+    rule 42: region 15 env 1 flag -0x1 zone 78
+    rule 43: region 15 env 2 flag -0x1 zone 79
+    rule 44: region 16 env 11 flag -0x1 zone 78
+    rule 45: region 16 env 12 flag -0x1 zone 79
+    rule 46: region -1 env 0 flag 0x0 zone 0
+
+## CharacterDefinitionTable (0xc0f4c, 180-byte rows): start level and starting items (growth curves identical)
+- 0 Isaac: bytes 0-149 (curves, element bonus) identical; startingLevel 28 -> 50
+    clean items: 4:Great Sword, 80:Steel Armor, 121:Knight's Shield, 150:Knight's Helm
+    hack items:  12:Sun Crest, 80:Steel Armor, 123:Basilisk Shield, 150:Knight's Helm, 260:Glaive Ring, 114:Fallen Venus
+- 1 Garet: bytes 0-149 (curves, element bonus) identical; startingLevel 28 -> 50
+    clean items: 33:Great Axe, 80:Steel Armor, 121:Knight's Shield, 150:Knight's Helm
+    hack items:  39:Cinder, 124:Dragon Scales, 80:Steel Armor, 150:Knight's Helm, 230:Dragon's Eye, 261:Phoenix Ring, 115:Fallen Mars
+- 2 Ivan: bytes 0-149 (curves, element bonus) identical; startingLevel 28 -> 50
+    clean items: 19:Master Rapier, 94:Silver Vest, 139:Silver Armlet, 169:Platinum Circlet
+    hack items:  28:Forming Edge, 94:Silver Vest, 139:Silver Armlet, 169:Platinum Circlet, 259:Atlanta's Leaf, 253:Vortex Ring, 116:Fallen Jupiter
+- 3 Mia: bytes 0-149 (curves, element bonus) identical; startingLevel 28 -> 50
+    clean items: 46:War Mace, 94:Silver Vest, 139:Silver Armlet, 169:Platinum Circlet
+    hack items:  51:Ice Cap, 94:Silver Vest, 139:Silver Armlet, 169:Platinum Circlet, 254:Tidal Ring, 117:Fallen Mercury
+- 4 Felix: bytes 0-149 (curves, element bonus) identical; startingLevel 5 -> 50
+    clean items: 16:Short Sword, 89:Cotton Shirt, 127:Padded Gloves, 180:Herb, 180:Herb, 65:Shaman's Rod, 223:Mythril Bag
+    hack items:  16:Short Sword, 89:Cotton Shirt, 127:Padded Gloves, 180:Herb, 180:Herb, 65:Shaman's Rod, 223:Mythril Bag
+- 5 Jenna: bytes 0-149 (curves, element bonus) identical; startingLevel 5 -> 50
+    clean items: 55:Wooden Stick, 103:One-Piece Dress, 127:Padded Gloves, 180:Herb, 180:Herb, 180:Herb
+    hack items:  55:Wooden Stick, 103:One-Piece Dress, 127:Padded Gloves, 180:Herb, 180:Herb, 180:Herb, 186:Psy Crystal
+- 6 Sheba: bytes 0-149 (curves, element bonus) identical; startingLevel 5 -> 50
+    clean items: 55:Wooden Stick, 90:Travel Vest, 136:Leather Armlet, 166:Circlet, 180:Herb
+    hack items:  55:Wooden Stick, 90:Travel Vest, 136:Leather Armlet, 166:Circlet, 180:Herb
+- 7 Piers: bytes 0-149 (curves, element bonus) identical; startingLevel 18 -> 50
+    clean items: 45:Battle Mace, 77:Chain Mail, 120:Iron Shield, 146:Bronze Helm, 180:Herb, 187:Antidote, 188:Elixir
+    hack items:  45:Battle Mace, 77:Chain Mail, 120:Iron Shield, 146:Bronze Helm, 180:Herb, 187:Psy Shard, 188:Water of Life
+
+## Starting Psynergy list read by the rewritten loop in gmMainRoutineStateInitDefaults (u16 lists at 0xed269e, 0xffff ends each character)
+- Isaac: 140:Move, 149:Retreat
+- Garet: 140:Move
+- Ivan: 141:Mind Read, 144:Reveal
+- Mia: (none)
+- Felix: 149:Retreat, 140:Move
+- Jenna: 140:Move
+- Sheba: 141:Mind Read
+- Piers: (none)
+(list ends 0xed26c0)
+
+## EncounterZones (table identical) rows named by the changed SceneEncounterRules
+- zone 18: rate 50 level 4
+    formation 251 weight 5: layout 0; row109:Wild Wolf x1-1
+    formation 252 weight 5: layout 0; row63:Punch Ant x1-1, row222:Giant Bat x1-2
+    formation 253 weight 5: layout 0; row109:Wild Wolf x1-1, row222:Giant Bat x1-2
+    formation 254 weight 10: layout 0; row112:Angle Worm x1-1
+    formation 255 weight 10: layout 0; row109:Wild Wolf x1-1, row63:Punch Ant x1-2
+    formation 256 weight 20: layout 0; row112:Angle Worm x1-1, row222:Giant Bat x0-2
+    formation 257 weight 20: layout 0; row112:Angle Worm x1-1, row63:Punch Ant x0-2
+    formation 258 weight 20: layout 0; row319:Amaze x1-2
+- zone 19: rate 50 level 5
+    formation 261 weight 20 (CHANGED): layout 0; row339:Wraith Tret x1-1
+    formation 262 weight 20 (CHANGED): layout 1; row346:Wraith Saturos x1-1, row348:Wraith Menardi x1-1
+    formation 263 weight 20 (CHANGED): layout 0; row283:Wraith Ape x1-1
+    formation 264 weight 10 (CHANGED): layout 0; row332:Wraith Statue x1-1
+    formation 265 weight 10 (CHANGED): layout 0; row294:Wraith Core x1-1
+    formation 266 weight 10 (CHANGED): layout 0; row340:Wraith Kraken x1-1
+    formation 267 weight 5 (CHANGED): layout 0; row342:Wraith Lizard x1-1
+    formation 268 weight 5 (CHANGED): layout 0; row349:Wraith Dragon x1-1
+- zone 20: rate 50 level 5
+    formation 261 weight 8 (CHANGED): layout 0; row339:Wraith Tret x1-1
+    formation 262 weight 8 (CHANGED): layout 1; row346:Wraith Saturos x1-1, row348:Wraith Menardi x1-1
+    formation 263 weight 10 (CHANGED): layout 0; row283:Wraith Ape x1-1
+    formation 264 weight 20 (CHANGED): layout 0; row332:Wraith Statue x1-1
+    formation 265 weight 20 (CHANGED): layout 0; row294:Wraith Core x1-1
+    formation 266 weight 5 (CHANGED): layout 0; row340:Wraith Kraken x1-1
+    formation 267 weight 5 (CHANGED): layout 0; row342:Wraith Lizard x1-1
+    formation 268 weight 5 (CHANGED): layout 0; row349:Wraith Dragon x1-1
+- zone 49: rate 50 level 18
+    formation 521 weight 20: layout 0; row147:Doomsayer x1-2, row241:Bone Fighter x0-1
+    formation 522 weight 20: layout 0; row244:Death Head x2-2
+    formation 523 weight 20: layout 0; row241:Bone Fighter x1-1, row244:Death Head x0-2
+    formation 524 weight 15 (CHANGED): layout 0; row292:Earth Lizard x1-2
+    formation 525 weight 10: layout 0; row321:Spirit x1-1, row241:Bone Fighter x1-1
+    formation 526 weight 10: layout 0; row244:Death Head x1-1, row321:Spirit x0-2
+    formation 527 weight 10: layout 0; row195:Red Demon x1-1, row147:Doomsayer x1-1
+    formation 528 weight 10: layout 0; row195:Red Demon x1-2
+- zone 50: rate 50 level 18
+    formation 521 weight 5: layout 0; row147:Doomsayer x1-2, row241:Bone Fighter x0-1
+    formation 522 weight 5: layout 0; row244:Death Head x2-2
+    formation 523 weight 5: layout 0; row241:Bone Fighter x1-1, row244:Death Head x0-2
+    formation 524 weight 10 (CHANGED): layout 0; row292:Earth Lizard x1-2
+    formation 525 weight 10: layout 0; row321:Spirit x1-1, row241:Bone Fighter x1-1
+    formation 526 weight 20: layout 0; row244:Death Head x1-1, row321:Spirit x0-2
+    formation 527 weight 20: layout 0; row195:Red Demon x1-1, row147:Doomsayer x1-1
+    formation 528 weight 20: layout 0; row195:Red Demon x1-2
+- zone 95: rate 45 level 35
+    formation 591 weight 10 (CHANGED): layout 0; row184:Isutodoragon x1-1
+    formation 592 weight 10 (CHANGED): layout 0; row328:Toadonpa Ex x1-1
+    formation 593 weight 10 (CHANGED): layout 0; row343:Tempest Lizard x1-1
+    formation 594 weight 10 (CHANGED): layout 0; row350:Deadbeard Ex x1-1
+    formation 595 weight 10 (CHANGED): layout 0; row4:Demi Venus x1-1, row21:Demi Mercury x1-1
+    formation 596 weight 10 (CHANGED): layout 0; row34:Demi Mars x1-1, row50:Demi Jupiter x1-1
+    formation 597 weight 10 (CHANGED): layout 2; row237:Bandit x1-1, row238:Thief x2-2
+    formation 598 weight 10 (CHANGED): layout 2; row74:Briggs Ex x1-1, row75:Sea Fighter Ex x1-1
+- zone 97: rate 45 level 37
+    formation 601 weight 5 (CHANGED): layout 2; row12:Venus Shade x1-1, row4:Demi Venus x2-2
+    formation 602 weight 5 (CHANGED): layout 2; row13:Venus Shade x1-1, row4:Demi Venus x2-2
+    formation 603 weight 5 (CHANGED): layout 2; row25:Mercury Shade x1-1, row21:Demi Mercury x2-2
+    formation 604 weight 10 (CHANGED): layout 2; row26:Mercury Shade x1-1, row21:Demi Mercury x2-2
+    formation 605 weight 10 (CHANGED): layout 2; row40:Mars Shade x1-1, row34:Demi Mars x2-2
+    formation 606 weight 20 (CHANGED): layout 2; row41:Mars Shade x1-1, row34:Demi Mars x2-2
+    formation 607 weight 20 (CHANGED): layout 2; row52:Jupiter Shade x1-1, row50:Demi Jupiter x2-2
+    formation 608 weight 20 (CHANGED): layout 2; row54:Jupiter Shade x1-1, row50:Demi Jupiter x2-2
+- zone 98: rate 15 level 38
+    formation 611 weight 20 (CHANGED): layout 0; row101:Zodiac x1-1, row108:Kyouzan x1-1
+    formation 612 weight 20 (CHANGED): layout 2; row62:Raziel x1-1, row57:Raiden x1-1, row59:Rise x1-1
+    formation 613 weight 5 (CHANGED): layout 0; row329:Alice x1-1, row291:Luna x1-1, row304:Teruko x1-1
+    formation 614 weight 5 (CHANGED): layout 0; row182:Royal Phoenix x2-2
+    formation 615 weight 10 (CHANGED): layout 0; row12:Venus Shade x1-1, row13:Venus Shade x1-1
+    formation 616 weight 10 (CHANGED): layout 0; row25:Mercury Shade x1-1, row26:Mercury Shade x1-1
+    formation 617 weight 10 (CHANGED): layout 0; row40:Mars Shade x1-1, row41:Mars Shade x1-1
+    formation 618 weight 10 (CHANGED): layout 0; row52:Jupiter Shade x1-1, row54:Jupiter Shade x1-1
+- zone 100: rate 35 level 42
+    formation 621 weight 20 (CHANGED): layout 0; row68:Chestbeater Ex x3-3
+    formation 622 weight 20 (CHANGED): layout 0; row71:King Scorpion Ex x1-1
+    formation 623 weight 20 (CHANGED): layout 2; row188:Avimander Ex x1-1
+    formation 624 weight 20 (CHANGED): layout 0; row82:Aqua Hydra Ex x1-1
+    formation 625 weight 10 (CHANGED): layout 0; row88:Serpent Ex x1-1
+    formation 626 weight 10 (CHANGED): layout 0; row95:Poseidon Ex x1-1
+    formation 627 weight 10 (CHANGED): layout 2; row96:Moapa Ex x1-1, row99:Knight Ex x2-2
+    formation 628 weight 10 (CHANGED): layout 0; row344:Agatio Ex x1-1, row347:Karst Ex x1-1
+- zone 101: rate 35 level 42
+    formation 621 weight 10 (CHANGED): layout 0; row68:Chestbeater Ex x3-3
+    formation 622 weight 10 (CHANGED): layout 0; row71:King Scorpion Ex x1-1
+    formation 623 weight 10 (CHANGED): layout 2; row188:Avimander Ex x1-1
+    formation 624 weight 10 (CHANGED): layout 0; row82:Aqua Hydra Ex x1-1
+    formation 625 weight 20 (CHANGED): layout 0; row88:Serpent Ex x1-1
+    formation 626 weight 20 (CHANGED): layout 0; row95:Poseidon Ex x1-1
+    formation 627 weight 20 (CHANGED): layout 2; row96:Moapa Ex x1-1, row99:Knight Ex x2-2
+    formation 628 weight 20 (CHANGED): layout 0; row344:Agatio Ex x1-1, row347:Karst Ex x1-1
+
+## SceneEncounterRules rows (hack) that use the zones whose formations changed
+rule 10: scene 25 ShrineOfTheSeaGodCrossroads entrance 3 flag -0x1: zone 19/0 -> 18/0  *CHANGED*
+rule 11: scene 25 ShrineOfTheSeaGodCrossroads entrance 4 flag -0x1: zone 19/0 -> 18/0  *CHANGED*
+rule 12: scene 25 ShrineOfTheSeaGodCrossroads entrance 5 flag -0x1: zone 19/0 -> 18/0  *CHANGED*
+rule 13: scene 25 ShrineOfTheSeaGodCrossroads entrance -1 flag -0x1: zone 20/0 -> 18/0  *CHANGED*
+rule 14: scene 26 ShrineOfTheSeaGodFootprints entrance -1 flag -0x1: zone 19/0 -> 18/0  *CHANGED*
+rule 15: scene 27 ShrineOfTheSeaGodBreath entrance -1 flag -0x1: zone 19/0 -> 18/0  *CHANGED*
+rule 16: scene 29 ShrineOfTheSeaGodBrokenBridges entrance -1 flag -0x1: zone 20/0 -> 18/0  *CHANGED*
+rule 17: scene 30 ShrineOfTheSeaGodIsland entrance -1 flag -0x1: zone 0/20 -> 0/20
+rule 18: scene 32 ShrineOfTheSeaGodLadders entrance -1 flag -0x1: zone 21/0 -> 21/0
+rule 72: scene 115 GabombaStatueCorridors entrance -1 flag -0x1: zone 46/0 -> 46/0
+rule 73: scene 116 GabombaStatueLowerCogs entrance 1 flag -0x1: zone 47/0 -> 47/0
+rule 74: scene 116 GabombaStatueLowerCogs entrance 2 flag -0x1: zone 47/0 -> 47/0
+rule 75: scene 116 GabombaStatueLowerCogs entrance -1 flag -0x1: zone 48/0 -> 48/0
+rule 76: scene 117 GabombaStatueSteel entrance 1 flag -0x1: zone 47/0 -> 47/0
+rule 77: scene 117 GabombaStatueSteel entrance 4 flag -0x1: zone 47/0 -> 47/0
+rule 78: scene 117 GabombaStatueSteel entrance -1 flag -0x1: zone 48/0 -> 48/0
+rule 79: scene 118 GabombaStatueMouse entrance -1 flag -0x1: zone 0/47 -> 0/47
+rule 80: scene 119 GabombaStatueUpperCogs entrance -1 flag -0x1: zone 48/0 -> 48/0
+rule 81: scene 120 GabombaStatueChamberIdol entrance -1 flag -0x1: zone 48/0 -> 48/0
+rule 82: scene 123 GabombaStatueEntrance entrance -1 flag -0x1: zone 46/0 -> 46/0
+rule 83: scene 126 GabombaCatacombsTeleporters entrance -1 flag -0x1: zone 49/0 -> 19/0  *CHANGED*
+rule 84: scene 127 GabombaCatacombsMud entrance -1 flag -0x1: zone 49/0 -> 19/0  *CHANGED*
+rule 85: scene 128 GabombaCatacombsHiddenWall entrance -1 flag -0x1: zone 50/0 -> 19/0  *CHANGED*
+rule 86: scene 129 GabombaCatacombsTomegathericon entrance -1 flag -0x1: zone 50/0 -> 19/0  *CHANGED*
+rule 87: scene 130 GabombaCatacombsStream entrance -1 flag -0x1: zone 50/0 -> 19/0  *CHANGED*
+rule 199: scene 79 YampiDesertCaveEntrance entrance -1 flag -0x1: zone 96/0 -> 96/0
+rule 200: scene 80 YampiDesertCaveGuardian entrance 15 flag -0x1: zone 97/0 -> 97/0
+rule 201: scene 80 YampiDesertCaveGuardian entrance 16 flag -0x1: zone 97/0 -> 97/0
+rule 202: scene 80 YampiDesertCaveGuardian entrance 17 flag -0x1: zone 97/0 -> 97/0
+rule 203: scene 80 YampiDesertCaveGuardian entrance -1 flag -0x1: zone 96/0 -> 96/0
+rule 204: scene 81 YampiDesertCaveCrystal entrance -1 flag -0x1: zone 97/0 -> 97/0
+rule 208: scene 301 TreasureIsleGale entrance -1 flag -0x1: zone 95/0 -> 95/0
+rule 209: scene 240 ShamanVillageCave entrance -1 flag -0x1: zone 0/81 -> 0/81
+rule 213: scene 137 IsletCaveCorridors entrance -1 flag -0x1: zone 98/99 -> 98/99
+rule 214: scene 304 AnemosInnerSanctumElevator entrance -1 flag -0x1: zone 100/0 -> 100/0
+rule 215: scene 305 AnemosInnerSanctumBoulder entrance -1 flag -0x1: zone 100/0 -> 95/0  *CHANGED*
+rule 216: scene 306 AnemosInnerSanctumCrackedFloor entrance 1 flag -0x1: zone 100/0 -> 97/0  *CHANGED*
+rule 217: scene 306 AnemosInnerSanctumCrackedFloor entrance 2 flag -0x1: zone 100/0 -> 98/0  *CHANGED*
+rule 218: scene 306 AnemosInnerSanctumCrackedFloor entrance -1 flag -0x1: zone 101/0 -> 19/0  *CHANGED*
+rule 219: scene 307 AnemosInnerSanctumMimicStones entrance -1 flag -0x1: zone 101/0 -> 101/0

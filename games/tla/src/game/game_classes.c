@@ -9,13 +9,13 @@
 // The element presets a file's enemies read: the Reloaded pack's in a Book 1 file with it on.
 #if GS_EXPANDED
 #define GS_PRESET_TABLE                                                                            \
-    (!GS_RELOADED ? EnemyElementPresetTable                                                        \
+    (!GS_REBALANCED ? EnemyElementPresetTable                                                      \
                   : (const ENEMY_ELEMENT_PRESET *)(MainRoutineStateWork.book == BOOK_1             \
-                                                       ? ReloadedBook1PresetWords                  \
-                                                       : ReloadedBook2EnemyElementPresetTable))
+                                                       ? GS_PACK12(Book1PresetWords)               \
+                                                       : GS_PACK12(Book2EnemyElementPresetTable)))
 // The classes a Book 2 file reads: Reloaded's with its pack on.
 #define GS_CLASS_TABLE                                                                             \
-    (GS_BOOK2_RELOADED ? (const CLASS_DEFINITION *)ReloadedBook2ClassDefinitionTable               \
+    (GS_BOOK2_REBALANCED ? (const CLASS_DEFINITION *)GS_PACK12(Book2ClassDefinitionTable)          \
                        : ClassDefinitionTable)
 #else
 #define GS_PRESET_TABLE EnemyElementPresetTable
@@ -261,6 +261,18 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
             case 56: series = 49; break;
             case 58: series = 48; break;
         }
+    }
+    // Risen Star: the four of Book 2 (Felix, Jenna, Sheba, Piers) take the series twenty on from
+    // the four of Book 1, Jenna and Piers having none of their own, and two more items give a
+    // series (docs/star/risen-code.md, section 2.4). The three items the game has follow below.
+    else if (GS_BOOK2_STAR)
+    {
+        if (character >= FELIX)
+            series += 20;
+        if (item == 446)
+            series = 18;
+        else if (item == 447)
+            series = 19;
     }
     else
 #endif

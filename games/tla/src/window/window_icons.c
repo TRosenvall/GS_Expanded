@@ -48,20 +48,20 @@ static const Uint8 *mnReloadedIcon(Sint32 psynergy, Sint32 number)
     const Uint16 *list;
     Sint32        i;
 
-    if (!GS_RELOADED)
+    if (!GS_REBALANCED)
         return NULL;
     if (MainRoutineStateWork.book == BOOK_1)
     {
-        list = psynergy ? ReloadedBook1PsynergyIcons : ReloadedBook1ItemIcons;
+        list = psynergy ? GS_PACK12(Book1PsynergyIcons) : GS_PACK12(Book1ItemIcons);
         if (number >= 0x200 && number - 0x200 < list[0])
-            return ReloadedIconData + list[1 + number - 0x200];
+            return GS_PACK12(IconData) + list[1 + number - 0x200];
         return NULL;
     }
-    list = psynergy ? ReloadedBook2PsynergyIcons : ReloadedBook2ItemIcons;
+    list = psynergy ? GS_PACK12(Book2PsynergyIcons) : GS_PACK12(Book2ItemIcons);
     for (i = 0; i < list[0]; i++)
     {
         if (list[1 + 2 * i] == number)
-            return ReloadedIconData + list[2 + 2 * i];
+            return GS_PACK12(IconData) + list[2 + 2 * i];
     }
     return NULL;
 }

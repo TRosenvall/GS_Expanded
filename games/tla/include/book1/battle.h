@@ -28,9 +28,9 @@ extern const ENCOUNTER_ZONE   Book1EncounterZones[];
 // A formation's row for the file's book.
 #define BOOK_FORMATION(id)                                                                         \
     (MainRoutineStateWork.book != BOOK_1                                                           \
-         ? ((MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)                                     \
-                ? &((FORMATION *)ReloadedBook2Formations)[id]                                      \
+         ? (GS_REBALANCED ? &((FORMATION *)GS_PACK12(Book2Formations))[id]                         \
                 : &Formations[id])                                                                 \
+         : GS_STAR ? &((FORMATION *)StarBook1FormationWords)[id]                                   \
          : !(MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)                                     \
                ? &Book1Formations[id]                                                              \
                : (id) == 126 ? (FORMATION *)&ReloadedBook1Formation126                             \

@@ -6,6 +6,14 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 137 (2026-12-04)
+
+- Added: a Fallen & Risen Star pack, from Golden Sun: Fallen Star and Risen Star, VanishMantle's
+  work, included with their permission. Fallen Star is Book 1 and Risen Star Book 2. It has their
+  items, Psynergy, enemies and bosses, classes, formations, summons, experience, names and
+  descriptions, and the few rules Risen Star changes (HP and PP to 9999 among them). A file has
+  this pack or Reloaded, not both. Not yet checked against the hacks themselves.
+
 ## Playtest 136 (2026-12-04)
 
 - Added to the Reloaded pack: its icons in both books, and the stretches of the World Map where

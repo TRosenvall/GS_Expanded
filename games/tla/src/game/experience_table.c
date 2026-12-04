@@ -1,3 +1,7 @@
+// The expanded build keeps the experience table with its own tables (book1/tables.c, which
+// includes this file with GS_MOVED_TABLES): the game's bank of code and tables is full, and the
+// table's 3 KB there make room for the packs' code. Nothing else in the file moves.
+#ifndef GS_MOVED_TABLES
 // Each character's element group, what the data transfer from The Broken Seal copies and hands out,
 // and the experience each character needs for each level. Part of game.c.
 
@@ -33,6 +37,9 @@ const Sint16 DataTransferDjinnChances[ELEMENT_COUNT][TRANSFERRED_DJINN_PER_ELEME
     {50,  50, 70, 50, 20, 70, 70},
 };
 
+#endif
+
+#if !GS_EXPANDED || defined(GS_MOVED_TABLES)
 // Experience per level, 99 levels for each character in turn.
 // clang-format off
 const Uint32 CharacterLevelExpTable[] = {
@@ -149,7 +156,12 @@ const Uint32 CharacterLevelExpTable[] = {
     7004606, 7156027, 7307448, 7458869, 7610290, 7761711, 7913132, 8064553,
     8215974, 8367395, 8518816,
 };
+#endif
+
+#ifndef GS_MOVED_TABLES
 // clang-format on
 
 // Unused: a copy of StringOneTenth that nothing reads.
 const Uint32 ExperienceOneTenth = RECIPROCAL_OF(10);
+
+#endif

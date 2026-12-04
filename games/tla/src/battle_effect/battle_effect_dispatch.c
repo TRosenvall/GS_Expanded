@@ -78,6 +78,15 @@ void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
     state                      = RamHeapSlots->battleEffect;
     state->args                = args;
     state->framesSinceTransfer = 1;
+#if GS_EXPANDED
+    // Both rebalance packs give the unused kind 48 a handler, the healing motes in Ether's manner,
+    // and name it for abilities of their own (their AbilityBattleEffects).
+    if (args->kind == 48 && GS_REBALANCED)
+    {
+        btEffectRunHealingMotes(args, 10);
+        return;
+    }
+#endif
     BattleEffectHandlers[args->kind - 1](args);
     syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);

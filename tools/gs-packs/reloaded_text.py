@@ -1,36 +1,36 @@
 #!/usr/bin/env python3
-"""The Reloaded pack's text for Book 1: the names and descriptions Golden Sun Reloaded reworded.
+"""The rebalance packs' text: the names, descriptions and lines each hack reworded.
 
   tools/gs-packs/reloaded_text.py
 
-Golden Sun Reloaded is Caledor's work, included with their permission. Its changed messages were
-read out of the hack beside the clean ROM and are listed in docs/reloaded/tbs-text-changes.tsv
-(The Broken Seal's message number, a name, the group, the place in the group, the old text and the
-new). This writes
+Golden Sun Reloaded and The Lost Age Reloaded are Caledor's work; Fallen Star and Risen Star are
+VanishMantle's; all four are included with their permission. Each hack's changed messages were
+read out of it beside the clean ROM and are listed in docs/reloaded/ and docs/star/ (a message's
+number in its own game, a name, the group, the place in the group, the old text and the new).
+This writes, for both packs at once,
 
-  games/book1/text/*.po                  the new texts, as one block at the end of each language
-                                         (in English in all six, as the hack has them)
-  games/tla/src/book1/reloaded_text.inc  which message each stands in for, in this build's
-                                         numbering (read by mnMessageFind, window_messages.c)
+  games/book1/text/*.po                  the new texts, as four blocks at the end of each language
+                                         (in English in all six, as the hacks have them)
+  games/tla/src/book1/reloaded_text.inc  which message each of Reloaded's stands in for
+  games/tla/src/book1/star_text.inc      and each of the Star pack's
 
-A message is named here by the table it belongs to, since the two games number the tables' rows
-alike and the build has its own numbers for the messages. The block in the text files is replaced
-each time, and must stay last in them.
+read by mnMessageFind (window_messages.c). The blocks in the text files are replaced each time,
+and must stay last in them.
 
-Left out: the hack's eight changed lines of dialogue (small rewordings).
+A hack of The Broken Seal names a message by the table it belongs to, since the two games number
+the tables' rows alike and this build has its own numbers for the messages; an enemy's name goes
+by the row Book 1 has the enemy at. A hack of The Lost Age names a message by its own number,
+which is the number this build has it at.
 
-Book 2's follow as a second block, from docs/reloaded/tla-text-changes.tsv: all 633 of The Lost
-Age Reloaded's changed messages, its dialogue too, each named by its own number, which is the
-number this build has it at.
+Left out: Golden Sun Reloaded's eight changed lines of dialogue (small rewordings), and the
+banners Fallen Star and Risen Star put in place of the saving messages.
 """
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BLOCK = "MsgReloadedBook1Text"
-BLOCK2 = "MsgReloadedBook2Text"
 
-# The group of a row of the list and the build's message for that table's first row.
+# The group of a row of a Broken Seal list and the build's message for that table's first row.
 GROUPS = {
     "item names": "MsgItemName",
     "item descriptions": "MsgItemDescription",
@@ -38,72 +38,99 @@ GROUPS = {
     "ability descriptions": "MsgAbilityDescription",
     "class names": "MsgB1ClassName",    # a Book 1 file's class names (mnMessageFind)
 }
-# The Broken Seal's enemy rows whose names changed, and the rows Book 1 has them at (found by
-# their contents, as tools/gs-packs/reloaded.py finds every enemy).
-ENEMY_ROWS = {17: 233, 51: 267, 52: 268, 53: 269, 73: 286, 96: 309, 97: 310}
-# The others, by The Broken Seal's message number: three area names (its area names start at
-# message 2459) and four of the item screen's lines for equipment effects (at 2875).
-OTHERS = {
+# Golden Sun Reloaded: The Broken Seal's enemy rows whose names changed and the rows Book 1 has
+# them at (found by their contents, as tools/gs-packs/reloaded.py finds every enemy), and the
+# others by The Broken Seal's message number: three area names (its area names start at message
+# 2459) and four of the item screen's lines for equipment effects (at 2875).
+RELOADED_ENEMY_ROWS = {17: 233, 51: 267, 52: 268, 53: 269, 73: 286, 96: 309, 97: 310}
+RELOADED_OTHERS = {
     2502: "MsgB1DebugAreaName + 43", 2535: "MsgB1DebugAreaName + 76",
     2544: "MsgB1DebugAreaName + 85",
     2898: "MsgEquipEffectName + 23", 2899: "MsgEquipEffectName + 24",
     2900: "MsgEquipEffectName + 25", 2902: "MsgEquipEffectName + 27",
 }
+# Risen Star's banners in place of "Saving..." and the two lines after it.
+RISEN_LEFT_OUT = {29, 32, 33}
+
+
+def listed(path):
+    return [line.split("\t") for line in (ROOT / path).read_text().rstrip("\n").split("\n")[1:]]
+
+
+def book1(path, enemy_rows, others):
+    """A Broken Seal hack's list as (the message it stands in for, the new text) pairs, and how
+    many rows were left out."""
+    entries = []
+    skipped = 0
+    for number, _name, group, place, _old, new in listed(path):
+        if group in GROUPS:
+            entries.append(("%s + %d" % (GROUPS[group], int(place.split()[-1])), new))
+        elif group == "enemy names" and int(place.split()[-1]) in enemy_rows:
+            entries.append(("MsgEnemyName + %d" % enemy_rows[int(place.split()[-1])], new))
+        elif int(number) in others:
+            entries.append((others[int(number)], new))
+        else:
+            skipped += 1
+    return entries, skipped
 
 
 def main():
-    rows = [line.split("\t") for line in
-            (ROOT / "docs/reloaded/tbs-text-changes.tsv").read_text().rstrip("\n").split("\n")[1:]]
-    entries = []   # (the message it stands in for, the new text)
-    skipped = 0
-    for number, _name, group, place, _old, new in rows:
-        if group in GROUPS:
-            entries.append(("%s + %d" % (GROUPS[group], int(place.split()[1])), new))
-        elif group == "enemy names":
-            entries.append(("MsgEnemyName + %d" % ENEMY_ROWS[int(place.split()[1])], new))
-        elif int(number) in OTHERS:
-            entries.append((OTHERS[int(number)], new))
-        else:
-            skipped += 1
-    rows2 = [line.split("\t") for line in
-             (ROOT / "docs/reloaded/tla-text-changes.tsv").read_text().rstrip("\n").split("\n")[1:]]
-    entries2 = sorted((int(row[0]), row[5]) for row in rows2)
+    star_rows = {int(a): int(b) for a, b in listed("docs/star/fallen-enemy-rows.tsv")}
+    packs = []   # (name, Book 1's pairs, Book 2's (number, text) pairs)
+    entries, skipped = book1("docs/reloaded/tbs-text-changes.tsv", RELOADED_ENEMY_ROWS,
+                             RELOADED_OTHERS)
+    print("Reloaded, Book 1: %d messages, %d of the list left out" % (len(entries), skipped))
+    packs.append(("Reloaded", entries,
+                  sorted((int(row[0]), row[5]) for row in listed("docs/reloaded/tla-text-changes.tsv"))))
+    entries, skipped = book1("docs/star/fallen-text-changes.tsv", star_rows, {})
+    print("Star, Book 1: %d messages, %d of the list left out" % (len(entries), skipped))
+    packs.append(("Star", entries,
+                  sorted((int(row[0]), row[5]) for row in listed("docs/star/risen-text-changes.tsv")
+                         if int(row[0]) not in RISEN_LEFT_OUT)))
+    for name, _one, two in packs:
+        print("%s, Book 2: %d messages" % (name, len(two)))
+
     for path in sorted((ROOT / "games/book1/text").glob("*.po")):
         text = path.read_text()
-        at = text.find('msgctxt "%s"' % BLOCK)
+        at = min(i for i in (text.find('msgctxt "Msg%sBook1Text"' % name) for name, _a, _b in packs)
+                 if i != -1) if "Book1Text" in text else -1
         if at != -1:
             text = text[:at]
         text = text.rstrip("\n") + "\n"
         number = int(re.findall(r'msgid "(\d+)"', text)[-1])
         block = []
-        for name, texts in ((BLOCK, [new for _key, new in entries]),
-                            (BLOCK2, [new for _number, new in entries2])):
-            for i, new in enumerate(texts):
-                number += 1
-                block.append('\nmsgctxt "%s"\nmsgid "%d"\nmsgstr "%s"\n'
-                             % (name if i == 0 else "message", number, new.replace('"', '\\"')))
+        for name, one, two in packs:
+            for label, texts in (("Msg%sBook1Text" % name, [new for _key, new in one]),
+                                 ("Msg%sBook2Text" % name, [new for _number, new in two])):
+                for i, new in enumerate(texts):
+                    number += 1
+                    block.append('\nmsgctxt "%s"\nmsgid "%d"\nmsgstr "%s"\n'
+                                 % (label if i == 0 else "message", number,
+                                    new.replace('"', '\\"')))
         path.write_text(text + "".join(block))
-    out = ["// Generated by tools/gs-packs/reloaded_text.py from docs/reloaded/tbs-text-changes.tsv:",
-           "// do not edit. Golden Sun Reloaded is Caledor's work, included with their permission.",
-           "// The messages a Book 1 file reads in Reloaded's words with the pack on: each of the",
-           "// build's messages named here is read as the message so many after %s." % BLOCK,
-           "static const struct",
-           "{",
-           "    const Uint8 *message;",
-           "    Uint16       text;",
-           "} ReloadedBook1Messages[%d] = {" % len(entries)]
-    for i, (key, new) in enumerate(entries):
-        out.append("    { %s, %d }, // %s" % (key, i, new.replace("\\n", " ")[:60]))
-    out.append("};")
-    out += ["// Book 2's: The Lost Age's message of each number is read as the message so many after",
-            "// %s. In the order of the numbers, for a search by halves." % BLOCK2,
-            "static const Uint16 ReloadedBook2Messages[%d][2] = {" % len(entries2)]
-    for i, (number, new) in enumerate(entries2):
-        out.append("    { %d, %d }, // %s" % (number, i, new.replace("\\n", " ")[:60]))
-    out.append("};")
-    print("%d of Book 2's messages written" % len(entries2))
-    (ROOT / "games/tla/src/book1/reloaded_text.inc").write_text("\n".join(out) + "\n")
-    print("%d messages written, %d of the list left out" % (len(entries), skipped))
+
+    for name, one, two in packs:
+        whose = ("Golden Sun Reloaded is Caledor's work" if name == "Reloaded"
+                 else "Fallen Star and Risen Star are VanishMantle's work")
+        out = ["// Generated by tools/gs-packs/reloaded_text.py from the lists in docs/: do not edit.",
+               "// %s, included with their permission." % whose,
+               "// The messages a Book 1 file reads in the pack's words with the pack on: each of the",
+               "// build's messages named here is read as the message so many after Msg%sBook1Text." % name,
+               "static const struct",
+               "{",
+               "    const Uint8 *message;",
+               "    Uint16       text;",
+               "} %sBook1Messages[%d] = {" % (name, len(one))]
+        for i, (key, new) in enumerate(one):
+            out.append("    { %s, %d }, // %s" % (key, i, new.replace("\\n", " ")[:60]))
+        out.append("};")
+        out += ["// Book 2's: The Lost Age's message of each number is read as the message so many after",
+                "// Msg%sBook2Text. In the order of the numbers, for a search by halves." % name,
+                "static const Uint16 %sBook2Messages[%d][2] = {" % (name, len(two))]
+        for i, (number, new) in enumerate(two):
+            out.append("    { %d, %d }, // %s" % (number, i, new.replace("\\n", " ")[:60]))
+        out.append("};")
+        (ROOT / "games/tla/src/book1" / ("%s_text.inc" % name.lower())).write_text("\n".join(out) + "\n")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,12 @@
 tables, in the layouts this build reads.
 
   tools/gs-packs/reloaded.py CLEAN.gba RELOADED.gba [LOST_AGE_RELOADED.gba] [--check]
+  tools/gs-packs/reloaded.py --pack star CLEAN.gba FALLEN_STAR.gba [RISEN_STAR.gba] [--check]
+
+With `--pack star` the same is done for VanishMantle's Fallen Star (Golden Sun) and Risen Star
+(The Lost Age), written under the name Star in place of Reloaded (star_tables.inc and so on).
+Those two hacks change tables and text and next to no code (docs/star/), so the tables are most
+of that pack.
 
 Golden Sun Reloaded is Caledor's work, included with their permission. CLEAN is the English Golden
 Sun the hack is made on (SHA-1 5c4695205413df7db52b9a184815a07783999971) and RELOADED the same ROM
@@ -41,6 +47,23 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# The pack being written: "Reloaded" or "Star". Every name and file is written for Reloaded and
+# renamed as it is saved.
+PACK = "Star" if "--pack" in sys.argv and sys.argv[sys.argv.index("--pack") + 1] == "star" \
+    else "Reloaded"
+
+
+def save(name, text):
+    """Writes a generated file, under the pack's own names."""
+    if PACK == "Star":
+        name = name.replace("reloaded", "star")
+        text = text.replace("Reloaded is Caledor's work", "Fallen Star and Risen Star are VanishMantle's work")
+        text = text.replace("Golden Sun Reloaded", "Golden Sun: Fallen Star")
+        text = text.replace("Golden Sun: The Lost Age Reloaded", "Golden Sun: Risen Star")
+        text = text.replace("Reloaded", "Star")
+    (ROOT / "games/tla/src/book1" / name).write_text(text)
+
+
 CLEAN_SHA1 = "5c4695205413df7db52b9a184815a07783999971"
 
 # Where The Broken Seal keeps each table, and its records' size there (out/tbs-en/tbs-en.elf).
@@ -81,7 +104,9 @@ ITEMS = (0x07b6a8, 324, 44)         # ItemDefinitionTable
 ABILITIES = (0x07ee58, 519, 16)     # AbilityDefinitions
 ENEMIES = (0x080ec8, 165, 84)       # EnemyDefinitions
 PRESETS = (0x088e38, 44, 24)        # EnemyElementPresetTable
-DJINN = (0x08926c, 80, 12)          # DjinnDefinitionTable: four elements of twenty
+# DjinnDefinitionTable: four elements of twenty, less the last row (an unused Djinni), over
+# which one of the hacks' editors wrote text.
+DJINN = (0x08926c, 79, 12)
 
 
 def ability_row(row):
@@ -176,28 +201,154 @@ def overlaid(build, symbols, own, own_count, where, turn, clean, hack, skip=()):
     return bytes(table), changed
 
 
+# Rows of The Lost Age's enemy table that neither game fights, for an enemy a hack adds in a row
+# of The Broken Seal's that was blank (Fallen Star adds four): it is named, drawn and given its
+# stats by the pack, whatever row it stands in. Taken in this order, those Book 1 leaves blank.
+SPARE_ENEMY_ROWS = [59, 108, 61, 62, 74, 75, 101]
+FORMATIONS = (0x0c5c38, 380, 16)    # Formations
+BATTLE_SPRITES = (0x0c7420, 173, 8)  # BattleSprites: a row for each unit, the enemies' from 8
+BATTLE_EFFECTS = (0x0c2da0, 519, 4)  # AbilityBattleEffects
+EXPERIENCE = (0x07a830, 792, 4)     # CharacterLevelExpTable
+SUMMONS = (0x084a9c, 16, 8)         # SummonDefinitionTable
+# The sprites The Broken Seal's enemies never wear, which Fallen Star gives some: the party's
+# battle sprites, Isaac and Garet with the machete, and the shadow (sprite_ids.h of each game).
+EXTRA_SPRITES = {300: 490, 301: 495, 302: 500, 303: 504, 304: 508, 305: 513,
+                 480: 635, 482: 637, 510: 686}
+
+
 def enemies(build, symbols, clean, hack):
-    """Book 1's enemy rows with Reloaded's stats: each of The Broken Seal's rows is found in
-    Book 1's table by its contents (the name apart, which Book 1 leaves blank)."""
+    """Book 1's enemy rows with the hack's stats, and which of Book 1's rows each of The Broken
+    Seal's rows is: found by its contents (the name apart, which Book 1 leaves blank), or for an
+    enemy the hack adds, a spare row."""
     at = symbols["Book1EnemyDefinitions"]
     count = 382
     table = bytearray(build[at:at + count * 76])
     place = {}
     for j in range(count):
         place.setdefault(bytes(table[j * 76 + 15:(j + 1) * 76]), []).append(j)
+    rows_of = {}
+    for i, was in enumerate(records(clean, ENEMIES)):
+        rows = place.get(enemy_row(was)[15:], [])
+        if len(rows) == 1:
+            rows_of[i] = rows[0]
+    spare = [j for j in SPARE_ENEMY_ROWS if table[j * 76] == 0]
     changed = 0
     unplaced = []
     for i, (was, now) in enumerate(zip(records(clean, ENEMIES), records(hack, ENEMIES))):
         if was == now:
             continue
-        rows = place.get(enemy_row(was)[15:], [])
-        if len(rows) != 1:
-            unplaced.append(i)   # a blank row, or one Book 1 does not have
-            continue
-        j = rows[0]
+        if i not in rows_of:
+            if not any(now[15:30]) or not spare:
+                unplaced.append(i)   # a blank row, or no row left for it
+                continue
+            rows_of[i] = spare.pop(0)
+            table[rows_of[i] * 76:rows_of[i] * 76 + 15] = b" " * 14 + b"\0"
+        j = rows_of[i]
         table[j * 76 + 15:(j + 1) * 76] = enemy_row(now)[15:]
         changed += 1
-    return bytes(table), changed, unplaced
+    return bytes(table), changed, unplaced, rows_of
+
+
+def formation_row(row, rows_of):
+    """A formation: The Broken Seal's layout byte, five enemy rows, five least counts and five
+    most, as The Lost Age's five 16-bit rows, the counts, the layout and three spare bytes; the
+    enemies' rows are Book 1's."""
+    ids = [rows_of.get(v, 0) if (row[6 + k] or row[11 + k]) else 0 for k, v in enumerate(row[1:6])]
+    return struct.pack("<5H", *ids) + row[6:16] + row[0:1] + b"\0\0\0"
+
+
+def book1_more(out, build, symbols, clean, hack, rows_of, base_rows):
+    """The tables only the Star pack changes in Book 1: formations, battle sprites, battle
+    animations, experience and summons."""
+    # Formations: the clean table, turned, must be Book 1's own.
+    at = symbols["Book1Formations"]
+    own = build[at:at + 660 * 24]
+    turned = b"".join(formation_row(row, base_rows) for row in records(clean, FORMATIONS))
+    if turned != own[:len(turned)]:
+        bad = [i for i in range(380) if turned[i * 24:(i + 1) * 24] != own[i * 24:(i + 1) * 24]]
+        sys.exit("the formations, turned, are not Book 1's: rows %s" % bad[:10])
+    table = bytearray(own)
+    changed = 0
+    for i, (was, now) in enumerate(zip(records(clean, FORMATIONS), records(hack, FORMATIONS))):
+        if was != now:
+            table[i * 24:(i + 1) * 24] = formation_row(now, rows_of)
+            changed += 1
+    emit(out, "ReloadedBook1FormationWords", bytes(table),
+         "Book 1's 660 formation rows with the hack's changes to %d." % changed)
+
+    # Battle sprites: The Lost Age's table, an enemy's row taking the hack's sprite (in The Lost
+    # Age's numbers, learnt from the enemies both tables hold) and palette.
+    at = symbols["BattleSprites"]
+    table = bytearray(build[at:at + 400 * 8])
+    sprite = dict(EXTRA_SPRITES)
+    for i, j in base_rows.items():
+        theirs = struct.unpack_from("<H", clean, BATTLE_SPRITES[0] + (i + 8) * 8)[0]
+        ours = struct.unpack_from("<H", table, (j + 8) * 8)[0]
+        if theirs and ours:
+            sprite.setdefault(theirs, ours)
+    changed = 0
+    lost = []
+    for i in range(165):
+        was = clean[BATTLE_SPRITES[0] + (i + 8) * 8:BATTLE_SPRITES[0] + (i + 9) * 8]
+        now = hack[BATTLE_SPRITES[0] + (i + 8) * 8:BATTLE_SPRITES[0] + (i + 9) * 8]
+        if was == now or i not in rows_of:
+            continue
+        j = rows_of[i] + 8
+        number = struct.unpack_from("<H", now, 0)[0]
+        if i not in base_rows:            # an added enemy: the whole row is the hack's
+            table[j * 8:(j + 1) * 8] = now
+        if number != struct.unpack_from("<H", was, 0)[0] or i not in base_rows:
+            if number in sprite:
+                struct.pack_into("<H", table, j * 8, sprite[number])
+            else:
+                lost.append(number)
+        table[j * 8 + 3] = table[j * 8 + 3] & ~0x1e | now[3] & 0x1e   # the palette
+        changed += 1
+    emit(out, "ReloadedBook1BattleSpriteWords", bytes(table),
+         "The Lost Age's battle sprite rows with the hack's changes to %d enemies; its sprites %s have none here."
+         % (changed, sorted(set(lost))))
+
+    # Battle animations: The Lost Age's table, an ability taking the hack's word with the effect's
+    # number turned to The Lost Age's (learnt from the abilities both tables animate).
+    at = symbols["AbilityBattleEffects"]
+    table = bytearray(build[at:at + 733 * 4])
+    seen = {}
+    for i in range(519):
+        theirs = struct.unpack_from("<I", clean, BATTLE_EFFECTS[0] + 4 * i)[0]
+        ours = struct.unpack_from("<I", table, 4 * i)[0]
+        if theirs and ours:
+            seen.setdefault(theirs & 0xfff, {}).setdefault(ours & 0xfff, 0)
+            seen[theirs & 0xfff][ours & 0xfff] += 1
+    effect = {a: max(b, key=b.get) for a, b in seen.items()}
+    changed = 0
+    lost = []
+    for i in range(519):
+        was = struct.unpack_from("<I", clean, BATTLE_EFFECTS[0] + 4 * i)[0]
+        now = struct.unpack_from("<I", hack, BATTLE_EFFECTS[0] + 4 * i)[0]
+        if was == now:
+            continue
+        if now & 0xfff not in effect and now:
+            lost.append(i)
+            continue
+        struct.pack_into("<I", table, 4 * i, (now & ~0xfff | effect[now & 0xfff]) if now else 0)
+        changed += 1
+    emit(out, "ReloadedBook1BattleEffectWords", bytes(table),
+         "The Lost Age's battle animations with the hack's for %d abilities; abilities %s keep the game's."
+         % (changed, lost))
+
+    table, changed = overlaid(build, symbols, "CharacterLevelExpTable", 792, EXPERIENCE, same_row,
+                              clean, hack)
+    emit(out, "ReloadedBook1ExperienceWords", table,
+         "The Lost Age's experience table with the hack's changes to %d entries." % changed)
+    table, changed = overlaid(build, symbols, "SummonDefinitionTable", 29, SUMMONS, same_row,
+                              clean, hack)
+    emit(out, "ReloadedBook1SummonWords", table,
+         "The Lost Age's 29 summons with the hack's changes to %d of The Broken Seal's 16." % changed)
+    # Which of Book 1's rows each of The Broken Seal's enemies is, for the text (the names go by
+    # the row): docs/star/fallen-enemy-rows.tsv.
+    (ROOT / "docs/star/fallen-enemy-rows.tsv").write_text(
+        "The Broken Seal's row\tBook 1's row\n"
+        + "".join("%d\t%d\n" % pair for pair in sorted(rows_of.items())))
 
 
 # The Lost Age's tables Reloaded changes, copied whole: the name in out/tla-en/tla-en.elf, the
@@ -258,38 +409,41 @@ def book2(hack):
         emit(out, "ReloadedBook2" + name, data,
              "%d of %d bytes differ from The Lost Age's."
              % (sum(a != b for a, b in zip(data, clean[at:end])), end - at))
-    # A summon's share of its target's max HP by the ability, a table the hack put in what was
-    # empty ROM (0xfb0000) and reads with no test of the number: 734 entries cover every ability.
-    if any(clean[0xfb0000:0xfb0000 + 734]):
-        sys.exit("the max HP table is not where it is looked for")
-    percents = hack[0xfb0000:0xfb0000 + 734]
-    out.append("// The percentage of its target's max HP an ability adds to its power, by the ability.")
-    out.append("const Uint8 ReloadedBook2MaxHpPercents[736] = {")
-    for i in range(0, 734, 24):
-        out.append("    " + ", ".join("%d" % b for b in percents[i:i + 24]) + ",")
-    out.append("};")
-    print("ReloadedBook2MaxHpPercents: %d abilities with a share" % sum(b != 0 for b in percents))
-    # The World Map cells whose top byte (encounter region, with the landing and beach flags)
-    # the hack changed, from the list made when the hack was read (the map's blocks are packed,
-    # and were unpacked then): docs/reloaded/tla-world.txt.
-    cells = re.findall(r"grid x (\d+), y (\d+);[^:]*: 0x([0-9a-f]{2})[0-9a-f]{6} -> 0x([0-9a-f]{2})",
-                       (ROOT / "docs/reloaded/tla-world.txt").read_text())
-    out.append("// The World Map cells Reloaded changed: the cell across and down (32 pixels each),")
-    out.append("// then the top byte as the game has it and as Reloaded has it.")
-    out.append("const Uint16 ReloadedBook2WorldCells[%d][3] = {" % (len(cells) + 1))
-    for x, y, was, now in cells:
-        out.append("    { %s, %s, 0x%s%s }," % (x, y, was, now))
-    out.append("    { 0xffff, 0xffff, 0 },")
-    out.append("};")
-    print("ReloadedBook2WorldCells: %d cells" % len(cells))
-    (ROOT / "games/tla/src/book1/reloaded2_tables.inc").write_text("\n".join(out) + "\n")
+    if PACK == "Reloaded":
+        # A summon's share of its target's max HP by the ability, a table the hack put in what was
+        # empty ROM (0xfb0000) and reads with no test of the number: 734 entries cover every ability.
+        if any(clean[0xfb0000:0xfb0000 + 734]):
+            sys.exit("the max HP table is not where it is looked for")
+        percents = hack[0xfb0000:0xfb0000 + 734]
+        out.append("// The percentage of its target's max HP an ability adds to its power, by the ability.")
+        out.append("const Uint8 ReloadedBook2MaxHpPercents[736] = {")
+        for i in range(0, 734, 24):
+            out.append("    " + ", ".join("%d" % b for b in percents[i:i + 24]) + ",")
+        out.append("};")
+        print("ReloadedBook2MaxHpPercents: %d abilities with a share" % sum(b != 0 for b in percents))
+    if PACK == "Reloaded":
+        # The World Map cells whose top byte (encounter region, with the landing and beach flags)
+        # the hack changed, from the list made when the hack was read (the map's blocks are packed,
+        # and were unpacked then): docs/reloaded/tla-world.txt.
+        cells = re.findall(r"grid x (\d+), y (\d+);[^:]*: 0x([0-9a-f]{2})[0-9a-f]{6} -> 0x([0-9a-f]{2})",
+                           (ROOT / "docs/reloaded/tla-world.txt").read_text())
+        out.append("// The World Map cells Reloaded changed: the cell across and down (32 pixels each),")
+        out.append("// then the top byte as the game has it and as Reloaded has it.")
+        out.append("const Uint16 ReloadedBook2WorldCells[%d][3] = {" % (len(cells) + 1))
+        for x, y, was, now in cells:
+            out.append("    { %s, %s, 0x%s%s }," % (x, y, was, now))
+        out.append("    { 0xffff, 0xffff, 0 },")
+        out.append("};")
+        print("ReloadedBook2WorldCells: %d cells" % len(cells))
+    save("reloaded2_tables.inc", "\n".join(out) + "\n")
     # The icons whose pictures differ, by their numbers: the item icons' pointers are where they
     # were, the Psynergy icons' the hack moved to 0xfff800 and made 269 of the 260.
     global BOOK2_ICONS
     BOOK2_ICONS = {"item": [], "ability": []}
     for kind, was_at, was_count, now_at, now_count in (
             ("item", symbols["ItemIcons"], 371, symbols["ItemIcons"], 371),
-            ("ability", symbols["PsynergyIcons"], 260, 0xfff800, 269)):
+            ("ability", symbols["PsynergyIcons"], 260) + ((0xfff800, 269) if PACK == "Reloaded"
+                                                          else (symbols["PsynergyIcons"], 260)),):
         for number in range(now_count):
             before, _ = icon_of(clean, was_at, number, was_count)
             after, packed = icon_of(hack, now_at, number, now_count)
@@ -310,7 +464,7 @@ def emit(out, name, data, note):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    args = [a for a in sys.argv[1:] if not a.startswith("--") and a != "star"]
     if len(args) not in (2, 3):
         sys.exit(__doc__)
     if len(args) == 3:
@@ -401,22 +555,26 @@ def main():
                               clean, hack)
     emit(out, "ReloadedBook1DjinnWords", table,
          "The Lost Age's 80 Djinn rows with Reloaded's changes to %d." % changed)
-    table, changed, unplaced = enemies(build, symbols, clean, hack)
+    table, changed, unplaced, rows_of = enemies(build, symbols, clean, hack)
     emit(out, "ReloadedBook1EnemyWords", table,
          "Book 1's 382 enemy rows with Reloaded's changes to %d; its changed rows %s have no row here."
          % (changed, unplaced))
-    # The base chance of each ability effect: two tables of 96 bytes that the hack put in what was
-    # empty ROM, read by its gmBattleGetEffectBaseSuccessRate.
-    rates = hack[0x7fff30:0x7fff30 + 96] + hack[0x7fff90:0x7fff90 + 96]
-    if clean[0x7fff30:0x7fff30 + 96].strip(clean[0x7fff30:0x7fff31]) or rates[0] != 0xfb:
-        sys.exit("the effect rate tables are not where they are looked for")
-    out.append("// The base chance of each ability effect, for a target of ordinary Luck and for one with")
-    out.append("// 40 or more: under 151 a chance that is adjusted, from 151 a fixed one of that less 151.")
-    out.append("const Uint8 ReloadedBook1EffectRates[192] = {")
-    for i in range(0, 192, 16):
-        out.append("    " + ", ".join("%3d" % b for b in rates[i:i + 16]) + ",")
-    out.append("};")
-    (ROOT / "games/tla/src/book1/reloaded_tables.inc").write_text("\n".join(out) + "\n")
+    if PACK == "Star":
+        base_rows = enemies(build, symbols, clean, clean)[3]
+        book1_more(out, build, symbols, clean, hack, rows_of, base_rows)
+    if PACK == "Reloaded":
+        # The base chance of each ability effect: two tables of 96 bytes that the hack put in what was
+        # empty ROM, read by its gmBattleGetEffectBaseSuccessRate.
+        rates = hack[0x7fff30:0x7fff30 + 96] + hack[0x7fff90:0x7fff90 + 96]
+        if clean[0x7fff30:0x7fff30 + 96].strip(clean[0x7fff30:0x7fff31]) or rates[0] != 0xfb:
+            sys.exit("the effect rate tables are not where they are looked for")
+        out.append("// The base chance of each ability effect, for a target of ordinary Luck and for one with")
+        out.append("// 40 or more: under 151 a chance that is adjusted, from 151 a fixed one of that less 151.")
+        out.append("const Uint8 ReloadedBook1EffectRates[192] = {")
+        for i in range(0, 192, 16):
+            out.append("    " + ", ".join("%3d" % b for b in rates[i:i + 16]) + ",")
+        out.append("};")
+    save("reloaded_tables.inc", "\n".join(out) + "\n")
 
     # The pictures, both books' together (reloaded_icons.inc).
     book2_icons = BOOK2_ICONS
@@ -443,7 +601,7 @@ def main():
         lines.append("const Uint16 ReloadedBook2%sIcons[%d] = { %s };"
                      % (name, 2 * len(pairs) + 1,
                         ", ".join(str(v) for v in [len(pairs)] + [x for pair in pairs for x in pair])))
-    (ROOT / "games/tla/src/book1/reloaded_icons.inc").write_text("\n".join(lines) + "\n")
+    save("reloaded_icons.inc", "\n".join(lines) + "\n")
     print("icons: %d bytes of pictures" % len(icons.data))
 
 

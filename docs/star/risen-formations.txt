@@ -1,0 +1,150 @@
+- formation 51:
+    clean: layout 0; row60:Ruffian x3-3
+    hack:  layout 0; row61:Ruffian x3-3
+- formation 69:
+    clean: layout 2; row96:Moapa x1-1, row99:Knight x1-1, row99:Knight x1-1
+    hack:  layout 2; row97:Moapa x1-1, row100:Knight x1-1, row100:Knight x1-1
+- formation 70:
+    clean: layout 2; row96:Moapa x1-1, row100:Knight x1-1, row99:Knight x1-1
+    hack:  layout 2; row97:Moapa x1-1, row100:Knight x1-1, row100:Knight x1-1
+- formation 71:
+    clean: layout 2; row96:Moapa x1-1, row100:Knight x1-1, row100:Knight x1-1
+    hack:  layout 2; row97:Moapa x1-1, row100:Knight x1-1, row100:Knight x1-1
+- formation 117:
+    clean: layout 0; row96:Moapa x1-1
+    hack:  layout 0; row97:Moapa x1-1
+- formation 120:
+    clean: layout 0; row99:Knight x1-1
+    hack:  layout 0; row100:Knight x1-1
+- formation 261:
+    clean: layout 0; row109:Wild Wolf x1-2
+    hack:  layout 0; row339:Wraith Tret x1-1
+- formation 262:
+    clean: layout 0; row109:Wild Wolf x1-2, row222:Giant Bat x0-1
+    hack:  layout 1; row346:Wraith Saturos x1-1, row348:Wraith Menardi x1-1
+- formation 263:
+    clean: layout 0; row112:Angle Worm x1-2
+    hack:  layout 0; row283:Wraith Ape x1-1
+- formation 264:
+    clean: layout 0; row112:Angle Worm x1-2, row222:Giant Bat x0-1
+    hack:  layout 0; row332:Wraith Statue x1-1
+- formation 265:
+    clean: layout 0; row230:Ghost x1-1
+    hack:  layout 0; row294:Wraith Core x1-1
+- formation 266:
+    clean: layout 0; row112:Angle Worm x1-1, row109:Wild Wolf x0-2
+    hack:  layout 0; row340:Wraith Kraken x1-1
+- formation 267:
+    clean: layout 0; row230:Ghost x1-1, row109:Wild Wolf x1-1
+    hack:  layout 0; row342:Wraith Lizard x1-1
+- formation 268:
+    clean: layout 0; row230:Ghost x1-1, row112:Angle Worm x1-1
+    hack:  layout 0; row349:Wraith Dragon x1-1
+- formation 374:
+    clean: layout 0; row291:Salamander x1-1
+    hack:  layout 0; row292:Earth Lizard x1-1
+- formation 376:
+    clean: layout 0; row291:Salamander x0-1, row321:Spirit x1-1
+    hack:  layout 0; row292:Earth Lizard x0-1, row321:Spirit x1-1
+- formation 524:
+    clean: layout 0; row291:Salamander x1-2
+    hack:  layout 0; row292:Earth Lizard x1-2
+- formation 568:
+    clean: layout 0; row304:Wild Gryphon x1-1
+    hack:  layout 0; row303:Gryphon x1-1
+- formation 591:
+    clean: layout 0; row161:Sea Hedgehog x1-3
+    hack:  layout 0; row184:Isutodoragon x1-1
+- formation 592:
+    clean: layout 0; row173:Great Seagull x1-2, row161:Sea Hedgehog x0-1
+    hack:  layout 0; row328:Toadonpa Ex x1-1
+- formation 593:
+    clean: layout 0; row167:Gillman Lord x1-1, row205:Puppet Warrior x0-2
+    hack:  layout 0; row343:Tempest Lizard x1-1
+- formation 594:
+    clean: layout 0; row205:Puppet Warrior x1-3
+    hack:  layout 0; row350:Deadbeard Ex x1-1
+- formation 595:
+    clean: layout 0; row82:Pyrodra x1-1, row173:Great Seagull x0-2
+    hack:  layout 0; row4:Demi Venus x1-1, row21:Demi Mercury x1-1
+- formation 596:
+    clean: layout 0; row82:Pyrodra x1-1, row161:Sea Hedgehog x0-1
+    hack:  layout 0; row34:Demi Mars x1-1, row50:Demi Jupiter x1-1
+- formation 597:
+    clean: layout 0; row170:Ocean Dragon x1-1, row82:Pyrodra x1-1
+    hack:  layout 2; row237:Bandit x1-1, row238:Thief x2-2
+- formation 598:
+    clean: layout 0; row170:Ocean Dragon x2-2
+    hack:  layout 2; row74:Briggs Ex x1-1, row75:Sea Fighter Ex x1-1
+- formation 601:
+    clean: layout 0; row71:Sand Scorpion x1-2
+    hack:  layout 2; row12:Venus Shade x1-1, row4:Demi Venus x2-2
+- formation 602:
+    clean: layout 0; row137:Winged Lizard x1-2
+    hack:  layout 2; row13:Venus Shade x1-1, row4:Demi Venus x2-2
+- formation 603:
+    clean: layout 0; row191:Minos Knight x1-1, row71:Sand Scorpion x0-1
+    hack:  layout 2; row25:Mercury Shade x1-1, row21:Demi Mercury x2-2
+- formation 604:
+    clean: layout 0; row191:Minos Knight x1-1, row137:Winged Lizard x0-1
+    hack:  layout 2; row26:Mercury Shade x1-1, row21:Demi Mercury x2-2
+- formation 605:
+    clean: layout 0; row208:Soul Army x1-1, row71:Sand Scorpion x0-1
+    hack:  layout 2; row40:Mars Shade x1-1, row34:Demi Mars x2-2
+- formation 606:
+    clean: layout 0; row208:Soul Army x1-3
+    hack:  layout 2; row41:Mars Shade x1-1, row34:Demi Mars x2-2
+- formation 607:
+    clean: layout 0; row188:Fire Dragon x1-1, row137:Winged Lizard x0-1
+    hack:  layout 2; row52:Jupiter Shade x1-1, row50:Demi Jupiter x2-2
+- formation 608:
+    clean: layout 0; row188:Fire Dragon x1-2
+    hack:  layout 2; row54:Jupiter Shade x1-1, row50:Demi Jupiter x2-2
+- formation 611:
+    clean: layout 0; row114:Chimera Worm x1-2
+    hack:  layout 0; row101:Zodiac x1-1, row108:Kyouzan x1-1
+- formation 612:
+    clean: layout 0; row114:Chimera Worm x1-2, row199:Druj x0-1
+    hack:  layout 2; row62:Raziel x1-1, row57:Raiden x1-1, row59:Rise x1-1
+- formation 613:
+    clean: layout 0; row182:Wonder Bird x1-1, row114:Chimera Worm x1-1
+    hack:  layout 0; row329:Alice x1-1, row291:Luna x1-1, row304:Teruko x1-1
+- formation 614:
+    clean: layout 0; row182:Wonder Bird x1-2
+    hack:  layout 0; row182:Royal Phoenix x2-2
+- formation 615:
+    clean: layout 0; row199:Druj x1-1, row114:Chimera Worm x1-1
+    hack:  layout 0; row12:Venus Shade x1-1, row13:Venus Shade x1-1
+- formation 616:
+    clean: layout 0; row199:Druj x1-1, row184:Cruel Dragon x1-1
+    hack:  layout 0; row25:Mercury Shade x1-1, row26:Mercury Shade x1-1
+- formation 617:
+    clean: layout 0; row184:Cruel Dragon x1-1, row182:Wonder Bird x1-1
+    hack:  layout 0; row40:Mars Shade x1-1, row41:Mars Shade x1-1
+- formation 618:
+    clean: layout 0; row184:Cruel Dragon x1-2
+    hack:  layout 0; row52:Jupiter Shade x1-1, row54:Jupiter Shade x1-1
+- formation 621:
+    clean: layout 0; row134:Grave Wight x1-3
+    hack:  layout 0; row68:Chestbeater Ex x3-3
+- formation 622:
+    clean: layout 0; row134:Grave Wight x1-1, row92:Bombander x0-1
+    hack:  layout 0; row71:King Scorpion Ex x1-1
+- formation 623:
+    clean: layout 0; row92:Bombander x1-1, row178:Sky Dragon x0-1
+    hack:  layout 2; row188:Avimander Ex x1-1
+- formation 624:
+    clean: layout 0; row92:Bombander x1-1, row197:Mad Demon x0-1
+    hack:  layout 0; row82:Aqua Hydra Ex x1-1
+- formation 625:
+    clean: layout 0; row178:Sky Dragon x1-1, row134:Grave Wight x0-2
+    hack:  layout 0; row88:Serpent Ex x1-1
+- formation 626:
+    clean: layout 0; row178:Sky Dragon x1-2
+    hack:  layout 0; row95:Poseidon Ex x1-1
+- formation 627:
+    clean: layout 0; row197:Mad Demon x1-1, row178:Sky Dragon x0-1
+    hack:  layout 2; row96:Moapa Ex x1-1, row99:Knight Ex x2-2
+- formation 628:
+    clean: layout 0; row197:Mad Demon x2-2
+    hack:  layout 0; row344:Agatio Ex x1-1, row347:Karst Ex x1-1

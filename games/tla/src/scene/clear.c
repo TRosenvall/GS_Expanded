@@ -28,7 +28,39 @@
 #if GS_EXPANDED
 #include "book1/scene_ids.h"
 #if GS_EXPANDED
-void gmReloadedBook2Begin(void); // game_units.c
+// What Reloaded changes as a Book 2 file begins, once the file's packs are known (the defaults
+// below are set before they are): 500 coins where the game gives 200, and Piers knowing Frost
+// where he knows Douse. Read from its gmMainRoutineStateInitDefaults (docs/reloaded/tla-code.md,
+// section 9). Called for a new game, the hand-off from Book 1 and a Debug file.
+// It stands here, with its three callers, since the game's own bank of code has no room for it.
+static void gmReloadedBook2Begin(void)
+{
+    UNIT  *piers;
+    Sint32 index;
+
+    // Risen Star changes two of the same: Jenna knows Move, and Piers does not know Douse.
+    if (GS_BOOK2_STAR)
+    {
+        gmUnitLearnPsynergy(JENNA, ABILITY_MOVE);
+        piers = gmUnitGet(PIERS);
+        for (index = 0; index < PSYNERGY_SLOTS - 1; index++)
+        {
+            if ((piers->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK) == ABILITY_DOUSE)
+                piers->psynergy[index].encodedAction = 0;
+        }
+        return;
+    }
+    if (!GS_BOOK2_RELOADED)
+        return;
+    if (MainRoutineStateWork.coins == 200)
+        MainRoutineStateWork.coins = 500;
+    piers = gmUnitGet(PIERS);
+    for (index = 0; index < PSYNERGY_SLOTS - 1; index++)
+    {
+        if ((piers->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK) == ABILITY_DOUSE)
+            piers->psynergy[index].encodedAction = ABILITY_FROST;
+    }
+}
 #endif
 #endif
 

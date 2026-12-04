@@ -4,10 +4,10 @@
 ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)
 {
 #if GS_EXPANDED
-    if (GS_RELOADED)
+    if (GS_REBALANCED)
         return &((ITEM_DEFINITION *)(MainRoutineStateWork.book == BOOK_1
-                                         ? ReloadedBook1ItemWords
-                                         : ReloadedBook2ItemDefinitionTable))
+                                         ? GS_PACK12(Book1ItemWords)
+                                         : GS_PACK12(Book2ItemDefinitionTable)))
                     [item & INVENTORY_ITEM_ID_MASK];
 #endif
     return &ItemDefinitionTable[item & INVENTORY_ITEM_ID_MASK];
@@ -529,7 +529,7 @@ Sint32 gmItemAdjustRareItemStock(Sint32 itemId, Sint32 delta)
 
     itemId  &= INVENTORY_ITEM_ID_MASK;
     // The table holds a rare item's counter number plus one, and 0 for an ordinary item.
-    counter  = GS_TABLE2(const Uint16 *, ReloadedBook2ItemRareItemCounters, ItemRareItemCounters)[itemId];
+    counter  = GS_TABLE2(const Uint16 *, Book2ItemRareItemCounters, ItemRareItemCounters)[itemId];
     result   = 0;
 
     if (counter)

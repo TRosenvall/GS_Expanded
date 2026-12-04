@@ -86,7 +86,9 @@ typedef enum ACTION_CHANCE
 // the hack named in either.
 #if GS_EXPANDED
 #define GS_BATTLE_EFFECTS                                                                          \
-    (GS_RELOADED ? (const Uint32 *)ReloadedBook2AbilityBattleEffects : AbilityBattleEffects)
+    (GS_RELOADED ? (const Uint32 *)ReloadedBook2AbilityBattleEffects                               \
+     : GS_BOOK2_STAR ? (const Uint32 *)StarBook2AbilityBattleEffects                               \
+     : GS_BOOK1_STAR ? (const Uint32 *)StarBook1BattleEffectWords : AbilityBattleEffects)
 #else
 #define GS_BATTLE_EFFECTS AbilityBattleEffects
 #endif

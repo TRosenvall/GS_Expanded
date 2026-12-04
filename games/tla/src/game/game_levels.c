@@ -23,10 +23,10 @@ ABILITY_DEFINITION *gmAbilityGetDefinition(Sint32 abilityId)
 #endif
         entryIndex = 0;
 #if GS_EXPANDED
-    if (GS_RELOADED)
+    if (GS_REBALANCED)
         return &((ABILITY_DEFINITION *)(MainRoutineStateWork.book == BOOK_1
-                                            ? ReloadedBook1AbilityWords
-                                            : ReloadedBook2AbilityDefinitions))[entryIndex];
+                                            ? GS_PACK12(Book1AbilityWords)
+                                            : GS_PACK12(Book2AbilityDefinitions)))[entryIndex];
 #endif
     return (ABILITY_DEFINITION *)&AbilityDefinitions[entryIndex];
 }
@@ -257,15 +257,15 @@ const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 index)
     if (MainRoutineStateWork.book == BOOK_1 && Book1CharacterDefinitionTable[index].hp[0] != 0)
     {
         // The Reloaded pack's growth, starting levels and equipment (book1/classes.h).
-        if (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
-            return &((const CHARACTER_DEFINITION *)ReloadedBook1CharacterWords)[index];
+        if (GS_REBALANCED)
+            return &((const CHARACTER_DEFINITION *)GS_PACK12(Book1CharacterWords))[index];
         return &Book1CharacterDefinitionTable[index];
     }
 #endif
     base = CharacterDefinitionTable;
 #if GS_EXPANDED
-    if (GS_BOOK2_RELOADED)
-        base = (const CHARACTER_DEFINITION *)ReloadedBook2CharacterDefinitionTable;
+    if (GS_BOOK2_REBALANCED)
+        base = (const CHARACTER_DEFINITION *)GS_PACK12(Book2CharacterDefinitionTable);
 #endif
     return &base[index];
 }
@@ -356,9 +356,11 @@ Uint32 gmUnitGetExperienceForLevel(Sint32 unitId, Sint32 level)
         {
 #if GS_EXPANDED
             // Reloaded's curves for Book 2 (one character's differs).
-            if (GS_BOOK2_RELOADED)
-                return ReloadedBook2CharacterLevelExpTable[unit->enemyId * UNIT_LEVEL_MAX + level
-                                                           - 1];
+            if (GS_BOOK2_REBALANCED)
+                return GS_PACK12(Book2CharacterLevelExpTable)[unit->enemyId * UNIT_LEVEL_MAX + level
+                                                              - 1];
+            if (GS_BOOK1_STAR) // Fallen Star's curves
+                return StarBook1ExperienceWords[unit->enemyId * UNIT_LEVEL_MAX + level - 1];
 #endif
             return CharacterLevelExpTable[unit->enemyId * UNIT_LEVEL_MAX + level - 1];
         }

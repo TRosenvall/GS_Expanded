@@ -58,10 +58,13 @@ static Sint32 btReloadedEffect(Sint32 effect)
     }
     return effect;
 }
+// Risen Star changes one thing here: the curse lasts four turns, as in Reloaded.
+#define GS_CURSE_FOUR GS_BOOK2_STAR
 #else
 #define RELOADED  0
 #define RELOADED1 0
 #define RELOADED2 0
+#define GS_CURSE_FOUR 0
 #endif
 
 // The rate gmBattleCalculatePsynergyPowerStub and gmBattleCalculateRecoveryStub scale by: 256 is 1.
@@ -1758,7 +1761,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 if (target->grimReaper == 0)
                 {
                     PUSH_MESSAGE(MsgDeathCurse);
-                    target->grimReaper = RELOADED ? 4 : CURSE_TURNS; // Reloaded: four turns
+                    target->grimReaper = (RELOADED || GS_CURSE_FOUR) ? 4 : CURSE_TURNS; // Reloaded, Risen Star: four turns
                     break;
                 }
                 if (target->grimReaper <= 1)

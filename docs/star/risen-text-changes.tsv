@@ -1,0 +1,638 @@
+message	name	group	index_in_group	old	new
+29	MsgSaving	other		Saving...	Risen Star
+32	MsgDoNotTurnThePower	other		Do not turn the power	Playing Version  1 . 0009
+33		other		off until process finishes.	- Vanish Mantle
+147		item descriptions	item 1	Long Sword	Long Sword: Shatter Chance, 15
+148		item descriptions	item 2	Long Sword	Long Sword: Shatter Chance, 20
+149		item descriptions	item 3	Long Sword	Long Sword: Shatter Chance, 30
+150		item descriptions	item 4	Long Sword	Long Sword: Shatter Chance, 40
+153		item descriptions	item 7	Long Sword: Unleashes Purgatory	Long Sword: Unleashes Draw Out
+158		item descriptions	item 12	?	Long Sword: Unleashes Solar
+159		item descriptions	item 13	?	Formless: Unleashes Meteor
+160		item descriptions	item 14	?	Band: Said to bring forth Iris
+162		item descriptions	item 16	Light Blade	Light Blade: Rending Edge Chance, 15
+163		item descriptions	item 17	Light Blade	Light Blade: Rending Edge Chance, 20
+164		item descriptions	item 18	Light Blade	Light Blade: Rending Edge Chance, 30
+165		item descriptions	item 19	Light Blade	Light Blade: Rending Edge Chance, 40
+174		item descriptions	item 28	?	Staff: Unleashes Breeze Bite
+177		item descriptions	item 31	Axe	Axe: Numbing Strike Chance, 15
+178		item descriptions	item 32	Axe	Axe: Numbing Strike Chance, 25
+179		item descriptions	item 33	Axe	Axe: Numbing Strike Chance, 40
+185		item descriptions	item 39	?	Mace: Unleashes Singe
+186		item descriptions	item 40	?	Formless: Unleashes Thor
+187		item descriptions	item 41	?	Formless: Unleashes Boreas
+188		item descriptions	item 42	?	Formless: Unleashes Judgment
+189		item descriptions	item 43	Mace	Mace: Ruin Chance, 15
+190		item descriptions	item 44	Mace	Mace: Ruin Chance, 20
+191		item descriptions	item 45	Mace	Mace: Ruin Chance, 30
+192		item descriptions	item 46	Mace	Mace: Ruin Chance, 40
+197		item descriptions	item 51	?	Staff: Unleashes Zero Degree
+201		item descriptions	item 55	Staff	Staff: Psyphon Chance, 30
+211		item descriptions	item 65	Staff	Staff: Has very mysterious powers
+212		item descriptions	item 66	?	A fake star modeled after Venus.
+213		item descriptions	item 67	?	A fake star modeled after Mars.
+214		item descriptions	item 68	?	A fake star modeled after Jupiter.
+215		item descriptions	item 69	?	A fake star modeled after Mercury.
+221		item descriptions	item 75	Armor	Armor: Boosts HP but Lowers Agi
+222		item descriptions	item 76	Armor: Boosts PP	Armor: Boosts PP & HP but Lowers Agi
+223		item descriptions	item 77	Armor	Armor: Boosts HP but Lowers Agi
+224		item descriptions	item 78	Armor	Armor: Doubles Def but Lowers agi
+225		item descriptions	item 79	Armor	Armor: Boosts HP but Lowers Agi
+226		item descriptions	item 80	Armor	Armor: Boost Attack and HP, Lowers Agi
+229		item descriptions	item 83	Cursed Armor: Weak against Wind	Armor: Forged from Deadbeard's Soul
+230		item descriptions	item 84	Armor: Boosts Attack; restores HP	Armor: Boosts Atk, Regen HP, lowers Agi
+231		item descriptions	item 85	Armor: Boosts Attack	Armor: Boosts Atk, lowers Agi
+233		item descriptions	item 87	?	Mantle: Bestows Vanishaga
+235		item descriptions	item 89	Clothing	Clothing: Boost Agi & HP Regen
+236		item descriptions	item 90	Clothing	Clothing: Boost Agi & HP Regen
+237		item descriptions	item 91	Clothing: Resists Water	Clothing: Resists Water but Lowers Agi
+238		item descriptions	item 92	Clothing: Boosts PP	Clothing: Boosts PP, Agi & HP Regen
+239		item descriptions	item 93	Clothing: Boosts Agility	Clothing: Boost Agi greatly, lowers HP.
+240		item descriptions	item 94	Clothing	Clothing: Boost Agi & HP Regen
+243		item descriptions	item 97	Clothing: Boosts Agility; resists Fire	Clothing: Boosts Agi & Luck; resists Fire
+244		item descriptions	item 98	Clothing: Boosts Agility; resists Wind	Clothing: Boosts Agi and PP
+249		item descriptions	item 103	Robe	Robe: PP Regen & Boosts Luck
+250		item descriptions	item 104	Robe	Robe: PP Regen & Boosts Luck
+251	MsgRobe	item descriptions	item 105	Robe	Robe: PP Regen & Boosts Luck
+253		item descriptions	item 107	Robe	Robe: PP Regen & Boosts Luck
+254		item descriptions	item 108	Robe: Boosts PP	Robe: Boosts PP & Luck; PP Regen 
+255		item descriptions	item 109	Robe: Replenishes HP	Robe: Regen PP & HP, Boost Luck
+256		item descriptions	item 110	Robe: Replenishes PP	Robe: Regen & Boost PP
+257		item descriptions	item 111	Robe: Replenishes HP and PP	Robe: Regen HP and PP
+258		item descriptions	item 112	Robe: Resists Wind	Robe: Boosts Jupiter & Agi
+259		item descriptions	item 113	Robe: Boosts HP recovery	Robe: Regen HP & PP, Boost Mercury
+260		item descriptions	item 114	?	A fake star modeled after Venus.
+261		item descriptions	item 115	?	A fake star modeled after Mars.
+262		item descriptions	item 116	?	A fake star modeled after Jupiter.
+263		item descriptions	item 117	?	A fake star modeled after Mercury.
+264		item descriptions	item 118	Shield	Shield: HP Regen but lowers Agi
+265		item descriptions	item 119	Shield	Shield: HP Regen but lowers Agi
+266		item descriptions	item 120	Shield	Shield: HP Regen but lowers Agi
+267		item descriptions	item 121	Shield	Shield: HP Regen but lowers Agi
+268		item descriptions	item 122	Shield: Deludes enemies	Shield: Grants Angel Spear
+269		item descriptions	item 123	Shield: Resists Fire	Shield: Grants Terra Wraith
+270		item descriptions	item 124	Shield: Use to restore 150 HP	Shield: Grants Ember Wraith
+273		item descriptions	item 127	Gloves	Gloves: Boosts Agi & Luck
+274		item descriptions	item 128	Gloves	Gloves: Boosts Agi & Luck
+275		item descriptions	item 129	Gloves	Gloves: Boosts Agi & Luck
+276		item descriptions	item 130	Gloves: Boosts Attack	Gloves: Boosts Attack and HP
+277		item descriptions	item 131	Gloves: Boosts Attack	Gloves: Boosts Attack, Agi & Luck
+278		item descriptions	item 132	Gloves: Boosts Elemental pwr	Gloves: Boosts Elemental power
+280		item descriptions	item 134	Gloves: Use to resist elements	Gloves: Grants Spirit Surge; Lowers Stats.
+282		item descriptions	item 136	Bracelet	Bracelet: HP & PP Regen
+283		item descriptions	item 137	Bracelet	Bracelet: HP & PP Regen
+284		item descriptions	item 138	Bracelet	Bracelet: HP & PP Regen, lowers Agi
+285		item descriptions	item 139	Bracelet	Bracelet: HP & PP Regen
+286		item descriptions	item 140	Bracelet: Use to cure ailments	Bracelet: Bestows Restore
+287		item descriptions	item 141	Bracelet: Use to restore 100 HP	Bracelet: Bestows Wish Well
+288		item descriptions	item 142	Bracelet: Use to boost Defense	Bracelet: Grants Magic Shield
+291		item descriptions	item 145	Helm	Helm: Boosts HP but Lowers Agi
+292		item descriptions	item 146	Helm	Helm: Boosts HP but Lowers Agi
+293		item descriptions	item 147	Helm	Helm: Boosts HP but Lowers Agi
+294		item descriptions	item 148	Helm	Helm: Boosts HP but Lowers Agi
+295		item descriptions	item 149	Helm	Helm: Boosts HP but Lowers Agi
+296		item descriptions	item 150	Helm	Helm: Boosts HP but Lowers Agi
+297		item descriptions	item 151	Helm: Boosts Earth pwr & Criticals	Helm: Boosts Earth power & Criticals
+298		item descriptions	item 152	Helm: Boosts PP	Helm: Empowers adepts, lowers Agi
+302		item descriptions	item 156	Hat	Hat: Boosts Agi & HP Regens
+303		item descriptions	item 157	Hat	Hat: Boosts Agi & HP Regens
+304	MsgHat	item descriptions	item 158	Hat	Hat: Boosts Agi & HP Regens
+305	MsgCrownBoostsLuck	item descriptions	item 159	Crown: Boosts Luck	Crown: Boosts Luck & Criticals
+306	MsgHatBoostsAgility	item descriptions	item 160	Hat: Boosts Agility	Hat: Greatly boosts Agi, HP Regen
+307		item descriptions	item 161	Crown: Boosts Criticals; restores PP	Crown: Boosts Criticals; regen PP & HP
+312		item descriptions	item 166	Circlet	Circlet: Boosts & Regens PP
+313		item descriptions	item 167	Circlet	Circlet: Boosts & Regens PP
+314		item descriptions	item 168	Circlet	Circlet: Boosts & Regens PP
+315		item descriptions	item 169	Circlet	Circlet: Boosts & Regens PP
+316		item descriptions	item 170	Circlet: Replenishes PP	Circlet: Regen PP & Boosts Attack
+317		item descriptions	item 171	Circlet: Prevents delusions	Circlet: Ride that Surf!
+320		item descriptions	item 174	?	Shield: Made from foreign steel
+321		item descriptions	item 175	?	Helm: Made from foreign steel
+322		item descriptions	item 176	?	Armor: Made from foreign steel
+323		item descriptions	item 177	?	Gloves: Made from foreign steel
+325		item descriptions	item 179	?	Charm: Deadbeard's Keepsake
+326		item descriptions	item 180	Replenishes 50 HP	Replenishes 50 HP and Heals Poison
+327		item descriptions	item 181	Replenishes 200 HP	Replenishes 200 HP and Status Effects
+333		item descriptions	item 187	Cures Poison	Replenishes 50 PP
+334		item descriptions	item 188	Cures Delusion, Stun, & Sleep	Revives Downed Characters
+335		item descriptions	item 189	Revives Downed characters	Moderately Heals Party
+343		item descriptions	item 197	?	Instantly Seal psynergy
+357		item descriptions	item 211	?	Bestows Burst Edge to Felix.
+358		item descriptions	item 212	?	Grants Ni Mizu Hebi to Piers
+364		item descriptions	item 218	?	Grants Noburu Taika to Jenna
+365		item descriptions	item 219	?	Grants Gravity Well to Sheba
+382		item descriptions	item 236	Reduces monster encounters	Party recovers 30 percent of their HP.
+399		item descriptions	item 253	?	Bestows Void Vortex to Ivan.
+400		item descriptions	item 254	?	Bestows Aqua Rift to Mia.
+401		item descriptions	item 255	?	Boots: Increase HP and Def, lower Agi
+402		item descriptions	item 256	Boots: Boosts Defense & Criticals	Boots: Lowers Defense & Critical Hits
+405		item descriptions	item 259	Boots: Boosts Defense; lowers Agility	Bestows Haste.
+406		item descriptions	item 260	?	Bestows Earth Glaive to Isaac.
+407		item descriptions	item 261	?	Bestows Phoenix Spirits to Garet.
+412		item descriptions	item 266	Ring: Use to remove poison	Ring: Use to poison enemies
+413		item descriptions	item 267	Ring: Acts like an Elixir in battle	Ring: Heals Ailments when used
+421		item descriptions	item 275	Cursed Sword: Unleashes Acheron's Grief	Sword: Unleashes Acheron's Grief
+466		item descriptions	item 320	Staff: Use to resist Elements	Staff: Bestows Resist
+469		item descriptions	item 323	Staff: Use to restore 1000 HP	Staff: Bestows Earnest Ply
+475		item descriptions	item 329	Armor: Resists Water & Fire	Armor: Resists all elements
+476		item descriptions	item 330	Armor: Raises HP	Armor: Once worn by a Titan
+477		item descriptions	item 331	Cursed Armor: Weak against Earth	Cursed Armor: Worn by a select few Ninja
+478		item descriptions	item 332	Armor: Raises Attack	Armor: Imbued with the power of Sol
+480		item descriptions	item 334	Armor: Use for some magical luck	Armor: Bestows Thunder Mine
+481		item descriptions	item 335	Armor: Restores HP	Armor: Regens Half HP but Lowers Atk
+482		item descriptions	item 336	Armor: Raises Evade	Armor: Boost HP & PP but lowers Agi
+484		item descriptions	item 338	Clothes: Use to restore 200 HP	Clothes: Bestows Ply Well
+485		item descriptions	item 339	Clothes: Raises Evade	Clothes: Once worn by Iris
+486		item descriptions	item 340	Clothes	Clothes: Boosts & Regens HP, lowers Agi
+487		item descriptions	item 341	Clothes: Raises Speed	Clothes: Boosts Spd but lowers def
+488		item descriptions	item 342	Clothes: Use to put enemies to sleep	Clothes: Bestows Sleep
+490		item descriptions	item 344	Clothes: Raises Attack and Evade	Clothes: Boosts Atk, PP & PP Regen
+493		item descriptions	item 347	Robe: Resists Fire & Water	Robe: Resists all elements
+495		item descriptions	item 349	Robe: Restores HP	Robe: Regen HP & PP, boost Agi & PP
+500		item descriptions	item 354	Shield: Resists Water & Fire	Shield: Resists all elements
+503		item descriptions	item 357	Shield: Resists all elements	Shield: Raises elemental power
+504		item descriptions	item 358	Shield: Resists Wind	Shield: Resists Wind and boosts Agi
+505		item descriptions	item 359	Shield: Raises Evade	Shield: Regens HP & PP
+507		item descriptions	item 361	Gloves: Raises Speed & Wind pwr	Gloves: Raises Speed & Wind power
+510		item descriptions	item 364	Gloves: Raises Attack	Gloves: Bestows High Impact
+511		item descriptions	item 365	Gloves: Raises Attack & Evade	Gloves: Boosts Unleash Rate however...
+514		item descriptions	item 368	Bracelet: Raises Water Power	Bracelet: Bestows Restore
+516		item descriptions	item 370	Bracelet: Use to Haunt a foe	Bracelet: Bestows Thorny Grave
+517		item descriptions	item 371	Bracelet: Raises PP	Armlet: Boost PP, Regen HP & lower Agi
+520		item descriptions	item 374	Helm: Resists Water & Fire	Helm: Resists all elements
+521		item descriptions	item 375	Helm: Raises Evade	Helm: Once worn by Iris
+523		item descriptions	item 377	Helm: Raises HP	Helm: Raises HP & PP
+525		item descriptions	item 379	Helm: Restores HP	Helm: Full HP Regen but no Def
+526		item descriptions	item 380	Helm: Raises PP	Helm: Boosts HP & PP
+529		item descriptions	item 383	Cap: Use to release healing power	Cap: Bestows Potent Cure
+530		item descriptions	item 384	Crown: Raises Attack	Crown: Boosts HP, PP & Atk; lowers Agi
+531		item descriptions	item 385	Mask: Use to release Water Breath	Mask: Use to release Chill Breath
+532		item descriptions	item 386	Mask: Use to release Fire Breath	Mask: Use to release Flame Breath
+533		item descriptions	item 387	Crown: Restores PP over time	Crown: Boosts & Regens PP
+534		item descriptions	item 388	Hood: Use to Haunt a foe	Hood: Worn by Dullahan's Executioner
+537		item descriptions	item 391	Circlet: Raises PP	Circlet: Contains the essence of stars
+539		item descriptions	item 393	Cursed Circlet: Raises Evade	Cursed Circlet: Raises Agi & Atk
+540		item descriptions	item 394	Circlet: Raises Wind Power	Circlet: Boosts Wind and Agi, PP Regen
+542		item descriptions	item 396	Circlet: Raises Attack	Circlet: Boosts Atk but lowers Luck 
+545		item descriptions	item 399	Shirt: Reduces Defense	Shirt: Reduces Defense, HP Regens
+550		item descriptions	item 404	Boots: Raise Defense, lower Speed	Boots: Boosts Def and HP, lowers Agi
+552		item descriptions	item 406	Boots: Raise Defense & Luck	Boots: Boosts Def, HP & Luck lowers Agi
+553		item descriptions	item 407	Boots: Raise Defense & Evade	Boots: Greatly raises Agi
+554		item descriptions	item 408	Boots: Raise Defense & Speed	Boots: Boosts Def, Agi & Atk, Lowers PP
+555		item descriptions	item 409	Ring: Restores 160 HP to all allies	Ring: Bestows Pure Ply
+556		item descriptions	item 410	Ring: Use to seal enemy's Psynergy	Ring: Bestows Astral Line
+557		item descriptions	item 411	Ring: Restores 100 HP to all allies	Ring: Bestows Cool Aura
+558		item descriptions	item 412	Ring: Deludes multiple enemies	Ring: Bestows Icarus
+559		item descriptions	item 413	Ring: Use to raise downed ally	Ring: Bestows Revive
+560		item descriptions	item 414	Ring: Increases HP	Ring: Boosts HP but lowers PP
+561		item descriptions	item 415	Ring: Raises elemental resistance	Ring: Grants Hikariuzu but lowers stats
+588		item descriptions	item 442	?	A bomb that deals damage to a foe's PP.
+589		item descriptions	item 443	Card: Equip to change your class	Prop: Equip to change your class
+590		item descriptions	item 444	Whip: Equip to change your class	Gem: Equip to change your class
+592		item descriptions	item 446	?	Stone: Equip to change your class
+593		item descriptions	item 447	?	Stone: Equip to change your class
+614		item names	item 7	{article_class:2}Fire Brand	Masamune
+619		item names	item 12	?	Sun Crest
+620		item names	item 13	?	Pyre Form
+621		item names	item 14	?	Iris Band
+622		item names	item 15	{article_class:2}Machete	{article_class:2}Kunai
+633		item names	item 26	{article_class:5}Masamune	{article_class:5}Bizen Boat
+635		item names	item 28	?	Forming Edge
+646		item names	item 39	?	Cinder
+647		item names	item 40	?	Aero Form
+648		item names	item 41	?	Aqua Form
+649		item names	item 42	?	Terra Form
+658		item names	item 51	?	Ice Cap
+673		item names	item 66	?	Risen Venus
+674		item names	item 67	?	Risen Mars
+675		item names	item 68	?	Risen Jupiter
+676		item names	item 69	?	Risen Mercury
+689		item names	item 82	{article_class:4}Dragon Scales	{article_class:4}Dragon Skin
+694		item names	item 87	?	Vanish Mantle
+721		item names	item 114	?	Fallen Venus
+722		item names	item 115	?	Fallen Mars
+723		item names	item 116	?	Fallen Jupiter
+724		item names	item 117	?	Fallen Mercury
+730		item names	item 123	{article_class:2}Dragon Shield	Basilisk Shield
+731		item names	item 124	{article_class:3}Earth Shield	Dragon Scales
+741		item names	item 134	{article_class:5}Aura Gloves	{article_class:5}\nEidolon Brace
+777		item names	item 170	{article_class:2}Mythril Circlet	{article_class:2}Grand Circlet
+781		item names	item 174	?	Genji Shield
+782		item names	item 175	?	Genji Helmet
+783		item names	item 176	?	Genji Armor
+784		item names	item 177	?	Genji Gauntlet
+786		item names	item 179	?	Bone Anchor
+794		item names	item 187	{article_class:3}Antidote	{article_class:3}Psy Shard
+795		item names	item 188	{article_class:3}Elixir	{article_class:3}Water of Life
+796		item names	item 189	{article_class:4}Water of Life	{article_class:4}Water of Aleph
+804		item names	item 197	?	Psyphon Plume
+818		item names	item 211	?	Burst Ring
+819		item names	item 212	?	Mizu Ring
+825		item names	item 218	?	Taika Ring
+826		item names	item 219	?	Gravity Ring
+843		item names	item 236	{article_class:2}Sacred Feather	{article_class:2}Sacred Water
+856		item names	item 249	?	Life Pinion
+860		item names	item 253	?	Vortex Ring
+861		item names	item 254	?	Tidal Ring
+862		item names	item 255	?	Turtle Boots
+866		item names	item 259	{article_class:5}Turtle Boots	{article_class:5}Atlanta's Leaf
+867		item names	item 260	?	Glaive Ring
+868		item names	item 261	?	Phoenix Ring
+873		item names	item 266	{article_class:2}Unicorn Ring	{article_class:2}Ivy Ring
+879		item names	item 272	{article_class:2}Huge Sword	{article_class:2}Buster Sword
+999		item names	item 392	{article_class:2}Psychic Circlet	{article_class:2}Mythril Circlet
+1012		item names	item 405	{article_class:2}Knight's Greave	{article_class:2}Knight's Greaves
+1013		item names	item 406	{article_class:2}Silver Greave	{article_class:2}Silver Greaves
+1049		item names	item 442	?	Psynergy Bomb
+1050		item names	item 443	{article_class:2}Mysterious Card	{article_class:2}Replica
+1051		item names	item 444	{article_class:2}Trainer's Whip	{article_class:2}Aura Gem
+1052		item names	item 445	{article_class:5}Tomegathericon	{article_class:5}Sol Monograph
+1053		item names	item 446	?	White Stone
+1054		item names	item 447	?	All Stone
+1072		enemy names	enemy 4	Venus Djinni	Demi Venus
+1079		enemy names	enemy 11	Venus Djinni	Ven Djinni
+1080		enemy names	enemy 12	Venus Djinni	Venus Shade
+1081		enemy names	enemy 13	Venus Djinni	Venus Shade
+1089		enemy names	enemy 21	Mercury Djinni	Demi Mercury
+1090		enemy names	enemy 22	Mercury Djinni	Mer Djinni
+1093		enemy names	enemy 25	Mercury Djinni	Mercury Shade
+1094		enemy names	enemy 26	Mercury Djinni	Mercury Shade
+1102		enemy names	enemy 34	Mars Djinni	Demi Mars
+1104		enemy names	enemy 36	Mars Djinni	Ma Djinni
+1105		enemy names	enemy 37	Mars Djinni	Ma Djinni
+1108		enemy names	enemy 40	Mars Djinni	Mars Shade
+1109		enemy names	enemy 41	Mars Djinni	Mars Shade
+1118		enemy names	enemy 50	Jupiter Djinni	Demi Jupiter
+1120		enemy names	enemy 52	Jupiter Djinni	Jupiter Shade
+1122		enemy names	enemy 54	Jupiter Djinni	Jupiter Shade
+1125		enemy names	enemy 57	Jupiter Djinni	Raiden
+1127		enemy names	enemy 59	?	Rise
+1128		enemy names	enemy 60	Ruffian	Brute
+1129		enemy names	enemy 61	Ruffian 2	Ruffian
+1130		enemy names	enemy 62	Ruffian 3	Raziel
+1136		enemy names	enemy 68	Crazy Gorilla	Chestbeater Ex
+1139		enemy names	enemy 71	Sand Scorpion	King Scorpion Ex
+1142		enemy names	enemy 74	Champa 2	Briggs Ex
+1143		enemy names	enemy 75	Champa 3	Sea Fighter Ex
+1150		enemy names	enemy 82	Pyrodra	Aqua Hydra Ex
+1156		enemy names	enemy 88	Serpent 6	Serpent Ex
+1157		enemy names	enemy 89	Serpent 7	?
+1163		enemy names	enemy 95	Poseidon 3	Poseidon Ex
+1164		enemy names	enemy 96	Moapa	Moapa Ex
+1167		enemy names	enemy 99	Knight	Knight Ex
+1169		enemy names	enemy 101	Knight 3	Zodiac
+1176		enemy names	enemy 108	?	Kyouzan
+1249		enemy names	enemy 181	Fire Bird	Grand Phoenix
+1250		enemy names	enemy 182	Wonder Bird	Royal Phoenix
+1252		enemy names	enemy 184	Cruel Dragon	Isutodoragon
+1256		enemy names	enemy 188	Fire Dragon	Avimander Ex
+1351		enemy names	enemy 283	Killer Ape	Wraith Ape
+1359		enemy names	enemy 291	Salamander	Luna
+1362		enemy names	enemy 294	Manticore	Wraith Core
+1365		enemy names	enemy 297	Kobold	Knight Goblin
+1372		enemy names	enemy 304	Wild Gryphon	Teruko
+1396		enemy names	enemy 328	Toadonpa	Toadonpa Ex
+1397		enemy names	enemy 329	Poison Toad	Alice
+1400		enemy names	enemy 332	Hydros Statue	Wraith Statue
+1407		enemy names	enemy 339	Tret	Wraith Tret
+1408		enemy names	enemy 340	Kraken	Wraith Kraken
+1410		enemy names	enemy 342	Storm Lizard	Wraith Lizard
+1412		enemy names	enemy 344	Mystery Man	Agatio Ex
+1414		enemy names	enemy 346	Saturos	Wraith Saturos
+1415		enemy names	enemy 347	Mystery Woman	Karst Ex
+1416		enemy names	enemy 348	Menardi	Wraith Menardi
+1417		enemy names	enemy 349	Fusion Dragon	Wraith Dragon
+1418		enemy names	enemy 350	Deadbeard	Deadbeard Ex
+1424		enemy names	enemy 356	Mimic	Replica
+1426		enemy names	enemy 358	Mimic	Mimic Ex
+1427		enemy names	enemy 359	Mimic	Mimic Ex Plus
+1465		ability names	ability 18	?	Earth Glaves
+1466		ability names	ability 19	?	Sand Blades
+1467		ability names	ability 20	?	Grand Saber
+1468		ability names	ability 21	?	Prism Light
+1469		ability names	ability 22	?	Heat Vein
+1470		ability names	ability 23	?	Psy Storm
+1489		ability names	ability 42	?	Rift
+1490		ability names	ability 43	?	Rending Shadow
+1491		ability names	ability 44	?	Dragon Arte
+1528		ability names	ability 81	?	Solar Ray
+1529		ability names	ability 82	?	Cure
+1530		ability names	ability 83	?	Cura
+1531		ability names	ability 84	?	Curaga
+1532		ability names	ability 85	?	Raise
+1533		ability names	ability 86	?	Regen
+1561		ability names	ability 114	Taint	Poison
+1562		ability names	ability 115	Poison	Venom
+1564		ability names	ability 117	Confuse	Cutlass Fury
+1565		ability names	ability 118	Charm	Cross Aura
+1566		ability names	ability 119	Paralyze	Drive Aura
+1575		ability names	ability 128	Regenerate	Aegis Aura
+1576		ability names	ability 129	Reflect	Ward Aura
+1577		ability names	ability 130	?	Astral Line
+1578		ability names	ability 131	?	Pirate Brand
+1579		ability names	ability 132	?	Air Render
+1602		ability names	ability 155	Ma????	Gravity Well
+1604		ability names	ability 157	A??	Zeal
+1605		ability names	ability 158	?	Healing Zeal
+1606		ability names	ability 159	?	Cool Zeal
+1650		ability names	ability 203	Diamond Berg	Diamondberg
+1655		ability names	ability 208	?	Gather Burst
+1656		ability names	ability 209	?	Noburu Taika
+1686		ability names	ability 239	?	Protect
+1687		ability names	ability 240	?	Shell
+1688		ability names	ability 241	?	Esuna
+1689		ability names	ability 242	?	Detox
+1690		ability names	ability 243	?	Holy
+1691		ability names	ability 244	?	Burst Edge
+1692		ability names	ability 245	?	Shatter
+1693		ability names	ability 246	?	Numbing Strike
+1694		ability names	ability 247	?	Ruin
+1695		ability names	ability 248	?	Rending Edge
+1696		ability names	ability 249	?	Psyphon
+1703		ability names	ability 256	{article_class:2}Antidote	Frostbite Pinion
+1704		ability names	ability 257	{article_class:3}Elixir	Reverse
+1713		ability names	ability 266	?	Psy Shard
+1714		ability names	ability 267	{article_class:2}Smoke Bomb	Cleansing
+1715		ability names	ability 268	{article_class:2}Sleep Bomb	Mercury Rush
+1718		ability names	ability 271	?	Water of Aleph
+1719		ability names	ability 272	?	Draw Out
+1720		ability names	ability 273	?	Psyphon Feather
+1721		ability names	ability 274	?	Sacred Water
+1722		ability names	ability 275	?	Psy Shard
+1723		ability names	ability 276	?	Ni Mizu Hebi
+1724		ability names	ability 277	?	Burning Brand
+1725		ability names	ability 278	?	Illusion Flame
+1726		ability names	ability 279	?	Seething Cloud
+1727		ability names	ability 280	?	Acid Flames
+1728		ability names	ability 281	?	Counter Flares
+1729		ability names	ability 282	?	Phoenix Soul
+1730		ability names	ability 283	?	Earth Glaive
+1731		ability names	ability 284	?	Haste
+1732		ability names	ability 285	?	Aqua Rift
+1733		ability names	ability 286	?	Void Vortex
+1734		ability names	ability 287	?	Spirit Surge
+1735		ability names	ability 288	?	Ember Wraith
+1736		ability names	ability 289	?	Terra Wraith
+1737		ability names	ability 290	?	Fulmination
+1738		ability names	ability 291	?	Living Water
+1739		ability names	ability 292	?	Ether Flames
+1740		ability names	ability 293	?	Legacy
+1741		ability names	ability 294	?	Zero Degree
+1742		ability names	ability 295	?	Singe
+1743		ability names	ability 296	?	Breeze Bite
+1744		ability names	ability 297	?	Solar
+1765		Djinn names	djinn 18	Earth18	Ice Vortex
+1766		Djinn names	djinn 19	Earth19	Dream Flare
+1785		Djinn names	djinn 38	Water18	Heaven's Brand
+1786		Djinn names	djinn 39	Water19	Grand Gale
+1805		Djinn names	djinn 58	Fire18	Arcana
+1806		Djinn names	djinn 59	Fire19	Magna
+1825		Djinn names	djinn 78	Wind18	Fortuna
+1826		Djinn names	djinn 79	Wind19	Divina
+1834		ability names	ability 387	?	Calamity
+1842		ability names	ability 395	?	Fissure
+1852		ability names	ability 405	?	Curse Pyre
+1860		ability names	ability 413	?	Mourning Blade
+1861		ability names	ability 414	?	Perish Blade
+1862		ability names	ability 415	?	Soul Void
+1863		ability names	ability 416	?	Jimen Ora
+1864		ability names	ability 417	?	Flame Brand
+1865		ability names	ability 418	?	Heizubasuto
+1866		ability names	ability 419	?	Focus Freeze
+1867		ability names	ability 420	Fire Breath	Killing Strike
+1868		ability names	ability 421	Fire Breath	Solar Flash
+1870		ability names	ability 423	Water Breath	Ashe Flames
+1871		ability names	ability 424	Water Breath	Phoenix Ashe
+1873		ability names	ability 426	Ice Breath	Sacred Ashe
+1874		ability names	ability 427	Ice Breath	Heat Field
+1875		ability names	ability 428	Ice Breath	Alpha
+1876		ability names	ability 429	Dark Breath	Doom
+1878		ability names	ability 431	Acid Breath	Life Render
+1880		ability names	ability 433	Storm Breath	Black Feathers
+1882		ability names	ability 435	Sonic Wave	?
+1889		ability names	ability 442	Wing Beat	Beta
+1890		ability names	ability 443	Wing Flutter	Gamma
+1892		ability names	ability 445	Evil Blessing	Evil Breath
+1894		ability names	ability 447	?	Delta
+1895		ability names	ability 448	?	Void Lightning
+1896		ability names	ability 449	?	Hikariuzu
+1941		ability names	ability 494	Worms	Cutlass
+1953		ability names	ability 506	Total Defense	Prism Veil
+1966		ability names	ability 519	?	Valkyrie
+1979		ability names	ability 532	?	Gravitation
+1980		ability names	ability 533	?	Supersonic Gale
+1981		ability names	ability 534	?	R - Cannon
+1992		ability names	ability 545	?	Stone Strike
+1993		ability names	ability 546	?	Aqua Strike
+1994		ability names	ability 547	?	Ember Strike
+1995		ability names	ability 548	?	Aero Strike
+2009		ability names	ability 562	?	Monadoburst
+2010		ability names	ability 563	?	Spiral Flare
+2011		ability names	ability 564	?	Indignation
+2027		ability names	ability 580	?	Eagle Drive
+2028		ability names	ability 581	?	Fox Drive
+2029		ability names	ability 582	?	Bear Drive
+2030		ability names	ability 583	?	Snake Drive
+2037		ability names	ability 590	Flame Card	Strike Aura
+2038		ability names	ability 591	Thunder Card	Gait Aura
+2039		ability names	ability 592	Bramble Card	Nature Aura
+2040		ability names	ability 593	Frost Card	Aerate Aura
+2041		ability names	ability 594	Baffle Card	Void Aura
+2042		ability names	ability 595	Sword Card	Giga Impact
+2043		ability names	ability 596	Sleep Card	Limit Aura
+2044		ability names	ability 597	Death Card	Vanishaga
+2045		ability names	ability 598	?	Soul Grasp
+2075		ability names	ability 628	?	Life Tap
+2082		ability names	ability 635	Poison Flow	Megabuster
+2083		ability names	ability 636	Fire Puppet	Zero Saber
+2084		ability names	ability 637	?	Dragon Rage
+2085		ability names	ability 638	?	Surf
+2086		ability names	ability 639	?	Icarus
+2099		ability names	ability 652	?	Stone Flow
+2100		ability names	ability 653	?	Aqua Flow
+2101		ability names	ability 654	?	Ember Flow
+2102		ability names	ability 655	?	Aero Flow
+2103		ability names	ability 656	?	Stone Void
+2104		ability names	ability 657	?	Aqua Void
+2105		ability names	ability 658	?	Ember Void
+2106		ability names	ability 659	?	Aero Void
+2129		ability names	ability 682	Rising Dragon	Raging Dragon
+2170		ability names	ability 723	Guard Aura	Wall
+2199		ability descriptions	ability 18	?	Earth Glaves
+2200		ability descriptions	ability 19	?	Throw Venus endowed shuriken
+2201		ability descriptions	ability 20	?	Summon amethyst swords from the sky.
+2202		ability descriptions	ability 21	?	A flash of light boosts an ally's speed.
+2203		ability descriptions	ability 22	?	Intense heat blasts through defenses.
+2204		ability descriptions	ability 23	?	Sacrifice some of your PP for an Ally.
+2225		ability descriptions	ability 44	?	Summon a fire dragon to attack.
+2262		ability descriptions	ability 81	?	Summon heat to sooth pain
+2263		ability descriptions	ability 82	?	White Magick that soothes injuries
+2264		ability descriptions	ability 83	?	White Magick that soothes injuries
+2265		ability descriptions	ability 84	?	White Magick that soothes injuries
+2266		ability descriptions	ability 85	?	White Magick that ressurects the lost
+2267		ability descriptions	ability 86	?	White Magick that invigorates life force
+2268		ability descriptions	ability 87	Restore 50 HP to the whole party.	Restore 80 HP to the whole party.
+2269		ability descriptions	ability 88	Restore 100 HP to the whole party.	Restore 160 HP to the whole party.
+2270		ability descriptions	ability 89	Restore 200 HP to the whole party.	Restore 400 HP to the whole party.
+2295		ability descriptions	ability 114	?	Attack with a cloud of poison
+2296		ability descriptions	ability 115	?	Attack with a cloud of deadly poison
+2298		ability descriptions	ability 117	?	Unleash your fury on a single enemy.
+2299		ability descriptions	ability 118	?	An aura that will counter attacks.
+2300		ability descriptions	ability 119	?	An aura that grants 2 turns next round.
+2309		ability descriptions	ability 128	?	An aura that adds defensive boons.
+2310		ability descriptions	ability 129	?	An aura that adds resistive boons.
+2312		ability descriptions	ability 131	?	A sword technique used by Deadbeard
+2313		ability descriptions	ability 132	?	A fast attack that can divide air itself.
+2336		ability descriptions	ability 155	???	Summon a blast of electric energy.
+2338		ability descriptions	ability 157	???	Restore 100 HP with heat's energy.
+2339		ability descriptions	ability 158	?	Restore 200 HP with heat's energy.
+2340		ability descriptions	ability 159	?	Restore 1000 HP with heat's energy.
+2384		ability descriptions	ability 203	Freeze and crush a foe.	Freeze and crush foes.
+2389		ability descriptions	ability 208	?	Unleash a flurry of light to slow foes.
+2390		ability descriptions	ability 209	?	Call forth a destructive blast of fire.
+2420		ability descriptions	ability 239	?	White Magick creates invisible armor
+2421		ability descriptions	ability 240	?	White Magick creates mystical veil
+2422		ability descriptions	ability 241	?	White Magick heals negative statuses
+2423		ability descriptions	ability 242	?	White Magick rids body of poison
+2424		ability descriptions	ability 243	?	White Magick attack of sacred light
+2425		ability descriptions	ability 244	?	Summon the blade of Judgement.
+2452		ability descriptions	ability 271	?	Restore 300 HP, Half damage for 1 turn.
+2457		ability descriptions	ability 276	?	Summon water spirits to strike foes.
+2463		ability descriptions	ability 282	?	Revive allies with heat of a pheonix.
+2464		ability descriptions	ability 283	?	Summon a glaive from the earth.
+2465		ability descriptions	ability 284	?	Gives the target 2 turns next round.
+2466		ability descriptions	ability 285	?	Summon otherworldy snow and ice.
+2467		ability descriptions	ability 286	?	Wind that passes through the soul.
+2468		ability descriptions	ability 287	?	Cut the HP but cast Regen.
+2469		ability descriptions	ability 288	?	Summon the ghost of a Pheonix
+2470		ability descriptions	ability 289	?	Summon the spirit of a sword.
+2471		ability descriptions	ability 290	?	Summon a cloud of Lightning.
+2472		ability descriptions	ability 291	?	Summon other worldly water.
+2473		ability descriptions	ability 292	?	Summon the spirit flame of Mars.
+2474		ability descriptions	ability 293	?	A whirl of sand that blasts enemies.
+2597		ability descriptions	ability 416	?	Protective aura decends on all and heals.
+2598		ability descriptions	ability 417	?	Release a gasp of flames.
+2599		ability descriptions	ability 418	?	Let loose a flourish of electric clouds.
+2600		ability descriptions	ability 419	?	Bring forth a pillar of cold air.
+2603		ability descriptions	ability 422	?	Ignite the air with your breath.
+2609		ability descriptions	ability 428	?	Chill the air with your breath.
+2630		ability descriptions	ability 449	?	Free their soul and attack with light.
+2687		ability descriptions	ability 506	?	Cover an ally in a protective viel.
+2715		ability descriptions	ability 534	?	Blast a foe with a shot of Ether.
+2726		ability descriptions	ability 545	?	An attack embued with Earth Elementals
+2727		ability descriptions	ability 546	?	An attack embued with Water Elementals
+2728		ability descriptions	ability 547	?	An attack embued with Fire Elementals
+2729		ability descriptions	ability 548	?	An attack embued with Wind Elementals
+2743		ability descriptions	ability 562	?	Strike with a blade of Ether.
+2744		ability descriptions	ability 563	?	Focus pure fire & thrust it at a foe.
+2745		ability descriptions	ability 564	?	Drop the lightning of god on the target.
+2754		ability descriptions	ability 573	?	Throws the trident to attack foes.
+2771		ability descriptions	ability 590	Throw a card of the Flame suit.	An aura that grants extra strength.
+2772		ability descriptions	ability 591	Throw a card of the Thunder suit.	An aura that grants extra speed.
+2773		ability descriptions	ability 592	Throw a card of the Thorn suit.	An aura that grants regeneration.
+2774		ability descriptions	ability 593	Throw a card of the Ice suit.	An aura that removes all ailments.
+2775		ability descriptions	ability 594	Envelop foes in an illusion.	An aura that nullifies damage recieved.
+2777		ability descriptions	ability 596	Put foes to sleep.	An aura that instantly ends the round.
+2778		ability descriptions	ability 597	Call the Reaper to claim your foes.	Vanish from site for 1 turn.
+2782		ability descriptions	ability 601	Call a giant bird to claw a foe.	Blast a foe with a shot of Ether.
+2816		ability descriptions	ability 635	Conjure a blast of poisoned wind.	Release a full charge blast of energy.
+2817		ability descriptions	ability 636	Paralyze your foes with fear.	Slash with a blade of energy.
+2818		ability descriptions	ability 637	?	Unleash a controlled fury.
+2819		ability descriptions	ability 638	?	Call forth a massive tidal wave.
+2820		ability descriptions	ability 639	?	Summon an archer to shoot down a foe
+2833		ability descriptions	ability 652	?	Strike with a flow of earthly might
+2834		ability descriptions	ability 653	?	Strike with a flow of watery might
+2835		ability descriptions	ability 654	?	Strike with a flow of fiery might
+2836		ability descriptions	ability 655	?	Strike with a flow of windy might
+2837		ability descriptions	ability 656	?	A blast of earth elementals
+2838		ability descriptions	ability 657	?	A blast of water elementals
+2839		ability descriptions	ability 658	?	A blast of fire elementals
+2840		ability descriptions	ability 659	?	A blast of wind elementals
+2904		ability descriptions	ability 723	?	White Magick creates a protective aura
+2912		ability descriptions	ability 731	Restore 1000 HP with faith's power.	Restore 2000 HP with faith's power.
+2930		class names	class 15	?	Brawler
+2931		class names	class 16	?	Gladiator
+2932		class names	class 17	?	Baron
+2933		class names	class 18	?	Lord
+2934		class names	class 19	?	Slayer
+2940		class names	class 25	?	Wind Seer
+2941		class names	class 26	?	Astrologist
+2942		class names	class 27	?	Soothsayer
+2943		class names	class 28	?	Prophetess
+2944		class names	class 29	?	Spellbinder
+2960		class names	class 45	?	Swordsman
+2961		class names	class 46	?	Defender
+2962		class names	class 47	?	Cavalier
+2963		class names	class 48	?	Guardian
+2964		class names	class 49	?	Protector
+2970		class names	class 55	?	Swordsman
+2971		class names	class 56	?	Defender
+2972		class names	class 57	?	Cavalier
+2973		class names	class 58	?	Luminier
+2974		class names	class 59	?	Radiant
+2978		class names	class 63	?	Dragoon
+2979		class names	class 64	?	Templar
+2980		class names	class 65	?	Paladin
+2990		class names	class 75	?	Apprentice
+2991		class names	class 76	?	Illusionist
+2992		class names	class 77	?	Enchanter
+2993		class names	class 78	?	Conjurer
+2994		class names	class 79	?	War Adept
+3000		class names	class 85	?	Page
+3001		class names	class 86	?	Illusionist
+3002		class names	class 87	?	Enchanter
+3003		class names	class 88	?	Conjurer
+3004		class names	class 89	?	War Adept
+3008		class names	class 93	?	Ninja
+3009		class names	class 94	?	Disciple
+3010		class names	class 95	?	Master
+3020		class names	class 105	?	Seer
+3021		class names	class 106	?	Diviner
+3022		class names	class 107	?	Shaman
+3023		class names	class 108	?	Druid
+3024		class names	class 109	?	Oracle
+3030		class names	class 115	?	Seer
+3031		class names	class 116	?	Diviner
+3032		class names	class 117	?	Shaman
+3033		class names	class 118	?	Druid
+3034		class names	class 119	?	Oracle
+3038		class names	class 123	?	Medium
+3039		class names	class 124	?	Conjurer
+3040		class names	class 125	?	Dark Mage
+3050		class names	class 135	?	Pilgrim
+3051		class names	class 136	?	Wanderer
+3052		class names	class 137	?	Ascetic
+3053		class names	class 138	?	Water Monk
+3054		class names	class 139	?	Guru
+3060		class names	class 145	?	Pilgrim
+3061		class names	class 146	?	Wanderer
+3062		class names	class 147	?	Ascetic
+3063		class names	class 148	?	Fire Monk
+3064		class names	class 149	?	Guru
+3069		class names	class 154	?	Brute
+3070		class names	class 155	?	Ruffian
+3071		class names	class 156	?	Savage
+3072		class names	class 157	?	Barbarian
+3073		class names	class 158	?	Berserker
+3074		class names	class 159	?	Chaos Lord
+3081		class names	class 166	?	Ranger
+3082		class names	class 167	?	Bard
+3083		class names	class 168	?	Warlock
+3087		class names	class 172	?	Samurai
+3088		class names	class 173	?	Ronin
+3089		class names	class 174	?	Hermit
+3090		class names	class 175	?	Elder
+3091		class names	class 176	?	Scholar
+3092		class names	class 177	?	Savant
+3093		class names	class 178	?	Sage
+3094		class names	class 179	?	Wizard
+3103		class names	class 188	?	White Mage
+3104		class names	class 189	?	Pure Mage
+3107		class names	class 192	?	Priest
+3108		class names	class 193	?	Universalist
+3109		class names	class 194	?	Priest 2
+3135		class names	class 220	Pierrot	Replicator
+3145		class names	class 230	Tamer	Orabureika
+3155		class names	class 240	Dark Mage	Summoner
+3212	MsgActorCastsDjinni	other		{argument_actor_name:1} draws a {argument_ability_name}!	{argument_actor_name:1} casts {argument_ability_name}!
+3613		other		{protagonist_name}'s PP are maxed out! {page_break}	{protagonist_name}'s PP is maxed out! {page_break}

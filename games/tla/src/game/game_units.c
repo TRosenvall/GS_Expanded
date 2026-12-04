@@ -115,17 +115,21 @@ const ENEMY_DEFINITION *gmEnemyGetDefinition(Sint32 enemyId)
         recordIndex = 0;
 #if GS_EXPANDED
     // A Book 1 file fights The Broken Seal's enemies where it has them.
-    if (MainRoutineStateWork.book == BOOK_1 && recordIndex < BOOK1_ENEMY_COUNT
-        && Book1EnemyDefinitions[recordIndex].name[0] != 0)
+    // With a rebalance pack on they are the pack's rows, which may hold an enemy more (Fallen
+    // Star's four) in a row Book 1 itself leaves blank.
+    if (MainRoutineStateWork.book == BOOK_1 && recordIndex < BOOK1_ENEMY_COUNT)
     {
-        if (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
-            return &((const ENEMY_DEFINITION *)ReloadedBook1EnemyWords)[recordIndex];
-        return &Book1EnemyDefinitions[recordIndex];
+        const ENEMY_DEFINITION *rows =
+            GS_REBALANCED ? (const ENEMY_DEFINITION *)GS_PACK12(Book1EnemyWords)
+                          : Book1EnemyDefinitions;
+
+        if (rows[recordIndex].name[0] != 0)
+            return &rows[recordIndex];
     }
 #endif
 #if GS_EXPANDED
-    if (GS_BOOK2_RELOADED)
-        return &((const ENEMY_DEFINITION *)ReloadedBook2EnemyDefinitions)[recordIndex];
+    if (GS_BOOK2_REBALANCED)
+        return &((const ENEMY_DEFINITION *)GS_PACK12(Book2EnemyDefinitions))[recordIndex];
 #endif
     return &EnemyDefinitions[recordIndex];
 }
@@ -499,6 +503,12 @@ void gmUnitCalculate(Sint32 unitId)
     else
     {
         hpLimit = ppLimit = UNIT_CHARACTER_HP_MAX;
+#if GS_EXPANDED
+        // Risen Star lets a character's HP and PP reach 9999 (the patch by Salanewt it carries;
+        // Fallen Star carries it too, but there it changed nothing: docs/star/).
+        if (GS_BOOK2_STAR)
+            hpLimit = ppLimit = 9999;
+#endif
     }
 
     prevMaximum = unit->hpMax;
@@ -673,29 +683,6 @@ static __inline__ void gmWaitDMA(DMA_REGISTERS volatile *channel)
     {
     }
 }
-
-#if GS_EXPANDED
-// What Reloaded changes as a Book 2 file begins, once the file's packs are known (the defaults
-// below are set before they are): 500 coins where the game gives 200, and Piers knowing Frost
-// where he knows Douse. Read from its gmMainRoutineStateInitDefaults (docs/reloaded/tla-code.md,
-// section 9). Called for a new game, the hand-off from Book 1 and a Debug file.
-void gmReloadedBook2Begin(void)
-{
-    UNIT  *piers;
-    Sint32 index;
-
-    if (!GS_BOOK2_RELOADED)
-        return;
-    if (MainRoutineStateWork.coins == 200)
-        MainRoutineStateWork.coins = 500;
-    piers = gmUnitGet(PIERS);
-    for (index = 0; index < PSYNERGY_SLOTS - 1; index++)
-    {
-        if ((piers->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK) == ABILITY_DOUSE)
-            piers->psynergy[index].encodedAction = ABILITY_FROST;
-    }
-}
-#endif
 
 // The words a new game clears from SceneLocalState up to SoundFlags: the scene's state, the actor
 // snapshot, the rare item stock, the scene state and the inventory snapshot.

@@ -36,19 +36,20 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
 #if GS_EXPANDED
     // A Book 1 file fights The Broken Seal's enemies where it has them.
     if (MainRoutineStateWork.book == BOOK_1 && index < BOOK1_ENEMY_COUNT
-        && Book1EnemyDefinitions[index].name[0] != 0)
+        && (GS_REBALANCED ? (const ENEMY_DEFINITION *)GS_PACK12(Book1EnemyWords)
+                          : Book1EnemyDefinitions)[index].name[0] != 0)
     {
         enemy = &Book1EnemyDefinitions[index];
-        if (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
-            enemy = &((const ENEMY_DEFINITION *)ReloadedBook1EnemyWords)[index];
+        if (GS_REBALANCED)
+            enemy = &((const ENEMY_DEFINITION *)GS_PACK12(Book1EnemyWords))[index];
     }
     else
     {
         if (index >= ENEMY_COUNT)
             index = 0;
         enemy = &EnemyDefinitions[index];
-        if (GS_BOOK2_RELOADED)
-            enemy = &((const ENEMY_DEFINITION *)ReloadedBook2EnemyDefinitions)[index];
+        if (GS_BOOK2_REBALANCED)
+            enemy = &((const ENEMY_DEFINITION *)GS_PACK12(Book2EnemyDefinitions))[index];
     }
 #else
     if (index >= ENEMY_COUNT)
@@ -252,9 +253,11 @@ const SUMMON_DEFINITION *gmSummonDefinitionGetNear(Uint32 summonId)
     if (summonId > SUMMON_COUNT - 1)
         return NULL;
 #if GS_EXPANDED
-    // Reloaded's costs for three of Book 2's summons.
-    if (GS_BOOK2_RELOADED)
-        return &((const SUMMON_DEFINITION *)ReloadedBook2SummonDefinitionTable)[summonId];
+    // A rebalance pack's costs for Book 2's summons, and Fallen Star's for Book 1's.
+    if (GS_BOOK2_REBALANCED)
+        return &((const SUMMON_DEFINITION *)GS_PACK12(Book2SummonDefinitionTable))[summonId];
+    if (GS_BOOK1_STAR)
+        return &((const SUMMON_DEFINITION *)StarBook1SummonWords)[summonId];
 #endif
     return &SummonDefinitionTable[summonId];
 }

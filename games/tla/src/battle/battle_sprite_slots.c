@@ -148,13 +148,13 @@ Sint32 btUnitGetWeaponKind(Sint32 itemId)
 
     for (row = 0;; row++)
     {
-        if (itemId == (GS_TABLE2(const Uint16 *, ReloadedBook2BattleUnitWeaponKinds, BattleUnitWeaponKinds)[row] & WEAPON_ITEM_MASK))
+        if (itemId == (GS_TABLE2(const Uint16 *, Book2BattleUnitWeaponKinds, BattleUnitWeaponKinds)[row] & WEAPON_ITEM_MASK))
         {
-            assignment = GS_TABLE2(const Uint16 *, ReloadedBook2BattleUnitWeaponKinds, BattleUnitWeaponKinds)[row];
+            assignment = GS_TABLE2(const Uint16 *, Book2BattleUnitWeaponKinds, BattleUnitWeaponKinds)[row];
             weaponKind = assignment >> WEAPON_KIND_SHIFT;
             break;
         }
-        if ((Sint16)GS_TABLE2(const Uint16 *, ReloadedBook2BattleUnitWeaponKinds, BattleUnitWeaponKinds)[row] == -1)
+        if ((Sint16)GS_TABLE2(const Uint16 *, Book2BattleUnitWeaponKinds, BattleUnitWeaponKinds)[row] == -1)
         {
             weaponKind = WEAPON_KIND_NONE;
             break;

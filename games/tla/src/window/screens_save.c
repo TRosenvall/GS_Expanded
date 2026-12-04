@@ -687,6 +687,11 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 purpose)
         else
         {
             PlayTimeTicks    = MainRoutineStateWork.playTime;
+#if GS_EXPANDED
+            // Risen Star starts the battles' random numbers from the play time as a file loads.
+            if (GS_BOOK2_STAR)
+                BattleRandomSeed = MainRoutineStateWork.playTime;
+#endif
             IdleSleepEnabled = MainRoutineStateWork.idleSleepEnabled;
             IdleTicks        = 0;
             BupSlot          = file;

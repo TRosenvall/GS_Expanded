@@ -2,8 +2,14 @@
 // height getters. Part of battle.c.
 
 // The enemies' battle sprites: Reloaded's for Book 2 with its pack on (seven rows differ).
+// Fallen Star's for Book 1 with the Star pack on.
+#if GS_EXPANDED
 #define GS_BATTLE_SPRITES                                                                          \
-    GS_TABLE2(const BATTLE_SPR_DEFINITION *, ReloadedBook2BattleSprites, BattleSprites)
+    (GS_BOOK1_STAR ? (const BATTLE_SPR_DEFINITION *)StarBook1BattleSpriteWords                     \
+                   : GS_TABLE2(const BATTLE_SPR_DEFINITION *, Book2BattleSprites, BattleSprites))
+#else
+#define GS_BATTLE_SPRITES BattleSprites
+#endif
 
 // Returns the enemy's defeat-sound kind, 0 to 4, or -1 for none; a fallen enemy's sound is
 // SE_ENEMY_CRY plus it. Reads any index unchecked.
