@@ -666,3 +666,15 @@ Reloaded's tables are written for its own code (its class multipliers are twenti
 can come in without the code that reads it, and much of the hack is code. See docs/packs.md, "The
 Reloaded pack".
 
+### Free roam: an opened world and larger places (4 December, not started)
+
+The user, after the release, as written: "I think in order to facilitate future ideas, we'll want
+to have the next edit be a free roam one. Let's open up the world and expand out the towns and
+cities and other locales. How confident are you in creating maps based on images?"
+
+Claude's, not decided: a map here is more than its picture (tiles from a limited set, two layers,
+heights and collision, exits, events, actors), so a picture gives the look and the layout and the
+rest has to be said or drawn as well. Turning a picture into tiles is work for a program, which
+can be checked exactly; judging a layout by eye from a picture is the weaker part. A first trial
+on one small place would show what the user's pictures need to carry.
+
