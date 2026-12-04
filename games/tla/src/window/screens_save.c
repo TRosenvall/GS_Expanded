@@ -1307,6 +1307,23 @@ Sint32 mnPacksCount(void)
     return count;
 }
 
+// How a scrolling list follows its cursor, for the Extras and Packs menus: while there are rows
+// past the last one shown the cursor stops on the row before it, and likewise on the second row
+// while there are rows before the first, so that a row still to come is always in sight and the
+// list is seen to go on. At either end of the list the cursor reaches the edge row. `top` is the
+// row shown first, `count` how many are shown, `total` how many there are.
+#define LIST_FOLLOW_CURSOR(top, selected, count, total)                                            \
+    {                                                                                              \
+        if ((selected) < (top) + 1)                                                                \
+            (top) = (selected) - 1;                                                                \
+        if ((selected) > (top) + (count) - 2)                                                      \
+            (top) = (selected) - ((count) - 2);                                                    \
+        if ((top) > (total) - (count))                                                             \
+            (top) = (total) - (count);                                                             \
+        if ((top) < 0)                                                                             \
+            (top) = 0;                                                                             \
+    }
+
 // Extras: the credits and story rows, then a row for each pack by its name, which shows that
 // pack's notes (MsgGsPackNotes and on). Five rows are shown and the list scrolls as the cursor
 // passes the first or last of them, going round from the last row to the first; the screen has
@@ -1330,10 +1347,7 @@ Sint32 mnExtrasMenuChoose(Sint32 selected)
     sySynch(1);
     while (1)
     {
-        if (selected < top)
-            top = selected;
-        else if (selected >= top + count)
-            top = selected - count + 1;
+        LIST_FOLLOW_CURSOR(top, selected, count, total);
         // The names are drawn only when the rows have moved, as the packs menu's are.
         if (top != drawn)
         {
@@ -1503,6 +1517,7 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
     Sint32  moved     = 0;
     Sint32  notedMsg  = 0;
     Sint32  notedHint = -1;
+    Sint32  notedPack = -1;
     Sint32  result;
     Sint32  row, other;
     WINDOW *window;
@@ -1568,17 +1583,26 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
             case GS_PACK_ADDABLE                    : msg = (Sint32)MsgGsPackAddable; break;
             default                                 : msg = (Sint32)MsgGsPackFixed; break;
         }
-        if (msg != notedMsg || hint != notedHint)
+        if (msg != notedMsg || hint != notedHint || (hint != 0 && selected != notedPack))
         {
             notedMsg  = msg;
             notedHint = hint;
+            notedPack = selected;
             mnWindowSpritePrepareForRedraw(note);
-            mnTextDrawMessage(msg, (Sint32)note, 0, 0);
-            mnTextDrawMessage(
-                (Sint32)(hint != 0 ? MsgGsPacksSeeExtras : MsgGsPacksKeys), (Sint32)note, 0, 16);
+            if (hint == 0)
+            {
+                mnTextDrawMessage(msg, (Sint32)note, 0, 0);
+                mnTextDrawMessage((Sint32)MsgGsPacksKeys, (Sint32)note, 0, 16);
+            }
+            else
+            {
+                // By turns the two lines say where the pack's notes are: Extras, under its name.
+                mnTextDrawMessage((Sint32)MsgGsPacksSeeExtras, (Sint32)note, 0, 0);
+                mnTextDrawString((Uint8 *)GsPacks[selected].name, (Sint32)note, 0, 16);
+            }
         }
         sySynch(1);
-        // The second line changes every PACKS_HINT_TICKS.
+        // The two lines change every PACKS_HINT_TICKS.
         if (++ticks >= PACKS_HINT_TICKS)
         {
             ticks = 0;
@@ -1597,15 +1621,12 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
             moved    = 1;
         }
         // The rows follow the cursor, and are drawn again when they have moved.
-        if (selected < top)
         {
-            top   = selected;
-            dirty = 1;
-        }
-        else if (selected >= top + count)
-        {
-            top   = selected - count + 1;
-            dirty = 1;
+            Sint32 was = top;
+
+            LIST_FOLLOW_CURSOR(top, selected, count, total);
+            if (top != was)
+                dirty = 1;
         }
         if (PerWork.push & KEY_A)
         {

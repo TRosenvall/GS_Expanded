@@ -6,6 +6,14 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 138 (2026-12-04)
+
+- Changed: in the Packs and Extras menus the list scrolls before the cursor reaches the edge, so
+  a row still to come is always in sight.
+- Changed: the Packs menu's note says, by turns, "For more, see Extras:" with the pack's name.
+- Added to the Playtest pack's notes: it lets Fuchin Temple be reached before Mercury Lighthouse
+  is done, where the game can crash; get Mia first.
+
 ## Playtest 137 (2026-12-04)
 
 - Added: a Fallen & Risen Star pack, from Golden Sun: Fallen Star and Risen Star, VanishMantle's

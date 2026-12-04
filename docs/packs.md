@@ -65,9 +65,10 @@ an ordinary row with `flags` of `0`. Two packs that must not be combined each na
 ## The menu (`mnPacksMenuRun(packs, started)`)
 
 It shows a row a pack: **yellow** when on, **red** when off and in conflict with a pack that is
-on, **white** otherwise. Under the rows, one line says what can still be done with the pack the
-cursor is on (`MsgGsPackBoth`, `MsgGsPackAddable`, `MsgGsPackRemovable`, `MsgGsPackFixed`), and a
-second line alternates every three seconds between the keys and a pointer to Extras' Pack Notes.
+on, **white** otherwise. Under the rows a window of two lines shows by turns, every three seconds,
+what can still be done with the pack the cursor is on (`MsgGsPackBoth`, `MsgGsPackAddable`,
+`MsgGsPackRemovable`, `MsgGsPackFixed`) with the keys, and where its notes are: `MsgGsPacksSeeExtras`
+("For more, see Extras:") with the pack's name under it.
 
 - **A** turns the pack under the cursor on or off by the rules; a refused change plays the cancel
   sound.
@@ -79,9 +80,11 @@ second line alternates every three seconds between the keys and a pointer to Ext
 ### Limits to know before adding a row
 
 - **Rows shown.** With five packs or fewer every row is shown (`GS_PACK_MAX`). With more, four
-  are shown at a time (`GS_PACK_SCROLL`) and the rows scroll as the cursor passes the first or
-  last shown; from the last pack the cursor goes round to the first. Scrolling was seen working
-  in the emulator on 3 December with two trial rows, since removed.
+  are shown at a time (`GS_PACK_SCROLL`) and the list scrolls. While there are rows past the last
+  one shown the cursor stops on the row before it, and on the second row while there are rows
+  before the first, so a row still to come is always in sight (`LIST_FOLLOW_CURSOR`, which the
+  Extras menu uses too); at either end of the list the cursor reaches the edge row, and from the
+  last pack it goes round to the first.
 - **About 110 letters.** The File Screen's windows draw letters as sprites, and the screen holds
   about 110 with the notes. Five names and a sixth ran out (a trial name was cut short), which is
   why a longer list shows four. Keep any four names in a row under about 66 letters together, not
