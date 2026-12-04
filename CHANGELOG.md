@@ -6,6 +6,10 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 139 (2026-12-04)
+
+- Changed: the Reloaded pack is named "Golden Sun: Reloaded" in the menus.
+
 ## Playtest 138 (2026-12-04)
 
 - Changed: in the Packs and Extras menus the list scrolls before the cursor reaches the edge, so

@@ -1264,7 +1264,7 @@ static const Uint8 PackSkipName[]      = "Book 1 Prologue Skip";
 static const Uint8 PackBook2SkipName[] = "Book 2 Prologue Skip";
 static const Uint8 PackWorldName[]     = "Book 2 Map in Book 1";
 static const Uint8 PackQolName[]       = "Quality of Life";
-static const Uint8 PackReloadedName[]  = "Reloaded";
+static const Uint8 PackReloadedName[]  = "Golden Sun: Reloaded";
 static const Uint8 PackStarName[]      = "Fallen & Risen Star";
 
 // A pack's place in this table is its bit in a file (GS_PACK_PLAYTEST and the rest,

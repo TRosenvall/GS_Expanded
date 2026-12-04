@@ -19,7 +19,7 @@ pack. The field is part of the saved state, so the packs travel with the save fi
 | 2 | `GS_PACK_BOOK2_PROLOGUE_SKIP` | Book 2 Prologue Skip |
 | 3 | `GS_PACK_WORLD` | Book 2 Map in Book 1 |
 | 4 | `GS_PACK_QUALITY_OF_LIFE` | Quality of Life |
-| 5 | `GS_PACK_RELOADED` | Reloaded (see below) |
+| 5 | `GS_PACK_RELOADED` | Golden Sun: Reloaded (see below) |
 | 6 | `GS_PACK_STAR` | Fallen & Risen Star (a row and its credit only, so far) |
 
 Code tests a pack with `MainRoutineStateWork.packs[0] & GS_PACK_...`. A pack with bit 8 or above
