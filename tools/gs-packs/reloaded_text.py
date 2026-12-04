@@ -22,8 +22,10 @@ the tables' rows alike and this build has its own numbers for the messages; an e
 by the row Book 1 has the enemy at. A hack of The Lost Age names a message by its own number,
 which is the number this build has it at.
 
-Left out: Golden Sun Reloaded's eight changed lines of dialogue (small rewordings), and the
-banners Fallen Star and Risen Star put in place of the saving messages.
+Nothing of the hacks' text is left out (the user, 4 December: "Let's include the exact language
+of the mod. Let's use the version banners while saving for FS and RS."): Golden Sun Reloaded's
+eight reworded lines of dialogue are in, and the banners Fallen Star and Risen Star show in place
+of the saving messages.
 """
 import re
 from pathlib import Path
@@ -49,8 +51,12 @@ RELOADED_OTHERS = {
     2898: "MsgEquipEffectName + 23", 2899: "MsgEquipEffectName + 24",
     2900: "MsgEquipEffectName + 25", 2902: "MsgEquipEffectName + 27",
 }
-# Risen Star's banners in place of "Saving..." and the two lines after it.
-RISEN_LEFT_OUT = {29, 32, 33}
+# Book 1's own messages (its dialogue) are numbered here after The Lost Age's 12463: a line of The
+# Broken Seal's is that many on from its number there.
+BOOK1_MESSAGES_FROM = 12463
+# Fallen Star's banners in place of The Broken Seal's "Your game was saved." (23) and "Saving..."
+# (26): the save screen is the engine's, which shows The Lost Age's messages 25 and 29 for them.
+FALLEN_OTHERS = {23: "(const Uint8 *)25", 26: "(const Uint8 *)29"}
 
 
 def listed(path):
@@ -69,6 +75,8 @@ def book1(path, enemy_rows, others):
             entries.append(("MsgEnemyName + %d" % enemy_rows[int(place.split()[-1])], new))
         elif int(number) in others:
             entries.append((others[int(number)], new))
+        elif group == "dialogue":
+            entries.append(("(const Uint8 *)%d" % (int(number) + BOOK1_MESSAGES_FROM), new))
         else:
             skipped += 1
     return entries, skipped
@@ -82,11 +90,10 @@ def main():
     print("Reloaded, Book 1: %d messages, %d of the list left out" % (len(entries), skipped))
     packs.append(("Reloaded", entries,
                   sorted((int(row[0]), row[5]) for row in listed("docs/reloaded/tla-text-changes.tsv"))))
-    entries, skipped = book1("docs/star/fallen-text-changes.tsv", star_rows, {})
+    entries, skipped = book1("docs/star/fallen-text-changes.tsv", star_rows, FALLEN_OTHERS)
     print("Star, Book 1: %d messages, %d of the list left out" % (len(entries), skipped))
     packs.append(("Star", entries,
-                  sorted((int(row[0]), row[5]) for row in listed("docs/star/risen-text-changes.tsv")
-                         if int(row[0]) not in RISEN_LEFT_OUT)))
+                  sorted((int(row[0]), row[5]) for row in listed("docs/star/risen-text-changes.tsv"))))
     for name, _one, two in packs:
         print("%s, Book 2: %d messages" % (name, len(two)))
 

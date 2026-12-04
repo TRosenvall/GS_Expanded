@@ -6,7 +6,7 @@ static const struct
 {
     const Uint8 *message;
     Uint16       text;
-} ReloadedBook1Messages[218] = {
+} ReloadedBook1Messages[226] = {
     { MsgItemDescription + 6, 0 }, // Long Sword: Unleashes Aqua Strike
     { MsgItemDescription + 11, 1 }, // Long Sword: Unleashes Demonfire
     { MsgItemDescription + 20, 2 }, // Light Blade: Unleashes Cyclone Slash
@@ -225,6 +225,14 @@ static const struct
     { MsgEquipEffectName + 24, 215 }, // Ailments
     { MsgEquipEffectName + 25, 216 }, // Nullifies curse
     { MsgEquipEffectName + 27, 217 }, // Boosts encounters
+    { (const Uint8 *)15757, 218 }, // Thank you very much.{page_break}
+    { (const Uint8 *)15786, 219 }, // Thank you much. Please come again.{end_wait}
+    { (const Uint8 *)16935, 220 }, // {actor_name:5} wants{pause_20_skippable}{pause_20_skippable}
+    { (const Uint8 *)17949, 221 }, // {actor_name:4} is a good girl. I wish I had a daughter like 
+    { (const Uint8 *)18027, 222 }, // Move, child...{end_wait}
+    { (const Uint8 *)18029, 223 }, // I'd like to teach you a lesson, child, but...{end_wait}
+    { (const Uint8 *)18030, 224 }, // {actor_name:5}, you'd better get your sister to obey me, if 
+    { (const Uint8 *)18041, 225 }, // What's the matter?{end_wait}
 };
 // Book 2's: The Lost Age's message of each number is read as the message so many after
 // MsgReloadedBook2Text. In the order of the numbers, for a search by halves.

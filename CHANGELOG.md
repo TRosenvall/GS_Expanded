@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 140 (2026-12-04)
+
+- Added: every line the hacks reworded. Golden Sun: Reloaded's eight changed lines of Book 1's
+  dialogue, and the version banners Fallen Star and Risen Star show while saving.
+
 ## Playtest 139 (2026-12-04)
 
 - Changed: the Reloaded pack is named "Golden Sun: Reloaded" in the menus.

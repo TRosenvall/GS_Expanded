@@ -221,7 +221,7 @@ since the two games number their icons differently, and Book 2's pictures stand 
 icons of the same numbers, nine of them new) and the World Map cells whose encounter region
 changed (`fdWorldMapGetBattleEnvironment`: 85 in Book 2, nine in Book 1).
 
-Left out, all small: Book 1's eight reworded lines of dialogue and two rare-item entries; the
+Left out, all small: Book 1's two rare-item entries; the
 landing and beach flags of eleven of Book 2's changed cells where anything but the battle
 environment reads them; the Blue Crab's scale and one Merman animation; the hack's cosmetic
 changes to battle effects and menu layout. Three faults of the hack's own are not copied: its
@@ -269,14 +269,18 @@ How it is built:
   Lost Age's battle sprites, battle animations, experience table and summons with Fallen Star's
   changes, the sprite and animation numbers turned to The Lost Age's by the rows both games hold.
 - `tools/gs-packs/reloaded_text.py` writes both packs' text: Fallen Star's 299 names and
-  descriptions and Risen Star's 634 messages.
+  descriptions and Risen Star's 637 messages. From playtest 140 nothing of either pack's text
+  is left out: Reloaded's eight reworded lines of Book 1's dialogue are in (a line of Book 1's
+  own is numbered 12463 on from its number in The Broken Seal), and the banners Fallen Star and
+  Risen Star show in place of the saving messages (the user: "Let's include the exact language of
+  the mod. Let's use the version banners while saving for FS and RS.").
 - Risen Star's rules, under `GS_BOOK2_STAR`: HP and PP up to 9999; the curse lasting four turns;
   the four of Book 2 taking class series twenty on and two more class items (`gmClassDetermine`);
   Jenna knowing Move and Piers not knowing Douse (`gmReloadedBook2Begin`, clear.c); the battles'
   random numbers started from the play time as a file loads. Both packs give battle effect kind
   48 a handler (`battle_effect_dispatch.c`).
 
-Left out: the banners both hacks put in place of the saving messages; Fallen Star's rare-item
+Left out: Fallen Star's rare-item
 stock numbers for 23 items (The Lost Age counts rare items its own way); its five stray bytes in
 the Djinn trade preview. Risen Star starts all eight at level 50 with an experience table that
 holds 1 at nearly every level, and turns two dungeons' random battles into boss fights by their

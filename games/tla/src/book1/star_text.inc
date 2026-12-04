@@ -6,942 +6,947 @@ static const struct
 {
     const Uint8 *message;
     Uint16       text;
-} StarBook1Messages[299] = {
-    { MsgItemDescription + 1, 0 }, // Long Sword: Shatter Chance, 15
-    { MsgItemDescription + 2, 1 }, // Long Sword: Shatter Chance, 20
-    { MsgItemDescription + 3, 2 }, // Long Sword: Shatter Chance, 30
-    { MsgItemDescription + 4, 3 }, // Long Sword: Shatter Chance, 40
-    { MsgItemDescription + 7, 4 }, // Long Sword: Unleashes Draw Out
-    { MsgItemDescription + 10, 5 }, // Long Sword: Unleashes Solar
-    { MsgItemDescription + 12, 6 }, // Long Sword: Unleashes Solar
-    { MsgItemDescription + 13, 7 }, // Long Sword: Unleashes Draw Out
-    { MsgItemDescription + 16, 8 }, // Light Blade: Rending Edge Chance, 15
-    { MsgItemDescription + 17, 9 }, // Light Blade: Rending Edge Chance, 20
-    { MsgItemDescription + 18, 10 }, // Light Blade: Rending Edge Chance, 30
-    { MsgItemDescription + 19, 11 }, // Light Blade: Rending Edge Chance, 40
-    { MsgItemDescription + 26, 12 }, // Light Blade: Unleashes Breeze Bite
-    { MsgItemDescription + 28, 13 }, // Staff: Unleashes Breeze Bite
-    { MsgItemDescription + 31, 14 }, // Axe: Numbing Strike Chance, 15
-    { MsgItemDescription + 32, 15 }, // Axe: Numbing Strike Chance, 15
-    { MsgItemDescription + 33, 16 }, // Axe: Numbing Strike Chance, 30
-    { MsgItemDescription + 39, 17 }, // Mace: Unleashes Singe
-    { MsgItemDescription + 43, 18 }, // Mace: Ruin Chance, 15
-    { MsgItemDescription + 44, 19 }, // Mace: Ruin Chance, 20
-    { MsgItemDescription + 45, 20 }, // Mace: Ruin Chance, 30
-    { MsgItemDescription + 46, 21 }, // Mace: Ruin Chance, 40
-    { MsgItemDescription + 51, 22 }, // Staff: Unleashes Zero Degree
-    { MsgItemDescription + 55, 23 }, // Staff: Psy Drain Chance, 30
-    { MsgItemDescription + 65, 24 }, // Staff: Has very mysterious powers...
-    { MsgItemDescription + 75, 25 }, // Armor: Boosts HP but Lowers Agi
-    { MsgItemDescription + 76, 26 }, // Armor: Boosts PP & HP but Lowers Agi
-    { MsgItemDescription + 77, 27 }, // Armor: Boosts HP but Lowers Agi
-    { MsgItemDescription + 78, 28 }, // Armor: Doubles Def but Lowers agi
-    { MsgItemDescription + 79, 29 }, // Armor: Boosts HP but Lowers Agi
-    { MsgItemDescription + 80, 30 }, // Armor: Boost Attack and HP, Lowers Agi
-    { MsgItemDescription + 83, 31 }, // Armor: Forged from Deadbear's Soul
-    { MsgItemDescription + 84, 32 }, // Armor: Boosts Attack regen HP lower Agi
-    { MsgItemDescription + 85, 33 }, // Armor: Boosts Attack, Lowers Agi
-    { MsgItemDescription + 89, 34 }, // Clothing: Boost Agi & HP Regen
-    { MsgItemDescription + 90, 35 }, // Clothing: Boost Agi & HP Regen
-    { MsgItemDescription + 91, 36 }, // Clothing: Resists Water but Lowers Agi
-    { MsgItemDescription + 92, 37 }, // Clothing: Boosts PP, Agi & HP Regen
-    { MsgItemDescription + 93, 38 }, // Clothing: Boost Agi greatly, lowers HP.
-    { MsgItemDescription + 94, 39 }, // Clothing: Boost Agi & HP Regen
-    { MsgItemDescription + 97, 40 }, // Clothing: Boosts Agi & Luck; resists Fire
-    { MsgItemDescription + 98, 41 }, // Clothing: Boosts Agi and PP
-    { MsgItemDescription + 103, 42 }, // Robe: PP Regen & Boosts Luck
-    { MsgItemDescription + 104, 43 }, // Robe: PP Regen & Boosts Luck
-    { MsgItemDescription + 105, 44 }, // Robe: PP Regen & Boosts Luck
-    { MsgItemDescription + 107, 45 }, // Robe: PP Regen & Boosts Luck
-    { MsgItemDescription + 108, 46 }, // Robe: Boosts PP & Luck; PP Regen 
-    { MsgItemDescription + 109, 47 }, // Robe: Regen PP & HP, Boost Luck
-    { MsgItemDescription + 110, 48 }, // Robe: Regen & Boost PP
-    { MsgItemDescription + 111, 49 }, // Robe: Regen HP and PP
-    { MsgItemDescription + 112, 50 }, // Robe: Boosts Jupiter & Agi
-    { MsgItemDescription + 113, 51 }, // Robe: Regen HP & PP, Boost Mercury
-    { MsgItemDescription + 114, 52 }, // A fake star modeled after Venus.
-    { MsgItemDescription + 115, 53 }, // A fake star modeled after Mars.
-    { MsgItemDescription + 116, 54 }, // A fake star modeled after Jupiter.
-    { MsgItemDescription + 117, 55 }, // A fake star modeled after Mercury.
-    { MsgItemDescription + 118, 56 }, // Shield: HP Regen but lowers Agi
-    { MsgItemDescription + 119, 57 }, // Shield: HP Regen but lowers Agi
-    { MsgItemDescription + 120, 58 }, // Shield: HP Regen but lowers Agi
-    { MsgItemDescription + 121, 59 }, // Shield: HP Regen but lowers Agi
-    { MsgItemDescription + 122, 60 }, // Shield: Grants Radiant Field
-    { MsgItemDescription + 123, 61 }, // Shield: Grants Terra Wraith
-    { MsgItemDescription + 124, 62 }, // Shield: Grants Ember Wraith
-    { MsgItemDescription + 127, 63 }, // Gloves: Boosts Agi & Luck
-    { MsgItemDescription + 128, 64 }, // Gloves: Boosts Agi & Luck
-    { MsgItemDescription + 129, 65 }, // Gloves: Boosts Agi & Luck
-    { MsgItemDescription + 130, 66 }, // Gloves: Boosts Attack and HP
-    { MsgItemDescription + 131, 67 }, // Gloves: Boosts Attack, Agi & Luck
-    { MsgItemDescription + 133, 68 }, // Gloves: Boosts Attack, Agi & Luck
-    { MsgItemDescription + 134, 69 }, // Gloves: Grants Spirit Surge; Lowers Stats.
-    { MsgItemDescription + 136, 70 }, // Bracelet: HP & PP Regen
-    { MsgItemDescription + 137, 71 }, // Bracelet: HP & PP Regen
-    { MsgItemDescription + 138, 72 }, // Bracelet: HP & PP Regen, lowers Agi
-    { MsgItemDescription + 139, 73 }, // Bracelet: HP & PP Regen
-    { MsgItemDescription + 140, 74 }, // Bracelet: Bestows Restore
-    { MsgItemDescription + 141, 75 }, // Bracelet: Bestows Wish Well
-    { MsgItemDescription + 142, 76 }, // Bracelet: Grants Magic Shield
-    { MsgItemDescription + 145, 77 }, // Helm: Boosts HP but Lowers Agi
-    { MsgItemDescription + 146, 78 }, // Helm: Boosts HP but Lowers Agi
-    { MsgItemDescription + 147, 79 }, // Helm: Boosts HP but Lowers Agi
-    { MsgItemDescription + 148, 80 }, // Helm: Boosts HP but Lowers Agi
-    { MsgItemDescription + 149, 81 }, // Helm: Boosts HP but Lowers Agi
-    { MsgItemDescription + 150, 82 }, // Helm: Boosts HP but Lowers Agi
-    { MsgItemDescription + 152, 83 }, // Helm: Strengthens adepts, lowers Agi
-    { MsgItemDescription + 156, 84 }, // Hat: Boosts Agi & HP Regens
-    { MsgItemDescription + 157, 85 }, // Hat: Boosts Agi & HP Regens
-    { MsgItemDescription + 158, 86 }, // Hat: Boosts Agi & HP Regens
-    { MsgItemDescription + 159, 87 }, // Crown: Boosts Luck & Criticals
-    { MsgItemDescription + 160, 88 }, // Hat: Greatly boosts Agi, HP Regen
-    { MsgItemDescription + 161, 89 }, // Crown: Boosts Criticals; regen PP & HP
-    { MsgItemDescription + 166, 90 }, // Circlet: Boosts & Regens PP
-    { MsgItemDescription + 167, 91 }, // Circlet: Boosts & Regens PP
-    { MsgItemDescription + 168, 92 }, // Circlet: Boosts & Regens PP
-    { MsgItemDescription + 169, 93 }, // Circlet: Boosts & Regens PP
-    { MsgItemDescription + 170, 94 }, // Circlet: Regen PP & Boosts Attack
-    { MsgItemDescription + 171, 95 }, // Circlet: Grants Torrent
-    { MsgItemDescription + 173, 96 }, // Unleash: Draw Out
-    { MsgItemDescription + 174, 97 }, // Shield: Unique foreign & made of steal
-    { MsgItemDescription + 175, 98 }, // Helm: Unique foreign & made of steal
-    { MsgItemDescription + 176, 99 }, // Armor: Foreign made, protects chest
-    { MsgItemDescription + 177, 100 }, // Gloves: Crimson foreign guantlet
-    { MsgItemDescription + 179, 101 }, // Charm: Deadbeard's keepsake
-    { MsgItemDescription + 180, 102 }, // Replenishes 50 HP and Heals Poison
-    { MsgItemDescription + 181, 103 }, // Replenishes 200 HP and Status Effects
-    { MsgItemDescription + 187, 104 }, // Replenishes 50 PP
-    { MsgItemDescription + 188, 105 }, // Revives Downed Characters
-    { MsgItemDescription + 189, 106 }, // Moderately Heals Party
-    { MsgItemDescription + 190, 107 }, // Elixer
-    { MsgItemDescription + 197, 108 }, // Instantly Seal psynergy.
-    { MsgItemDescription + 198, 109 }, // Instantly Seal psynergy
-    { MsgItemDescription + 208, 110 }, // A fake star modeled after Venus.
-    { MsgItemDescription + 209, 111 }, // A fake star modeled after Mercury.
-    { MsgItemDescription + 210, 112 }, // A fake star modeled after Mars.
-    { MsgItemDescription + 211, 113 }, // A fake star modeled after Jupiter.
-    { MsgItemDescription + 236, 114 }, // Party recovers 30 percent of their HP.
-    { MsgItemDescription + 253, 115 }, // Bestows Void Vortex to Ivan.
-    { MsgItemDescription + 254, 116 }, // Bestows Aqua Rift to Mia.
-    { MsgItemDescription + 255, 117 }, // Boots: Increase HP and Def, lower Agi
-    { MsgItemDescription + 256, 118 }, // Boots: Lowers Defense & Critical Hits
-    { MsgItemDescription + 259, 119 }, // Bestows Haste.
-    { MsgItemDescription + 260, 120 }, // Bestows Earth Glave to Isaac.
-    { MsgItemDescription + 261, 121 }, // Bestows Phoenix Soul to Garet.
-    { MsgItemDescription + 266, 122 }, // Ring: Use to poison enemies
-    { MsgItemDescription + 267, 123 }, // Ring: Heals Ailments when used
-    { MsgItemDescription + 268, 124 }, // Ring: Stops curse's effects, Drain 40 HP
-    { MsgItemName + 12, 125 }, // {article_class:2}Sun Crest
-    { MsgItemName + 13, 126 }, // Masamune
-    { MsgItemName + 28, 127 }, // Forming Edge
-    { MsgItemName + 39, 128 }, // Cinder
-    { MsgItemName + 51, 129 }, // Ice Cap
-    { MsgItemName + 82, 130 }, // {article_class:4}Dragon Skin
-    { MsgItemName + 114, 131 }, // Fallen Venus
-    { MsgItemName + 115, 132 }, // Fallen Mars
-    { MsgItemName + 116, 133 }, // Fallen Jupiter
-    { MsgItemName + 117, 134 }, // Fallen Mercury
-    { MsgItemName + 123, 135 }, // Basilisk Shield
-    { MsgItemName + 124, 136 }, // Dragon Scales
-    { MsgItemName + 134, 137 }, // {article_class:5} Eidolon Brace
-    { MsgItemName + 173, 138 }, // {article_class:5}Broken
-    { MsgItemName + 174, 139 }, // Genji Shield
-    { MsgItemName + 175, 140 }, // Genji Helmet
-    { MsgItemName + 176, 141 }, // Genji Armor
-    { MsgItemName + 177, 142 }, // Genji Gauntlet
-    { MsgItemName + 179, 143 }, // Bone Anchor
-    { MsgItemName + 187, 144 }, // {article_class:3}Psy Shard
-    { MsgItemName + 188, 145 }, // {article_class:3}Water of Life
-    { MsgItemName + 189, 146 }, // {article_class:4}Water of Aleph
-    { MsgItemName + 190, 147 }, // Elixer
-    { MsgItemName + 197, 148 }, // Psyphon Plume
-    { MsgItemName + 198, 149 }, // Antidote
-    { MsgItemName + 208, 150 }, // Broke Venus
-    { MsgItemName + 209, 151 }, // Broke Mercury
-    { MsgItemName + 210, 152 }, // Broke Mars
-    { MsgItemName + 211, 153 }, // Broke Jupiter
-    { MsgItemName + 236, 154 }, // {article_class:2}Sacred Water
-    { MsgItemName + 253, 155 }, // Vortex Ring
-    { MsgItemName + 254, 156 }, // Tidal Ring
-    { MsgItemName + 255, 157 }, // Turtle Boots
-    { MsgItemName + 259, 158 }, // {article_class:5}Atlanta's Leaf
-    { MsgItemName + 260, 159 }, // Glaive Ring
-    { MsgItemName + 261, 160 }, // Phoenix Ring
-    { MsgItemName + 266, 161 }, // {article_class:2}Ivy Ring
-    { MsgEnemyName + 59, 162 }, // Kain
-    { MsgEnemyName + 217, 163 }, // Gnome Mage
-    { MsgEnemyName + 262, 164 }, // ???
-    { MsgEnemyName + 269, 165 }, // Fuhjin
-    { MsgEnemyName + 291, 166 }, // Luna
-    { MsgEnemyName + 293, 167 }, // Jupiter Spirit
-    { MsgEnemyName + 299, 168 }, // Venus Soul
-    { MsgEnemyName + 303, 169 }, // Grisly
-    { MsgEnemyName + 305, 170 }, // Teruko
-    { MsgEnemyName + 308, 171 }, // Venus Spirit
-    { MsgEnemyName + 310, 172 }, // Shade
-    { MsgEnemyName + 314, 173 }, // Salamander
-    { MsgEnemyName + 315, 174 }, // Mars Soul
-    { MsgEnemyName + 380, 175 }, // Mars Spirit
-    { MsgEnemyName + 360, 176 }, // Lizard Guard
-    { MsgEnemyName + 108, 177 }, // Raziel
-    { MsgEnemyName + 61, 178 }, // Auronymous
-    { MsgEnemyName + 62, 179 }, // Kyouzan
-    { MsgEnemyName + 324, 180 }, // Mercury Soul
-    { MsgEnemyName + 327, 181 }, // Mystery Dragon
-    { MsgEnemyName + 329, 182 }, // Alice
-    { MsgEnemyName + 381, 183 }, // Mercury Spirit
-    { MsgEnemyName + 357, 184 }, // Jupiter Soul
-    { MsgAbilityName + 18, 185 }, // Earth Glaives
-    { MsgAbilityName + 19, 186 }, // Sand Blades
-    { MsgAbilityName + 20, 187 }, // Soul Grasp
-    { MsgAbilityName + 21, 188 }, // Venom Cloud
-    { MsgAbilityName + 22, 189 }, // Earth Glaive
-    { MsgAbilityName + 23, 190 }, // Legacy
-    { MsgAbilityName + 39, 191 }, // Prism Veil
-    { MsgAbilityName + 40, 192 }, // Aqua Rift
-    { MsgAbilityName + 41, 193 }, // Living Water
-    { MsgAbilityName + 42, 194 }, // Rift
-    { MsgAbilityName + 60, 195 }, // Dragon Arte
-    { MsgAbilityName + 61, 196 }, // Phoenix Soul
-    { MsgAbilityName + 62, 197 }, // Solar Flash
-    { MsgAbilityName + 63, 198 }, // Ether Flames
-    { MsgAbilityName + 64, 199 }, // Solar Ray
-    { MsgAbilityName + 65, 200 }, // Ember Wraith
-    { MsgAbilityName + 81, 201 }, // Air Render
-    { MsgAbilityName + 82, 202 }, // Haste
-    { MsgAbilityName + 83, 203 }, // Rending Shadow
-    { MsgAbilityName + 84, 204 }, // Void Vortex
-    { MsgAbilityName + 85, 205 }, // Fulmination
-    { MsgAbilityName + 86, 206 }, // Void Lightning
-    { MsgAbilityName + 87, 207 }, // Valkyrie
-    { MsgAbilityName + 88, 208 }, // Gravitation
-    { MsgAbilityName + 89, 209 }, // Supersonic Gale
-    { MsgAbilityName + 130, 210 }, // Astral Line
-    { MsgAbilityName + 131, 211 }, // Terra Wraith
-    { MsgAbilityName + 132, 212 }, // Spirit Surge
-    { MsgAbilityName + 133, 213 }, // Torrent
-    { MsgAbilityName + 134, 214 }, // Storm Tempest
-    { MsgAbilityName + 135, 215 }, // Lost Souls
-    { MsgAbilityName + 136, 216 }, // Arcana
-    { MsgAbilityName + 137, 217 }, // Magna
-    { MsgAbilityName + 138, 218 }, // Fortuna
-    { MsgAbilityName + 139, 219 }, // Divina
-    { MsgAbilityName + 151, 220 }, // Sacred Water
-    { MsgAbilityName + 152, 221 }, // Shatter
-    { MsgAbilityName + 153, 222 }, // Numbing Strike
-    { MsgAbilityName + 154, 223 }, // Ruin
-    { MsgAbilityName + 155, 224 }, // Rending Edge
-    { MsgAbilityName + 159, 225 }, // Sacred Ashe
-    { MsgAbilityName + 197, 226 }, // Frostbite Pinion
-    { MsgAbilityName + 198, 227 }, // Cleansing
-    { MsgAbilityName + 199, 228 }, // Reverse
-    { MsgAbilityName + 200, 229 }, // Mercury Rush
-    { MsgAbilityName + 201, 230 }, // Burning Brand
-    { MsgAbilityName + 202, 231 }, // Illusion Flame
-    { MsgAbilityName + 203, 232 }, // Seething Cloud
-    { MsgAbilityName + 204, 233 }, // Acid Flames
-    { MsgAbilityName + 205, 234 }, // Ice Vortex
-    { MsgAbilityName + 206, 235 }, // Heaven's Brand
-    { MsgAbilityName + 207, 236 }, // Dream Flare
-    { MsgAbilityName + 208, 237 }, // Grand Gale
-    { MsgAbilityName + 209, 238 }, // Psyphon Feather
-    { MsgAbilityName + 239, 239 }, // Radiant Field
-    { MsgAbilityName + 257, 240 }, // {article_class:3}Water of Life
-    { MsgAbilityName + 258, 241 }, // {article_class:3}Ring of Life
-    { MsgAbilityName + 259, 242 }, // Psy Shard
-    { MsgAbilityName + 266, 243 }, // Elixer
-    { MsgAbilityName + 271, 244 }, // Water of Anemos
-    { MsgAbilityName + 272, 245 }, // Draw Out
-    { MsgAbilityName + 273, 246 }, // Calamity
-    { MsgAbilityName + 274, 247 }, // Fissure
-    { MsgAbilityName + 275, 248 }, // Mourning Blade
-    { MsgAbilityName + 276, 249 }, // Black Feathers
-    { MsgAbilityName + 277, 250 }, // Life Render
-    { MsgAbilityName + 278, 251 }, // Soul Void
-    { MsgAbilityName + 279, 252 }, // Perish Blade
-    { MsgAbilityName + 280, 253 }, // Alpha
-    { MsgAbilityName + 281, 254 }, // Beta
-    { MsgAbilityName + 282, 255 }, // Gamma
-    { MsgAbilityName + 283, 256 }, // Delta
-    { MsgAbilityName + 284, 257 }, // Heat Field
-    { MsgAbilityName + 285, 258 }, // Ashe Flames
-    { MsgAbilityName + 286, 259 }, // Pirate Brand
-    { MsgAbilityName + 287, 260 }, // Cutlass
-    { MsgAbilityName + 295, 261 }, // Phoenix Ashe
-    { MsgAbilityName + 296, 262 }, // Zero Degree
-    { MsgAbilityName + 297, 263 }, // Breeze Bite
-    { MsgAbilityName + 298, 264 }, // Singe
-    { MsgAbilityName + 299, 265 }, // Solar
-    { MsgAbilityName + 419, 266 }, // Poison Gas
-    { MsgAbilityName + 448, 267 }, // Soul Search
-    { MsgAbilityName + 449, 268 }, // Killing Strike
-    { MsgAbilityDescription + 19, 269 }, // Throw Venus endowed shuriken.
-    { MsgAbilityDescription + 20, 270 }, // Send spirits to tie up an enemies body.
-    { MsgAbilityDescription + 21, 271 }, // Unleash toxic pollen and gas.
-    { MsgAbilityDescription + 22, 272 }, // Summon a glaive from the earth.
-    { MsgAbilityDescription + 23, 273 }, // A whirl of sand that blasts enemies
-    { MsgAbilityDescription + 39, 274 }, // Cover a ally in a protective viel.
-    { MsgAbilityDescription + 40, 275 }, // Summon otherworldy snow and ice.
-    { MsgAbilityDescription + 41, 276 }, // Summon other Worldly Water.
-    { MsgAbilityDescription + 60, 277 }, // Summon a fire dragon to attack.
-    { MsgAbilityDescription + 61, 278 }, // Revive allies with heat of a phoenix.
-    { MsgAbilityDescription + 63, 279 }, // Summon the spirit flame of Mars.
-    { MsgAbilityDescription + 64, 280 }, // Summon heat to sooth pain
-    { MsgAbilityDescription + 65, 281 }, // Summon the ghost of a phoenix
-    { MsgAbilityDescription + 81, 282 }, // A fast attack that can divide air itself.
-    { MsgAbilityDescription + 82, 283 }, // Gives the targe 2 turns next round.
-    { MsgAbilityDescription + 84, 284 }, // Wind that passes through the soul.
-    { MsgAbilityDescription + 85, 285 }, // Summon a cloud of Lightning.
-    { MsgAbilityDescription + 90, 286 }, // Restore 70 HP and heal Poison.
-    { MsgAbilityDescription + 91, 287 }, // Restore 150 HP and heal Poison.
-    { MsgAbilityDescription + 92, 288 }, // Restore 300 HP and heal Poison.
-    { MsgAbilityDescription + 130, 289 }, // Stars fall on the Enemy.
-    { MsgAbilityDescription + 131, 290 }, // Summon the spirit of a sword.
-    { MsgAbilityDescription + 132, 291 }, // Cut some HP to regen more than half.
-    { MsgAbilityDescription + 133, 292 }, // Send roaring tides at the enemy.
-    { MsgAbilityDescription + 151, 293 }, // Heals 150 HP
-    { MsgAbilityDescription + 239, 294 }, // Gather heat to recover PP & Boost Res
-    { MsgAbilityDescription + 250, 295 }, // Replenishes HP and Heals Poison
-    { MsgAbilityDescription + 259, 296 }, // Recover Some PP
-    { MsgAbilityDescription + 271, 297 }, // Restore 300 HP, Half damage for 1 turn.
-    { MsgAbilityDescription + 286, 298 }, // A sword technique used by Deadbeard
+} StarBook1Messages[301] = {
+    { (const Uint8 *)25, 0 }, // Playing Ver 1. 0. 1. s {end_wait}
+    { (const Uint8 *)29, 1 }, // Fallen Star...{end_now}
+    { MsgItemDescription + 1, 2 }, // Long Sword: Shatter Chance, 15
+    { MsgItemDescription + 2, 3 }, // Long Sword: Shatter Chance, 20
+    { MsgItemDescription + 3, 4 }, // Long Sword: Shatter Chance, 30
+    { MsgItemDescription + 4, 5 }, // Long Sword: Shatter Chance, 40
+    { MsgItemDescription + 7, 6 }, // Long Sword: Unleashes Draw Out
+    { MsgItemDescription + 10, 7 }, // Long Sword: Unleashes Solar
+    { MsgItemDescription + 12, 8 }, // Long Sword: Unleashes Solar
+    { MsgItemDescription + 13, 9 }, // Long Sword: Unleashes Draw Out
+    { MsgItemDescription + 16, 10 }, // Light Blade: Rending Edge Chance, 15
+    { MsgItemDescription + 17, 11 }, // Light Blade: Rending Edge Chance, 20
+    { MsgItemDescription + 18, 12 }, // Light Blade: Rending Edge Chance, 30
+    { MsgItemDescription + 19, 13 }, // Light Blade: Rending Edge Chance, 40
+    { MsgItemDescription + 26, 14 }, // Light Blade: Unleashes Breeze Bite
+    { MsgItemDescription + 28, 15 }, // Staff: Unleashes Breeze Bite
+    { MsgItemDescription + 31, 16 }, // Axe: Numbing Strike Chance, 15
+    { MsgItemDescription + 32, 17 }, // Axe: Numbing Strike Chance, 15
+    { MsgItemDescription + 33, 18 }, // Axe: Numbing Strike Chance, 30
+    { MsgItemDescription + 39, 19 }, // Mace: Unleashes Singe
+    { MsgItemDescription + 43, 20 }, // Mace: Ruin Chance, 15
+    { MsgItemDescription + 44, 21 }, // Mace: Ruin Chance, 20
+    { MsgItemDescription + 45, 22 }, // Mace: Ruin Chance, 30
+    { MsgItemDescription + 46, 23 }, // Mace: Ruin Chance, 40
+    { MsgItemDescription + 51, 24 }, // Staff: Unleashes Zero Degree
+    { MsgItemDescription + 55, 25 }, // Staff: Psy Drain Chance, 30
+    { MsgItemDescription + 65, 26 }, // Staff: Has very mysterious powers...
+    { MsgItemDescription + 75, 27 }, // Armor: Boosts HP but Lowers Agi
+    { MsgItemDescription + 76, 28 }, // Armor: Boosts PP & HP but Lowers Agi
+    { MsgItemDescription + 77, 29 }, // Armor: Boosts HP but Lowers Agi
+    { MsgItemDescription + 78, 30 }, // Armor: Doubles Def but Lowers agi
+    { MsgItemDescription + 79, 31 }, // Armor: Boosts HP but Lowers Agi
+    { MsgItemDescription + 80, 32 }, // Armor: Boost Attack and HP, Lowers Agi
+    { MsgItemDescription + 83, 33 }, // Armor: Forged from Deadbear's Soul
+    { MsgItemDescription + 84, 34 }, // Armor: Boosts Attack regen HP lower Agi
+    { MsgItemDescription + 85, 35 }, // Armor: Boosts Attack, Lowers Agi
+    { MsgItemDescription + 89, 36 }, // Clothing: Boost Agi & HP Regen
+    { MsgItemDescription + 90, 37 }, // Clothing: Boost Agi & HP Regen
+    { MsgItemDescription + 91, 38 }, // Clothing: Resists Water but Lowers Agi
+    { MsgItemDescription + 92, 39 }, // Clothing: Boosts PP, Agi & HP Regen
+    { MsgItemDescription + 93, 40 }, // Clothing: Boost Agi greatly, lowers HP.
+    { MsgItemDescription + 94, 41 }, // Clothing: Boost Agi & HP Regen
+    { MsgItemDescription + 97, 42 }, // Clothing: Boosts Agi & Luck; resists Fire
+    { MsgItemDescription + 98, 43 }, // Clothing: Boosts Agi and PP
+    { MsgItemDescription + 103, 44 }, // Robe: PP Regen & Boosts Luck
+    { MsgItemDescription + 104, 45 }, // Robe: PP Regen & Boosts Luck
+    { MsgItemDescription + 105, 46 }, // Robe: PP Regen & Boosts Luck
+    { MsgItemDescription + 107, 47 }, // Robe: PP Regen & Boosts Luck
+    { MsgItemDescription + 108, 48 }, // Robe: Boosts PP & Luck; PP Regen 
+    { MsgItemDescription + 109, 49 }, // Robe: Regen PP & HP, Boost Luck
+    { MsgItemDescription + 110, 50 }, // Robe: Regen & Boost PP
+    { MsgItemDescription + 111, 51 }, // Robe: Regen HP and PP
+    { MsgItemDescription + 112, 52 }, // Robe: Boosts Jupiter & Agi
+    { MsgItemDescription + 113, 53 }, // Robe: Regen HP & PP, Boost Mercury
+    { MsgItemDescription + 114, 54 }, // A fake star modeled after Venus.
+    { MsgItemDescription + 115, 55 }, // A fake star modeled after Mars.
+    { MsgItemDescription + 116, 56 }, // A fake star modeled after Jupiter.
+    { MsgItemDescription + 117, 57 }, // A fake star modeled after Mercury.
+    { MsgItemDescription + 118, 58 }, // Shield: HP Regen but lowers Agi
+    { MsgItemDescription + 119, 59 }, // Shield: HP Regen but lowers Agi
+    { MsgItemDescription + 120, 60 }, // Shield: HP Regen but lowers Agi
+    { MsgItemDescription + 121, 61 }, // Shield: HP Regen but lowers Agi
+    { MsgItemDescription + 122, 62 }, // Shield: Grants Radiant Field
+    { MsgItemDescription + 123, 63 }, // Shield: Grants Terra Wraith
+    { MsgItemDescription + 124, 64 }, // Shield: Grants Ember Wraith
+    { MsgItemDescription + 127, 65 }, // Gloves: Boosts Agi & Luck
+    { MsgItemDescription + 128, 66 }, // Gloves: Boosts Agi & Luck
+    { MsgItemDescription + 129, 67 }, // Gloves: Boosts Agi & Luck
+    { MsgItemDescription + 130, 68 }, // Gloves: Boosts Attack and HP
+    { MsgItemDescription + 131, 69 }, // Gloves: Boosts Attack, Agi & Luck
+    { MsgItemDescription + 133, 70 }, // Gloves: Boosts Attack, Agi & Luck
+    { MsgItemDescription + 134, 71 }, // Gloves: Grants Spirit Surge; Lowers Stats.
+    { MsgItemDescription + 136, 72 }, // Bracelet: HP & PP Regen
+    { MsgItemDescription + 137, 73 }, // Bracelet: HP & PP Regen
+    { MsgItemDescription + 138, 74 }, // Bracelet: HP & PP Regen, lowers Agi
+    { MsgItemDescription + 139, 75 }, // Bracelet: HP & PP Regen
+    { MsgItemDescription + 140, 76 }, // Bracelet: Bestows Restore
+    { MsgItemDescription + 141, 77 }, // Bracelet: Bestows Wish Well
+    { MsgItemDescription + 142, 78 }, // Bracelet: Grants Magic Shield
+    { MsgItemDescription + 145, 79 }, // Helm: Boosts HP but Lowers Agi
+    { MsgItemDescription + 146, 80 }, // Helm: Boosts HP but Lowers Agi
+    { MsgItemDescription + 147, 81 }, // Helm: Boosts HP but Lowers Agi
+    { MsgItemDescription + 148, 82 }, // Helm: Boosts HP but Lowers Agi
+    { MsgItemDescription + 149, 83 }, // Helm: Boosts HP but Lowers Agi
+    { MsgItemDescription + 150, 84 }, // Helm: Boosts HP but Lowers Agi
+    { MsgItemDescription + 152, 85 }, // Helm: Strengthens adepts, lowers Agi
+    { MsgItemDescription + 156, 86 }, // Hat: Boosts Agi & HP Regens
+    { MsgItemDescription + 157, 87 }, // Hat: Boosts Agi & HP Regens
+    { MsgItemDescription + 158, 88 }, // Hat: Boosts Agi & HP Regens
+    { MsgItemDescription + 159, 89 }, // Crown: Boosts Luck & Criticals
+    { MsgItemDescription + 160, 90 }, // Hat: Greatly boosts Agi, HP Regen
+    { MsgItemDescription + 161, 91 }, // Crown: Boosts Criticals; regen PP & HP
+    { MsgItemDescription + 166, 92 }, // Circlet: Boosts & Regens PP
+    { MsgItemDescription + 167, 93 }, // Circlet: Boosts & Regens PP
+    { MsgItemDescription + 168, 94 }, // Circlet: Boosts & Regens PP
+    { MsgItemDescription + 169, 95 }, // Circlet: Boosts & Regens PP
+    { MsgItemDescription + 170, 96 }, // Circlet: Regen PP & Boosts Attack
+    { MsgItemDescription + 171, 97 }, // Circlet: Grants Torrent
+    { MsgItemDescription + 173, 98 }, // Unleash: Draw Out
+    { MsgItemDescription + 174, 99 }, // Shield: Unique foreign & made of steal
+    { MsgItemDescription + 175, 100 }, // Helm: Unique foreign & made of steal
+    { MsgItemDescription + 176, 101 }, // Armor: Foreign made, protects chest
+    { MsgItemDescription + 177, 102 }, // Gloves: Crimson foreign guantlet
+    { MsgItemDescription + 179, 103 }, // Charm: Deadbeard's keepsake
+    { MsgItemDescription + 180, 104 }, // Replenishes 50 HP and Heals Poison
+    { MsgItemDescription + 181, 105 }, // Replenishes 200 HP and Status Effects
+    { MsgItemDescription + 187, 106 }, // Replenishes 50 PP
+    { MsgItemDescription + 188, 107 }, // Revives Downed Characters
+    { MsgItemDescription + 189, 108 }, // Moderately Heals Party
+    { MsgItemDescription + 190, 109 }, // Elixer
+    { MsgItemDescription + 197, 110 }, // Instantly Seal psynergy.
+    { MsgItemDescription + 198, 111 }, // Instantly Seal psynergy
+    { MsgItemDescription + 208, 112 }, // A fake star modeled after Venus.
+    { MsgItemDescription + 209, 113 }, // A fake star modeled after Mercury.
+    { MsgItemDescription + 210, 114 }, // A fake star modeled after Mars.
+    { MsgItemDescription + 211, 115 }, // A fake star modeled after Jupiter.
+    { MsgItemDescription + 236, 116 }, // Party recovers 30 percent of their HP.
+    { MsgItemDescription + 253, 117 }, // Bestows Void Vortex to Ivan.
+    { MsgItemDescription + 254, 118 }, // Bestows Aqua Rift to Mia.
+    { MsgItemDescription + 255, 119 }, // Boots: Increase HP and Def, lower Agi
+    { MsgItemDescription + 256, 120 }, // Boots: Lowers Defense & Critical Hits
+    { MsgItemDescription + 259, 121 }, // Bestows Haste.
+    { MsgItemDescription + 260, 122 }, // Bestows Earth Glave to Isaac.
+    { MsgItemDescription + 261, 123 }, // Bestows Phoenix Soul to Garet.
+    { MsgItemDescription + 266, 124 }, // Ring: Use to poison enemies
+    { MsgItemDescription + 267, 125 }, // Ring: Heals Ailments when used
+    { MsgItemDescription + 268, 126 }, // Ring: Stops curse's effects, Drain 40 HP
+    { MsgItemName + 12, 127 }, // {article_class:2}Sun Crest
+    { MsgItemName + 13, 128 }, // Masamune
+    { MsgItemName + 28, 129 }, // Forming Edge
+    { MsgItemName + 39, 130 }, // Cinder
+    { MsgItemName + 51, 131 }, // Ice Cap
+    { MsgItemName + 82, 132 }, // {article_class:4}Dragon Skin
+    { MsgItemName + 114, 133 }, // Fallen Venus
+    { MsgItemName + 115, 134 }, // Fallen Mars
+    { MsgItemName + 116, 135 }, // Fallen Jupiter
+    { MsgItemName + 117, 136 }, // Fallen Mercury
+    { MsgItemName + 123, 137 }, // Basilisk Shield
+    { MsgItemName + 124, 138 }, // Dragon Scales
+    { MsgItemName + 134, 139 }, // {article_class:5} Eidolon Brace
+    { MsgItemName + 173, 140 }, // {article_class:5}Broken
+    { MsgItemName + 174, 141 }, // Genji Shield
+    { MsgItemName + 175, 142 }, // Genji Helmet
+    { MsgItemName + 176, 143 }, // Genji Armor
+    { MsgItemName + 177, 144 }, // Genji Gauntlet
+    { MsgItemName + 179, 145 }, // Bone Anchor
+    { MsgItemName + 187, 146 }, // {article_class:3}Psy Shard
+    { MsgItemName + 188, 147 }, // {article_class:3}Water of Life
+    { MsgItemName + 189, 148 }, // {article_class:4}Water of Aleph
+    { MsgItemName + 190, 149 }, // Elixer
+    { MsgItemName + 197, 150 }, // Psyphon Plume
+    { MsgItemName + 198, 151 }, // Antidote
+    { MsgItemName + 208, 152 }, // Broke Venus
+    { MsgItemName + 209, 153 }, // Broke Mercury
+    { MsgItemName + 210, 154 }, // Broke Mars
+    { MsgItemName + 211, 155 }, // Broke Jupiter
+    { MsgItemName + 236, 156 }, // {article_class:2}Sacred Water
+    { MsgItemName + 253, 157 }, // Vortex Ring
+    { MsgItemName + 254, 158 }, // Tidal Ring
+    { MsgItemName + 255, 159 }, // Turtle Boots
+    { MsgItemName + 259, 160 }, // {article_class:5}Atlanta's Leaf
+    { MsgItemName + 260, 161 }, // Glaive Ring
+    { MsgItemName + 261, 162 }, // Phoenix Ring
+    { MsgItemName + 266, 163 }, // {article_class:2}Ivy Ring
+    { MsgEnemyName + 59, 164 }, // Kain
+    { MsgEnemyName + 217, 165 }, // Gnome Mage
+    { MsgEnemyName + 262, 166 }, // ???
+    { MsgEnemyName + 269, 167 }, // Fuhjin
+    { MsgEnemyName + 291, 168 }, // Luna
+    { MsgEnemyName + 293, 169 }, // Jupiter Spirit
+    { MsgEnemyName + 299, 170 }, // Venus Soul
+    { MsgEnemyName + 303, 171 }, // Grisly
+    { MsgEnemyName + 305, 172 }, // Teruko
+    { MsgEnemyName + 308, 173 }, // Venus Spirit
+    { MsgEnemyName + 310, 174 }, // Shade
+    { MsgEnemyName + 314, 175 }, // Salamander
+    { MsgEnemyName + 315, 176 }, // Mars Soul
+    { MsgEnemyName + 380, 177 }, // Mars Spirit
+    { MsgEnemyName + 360, 178 }, // Lizard Guard
+    { MsgEnemyName + 108, 179 }, // Raziel
+    { MsgEnemyName + 61, 180 }, // Auronymous
+    { MsgEnemyName + 62, 181 }, // Kyouzan
+    { MsgEnemyName + 324, 182 }, // Mercury Soul
+    { MsgEnemyName + 327, 183 }, // Mystery Dragon
+    { MsgEnemyName + 329, 184 }, // Alice
+    { MsgEnemyName + 381, 185 }, // Mercury Spirit
+    { MsgEnemyName + 357, 186 }, // Jupiter Soul
+    { MsgAbilityName + 18, 187 }, // Earth Glaives
+    { MsgAbilityName + 19, 188 }, // Sand Blades
+    { MsgAbilityName + 20, 189 }, // Soul Grasp
+    { MsgAbilityName + 21, 190 }, // Venom Cloud
+    { MsgAbilityName + 22, 191 }, // Earth Glaive
+    { MsgAbilityName + 23, 192 }, // Legacy
+    { MsgAbilityName + 39, 193 }, // Prism Veil
+    { MsgAbilityName + 40, 194 }, // Aqua Rift
+    { MsgAbilityName + 41, 195 }, // Living Water
+    { MsgAbilityName + 42, 196 }, // Rift
+    { MsgAbilityName + 60, 197 }, // Dragon Arte
+    { MsgAbilityName + 61, 198 }, // Phoenix Soul
+    { MsgAbilityName + 62, 199 }, // Solar Flash
+    { MsgAbilityName + 63, 200 }, // Ether Flames
+    { MsgAbilityName + 64, 201 }, // Solar Ray
+    { MsgAbilityName + 65, 202 }, // Ember Wraith
+    { MsgAbilityName + 81, 203 }, // Air Render
+    { MsgAbilityName + 82, 204 }, // Haste
+    { MsgAbilityName + 83, 205 }, // Rending Shadow
+    { MsgAbilityName + 84, 206 }, // Void Vortex
+    { MsgAbilityName + 85, 207 }, // Fulmination
+    { MsgAbilityName + 86, 208 }, // Void Lightning
+    { MsgAbilityName + 87, 209 }, // Valkyrie
+    { MsgAbilityName + 88, 210 }, // Gravitation
+    { MsgAbilityName + 89, 211 }, // Supersonic Gale
+    { MsgAbilityName + 130, 212 }, // Astral Line
+    { MsgAbilityName + 131, 213 }, // Terra Wraith
+    { MsgAbilityName + 132, 214 }, // Spirit Surge
+    { MsgAbilityName + 133, 215 }, // Torrent
+    { MsgAbilityName + 134, 216 }, // Storm Tempest
+    { MsgAbilityName + 135, 217 }, // Lost Souls
+    { MsgAbilityName + 136, 218 }, // Arcana
+    { MsgAbilityName + 137, 219 }, // Magna
+    { MsgAbilityName + 138, 220 }, // Fortuna
+    { MsgAbilityName + 139, 221 }, // Divina
+    { MsgAbilityName + 151, 222 }, // Sacred Water
+    { MsgAbilityName + 152, 223 }, // Shatter
+    { MsgAbilityName + 153, 224 }, // Numbing Strike
+    { MsgAbilityName + 154, 225 }, // Ruin
+    { MsgAbilityName + 155, 226 }, // Rending Edge
+    { MsgAbilityName + 159, 227 }, // Sacred Ashe
+    { MsgAbilityName + 197, 228 }, // Frostbite Pinion
+    { MsgAbilityName + 198, 229 }, // Cleansing
+    { MsgAbilityName + 199, 230 }, // Reverse
+    { MsgAbilityName + 200, 231 }, // Mercury Rush
+    { MsgAbilityName + 201, 232 }, // Burning Brand
+    { MsgAbilityName + 202, 233 }, // Illusion Flame
+    { MsgAbilityName + 203, 234 }, // Seething Cloud
+    { MsgAbilityName + 204, 235 }, // Acid Flames
+    { MsgAbilityName + 205, 236 }, // Ice Vortex
+    { MsgAbilityName + 206, 237 }, // Heaven's Brand
+    { MsgAbilityName + 207, 238 }, // Dream Flare
+    { MsgAbilityName + 208, 239 }, // Grand Gale
+    { MsgAbilityName + 209, 240 }, // Psyphon Feather
+    { MsgAbilityName + 239, 241 }, // Radiant Field
+    { MsgAbilityName + 257, 242 }, // {article_class:3}Water of Life
+    { MsgAbilityName + 258, 243 }, // {article_class:3}Ring of Life
+    { MsgAbilityName + 259, 244 }, // Psy Shard
+    { MsgAbilityName + 266, 245 }, // Elixer
+    { MsgAbilityName + 271, 246 }, // Water of Anemos
+    { MsgAbilityName + 272, 247 }, // Draw Out
+    { MsgAbilityName + 273, 248 }, // Calamity
+    { MsgAbilityName + 274, 249 }, // Fissure
+    { MsgAbilityName + 275, 250 }, // Mourning Blade
+    { MsgAbilityName + 276, 251 }, // Black Feathers
+    { MsgAbilityName + 277, 252 }, // Life Render
+    { MsgAbilityName + 278, 253 }, // Soul Void
+    { MsgAbilityName + 279, 254 }, // Perish Blade
+    { MsgAbilityName + 280, 255 }, // Alpha
+    { MsgAbilityName + 281, 256 }, // Beta
+    { MsgAbilityName + 282, 257 }, // Gamma
+    { MsgAbilityName + 283, 258 }, // Delta
+    { MsgAbilityName + 284, 259 }, // Heat Field
+    { MsgAbilityName + 285, 260 }, // Ashe Flames
+    { MsgAbilityName + 286, 261 }, // Pirate Brand
+    { MsgAbilityName + 287, 262 }, // Cutlass
+    { MsgAbilityName + 295, 263 }, // Phoenix Ashe
+    { MsgAbilityName + 296, 264 }, // Zero Degree
+    { MsgAbilityName + 297, 265 }, // Breeze Bite
+    { MsgAbilityName + 298, 266 }, // Singe
+    { MsgAbilityName + 299, 267 }, // Solar
+    { MsgAbilityName + 419, 268 }, // Poison Gas
+    { MsgAbilityName + 448, 269 }, // Soul Search
+    { MsgAbilityName + 449, 270 }, // Killing Strike
+    { MsgAbilityDescription + 19, 271 }, // Throw Venus endowed shuriken.
+    { MsgAbilityDescription + 20, 272 }, // Send spirits to tie up an enemies body.
+    { MsgAbilityDescription + 21, 273 }, // Unleash toxic pollen and gas.
+    { MsgAbilityDescription + 22, 274 }, // Summon a glaive from the earth.
+    { MsgAbilityDescription + 23, 275 }, // A whirl of sand that blasts enemies
+    { MsgAbilityDescription + 39, 276 }, // Cover a ally in a protective viel.
+    { MsgAbilityDescription + 40, 277 }, // Summon otherworldy snow and ice.
+    { MsgAbilityDescription + 41, 278 }, // Summon other Worldly Water.
+    { MsgAbilityDescription + 60, 279 }, // Summon a fire dragon to attack.
+    { MsgAbilityDescription + 61, 280 }, // Revive allies with heat of a phoenix.
+    { MsgAbilityDescription + 63, 281 }, // Summon the spirit flame of Mars.
+    { MsgAbilityDescription + 64, 282 }, // Summon heat to sooth pain
+    { MsgAbilityDescription + 65, 283 }, // Summon the ghost of a phoenix
+    { MsgAbilityDescription + 81, 284 }, // A fast attack that can divide air itself.
+    { MsgAbilityDescription + 82, 285 }, // Gives the targe 2 turns next round.
+    { MsgAbilityDescription + 84, 286 }, // Wind that passes through the soul.
+    { MsgAbilityDescription + 85, 287 }, // Summon a cloud of Lightning.
+    { MsgAbilityDescription + 90, 288 }, // Restore 70 HP and heal Poison.
+    { MsgAbilityDescription + 91, 289 }, // Restore 150 HP and heal Poison.
+    { MsgAbilityDescription + 92, 290 }, // Restore 300 HP and heal Poison.
+    { MsgAbilityDescription + 130, 291 }, // Stars fall on the Enemy.
+    { MsgAbilityDescription + 131, 292 }, // Summon the spirit of a sword.
+    { MsgAbilityDescription + 132, 293 }, // Cut some HP to regen more than half.
+    { MsgAbilityDescription + 133, 294 }, // Send roaring tides at the enemy.
+    { MsgAbilityDescription + 151, 295 }, // Heals 150 HP
+    { MsgAbilityDescription + 239, 296 }, // Gather heat to recover PP & Boost Res
+    { MsgAbilityDescription + 250, 297 }, // Replenishes HP and Heals Poison
+    { MsgAbilityDescription + 259, 298 }, // Recover Some PP
+    { MsgAbilityDescription + 271, 299 }, // Restore 300 HP, Half damage for 1 turn.
+    { MsgAbilityDescription + 286, 300 }, // A sword technique used by Deadbeard
 };
 // Book 2's: The Lost Age's message of each number is read as the message so many after
 // MsgStarBook2Text. In the order of the numbers, for a search by halves.
-static const Uint16 StarBook2Messages[634][2] = {
-    { 147, 0 }, // Long Sword: Shatter Chance, 15
-    { 148, 1 }, // Long Sword: Shatter Chance, 20
-    { 149, 2 }, // Long Sword: Shatter Chance, 30
-    { 150, 3 }, // Long Sword: Shatter Chance, 40
-    { 153, 4 }, // Long Sword: Unleashes Draw Out
-    { 158, 5 }, // Long Sword: Unleashes Solar
-    { 159, 6 }, // Formless: Unleashes Meteor
-    { 160, 7 }, // Band: Said to bring forth Iris
-    { 162, 8 }, // Light Blade: Rending Edge Chance, 15
-    { 163, 9 }, // Light Blade: Rending Edge Chance, 20
-    { 164, 10 }, // Light Blade: Rending Edge Chance, 30
-    { 165, 11 }, // Light Blade: Rending Edge Chance, 40
-    { 174, 12 }, // Staff: Unleashes Breeze Bite
-    { 177, 13 }, // Axe: Numbing Strike Chance, 15
-    { 178, 14 }, // Axe: Numbing Strike Chance, 25
-    { 179, 15 }, // Axe: Numbing Strike Chance, 40
-    { 185, 16 }, // Mace: Unleashes Singe
-    { 186, 17 }, // Formless: Unleashes Thor
-    { 187, 18 }, // Formless: Unleashes Boreas
-    { 188, 19 }, // Formless: Unleashes Judgment
-    { 189, 20 }, // Mace: Ruin Chance, 15
-    { 190, 21 }, // Mace: Ruin Chance, 20
-    { 191, 22 }, // Mace: Ruin Chance, 30
-    { 192, 23 }, // Mace: Ruin Chance, 40
-    { 197, 24 }, // Staff: Unleashes Zero Degree
-    { 201, 25 }, // Staff: Psyphon Chance, 30
-    { 211, 26 }, // Staff: Has very mysterious powers
-    { 212, 27 }, // A fake star modeled after Venus.
-    { 213, 28 }, // A fake star modeled after Mars.
-    { 214, 29 }, // A fake star modeled after Jupiter.
-    { 215, 30 }, // A fake star modeled after Mercury.
-    { 221, 31 }, // Armor: Boosts HP but Lowers Agi
-    { 222, 32 }, // Armor: Boosts PP & HP but Lowers Agi
-    { 223, 33 }, // Armor: Boosts HP but Lowers Agi
-    { 224, 34 }, // Armor: Doubles Def but Lowers agi
-    { 225, 35 }, // Armor: Boosts HP but Lowers Agi
-    { 226, 36 }, // Armor: Boost Attack and HP, Lowers Agi
-    { 229, 37 }, // Armor: Forged from Deadbeard's Soul
-    { 230, 38 }, // Armor: Boosts Atk, Regen HP, lowers Agi
-    { 231, 39 }, // Armor: Boosts Atk, lowers Agi
-    { 233, 40 }, // Mantle: Bestows Vanishaga
-    { 235, 41 }, // Clothing: Boost Agi & HP Regen
-    { 236, 42 }, // Clothing: Boost Agi & HP Regen
-    { 237, 43 }, // Clothing: Resists Water but Lowers Agi
-    { 238, 44 }, // Clothing: Boosts PP, Agi & HP Regen
-    { 239, 45 }, // Clothing: Boost Agi greatly, lowers HP.
-    { 240, 46 }, // Clothing: Boost Agi & HP Regen
-    { 243, 47 }, // Clothing: Boosts Agi & Luck; resists Fire
-    { 244, 48 }, // Clothing: Boosts Agi and PP
-    { 249, 49 }, // Robe: PP Regen & Boosts Luck
-    { 250, 50 }, // Robe: PP Regen & Boosts Luck
-    { 251, 51 }, // Robe: PP Regen & Boosts Luck
-    { 253, 52 }, // Robe: PP Regen & Boosts Luck
-    { 254, 53 }, // Robe: Boosts PP & Luck; PP Regen 
-    { 255, 54 }, // Robe: Regen PP & HP, Boost Luck
-    { 256, 55 }, // Robe: Regen & Boost PP
-    { 257, 56 }, // Robe: Regen HP and PP
-    { 258, 57 }, // Robe: Boosts Jupiter & Agi
-    { 259, 58 }, // Robe: Regen HP & PP, Boost Mercury
-    { 260, 59 }, // A fake star modeled after Venus.
-    { 261, 60 }, // A fake star modeled after Mars.
-    { 262, 61 }, // A fake star modeled after Jupiter.
-    { 263, 62 }, // A fake star modeled after Mercury.
-    { 264, 63 }, // Shield: HP Regen but lowers Agi
-    { 265, 64 }, // Shield: HP Regen but lowers Agi
-    { 266, 65 }, // Shield: HP Regen but lowers Agi
-    { 267, 66 }, // Shield: HP Regen but lowers Agi
-    { 268, 67 }, // Shield: Grants Angel Spear
-    { 269, 68 }, // Shield: Grants Terra Wraith
-    { 270, 69 }, // Shield: Grants Ember Wraith
-    { 273, 70 }, // Gloves: Boosts Agi & Luck
-    { 274, 71 }, // Gloves: Boosts Agi & Luck
-    { 275, 72 }, // Gloves: Boosts Agi & Luck
-    { 276, 73 }, // Gloves: Boosts Attack and HP
-    { 277, 74 }, // Gloves: Boosts Attack, Agi & Luck
-    { 278, 75 }, // Gloves: Boosts Elemental power
-    { 280, 76 }, // Gloves: Grants Spirit Surge; Lowers Stats.
-    { 282, 77 }, // Bracelet: HP & PP Regen
-    { 283, 78 }, // Bracelet: HP & PP Regen
-    { 284, 79 }, // Bracelet: HP & PP Regen, lowers Agi
-    { 285, 80 }, // Bracelet: HP & PP Regen
-    { 286, 81 }, // Bracelet: Bestows Restore
-    { 287, 82 }, // Bracelet: Bestows Wish Well
-    { 288, 83 }, // Bracelet: Grants Magic Shield
-    { 291, 84 }, // Helm: Boosts HP but Lowers Agi
-    { 292, 85 }, // Helm: Boosts HP but Lowers Agi
-    { 293, 86 }, // Helm: Boosts HP but Lowers Agi
-    { 294, 87 }, // Helm: Boosts HP but Lowers Agi
-    { 295, 88 }, // Helm: Boosts HP but Lowers Agi
-    { 296, 89 }, // Helm: Boosts HP but Lowers Agi
-    { 297, 90 }, // Helm: Boosts Earth power & Criticals
-    { 298, 91 }, // Helm: Empowers adepts, lowers Agi
-    { 302, 92 }, // Hat: Boosts Agi & HP Regens
-    { 303, 93 }, // Hat: Boosts Agi & HP Regens
-    { 304, 94 }, // Hat: Boosts Agi & HP Regens
-    { 305, 95 }, // Crown: Boosts Luck & Criticals
-    { 306, 96 }, // Hat: Greatly boosts Agi, HP Regen
-    { 307, 97 }, // Crown: Boosts Criticals; regen PP & HP
-    { 312, 98 }, // Circlet: Boosts & Regens PP
-    { 313, 99 }, // Circlet: Boosts & Regens PP
-    { 314, 100 }, // Circlet: Boosts & Regens PP
-    { 315, 101 }, // Circlet: Boosts & Regens PP
-    { 316, 102 }, // Circlet: Regen PP & Boosts Attack
-    { 317, 103 }, // Circlet: Ride that Surf!
-    { 320, 104 }, // Shield: Made from foreign steel
-    { 321, 105 }, // Helm: Made from foreign steel
-    { 322, 106 }, // Armor: Made from foreign steel
-    { 323, 107 }, // Gloves: Made from foreign steel
-    { 325, 108 }, // Charm: Deadbeard's Keepsake
-    { 326, 109 }, // Replenishes 50 HP and Heals Poison
-    { 327, 110 }, // Replenishes 200 HP and Status Effects
-    { 333, 111 }, // Replenishes 50 PP
-    { 334, 112 }, // Revives Downed Characters
-    { 335, 113 }, // Moderately Heals Party
-    { 343, 114 }, // Instantly Seal psynergy
-    { 357, 115 }, // Bestows Burst Edge to Felix.
-    { 358, 116 }, // Grants Ni Mizu Hebi to Piers
-    { 364, 117 }, // Grants Noburu Taika to Jenna
-    { 365, 118 }, // Grants Gravity Well to Sheba
-    { 382, 119 }, // Party recovers 30 percent of their HP.
-    { 399, 120 }, // Bestows Void Vortex to Ivan.
-    { 400, 121 }, // Bestows Aqua Rift to Mia.
-    { 401, 122 }, // Boots: Increase HP and Def, lower Agi
-    { 402, 123 }, // Boots: Lowers Defense & Critical Hits
-    { 405, 124 }, // Bestows Haste.
-    { 406, 125 }, // Bestows Earth Glaive to Isaac.
-    { 407, 126 }, // Bestows Phoenix Spirits to Garet.
-    { 412, 127 }, // Ring: Use to poison enemies
-    { 413, 128 }, // Ring: Heals Ailments when used
-    { 421, 129 }, // Sword: Unleashes Acheron's Grief
-    { 466, 130 }, // Staff: Bestows Resist
-    { 469, 131 }, // Staff: Bestows Earnest Ply
-    { 475, 132 }, // Armor: Resists all elements
-    { 476, 133 }, // Armor: Once worn by a Titan
-    { 477, 134 }, // Cursed Armor: Worn by a select few Ninja
-    { 478, 135 }, // Armor: Imbued with the power of Sol
-    { 480, 136 }, // Armor: Bestows Thunder Mine
-    { 481, 137 }, // Armor: Regens Half HP but Lowers Atk
-    { 482, 138 }, // Armor: Boost HP & PP but lowers Agi
-    { 484, 139 }, // Clothes: Bestows Ply Well
-    { 485, 140 }, // Clothes: Once worn by Iris
-    { 486, 141 }, // Clothes: Boosts & Regens HP, lowers Agi
-    { 487, 142 }, // Clothes: Boosts Spd but lowers def
-    { 488, 143 }, // Clothes: Bestows Sleep
-    { 490, 144 }, // Clothes: Boosts Atk, PP & PP Regen
-    { 493, 145 }, // Robe: Resists all elements
-    { 495, 146 }, // Robe: Regen HP & PP, boost Agi & PP
-    { 500, 147 }, // Shield: Resists all elements
-    { 503, 148 }, // Shield: Raises elemental power
-    { 504, 149 }, // Shield: Resists Wind and boosts Agi
-    { 505, 150 }, // Shield: Regens HP & PP
-    { 507, 151 }, // Gloves: Raises Speed & Wind power
-    { 510, 152 }, // Gloves: Bestows High Impact
-    { 511, 153 }, // Gloves: Boosts Unleash Rate however...
-    { 514, 154 }, // Bracelet: Bestows Restore
-    { 516, 155 }, // Bracelet: Bestows Thorny Grave
-    { 517, 156 }, // Armlet: Boost PP, Regen HP & lower Agi
-    { 520, 157 }, // Helm: Resists all elements
-    { 521, 158 }, // Helm: Once worn by Iris
-    { 523, 159 }, // Helm: Raises HP & PP
-    { 525, 160 }, // Helm: Full HP Regen but no Def
-    { 526, 161 }, // Helm: Boosts HP & PP
-    { 529, 162 }, // Cap: Bestows Potent Cure
-    { 530, 163 }, // Crown: Boosts HP, PP & Atk; lowers Agi
-    { 531, 164 }, // Mask: Use to release Chill Breath
-    { 532, 165 }, // Mask: Use to release Flame Breath
-    { 533, 166 }, // Crown: Boosts & Regens PP
-    { 534, 167 }, // Hood: Worn by Dullahan's Executioner
-    { 537, 168 }, // Circlet: Contains the essence of stars
-    { 539, 169 }, // Cursed Circlet: Raises Agi & Atk
-    { 540, 170 }, // Circlet: Boosts Wind and Agi, PP Regen
-    { 542, 171 }, // Circlet: Boosts Atk but lowers Luck 
-    { 545, 172 }, // Shirt: Reduces Defense, HP Regens
-    { 550, 173 }, // Boots: Boosts Def and HP, lowers Agi
-    { 552, 174 }, // Boots: Boosts Def, HP & Luck lowers Agi
-    { 553, 175 }, // Boots: Greatly raises Agi
-    { 554, 176 }, // Boots: Boosts Def, Agi & Atk, Lowers PP
-    { 555, 177 }, // Ring: Bestows Pure Ply
-    { 556, 178 }, // Ring: Bestows Astral Line
-    { 557, 179 }, // Ring: Bestows Cool Aura
-    { 558, 180 }, // Ring: Bestows Icarus
-    { 559, 181 }, // Ring: Bestows Revive
-    { 560, 182 }, // Ring: Boosts HP but lowers PP
-    { 561, 183 }, // Ring: Grants Hikariuzu but lowers stats
-    { 588, 184 }, // A bomb that deals damage to a foe's PP.
-    { 589, 185 }, // Prop: Equip to change your class
-    { 590, 186 }, // Gem: Equip to change your class
-    { 592, 187 }, // Stone: Equip to change your class
-    { 593, 188 }, // Stone: Equip to change your class
-    { 614, 189 }, // Masamune
-    { 619, 190 }, // Sun Crest
-    { 620, 191 }, // Pyre Form
-    { 621, 192 }, // Iris Band
-    { 622, 193 }, // {article_class:2}Kunai
-    { 633, 194 }, // {article_class:5}Bizen Boat
-    { 635, 195 }, // Forming Edge
-    { 646, 196 }, // Cinder
-    { 647, 197 }, // Aero Form
-    { 648, 198 }, // Aqua Form
-    { 649, 199 }, // Terra Form
-    { 658, 200 }, // Ice Cap
-    { 673, 201 }, // Risen Venus
-    { 674, 202 }, // Risen Mars
-    { 675, 203 }, // Risen Jupiter
-    { 676, 204 }, // Risen Mercury
-    { 689, 205 }, // {article_class:4}Dragon Skin
-    { 694, 206 }, // Vanish Mantle
-    { 721, 207 }, // Fallen Venus
-    { 722, 208 }, // Fallen Mars
-    { 723, 209 }, // Fallen Jupiter
-    { 724, 210 }, // Fallen Mercury
-    { 730, 211 }, // Basilisk Shield
-    { 731, 212 }, // Dragon Scales
-    { 741, 213 }, // {article_class:5} Eidolon Brace
-    { 777, 214 }, // {article_class:2}Grand Circlet
-    { 781, 215 }, // Genji Shield
-    { 782, 216 }, // Genji Helmet
-    { 783, 217 }, // Genji Armor
-    { 784, 218 }, // Genji Gauntlet
-    { 786, 219 }, // Bone Anchor
-    { 794, 220 }, // {article_class:3}Psy Shard
-    { 795, 221 }, // {article_class:3}Water of Life
-    { 796, 222 }, // {article_class:4}Water of Aleph
-    { 804, 223 }, // Psyphon Plume
-    { 818, 224 }, // Burst Ring
-    { 819, 225 }, // Mizu Ring
-    { 825, 226 }, // Taika Ring
-    { 826, 227 }, // Gravity Ring
-    { 843, 228 }, // {article_class:2}Sacred Water
-    { 856, 229 }, // Life Pinion
-    { 860, 230 }, // Vortex Ring
-    { 861, 231 }, // Tidal Ring
-    { 862, 232 }, // Turtle Boots
-    { 866, 233 }, // {article_class:5}Atlanta's Leaf
-    { 867, 234 }, // Glaive Ring
-    { 868, 235 }, // Phoenix Ring
-    { 873, 236 }, // {article_class:2}Ivy Ring
-    { 879, 237 }, // {article_class:2}Buster Sword
-    { 999, 238 }, // {article_class:2}Mythril Circlet
-    { 1012, 239 }, // {article_class:2}Knight's Greaves
-    { 1013, 240 }, // {article_class:2}Silver Greaves
-    { 1049, 241 }, // Psynergy Bomb
-    { 1050, 242 }, // {article_class:2}Replica
-    { 1051, 243 }, // {article_class:2}Aura Gem
-    { 1052, 244 }, // {article_class:5}Sol Monograph
-    { 1053, 245 }, // White Stone
-    { 1054, 246 }, // All Stone
-    { 1072, 247 }, // Demi Venus
-    { 1079, 248 }, // Ven Djinni
-    { 1080, 249 }, // Venus Shade
-    { 1081, 250 }, // Venus Shade
-    { 1089, 251 }, // Demi Mercury
-    { 1090, 252 }, // Mer Djinni
-    { 1093, 253 }, // Mercury Shade
-    { 1094, 254 }, // Mercury Shade
-    { 1102, 255 }, // Demi Mars
-    { 1104, 256 }, // Ma Djinni
-    { 1105, 257 }, // Ma Djinni
-    { 1108, 258 }, // Mars Shade
-    { 1109, 259 }, // Mars Shade
-    { 1118, 260 }, // Demi Jupiter
-    { 1120, 261 }, // Jupiter Shade
-    { 1122, 262 }, // Jupiter Shade
-    { 1125, 263 }, // Raiden
-    { 1127, 264 }, // Rise
-    { 1128, 265 }, // Brute
-    { 1129, 266 }, // Ruffian
-    { 1130, 267 }, // Raziel
-    { 1136, 268 }, // Chestbeater Ex
-    { 1139, 269 }, // King Scorpion Ex
-    { 1142, 270 }, // Briggs Ex
-    { 1143, 271 }, // Sea Fighter Ex
-    { 1150, 272 }, // Aqua Hydra Ex
-    { 1156, 273 }, // Serpent Ex
-    { 1157, 274 }, // ?
-    { 1163, 275 }, // Poseidon Ex
-    { 1164, 276 }, // Moapa Ex
-    { 1167, 277 }, // Knight Ex
-    { 1169, 278 }, // Zodiac
-    { 1176, 279 }, // Kyouzan
-    { 1249, 280 }, // Grand Phoenix
-    { 1250, 281 }, // Royal Phoenix
-    { 1252, 282 }, // Isutodoragon
-    { 1256, 283 }, // Avimander Ex
-    { 1351, 284 }, // Wraith Ape
-    { 1359, 285 }, // Luna
-    { 1362, 286 }, // Wraith Core
-    { 1365, 287 }, // Knight Goblin
-    { 1372, 288 }, // Teruko
-    { 1396, 289 }, // Toadonpa Ex
-    { 1397, 290 }, // Alice
-    { 1400, 291 }, // Wraith Statue
-    { 1407, 292 }, // Wraith Tret
-    { 1408, 293 }, // Wraith Kraken
-    { 1410, 294 }, // Wraith Lizard
-    { 1412, 295 }, // Agatio Ex
-    { 1414, 296 }, // Wraith Saturos
-    { 1415, 297 }, // Karst Ex
-    { 1416, 298 }, // Wraith Menardi
-    { 1417, 299 }, // Wraith Dragon
-    { 1418, 300 }, // Deadbeard Ex
-    { 1424, 301 }, // Replica
-    { 1426, 302 }, // Mimic Ex
-    { 1427, 303 }, // Mimic Ex Plus
-    { 1465, 304 }, // Earth Glaves
-    { 1466, 305 }, // Sand Blades
-    { 1467, 306 }, // Grand Saber
-    { 1468, 307 }, // Prism Light
-    { 1469, 308 }, // Heat Vein
-    { 1470, 309 }, // Psy Storm
-    { 1489, 310 }, // Rift
-    { 1490, 311 }, // Rending Shadow
-    { 1491, 312 }, // Dragon Arte
-    { 1528, 313 }, // Solar Ray
-    { 1529, 314 }, // Cure
-    { 1530, 315 }, // Cura
-    { 1531, 316 }, // Curaga
-    { 1532, 317 }, // Raise
-    { 1533, 318 }, // Regen
-    { 1561, 319 }, // Poison
-    { 1562, 320 }, // Venom
-    { 1564, 321 }, // Cutlass Fury
-    { 1565, 322 }, // Cross Aura
-    { 1566, 323 }, // Drive Aura
-    { 1575, 324 }, // Aegis Aura
-    { 1576, 325 }, // Ward Aura
-    { 1577, 326 }, // Astral Line
-    { 1578, 327 }, // Pirate Brand
-    { 1579, 328 }, // Air Render
-    { 1602, 329 }, // Gravity Well
-    { 1604, 330 }, // Zeal
-    { 1605, 331 }, // Healing Zeal
-    { 1606, 332 }, // Cool Zeal
-    { 1650, 333 }, // Diamondberg
-    { 1655, 334 }, // Gather Burst
-    { 1656, 335 }, // Noburu Taika
-    { 1686, 336 }, // Protect
-    { 1687, 337 }, // Shell
-    { 1688, 338 }, // Esuna
-    { 1689, 339 }, // Detox
-    { 1690, 340 }, // Holy
-    { 1691, 341 }, // Burst Edge
-    { 1692, 342 }, // Shatter
-    { 1693, 343 }, // Numbing Strike
-    { 1694, 344 }, // Ruin
-    { 1695, 345 }, // Rending Edge
-    { 1696, 346 }, // Psyphon
-    { 1703, 347 }, // Frostbite Pinion
-    { 1704, 348 }, // Reverse
-    { 1713, 349 }, // Psy Shard
-    { 1714, 350 }, // Cleansing
-    { 1715, 351 }, // Mercury Rush
-    { 1718, 352 }, // Water of Aleph
-    { 1719, 353 }, // Draw Out
-    { 1720, 354 }, // Psyphon Feather
-    { 1721, 355 }, // Sacred Water
-    { 1722, 356 }, // Psy Shard
-    { 1723, 357 }, // Ni Mizu Hebi
-    { 1724, 358 }, // Burning Brand
-    { 1725, 359 }, // Illusion Flame
-    { 1726, 360 }, // Seething Cloud
-    { 1727, 361 }, // Acid Flames
-    { 1728, 362 }, // Counter Flares
-    { 1729, 363 }, // Phoenix Soul
-    { 1730, 364 }, // Earth Glaive
-    { 1731, 365 }, // Haste
-    { 1732, 366 }, // Aqua Rift
-    { 1733, 367 }, // Void Vortex
-    { 1734, 368 }, // Spirit Surge
-    { 1735, 369 }, // Ember Wraith
-    { 1736, 370 }, // Terra Wraith
-    { 1737, 371 }, // Fulmination
-    { 1738, 372 }, // Living Water
-    { 1739, 373 }, // Ether Flames
-    { 1740, 374 }, // Legacy
-    { 1741, 375 }, // Zero Degree
-    { 1742, 376 }, // Singe
-    { 1743, 377 }, // Breeze Bite
-    { 1744, 378 }, // Solar
-    { 1765, 379 }, // Ice Vortex
-    { 1766, 380 }, // Dream Flare
-    { 1785, 381 }, // Heaven's Brand
-    { 1786, 382 }, // Grand Gale
-    { 1805, 383 }, // Arcana
-    { 1806, 384 }, // Magna
-    { 1825, 385 }, // Fortuna
-    { 1826, 386 }, // Divina
-    { 1834, 387 }, // Calamity
-    { 1842, 388 }, // Fissure
-    { 1852, 389 }, // Curse Pyre
-    { 1860, 390 }, // Mourning Blade
-    { 1861, 391 }, // Perish Blade
-    { 1862, 392 }, // Soul Void
-    { 1863, 393 }, // Jimen Ora
-    { 1864, 394 }, // Flame Brand
-    { 1865, 395 }, // Heizubasuto
-    { 1866, 396 }, // Focus Freeze
-    { 1867, 397 }, // Killing Strike
-    { 1868, 398 }, // Solar Flash
-    { 1870, 399 }, // Ashe Flames
-    { 1871, 400 }, // Phoenix Ashe
-    { 1873, 401 }, // Sacred Ashe
-    { 1874, 402 }, // Heat Field
-    { 1875, 403 }, // Alpha
-    { 1876, 404 }, // Doom
-    { 1878, 405 }, // Life Render
-    { 1880, 406 }, // Black Feathers
-    { 1882, 407 }, // ?
-    { 1889, 408 }, // Beta
-    { 1890, 409 }, // Gamma
-    { 1892, 410 }, // Evil Breath
-    { 1894, 411 }, // Delta
-    { 1895, 412 }, // Void Lightning
-    { 1896, 413 }, // Hikariuzu
-    { 1941, 414 }, // Cutlass
-    { 1953, 415 }, // Prism Veil
-    { 1966, 416 }, // Valkyrie
-    { 1979, 417 }, // Gravitation
-    { 1980, 418 }, // Supersonic Gale
-    { 1981, 419 }, // R - Cannon
-    { 1992, 420 }, // Stone Strike
-    { 1993, 421 }, // Aqua Strike
-    { 1994, 422 }, // Ember Strike
-    { 1995, 423 }, // Aero Strike
-    { 2009, 424 }, // Monadoburst
-    { 2010, 425 }, // Spiral Flare
-    { 2011, 426 }, // Indignation
-    { 2027, 427 }, // Eagle Drive
-    { 2028, 428 }, // Fox Drive
-    { 2029, 429 }, // Bear Drive
-    { 2030, 430 }, // Snake Drive
-    { 2037, 431 }, // Strike Aura
-    { 2038, 432 }, // Gait Aura
-    { 2039, 433 }, // Nature Aura
-    { 2040, 434 }, // Aerate Aura
-    { 2041, 435 }, // Void Aura
-    { 2042, 436 }, // Giga Impact
-    { 2043, 437 }, // Limit Aura
-    { 2044, 438 }, // Vanishaga
-    { 2045, 439 }, // Soul Grasp
-    { 2075, 440 }, // Life Tap
-    { 2082, 441 }, // Megabuster
-    { 2083, 442 }, // Zero Saber
-    { 2084, 443 }, // Dragon Rage
-    { 2085, 444 }, // Surf
-    { 2086, 445 }, // Icarus
-    { 2099, 446 }, // Stone Flow
-    { 2100, 447 }, // Aqua Flow
-    { 2101, 448 }, // Ember Flow
-    { 2102, 449 }, // Aero Flow
-    { 2103, 450 }, // Stone Void
-    { 2104, 451 }, // Aqua Void
-    { 2105, 452 }, // Ember Void
-    { 2106, 453 }, // Aero Void
-    { 2129, 454 }, // Raging Dragon
-    { 2170, 455 }, // Wall
-    { 2199, 456 }, // Earth Glaves
-    { 2200, 457 }, // Throw Venus endowed shuriken
-    { 2201, 458 }, // Summon amethyst swords from the sky.
-    { 2202, 459 }, // A flash of light boosts an ally's speed.
-    { 2203, 460 }, // Intense heat blasts through defenses.
-    { 2204, 461 }, // Sacrifice some of your PP for an Ally.
-    { 2225, 462 }, // Summon a fire dragon to attack.
-    { 2262, 463 }, // Summon heat to sooth pain
-    { 2263, 464 }, // White Magick that soothes injuries
-    { 2264, 465 }, // White Magick that soothes injuries
-    { 2265, 466 }, // White Magick that soothes injuries
-    { 2266, 467 }, // White Magick that ressurects the lost
-    { 2267, 468 }, // White Magick that invigorates life force
-    { 2268, 469 }, // Restore 80 HP to the whole party.
-    { 2269, 470 }, // Restore 160 HP to the whole party.
-    { 2270, 471 }, // Restore 400 HP to the whole party.
-    { 2295, 472 }, // Attack with a cloud of poison
-    { 2296, 473 }, // Attack with a cloud of deadly poison
-    { 2298, 474 }, // Unleash your fury on a single enemy.
-    { 2299, 475 }, // An aura that will counter attacks.
-    { 2300, 476 }, // An aura that grants 2 turns next round.
-    { 2309, 477 }, // An aura that adds defensive boons.
-    { 2310, 478 }, // An aura that adds resistive boons.
-    { 2312, 479 }, // A sword technique used by Deadbeard
-    { 2313, 480 }, // A fast attack that can divide air itself.
-    { 2336, 481 }, // Summon a blast of electric energy.
-    { 2338, 482 }, // Restore 100 HP with heat's energy.
-    { 2339, 483 }, // Restore 200 HP with heat's energy.
-    { 2340, 484 }, // Restore 1000 HP with heat's energy.
-    { 2384, 485 }, // Freeze and crush foes.
-    { 2389, 486 }, // Unleash a flurry of light to slow foes.
-    { 2390, 487 }, // Call forth a destructive blast of fire.
-    { 2420, 488 }, // White Magick creates invisible armor
-    { 2421, 489 }, // White Magick creates mystical veil
-    { 2422, 490 }, // White Magick heals negative statuses
-    { 2423, 491 }, // White Magick rids body of poison
-    { 2424, 492 }, // White Magick attack of sacred light
-    { 2425, 493 }, // Summon the blade of Judgement.
-    { 2452, 494 }, // Restore 300 HP, Half damage for 1 turn.
-    { 2457, 495 }, // Summon water spirits to strike foes.
-    { 2463, 496 }, // Revive allies with heat of a pheonix.
-    { 2464, 497 }, // Summon a glaive from the earth.
-    { 2465, 498 }, // Gives the target 2 turns next round.
-    { 2466, 499 }, // Summon otherworldy snow and ice.
-    { 2467, 500 }, // Wind that passes through the soul.
-    { 2468, 501 }, // Cut the HP but cast Regen.
-    { 2469, 502 }, // Summon the ghost of a Pheonix
-    { 2470, 503 }, // Summon the spirit of a sword.
-    { 2471, 504 }, // Summon a cloud of Lightning.
-    { 2472, 505 }, // Summon other worldly water.
-    { 2473, 506 }, // Summon the spirit flame of Mars.
-    { 2474, 507 }, // A whirl of sand that blasts enemies.
-    { 2597, 508 }, // Protective aura decends on all and heals.
-    { 2598, 509 }, // Release a gasp of flames.
-    { 2599, 510 }, // Let loose a flourish of electric clouds.
-    { 2600, 511 }, // Bring forth a pillar of cold air.
-    { 2603, 512 }, // Ignite the air with your breath.
-    { 2609, 513 }, // Chill the air with your breath.
-    { 2630, 514 }, // Free their soul and attack with light.
-    { 2687, 515 }, // Cover an ally in a protective viel.
-    { 2715, 516 }, // Blast a foe with a shot of Ether.
-    { 2726, 517 }, // An attack embued with Earth Elementals
-    { 2727, 518 }, // An attack embued with Water Elementals
-    { 2728, 519 }, // An attack embued with Fire Elementals
-    { 2729, 520 }, // An attack embued with Wind Elementals
-    { 2743, 521 }, // Strike with a blade of Ether.
-    { 2744, 522 }, // Focus pure fire & thrust it at a foe.
-    { 2745, 523 }, // Drop the lightning of god on the target.
-    { 2754, 524 }, // Throws the trident to attack foes.
-    { 2771, 525 }, // An aura that grants extra strength.
-    { 2772, 526 }, // An aura that grants extra speed.
-    { 2773, 527 }, // An aura that grants regeneration.
-    { 2774, 528 }, // An aura that removes all ailments.
-    { 2775, 529 }, // An aura that nullifies damage recieved.
-    { 2777, 530 }, // An aura that instantly ends the round.
-    { 2778, 531 }, // Vanish from site for 1 turn.
-    { 2782, 532 }, // Blast a foe with a shot of Ether.
-    { 2816, 533 }, // Release a full charge blast of energy.
-    { 2817, 534 }, // Slash with a blade of energy.
-    { 2818, 535 }, // Unleash a controlled fury.
-    { 2819, 536 }, // Call forth a massive tidal wave.
-    { 2820, 537 }, // Summon an archer to shoot down a foe
-    { 2833, 538 }, // Strike with a flow of earthly might
-    { 2834, 539 }, // Strike with a flow of watery might
-    { 2835, 540 }, // Strike with a flow of fiery might
-    { 2836, 541 }, // Strike with a flow of windy might
-    { 2837, 542 }, // A blast of earth elementals
-    { 2838, 543 }, // A blast of water elementals
-    { 2839, 544 }, // A blast of fire elementals
-    { 2840, 545 }, // A blast of wind elementals
-    { 2904, 546 }, // White Magick creates a protective aura
-    { 2912, 547 }, // Restore 2000 HP with faith's power.
-    { 2930, 548 }, // Brawler
-    { 2931, 549 }, // Gladiator
-    { 2932, 550 }, // Baron
-    { 2933, 551 }, // Lord
-    { 2934, 552 }, // Slayer
-    { 2940, 553 }, // Wind Seer
-    { 2941, 554 }, // Astrologist
-    { 2942, 555 }, // Soothsayer
-    { 2943, 556 }, // Prophetess
-    { 2944, 557 }, // Spellbinder
-    { 2960, 558 }, // Swordsman
-    { 2961, 559 }, // Defender
-    { 2962, 560 }, // Cavalier
-    { 2963, 561 }, // Guardian
-    { 2964, 562 }, // Protector
-    { 2970, 563 }, // Swordsman
-    { 2971, 564 }, // Defender
-    { 2972, 565 }, // Cavalier
-    { 2973, 566 }, // Luminier
-    { 2974, 567 }, // Radiant
-    { 2978, 568 }, // Dragoon
-    { 2979, 569 }, // Templar
-    { 2980, 570 }, // Paladin
-    { 2990, 571 }, // Apprentice
-    { 2991, 572 }, // Illusionist
-    { 2992, 573 }, // Enchanter
-    { 2993, 574 }, // Conjurer
-    { 2994, 575 }, // War Adept
-    { 3000, 576 }, // Page
-    { 3001, 577 }, // Illusionist
-    { 3002, 578 }, // Enchanter
-    { 3003, 579 }, // Conjurer
-    { 3004, 580 }, // War Adept
-    { 3008, 581 }, // Ninja
-    { 3009, 582 }, // Disciple
-    { 3010, 583 }, // Master
-    { 3020, 584 }, // Seer
-    { 3021, 585 }, // Diviner
-    { 3022, 586 }, // Shaman
-    { 3023, 587 }, // Druid
-    { 3024, 588 }, // Oracle
-    { 3030, 589 }, // Seer
-    { 3031, 590 }, // Diviner
-    { 3032, 591 }, // Shaman
-    { 3033, 592 }, // Druid
-    { 3034, 593 }, // Oracle
-    { 3038, 594 }, // Medium
-    { 3039, 595 }, // Conjurer
-    { 3040, 596 }, // Dark Mage
-    { 3050, 597 }, // Pilgrim
-    { 3051, 598 }, // Wanderer
-    { 3052, 599 }, // Ascetic
-    { 3053, 600 }, // Water Monk
-    { 3054, 601 }, // Guru
-    { 3060, 602 }, // Pilgrim
-    { 3061, 603 }, // Wanderer
-    { 3062, 604 }, // Ascetic
-    { 3063, 605 }, // Fire Monk
-    { 3064, 606 }, // Guru
-    { 3069, 607 }, // Brute
-    { 3070, 608 }, // Ruffian
-    { 3071, 609 }, // Savage
-    { 3072, 610 }, // Barbarian
-    { 3073, 611 }, // Berserker
-    { 3074, 612 }, // Chaos Lord
-    { 3081, 613 }, // Ranger
-    { 3082, 614 }, // Bard
-    { 3083, 615 }, // Warlock
-    { 3087, 616 }, // Samurai
-    { 3088, 617 }, // Ronin
-    { 3089, 618 }, // Hermit
-    { 3090, 619 }, // Elder
-    { 3091, 620 }, // Scholar
-    { 3092, 621 }, // Savant
-    { 3093, 622 }, // Sage
-    { 3094, 623 }, // Wizard
-    { 3103, 624 }, // White Mage
-    { 3104, 625 }, // Pure Mage
-    { 3107, 626 }, // Priest
-    { 3108, 627 }, // Universalist
-    { 3109, 628 }, // Priest 2
-    { 3135, 629 }, // Replicator
-    { 3145, 630 }, // Orabureika
-    { 3155, 631 }, // Summoner
-    { 3212, 632 }, // {argument_actor_name:1} casts {argument_ability_name}!
-    { 3613, 633 }, // {protagonist_name}'s PP is maxed out! {page_break}
+static const Uint16 StarBook2Messages[637][2] = {
+    { 29, 0 }, // Risen Star
+    { 32, 1 }, // Playing Version  1 . 0009
+    { 33, 2 }, // - Vanish Mantle
+    { 147, 3 }, // Long Sword: Shatter Chance, 15
+    { 148, 4 }, // Long Sword: Shatter Chance, 20
+    { 149, 5 }, // Long Sword: Shatter Chance, 30
+    { 150, 6 }, // Long Sword: Shatter Chance, 40
+    { 153, 7 }, // Long Sword: Unleashes Draw Out
+    { 158, 8 }, // Long Sword: Unleashes Solar
+    { 159, 9 }, // Formless: Unleashes Meteor
+    { 160, 10 }, // Band: Said to bring forth Iris
+    { 162, 11 }, // Light Blade: Rending Edge Chance, 15
+    { 163, 12 }, // Light Blade: Rending Edge Chance, 20
+    { 164, 13 }, // Light Blade: Rending Edge Chance, 30
+    { 165, 14 }, // Light Blade: Rending Edge Chance, 40
+    { 174, 15 }, // Staff: Unleashes Breeze Bite
+    { 177, 16 }, // Axe: Numbing Strike Chance, 15
+    { 178, 17 }, // Axe: Numbing Strike Chance, 25
+    { 179, 18 }, // Axe: Numbing Strike Chance, 40
+    { 185, 19 }, // Mace: Unleashes Singe
+    { 186, 20 }, // Formless: Unleashes Thor
+    { 187, 21 }, // Formless: Unleashes Boreas
+    { 188, 22 }, // Formless: Unleashes Judgment
+    { 189, 23 }, // Mace: Ruin Chance, 15
+    { 190, 24 }, // Mace: Ruin Chance, 20
+    { 191, 25 }, // Mace: Ruin Chance, 30
+    { 192, 26 }, // Mace: Ruin Chance, 40
+    { 197, 27 }, // Staff: Unleashes Zero Degree
+    { 201, 28 }, // Staff: Psyphon Chance, 30
+    { 211, 29 }, // Staff: Has very mysterious powers
+    { 212, 30 }, // A fake star modeled after Venus.
+    { 213, 31 }, // A fake star modeled after Mars.
+    { 214, 32 }, // A fake star modeled after Jupiter.
+    { 215, 33 }, // A fake star modeled after Mercury.
+    { 221, 34 }, // Armor: Boosts HP but Lowers Agi
+    { 222, 35 }, // Armor: Boosts PP & HP but Lowers Agi
+    { 223, 36 }, // Armor: Boosts HP but Lowers Agi
+    { 224, 37 }, // Armor: Doubles Def but Lowers agi
+    { 225, 38 }, // Armor: Boosts HP but Lowers Agi
+    { 226, 39 }, // Armor: Boost Attack and HP, Lowers Agi
+    { 229, 40 }, // Armor: Forged from Deadbeard's Soul
+    { 230, 41 }, // Armor: Boosts Atk, Regen HP, lowers Agi
+    { 231, 42 }, // Armor: Boosts Atk, lowers Agi
+    { 233, 43 }, // Mantle: Bestows Vanishaga
+    { 235, 44 }, // Clothing: Boost Agi & HP Regen
+    { 236, 45 }, // Clothing: Boost Agi & HP Regen
+    { 237, 46 }, // Clothing: Resists Water but Lowers Agi
+    { 238, 47 }, // Clothing: Boosts PP, Agi & HP Regen
+    { 239, 48 }, // Clothing: Boost Agi greatly, lowers HP.
+    { 240, 49 }, // Clothing: Boost Agi & HP Regen
+    { 243, 50 }, // Clothing: Boosts Agi & Luck; resists Fire
+    { 244, 51 }, // Clothing: Boosts Agi and PP
+    { 249, 52 }, // Robe: PP Regen & Boosts Luck
+    { 250, 53 }, // Robe: PP Regen & Boosts Luck
+    { 251, 54 }, // Robe: PP Regen & Boosts Luck
+    { 253, 55 }, // Robe: PP Regen & Boosts Luck
+    { 254, 56 }, // Robe: Boosts PP & Luck; PP Regen 
+    { 255, 57 }, // Robe: Regen PP & HP, Boost Luck
+    { 256, 58 }, // Robe: Regen & Boost PP
+    { 257, 59 }, // Robe: Regen HP and PP
+    { 258, 60 }, // Robe: Boosts Jupiter & Agi
+    { 259, 61 }, // Robe: Regen HP & PP, Boost Mercury
+    { 260, 62 }, // A fake star modeled after Venus.
+    { 261, 63 }, // A fake star modeled after Mars.
+    { 262, 64 }, // A fake star modeled after Jupiter.
+    { 263, 65 }, // A fake star modeled after Mercury.
+    { 264, 66 }, // Shield: HP Regen but lowers Agi
+    { 265, 67 }, // Shield: HP Regen but lowers Agi
+    { 266, 68 }, // Shield: HP Regen but lowers Agi
+    { 267, 69 }, // Shield: HP Regen but lowers Agi
+    { 268, 70 }, // Shield: Grants Angel Spear
+    { 269, 71 }, // Shield: Grants Terra Wraith
+    { 270, 72 }, // Shield: Grants Ember Wraith
+    { 273, 73 }, // Gloves: Boosts Agi & Luck
+    { 274, 74 }, // Gloves: Boosts Agi & Luck
+    { 275, 75 }, // Gloves: Boosts Agi & Luck
+    { 276, 76 }, // Gloves: Boosts Attack and HP
+    { 277, 77 }, // Gloves: Boosts Attack, Agi & Luck
+    { 278, 78 }, // Gloves: Boosts Elemental power
+    { 280, 79 }, // Gloves: Grants Spirit Surge; Lowers Stats.
+    { 282, 80 }, // Bracelet: HP & PP Regen
+    { 283, 81 }, // Bracelet: HP & PP Regen
+    { 284, 82 }, // Bracelet: HP & PP Regen, lowers Agi
+    { 285, 83 }, // Bracelet: HP & PP Regen
+    { 286, 84 }, // Bracelet: Bestows Restore
+    { 287, 85 }, // Bracelet: Bestows Wish Well
+    { 288, 86 }, // Bracelet: Grants Magic Shield
+    { 291, 87 }, // Helm: Boosts HP but Lowers Agi
+    { 292, 88 }, // Helm: Boosts HP but Lowers Agi
+    { 293, 89 }, // Helm: Boosts HP but Lowers Agi
+    { 294, 90 }, // Helm: Boosts HP but Lowers Agi
+    { 295, 91 }, // Helm: Boosts HP but Lowers Agi
+    { 296, 92 }, // Helm: Boosts HP but Lowers Agi
+    { 297, 93 }, // Helm: Boosts Earth power & Criticals
+    { 298, 94 }, // Helm: Empowers adepts, lowers Agi
+    { 302, 95 }, // Hat: Boosts Agi & HP Regens
+    { 303, 96 }, // Hat: Boosts Agi & HP Regens
+    { 304, 97 }, // Hat: Boosts Agi & HP Regens
+    { 305, 98 }, // Crown: Boosts Luck & Criticals
+    { 306, 99 }, // Hat: Greatly boosts Agi, HP Regen
+    { 307, 100 }, // Crown: Boosts Criticals; regen PP & HP
+    { 312, 101 }, // Circlet: Boosts & Regens PP
+    { 313, 102 }, // Circlet: Boosts & Regens PP
+    { 314, 103 }, // Circlet: Boosts & Regens PP
+    { 315, 104 }, // Circlet: Boosts & Regens PP
+    { 316, 105 }, // Circlet: Regen PP & Boosts Attack
+    { 317, 106 }, // Circlet: Ride that Surf!
+    { 320, 107 }, // Shield: Made from foreign steel
+    { 321, 108 }, // Helm: Made from foreign steel
+    { 322, 109 }, // Armor: Made from foreign steel
+    { 323, 110 }, // Gloves: Made from foreign steel
+    { 325, 111 }, // Charm: Deadbeard's Keepsake
+    { 326, 112 }, // Replenishes 50 HP and Heals Poison
+    { 327, 113 }, // Replenishes 200 HP and Status Effects
+    { 333, 114 }, // Replenishes 50 PP
+    { 334, 115 }, // Revives Downed Characters
+    { 335, 116 }, // Moderately Heals Party
+    { 343, 117 }, // Instantly Seal psynergy
+    { 357, 118 }, // Bestows Burst Edge to Felix.
+    { 358, 119 }, // Grants Ni Mizu Hebi to Piers
+    { 364, 120 }, // Grants Noburu Taika to Jenna
+    { 365, 121 }, // Grants Gravity Well to Sheba
+    { 382, 122 }, // Party recovers 30 percent of their HP.
+    { 399, 123 }, // Bestows Void Vortex to Ivan.
+    { 400, 124 }, // Bestows Aqua Rift to Mia.
+    { 401, 125 }, // Boots: Increase HP and Def, lower Agi
+    { 402, 126 }, // Boots: Lowers Defense & Critical Hits
+    { 405, 127 }, // Bestows Haste.
+    { 406, 128 }, // Bestows Earth Glaive to Isaac.
+    { 407, 129 }, // Bestows Phoenix Spirits to Garet.
+    { 412, 130 }, // Ring: Use to poison enemies
+    { 413, 131 }, // Ring: Heals Ailments when used
+    { 421, 132 }, // Sword: Unleashes Acheron's Grief
+    { 466, 133 }, // Staff: Bestows Resist
+    { 469, 134 }, // Staff: Bestows Earnest Ply
+    { 475, 135 }, // Armor: Resists all elements
+    { 476, 136 }, // Armor: Once worn by a Titan
+    { 477, 137 }, // Cursed Armor: Worn by a select few Ninja
+    { 478, 138 }, // Armor: Imbued with the power of Sol
+    { 480, 139 }, // Armor: Bestows Thunder Mine
+    { 481, 140 }, // Armor: Regens Half HP but Lowers Atk
+    { 482, 141 }, // Armor: Boost HP & PP but lowers Agi
+    { 484, 142 }, // Clothes: Bestows Ply Well
+    { 485, 143 }, // Clothes: Once worn by Iris
+    { 486, 144 }, // Clothes: Boosts & Regens HP, lowers Agi
+    { 487, 145 }, // Clothes: Boosts Spd but lowers def
+    { 488, 146 }, // Clothes: Bestows Sleep
+    { 490, 147 }, // Clothes: Boosts Atk, PP & PP Regen
+    { 493, 148 }, // Robe: Resists all elements
+    { 495, 149 }, // Robe: Regen HP & PP, boost Agi & PP
+    { 500, 150 }, // Shield: Resists all elements
+    { 503, 151 }, // Shield: Raises elemental power
+    { 504, 152 }, // Shield: Resists Wind and boosts Agi
+    { 505, 153 }, // Shield: Regens HP & PP
+    { 507, 154 }, // Gloves: Raises Speed & Wind power
+    { 510, 155 }, // Gloves: Bestows High Impact
+    { 511, 156 }, // Gloves: Boosts Unleash Rate however...
+    { 514, 157 }, // Bracelet: Bestows Restore
+    { 516, 158 }, // Bracelet: Bestows Thorny Grave
+    { 517, 159 }, // Armlet: Boost PP, Regen HP & lower Agi
+    { 520, 160 }, // Helm: Resists all elements
+    { 521, 161 }, // Helm: Once worn by Iris
+    { 523, 162 }, // Helm: Raises HP & PP
+    { 525, 163 }, // Helm: Full HP Regen but no Def
+    { 526, 164 }, // Helm: Boosts HP & PP
+    { 529, 165 }, // Cap: Bestows Potent Cure
+    { 530, 166 }, // Crown: Boosts HP, PP & Atk; lowers Agi
+    { 531, 167 }, // Mask: Use to release Chill Breath
+    { 532, 168 }, // Mask: Use to release Flame Breath
+    { 533, 169 }, // Crown: Boosts & Regens PP
+    { 534, 170 }, // Hood: Worn by Dullahan's Executioner
+    { 537, 171 }, // Circlet: Contains the essence of stars
+    { 539, 172 }, // Cursed Circlet: Raises Agi & Atk
+    { 540, 173 }, // Circlet: Boosts Wind and Agi, PP Regen
+    { 542, 174 }, // Circlet: Boosts Atk but lowers Luck 
+    { 545, 175 }, // Shirt: Reduces Defense, HP Regens
+    { 550, 176 }, // Boots: Boosts Def and HP, lowers Agi
+    { 552, 177 }, // Boots: Boosts Def, HP & Luck lowers Agi
+    { 553, 178 }, // Boots: Greatly raises Agi
+    { 554, 179 }, // Boots: Boosts Def, Agi & Atk, Lowers PP
+    { 555, 180 }, // Ring: Bestows Pure Ply
+    { 556, 181 }, // Ring: Bestows Astral Line
+    { 557, 182 }, // Ring: Bestows Cool Aura
+    { 558, 183 }, // Ring: Bestows Icarus
+    { 559, 184 }, // Ring: Bestows Revive
+    { 560, 185 }, // Ring: Boosts HP but lowers PP
+    { 561, 186 }, // Ring: Grants Hikariuzu but lowers stats
+    { 588, 187 }, // A bomb that deals damage to a foe's PP.
+    { 589, 188 }, // Prop: Equip to change your class
+    { 590, 189 }, // Gem: Equip to change your class
+    { 592, 190 }, // Stone: Equip to change your class
+    { 593, 191 }, // Stone: Equip to change your class
+    { 614, 192 }, // Masamune
+    { 619, 193 }, // Sun Crest
+    { 620, 194 }, // Pyre Form
+    { 621, 195 }, // Iris Band
+    { 622, 196 }, // {article_class:2}Kunai
+    { 633, 197 }, // {article_class:5}Bizen Boat
+    { 635, 198 }, // Forming Edge
+    { 646, 199 }, // Cinder
+    { 647, 200 }, // Aero Form
+    { 648, 201 }, // Aqua Form
+    { 649, 202 }, // Terra Form
+    { 658, 203 }, // Ice Cap
+    { 673, 204 }, // Risen Venus
+    { 674, 205 }, // Risen Mars
+    { 675, 206 }, // Risen Jupiter
+    { 676, 207 }, // Risen Mercury
+    { 689, 208 }, // {article_class:4}Dragon Skin
+    { 694, 209 }, // Vanish Mantle
+    { 721, 210 }, // Fallen Venus
+    { 722, 211 }, // Fallen Mars
+    { 723, 212 }, // Fallen Jupiter
+    { 724, 213 }, // Fallen Mercury
+    { 730, 214 }, // Basilisk Shield
+    { 731, 215 }, // Dragon Scales
+    { 741, 216 }, // {article_class:5} Eidolon Brace
+    { 777, 217 }, // {article_class:2}Grand Circlet
+    { 781, 218 }, // Genji Shield
+    { 782, 219 }, // Genji Helmet
+    { 783, 220 }, // Genji Armor
+    { 784, 221 }, // Genji Gauntlet
+    { 786, 222 }, // Bone Anchor
+    { 794, 223 }, // {article_class:3}Psy Shard
+    { 795, 224 }, // {article_class:3}Water of Life
+    { 796, 225 }, // {article_class:4}Water of Aleph
+    { 804, 226 }, // Psyphon Plume
+    { 818, 227 }, // Burst Ring
+    { 819, 228 }, // Mizu Ring
+    { 825, 229 }, // Taika Ring
+    { 826, 230 }, // Gravity Ring
+    { 843, 231 }, // {article_class:2}Sacred Water
+    { 856, 232 }, // Life Pinion
+    { 860, 233 }, // Vortex Ring
+    { 861, 234 }, // Tidal Ring
+    { 862, 235 }, // Turtle Boots
+    { 866, 236 }, // {article_class:5}Atlanta's Leaf
+    { 867, 237 }, // Glaive Ring
+    { 868, 238 }, // Phoenix Ring
+    { 873, 239 }, // {article_class:2}Ivy Ring
+    { 879, 240 }, // {article_class:2}Buster Sword
+    { 999, 241 }, // {article_class:2}Mythril Circlet
+    { 1012, 242 }, // {article_class:2}Knight's Greaves
+    { 1013, 243 }, // {article_class:2}Silver Greaves
+    { 1049, 244 }, // Psynergy Bomb
+    { 1050, 245 }, // {article_class:2}Replica
+    { 1051, 246 }, // {article_class:2}Aura Gem
+    { 1052, 247 }, // {article_class:5}Sol Monograph
+    { 1053, 248 }, // White Stone
+    { 1054, 249 }, // All Stone
+    { 1072, 250 }, // Demi Venus
+    { 1079, 251 }, // Ven Djinni
+    { 1080, 252 }, // Venus Shade
+    { 1081, 253 }, // Venus Shade
+    { 1089, 254 }, // Demi Mercury
+    { 1090, 255 }, // Mer Djinni
+    { 1093, 256 }, // Mercury Shade
+    { 1094, 257 }, // Mercury Shade
+    { 1102, 258 }, // Demi Mars
+    { 1104, 259 }, // Ma Djinni
+    { 1105, 260 }, // Ma Djinni
+    { 1108, 261 }, // Mars Shade
+    { 1109, 262 }, // Mars Shade
+    { 1118, 263 }, // Demi Jupiter
+    { 1120, 264 }, // Jupiter Shade
+    { 1122, 265 }, // Jupiter Shade
+    { 1125, 266 }, // Raiden
+    { 1127, 267 }, // Rise
+    { 1128, 268 }, // Brute
+    { 1129, 269 }, // Ruffian
+    { 1130, 270 }, // Raziel
+    { 1136, 271 }, // Chestbeater Ex
+    { 1139, 272 }, // King Scorpion Ex
+    { 1142, 273 }, // Briggs Ex
+    { 1143, 274 }, // Sea Fighter Ex
+    { 1150, 275 }, // Aqua Hydra Ex
+    { 1156, 276 }, // Serpent Ex
+    { 1157, 277 }, // ?
+    { 1163, 278 }, // Poseidon Ex
+    { 1164, 279 }, // Moapa Ex
+    { 1167, 280 }, // Knight Ex
+    { 1169, 281 }, // Zodiac
+    { 1176, 282 }, // Kyouzan
+    { 1249, 283 }, // Grand Phoenix
+    { 1250, 284 }, // Royal Phoenix
+    { 1252, 285 }, // Isutodoragon
+    { 1256, 286 }, // Avimander Ex
+    { 1351, 287 }, // Wraith Ape
+    { 1359, 288 }, // Luna
+    { 1362, 289 }, // Wraith Core
+    { 1365, 290 }, // Knight Goblin
+    { 1372, 291 }, // Teruko
+    { 1396, 292 }, // Toadonpa Ex
+    { 1397, 293 }, // Alice
+    { 1400, 294 }, // Wraith Statue
+    { 1407, 295 }, // Wraith Tret
+    { 1408, 296 }, // Wraith Kraken
+    { 1410, 297 }, // Wraith Lizard
+    { 1412, 298 }, // Agatio Ex
+    { 1414, 299 }, // Wraith Saturos
+    { 1415, 300 }, // Karst Ex
+    { 1416, 301 }, // Wraith Menardi
+    { 1417, 302 }, // Wraith Dragon
+    { 1418, 303 }, // Deadbeard Ex
+    { 1424, 304 }, // Replica
+    { 1426, 305 }, // Mimic Ex
+    { 1427, 306 }, // Mimic Ex Plus
+    { 1465, 307 }, // Earth Glaves
+    { 1466, 308 }, // Sand Blades
+    { 1467, 309 }, // Grand Saber
+    { 1468, 310 }, // Prism Light
+    { 1469, 311 }, // Heat Vein
+    { 1470, 312 }, // Psy Storm
+    { 1489, 313 }, // Rift
+    { 1490, 314 }, // Rending Shadow
+    { 1491, 315 }, // Dragon Arte
+    { 1528, 316 }, // Solar Ray
+    { 1529, 317 }, // Cure
+    { 1530, 318 }, // Cura
+    { 1531, 319 }, // Curaga
+    { 1532, 320 }, // Raise
+    { 1533, 321 }, // Regen
+    { 1561, 322 }, // Poison
+    { 1562, 323 }, // Venom
+    { 1564, 324 }, // Cutlass Fury
+    { 1565, 325 }, // Cross Aura
+    { 1566, 326 }, // Drive Aura
+    { 1575, 327 }, // Aegis Aura
+    { 1576, 328 }, // Ward Aura
+    { 1577, 329 }, // Astral Line
+    { 1578, 330 }, // Pirate Brand
+    { 1579, 331 }, // Air Render
+    { 1602, 332 }, // Gravity Well
+    { 1604, 333 }, // Zeal
+    { 1605, 334 }, // Healing Zeal
+    { 1606, 335 }, // Cool Zeal
+    { 1650, 336 }, // Diamondberg
+    { 1655, 337 }, // Gather Burst
+    { 1656, 338 }, // Noburu Taika
+    { 1686, 339 }, // Protect
+    { 1687, 340 }, // Shell
+    { 1688, 341 }, // Esuna
+    { 1689, 342 }, // Detox
+    { 1690, 343 }, // Holy
+    { 1691, 344 }, // Burst Edge
+    { 1692, 345 }, // Shatter
+    { 1693, 346 }, // Numbing Strike
+    { 1694, 347 }, // Ruin
+    { 1695, 348 }, // Rending Edge
+    { 1696, 349 }, // Psyphon
+    { 1703, 350 }, // Frostbite Pinion
+    { 1704, 351 }, // Reverse
+    { 1713, 352 }, // Psy Shard
+    { 1714, 353 }, // Cleansing
+    { 1715, 354 }, // Mercury Rush
+    { 1718, 355 }, // Water of Aleph
+    { 1719, 356 }, // Draw Out
+    { 1720, 357 }, // Psyphon Feather
+    { 1721, 358 }, // Sacred Water
+    { 1722, 359 }, // Psy Shard
+    { 1723, 360 }, // Ni Mizu Hebi
+    { 1724, 361 }, // Burning Brand
+    { 1725, 362 }, // Illusion Flame
+    { 1726, 363 }, // Seething Cloud
+    { 1727, 364 }, // Acid Flames
+    { 1728, 365 }, // Counter Flares
+    { 1729, 366 }, // Phoenix Soul
+    { 1730, 367 }, // Earth Glaive
+    { 1731, 368 }, // Haste
+    { 1732, 369 }, // Aqua Rift
+    { 1733, 370 }, // Void Vortex
+    { 1734, 371 }, // Spirit Surge
+    { 1735, 372 }, // Ember Wraith
+    { 1736, 373 }, // Terra Wraith
+    { 1737, 374 }, // Fulmination
+    { 1738, 375 }, // Living Water
+    { 1739, 376 }, // Ether Flames
+    { 1740, 377 }, // Legacy
+    { 1741, 378 }, // Zero Degree
+    { 1742, 379 }, // Singe
+    { 1743, 380 }, // Breeze Bite
+    { 1744, 381 }, // Solar
+    { 1765, 382 }, // Ice Vortex
+    { 1766, 383 }, // Dream Flare
+    { 1785, 384 }, // Heaven's Brand
+    { 1786, 385 }, // Grand Gale
+    { 1805, 386 }, // Arcana
+    { 1806, 387 }, // Magna
+    { 1825, 388 }, // Fortuna
+    { 1826, 389 }, // Divina
+    { 1834, 390 }, // Calamity
+    { 1842, 391 }, // Fissure
+    { 1852, 392 }, // Curse Pyre
+    { 1860, 393 }, // Mourning Blade
+    { 1861, 394 }, // Perish Blade
+    { 1862, 395 }, // Soul Void
+    { 1863, 396 }, // Jimen Ora
+    { 1864, 397 }, // Flame Brand
+    { 1865, 398 }, // Heizubasuto
+    { 1866, 399 }, // Focus Freeze
+    { 1867, 400 }, // Killing Strike
+    { 1868, 401 }, // Solar Flash
+    { 1870, 402 }, // Ashe Flames
+    { 1871, 403 }, // Phoenix Ashe
+    { 1873, 404 }, // Sacred Ashe
+    { 1874, 405 }, // Heat Field
+    { 1875, 406 }, // Alpha
+    { 1876, 407 }, // Doom
+    { 1878, 408 }, // Life Render
+    { 1880, 409 }, // Black Feathers
+    { 1882, 410 }, // ?
+    { 1889, 411 }, // Beta
+    { 1890, 412 }, // Gamma
+    { 1892, 413 }, // Evil Breath
+    { 1894, 414 }, // Delta
+    { 1895, 415 }, // Void Lightning
+    { 1896, 416 }, // Hikariuzu
+    { 1941, 417 }, // Cutlass
+    { 1953, 418 }, // Prism Veil
+    { 1966, 419 }, // Valkyrie
+    { 1979, 420 }, // Gravitation
+    { 1980, 421 }, // Supersonic Gale
+    { 1981, 422 }, // R - Cannon
+    { 1992, 423 }, // Stone Strike
+    { 1993, 424 }, // Aqua Strike
+    { 1994, 425 }, // Ember Strike
+    { 1995, 426 }, // Aero Strike
+    { 2009, 427 }, // Monadoburst
+    { 2010, 428 }, // Spiral Flare
+    { 2011, 429 }, // Indignation
+    { 2027, 430 }, // Eagle Drive
+    { 2028, 431 }, // Fox Drive
+    { 2029, 432 }, // Bear Drive
+    { 2030, 433 }, // Snake Drive
+    { 2037, 434 }, // Strike Aura
+    { 2038, 435 }, // Gait Aura
+    { 2039, 436 }, // Nature Aura
+    { 2040, 437 }, // Aerate Aura
+    { 2041, 438 }, // Void Aura
+    { 2042, 439 }, // Giga Impact
+    { 2043, 440 }, // Limit Aura
+    { 2044, 441 }, // Vanishaga
+    { 2045, 442 }, // Soul Grasp
+    { 2075, 443 }, // Life Tap
+    { 2082, 444 }, // Megabuster
+    { 2083, 445 }, // Zero Saber
+    { 2084, 446 }, // Dragon Rage
+    { 2085, 447 }, // Surf
+    { 2086, 448 }, // Icarus
+    { 2099, 449 }, // Stone Flow
+    { 2100, 450 }, // Aqua Flow
+    { 2101, 451 }, // Ember Flow
+    { 2102, 452 }, // Aero Flow
+    { 2103, 453 }, // Stone Void
+    { 2104, 454 }, // Aqua Void
+    { 2105, 455 }, // Ember Void
+    { 2106, 456 }, // Aero Void
+    { 2129, 457 }, // Raging Dragon
+    { 2170, 458 }, // Wall
+    { 2199, 459 }, // Earth Glaves
+    { 2200, 460 }, // Throw Venus endowed shuriken
+    { 2201, 461 }, // Summon amethyst swords from the sky.
+    { 2202, 462 }, // A flash of light boosts an ally's speed.
+    { 2203, 463 }, // Intense heat blasts through defenses.
+    { 2204, 464 }, // Sacrifice some of your PP for an Ally.
+    { 2225, 465 }, // Summon a fire dragon to attack.
+    { 2262, 466 }, // Summon heat to sooth pain
+    { 2263, 467 }, // White Magick that soothes injuries
+    { 2264, 468 }, // White Magick that soothes injuries
+    { 2265, 469 }, // White Magick that soothes injuries
+    { 2266, 470 }, // White Magick that ressurects the lost
+    { 2267, 471 }, // White Magick that invigorates life force
+    { 2268, 472 }, // Restore 80 HP to the whole party.
+    { 2269, 473 }, // Restore 160 HP to the whole party.
+    { 2270, 474 }, // Restore 400 HP to the whole party.
+    { 2295, 475 }, // Attack with a cloud of poison
+    { 2296, 476 }, // Attack with a cloud of deadly poison
+    { 2298, 477 }, // Unleash your fury on a single enemy.
+    { 2299, 478 }, // An aura that will counter attacks.
+    { 2300, 479 }, // An aura that grants 2 turns next round.
+    { 2309, 480 }, // An aura that adds defensive boons.
+    { 2310, 481 }, // An aura that adds resistive boons.
+    { 2312, 482 }, // A sword technique used by Deadbeard
+    { 2313, 483 }, // A fast attack that can divide air itself.
+    { 2336, 484 }, // Summon a blast of electric energy.
+    { 2338, 485 }, // Restore 100 HP with heat's energy.
+    { 2339, 486 }, // Restore 200 HP with heat's energy.
+    { 2340, 487 }, // Restore 1000 HP with heat's energy.
+    { 2384, 488 }, // Freeze and crush foes.
+    { 2389, 489 }, // Unleash a flurry of light to slow foes.
+    { 2390, 490 }, // Call forth a destructive blast of fire.
+    { 2420, 491 }, // White Magick creates invisible armor
+    { 2421, 492 }, // White Magick creates mystical veil
+    { 2422, 493 }, // White Magick heals negative statuses
+    { 2423, 494 }, // White Magick rids body of poison
+    { 2424, 495 }, // White Magick attack of sacred light
+    { 2425, 496 }, // Summon the blade of Judgement.
+    { 2452, 497 }, // Restore 300 HP, Half damage for 1 turn.
+    { 2457, 498 }, // Summon water spirits to strike foes.
+    { 2463, 499 }, // Revive allies with heat of a pheonix.
+    { 2464, 500 }, // Summon a glaive from the earth.
+    { 2465, 501 }, // Gives the target 2 turns next round.
+    { 2466, 502 }, // Summon otherworldy snow and ice.
+    { 2467, 503 }, // Wind that passes through the soul.
+    { 2468, 504 }, // Cut the HP but cast Regen.
+    { 2469, 505 }, // Summon the ghost of a Pheonix
+    { 2470, 506 }, // Summon the spirit of a sword.
+    { 2471, 507 }, // Summon a cloud of Lightning.
+    { 2472, 508 }, // Summon other worldly water.
+    { 2473, 509 }, // Summon the spirit flame of Mars.
+    { 2474, 510 }, // A whirl of sand that blasts enemies.
+    { 2597, 511 }, // Protective aura decends on all and heals.
+    { 2598, 512 }, // Release a gasp of flames.
+    { 2599, 513 }, // Let loose a flourish of electric clouds.
+    { 2600, 514 }, // Bring forth a pillar of cold air.
+    { 2603, 515 }, // Ignite the air with your breath.
+    { 2609, 516 }, // Chill the air with your breath.
+    { 2630, 517 }, // Free their soul and attack with light.
+    { 2687, 518 }, // Cover an ally in a protective viel.
+    { 2715, 519 }, // Blast a foe with a shot of Ether.
+    { 2726, 520 }, // An attack embued with Earth Elementals
+    { 2727, 521 }, // An attack embued with Water Elementals
+    { 2728, 522 }, // An attack embued with Fire Elementals
+    { 2729, 523 }, // An attack embued with Wind Elementals
+    { 2743, 524 }, // Strike with a blade of Ether.
+    { 2744, 525 }, // Focus pure fire & thrust it at a foe.
+    { 2745, 526 }, // Drop the lightning of god on the target.
+    { 2754, 527 }, // Throws the trident to attack foes.
+    { 2771, 528 }, // An aura that grants extra strength.
+    { 2772, 529 }, // An aura that grants extra speed.
+    { 2773, 530 }, // An aura that grants regeneration.
+    { 2774, 531 }, // An aura that removes all ailments.
+    { 2775, 532 }, // An aura that nullifies damage recieved.
+    { 2777, 533 }, // An aura that instantly ends the round.
+    { 2778, 534 }, // Vanish from site for 1 turn.
+    { 2782, 535 }, // Blast a foe with a shot of Ether.
+    { 2816, 536 }, // Release a full charge blast of energy.
+    { 2817, 537 }, // Slash with a blade of energy.
+    { 2818, 538 }, // Unleash a controlled fury.
+    { 2819, 539 }, // Call forth a massive tidal wave.
+    { 2820, 540 }, // Summon an archer to shoot down a foe
+    { 2833, 541 }, // Strike with a flow of earthly might
+    { 2834, 542 }, // Strike with a flow of watery might
+    { 2835, 543 }, // Strike with a flow of fiery might
+    { 2836, 544 }, // Strike with a flow of windy might
+    { 2837, 545 }, // A blast of earth elementals
+    { 2838, 546 }, // A blast of water elementals
+    { 2839, 547 }, // A blast of fire elementals
+    { 2840, 548 }, // A blast of wind elementals
+    { 2904, 549 }, // White Magick creates a protective aura
+    { 2912, 550 }, // Restore 2000 HP with faith's power.
+    { 2930, 551 }, // Brawler
+    { 2931, 552 }, // Gladiator
+    { 2932, 553 }, // Baron
+    { 2933, 554 }, // Lord
+    { 2934, 555 }, // Slayer
+    { 2940, 556 }, // Wind Seer
+    { 2941, 557 }, // Astrologist
+    { 2942, 558 }, // Soothsayer
+    { 2943, 559 }, // Prophetess
+    { 2944, 560 }, // Spellbinder
+    { 2960, 561 }, // Swordsman
+    { 2961, 562 }, // Defender
+    { 2962, 563 }, // Cavalier
+    { 2963, 564 }, // Guardian
+    { 2964, 565 }, // Protector
+    { 2970, 566 }, // Swordsman
+    { 2971, 567 }, // Defender
+    { 2972, 568 }, // Cavalier
+    { 2973, 569 }, // Luminier
+    { 2974, 570 }, // Radiant
+    { 2978, 571 }, // Dragoon
+    { 2979, 572 }, // Templar
+    { 2980, 573 }, // Paladin
+    { 2990, 574 }, // Apprentice
+    { 2991, 575 }, // Illusionist
+    { 2992, 576 }, // Enchanter
+    { 2993, 577 }, // Conjurer
+    { 2994, 578 }, // War Adept
+    { 3000, 579 }, // Page
+    { 3001, 580 }, // Illusionist
+    { 3002, 581 }, // Enchanter
+    { 3003, 582 }, // Conjurer
+    { 3004, 583 }, // War Adept
+    { 3008, 584 }, // Ninja
+    { 3009, 585 }, // Disciple
+    { 3010, 586 }, // Master
+    { 3020, 587 }, // Seer
+    { 3021, 588 }, // Diviner
+    { 3022, 589 }, // Shaman
+    { 3023, 590 }, // Druid
+    { 3024, 591 }, // Oracle
+    { 3030, 592 }, // Seer
+    { 3031, 593 }, // Diviner
+    { 3032, 594 }, // Shaman
+    { 3033, 595 }, // Druid
+    { 3034, 596 }, // Oracle
+    { 3038, 597 }, // Medium
+    { 3039, 598 }, // Conjurer
+    { 3040, 599 }, // Dark Mage
+    { 3050, 600 }, // Pilgrim
+    { 3051, 601 }, // Wanderer
+    { 3052, 602 }, // Ascetic
+    { 3053, 603 }, // Water Monk
+    { 3054, 604 }, // Guru
+    { 3060, 605 }, // Pilgrim
+    { 3061, 606 }, // Wanderer
+    { 3062, 607 }, // Ascetic
+    { 3063, 608 }, // Fire Monk
+    { 3064, 609 }, // Guru
+    { 3069, 610 }, // Brute
+    { 3070, 611 }, // Ruffian
+    { 3071, 612 }, // Savage
+    { 3072, 613 }, // Barbarian
+    { 3073, 614 }, // Berserker
+    { 3074, 615 }, // Chaos Lord
+    { 3081, 616 }, // Ranger
+    { 3082, 617 }, // Bard
+    { 3083, 618 }, // Warlock
+    { 3087, 619 }, // Samurai
+    { 3088, 620 }, // Ronin
+    { 3089, 621 }, // Hermit
+    { 3090, 622 }, // Elder
+    { 3091, 623 }, // Scholar
+    { 3092, 624 }, // Savant
+    { 3093, 625 }, // Sage
+    { 3094, 626 }, // Wizard
+    { 3103, 627 }, // White Mage
+    { 3104, 628 }, // Pure Mage
+    { 3107, 629 }, // Priest
+    { 3108, 630 }, // Universalist
+    { 3109, 631 }, // Priest 2
+    { 3135, 632 }, // Replicator
+    { 3145, 633 }, // Orabureika
+    { 3155, 634 }, // Summoner
+    { 3212, 635 }, // {argument_actor_name:1} casts {argument_ability_name}!
+    { 3613, 636 }, // {protagonist_name}'s PP is maxed out! {page_break}
 };
