@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Not yet in a playtest (2026-12-03)
+
+- Added: the Packs menu scrolls when there are more than five packs, showing four at a time.
+  Nothing changes with the five packs there are now.
+- Added: `docs/packs.md`, how the packs, their rules and their menu work.
+
 ## Playtest 127 (2026-12-03)
 
 - Fixed: Sheba walked on the spot where she should hang from the edge of Venus Lighthouse's

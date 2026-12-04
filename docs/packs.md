@@ -1,0 +1,139 @@
+# Packs: how the menu and the rules work
+
+A pack is a change to the games that a save file can have on. With every pack off, a file is the
+faithful game. This page is the reference for adding a pack or changing how one behaves; the
+decisions behind the design are in [ideas/small-changes.md](ideas/small-changes.md).
+
+Everything here is in the expanded build only (`#if GS_EXPANDED`).
+
+## Where a file's packs are kept
+
+`MainRoutineStateWork.packs[2]` in
+[definitions.h](../games/tla/include/system/definitions.h): sixteen bits, low byte first, one bit a
+pack. The field is part of the saved state, so the packs travel with the save file.
+
+| Bit | Name in code | Row in the menu |
+|---|---|---|
+| 0 | `GS_PACK_PLAYTEST` | Playtest |
+| 1 | `GS_PACK_PROLOGUE_SKIP` | Book 1 Prologue Skip |
+| 2 | `GS_PACK_BOOK2_PROLOGUE_SKIP` | Book 2 Prologue Skip |
+| 3 | `GS_PACK_WORLD` | Book 2 Map in Book 1 |
+| 4 | `GS_PACK_QUALITY_OF_LIFE` | Quality of Life |
+
+Code tests a pack with `MainRoutineStateWork.packs[0] & GS_PACK_...`. A pack with bit 8 or above
+is in `packs[1]`; no pack is there yet, and every test written so far reads `packs[0]` only.
+
+## The pack table
+
+`GsPacks[]` in [screens_save.c](../games/tla/src/window/screens_save.c) has one entry a pack, and
+**an entry's place in the table is its bit**. Each entry is:
+
+| Field | Meaning |
+|---|---|
+| `name` | The row's text. A `static const Uint8` array, not a string written in place (a string in place goes to a section the ROM's layout has no room for). |
+| `needs` | Bits of the packs this one requires. |
+| `conflicts` | Bits of the packs this one cannot be on with. One side naming the other is enough. |
+| `flags` | `GS_PACK_ADDABLE`, `GS_PACK_REMOVABLE`, both, or neither. |
+
+The table ends with a `NULL` name; `mnPacksCount()` counts up to it.
+
+## The rules (`mnPacksToggle`)
+
+Turning a pack **on** turns on every pack it needs, then turns off every pack that conflicts with
+any of those, then turns off whatever needed a pack just turned off. If the pack cannot stay on
+after that, nothing changes.
+
+Turning a pack **off** turns off every pack that needs it.
+
+For a file **already started**, the change is refused if any pack would come on that is not
+`GS_PACK_ADDABLE`, or go off that is not `GS_PACK_REMOVABLE`. This covers packs changed as a side
+effect too. Before a file starts there is no such limit.
+
+| `flags` | Before the file starts | Once started | Used by |
+|---|---|---|---|
+| both | on or off | on or off | Playtest, Book 2 Map in Book 1, Quality of Life |
+| `GS_PACK_ADDABLE` only | on or off | can be turned on, never off | none yet |
+| `GS_PACK_REMOVABLE` only | on or off | can be turned off, never on | none yet |
+| neither (`0`) | on or off | fixed as it was chosen | the two Prologue Skips |
+
+A pack that must be chosen at the start and then stay for the whole file, such as a rebalance, is
+an ordinary row with `flags` of `0`. Two packs that must not be combined each name the other in
+`conflicts`.
+
+## The menu (`mnPacksMenuRun(packs, started)`)
+
+It shows a row a pack: **yellow** when on, **red** when off and in conflict with a pack that is
+on, **white** otherwise. Under the rows, one line says what can still be done with the pack the
+cursor is on (`MsgGsPackBoth`, `MsgGsPackAddable`, `MsgGsPackRemovable`, `MsgGsPackFixed`), and a
+second line alternates every three seconds between the keys and a pointer to Extras' Pack Notes.
+
+- **A** turns the pack under the cursor on or off by the rules; a refused change plays the cancel
+  sound.
+- **Start** accepts and returns the set.
+- **B** returns -1, and the caller leaves the packs as they were.
+
+`started` is 0 when the file is being made and 1 for a saved file.
+
+### Limits to know before adding a row
+
+- **Rows shown.** With five packs or fewer every row is shown (`GS_PACK_MAX`). With more, four
+  are shown at a time (`GS_PACK_SCROLL`) and the rows scroll as the cursor passes the first or
+  last shown; from the last pack the cursor goes round to the first. Scrolling was seen working
+  in the emulator on 3 December with two trial rows, since removed.
+- **About 110 letters.** The File Screen's windows draw letters as sprites, and the screen holds
+  about 110 with the notes. Five names and a sixth ran out (a trial name was cut short), which is
+  why a longer list shows four. Keep any four names in a row under about 66 letters together, not
+  counting spaces, and the notes to two lines.
+- **Names are drawn only when a colour may have changed.** Redrawing on every cursor move made the
+  letters shiver; the cursor is the file list's highlight bar laid over the saved window.
+
+## Where the menu is run
+
+All in [clear.c](../games/tla/src/scene/clear.c), the File Screen:
+
+| From | Call | What happens to the result |
+|---|---|---|
+| **New Game**, after the book is chosen | `mnPacksMenuRun(0, 0)` | Stored in the new file. B goes back to the File Screen. |
+| **Packs** icon, after a saved file is chosen | `mnPacksMenuRun(packs, 1)` | If changed: stored, the Playtest pack's outfit applied, and the file written back at once. |
+| **Debug**, after the book is chosen | `mnPacksMenuRun(0, 0)` | Stored in the test file; B keeps none. |
+
+The Packs icon says so when the build has no packs, and when no file is saved.
+
+## Packs and the hand-off from Book 1 to Book 2
+
+Finishing Book 1 resets the state with `gmMainRoutineStateInitDefaults()`, which clears the packs.
+The hand-off (`CLEAR_BOOK1_HANDOFF` in clear.c) saves `packs[0]` and `packs[1]` before that call
+and puts them back after, so a file keeps its packs into Book 2. A pack meant to span both books
+depends on this.
+
+A new game of either book also starts from `gmMainRoutineStateInitDefaults()`; the packs are
+chosen after it.
+
+## Pack Notes
+
+Extras has a Pack Notes entry that shows one message a pack, in the packs' order:
+`MsgGsPackNotes`, `MsgGsPackNotes2`, and so on, in `games/book1/text/*.po` (all six languages).
+The messages must be consecutive and in table order, because the code shows
+`MsgGsPackNotes + pack`. Lines are at most about 27 characters, three to a page.
+
+Whenever a pack gains or changes a feature, its note is updated in the same round. Credits for a
+pack made from another author's work belong here as well as wherever else is decided.
+
+## Adding a pack: the steps
+
+1. Add `GS_PACK_<NAME>` with the next free bit in
+   [definitions.h](../games/tla/include/system/definitions.h).
+2. Add a name array and an entry at the same place in `GsPacks[]`, before the `NULL` entry, with
+   its `needs`, `conflicts` and `flags`.
+3. Add its `MsgGsPackNotes<N>` message after the last one, in all six `.po` files.
+4. Check its name against the letter limit above with the three names on either side of it.
+5. If its bit is 8 or above, test it in `packs[1]`.
+6. Guard each of its changes with the pack's test, so the game with the pack off is unchanged.
+7. Update the table at the top of this page.
+
+## Testing with a pack on
+
+The scratch test runner takes `PACK=` with the rows to turn on, counted from 0 and in rising
+order: `PACK=4` for Quality of Life, `PACK=3,4` for two. It presses Down that many times and A in
+the menu a new game shows, so it follows the menu's row order, not the bit values (the two are the
+same today).

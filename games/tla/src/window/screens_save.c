@@ -1237,7 +1237,8 @@ Sint32 mnBookMenuChoose(Sint32 mode)
 // GS_PACK_ADDABLE and off only if it is GS_PACK_REMOVABLE.
 #define GS_PACK_REMOVABLE 1
 #define GS_PACK_ADDABLE   2
-#define GS_PACK_MAX       5 // rows the menu shows above its three lines of notes
+#define GS_PACK_MAX       5 // rows the menu shows when it has no more packs than that
+#define GS_PACK_SCROLL    4 // rows it shows, scrolling, when it has more
 
 extern Uint8 MsgGsPacksSeeExtras[];
 
@@ -1384,13 +1385,17 @@ static Sint32 mnPacksToggle(Sint32 packs, Sint32 pack, Sint32 started)
 // The packs menu: a row for each pack, yellow when it is on, red when it is off and cannot be
 // combined with one that is on, white otherwise, and under them what can still be done with the
 // pack the cursor is on. A turns that pack on or off by the rules; Start accepts and returns the
-// set; B returns -1.
+// set; B returns -1. With more packs than GS_PACK_MAX the rows scroll as the cursor passes the
+// first or last shown (and from the last pack round to the first), so no more names are on the
+// screen at once than it has letters for.
 #define PACKS_HINT_TICKS 180
 
 Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
 {
-    Sint32  count    = mnPacksCount();
-    Sint32  selected = 0;
+    Sint32  total    = mnPacksCount();
+    Sint32  count    = total;
+    Sint32  selected = 0; // the pack the cursor is on
+    Sint32  top      = 0; // the pack on the first row
     Sint32  dirty    = 1;
     Sint32  ticks     = 0;
     Sint32  hint      = 0;
@@ -1402,8 +1407,11 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
     WINDOW *window;
     WINDOW *note;
 
+    // With all five rows shown, a sixth pack's name ran the screen out of letters (it holds about
+    // 110 with the notes; a trial with seven cut a name short), so a longer list
+    // shows four at a time. Any four names in a row should stay under about 66 letters together.
     if (count > GS_PACK_MAX)
-        count = GS_PACK_MAX;
+        count = GS_PACK_SCROLL;
     mnFileListStartPulse();
     // The list, and under it two lines: whether the chosen pack can be changed later, and by
     // turns the keys and where each pack's changes are listed (Extras' Pack Notes). The File
@@ -1428,18 +1436,18 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
             {
                 Sint32 color = TEXT_COLOR_WHITE;
 
-                if ((packs >> row) & 1)
+                if ((packs >> (top + row)) & 1)
                     color = TEXT_COLOR_YELLOW;
                 else
                 {
-                    for (other = 0; other < count; other++)
+                    for (other = 0; other < total; other++)
                     {
-                        if (((packs >> other) & 1) && mnPacksConflict(row, other))
+                        if (((packs >> other) & 1) && mnPacksConflict(top + row, other))
                             color = TEXT_COLOR_RED;
                     }
                 }
                 mnTextSetColor(color);
-                mnTextDrawString((Uint8 *)GsPacks[row].name, (Sint32)window, 12, row * 16);
+                mnTextDrawString((Uint8 *)GsPacks[top + row].name, (Sint32)window, 12, row * 16);
             }
             mnTextSetColor(TEXT_COLOR_WHITE);
             sySynch(1);
@@ -1449,7 +1457,7 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
         {
             moved = 0;
             mnWindowSpriteRedrawSavedRect(window);
-            mnFileListFillHighlight(window, 0, selected * 2, 24, 1);
+            mnFileListFillHighlight(window, 0, (selected - top) * 2, 24, 1);
         }
         // The note is drawn again only when its words change.
         switch (GsPacks[selected].flags & (GS_PACK_REMOVABLE | GS_PACK_ADDABLE))
@@ -1478,16 +1486,27 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
         if (PerWork.repeat & KEY_UP)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            selected = selected == 0 ? count - 1 : selected - 1;
+            selected = selected == 0 ? total - 1 : selected - 1;
             moved    = 1;
         }
         else if (PerWork.repeat & KEY_DOWN)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            selected = selected == count - 1 ? 0 : selected + 1;
+            selected = selected == total - 1 ? 0 : selected + 1;
             moved    = 1;
         }
-        else if (PerWork.push & KEY_A)
+        // The rows follow the cursor, and are drawn again when they have moved.
+        if (selected < top)
+        {
+            top   = selected;
+            dirty = 1;
+        }
+        else if (selected >= top + count)
+        {
+            top   = selected - count + 1;
+            dirty = 1;
+        }
+        if (PerWork.push & KEY_A)
         {
             Sint32 next = mnPacksToggle(packs, selected, started);
 

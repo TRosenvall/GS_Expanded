@@ -487,6 +487,18 @@ Claude's, not decided: a static page suits it, since the patching can run in the
 leaves the player's machine. The repository is on GitHub, which has the same kind of page; either
 works. A public page is an announcement in itself, so it waits until Pascal has made his.
 
+Started 3 December, at the user's word: "Can you create a patcher directory? I'll get a repo made
+for it on Gitlab. In the meantime time, let's get the patcher built. It needs to require both games
+and the patch. You can just use mock games and a mock patch for building it out. We'll extract a
+patch here when I can give this more attention."
+
+Done: `patcher/` holds the page (`public/`), the tools that make and apply a patch, and tests run
+against mock ROMs; see its README. Not done: a real patch. A trial of the maker on playtest 127
+(kept nowhere) took 19 seconds and gave a 1.8 MB patch, but 2.1 MB of the build was carried in the
+patch itself and only 3.3 MB was copied from The Broken Seal; the runs it carries (the longest
+186 KB) have to be looked at, since any of The Broken Seal's data the build stores in another form
+would be among them. The note at power-on for a plain patch is not started either.
+
 ### The chosen rowers after a load during the Kraken's attack (3 December, not decided)
 
 The user, on playtest 111, as written: "I did notice when I loaded in to go fight the kraken. All
@@ -573,3 +585,59 @@ The user, as written: "With book 2 skip prologue on, we should display the book 
 Camelot thing, and then just cut to Felix waking up on Idejima"
 
 Done, for a new game of Book 2 and for Book 1's end leading into Book 2.
+
+### Rebalance packs from other hacks (3 December, not started)
+
+The user, as written: "Before we release, I have spoken with VanishMantle and Caledor. I'll get you
+the patched files for Fallen Star and Risen Star as well as GSReloaded". And: "Keep in mind,
+they're paired together. Fallen Star is for TBS, Risen Star is for TLA, Reloaded is already named
+for which is which. This implies that as packs they should come as a single unit for each. They're
+difficulty hacks. They're rebalancing hacks that change psynergies, items, stats, loot tables and
+monster drops, classes and class names, etc. Are you able to parse through them and apply the
+changes as separate units?"
+
+So two packs: Fallen Star with Risen Star, and Reloaded (both books). The hacks' files stay out of
+the repository.
+
+Claude's, not decided. Each patched ROM was compared with its clean ROM and the changed bytes
+named by the decompilation's symbols:
+
+| Hack | Base | Bytes changed |
+|---|---|---|
+| Fallen Star | The Broken Seal | 215,890 (file is 16 MB, with 87 bytes of data beyond 8 MB) |
+| Risen Star | The Lost Age | 268,950 |
+| Reloaded, The Broken Seal | The Broken Seal | 44,060 |
+| Reloaded, The Lost Age | The Lost Age | 178,419 |
+
+What changes, in the order of how readily it can be carried over:
+
+- Tables of fixed layout: enemies, items, abilities, classes, Djinn, characters, experience,
+  summons, shops, formations, encounter rules, element presets. Read out of the hack by the
+  layouts the decompilation already has and kept as a second set the pack selects.
+- Text: names and descriptions, read out with the game's own text decoder and compared.
+- Code: small changes inside functions (Reloaded most: `btAbilityApplyToTarget`,
+  `gmUnitCalculate`, `gmUnitLevelUp`, `gmBattleGetEffectBaseSuccessRate`, the AI). Each has to be
+  read and written again in C under the pack's test.
+- Scenes: many overlays differ throughout, being compressed; they have to be unpacked before it
+  can be said how much of each really changed (the Star hacks touch dozens, Reloaded a handful).
+- Pictures: Psynergy and item icons and others.
+
+Open: which release of each hack these files are; whether both packs may be on at once (they
+change the same tables, so most likely one or the other); Book 1 in this build runs on The Lost
+Age's tables with its own beside them, so the Broken Seal halves need their numbers carried
+across.
+
+Decided by the user the same day, as written: "We'll need to credit VanishMantle for Fallen Star
+and Risen Star, and also, we need to credit Caledor for Reloaded. And also, as patches, these
+cannot be added nor removed once the game is started, and they must be mutually exclusive to each
+other."
+
+So: each of the two is a row of the Packs menu like the others (the user: "it should be a toggle
+item like the other packs, just once the game is started, it can't be toggled off"), marked neither
+addable nor removable as the Prologue Skips are, and so fixed for the file once it has started,
+through the hand-off into Book 2; each names the other as a conflict; VanishMantle is
+credited for Fallen Star and Risen Star and Caledor for Reloaded.
+
+Claude's, not decided: where the credit shows (the pack's notes in Extras, the credits roll, the
+patcher's page and the README are the candidates; all four would be the safe reading).
+
