@@ -239,6 +239,7 @@ LEVEL_UP_RESULT *gmUnitCheckLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
 // Returns character `index`'s definition: growth curves, starting level and equipment.
 #if GS_EXPANDED
 extern const CHARACTER_DEFINITION Book1CharacterDefinitionTable[];
+extern const Uint32               ReloadedBook1CharacterWords[];
 #endif
 
 const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 index)
@@ -248,7 +249,12 @@ const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 index)
 #if GS_EXPANDED
     // A Book 1 file takes The Broken Seal's definition where it has one.
     if (MainRoutineStateWork.book == BOOK_1 && Book1CharacterDefinitionTable[index].hp[0] != 0)
+    {
+        // The Reloaded pack's growth, starting levels and equipment (book1/classes.h).
+        if (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
+            return &((const CHARACTER_DEFINITION *)ReloadedBook1CharacterWords)[index];
         return &Book1CharacterDefinitionTable[index];
+    }
 #endif
     base = CharacterDefinitionTable;
     return &base[index];
@@ -396,6 +402,29 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
             growthBand = 0;
         if (growthBand > GROWTH_POINTS - 2)
             growthBand = GROWTH_POINTS - 2;
+#if GS_EXPANDED
+        // Golden Sun Reloaded's levels give the same gains every time: of a band's growth, what
+        // the new level's share comes to less what the level before's did, the shares counted in
+        // twentieths (nineteenths below level 20, which has only nineteen levels to gain in). Read
+        // from its gmUnitLevelUp, which does this for all six stats in place of the random part.
+        if (GS_BOOK1_RELOADED)
+        {
+            Sint32 parts = gains->level < GROWTH_BAND_LEVELS ? GROWTH_BAND_LEVELS - 1
+                                                             : GROWTH_BAND_LEVELS;
+#    define RELOADED_GAIN(stat)                                                                    \
+        (growthDifference = state->growth->stat[growthBand + 1] - state->growth->stat[growthBand], \
+         gains->level * growthDifference / parts - (gains->level - 1) * growthDifference / parts)
+            gains->hp      += RELOADED_GAIN(hp);
+            gains->pp      += RELOADED_GAIN(pp);
+            gains->attack  += RELOADED_GAIN(attack);
+            gains->defense += RELOADED_GAIN(defense);
+            gains->agility += RELOADED_GAIN(agility);
+            gains->luck    += RELOADED_GAIN(luck);
+#    undef RELOADED_GAIN
+        }
+        else
+        {
+#endif
         growthDifference = state->growth->hp[growthBand + 1] - state->growth->hp[growthBand];
         gains->hp += ((syRandomBelow(GROWTH_BAND_LEVELS)) + growthDifference) / GROWTH_BAND_LEVELS;
         growthDifference = state->growth->pp[growthBand + 1] - state->growth->pp[growthBand];
@@ -415,6 +444,9 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
         growthDifference = state->growth->luck[growthBand + 1] - state->growth->luck[growthBand];
         gains->luck +=
             ((syRandomBelow(GROWTH_BAND_LEVELS)) + growthDifference) / GROWTH_BAND_LEVELS;
+#if GS_EXPANDED
+        }
+#endif
         // Commit the six gains before rebuilding Psynergy and derived stats.
         unit->baseHp          += gains->hp;
         unit->basePp          += gains->pp;

@@ -19,6 +19,7 @@ pack. The field is part of the saved state, so the packs travel with the save fi
 | 2 | `GS_PACK_BOOK2_PROLOGUE_SKIP` | Book 2 Prologue Skip |
 | 3 | `GS_PACK_WORLD` | Book 2 Map in Book 1 |
 | 4 | `GS_PACK_QUALITY_OF_LIFE` | Quality of Life |
+| 5 | `GS_PACK_RELOADED` | Reloaded (unfinished; see below) |
 
 Code tests a pack with `MainRoutineStateWork.packs[0] & GS_PACK_...`. A pack with bit 8 or above
 is in `packs[1]`; no pack is there yet, and every test written so far reads `packs[0]` only.
@@ -54,7 +55,7 @@ effect too. Before a file starts there is no such limit.
 | both | on or off | on or off | Playtest, Book 2 Map in Book 1, Quality of Life |
 | `GS_PACK_ADDABLE` only | on or off | can be turned on, never off | none yet |
 | `GS_PACK_REMOVABLE` only | on or off | can be turned off, never on | none yet |
-| neither (`0`) | on or off | fixed as it was chosen | the two Prologue Skips |
+| neither (`0`) | on or off | fixed as it was chosen | the two Prologue Skips, Reloaded |
 
 A pack that must be chosen at the start and then stay for the whole file, such as a rebalance, is
 an ordinary row with `flags` of `0`. Two packs that must not be combined each name the other in
@@ -128,6 +129,34 @@ notes are updated in the same round.
 
 The old single "Pack Notes" row, which paged through every pack in turn, is gone; its label
 message `MsgGsMenuPackNotes` is left in the text files unused.
+
+## The Reloaded pack
+
+Golden Sun Reloaded is Caledor's rebalance of both games, included with his permission; its notes
+in Extras say so. The hack's ROMs are not in the repository. What is:
+
+- `tools/gs-packs/reloaded.py CLEAN.gba RELOADED.gba [--check]` reads the hack's tables out of the
+  patched Golden Sun ROM and writes them, in this build's layouts, to
+  `games/tla/src/book1/reloaded_tables.inc`. `--check` turns the clean ROM's tables the same way
+  and requires them to equal Book 1's own tables in the build byte for byte, which proves the
+  turning. Add a table to it only with that check passing.
+- `GS_BOOK1_RELOADED` (definitions.h) is the test for "a Book 1 file with the pack on". Each of
+  Reloaded's rules is written in the engine under it, beside the game's own.
+
+**The tables and the code go together.** Reloaded's numbers are written for its own rules: its
+class multipliers are twentieths where the game's are tenths, so its class table without its rule
+doubled every stat. Bring a table in only with the code that reads it.
+
+Done for Book 1: the classes, the characters' growth and starting kit, level-ups that give the
+same gains each time, class multipliers in twentieths, elemental power and resistance up to 255.
+Not done: everything else. Its other changes to the stat calculation (a new equipment effect, a
+changed luck scale), items, abilities, enemies, Djinn, shops, element presets, battle rules, text,
+icons, and the whole of The Lost Age half. Two packs, this and the one planned from Fallen Star
+and Risen Star, are to name each other in `conflicts`.
+
+The first five packs' notes are the messages `MsgGsPackNotes` and on; this pack's is
+`MsgGsPackNotesReloaded`, at the end of the text files, and `clear.c` picks it by the pack's
+number. A seventh pack needs the same.
 
 ## Adding a pack: the steps
 

@@ -26,6 +26,9 @@
 #include "../../../book1/tbs/src/game/class_table.c"
 #undef ClassDefinitionTable
 
+// The Reloaded pack's tables (book1/classes.h).
+#include "reloaded_tables.inc"
+
 // The enemies: The Lost Age changed many of the rows both games have. The rows are placed by each
 // enemy's name (tools/gs-book1/gen_battle.py), so they sit at The Lost Age's numbers.
 #include "book1/battle.h"

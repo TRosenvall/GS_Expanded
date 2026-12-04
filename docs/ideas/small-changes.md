@@ -658,3 +658,11 @@ of 32 shops, 257 formations, 99 experience entries and 3 summons. Book 1 here ru
 Age's tables with its own beside them, so the Golden Sun half's records have to be carried across
 to this build's numbering.
 
+The user, 4 December, as written: "Perfect, let's get them in then I think."
+
+Started (playtest 130): the Reloaded pack's row, its notes with the credit, and for Book 1 its
+classes, characters and the three rules of its stat code that those tables need. Found on the way:
+Reloaded's tables are written for its own code (its class multipliers are twentieths), so no table
+can come in without the code that reads it, and much of the hack is code. See docs/packs.md, "The
+Reloaded pack".
+

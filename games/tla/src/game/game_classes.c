@@ -195,17 +195,21 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
         }
         if (character == JENNA)
             return CLASS_FLAME_USER;
+        {
+        const CLASS_DEFINITION *classes = BOOK1_CLASS_TABLE;
+
         for (i = BOOK1_CLASS_COUNT - 1; i >= 0; i--)
         {
-            if (Book1ClassDefinitionTable[i].series != series)
+            if (classes[i].series != series)
                 continue;
             for (j = 0; j < ELEMENT_COUNT; j++)
             {
-                if (levels[j] < Book1ClassDefinitionTable[i].required[j] * ELEMENT_LEVEL_SCALE)
+                if (levels[j] < classes[i].required[j] * ELEMENT_LEVEL_SCALE)
                     break;
             }
             if (j == ELEMENT_COUNT)
                 return i;
+        }
         }
         return 0;
     }
@@ -248,7 +252,7 @@ CLASS_DEFINITION *gmClassGetDefinition(Sint32 classId)
 {
 #if GS_EXPANDED
     if (MainRoutineStateWork.book == BOOK_1 && classId < BOOK1_CLASS_COUNT)
-        return (CLASS_DEFINITION *)&Book1ClassDefinitionTable[classId];
+        return (CLASS_DEFINITION *)&BOOK1_CLASS_TABLE[classId];
 #endif
     return (CLASS_DEFINITION *)&ClassDefinitionTable[classId];
 }

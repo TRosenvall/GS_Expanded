@@ -1437,6 +1437,10 @@ typedef struct MAIN_ROUTINE_STATE
 #    define GS_PACK_BOOK2_PROLOGUE_SKIP  (1 << 2)
 #    define GS_PACK_WORLD                (1 << 3)
 #    define GS_PACK_QUALITY_OF_LIFE      (1 << 4)
+#    define GS_PACK_RELOADED             (1 << 5)
+// Whether Golden Sun Reloaded's rules for Book 1 apply: a Book 1 file with the Reloaded pack on.
+#    define GS_BOOK1_RELOADED                                                                      \
+        (MainRoutineStateWork.book == BOOK_1 && (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED))
 #else
     // No code names it.
     Uint8  unusedAfterDifficulty[4];

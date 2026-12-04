@@ -24,4 +24,14 @@ enum Book1FixedClass
 
 extern const CLASS_DEFINITION Book1ClassDefinitionTable[];
 
+// The Reloaded pack (GS_PACK_RELOADED): Golden Sun Reloaded's tables for Book 1, Caledor's work,
+// written by tools/gs-packs/reloaded.py in the layouts of Book 1's own and kept as words
+// (reloaded_tables.inc, in tables.c). A Book 1 file with the pack on reads these.
+extern const Uint32 ReloadedBook1ClassWords[];
+extern const Uint32 ReloadedBook1CharacterWords[];
+#define BOOK1_CLASS_TABLE                                                                          \
+    ((MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)                                            \
+         ? (const CLASS_DEFINITION *)ReloadedBook1ClassWords                                       \
+         : Book1ClassDefinitionTable)
+
 #endif // ALCHEMY_BOOK1_CLASSES_H

@@ -287,12 +287,25 @@ void gmUnitCalculate(Sint32 unitId)
         {
             const CLASS_DEFINITION *classDefinition = gmClassGetDefinition(unit->classId);
 
+#if GS_EXPANDED
+            // Golden Sun Reloaded keeps a class's multipliers in twentieths, for finer steps (its
+            // gmUnitCalculate divides the six by 20), and its class table is written to that.
+            Sint32 one = GS_BOOK1_RELOADED ? 2 * STAT_SCALE_ONE : STAT_SCALE_ONE;
+
+            stats->hp      = stats->hp * classDefinition->hp / one;
+            stats->pp      = stats->pp * classDefinition->pp / one;
+            stats->attack  = stats->attack * classDefinition->attack / one;
+            stats->defense = stats->defense * classDefinition->defense / one;
+            stats->agility = stats->agility * classDefinition->agility / one;
+            stats->luck    = stats->luck * classDefinition->luck / one;
+#else
             stats->hp      = stats->hp * classDefinition->hp / STAT_SCALE_ONE;
             stats->pp      = stats->pp * classDefinition->pp / STAT_SCALE_ONE;
             stats->attack  = stats->attack * classDefinition->attack / STAT_SCALE_ONE;
             stats->defense = stats->defense * classDefinition->defense / STAT_SCALE_ONE;
             stats->agility = stats->agility * classDefinition->agility / STAT_SCALE_ONE;
             stats->luck    = stats->luck * classDefinition->luck / STAT_SCALE_ONE;
+#endif
         }
 
         // Then the equipment's multiplying effects, EQUIP_EFFECT_SCALE_HP to
@@ -411,6 +424,16 @@ void gmUnitCalculate(Sint32 unitId)
     CLAMP(stats->ppRegen, 0, UNIT_PP_REGEN_MAX);
     for (index = 0; index < ELEMENT_COUNT; index++)
     {
+#if GS_EXPANDED
+        // Golden Sun Reloaded lets elemental power and resistance reach 255 (read from its
+        // gmUnitCalculate, where the five 200s of this loop are 255).
+        if (GS_BOOK1_RELOADED)
+        {
+            CLAMP(stats->element[index].power, 0, 255);
+            CLAMP(stats->element[index].resistance, 0, 255);
+            continue;
+        }
+#endif
         CLAMP(stats->element[index].power, 0, UNIT_ELEMENT_MAX);
         CLAMP(stats->element[index].resistance, 0, UNIT_ELEMENT_MAX);
     }
