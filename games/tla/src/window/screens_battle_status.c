@@ -1219,7 +1219,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         case OWNER_CONDITION_RESISTANCE_DOWN:
                             helpValue = unit->resistanceStage * RESISTANCE_PER_STAGE;
 #if GS_EXPANDED
-                            if (GS_BOOK1_RELOADED) // Reloaded: 15 a stage
+                            if (GS_RELOADED) // Reloaded: 15 a stage
                                 helpValue = unit->resistanceStage * 15;
 #endif
                             if (helpValue < 0)

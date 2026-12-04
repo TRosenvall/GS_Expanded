@@ -299,6 +299,19 @@ void btSummonUpdateAvailability(void)
     partySize = btPartyPrepareMembers(partyMembers);
     availableMask =
         gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask & SUMMON_MASK_LEARNED;
+#if GS_EXPANDED
+    // Reloaded's Lost Age half holds summons back on a battle's first turns by cutting them from
+    // this mask (btRun), the learned ones too, which the mask is the only record of. So the
+    // learned ones are also kept in a spare word of the saved state (the one the hack itself
+    // uses), which only gains bits, and are put back here each time.
+    if (GS_BOOK2_RELOADED)
+    {
+        Uint32 *kept   = (Uint32 *)MainRoutineStateWork.unused;
+
+        *kept         |= availableMask;
+        availableMask  = *kept & SUMMON_MASK_LEARNED;
+    }
+#endif
 
     for (i = 0; i < ELEMENT_COUNT; i++)
     {

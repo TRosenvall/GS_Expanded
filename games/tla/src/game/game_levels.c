@@ -23,8 +23,10 @@ ABILITY_DEFINITION *gmAbilityGetDefinition(Sint32 abilityId)
 #endif
         entryIndex = 0;
 #if GS_EXPANDED
-    if (GS_BOOK1_RELOADED)
-        return &((ABILITY_DEFINITION *)ReloadedBook1AbilityWords)[entryIndex];
+    if (GS_RELOADED)
+        return &((ABILITY_DEFINITION *)(MainRoutineStateWork.book == BOOK_1
+                                            ? ReloadedBook1AbilityWords
+                                            : ReloadedBook2AbilityDefinitions))[entryIndex];
 #endif
     return (ABILITY_DEFINITION *)&AbilityDefinitions[entryIndex];
 }
@@ -261,6 +263,10 @@ const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 index)
     }
 #endif
     base = CharacterDefinitionTable;
+#if GS_EXPANDED
+    if (GS_BOOK2_RELOADED)
+        base = (const CHARACTER_DEFINITION *)ReloadedBook2CharacterDefinitionTable;
+#endif
     return &base[index];
 }
 
@@ -348,6 +354,12 @@ Uint32 gmUnitGetExperienceForLevel(Sint32 unitId, Sint32 level)
         }
         if (level <= UNIT_LEVEL_MAX && unit->enemyId <= PIERS)
         {
+#if GS_EXPANDED
+            // Reloaded's curves for Book 2 (one character's differs).
+            if (GS_BOOK2_RELOADED)
+                return ReloadedBook2CharacterLevelExpTable[unit->enemyId * UNIT_LEVEL_MAX + level
+                                                           - 1];
+#endif
             return CharacterLevelExpTable[unit->enemyId * UNIT_LEVEL_MAX + level - 1];
         }
     }
@@ -411,7 +423,7 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
         // the new level's share comes to less what the level before's did, the shares counted in
         // twentieths (nineteenths below level 20, which has only nineteen levels to gain in). Read
         // from its gmUnitLevelUp, which does this for all six stats in place of the random part.
-        if (GS_BOOK1_RELOADED)
+        if (GS_RELOADED)
         {
             Sint32 parts = gains->level < GROWTH_BAND_LEVELS ? GROWTH_BAND_LEVELS - 1
                                                              : GROWTH_BAND_LEVELS;

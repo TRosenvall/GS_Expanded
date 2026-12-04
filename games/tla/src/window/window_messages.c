@@ -651,7 +651,7 @@ extern Uint8 MsgSuffocate[], MsgB1Suffocate[], MsgRefrainEnd[], MsgB1RefrainEnd[
 extern Uint8 MsgItemDescription[], MsgGsPlaytestRing[], MsgGsPlaytestRingHelp[];
 // The Reloaded pack's words for Book 1 (tools/gs-packs/reloaded_text.py).
 extern Uint8 MsgAbilityDescription[], MsgEnemyName[], MsgB1DebugAreaName[], MsgEquipEffectName[];
-extern Uint8 MsgReloadedBook1Text[];
+extern Uint8 MsgReloadedBook1Text[], MsgReloadedBook2Text[];
 #include "../book1/reloaded_text.inc"
 
 // Single messages the two games number alike and The Lost Age reworded, which a Book 1 file reads
@@ -698,6 +698,27 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
     if (MainRoutineStateWork.book == BOOK_1 && msg >= (Sint32)MsgDebugAreaName
         && msg < (Sint32)MsgDebugAreaName + BOOK1_AREA_NAME_COUNT)
         msg += (Sint32)MsgB1DebugAreaName - (Sint32)MsgDebugAreaName;
+    // A Book 2 file with the Reloaded pack on reads the messages it reworded in its words.
+    if (MainRoutineStateWork.book != BOOK_1 && (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED))
+    {
+        Sint32 low  = 0;
+        Sint32 high = ARRAY_COUNT(ReloadedBook2Messages) - 1;
+
+        while (low <= high)
+        {
+            Sint32 middle = (low + high) >> 1;
+
+            if (ReloadedBook2Messages[middle][0] == msg)
+            {
+                msg = (Sint32)MsgReloadedBook2Text + ReloadedBook2Messages[middle][1];
+                break;
+            }
+            if (ReloadedBook2Messages[middle][0] < msg)
+                low = middle + 1;
+            else
+                high = middle - 1;
+        }
+    }
     if (MainRoutineStateWork.book == BOOK_1)
     {
         Uint32 i;

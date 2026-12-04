@@ -182,15 +182,36 @@ Djinn sheets in two animations, one battle sprite's palette); one byte it sets i
 itself running.
 
 **The Lost Age half** was read out on 4 December (`tla-code.md`, `tla-data.md`,
-`tla-text-changes.tsv` and the `tla-*.txt` lists in `docs/reloaded/`) and is not started. Most of
-its rules are the Golden Sun half's, so they become "the pack is on" in place of
-`GS_BOOK1_RELOADED`; `tla-code.md`'s summary lists the differences (the guard, the summons' table
-and seven-step hold-back, effect 40, Bind's bias, no exact stat items, four more effects, Aroma
-and Ether, the classes worked out a new way, the new game's coins and Psynergy, Poseidon and
-Dullahan) and three faults in the hack itself that should not be copied (a counter kept in the
-sound work area, a new game's message speed, effect 75's broken jump). Its tables need no
-turning, being The Lost Age's own. Two packs, this and the one planned from Fallen Star and Risen
-Star, are to name each other in `conflicts`.
+`tla-text-changes.tsv` and the `tla-*.txt` lists in `docs/reloaded/`). Most of its rules are the
+Golden Sun half's, so the tests are `GS_RELOADED` (the pack is on), with `GS_BOOK1_RELOADED` and
+`GS_BOOK2_RELOADED` where the halves differ.
+
+Done for Book 2 (playtest 134):
+
+- Tables, each the hack's own whole (`reloaded.py` with the third ROM, `reloaded2_tables.inc`):
+  items, abilities, enemies, classes, characters, Djinn, element presets, shops, formations,
+  experience, summons, the class series by elements, and the share of max HP each ability adds.
+- The shared rules switched on for both books, and the differences: Shade against Psynergy and
+  summons (Total Defense as the game has it), the summons' table and the class share on every
+  power, effect 40 (Attack up four stages), four more effects, Aroma and Ether, Bind's bias and
+  exact stat items left to Book 1, the classes worked out by character (`gmClassDetermine`), and
+  summons held back over a battle's first six turns.
+- All 633 reworded messages, dialogue too (`reloaded_text.py`, searched by halves in
+  `mnMessageFind`).
+
+The held-back summons are cut from the party's summon mask, which is also the only record of the
+summons learned from tablets; `btSummonUpdateAvailability` keeps those in
+`MainRoutineStateWork.unused` (a spare saved word, the one the hack uses) and puts them back.
+
+Not done for Book 2: a new game's 500 coins and Piers's starting Psynergy; Poseidon and Dullahan;
+Chill and Mud changing places; 22 chests' contents, one forge recipe, three encounter rules, 85
+World Map cells; rare-item counters, weapon kinds, seven battle sprites, 91 battle animations;
+34 icons; cosmetic changes. Three faults of the hack's own are not copied: its turn counter in
+the sound work area (the turn is btRun's own here), a new game's message speed, and effect 75's
+jump into the middle of a handler (plain Attack down is used). Two packs, this and the one
+planned from Fallen Star and Risen Star, are to name each other in `conflicts`.
+
+The Debug file now asks its packs before it makes its party, so a pack shapes the party.
 
 A table added to `reloaded.py` needs a placeholder in `reloaded_tables.inc` first (an empty array
 of its name), since the tool reads the build and the build needs the table.

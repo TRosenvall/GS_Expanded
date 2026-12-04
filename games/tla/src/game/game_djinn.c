@@ -16,8 +16,10 @@ const DJINN_DEFINITION *gmDjinnGetDefinition(Uint32 element, Uint32 djinn)
     if (element < ELEMENT_COUNT && djinn < DJINN_PER_ELEMENT)
         entry = element * DJINN_PER_ELEMENT + djinn;
 #if GS_EXPANDED
-    if (GS_BOOK1_RELOADED)
-        return &((const DJINN_DEFINITION *)ReloadedBook1DjinnWords)[entry];
+    if (GS_RELOADED)
+        return &((const DJINN_DEFINITION *)(MainRoutineStateWork.book == BOOK_1
+                                                ? ReloadedBook1DjinnWords
+                                                : ReloadedBook2DjinnDefinitionTable))[entry];
 #endif
     return &DjinnDefinitionTable[entry];
 }

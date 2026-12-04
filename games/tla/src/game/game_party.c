@@ -47,6 +47,8 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
         if (index >= ENEMY_COUNT)
             index = 0;
         enemy = &EnemyDefinitions[index];
+        if (GS_BOOK2_RELOADED)
+            enemy = &((const ENEMY_DEFINITION *)ReloadedBook2EnemyDefinitions)[index];
     }
 #else
     if (index >= ENEMY_COUNT)
@@ -249,6 +251,11 @@ const SUMMON_DEFINITION *gmSummonDefinitionGetNear(Uint32 summonId)
 {
     if (summonId > SUMMON_COUNT - 1)
         return NULL;
+#if GS_EXPANDED
+    // Reloaded's costs for three of Book 2's summons.
+    if (GS_BOOK2_RELOADED)
+        return &((const SUMMON_DEFINITION *)ReloadedBook2SummonDefinitionTable)[summonId];
+#endif
     return &SummonDefinitionTable[summonId];
 }
 

@@ -1438,6 +1438,10 @@ typedef struct MAIN_ROUTINE_STATE
 #    define GS_PACK_WORLD                (1 << 3)
 #    define GS_PACK_QUALITY_OF_LIFE      (1 << 4)
 #    define GS_PACK_RELOADED             (1 << 5)
+// The Reloaded pack is on in this file: its rules apply. Most are the same in both books
+// (docs/reloaded/tla-code.md); what differs is tested by the book.
+#    define GS_RELOADED       (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
+#    define GS_BOOK2_RELOADED (MainRoutineStateWork.book != BOOK_1 && GS_RELOADED)
 // Whether Golden Sun Reloaded's rules for Book 1 apply: a Book 1 file with the Reloaded pack on.
 #    define GS_BOOK1_RELOADED                                                                      \
         (MainRoutineStateWork.book == BOOK_1 && (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED))
@@ -1950,6 +1954,20 @@ extern const Uint32 ReloadedBook1ShopWords[];
 // Its two tables of the base chance of each ability effect, 96 entries each: for a target of
 // ordinary Luck, then for one with 40 or more.
 extern const unsigned char ReloadedBook1EffectRates[];
+// The pack's tables for Book 2: The Lost Age Reloaded's own, whole (reloaded2_tables.inc).
+extern const Uint32 ReloadedBook2ItemDefinitionTable[];
+extern const Uint32 ReloadedBook2AbilityDefinitions[];
+extern const Uint32 ReloadedBook2EnemyDefinitions[];
+extern const Uint32 ReloadedBook2ClassDefinitionTable[];
+extern const Uint32 ReloadedBook2CharacterDefinitionTable[];
+extern const Uint32 ReloadedBook2DjinnDefinitionTable[];
+extern const Uint32 ReloadedBook2EnemyElementPresetTable[];
+extern const Uint32 ReloadedBook2ShopStockTable[];
+extern const Uint32 ReloadedBook2Formations[];
+extern const Uint32 ReloadedBook2CharacterLevelExpTable[];
+extern const Uint32 ReloadedBook2SummonDefinitionTable[];
+extern const Uint32 ReloadedBook2ClassSeriesByElements[];
+extern const unsigned char ReloadedBook2MaxHpPercents[];
 #endif
 
 #endif

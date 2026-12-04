@@ -2261,7 +2261,7 @@ void         mnItemMenuDrawItemDetailsWithCount(Sint32 window, Sint32 item, Sint
 #if GS_EXPANDED
         // Reloaded shows the amount beside two effects' names, as for the ones that add to a stat:
         // the unleash chance, and the one it gave a meaning of its own (gmUnitCalculate).
-        if (GS_BOOK1_RELOADED
+        if (GS_RELOADED
             && (definition->effects[i].kind == EQUIP_EFFECT_ADD_UNLEASH_CHANCE
                 || definition->effects[i].kind == EQUIP_EFFECT_ADD_COUNTERSTRIKE_RATE))
         {

@@ -4,8 +4,11 @@
 ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)
 {
 #if GS_EXPANDED
-    if (GS_BOOK1_RELOADED)
-        return &((ITEM_DEFINITION *)ReloadedBook1ItemWords)[item & INVENTORY_ITEM_ID_MASK];
+    if (GS_RELOADED)
+        return &((ITEM_DEFINITION *)(MainRoutineStateWork.book == BOOK_1
+                                         ? ReloadedBook1ItemWords
+                                         : ReloadedBook2ItemDefinitionTable))
+                    [item & INVENTORY_ITEM_ID_MASK];
 #endif
     return &ItemDefinitionTable[item & INVENTORY_ITEM_ID_MASK];
 }

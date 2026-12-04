@@ -102,7 +102,9 @@ Sint32 mnShopStockGetRowCount(void)
 // With the Reloaded pack on it is Reloaded's stock (tools/gs-packs/reloaded.py).
 #    define ShopStockTable                                                                         \
         (MainRoutineStateWork.book != BOOK_1                                                       \
-             ? ShopStockTable                                                                      \
+             ? ((MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)                                 \
+                    ? (const Sint16 (*)[SHOP_STOCK_COLUMNS])ReloadedBook2ShopStockTable            \
+                    : ShopStockTable)                                                              \
              : (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)                                  \
                    ? (const Sint16 (*)[SHOP_STOCK_COLUMNS])ReloadedBook1ShopWords                  \
                    : Book1ShopStockTable)

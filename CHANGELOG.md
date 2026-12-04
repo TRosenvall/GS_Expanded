@@ -6,6 +6,14 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 134 (2026-12-04)
+
+- Added to the unfinished Reloaded pack, for Book 2: The Lost Age Reloaded's classes, growth,
+  items, Psynergy, enemies, Djinn, shops, formations, summon costs, battle rules and all 633 of
+  its reworded names and lines. Not yet: its changed chests and bosses, the two Djinn it swaps,
+  icons and battle animations.
+- Changed: a Debug file asks its packs before it makes its party.
+
 ## Playtest 133 (2026-12-04)
 
 - Added to the unfinished Reloaded pack, for Book 1: its names and descriptions for classes,

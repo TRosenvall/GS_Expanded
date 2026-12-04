@@ -15,7 +15,10 @@
 #if GS_EXPANDED
 // Golden Sun Reloaded's battle rules, for a Book 1 file with its pack on. Each is read from the
 // hack's btAbilityApplyToTarget beside the clean ROM's (docs/reloaded/tbs-battle-rules.md).
-#define RELOADED GS_BOOK1_RELOADED
+#define RELOADED GS_RELOADED
+// Its Golden Sun half and its Lost Age half differ in places (docs/reloaded/tla-code.md).
+#define RELOADED1 GS_BOOK1_RELOADED
+#define RELOADED2 GS_BOOK2_RELOADED
 
 // What an ability's effect does under Reloaded, as the effect whose handling it takes. Reloaded
 // moved entries of the effect switch's table: the three "sharply down" effects lower one stage,
@@ -36,17 +39,29 @@ static Sint32 btReloadedEffect(Sint32 effect)
         case ABILITY_EFFECT_CRITICAL_1_IN_32       : return ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY;
         case ABILITY_EFFECT_CRITICAL_1_IN_16       : return ABILITY_EFFECT_RESISTANCE_DOWN_SHARPLY;
         case ABILITY_EFFECT_CRITICAL_1_IN_8        : return ABILITY_EFFECT_POISON;
-        case ABILITY_EFFECT_CRITICAL_1_IN_4        : return ABILITY_EFFECT_VENOM;
+        // Venom in its Golden Sun half; in The Lost Age half Attack up four stages, which the
+        // switch handles under the effect's own name.
+        case ABILITY_EFFECT_CRITICAL_1_IN_4:
+            return RELOADED1 ? ABILITY_EFFECT_VENOM : ABILITY_EFFECT_CRITICAL_1_IN_4;
         case ABILITY_EFFECT_DOUBLE_BLOW_RARE       : return ABILITY_EFFECT_STUN;
         case ABILITY_EFFECT_TRIPLE_BLOW_RARE       : return ABILITY_EFFECT_HAUNT;
         case ABILITY_EFFECT_CHALLENGE              : return ABILITY_EFFECT_INSTANT_DEATH;
         case ABILITY_EFFECT_REVIVE_HALF            :
         case ABILITY_EFFECT_DEW                    : return ABILITY_EFFECT_REVIVE;
+        // The Lost Age's own effects (no ability of Book 1's has them). Dazzle's entry in the
+        // hack's table points into the middle of the Attack-down handling and changes nothing;
+        // plain Attack down, the entry beside it, is taken to be what was meant.
+        case ABILITY_EFFECT_BALM             : return ABILITY_EFFECT_REVIVE;
+        case ABILITY_EFFECT_DAZZLE           : return ABILITY_EFFECT_ATTACK_DOWN;
+        case ABILITY_EFFECT_CURSE_THREE_ROLLS: return ABILITY_EFFECT_DEFENSE_DOWN;
+        case ABILITY_EFFECT_STUN_THREE_ROLLS : return ABILITY_EFFECT_RESISTANCE_DOWN;
     }
     return effect;
 }
 #else
-#define RELOADED 0
+#define RELOADED  0
+#define RELOADED1 0
+#define RELOADED2 0
 #endif
 
 // The rate gmBattleCalculatePsynergyPowerStub and gmBattleCalculateRecoveryStub scale by: 256 is 1.
@@ -165,7 +180,10 @@ void btPartyInsertUnitCentered(Uint16 *list, Sint32 unit)
     }
 
 // A guarding unit takes half the damage, two fifths behind Shade, or a tenth behind Total Defense.
-#define REDUCE_BY_GUARD(damage, unit)                                                              \
+#define REDUCE_BY_GUARD(damage, unit) REDUCE_BY_GUARD_SHADE(damage, unit, 5)
+// With what Shade divides twice the damage by: 5, but 6 for Psynergy and summons in Reloaded's
+// Lost Age half.
+#define REDUCE_BY_GUARD_SHADE(damage, unit, shade)                                                 \
     {                                                                                              \
         guard = (unit)->defendLevel;                                                               \
         if (guard != 0)                                                                            \
@@ -173,9 +191,9 @@ void btPartyInsertUnitCentered(Uint16 *list, Sint32 unit)
             if (guard == DEFEND_NORMAL)                                                            \
                 (damage) /= 2;                                                                     \
             else if (guard == DEFEND_SHIELD)                                                       \
-                (damage) = (damage) * 2 / 5;                                                       \
-            else /* Total Defense: a tenth, or a third under Reloaded */                           \
-                (damage) /= RELOADED ? 3 : 10;                                                     \
+                (damage) = (damage) * 2 / (shade);                                                 \
+            else /* Total Defense: a tenth, or a third in Reloaded's Golden Sun half */            \
+                (damage) /= RELOADED1 ? 3 : 10;                                                    \
         }                                                                                          \
     }
 
@@ -810,7 +828,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     // it and then by ppMax/1024 of itself, and a party member takes it scaled by
                     // its class's percentage (the last byte of Reloaded's class row, which
                     // gmUnitCalculate leaves in the unit's second spare byte).
-                    if (RELOADED)
+                    if (RELOADED1)
                     {
                         if (ability->flags == 0x88 && abilityId >= ABILITY_VENUS
                             && abilityId < ABILITY_VENUS + 22)
@@ -829,6 +847,29 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                             if (targetId < 8)
                                 power = power * target->unused[1] / 100;
                         }
+                    }
+                    // Its Lost Age half: the share of max HP comes from a table by the ability
+                    // (every summon, Star Mine, Meteor Blow and Cruel Ruin), counted up to
+                    // SUMMON_BONUS_HP_MAX as the game does; an ability with no share grows with
+                    // max PP; and the class's percentage scales every power, summons too.
+                    else if (RELOADED2)
+                    {
+                        Sint32 percent =
+                            (Uint32)abilityId < 734 ? ReloadedBook2MaxHpPercents[abilityId] : 0;
+
+                        if (percent == 0)
+                        {
+                            Uint32 ppMax = (Uint16)actor->ppMax;
+
+                            power += ppMax >> 3;
+                            power += (ppMax * power) >> 10;
+                        }
+                        if (targetId < 8)
+                            power = power * target->unused[1] / 100;
+                        value = target->hpMax;
+                        if (value > SUMMON_BONUS_HP_MAX)
+                            value = SUMMON_BONUS_HP_MAX;
+                        power += value * percent / 100;
                     }
                     else
 #endif
@@ -901,7 +942,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                             break;
                     }
                     amount += gmBattleRandomStub() & 3;
-                    REDUCE_BY_GUARD(amount, target);
+                    REDUCE_BY_GUARD_SHADE(amount, target, RELOADED2 ? 6 : 5);
                     // In a battle the party is meant to lose, and from a summon in the Djinn
                     // lesson, every blow fells its target.
                     if ((MainRoutineStateWork.battleType == BATTLE_TYPE_LOST
@@ -994,6 +1035,11 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 {
                     // Reloaded: Revive's power is how much it restores, not damage.
                     if (RELOADED && ability->effect == ABILITY_EFFECT_REVIVE)
+                        break;
+                    if (RELOADED2
+                        && (ability->effect == ABILITY_EFFECT_REVIVE_HALF
+                            || ability->effect == ABILITY_EFFECT_DEW
+                            || ability->effect == ABILITY_EFFECT_BALM))
                         break;
                     if (ability->power == 0)
                         break;
@@ -1268,7 +1314,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 {
                     maximum  = target->ppMax;
                     limit    = (Uint16)target->ppMax;
-                    heal    += (Sint16)maximum / 10;
+                    heal    += (Sint16)maximum / (RELOADED2 ? 8 : 10); // Reloaded, Book 2: an eighth
                 }
                 else if (ability->effect == ABILITY_EFFECT_ETHER)
                 {
@@ -1280,7 +1326,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     limit   = *stat--;
                     maximum = *(Sint16 *)(stat + 1);
 #endif
-                    heal += maximum * 3 / 10;
+                    heal += RELOADED2 ? maximum * 7 / 20 /* Reloaded, Book 2 */ : maximum * 3 / 10;
                 }
                 else
                 {
@@ -1362,6 +1408,13 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 target->attackTurns = STAT_CHANGE_TURNS;
                 break;
 
+#if GS_EXPANDED
+            // Reloaded's Lost Age half (btReloadedEffect lets it through only there): Attack up
+            // four stages, shown and timed as a two-stage rise.
+            case ABILITY_EFFECT_CRITICAL_1_IN_4:
+                target->attackStage += 2;
+                // Fall through.
+#endif
             case ABILITY_EFFECT_ATTACK_UP_SHARPLY:
                 target->attackStage += 2;
                 CLAMP_STAT_STAGE(target->attackStage);

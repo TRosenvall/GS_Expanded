@@ -17,7 +17,7 @@ Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
 // Reloaded: every revival restores its ability's power in tenths of a percent of max HP and one
 // more, up to max HP, in the menu as in battle (btAbilityApplyToTarget).
 #define MN_RELOADED_REVIVE(target, power)                                                          \
-    if (GS_BOOK1_RELOADED)                                                                         \
+    if (GS_RELOADED)                                                                         \
     {                                                                                              \
         Sint32 revived = (Uint16)(target)->hpMax * (power) / 1000;                                 \
         (target)->hp   = revived < (Uint16)(target)->hpMax ? revived + 1 : (target)->hpMax;        \
@@ -166,7 +166,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                         randomAdjust = 0;
                 }
 #if GS_EXPANDED
-                // Reloaded: a stat item gives exactly its power.
+                // Reloaded: a stat item gives exactly its power (its Golden Sun half only).
                 if (GS_BOOK1_RELOADED)
                     randomAdjust = 0;
 #endif

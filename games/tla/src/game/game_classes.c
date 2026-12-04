@@ -9,10 +9,17 @@
 // The element presets a file's enemies read: the Reloaded pack's in a Book 1 file with it on.
 #if GS_EXPANDED
 #define GS_PRESET_TABLE                                                                            \
-    (GS_BOOK1_RELOADED ? (const ENEMY_ELEMENT_PRESET *)ReloadedBook1PresetWords                    \
-                       : EnemyElementPresetTable)
+    (!GS_RELOADED ? EnemyElementPresetTable                                                        \
+                  : (const ENEMY_ELEMENT_PRESET *)(MainRoutineStateWork.book == BOOK_1             \
+                                                       ? ReloadedBook1PresetWords                  \
+                                                       : ReloadedBook2EnemyElementPresetTable))
+// The classes a Book 2 file reads: Reloaded's with its pack on.
+#define GS_CLASS_TABLE                                                                             \
+    (GS_BOOK2_RELOADED ? (const CLASS_DEFINITION *)ReloadedBook2ClassDefinitionTable               \
+                       : ClassDefinitionTable)
 #else
 #define GS_PRESET_TABLE EnemyElementPresetTable
+#define GS_CLASS_TABLE  ClassDefinitionTable
 #endif
 
 // Writes each element level in tenths (ELEMENT_LEVEL_SCALE) for a character or an enemy, by its
@@ -190,6 +197,12 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
         second = primary;
     series = ClassSeriesByElements[primary][second];
 #if GS_EXPANDED
+    // Reloaded numbers Book 2's series its own way: ten to a character, by the two strongest
+    // elements (its ClassSeriesByElements), where the game has one set for all.
+    if (GS_BOOK2_RELOADED)
+        series = ((const Sint32 (*)[4])ReloadedBook2ClassSeriesByElements)[primary][second];
+#endif
+#if GS_EXPANDED
     // A Book 1 file takes its class as The Broken Seal does: Isaac and Garet are children through
     // the prologue, Jenna is a Flame User whatever her Djinn, and the rest take the last class of
     // the series in The Broken Seal's table.
@@ -223,6 +236,34 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
         return 0;
     }
 #endif
+#if GS_EXPANDED
+    // Reloaded: the series is the character's own ten, Sheba taking Ivan's and Felix Isaac's but
+    // for one each, with six of the numbers sent to others. Read from the routine it put in place
+    // of the two lines below (docs/reloaded/tla-code.md, section 8).
+    if (GS_BOOK2_RELOADED)
+    {
+        Sint32 who = character;
+
+        if (who == SHEBA)
+        {
+            if (series != 3)
+                who = IVAN;
+        }
+        else if (who == FELIX && series != 0)
+            who = ISAAC;
+        series += (who + 2) * 10;
+        switch (series)
+        {
+            case 36: series = 24; break;
+            case 39: series = 27; break;
+            case 35: series = 25; break;
+            case 54: series = 47; break;
+            case 56: series = 49; break;
+            case 58: series = 48; break;
+        }
+    }
+    else
+#endif
     // Jenna and Piers have series of their own where the others would be a Guard or a Water Seer.
     if (series == CLASS_SERIES_GUARD && character == JENNA)
         series = CLASS_SERIES_FLAME_USER;
@@ -237,11 +278,11 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
     // The last class of the series that the element levels reach.
     for (i = CLASS_COUNT - 1; i >= 0; i--)
     {
-        if (ClassDefinitionTable[i].series != series)
+        if (GS_CLASS_TABLE[i].series != series)
             continue;
         for (j = 0; j < ELEMENT_COUNT; j++)
         {
-            if (levels[j] < ClassDefinitionTable[i].required[j] * ELEMENT_LEVEL_SCALE)
+            if (levels[j] < GS_CLASS_TABLE[i].required[j] * ELEMENT_LEVEL_SCALE)
                 break;
         }
         if (j == ELEMENT_COUNT)
@@ -263,7 +304,7 @@ CLASS_DEFINITION *gmClassGetDefinition(Sint32 classId)
     if (MainRoutineStateWork.book == BOOK_1 && classId < BOOK1_CLASS_COUNT)
         return (CLASS_DEFINITION *)&BOOK1_CLASS_TABLE[classId];
 #endif
-    return (CLASS_DEFINITION *)&ClassDefinitionTable[classId];
+    return (CLASS_DEFINITION *)&GS_CLASS_TABLE[classId];
 }
 
 // Works out a character's class again after its Djinn or its class-changing item change, then its

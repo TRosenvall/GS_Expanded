@@ -20,9 +20,15 @@ typedef enum EARLY_END_BIAS
 
 // The bias of a counter, which Reloaded changed for six of the nine.
 #if GS_EXPANDED
-#define EARLY_END(bias, reloaded) (GS_BOOK1_RELOADED ? (reloaded) : (bias))
+#define EARLY_END(bias, reloaded) (GS_RELOADED ? (reloaded) : (bias))
 #else
 #define EARLY_END(bias, reloaded) (bias)
+#endif
+// Bind's, which only Reloaded's Golden Sun half changes.
+#if GS_EXPANDED
+#define EARLY_END_BIND_NOW (GS_BOOK1_RELOADED ? 40 : EARLY_END_BIND)
+#else
+#define EARLY_END_BIND_NOW EARLY_END_BIND
 #endif
 
 // Rolls whether a stat change or status with five turns or fewer left ends early, at `luck * 3 -
@@ -38,7 +44,7 @@ Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
 #if GS_EXPANDED
         // Reloaded: Luck counts once and half the unit's level counts against it (read from its
         // btUnitRollCounterEarlyEnd; docs/reloaded/tbs-battle-rules.md, section 7).
-        if (GS_BOOK1_RELOADED)
+        if (GS_RELOADED)
             threshold = (unit->luck - (unit->level >> 1) - turns * 5 + bias) * (65536 / 100);
 #endif
         if (threshold >= (gmBattleRandomStub() & 0xffff))
@@ -229,7 +235,9 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
         if (unit->psySeal == 0)
             return TRUE;
         if (unit->psySeal <= PSY_SEAL_BIND_MASK
-            && btUnitRollCounterEarlyEnd(unitId, unit->psySeal, EARLY_END(EARLY_END_BIND, 40)) != 0)
+            && btUnitRollCounterEarlyEnd(unitId, unit->psySeal,
+                                         /* Bind: its Golden Sun half only */
+                                         EARLY_END_BIND_NOW) != 0)
         {
             unit->psySeal = 0;
             return TRUE;

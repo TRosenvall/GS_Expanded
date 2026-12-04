@@ -106,7 +106,7 @@ Sint32 gmBattleCalculateRecovery(Sint32 power, Sint32 elementPower, Sint32 power
         gmBattleGetElementMultiplier((elementPower - HEALING_BASE_POWER) * 2,
 #if GS_EXPANDED
                                      // Reloaded halves healing's gain from elemental power.
-                                     GS_BOOK1_RELOADED ? 1 :
+                                     GS_RELOADED ? 1 :
 #endif
                                      0)
         * power;
@@ -167,7 +167,7 @@ Sint32 gmEquipmentRollUnleash(UNIT *owner)
 
 #if GS_EXPANDED
     // Reloaded: a deluded unit never unleashes (its first test, before the class).
-    if (GS_BOOK1_RELOADED && owner->delusion != 0)
+    if (GS_RELOADED && owner->delusion != 0)
         return ABILITY_ATTACK;
 #endif
     if (owner->classId == CLASS_NONE)
@@ -386,7 +386,7 @@ restore_checked:
     luck = &unit->luck;
 #if GS_EXPANDED
     // Reloaded has its own rule for targets of high Luck (its second table, below).
-    if (*luck >= LUCK_IMMUNITY && !GS_BOOK1_RELOADED)
+    if (*luck >= LUCK_IMMUNITY && !GS_RELOADED)
 #else
     if (*luck >= LUCK_IMMUNITY)
 #endif
@@ -414,7 +414,7 @@ restore_checked:
     // Luck and one for a target with 40 or more, against which most statuses never take: under
     // 151 a chance that is adjusted, from 151 a fixed one of that less 151 (251 always, 151
     // never). Read from its gmBattleGetEffectBaseSuccessRate (docs/reloaded/tbs-battle-rules.md).
-    if (GS_BOOK1_RELOADED && (Uint32)effectId < 96)
+    if (GS_RELOADED && (Uint32)effectId < 96)
     {
         score = ReloadedBook1EffectRates[(*luck >= 40 ? 96 : 0) + effectId];
         if (score >= 151)
@@ -422,7 +422,7 @@ restore_checked:
     }
     // And it adjusts by the caster's level and the target's Luck, with what the caster's
     // equipment adds (gmUnitCalculate), in place of the two element levels.
-    if (score > 0 && GS_BOOK1_RELOADED)
+    if (score > 0 && GS_RELOADED)
     {
         const UNIT *casterUnit = gmUnitGet(caster);
 
@@ -458,7 +458,7 @@ restore_checked:
     {
 #if GS_EXPANDED
         // Reloaded: the chance must be more than the roll, so one of 0 never takes.
-        if (GS_BOOK1_RELOADED)
+        if (GS_RELOADED)
         {
             if (score * successScale / 100 > (Sint32)gmBattleRandomPercent())
                 return 1;

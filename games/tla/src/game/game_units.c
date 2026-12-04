@@ -123,6 +123,10 @@ const ENEMY_DEFINITION *gmEnemyGetDefinition(Sint32 enemyId)
         return &Book1EnemyDefinitions[recordIndex];
     }
 #endif
+#if GS_EXPANDED
+    if (GS_BOOK2_RELOADED)
+        return &((const ENEMY_DEFINITION *)ReloadedBook2EnemyDefinitions)[recordIndex];
+#endif
     return &EnemyDefinitions[recordIndex];
 }
 
@@ -204,7 +208,7 @@ void gmUnitCalculate(Sint32 unitId)
     unit->equipBonus[0] = 0;
 #if GS_EXPANDED
     // Reloaded's own stat, summed below from its equipment (EQUIP_EFFECT_ADD_COUNTERSTRIKE_RATE).
-    if (GS_BOOK1_RELOADED)
+    if (GS_RELOADED)
         unit->unused[0] = 0;
 #endif
 
@@ -268,7 +272,7 @@ void gmUnitCalculate(Sint32 unitId)
                     // meaning of its own: percentage points added to the chance of the statuses
                     // its wearer brings (gmBattleRollEffectSuccess), kept in a spare byte.
                     case EQUIP_EFFECT_ADD_COUNTERSTRIKE_RATE:
-                        if (GS_BOOK1_RELOADED)
+                        if (GS_RELOADED)
                             unit->unused[0] += stats->amount;
                         break;
 #endif
@@ -308,12 +312,12 @@ void gmUnitCalculate(Sint32 unitId)
 #if GS_EXPANDED
             // Golden Sun Reloaded keeps a class's multipliers in twentieths, for finer steps (its
             // gmUnitCalculate divides the six by 20), and its class table is written to that.
-            Sint32 one = GS_BOOK1_RELOADED ? 2 * STAT_SCALE_ONE : STAT_SCALE_ONE;
+            Sint32 one = GS_RELOADED ? 2 * STAT_SCALE_ONE : STAT_SCALE_ONE;
 
             // The share of Psynergy and enemy damage the class takes, a percentage Reloaded keeps
             // in the last byte of its class row, left where the battle reads it
             // (btAbilityApplyToTarget).
-            if (GS_BOOK1_RELOADED)
+            if (GS_RELOADED)
                 unit->unused[1] = classDefinition->weakEffects[3];
 
             stats->hp      = stats->hp * classDefinition->hp / one;
@@ -406,7 +410,7 @@ void gmUnitCalculate(Sint32 unitId)
     stats->attack  = stats->attack * (unit->attackStage + 8) / 8;
 #if GS_EXPANDED
     // Reloaded: a Defense stage is three sixteenths where the game's is an eighth.
-    if (GS_BOOK1_RELOADED)
+    if (GS_RELOADED)
         stats->defense = stats->defense * (unit->defenseStage * 3 + 16) / 16;
     else
 #endif
@@ -418,7 +422,7 @@ void gmUnitCalculate(Sint32 unitId)
     for (index = 0; index < ELEMENT_COUNT; index++)
 #if GS_EXPANDED
         // Reloaded: a Resistance stage is 15.
-        if (GS_BOOK1_RELOADED)
+        if (GS_RELOADED)
             stats->element[index].resistance += unit->resistanceStage * 15;
         else
 #endif
@@ -463,7 +467,7 @@ void gmUnitCalculate(Sint32 unitId)
 #if GS_EXPANDED
         // Golden Sun Reloaded lets elemental power and resistance reach 255 (read from its
         // gmUnitCalculate, where the five 200s of this loop are 255).
-        if (GS_BOOK1_RELOADED)
+        if (GS_RELOADED)
         {
             CLAMP(stats->element[index].power, 0, 255);
             CLAMP(stats->element[index].resistance, 0, 255);

@@ -226,3 +226,640 @@ static const struct
     { MsgEquipEffectName + 25, 216 }, // Nullifies curse
     { MsgEquipEffectName + 27, 217 }, // Boosts encounters
 };
+// Book 2's: The Lost Age's message of each number is read as the message so many after
+// MsgReloadedBook2Text. In the order of the numbers, for a search by halves.
+static const Uint16 ReloadedBook2Messages[633][2] = {
+    { 152, 0 }, // Long Sword: Unleashes Aqua Strike
+    { 156, 1 }, // Long Sword: Unleashes Armageddon
+    { 157, 2 }, // Cursed Sword: Unleashes Demonfire
+    { 158, 3 }, // Long Sword: Unleashes Tidal Wave
+    { 182, 4 }, // Axe: Unleashes Explosion
+    { 183, 5 }, // Axe: Unleashes Fire Attack
+    { 184, 6 }, // Cursed Axe: Unleashes Poison Cloud
+    { 195, 7 }, // Mace: Replenishes 220 HP
+    { 196, 8 }, // Cursed Mace: Unleashes Deadly Poison
+    { 197, 9 }, // Mace: Unleashes Punishing Fire
+    { 202, 10 }, // Staff: Unleashes Milky Cloud
+    { 204, 11 }, // Ankh: Unleashes Psynergy Leech
+    { 205, 12 }, // Staff: Unleashes Psyphon Seal
+    { 206, 13 }, // Staff: Unleashes Frostbite
+    { 207, 14 }, // Ankh: Unleashes Life Leech
+    { 208, 15 }, // Cursed Staff: Unleashes Bad Omen
+    { 212, 16 }, // Cursed Staff: Unleashes Soul Doom
+    { 228, 17 }, // Armor: Resists Fire & Water
+    { 229, 18 }, // Armor: Boosts HP, Criticals & Ailments
+    { 230, 19 }, // Armor: Boosts Attack; replenishes HP
+    { 231, 20 }, // Armor: Boosts Attack & Critical Hits
+    { 238, 21 }, // Clothing
+    { 244, 22 }, // Clothing: Boosts Agility & Ailments
+    { 252, 23 }, // Robe: Use to drop an enemy's Attack
+    { 257, 24 }, // Robe: Boosts Earth & Water Power
+    { 258, 25 }, // Robe: Boosts Agility & Wind
+    { 259, 26 }, // Robe: Boosts Water, replenishes HP
+    { 275, 27 }, // Gloves: Boost Attack
+    { 276, 28 }, // Gloves: Boost Attack
+    { 277, 29 }, // Gloves: Boost Attack & Critical Hits
+    { 278, 30 }, // Gloves: Boost elemental Power
+    { 279, 31 }, // Gloves: Boost Attack & Critical Hits
+    { 280, 32 }, // Gloves: Boost Attack & Critical Hits
+    { 286, 33 }, // Bracelet: Boosts Earth & Water Power
+    { 287, 34 }, // Bracelet: Boosts Fire & Wind Power
+    { 297, 35 }, // Helm: Boosts Earth Power & Criticals
+    { 305, 36 }, // Hat: Boosts Luck
+    { 307, 37 }, // Hat: Boosts Criticals & PP
+    { 308, 38 }, // Cursed Hat: Boosts PP & Ailments
+    { 317, 39 }, // Circlet: Deludes enemies
+    { 328, 40 }, // Replenishes 350 HP
+    { 329, 41 }, // Replenishes 600 HP
+    { 332, 42 }, // Replenishes 200 PP
+    { 336, 43 }, // Replenishes 180 HP to all
+    { 343, 44 }, // Replenishes 20 PP
+    { 357, 45 }, // Bestows Mind Read when equipped
+    { 374, 46 }, // Ticket for use in a special game
+    { 379, 47 }, // Replenishes 100 HP
+    { 396, 48 }, // Shirt: Boosts HP
+    { 397, 49 }, // Shirt: Boosts PP
+    { 402, 50 }, // Boots: Boost Critical Hits
+    { 403, 51 }, // Boots: Boost Agility
+    { 404, 52 }, // Boots: Boost HP
+    { 405, 53 }, // Boots: Decrease Agility
+    { 408, 54 }, // Ring: Boosts PP
+    { 409, 55 }, // Ring: Boosts Critical Hits
+    { 410, 56 }, // Ring: Boosts Agility
+    { 411, 57 }, // Ring: Use to restore 100 HP
+    { 413, 58 }, // Ring: Cures Delusion, Stun, & Sleep
+    { 419, 59 }, // Light Blade: Unleashes Lethe Albion
+    { 422, 60 }, // Long Sword: Unleashes Ceres' Legend
+    { 439, 61 }, // Light Blade: Unleashes Heaven Vengeance
+    { 442, 62 }, // Staff: Unleashes Mother Earth
+    { 443, 63 }, // Axe: Unleashes Olympus Rage
+    { 444, 64 }, // Axe: Unleashes Sargasso
+    { 448, 65 }, // Axe: Unleashes Ocean's Roar
+    { 457, 66 }, // Mace: Unleashes Death Call
+    { 463, 67 }, // Staff: Unleashes Bursting Star
+    { 464, 68 }, // Staff: Unleashes Impious Flame
+    { 465, 69 }, // Ankh: Unleashes Nirvana
+    { 466, 70 }, // Ankh: Use to resist elements
+    { 468, 71 }, // Staff: Unleashes Final Judgement
+    { 469, 72 }, // Ankh: Use to restore 700 HP
+    { 470, 73 }, // Staff: Unleashes Pharaoh's Curse
+    { 474, 74 }, // Armor: Boosts elemental Power
+    { 475, 75 }, // Armor: Boosts HP & Criticals
+    { 476, 76 }, // Armor: Boosts HP & Luck; resists Earth
+    { 477, 77 }, // Cursed Armor: Boosts HP & Criticals
+    { 478, 78 }, // Armor: Boosts elemental Power
+    { 480, 79 }, // Armor: Deludes enemies
+    { 481, 80 }, // Armor: Replenishes HP
+    { 482, 81 }, // Armor: Boosts Critical Hits
+    { 484, 82 }, // Clothing: Use to restore 180 HP
+    { 485, 83 }, // Clothing: Boosts Critical Hits
+    { 486, 84 }, // Clothing
+    { 487, 85 }, // Clothing: Boosts Agility
+    { 488, 86 }, // Clothing: Use to lull enemies to sleep
+    { 489, 87 }, // Clothing: Boosts Luck
+    { 490, 88 }, // Clothing: Boosts Attack & Critical Hits
+    { 491, 89 }, // Clothing: Boosts Water & Fire Power
+    { 493, 90 }, // Robe: Boosts Fire, replenishes PP
+    { 494, 91 }, // Robe: Boosts Fire & Wind Power
+    { 495, 92 }, // Robe: Replenishes & boosts HP
+    { 496, 93 }, // Robe: Boosts Wind & Earth Power
+    { 497, 94 }, // Robe: Boosts Ailm. & Atk, rep. HP & PP
+    { 498, 95 }, // Cursed Robe: Boosts elemental Power
+    { 499, 96 }, // Shield: Resists Earth, replenishes PP
+    { 500, 97 }, // Shield: Resists Fire & Water
+    { 501, 98 }, // Shield: Resists Fire, replenishes HP
+    { 502, 99 }, // Cursed Shield: Boosts Atk, Ailm. & Crits
+    { 503, 100 }, // Shield: Boosts Jupiter, replenishes PP
+    { 505, 101 }, // Shield: Boosts Criticals
+    { 507, 102 }, // Gloves: Boost Agility & Wind Power
+    { 508, 103 }, // Gloves: Boost Earth Power & HP
+    { 509, 104 }, // Gloves: Boost Earth & Fire Power
+    { 510, 105 }, // Gloves: Boost Water & Fire Power
+    { 511, 106 }, // Gloves: Boost Attack & Critical Hits
+    { 512, 107 }, // Gloves: Replenish & boost PP
+    { 514, 108 }, // Bracelet: Boosts Water Power
+    { 515, 109 }, // Bracelet: Boosts Critical Hits
+    { 517, 110 }, // Bracelet: Boosts PP & Ailments
+    { 518, 111 }, // Bracelet: Boosts Wind & Earth Power
+    { 519, 112 }, // Bracelet: Boosts Water & Wind Power
+    { 520, 113 }, // Helm: Bestows Fire Breath
+    { 521, 114 }, // Helm: Boosts Critical Hits
+    { 522, 115 }, // Cursed Helm: Boosts Attack & Criticals
+    { 523, 116 }, // Helm: Boosts PP & Luck
+    { 525, 117 }, // Helm: Replenishes HP
+    { 526, 118 }, // Helm: Boosts PP
+    { 528, 119 }, // Hat: Boosts Luck, Resists Wind
+    { 529, 120 }, // Hat: Use to restore 70 HP
+    { 530, 121 }, // Hat: Boosts Attack
+    { 531, 122 }, // Hat: Use to release Water Breath
+    { 532, 123 }, // Hat: Use to release Fire Breath
+    { 533, 124 }, // Hat: Replenishes PP
+    { 534, 125 }, // Hat: Boosts Attack & Ailments
+    { 536, 126 }, // Circlet: Boosts Water Resistance
+    { 537, 127 }, // Circlet: Boosts PP & Ailments
+    { 538, 128 }, // Circlet: Boosts Luck, replenishes PP
+    { 539, 129 }, // Cursed Circlet: Boosts PP & Criticals
+    { 540, 130 }, // Circlet: Boosts Wind Power
+    { 541, 131 }, // Circlet: Boosts Luck
+    { 542, 132 }, // Circlet: Boosts PP & Ailments
+    { 544, 133 }, // Shirt: Boosts Luck
+    { 545, 134 }, // Shirt: Replenishes HP
+    { 546, 135 }, // Shirt: Replenishes PP
+    { 547, 136 }, // Shirt: Boosts Critical Hits
+    { 548, 137 }, // Boots
+    { 549, 138 }, // Boots: Boost Resist
+    { 550, 139 }, // Boots: Resist Earth
+    { 551, 140 }, // Greaves: Boost Earth Power
+    { 552, 141 }, // Greaves: Boost Water Power
+    { 553, 142 }, // Boots: Boost Critical Hits
+    { 554, 143 }, // Boots: Boost Luck
+    { 555, 144 }, // Ring: Restores 80 HP to all allies
+    { 556, 145 }, // Ring: Boosts Ailments
+    { 557, 146 }, // Ring: Boosts Defense & Resist
+    { 558, 147 }, // Ring: Replenishes & boosts PP
+    { 559, 148 }, // Ring: Boosts Attack & Critical Hits
+    { 560, 149 }, // Ring: Boosts HP
+    { 561, 150 }, // Ring: Boosts elemental Power
+    { 617, 151 }, // {article_class:6}Sol Blade
+    { 619, 152 }, // {article_class:5}Caladbolg
+    { 632, 153 }, // Kikuichimonji
+    { 642, 154 }, // {article_class:2}Gigant Axe
+    { 658, 155 }, // Alecto's Mace
+    { 666, 156 }, // {article_class:2}Psychic Rod
+    { 673, 157 }, // Ker's Weight
+    { 682, 158 }, // {article_class:2}Leather Armor
+    { 683, 159 }, // {article_class:2}Psynergy Armor
+    { 684, 160 }, // {article_class:2}Chain Mail
+    { 687, 161 }, // {article_class:2}Steel Armor
+    { 688, 162 }, // {article_class:2}Spirit Armor
+    { 692, 163 }, // {article_class:2}Spiked Armor
+    { 699, 164 }, // {article_class:4}Adept's Clothes
+    { 705, 165 }, // {article_class:2}Black Garb
+    { 713, 166 }, // {article_class:2}Cheongsam
+    { 720, 167 }, // {article_class:5}Princess' Robe
+    { 729, 168 }, // {article_class:2}Mirror Shield
+    { 735, 169 }, // {article_class:4}Leather Gloves
+    { 738, 170 }, // {article_class:4}War Gloves
+    { 739, 171 }, // {article_class:4}Mystery Gloves
+    { 740, 172 }, // {article_class:4}Battle Gloves
+    { 741, 173 }, // {article_class:4}Aura Gloves
+    { 759, 174 }, // {article_class:5}Ceres' Helm
+    { 765, 175 }, // {article_class:2}Chain Hood
+    { 767, 176 }, // {article_class:2}Black Hood
+    { 768, 177 }, // {article_class:2}Ninja Headband
+    { 769, 178 }, // {article_class:6}Devil's Crown
+    { 771, 179 }, // {article_class:6}Lure Hat
+    { 804, 180 }, // {article_class:4}Mountain Water
+    { 818, 181 }, // {article_class:6}Mind Ribbon
+    { 849, 182 }, // {article_class:6}Black Orb
+    { 858, 183 }, // {article_class:2}Silk Bustier
+    { 871, 184 }, // {article_class:2}Wind Ring
+    { 875, 185 }, // {article_class:3}Angel's Ring
+    { 881, 186 }, // {article_class:5}Laevateinn
+    { 890, 187 }, // {article_class:5}Murakumo
+    { 895, 188 }, // {article_class:2}Sidereal Edge
+    { 900, 189 }, // {article_class:5}Tisiphone Edge
+    { 903, 190 }, // {article_class:5}Gaia's Staff
+    { 904, 191 }, // {article_class:6}Herculean Axe
+    { 909, 192 }, // {article_class:2}Deepsea Axe
+    { 917, 193 }, // {article_class:6}Rising Mace
+    { 924, 194 }, // {article_class:6}Asteria's Staff
+    { 925, 195 }, // {article_class:2}Cultist's Rod
+    { 927, 196 }, // {article_class:2}Matoi
+    { 935, 197 }, // {article_class:6}Planet Armor
+    { 936, 198 }, // {article_class:2}Dragon Mail
+    { 941, 199 }, // {article_class:5}Arcadia Mail
+    { 943, 200 }, // {article_class:6}Valkyrie Mail
+    { 950, 201 }, // {article_class:2}Festival Happi
+    { 959, 202 }, // {article_class:6}Dark Robe
+    { 963, 203 }, // {article_class:6}Terror Shield
+    { 964, 204 }, // {article_class:6}Cosmos Shield
+    { 980, 205 }, // Selene's Armlet
+    { 983, 206 }, // {article_class:6}Fear Helm
+    { 984, 207 }, // {article_class:6}Millenium Helm
+    { 1000, 208 }, // {article_class:6}Demon Circlet
+    { 1003, 209 }, // {article_class:2}Berserk Circlet
+    { 1012, 210 }, // Knight Greaves
+    { 1013, 211 }, // {article_class:5}Silver Greaves
+    { 1018, 212 }, // {article_class:6}Luna Ring
+    { 1019, 213 }, // {article_class:6}Iridial Ring
+    { 1020, 214 }, // {article_class:6}Sol Ring
+    { 1044, 215 }, // {article_class:6}Orichalcum
+    { 1052, 216 }, // {article_class:5}Necronomicon
+    { 1142, 217 }, // Crab
+    { 1143, 218 }, // Pebble Crab
+    { 1151, 219 }, // Orochi
+    { 1152, 220 }, // Orochi
+    { 1153, 221 }, // Orochi
+    { 1154, 222 }, // Orochi
+    { 1155, 223 }, // Orochi
+    { 1156, 224 }, // Orochi 6
+    { 1157, 225 }, // Orochi 7
+    { 1179, 226 }, // Brutal Wolf
+    { 1185, 227 }, // Artic Goblin
+    { 1253, 228 }, // Nue
+    { 1262, 229 }, // Mini Death
+    { 1269, 230 }, // Balrog
+    { 1270, 231 }, // Balrog
+    { 1271, 232 }, // Balrog
+    { 1301, 233 }, // Lich Ghost
+    { 1335, 234 }, // Grizzly
+    { 1336, 235 }, // Brown Bear
+    { 1337, 236 }, // Savage Bear
+    { 1354, 237 }, // Spear Grub
+    { 1377, 238 }, // Cerberus
+    { 1378, 239 }, // Fenrir
+    { 1379, 240 }, // Hell Hound
+    { 1385, 241 }, // Hell Chimera
+    { 1465, 242 }, // Heal
+    { 1466, 243 }, // Heal Well
+    { 1467, 244 }, // Potent Heal
+    { 1468, 245 }, // Blessing
+    { 1469, 246 }, // Waterspout
+    { 1470, 247 }, // Remedy
+    { 1489, 248 }, // Wave
+    { 1490, 249 }, // Tidal Wave
+    { 1491, 250 }, // Tidal Surge
+    { 1504, 251 }, // Starburst
+    { 1528, 252 }, // Punishment
+    { 1529, 253 }, // Retribution
+    { 1530, 254 }, // Scourge
+    { 1531, 255 }, // Boon
+    { 1532, 256 }, // Nature Boon
+    { 1533, 257 }, // Vital Boon
+    { 1561, 258 }, // Poison
+    { 1562, 259 }, // Toxic
+    { 1577, 260 }, // Psy Drain
+    { 1578, 261 }, // Raise
+    { 1579, 262 }, // Astral Veil
+    { 1605, 263 }, // Veil
+    { 1606, 264 }, // Screen
+    { 1617, 265 }, // Bravery
+    { 1618, 266 }, // Courage
+    { 1655, 267 }, // Tyrfing
+    { 1656, 268 }, // Meltdown
+    { 1659, 269 }, // Deadly Poison
+    { 1663, 270 }, // Aqua Strike
+    { 1665, 271 }, // Frostbite
+    { 1668, 272 }, // Psynergy Leech
+    { 1669, 273 }, // Fire Attack
+    { 1672, 274 }, // Explosion
+    { 1678, 275 }, // Milky Cloud
+    { 1686, 276 }, // Rolling Fire
+    { 1687, 277 }, // Anathema
+    { 1688, 278 }, // Swiftness
+    { 1713, 279 }, // {article_class:4}Mountain Water
+    { 1716, 280 }, // {article_class:2}Unicorn Ring
+    { 1718, 281 }, // {article_class:2}Fairy Ring
+    { 1719, 282 }, // {article_class:2}Spirit Ring
+    { 1860, 283 }, // Cutting Edge
+    { 1861, 284 }, // Ice Breath
+    { 1862, 285 }, // Drain Soul
+    { 1863, 286 }, // Typhoon Blow
+    { 1864, 287 }, // Hell Blades
+    { 1865, 288 }, // Water Breath
+    { 1866, 289 }, // Fire Breath
+    { 1880, 290 }, // Thunder Breath
+    { 1881, 291 }, // Thunder Breath
+    { 1894, 292 }, // Thunder Breath
+    { 1895, 293 }, // Ghostly Rumble
+    { 1896, 294 }, // Ghostly Rumble
+    { 1897, 295 }, // Ghostly Rumble
+    { 1920, 296 }, // Forcible Blow
+    { 1936, 297 }, // Mud Spatter
+    { 1965, 298 }, // Ribbit Stomp
+    { 1966, 299 }, // Poison Tail
+    { 1968, 300 }, // Punishing Fire
+    { 1975, 301 }, // Death Call
+    { 1976, 302 }, // Heaven Vengeance
+    { 1978, 303 }, // Armageddon
+    { 1979, 304 }, // Tidal Wave
+    { 1980, 305 }, // Soul Doom
+    { 1981, 306 }, // Pharaoh's Curse
+    { 1987, 307 }, // Ocean's Roar
+    { 2009, 308 }, // Impious Flame
+    { 2010, 309 }, // Bursting Star
+    { 2024, 310 }, // Olympus Rage
+    { 2025, 311 }, // Final Judgement
+    { 2026, 312 }, // Ceres' Legend
+    { 2030, 313 }, // Sabre Rain
+    { 2067, 314 }, // Ghost Army
+    { 2083, 315 }, // Fear Puppet
+    { 2085, 316 }, // Sand Breath
+    { 2086, 317 }, // Final Nemesis
+    { 2089, 318 }, // Black Blizzard
+    { 2098, 319 }, // Aqua Breath
+    { 2104, 320 }, // Giga Impact
+    { 2105, 321 }, // Harden
+    { 2106, 322 }, // Axe Throw
+    { 2138, 323 }, // Triplestep
+    { 2148, 324 }, // Deathstab
+    { 2164, 325 }, // Fulminous Edge
+    { 2165, 326 }, // Dark Contact
+    { 2166, 327 }, // Mind Crush
+    { 2178, 328 }, // Pure Ply
+    { 2199, 329 }, // Restore 75 HP to the whole party.
+    { 2200, 330 }, // Restore 160 HP to the whole party.
+    { 2201, 331 }, // Restore 320 HP to the whole party.
+    { 2202, 332 }, // Maximize ally's Attack.
+    { 2203, 333 }, // Strike with a water tornado.
+    { 2204, 334 }, // Heal all ailments.
+    { 2223, 335 }, // Attack with the power of the sea.
+    { 2224, 336 }, // Attack with the power of the sea.
+    { 2225, 337 }, // Attack with the power of the sea.
+    { 2262, 338 }, // Attack with bolts from the heavens.
+    { 2263, 339 }, // Attack with bolts from the heavens.
+    { 2264, 340 }, // Attack with bolts from the heavens.
+    { 2265, 341 }, // Restore 80 HP.
+    { 2266, 342 }, // Restore 180 HP.
+    { 2267, 343 }, // Restore 600 HP.
+    { 2268, 344 }, // Restore 60 HP to the whole party.
+    { 2269, 345 }, // Restore 130 HP to the whole party.
+    { 2270, 346 }, // Restore 260 HP to the whole party.
+    { 2273, 347 }, // Restore 500 HP.
+    { 2275, 348 }, // Restore 220 HP with faith's power.
+    { 2276, 349 }, // Restore 700 HP with faith's power.
+    { 2278, 350 }, // Restore 170 HP to the whole party.
+    { 2279, 351 }, // Restore 340 HP to the whole party.
+    { 2285, 352 }, // Drop enemy's Attack.
+    { 2286, 353 }, // Drop enemy party's Attack.
+    { 2291, 354 }, // Boost ally's Resistance.
+    { 2292, 355 }, // Boost party's Resistance.
+    { 2295, 356 }, // Poison multiple foes.
+    { 2300, 357 }, // Paralyze a foe.
+    { 2311, 358 }, // Drain enemy's PP into yourself.
+    { 2312, 359 }, // Revive a downed ally.
+    { 2339, 360 }, // Boost ally's Resistance.
+    { 2340, 361 }, // Boost party's Resistance.
+    { 2351, 362 }, // Boost ally's Attack.
+    { 2352, 363 }, // Boost party's Attack.
+    { 2389, 364 }, // Strike with a legendary sword.
+    { 2390, 365 }, // Attack with pillars of flames.
+    { 2420, 366 }, // Fling a ball of fire at the enemy.
+    { 2484, 367 }, // Damage foes and drop their Agility.
+    { 2491, 368 }, // Damage and slow foes with mud.
+    { 2497, 369 }, // A foe attacks itself or other enemies.
+    { 2509, 370 }, // Strike to reduce a foe's Resistance.
+    { 2512, 371 }, // Strike to reduce a foe's Defense.
+    { 2513, 372 }, // Boost party Resistance.
+    { 2515, 373 }, // Strike and reduce a foe's Attack.
+    { 2531, 374 }, // Stun foes with a strong blow.
+    { 2533, 375 }, // Counter the enemies' attacks.
+    { 2764, 376 }, // Attack with raining blades.
+    { 2776, 377 }, // Reduce a foe's Attack.
+    { 2790, 378 }, // Conjure pixies to restore 120 HP.
+    { 2796, 379 }, // Conjure faeries to restore 180 HP.
+    { 2804, 380 }, // Conjure pixies to restore 260 HP.
+    { 2805, 381 }, // Conjure a succubus to restore 500 HP.
+    { 2806, 382 }, // Restore 200 HP to all allies.
+    { 2807, 383 }, // Restore 120 PP with cleansing flame.
+    { 2817, 384 }, // Strike with a dreadful spirit.
+    { 2912, 385 }, // Restore 700 HP with faith's power.
+    { 2920, 386 }, // Sovereign
+    { 2921, 387 }, // Guard
+    { 2922, 388 }, // Soldier
+    { 2923, 389 }, // Warrior
+    { 2924, 390 }, // Baron
+    { 2925, 391 }, // Phalanx
+    { 2926, 392 }, // Bolt User
+    { 2927, 393 }, // Magician
+    { 2928, 394 }, // Illusionist
+    { 2929, 395 }, // Archmage
+    { 2930, 396 }, // Sorcerer
+    { 2931, 397 }, // Water User
+    { 2932, 398 }, // Officiant
+    { 2933, 399 }, // Cleric
+    { 2934, 400 }, // Saint
+    { 2935, 401 }, // Angel
+    { 2936, 402 }, // ?
+    { 2937, 403 }, // Rogue
+    { 2938, 404 }, // Knave
+    { 2939, 405 }, // Outlaw
+    { 2940, 406 }, // Veteran
+    { 2941, 407 }, // Conqueror
+    { 2942, 408 }, // Flame User
+    { 2943, 409 }, // Witch
+    { 2944, 410 }, // Hex
+    { 2945, 411 }, // Fire Master
+    { 2946, 412 }, // Incendiary
+    { 2947, 413 }, // Wind User
+    { 2948, 414 }, // Sybil
+    { 2949, 415 }, // Mystic
+    { 2950, 416 }, // Priestess
+    { 2951, 417 }, // Prophet
+    { 2952, 418 }, // Mariner
+    { 2953, 419 }, // Privateer
+    { 2954, 420 }, // Captain
+    { 2955, 421 }, // Commander
+    { 2956, 422 }, // Admiral
+    { 2957, 423 }, // ?
+    { 2958, 424 }, // Swordsman
+    { 2959, 425 }, // Defender
+    { 2960, 426 }, // Valiant
+    { 2961, 427 }, // Fearless
+    { 2962, 428 }, // Paragon
+    { 2963, 429 }, // Protector
+    { 2964, 430 }, // Armed
+    { 2965, 431 }, // Fair
+    { 2966, 432 }, // Virtuous
+    { 2967, 433 }, // Righteous
+    { 2970, 434 }, // White Knight
+    { 2971, 435 }, // Templar
+    { 2972, 436 }, // Paladin
+    { 2974, 437 }, // Apprentice
+    { 2975, 438 }, // Practicant
+    { 2976, 439 }, // Psionicist
+    { 2977, 440 }, // Spellblade
+    { 2978, 441 }, // Psy Knight
+    { 2979, 442 }, // Psy Champion
+    { 2980, 443 }, // Page
+    { 2981, 444 }, // Pupil
+    { 2982, 445 }, // Fated
+    { 2983, 446 }, // Mystic Knight
+    { 2984, 447 }, // Star Knight
+    { 2985, 448 }, // Sun Champion
+    { 2986, 449 }, // Shinobi
+    { 2987, 450 }, // Ninja
+    { 2988, 451 }, // Jonin
+    { 2989, 452 }, // ?
+    { 2990, 453 }, // Herbalist
+    { 2991, 454 }, // Naturalist
+    { 2992, 455 }, // Therapist
+    { 2993, 456 }, // Healer
+    { 2994, 457 }, // Thaumaturge
+    { 2995, 458 }, // Druid
+    { 2996, 459 }, // Seer
+    { 2997, 460 }, // Haruspex
+    { 2998, 461 }, // Diviner
+    { 2999, 462 }, // Clairvoyant
+    { 3000, 463 }, // Augur
+    { 3001, 464 }, // Oracle
+    { 3002, 465 }, // Elementalist
+    { 3003, 466 }, // Planar Mage
+    { 3004, 467 }, // Worldwaker
+    { 3005, 468 }, // ?
+    { 3006, 469 }, // Monk
+    { 3007, 470 }, // Yamabushi
+    { 3008, 471 }, // Ascetic
+    { 3009, 472 }, // Shugenja
+    { 3010, 473 }, // Enlightened
+    { 3011, 474 }, // Guru
+    { 3012, 475 }, // Disciple
+    { 3013, 476 }, // Acolyte
+    { 3014, 477 }, // Cultist
+    { 3015, 478 }, // Zealot
+    { 3016, 479 }, // Fanatic
+    { 3017, 480 }, // Inquisitor
+    { 3018, 481 }, // Wild Mage
+    { 3019, 482 }, // Channeler
+    { 3020, 483 }, // Fury
+    { 3022, 484 }, // Brute
+    { 3023, 485 }, // Ruffian
+    { 3024, 486 }, // Savage
+    { 3025, 487 }, // Berserker
+    { 3026, 488 }, // Black Knight
+    { 3027, 489 }, // Chaos Lord
+    { 3028, 490 }, // Samurai
+    { 3029, 491 }, // Shogun
+    { 3030, 492 }, // Leader
+    { 3031, 493 }, // Warlord
+    { 3033, 494 }, // Student
+    { 3034, 495 }, // Researcher
+    { 3035, 496 }, // Scholar
+    { 3036, 497 }, // Savant
+    { 3037, 498 }, // Wise
+    { 3038, 499 }, // Arcanist
+    { 3039, 500 }, // White Mage
+    { 3040, 501 }, // Pure Mage
+    { 3041, 502 }, // Divine Mage
+    { 3042, 503 }, // Fateweaver
+    { 3044, 504 }, // Monk
+    { 3045, 505 }, // Yamabushi
+    { 3046, 506 }, // Ascetic
+    { 3047, 507 }, // Shugenja
+    { 3048, 508 }, // Enlightened
+    { 3050, 509 }, // Duelist
+    { 3051, 510 }, // Vanguard
+    { 3052, 511 }, // Valkyrie
+    { 3054, 512 }, // Disciple
+    { 3055, 513 }, // Acolyte
+    { 3056, 514 }, // Cultist
+    { 3057, 515 }, // Zealot
+    { 3058, 516 }, // Fanatic
+    { 3059, 517 }, // Inquisitor
+    { 3060, 518 }, // Infidel
+    { 3061, 519 }, // Apostate
+    { 3062, 520 }, // Heretic
+    { 3064, 521 }, // Novice
+    { 3065, 522 }, // Miko
+    { 3066, 523 }, // High Miko
+    { 3067, 524 }, // Master Miko
+    { 3068, 525 }, // Mystic Miko
+    { 3069, 526 }, // Radiant Miko
+    { 3070, 527 }, // Red Mage
+    { 3071, 528 }, // Incantatrix
+    { 3072, 529 }, // Warden
+    { 3073, 530 }, // Guardian
+    { 3075, 531 }, // Swordsman
+    { 3076, 532 }, // Defender
+    { 3077, 533 }, // Valiant
+    { 3078, 534 }, // Fearless
+    { 3079, 535 }, // Paragon
+    { 3080, 536 }, // Protector
+    { 3081, 537 }, // Counselor
+    { 3082, 538 }, // Strategist
+    { 3083, 539 }, // General
+    { 3085, 540 }, // Armed
+    { 3086, 541 }, // Fair
+    { 3087, 542 }, // Virtuous
+    { 3088, 543 }, // Righteous
+    { 3089, 544 }, // Luminier
+    { 3090, 545 }, // Radiant
+    { 3091, 546 }, // Renegade
+    { 3092, 547 }, // Avenger
+    { 3093, 548 }, // Destroyer
+    { 3095, 549 }, // Seafarer
+    { 3096, 550 }, // Explorer
+    { 3097, 551 }, // Globetrotter
+    { 3098, 552 }, // Waverider
+    { 3099, 553 }, // Windrider
+    { 3100, 554 }, // Sea Lord
+    { 3101, 555 }, // Saint Knight
+    { 3102, 556 }, // Holy Knight
+    { 3103, 557 }, // Herald
+    { 3104, 558 }, // Archon
+    { 3105, 559 }, // ?
+    { 3106, 560 }, // Pierrot
+    { 3107, 561 }, // Jester
+    { 3108, 562 }, // Jester
+    { 3109, 563 }, // Jester
+    { 3110, 564 }, // Juggler
+    { 3111, 565 }, // Juggler
+    { 3112, 566 }, // Acrobat
+    { 3114, 567 }, // Trainer
+    { 3115, 568 }, // Wild Tamer
+    { 3116, 569 }, // Wild Tamer
+    { 3117, 570 }, // Wild Tamer
+    { 3118, 571 }, // Beast Tamer
+    { 3119, 572 }, // Beast Tamer
+    { 3120, 573 }, // Dragontamer
+    { 3122, 574 }, // Dark Mage
+    { 3123, 575 }, // Necrolyte
+    { 3124, 576 }, // Necrolyte
+    { 3125, 577 }, // Necrolyte
+    { 3126, 578 }, // Death Mage
+    { 3127, 579 }, // Death Mage
+    { 3128, 580 }, // Necromancer
+    { 3129, 581 }, // ?
+    { 3135, 582 }, // ?
+    { 3136, 583 }, // ?
+    { 3137, 584 }, // ?
+    { 3138, 585 }, // ?
+    { 3145, 586 }, // ?
+    { 3146, 587 }, // ?
+    { 3147, 588 }, // ?
+    { 3148, 589 }, // ?
+    { 3155, 590 }, // ?
+    { 3156, 591 }, // ?
+    { 3157, 592 }, // ?
+    { 3158, 593 }, // ?
+    { 4226, 594 }, // Criticals
+    { 4227, 595 }, // Ailments
+    { 4228, 596 }, // Nullifies curse
+    { 4881, 597 }, // Here's the item you wanted. Now, about the payment...{page_b
+    { 4906, 598 }, // Hm... {argument_item_name:2}... Does {argument_signed_number
+    { 4910, 599 }, // Hm... {argument_item_name:2}... How does {argument_signed_nu
+    { 4968, 600 }, // Hama{end_wait}
+    { 5680, 601 }, // Don't you remember that orb Saturos was carrying?{end_wait}
+    { 8848, 602 }, // No one ships to Apojii so I wonder if wares are scarce.{page
+    { 9104, 603 }, // Finishing blow? All I did was stab it with Murakumo.{end_wai
+    { 9105, 604 }, // That's right. Piercing it with Murakumo was hardly a finishi
+    { 9146, 605 }, // Where its tail fell, Murakumo lay hidden. That's the legend,
+    { 9151, 606 }, // The legend says that Murakumo is a powerful weapon for fight
+    { 9803, 607 }, // No, we paid for everything we brought back with us.{end_wait
+    { 11148, 608 }, // Hama!{end_wait}
+    { 11150, 609 }, // Hama! You...know {actor_name:1}? And his companions, too?{en
+    { 11152, 610 }, // I'm Hama, descendant of the Anemos.
+    { 11181, 611 }, // But Hama's waiting for us. Let's go to our ship!{end_wait}
+    { 11192, 612 }, // Hama returned to Contigo after all these years... Right when
+    { 11203, 613 }, // Hama wouldn't let us get any closer, so we're waiting here t
+    { 11207, 614 }, // Hama is the new leader of Contigo. She bears the powers of t
+    { 11210, 615 }, // Hama says that our own hopes and dreams might prevent the bo
+    { 11213, 616 }, // If everyone will just obey Hama's request, the ship will sur
+    { 11239, 617 }, // Hama was telling us that the world is a dangerous place. I w
+    { 11248, 618 }, // I guess the lighthouse was lit because {actor_name:3} and Ha
+    { 11251, 619 }, // Hama will stay with us, but {actor_name:3} is leaving again.
+    { 11252, 620 }, // I wonder how {actor_name:3} feels now that he knows what hap
+    { 11257, 621 }, // Hama says that if {actor_name:3} fails, it will continue to 
+    { 11270, 622 }, // Hama...{end_wait}
+    { 11280, 623 }, // What? Hama, what do you mean? What's happening?{end_wait}
+    { 11313, 624 }, // If what Hama's saying is true, we'd better get moving again,
+    { 11363, 625 }, // Hama told us that we wouldn't be able to fly very high until
+    { 11851, 626 }, // Hama...{pause_20_skippable} Sister...{end_wait}
+    { 11852, 627 }, // Master Hama! Did you receive a message, too?{end_wait}
+    { 11855, 628 }, // Master Hama... My parents...{end_wait}
+    { 11857, 629 }, // What do you mean, Master Hama?{end_wait}
+    { 11920, 630 }, // But there can be no doubt. The fire Psynergy released by the
+    { 11950, 631 }, // When {actor_name:5} left the town, he wasn't much of a fight
+    { 12051, 632 }, // Our conversation with Hama after we ignited the beacon...{en
+};

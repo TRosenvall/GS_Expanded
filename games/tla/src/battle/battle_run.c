@@ -310,6 +310,18 @@ Sint32 btRun(Sint32 formationId)
         if (GS_BOOK1_RELOADED && turn <= 2)
             gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask &=
                 ~0xffffu | (turn == 1 ? 0x00ffu : 0x0fffu);
+        // Its Lost Age half does it in seven steps over the 29 summons, the strongest (Iris)
+        // from the seventh turn (the masks its routine keeps; docs/reloaded/tla-code.md,
+        // section 5).
+        if (GS_BOOK2_RELOADED && turn <= 6)
+        {
+            static const Uint32 ReloadedSummonTurnMasks[6] = {
+                0x000300ff, 0x000f0fff, 0x001fffff, 0x007fffff, 0x07ffffff, 0x0fffffff,
+            };
+
+            gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask &=
+                ReloadedSummonTurnMasks[turn - 1] | ~0x1fffffffu;
+        }
 #endif
         if ((Uint16)gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask != 0)
             battle->partyStatus = PARTY_STATUS_SUMMONS;
