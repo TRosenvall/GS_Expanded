@@ -537,6 +537,22 @@ static void scLaliveroIodemGivesBlackOrb(void)
     sySoundPlay(SE_DOOR_OPEN);
     fdScriptWait(20);
     fdActorSetPos(ACTOR_IODEM, 72, 312);
+#if GS_EXPANDED
+    // Iodem waits off the map (-64, -64) and, with ACTOR_FALLS alone, rests at the ground height
+    // found for him there when he was made, which is read from outside the map's grid and is
+    // whatever lies there. In a playthrough it has been 32 pixels up: he came out of the door
+    // standing on the roof and stayed so for the whole scene (playtests 55, 72 and 124). He is
+    // given the height of the ground the leader stands on, the street before the door.
+    {
+        ACTOR *iodem  = fdActorGet(ACTOR_IODEM);
+        ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
+
+        iodem->layer        = leader->layer;
+        iodem->groundHeight = leader->groundHeight;
+        iodem->y.fixed      = leader->groundHeight;
+        iodem->velocityY    = 0;
+    }
+#endif
 #if IODEM_DOOR_WALK_RESET
     fdActorGet(ACTOR_IODEM)->targetZ = ACTOR_NO_TARGET;
     fdActorSetPos(ACTOR_IODEM, 72, 312);

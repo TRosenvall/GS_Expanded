@@ -6,6 +6,11 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 126 (2026-12-03)
+
+- Fixed (not yet confirmed in a playthrough): Iodem could come out of Faran's house in Lalivero
+  standing at roof height and stay there through his farewell.
+
 ## Playtest 125 (2026-12-03)
 
 - Changed, Book 2 Prologue Skip: Book 2 shows its intro ("Camelot presents") and then starts as
