@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 136 (2026-12-04)
+
+- Added to the Reloaded pack: its icons in both books, and the stretches of the World Map where
+  it changed which enemies appear. The pack now has all of Golden Sun Reloaded and The Lost Age
+  Reloaded but small touches; it has not yet been checked against the hacks themselves.
+
 ## Playtest 135 (2026-12-04)
 
 - Added to the unfinished Reloaded pack, for Book 2: 500 starting coins and Piers knowing Frost;

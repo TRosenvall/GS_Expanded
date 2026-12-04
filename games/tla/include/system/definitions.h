@@ -1976,6 +1976,13 @@ extern const Uint32 ReloadedBook2ItemRareItemCounters[];
 extern const Uint32 ReloadedBook2BattleUnitWeaponKinds[];
 extern const Uint32 ReloadedBook2AbilityBattleEffects[];
 extern const Uint32 ReloadedBook2BattleSprites[];
+extern const unsigned short ReloadedBook2WorldCells[][3];
+// Its icons (reloaded_icons.inc; mnReloadedIcon, window_icons.c).
+extern const unsigned char  ReloadedIconData[];
+extern const unsigned short ReloadedBook1ItemIcons[];
+extern const unsigned short ReloadedBook1PsynergyIcons[];
+extern const unsigned short ReloadedBook2ItemIcons[];
+extern const unsigned short ReloadedBook2PsynergyIcons[];
 // A table a Book 2 file reads: Reloaded's with its pack on, else the game's own.
 #define GS_TABLE2(type, reloaded, own) (GS_BOOK2_RELOADED ? (type)(reloaded) : (own))
 #else

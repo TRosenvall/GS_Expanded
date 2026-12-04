@@ -211,13 +211,25 @@ cue tables in memory as they hand them over); and eight more tables copied whole
 rare-item counters, weapon kinds, battle sprites, and the battle animations, which both books read
 with the pack on since they number the abilities alike).
 
-Not done for Book 2: 85 World Map cells whose encounter region the hack changed (`tla-world.txt`);
-34 icons, with the moved and longer Psynergy icon table; two sprite details (the Blue Crab's
-scale, one Merman animation); cosmetic changes to battle effects and menu layout. Three faults of
-the hack's own are not copied: its turn counter in the sound work area (the turn is btRun's own
-here), a new game's message speed, and effect 75's jump into the middle of a handler (plain Attack
-down is used). Two packs, this and the one planned from Fallen Star and Risen Star, are to name
-each other in `conflicts`.
+Added in playtest 136: the icons of both books (`reloaded_icons.inc`; `mnReloadedIcon` in
+`window_icons.c`: Book 1's item and ability tables name the pack's pictures by numbers from 0x200,
+since the two games number their icons differently, and Book 2's pictures stand for the game's
+icons of the same numbers, nine of them new) and the World Map cells whose encounter region
+changed (`fdWorldMapGetBattleEnvironment`: 85 in Book 2, nine in Book 1).
+
+Left out, all small: Book 1's eight reworded lines of dialogue and two rare-item entries; the
+landing and beach flags of eleven of Book 2's changed cells where anything but the battle
+environment reads them; the Blue Crab's scale and one Merman animation; the hack's cosmetic
+changes to battle effects and menu layout. Three faults of the hack's own are not copied: its
+turn counter in the sound work area (the turn is btRun's own here), a new game's message speed,
+and effect 75's jump into the middle of a handler (plain Attack down is used). Two packs, this and
+the one planned from Fallen Star and Risen Star, are to name each other in `conflicts`.
+
+**Nothing has been compared with the hack running.** Every rule was written from its machine
+code. What to look at first in a comparison: a character's stats at the same level and class; a
+Psynergy's damage against the same enemy; whether a status takes on an ordinary enemy and on a
+boss; a summon's damage and which summons a battle's first turns offer; revival; an enemy's stats
+and drops; shop stock; class names as Djinn are set.
 
 The Debug file now asks its packs before it makes its party, so a pack shapes the party.
 

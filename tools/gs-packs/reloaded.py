@@ -103,7 +103,62 @@ def build_symbols():
             for m in re.finditer(r"^([0-9a-f]+) \w (\w+)$", out, re.M)}
 
 
-def overlaid(build, symbols, own, own_count, where, turn, clean, hack):
+# An icon's picture is 256 pixels packed with a code of its own (the build's tools/ags-graphics);
+# this unpacks one, to tell two pictures apart and to know where a packed one ends.
+ICON_CODES = ["0", "100", "1010", "1011", "1100", "1101", "1110", "111100", "111101", "111110",
+              "11111100", "11111101", "11111110", "1111111100", "1111111101", "1111111110",
+              "1111111111"]
+ICON_CODE = {code: i for i, code in enumerate(ICON_CODES)}
+
+
+def icon(rom, at):
+    """The pixels of the icon packed at `at` and how many bytes it takes, or (None, 0)."""
+    if not 0 <= at < len(rom) - 600:
+        return None, 0
+    recent = list(range(16))
+    pixels = []
+    bit = 0
+    while True:
+        code = ""
+        while code not in ICON_CODE:
+            code += str(rom[at + bit // 8] >> (bit % 8) & 1)
+            bit += 1
+            if len(code) > 10:
+                return None, 0
+        which = ICON_CODE[code]
+        if which == 16:
+            return (tuple(pixels), (bit + 7) // 8) if len(pixels) == 256 else (None, 0)
+        value = recent.pop(which)
+        recent.insert(0, value)
+        pixels.append(value)
+        if len(pixels) > 256:
+            return None, 0
+
+
+def icon_of(rom, table, number, count):
+    """The pixels and packed bytes of icon `number` of the pointer table at `table`."""
+    if number >= count:
+        return None, b""
+    at = struct.unpack_from("<I", rom, table + 4 * number)[0] - 0x08000000
+    pixels, size = icon(rom, at)
+    return pixels, rom[at:at + size]
+
+
+class Icons:
+    """The packed pictures the pack adds, each kept once."""
+
+    def __init__(self):
+        self.data = bytearray()
+        self.place = {}
+
+    def add(self, pixels, packed):
+        if pixels not in self.place:
+            self.place[pixels] = len(self.data)
+            self.data += packed
+        return self.place[pixels]
+
+
+def overlaid(build, symbols, own, own_count, where, turn, clean, hack, skip=()):
     """The build's table `own` with every byte Reloaded changed, in the build's layout, set to
     Reloaded's. Returns the table and how many rows changed."""
     size = len(turn(bytes(where[2])))
@@ -116,7 +171,7 @@ def overlaid(build, symbols, own, own_count, where, turn, clean, hack):
             continue
         changed += 1
         for k in range(size):
-            if was[k] != now[k]:
+            if was[k] != now[k] and k not in skip:
                 table[i * size + k] = now[k]
     return bytes(table), changed
 
@@ -157,6 +212,7 @@ BOOK2_TABLES = [
 ]
 
 
+BOOK2_ICONS = None   # set by book2()
 BOOK2_WHOLE = ["SceneItems", "ForgeRecipes", "SceneEncounterRules", "WorldMapEncounterRules",
                "ItemRareItemCounters", "BattleUnitWeaponKinds", "AbilityBattleEffects",
                "BattleSprites"]
@@ -213,7 +269,33 @@ def book2(hack):
         out.append("    " + ", ".join("%d" % b for b in percents[i:i + 24]) + ",")
     out.append("};")
     print("ReloadedBook2MaxHpPercents: %d abilities with a share" % sum(b != 0 for b in percents))
+    # The World Map cells whose top byte (encounter region, with the landing and beach flags)
+    # the hack changed, from the list made when the hack was read (the map's blocks are packed,
+    # and were unpacked then): docs/reloaded/tla-world.txt.
+    cells = re.findall(r"grid x (\d+), y (\d+);[^:]*: 0x([0-9a-f]{2})[0-9a-f]{6} -> 0x([0-9a-f]{2})",
+                       (ROOT / "docs/reloaded/tla-world.txt").read_text())
+    out.append("// The World Map cells Reloaded changed: the cell across and down (32 pixels each),")
+    out.append("// then the top byte as the game has it and as Reloaded has it.")
+    out.append("const Uint16 ReloadedBook2WorldCells[%d][3] = {" % (len(cells) + 1))
+    for x, y, was, now in cells:
+        out.append("    { %s, %s, 0x%s%s }," % (x, y, was, now))
+    out.append("    { 0xffff, 0xffff, 0 },")
+    out.append("};")
+    print("ReloadedBook2WorldCells: %d cells" % len(cells))
     (ROOT / "games/tla/src/book1/reloaded2_tables.inc").write_text("\n".join(out) + "\n")
+    # The icons whose pictures differ, by their numbers: the item icons' pointers are where they
+    # were, the Psynergy icons' the hack moved to 0xfff800 and made 269 of the 260.
+    global BOOK2_ICONS
+    BOOK2_ICONS = {"item": [], "ability": []}
+    for kind, was_at, was_count, now_at, now_count in (
+            ("item", symbols["ItemIcons"], 371, symbols["ItemIcons"], 371),
+            ("ability", symbols["PsynergyIcons"], 260, 0xfff800, 269)):
+        for number in range(now_count):
+            before, _ = icon_of(clean, was_at, number, was_count)
+            after, packed = icon_of(hack, now_at, number, now_count)
+            if after is not None and after != before:
+                BOOK2_ICONS[kind].append((number, after, packed))
+        print("Book 2: %d %s icons differ" % (len(BOOK2_ICONS[kind]), kind))
 
 
 def emit(out, name, data, note):
@@ -270,12 +352,43 @@ def main():
         now = [turn(row) for row in records(hack, where)]
         emit(out, name, b"".join(now), "%d of %d rows differ from The Broken Seal's."
              % (sum(a != b for a, b in zip(was, now)), len(now)))
+    # The icons. The two games number their icons differently, so an item or ability whose
+    # picture Reloaded changed is given a number past the build's own (0x200 and on), which the
+    # menus read from the pack's pictures (mnReloadedIcon, window_icons.c); every other keeps the
+    # icon the build has for it.
+    icons = Icons()
+    book1_icons = {}
+    for kind, where, table_at, count, at in (("item", ITEMS, 0x029ee4, 255, 6),
+                                             ("ability", ABILITIES, 0x02de88, 160, 4)):
+        numbers = []   # the offsets of this kind's pictures, in the order of their numbers
+        chosen = {}
+        for i, (was, now) in enumerate(zip(records(clean, where), records(hack, where))):
+            old = was[at] | (was[at + 1] << 8 if kind == "item" else 0)
+            new = now[at] | (now[at + 1] << 8 if kind == "item" else 0)
+            before, _ = icon_of(clean, table_at, old, count)
+            after, packed = icon_of(hack, table_at, new, count)
+            if after is None or after == before:
+                continue
+            place = icons.add(after, packed)
+            if place not in numbers:
+                numbers.append(place)
+            chosen[i] = 0x200 + numbers.index(place)
+        book1_icons[kind] = (numbers, chosen)
+        print("Book 1: %d %ss shown with %d of Reloaded's pictures" % (len(chosen), kind, len(numbers)))
     table, changed = overlaid(build, symbols, "ItemDefinitionTable", 516, ITEMS, same_row,
-                              clean, hack)
+                              clean, hack, skip=(6, 7))
+    table = bytearray(table)
+    for i, number in book1_icons["item"][1].items():
+        struct.pack_into("<H", table, i * 44 + 6, number)
+    table = bytes(table)
     emit(out, "ReloadedBook1ItemWords", table,
          "The Lost Age's 516 items with Reloaded's changes to %d of The Broken Seal's 324." % changed)
     table, changed = overlaid(build, symbols, "AbilityDefinitions", 734, ABILITIES, ability_row,
-                              clean, hack)
+                              clean, hack, skip=(4, 5))
+    table = bytearray(table)
+    for i, number in book1_icons["ability"][1].items():
+        struct.pack_into("<H", table, i * 12 + 4, number)
+    table = bytes(table)
     emit(out, "ReloadedBook1AbilityWords", table,
          "The Lost Age's 734 abilities with Reloaded's changes to %d of The Broken Seal's 519."
          % changed)
@@ -304,6 +417,34 @@ def main():
         out.append("    " + ", ".join("%3d" % b for b in rates[i:i + 16]) + ",")
     out.append("};")
     (ROOT / "games/tla/src/book1/reloaded_tables.inc").write_text("\n".join(out) + "\n")
+
+    # The pictures, both books' together (reloaded_icons.inc).
+    book2_icons = BOOK2_ICONS
+    lines = ["// Generated by tools/gs-packs/reloaded.py: do not edit. Reloaded is Caledor's work,",
+             "// included with their permission. The icons it drew or redrew, packed as the game",
+             "// packs an icon, and where each is: Book 1's by a number from 0x200 that the pack's",
+             "// item and ability tables name; Book 2's by the icon's own number."]
+    if book2_icons is not None:
+        offsets = {}
+        for kind, changed in book2_icons.items():
+            offsets[kind] = [(number, icons.add(pixels, packed)) for number, pixels, packed in changed]
+    lines.append("const Uint8 ReloadedIconData[%d] = {" % len(icons.data))
+    for i in range(0, len(icons.data), 20):
+        lines.append("    " + ", ".join("%d" % b for b in icons.data[i:i + 20]) + ",")
+    lines.append("};")
+    for kind, name in (("item", "Item"), ("ability", "Psynergy")):
+        numbers = book1_icons[kind][0]
+        lines.append("// How many, then where each of Book 1's is in ReloadedIconData.")
+        lines.append("const Uint16 ReloadedBook1%sIcons[%d] = { %s };"
+                     % (name, len(numbers) + 1, ", ".join(str(v) for v in [len(numbers)] + numbers)))
+    for kind, name in (("item", "Item"), ("ability", "Psynergy")):
+        pairs = offsets[kind] if book2_icons is not None else []
+        lines.append("// How many, then for each of Book 2's its icon number and where it is.")
+        lines.append("const Uint16 ReloadedBook2%sIcons[%d] = { %s };"
+                     % (name, 2 * len(pairs) + 1,
+                        ", ".join(str(v) for v in [len(pairs)] + [x for pair in pairs for x in pair])))
+    (ROOT / "games/tla/src/book1/reloaded_icons.inc").write_text("\n".join(lines) + "\n")
+    print("icons: %d bytes of pictures" % len(icons.data))
 
 
 if __name__ == "__main__":

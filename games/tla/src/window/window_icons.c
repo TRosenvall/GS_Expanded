@@ -37,6 +37,45 @@ Sint32 mnIconCountItemIcons(void)
     return ItemIconsEnd - ItemIcons;
 }
 
+#if GS_EXPANDED
+// The Reloaded pack's picture for an item icon or (psynergy != 0) a Psynergy icon, or NULL when it
+// has none of its own. In a Book 1 file the pack's item and ability tables name its pictures by
+// numbers from 0x200, past every icon of the game's; in a Book 2 file a picture stands for the
+// game's icon of the same number, and nine Psynergy icons are numbers the game has none for
+// (tools/gs-packs/reloaded.py).
+static const Uint8 *mnReloadedIcon(Sint32 psynergy, Sint32 number)
+{
+    const Uint16 *list;
+    Sint32        i;
+
+    if (!GS_RELOADED)
+        return NULL;
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        list = psynergy ? ReloadedBook1PsynergyIcons : ReloadedBook1ItemIcons;
+        if (number >= 0x200 && number - 0x200 < list[0])
+            return ReloadedIconData + list[1 + number - 0x200];
+        return NULL;
+    }
+    list = psynergy ? ReloadedBook2PsynergyIcons : ReloadedBook2ItemIcons;
+    for (i = 0; i < list[0]; i++)
+    {
+        if (list[1 + 2 * i] == number)
+            return ReloadedIconData + list[2 + 2 * i];
+    }
+    return NULL;
+}
+// Takes the pack's picture for the icon just chosen, when it has one.
+#define RELOADED_ICON(state, psynergy, number)                                                     \
+    {                                                                                              \
+        const Uint8 *reloadedIcon = mnReloadedIcon(psynergy, number);                              \
+        if (reloadedIcon != NULL)                                                                  \
+            (state)->encoded = (void *)reloadedIcon;                                               \
+    }
+#else
+#define RELOADED_ICON(state, psynergy, number)
+#endif
+
 // Returns how many Psynergy icons the icon table holds; mnIconBuildAbilityIconTiles draws icon 0
 // for a number past them.
 Sint32 mnIconCountPsynergyIcons(void)
@@ -100,6 +139,7 @@ void mnIconBuildItemIconTiles(
     }
 
     state->encoded = ItemIcons[glyph];
+    RELOADED_ICON(state, 0, glyph);
     state->width   = 2;
     state->height  = 2;
     mnIconDecode(state, overlay);
@@ -136,6 +176,7 @@ Sint32 mnItemIconCompose(Uint32 code, Uint32 layers)
         overlay = TRUE;
     }
     state->encoded = ItemIcons[item->icon];
+    RELOADED_ICON(state, 0, item->icon);
     state->width   = 2;
     state->height  = 2;
     mnIconDecode(state, overlay);
@@ -226,7 +267,10 @@ void mnIconDrawItem(Sint32 code)
     ITEM_DEFINITION *item  = gmItemGetDefinitionStub(INVENTORY_ITEM_ID_MASK & code);
 
     if (code != 0)
+    {
         state->encoded = ItemIcons[item->icon];
+        RELOADED_ICON(state, 0, item->icon);
+    }
     else
         state->encoded = ItemIcons[0];
     state->width  = 2;
@@ -249,9 +293,14 @@ void mnIconBuildAbilityIconTiles(
 {
     ICON_TRANSFER *state;
     Sint32         overlay;
+#if GS_EXPANDED
+    // The number as asked, which the pack may have a picture for past the game's last.
+    Sint32         asked = glyph;
+#endif
 
     state   = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     overlay = 0;
+
 
     if (glyph >= mnIconCountPsynergyIcons())
         glyph = 0;
@@ -266,6 +315,9 @@ void mnIconBuildAbilityIconTiles(
     }
 
     state->encoded = PsynergyIcons[glyph];
+#if GS_EXPANDED
+    RELOADED_ICON(state, 1, asked);
+#endif
     state->width   = 2;
     state->height  = 2;
     mnIconDecode(state, overlay);

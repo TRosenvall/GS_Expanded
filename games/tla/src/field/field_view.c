@@ -53,6 +53,39 @@ Uint8 fdWorldMapGetBattleEnvironment(WORLD_POS *pos, Sint32 *encounterRegion)
         rows = TERRAIN_ROWS_BEACH;
 
     region           = ((WORLD_MAP_METATILE *)block)->region;
+#if GS_EXPANDED
+    // Reloaded changed which enemies some stretches of the World Map hold by the region of their
+    // cells: 85 in Book 2 (a list by the cell, with the byte the game has there, so a cell that
+    // is not the one meant is left alone) and nine in Book 1, in row 27 of The Broken Seal's own
+    // map, from region 3 to 2 (docs/reloaded/tla-data.md and tbs-data.md).
+    if (GS_RELOADED)
+    {
+        Sint32 cellX = x / toFIXED(32);
+        Sint32 cellY = y / toFIXED(32);
+
+        if (MainRoutineStateWork.book != BOOK_1)
+        {
+            const Uint16 (*cell)[3];
+
+            for (cell = ReloadedBook2WorldCells; (*cell)[0] != 0xffff; cell++)
+            {
+                if ((*cell)[0] == cellX && (*cell)[1] == cellY
+                    && ((Uint8 *)block)[3] == (*cell)[2] >> 8)
+                {
+                    Uint8 top = (*cell)[2];
+
+                    rows   = (top & WORLD_MAP_BLOCK_BEACH) ? TERRAIN_ROWS_BEACH : TERRAIN_ROWS_PLAIN;
+                    region = top & 0x3f;
+                    break;
+                }
+            }
+        }
+        else if (cellY == 27 && region == 3 && !(MainRoutineStateWork.packs[0] & GS_PACK_WORLD)
+                 && (cellX == 213 || (cellX >= 215 && cellX <= 219)
+                     || (cellX >= 221 && cellX <= 223)))
+            region = 2;
+    }
+#endif
     *encounterRegion = region;
     if (region >= SNOWFIELD_REGION_FIRST)
         rows = TERRAIN_ROWS_SNOWFIELD;
