@@ -1438,6 +1438,12 @@ typedef struct MAIN_ROUTINE_STATE
 #    define GS_PACK_WORLD                (1 << 3)
 #    define GS_PACK_QUALITY_OF_LIFE      (1 << 4)
 #    define GS_PACK_RELOADED             (1 << 5)
+#    define GS_PACK_STAR                 (1 << 6)
+// The Fallen Star and Risen Star pack is on in this file (VanishMantle's two hacks, Fallen Star
+// for Book 1 and Risen Star for Book 2).
+#    define GS_STAR       (MainRoutineStateWork.packs[0] & GS_PACK_STAR)
+#    define GS_BOOK1_STAR (MainRoutineStateWork.book == BOOK_1 && GS_STAR)
+#    define GS_BOOK2_STAR (MainRoutineStateWork.book != BOOK_1 && GS_STAR)
 // The Reloaded pack is on in this file: its rules apply. Most are the same in both books
 // (docs/reloaded/tla-code.md); what differs is tested by the book.
 #    define GS_RELOADED       (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)

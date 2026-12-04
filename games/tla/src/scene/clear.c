@@ -676,12 +676,13 @@ top:
         {
             // The first five packs' notes are numbered on from MsgGsPackNotes; a later pack's
             // message is named for it and stands at the end of the text.
-            extern Uint8 MsgGsPackNotesReloaded[];
+            extern Uint8 MsgGsPackNotesReloaded[], MsgGsPackNotesStar[];
             Sint32       pack = result - BOOK_MENU_CREDITS_PACKS;
 
-            mnFieldMessageShow(
-                pack == 5 ? (Sint32)MsgGsPackNotesReloaded : (Sint32)MsgGsPackNotes + pack,
-                FIELD_MESSAGE_ZOOM);
+            mnFieldMessageShow(pack == 5   ? (Sint32)MsgGsPackNotesReloaded
+                               : pack == 6 ? (Sint32)MsgGsPackNotesStar
+                                           : (Sint32)MsgGsPackNotes + pack,
+                               FIELD_MESSAGE_ZOOM);
             goto extras;
         }
         goto top;

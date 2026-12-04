@@ -1260,6 +1260,7 @@ static const Uint8 PackBook2SkipName[] = "Book 2 Prologue Skip";
 static const Uint8 PackWorldName[]     = "Book 2 Map in Book 1";
 static const Uint8 PackQolName[]       = "Quality of Life";
 static const Uint8 PackReloadedName[]  = "Reloaded";
+static const Uint8 PackStarName[]      = "Fallen & Risen Star";
 
 // A pack's place in this table is its bit in a file (GS_PACK_PLAYTEST and the rest,
 // system/definitions.h).
@@ -1283,7 +1284,12 @@ static const GS_PACK GsPacks[] = {
     // Golden Sun Reloaded, Caledor's rebalance of both games, included with their permission
     // (GS_PACK_RELOADED; tools/gs-packs/reloaded.py). It changes what a file is from its first
     // battle, so it is chosen as the file starts and neither added nor removed afterwards.
-    { PackReloadedName, 0, 0, 0 },
+    { PackReloadedName, 0, GS_PACK_STAR, 0 },
+    // Golden Sun: Fallen Star and Risen Star, VanishMantle's two hacks, included with their
+    // permission, as one pack: Fallen Star in Book 1 and Risen Star in Book 2 (GS_PACK_STAR).
+    // Like Reloaded it is chosen as the file starts and stays; the two rework the same tables,
+    // so a file has one or the other.
+    { PackStarName, 0, GS_PACK_RELOADED, 0 },
     { NULL, 0, 0, 0 } // the end
 };
 

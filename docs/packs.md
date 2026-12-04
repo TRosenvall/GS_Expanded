@@ -19,7 +19,8 @@ pack. The field is part of the saved state, so the packs travel with the save fi
 | 2 | `GS_PACK_BOOK2_PROLOGUE_SKIP` | Book 2 Prologue Skip |
 | 3 | `GS_PACK_WORLD` | Book 2 Map in Book 1 |
 | 4 | `GS_PACK_QUALITY_OF_LIFE` | Quality of Life |
-| 5 | `GS_PACK_RELOADED` | Reloaded (unfinished; see below) |
+| 5 | `GS_PACK_RELOADED` | Reloaded (see below) |
+| 6 | `GS_PACK_STAR` | Fallen & Risen Star (a row and its credit only, so far) |
 
 Code tests a pack with `MainRoutineStateWork.packs[0] & GS_PACK_...`. A pack with bit 8 or above
 is in `packs[1]`; no pack is there yet, and every test written so far reads `packs[0]` only.
@@ -55,7 +56,7 @@ effect too. Before a file starts there is no such limit.
 | both | on or off | on or off | Playtest, Book 2 Map in Book 1, Quality of Life |
 | `GS_PACK_ADDABLE` only | on or off | can be turned on, never off | none yet |
 | `GS_PACK_REMOVABLE` only | on or off | can be turned off, never on | none yet |
-| neither (`0`) | on or off | fixed as it was chosen | the two Prologue Skips, Reloaded |
+| neither (`0`) | on or off | fixed as it was chosen | the two Prologue Skips, Reloaded, Fallen & Risen Star |
 
 A pack that must be chosen at the start and then stay for the whole file, such as a rebalance, is
 an ordinary row with `flags` of `0`. Two packs that must not be combined each name the other in
