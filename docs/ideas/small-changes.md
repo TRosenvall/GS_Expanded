@@ -678,3 +678,21 @@ rest has to be said or drawn as well. Turning a picture into tiles is work for a
 can be checked exactly; judging a layout by eye from a picture is the weaker part. A first trial
 on one small place would show what the user's pictures need to carry.
 
+The user, the same day, with a picture of Vale drawn out larger (91 by 138 cells, in Vale's own
+tiles and colours), as written: "Here's an example of a map of vale expanded out. There are a
+couple flaws in the map that make some parts inaccessible." And: "Free roam will need to require
+the book 2 map I book 1 pack and be mutually exclusive with the reloaded and star packs".
+
+Decided, then: Free Roam is a pack that needs Book 2 Map in Book 1 (`GS_PACK_WORLD`) and cannot be
+on with Golden Sun: Reloaded or Fallen & Risen Star. In the pack table that is `needs` of the
+World pack's bit and `conflicts` of the other two (docs/packs.md); it would be the eighth pack,
+the last bit of the first byte.
+
+Claude's, not decided: whether it can be added or removed once a file has started. The World pack
+can be turned off on a started file, and turning it off turns off whatever needs it, so if Free
+Roam is to be fixed for a file the World pack is in effect fixed with it (the menu refuses a
+change that would take a fixed pack off). Measured from the picture: 99.7 percent of its pixels
+are exact GBA colours and 98.2 percent Vale's own palette, on the 8-pixel grid from 7 pixels
+down; a map is at most 128 cells a side (`MAPGRID_SIZE`), so 138 rows are ten too many for one
+scene, and a scene's upper layers share that grid.
+
