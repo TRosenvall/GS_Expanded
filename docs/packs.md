@@ -203,13 +203,21 @@ The held-back summons are cut from the party's summon mask, which is also the on
 summons learned from tablets; `btSummonUpdateAvailability` keeps those in
 `MainRoutineStateWork.unused` (a spare saved word, the one the hack uses) and puts them back.
 
-Not done for Book 2: a new game's 500 coins and Piers's starting Psynergy; Poseidon and Dullahan;
-Chill and Mud changing places; 22 chests' contents, one forge recipe, three encounter rules, 85
-World Map cells; rare-item counters, weapon kinds, seven battle sprites, 91 battle animations;
-34 icons; cosmetic changes. Three faults of the hack's own are not copied: its turn counter in
-the sound work area (the turn is btRun's own here), a new game's message speed, and effect 75's
-jump into the middle of a handler (plain Attack down is used). Two packs, this and the one
-planned from Fallen Star and Risen Star, are to name each other in `conflicts`.
+Added in playtest 135: a Book 2 file's 500 coins and Piers's Frost in place of Douse
+(`gmReloadedBook2Begin`, called once the packs are known); Poseidon's three rows and Dullahan's
+(`btAIChooseAction`); Chill and Mud changing places (the two scenes alter their own placement and
+cue tables in memory as they hand them over); and eight more tables copied whole and read through
+`GS_TABLE2` (chest and spot contents, the forge, the scene and World Map encounter rules, the
+rare-item counters, weapon kinds, battle sprites, and the battle animations, which both books read
+with the pack on since they number the abilities alike).
+
+Not done for Book 2: 85 World Map cells whose encounter region the hack changed (`tla-world.txt`);
+34 icons, with the moved and longer Psynergy icon table; two sprite details (the Blue Crab's
+scale, one Merman animation); cosmetic changes to battle effects and menu layout. Three faults of
+the hack's own are not copied: its turn counter in the sound work area (the turn is btRun's own
+here), a new game's message speed, and effect 75's jump into the middle of a handler (plain Attack
+down is used). Two packs, this and the one planned from Fallen Star and Risen Star, are to name
+each other in `conflicts`.
 
 The Debug file now asks its packs before it makes its party, so a pack shapes the party.
 

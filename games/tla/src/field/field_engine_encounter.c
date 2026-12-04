@@ -55,7 +55,8 @@ void fdEncounterSelectMapZones(Sint32 useRules)
     Uint8                      *groundZones = state->encounterZones;
     Uint32                      first       = 0;
     Uint32                      second      = 0;
-    const SCENE_ENCOUNTER_RULE *rule        = SceneEncounterRules;
+    const SCENE_ENCOUNTER_RULE *rule        =
+        GS_TABLE2(const SCENE_ENCOUNTER_RULE *, ReloadedBook2SceneEncounterRules, SceneEncounterRules);
     Uint32                      i;
 
 #if GS_EXPANDED
@@ -137,7 +138,8 @@ book1ZonesSelected:
 // it to apply.
 Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
 {
-    const WORLD_MAP_ENCOUNTER_RULE *rule = WorldMapEncounterRules;
+    const WORLD_MAP_ENCOUNTER_RULE *rule = GS_TABLE2(
+        const WORLD_MAP_ENCOUNTER_RULE *, ReloadedBook2WorldMapEncounterRules, WorldMapEncounterRules);
     Sint32                          environment;
     Uint32                          region;
     Sint32                          zone;

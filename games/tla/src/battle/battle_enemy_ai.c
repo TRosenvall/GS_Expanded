@@ -89,6 +89,12 @@ Sint32 btAIChooseAction(BATTLE_ACTION_RECORD *request, Sint32 retry)
         selectionMemory = &AI_BATTLE->aiStates[request->turnAction];
         if (request->turnAction == 1)
             enemy = gmEnemyGetDefinitionStub(ENEMY_POSEIDON_SECOND_ACTION);
+#if GS_EXPANDED
+        // Reloaded: each of Poseidon's actions of a turn chooses from a row of its own, the third
+        // too (ENEMY_POSEIDON_3, which the game never reads).
+        if (GS_BOOK2_RELOADED)
+            enemy = gmEnemyGetDefinitionStub(ENEMY_POSEIDON + request->turnAction);
+#endif
     }
     else if (unit->enemyId == ENEMY_DOOM_DRAGON_A)
     {
@@ -134,6 +140,18 @@ Sint32 btAIChooseAction(BATTLE_ACTION_RECORD *request, Sint32 retry)
             enemy                      = gmEnemyGetDefinitionStub(ENEMY_DOOM_DRAGON_I);
         }
     }
+#if GS_EXPANDED
+    // Reloaded: Dullahan no longer goes through three forms by chance; like the other bosses of
+    // several actions, each action of a turn has its own row and its own memory.
+    else if (unit->enemyId == ENEMY_DULLAHAN && GS_BOOK2_RELOADED)
+    {
+        selectionMemory = &AI_BATTLE->aiStates[request->turnAction];
+        if (request->turnAction == 2)
+            enemy = gmEnemyGetDefinitionStub(ENEMY_DULLAHAN_C);
+        else if (request->turnAction == 1)
+            enemy = gmEnemyGetDefinitionStub(ENEMY_DULLAHAN_B);
+    }
+#endif
     else if (unit->enemyId == ENEMY_DULLAHAN)
     {
         if (selectionMemory->initialized == 0)
@@ -373,6 +391,10 @@ next_candidate:
     if (needsChoice != 0)
         goto select_again;
 done:
+#if GS_EXPANDED
+    if (GS_BOOK2_RELOADED)
+        return 0;
+#endif
     if (unit->enemyId == ENEMY_DULLAHAN && retry == 1 && selectionMemory->selection == 0)
         selectionMemory->form = (selectionMemory->form + 1) % 3;
     return 0;

@@ -81,6 +81,16 @@ typedef enum ACTION_CHANCE
     CHANCE_VENGEANCE_TWICE = 128  // of those, two more
 } ACTION_CHANCE;
 
+// The battle animation of each ability. With the Reloaded pack on it is The Lost Age Reloaded's
+// table in both books (they number the abilities alike), which gives animations to the abilities
+// the hack named in either.
+#if GS_EXPANDED
+#define GS_BATTLE_EFFECTS                                                                          \
+    (GS_RELOADED ? (const Uint32 *)ReloadedBook2AbilityBattleEffects : AbilityBattleEffects)
+#else
+#define GS_BATTLE_EFFECTS AbilityBattleEffects
+#endif
+
 // gmBattleRollEffectSuccess's successScale at full strength, in percent.
 #define EFFECT_CHANCE_FULL 100
 
@@ -781,9 +791,9 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         // its staging.
         if (abilityId >= 0 && abilityId <= ABILITY_PSY_BOOST)
         {
-            plan->battleEffect = AbilityBattleEffects[abilityId];
+            plan->battleEffect = GS_BATTLE_EFFECTS[abilityId];
             if (plan->targetMultiplier[0] > 1)
-                plan->battleEffect = AbilityBattleEffects[abilityId]
+                plan->battleEffect = GS_BATTLE_EFFECTS[abilityId]
                                    + (plan->targetMultiplier[0] << EFFECT_VARIANT_SHIFT)
                                    - (1 << EFFECT_VARIANT_SHIFT);
         }

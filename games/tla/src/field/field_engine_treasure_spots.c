@@ -116,7 +116,8 @@ static Sint16 *fdBook1SceneItemGetRows(void)
 Sint16 *fdSceneItemGetRows(void)
 {
     Sint32  scene = MainRoutineStateWork.next;
-    Sint16 *p     = SceneItems;
+    // Reloaded's contents for 22 of Book 2's chests and spots, with its pack on.
+    Sint16 *p     = GS_TABLE2(Sint16 *, ReloadedBook2SceneItems, SceneItems);
     Sint16 *found = NULL;
     Sint32  header;
     Sint32  flag;

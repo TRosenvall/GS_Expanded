@@ -529,7 +529,7 @@ Sint32 gmItemAdjustRareItemStock(Sint32 itemId, Sint32 delta)
 
     itemId  &= INVENTORY_ITEM_ID_MASK;
     // The table holds a rare item's counter number plus one, and 0 for an ordinary item.
-    counter  = ItemRareItemCounters[itemId];
+    counter  = GS_TABLE2(const Uint16 *, ReloadedBook2ItemRareItemCounters, ItemRareItemCounters)[itemId];
     result   = 0;
 
     if (counter)

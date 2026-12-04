@@ -674,6 +674,29 @@ static __inline__ void gmWaitDMA(DMA_REGISTERS volatile *channel)
     }
 }
 
+#if GS_EXPANDED
+// What Reloaded changes as a Book 2 file begins, once the file's packs are known (the defaults
+// below are set before they are): 500 coins where the game gives 200, and Piers knowing Frost
+// where he knows Douse. Read from its gmMainRoutineStateInitDefaults (docs/reloaded/tla-code.md,
+// section 9). Called for a new game, the hand-off from Book 1 and a Debug file.
+void gmReloadedBook2Begin(void)
+{
+    UNIT  *piers;
+    Sint32 index;
+
+    if (!GS_BOOK2_RELOADED)
+        return;
+    if (MainRoutineStateWork.coins == 200)
+        MainRoutineStateWork.coins = 500;
+    piers = gmUnitGet(PIERS);
+    for (index = 0; index < PSYNERGY_SLOTS - 1; index++)
+    {
+        if ((piers->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK) == ABILITY_DOUSE)
+            piers->psynergy[index].encodedAction = ABILITY_FROST;
+    }
+}
+#endif
+
 // The words a new game clears from SceneLocalState up to SoundFlags: the scene's state, the actor
 // snapshot, the rare item stock, the scene state and the inventory snapshot.
 #define SCENE_STATE_WORDS            1992

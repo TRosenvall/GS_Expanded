@@ -1,11 +1,15 @@
 // Each enemy's battle sprite, palette, size, attack effect, hop, impact, defeat sound and effect
 // height getters. Part of battle.c.
 
+// The enemies' battle sprites: Reloaded's for Book 2 with its pack on (seven rows differ).
+#define GS_BATTLE_SPRITES                                                                          \
+    GS_TABLE2(const BATTLE_SPR_DEFINITION *, ReloadedBook2BattleSprites, BattleSprites)
+
 // Returns the enemy's defeat-sound kind, 0 to 4, or -1 for none; a fallen enemy's sound is
 // SE_ENEMY_CRY plus it. Reads any index unchecked.
 Uint32 btSpriteGetDefeatSound(Sint32 index)
 {
-    Uint32 kind = BattleSprites[index].defeatSound;
+    Uint32 kind = GS_BATTLE_SPRITES[index].defeatSound;
 
     if ((Sint32)kind > 4)
         kind = -1U;
@@ -19,8 +23,8 @@ Uint32 btSpriteGetDefeatSound(Sint32 index)
 Sint32 btSpriteGetSprite(Sint32 index)
 {
     if ((Uint32)index > ENEMY_CLASS_LAST)
-        return BattleSprites[0].animation;
-    return BattleSprites[index].animation;
+        return GS_BATTLE_SPRITES[0].animation;
+    return GS_BATTLE_SPRITES[index].animation;
 }
 
 // Returns the enemy's sprite palette. For an id out of range it returns row 0's sprite, not a
@@ -28,8 +32,8 @@ Sint32 btSpriteGetSprite(Sint32 index)
 Sint32 btSpriteGetPalette(Sint32 index)
 {
     if ((Uint32)index > ENEMY_CLASS_LAST)
-        return BattleSprites[0].animation;
-    return BattleSprites[index].palette;
+        return GS_BATTLE_SPRITES[0].animation;
+    return GS_BATTLE_SPRITES[index].palette;
 }
 
 // Returns 1 for a small enemy, which takes one enemy sprite slot instead of two and stands closer
@@ -42,7 +46,7 @@ Sint32 btSpriteIsSmall(Sint32 index)
     if ((Uint32)index > ENEMY_CLASS_LAST)
         return 0;
     result = FALSE;
-    flags  = BattleSprites[index].isSmall;
+    flags  = GS_BATTLE_SPRITES[index].isSmall;
     if (flags)
         result = TRUE;
     return result;
@@ -55,7 +59,7 @@ Uint32 btSpriteGetAttackEffect(Uint32 index)
 
     if (index > ENEMY_CLASS_LAST)
         return 1;
-    value = BattleSprites[index].attackEffect;
+    value = GS_BATTLE_SPRITES[index].attackEffect;
     return value ? value : 1;
 }
 
@@ -66,7 +70,7 @@ Uint32 btSpriteGetAttackHop(Uint32 index)
 
     if (index > ENEMY_CLASS_LAST)
         return 0;
-    value = BattleSprites[index].attackHop;
+    value = GS_BATTLE_SPRITES[index].attackHop;
     return value ? value : 0;
 }
 
@@ -75,7 +79,7 @@ Sint32 btSpriteHasHeavyImpact(Sint32 index)
 {
     if ((Uint32)index > ENEMY_CLASS_LAST)
         return 0;
-    return BattleSprites[index].heavyImpact;
+    return GS_BATTLE_SPRITES[index].heavyImpact;
 }
 
 // Returns the height a battle effect is drawn at over an enemy, in pixels, or 0 for its size's
@@ -84,5 +88,5 @@ Uint32 btSpriteGetEffectHeight(Uint32 index)
 {
     if (index > ENEMY_CLASS_LAST)
         return 0;
-    return BattleSprites[index].effectHeight;
+    return GS_BATTLE_SPRITES[index].effectHeight;
 }

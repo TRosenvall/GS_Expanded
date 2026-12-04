@@ -27,6 +27,9 @@
 #include "shop/shop.h"
 #if GS_EXPANDED
 #include "book1/scene_ids.h"
+#if GS_EXPANDED
+void gmReloadedBook2Begin(void); // game_units.c
+#endif
 #endif
 
 // The two secret button codes, each ended by 0, and for each whether it is unlocked, how many of
@@ -476,6 +479,7 @@ Sint32 scInit(void)
             gmMainRoutineStateInitDefaults();
             MainRoutineStateWork.packs[0] = packs0;
             MainRoutineStateWork.packs[1] = packs1;
+            gmReloadedBook2Begin();
         }
         MainRoutineStateWork.playTime = playTime;
         BupSlot                       = slot;
@@ -622,6 +626,7 @@ top:
         }
         else
         {
+            gmReloadedBook2Begin();
             scDebugMakeBook2Party();
             fdScriptSetDestination(SCENE_DAILA, 1);
         }
@@ -708,6 +713,7 @@ top:
             MainRoutineStateWork.packs[0] = packs;
             MainRoutineStateWork.packs[1] = packs >> 8;
             result                        = MainRoutineStateWork.book;
+            gmReloadedBook2Begin();
         }
         if (result == BOOK_1)
         {

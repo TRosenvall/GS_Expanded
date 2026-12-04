@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 135 (2026-12-04)
+
+- Added to the unfinished Reloaded pack, for Book 2: 500 starting coins and Piers knowing Frost;
+  Poseidon's and Dullahan's changed turns; the Djinn Chill and Mud changing places; its contents
+  for 22 chests and spots, its forge recipe, encounter rules, rare items, weapon kinds and enemy
+  sprites; and battle animations for the abilities it named, in both books.
+
 ## Playtest 134 (2026-12-04)
 
 - Added to the unfinished Reloaded pack, for Book 2: The Lost Age Reloaded's classes, growth,

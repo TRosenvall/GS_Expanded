@@ -157,6 +157,11 @@ BOOK2_TABLES = [
 ]
 
 
+BOOK2_WHOLE = ["SceneItems", "ForgeRecipes", "SceneEncounterRules", "WorldMapEncounterRules",
+               "ItemRareItemCounters", "BattleUnitWeaponKinds", "AbilityBattleEffects",
+               "BattleSprites"]
+
+
 def book2(hack):
     """The Lost Age half: writes reloaded2_tables.inc from the hack's ROM."""
     clean = (ROOT / "out/tla-en/tla-en.gba").read_bytes()
@@ -182,6 +187,21 @@ def book2(hack):
                       for i in range(count))
         emit(out, "ReloadedBook2" + name, bytes(data),
              "%d of %d rows differ from The Lost Age's." % (changed, count))
+    # Smaller tables, each copied whole from its name to the next name in the ROM (less any
+    # padding at the end, which the hack sometimes used for other things).
+    order = sorted(set(symbols.values()))
+    for name in BOOK2_WHOLE:
+        at = symbols[name]
+        limit = end = order[order.index(at) + 1]
+        while end > at and clean[end - 1] == 0 and hack[end - 1] == clean[end - 1]:
+            end -= 1
+        # A table may itself end in zeros (the rare-item counters do), so 128 of them are kept.
+        end = min(limit, end + 128)
+        end += -(end - at) % 4
+        data = hack[at:end]
+        emit(out, "ReloadedBook2" + name, data,
+             "%d of %d bytes differ from The Lost Age's."
+             % (sum(a != b for a, b in zip(data, clean[at:end])), end - at))
     # A summon's share of its target's max HP by the ability, a table the hack put in what was
     # empty ROM (0xfb0000) and reads with no test of the number: 734 entries cover every ability.
     if any(clean[0xfb0000:0xfb0000 + 734]):

@@ -272,6 +272,14 @@ void scWorldMapMeetSour(void)
 // start his battle.
 void scWorldMapMeetChill(void)
 {
+#if GS_EXPANDED
+    // Reloaded has Mud here and Chill in Gabomba Catacombs.
+    if (GS_BOOK2_RELOADED)
+    {
+        WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_CHILL, DJINNI_MUD);
+        return;
+    }
+#endif
     WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_CHILL, DJINNI_CHILL);
 }
 
@@ -437,7 +445,26 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             // Once the ship can sail, on to the drifting island's placements, as empty as the
             // first voyage's.
         case WORLD_MAP_IDEJIMA_DRIFTING: return WorldMapDriftingIdejimaPlacements;
-        default                        : return WorldMapActorPlacements;
+        default:
+#if GS_EXPANDED
+            // Reloaded: the Djinni south of Naribwe is Mud, a Venus Djinni, there until Mud is
+            // had. The table is the scene's own copy in memory, loaded afresh each time.
+            if (GS_BOOK2_RELOADED)
+            {
+                ACTOR_PLACE *place;
+
+                for (place = WorldMapActorPlacements; place->sprite != SCENE_TABLE_END; place++)
+                {
+                    if (place->sprite == SPRITE_MERCURY_DJINNI
+                        && place->condition == FLAG_DJINNI(DJINNI_CHILL))
+                    {
+                        place->sprite    = SPRITE_VENUS_DJINNI;
+                        place->condition = FLAG_DJINNI(DJINNI_MUD);
+                    }
+                }
+            }
+#endif
+            return WorldMapActorPlacements;
     }
 }
 
@@ -887,6 +914,20 @@ void scWorldMapEnterDaila(Sint32 id)
 
 const CUE *scGetCues(void)
 {
+#if GS_EXPANDED
+    // Reloaded: the step that meets the Djinni there goes by Mud's flag (see the placements).
+    if (GS_BOOK2_RELOADED)
+    {
+        CUE *cue;
+
+        for (cue = SceneCues; cue->control != (Uint32)-1; cue++)
+        {
+            if (cue->subject == METATILE_BEHAVIOR_WORLD_MAP_CHILL
+                && cue->condition == FLAG_DJINNI(DJINNI_CHILL))
+                cue->condition = FLAG_DJINNI(DJINNI_MUD);
+        }
+    }
+#endif
     return SceneCues;
 }
 

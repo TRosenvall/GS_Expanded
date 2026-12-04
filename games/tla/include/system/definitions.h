@@ -1968,6 +1968,18 @@ extern const Uint32 ReloadedBook2CharacterLevelExpTable[];
 extern const Uint32 ReloadedBook2SummonDefinitionTable[];
 extern const Uint32 ReloadedBook2ClassSeriesByElements[];
 extern const unsigned char ReloadedBook2MaxHpPercents[];
+extern const Uint32 ReloadedBook2SceneItems[];
+extern const Uint32 ReloadedBook2ForgeRecipes[];
+extern const Uint32 ReloadedBook2SceneEncounterRules[];
+extern const Uint32 ReloadedBook2WorldMapEncounterRules[];
+extern const Uint32 ReloadedBook2ItemRareItemCounters[];
+extern const Uint32 ReloadedBook2BattleUnitWeaponKinds[];
+extern const Uint32 ReloadedBook2AbilityBattleEffects[];
+extern const Uint32 ReloadedBook2BattleSprites[];
+// A table a Book 2 file reads: Reloaded's with its pack on, else the game's own.
+#define GS_TABLE2(type, reloaded, own) (GS_BOOK2_RELOADED ? (type)(reloaded) : (own))
+#else
+#define GS_TABLE2(type, reloaded, own) (own)
 #endif
 
 #endif

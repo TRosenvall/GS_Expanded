@@ -162,6 +162,14 @@ typedef enum GABOMBA_CATACOMBS_METATILE_BEHAVIOR
 // starts its battle.
 void scGabombaCatacombsFightMud(void)
 {
+#if GS_EXPANDED
+    // Reloaded has Chill here and Mud on the World Map.
+    if (GS_BOOK2_RELOADED)
+    {
+        fdRequestDjinnBattle(ACTOR_MUD, DJINNI_CHILL);
+        return;
+    }
+#endif
     fdRequestDjinnBattle(ACTOR_MUD, DJINNI_MUD);
 }
 
@@ -702,7 +710,17 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_TELEPORTERS)
         return GabombaCatacombsTeleportersActorPlacements;
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_MUD)
+    {
+#if GS_EXPANDED
+        // Reloaded: the Djinni waiting here is Chill, a Mercury Djinni, there until Chill is had.
+        if (GS_BOOK2_RELOADED)
+        {
+            GabombaCatacombsMudActorPlacements[0].sprite    = SPRITE_MERCURY_DJINNI;
+            GabombaCatacombsMudActorPlacements[0].condition = FLAG_DJINNI(DJINNI_CHILL);
+        }
+#endif
         return GabombaCatacombsMudActorPlacements;
+    }
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_HIDDEN_WALL)
         return GabombaCatacombsHiddenWallActorPlacements;
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_TOMEGATHERICON)

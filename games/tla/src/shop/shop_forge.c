@@ -7,7 +7,8 @@ const FORGE_RECIPE *mnForgeFindRecipe(Sint32 itemId)
     const FORGE_RECIPE *recipe;
 
     itemId &= INVENTORY_ITEM_ID_MASK;
-    for (recipe = ForgeRecipes; recipe->item != -1; recipe++)
+    for (recipe = GS_TABLE2(const FORGE_RECIPE *, ReloadedBook2ForgeRecipes, ForgeRecipes);
+         recipe->item != -1; recipe++)
     {
         if (recipe->item == itemId)
             return recipe;
