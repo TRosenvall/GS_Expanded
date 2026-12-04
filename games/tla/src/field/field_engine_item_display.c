@@ -296,6 +296,35 @@ void fdRevealEmitSparkles(ACTOR *actor)
 #define BOOK1_SPOT_FIRST          100
 #define BOOK1_SPOT_LAST           239
 
+// The height a Book 1 treasure spot's marker is drawn at. A jar, box or barrel is a cell of the
+// map raised above the floor it stands on (by 16 or 32 pixels in every town measured), and the
+// picture of it is drawn at that floor; at the cell's own height the sparkle showed one or two
+// tiles above the thing (reported 3 December). So the marker takes the floor beside the spot: the
+// highest of the four cells at its sides that is lower than it by no more than 32 pixels. A spot
+// level with its floor (something buried) has no such cell and keeps its own height, as does one
+// above a longer drop.
+static FIXED fdBook1RevealMarkerHeight(const Sint32 *pos)
+{
+    static const Sint8 Sides[4][2] = { { 0, -1 }, { -1, 0 }, { 1, 0 }, { 0, 1 } };
+    FIXED              own         = fdMapGridGetTerrainHeightStub(0, pos[0], pos[2]);
+    FIXED              floor       = own;
+    Bool               found       = FALSE;
+    Sint32             i;
+
+    for (i = 0; i < 4; i++)
+    {
+        FIXED side = fdMapGridGetTerrainHeightStub(
+            0, pos[0] + Sides[i][0] * toFIXED(16), pos[2] + Sides[i][1] * toFIXED(16));
+
+        if (side < own && own - side <= toFIXED(32) && (!found || side > floor))
+        {
+            floor = side;
+            found = TRUE;
+        }
+    }
+    return floor;
+}
+
 // Reveal's markers for a Book 1 scene, as The Broken Seal places them (its
 // fdEffectSpawnRevealMarkers): a sparkle on each of the map's treasure spots (ids 100 to 239) that
 // has no actor of its own, lies within 8 metatiles left or right and 5 up or down of the leader,
@@ -356,8 +385,7 @@ static void fdBook1SpawnRevealMarkers(void)
         }
         if (placed)
             continue;
-        marker = fdActorCreateStub(
-            SPRITE_SPARKLE, pos[0], fdMapGridGetTerrainHeightStub(0, pos[0], pos[2]), pos[2]);
+        marker = fdActorCreateStub(SPRITE_SPARKLE, pos[0], fdBook1RevealMarkerHeight(pos), pos[2]);
         if (marker != NULL)
         {
             marker->motionFlags = 0;

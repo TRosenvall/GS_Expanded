@@ -6,8 +6,10 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
-## Not yet in a playtest (2026-12-03)
+## Playtest 128 (2026-12-03)
 
+- Fixed: Reveal's sparkle over a hidden item in Book 1 showed one or two tiles above the jar, box
+  or barrel that holds it. It is drawn at the floor the thing stands on.
 - Added: the Packs menu scrolls when there are more than five packs, showing four at a time.
   Nothing changes with the five packs there are now.
 - Added: `docs/packs.md`, how the packs, their rules and their menu work.
