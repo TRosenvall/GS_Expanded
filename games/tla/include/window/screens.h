@@ -110,6 +110,9 @@ typedef enum FILE_ACTION
 // only one marked removable turned off.
 Sint32 mnPacksCount(void);
 Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started);
+// Extras' menu, the cursor starting on a row: the row chosen (a pack's row is numbered on from
+// the four credits rows), or -1 when cancelled.
+Sint32 mnExtrasMenuChoose(Sint32 selected);
 #endif
 
 // The bytes of the menu state, heap block HEAP_SLOT_MENU: SHOP_STATE's size, the largest of the

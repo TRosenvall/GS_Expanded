@@ -315,7 +315,8 @@ void mnCodeViewRun(const Uint8 *text, Sint32 count);
 #define BOOK_MENU_CREDITS_BOOK_2   (BOOK_MENU_CREDITS + 2)
 #define BOOK_MENU_CREDITS_STORY    (BOOK_MENU_CREDITS + 1) // The Lost Age's story crawl
 #define BOOK_MENU_CREDITS_EXPANDED (BOOK_MENU_CREDITS + 3)
-#define BOOK_MENU_CREDITS_PACKS    (BOOK_MENU_CREDITS + 4) // what each pack changes
+// The first pack's row; the others follow in the packs' order. Each shows its pack's notes.
+#define BOOK_MENU_CREDITS_PACKS    (BOOK_MENU_CREDITS + 4)
 #endif
 // Selects the transfer method or the password level (`mode`, enum SEND_OPTION_MENU), with a heading
 // window above and an explanation of the selected icon below, redrawn by an event while the menu

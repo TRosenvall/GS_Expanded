@@ -1129,12 +1129,12 @@ static const Uint8 FileListBook2Badge[] = "B2";
 // The menus' rows are messages of the expanded build's own (tools/gs-book1/merge_text.py), so each
 // language has its own. The book menu's two rows.
 static const Uint8 *const BookMenuRows[]    = { MsgGsMenuBook1, MsgGsMenuBook2 };
-// Extras' five rows: Book 1's staff credits, The Lost Age's story crawl and then its staff
-// credits, the build's own page, and what each pack changes.
-extern Uint8 MsgGsMenuPackNotes[];
+// Extras' first rows: Book 1's staff credits, The Lost Age's story crawl and then its staff
+// credits, and the build's own page. A row for each pack follows them (mnExtrasMenuChoose).
+#define EXTRAS_FIXED_ROWS 4
+#define EXTRAS_SHOWN_ROWS 5
 static const Uint8 *const CreditsMenuRows[] = { MsgGsMenuCreditsBook1, MsgGsMenuStoryBook2,
-                                                MsgGsMenuCreditsBook2, MsgGsMenuExpanded,
-                                                MsgGsMenuPackNotes };
+                                                MsgGsMenuCreditsBook2, MsgGsMenuExpanded };
 // Code's two rows.
 static const Uint8 *const CodeMenuRows[]    = { MsgGsMenuCodeShow, MsgGsMenuCodeEnter };
 
@@ -1215,9 +1215,11 @@ Sint32 mnBookMenuChoose(Sint32 mode)
     }
     else if (mode == BOOK_MENU_FOR_CREDITS)
     {
-        row = mnBookMenuChooseRow(CreditsMenuRows, 5, 0);
+        mnFileListStopPulse();
+        row = mnExtrasMenuChoose(0);
         if (row != -1)
             row += BOOK_MENU_CREDITS;
+        return row;
     }
     else
     {
@@ -1287,6 +1289,89 @@ Sint32 mnPacksCount(void)
     while (GsPacks[count].name != NULL)
         count++;
     return count;
+}
+
+// Extras: the credits and story rows, then a row for each pack by its name, which shows that
+// pack's notes (MsgGsPackNotes and on). Five rows are shown and the list scrolls as the cursor
+// passes the first or last of them, going round from the last row to the first; the screen has
+// letters for no more names at once (see the packs menu). The cursor starts on `selected`.
+// Returns the row chosen, the packs' rows numbered on from EXTRAS_FIXED_ROWS, or -1 when
+// cancelled.
+Sint32 mnExtrasMenuChoose(Sint32 selected)
+{
+    Sint32  total = EXTRAS_FIXED_ROWS + mnPacksCount();
+    Sint32  count = total > EXTRAS_SHOWN_ROWS ? EXTRAS_SHOWN_ROWS : total;
+    Sint32  top   = 0;
+    Sint32  drawn = -1; // the row at the top when the names were last drawn
+    Sint32  moved = 1;
+    Sint32  result, row;
+    WINDOW *window;
+
+    if (selected < 0 || selected >= total)
+        selected = 0;
+    mnFileListStartPulse();
+    window = mnWindowCreate(2, 9 - count, 26, count * 2 + 1, WINDOW_FLAG_INSTANT);
+    sySynch(1);
+    while (1)
+    {
+        if (selected < top)
+            top = selected;
+        else if (selected >= top + count)
+            top = selected - count + 1;
+        // The names are drawn only when the rows have moved, as the packs menu's are.
+        if (top != drawn)
+        {
+            drawn = top;
+            mnWindowSpritePrepareForRedraw(window);
+            for (row = 0; row < count; row++)
+            {
+                if (top + row < EXTRAS_FIXED_ROWS)
+                    mnTextDrawMessage((Sint32)CreditsMenuRows[top + row], (Sint32)window, 8, row * 16);
+                else
+                    mnTextDrawString((Uint8 *)GsPacks[top + row - EXTRAS_FIXED_ROWS].name,
+                                     (Sint32)window, 8, row * 16);
+            }
+            sySynch(1);
+            moved = 1;
+        }
+        if (moved != 0)
+        {
+            moved = 0;
+            mnWindowSpriteRedrawSavedRect(window);
+            for (row = 1; row < count; row++)
+                mnWindowDrawDividerLine(window, 0, row * 2, 25, row * 2);
+            mnFileListFillHighlight(window, 0, (selected - top) * 2, 24, 1);
+        }
+        sySynch(1);
+        if (PerWork.repeat & KEY_UP)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            selected = selected == 0 ? total - 1 : selected - 1;
+            moved    = 1;
+        }
+        else if (PerWork.repeat & KEY_DOWN)
+        {
+            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            selected = selected == total - 1 ? 0 : selected + 1;
+            moved    = 1;
+        }
+        else if (PerWork.push & KEY_B)
+        {
+            sySoundPlayStub(SE_MENU_CANCEL);
+            result = -1;
+            break;
+        }
+        else if (PerWork.push & KEY_A)
+        {
+            sySoundPlayStub(SE_MENU_CONFIRM);
+            result = selected;
+            break;
+        }
+    }
+    mnWindowClose(window, 2);
+    mnFileListStopPulse();
+    sySynch(1);
+    return result;
 }
 
 // Whether packs a and b cannot be on together: either names the other.

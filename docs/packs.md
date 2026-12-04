@@ -109,15 +109,25 @@ depends on this.
 A new game of either book also starts from `gmMainRoutineStateInitDefaults()`; the packs are
 chosen after it.
 
-## Pack Notes
+## Extras: a row for each pack
 
-Extras has a Pack Notes entry that shows one message a pack, in the packs' order:
-`MsgGsPackNotes`, `MsgGsPackNotes2`, and so on, in `games/book1/text/*.po` (all six languages).
-The messages must be consecutive and in table order, because the code shows
-`MsgGsPackNotes + pack`. Lines are at most about 27 characters, three to a page.
+Extras (`mnExtrasMenuChoose` in [screens_save.c](../games/tla/src/window/screens_save.c)) lists
+four fixed rows (The Broken Seal's credits, The Lost Age's prologue, its credits, and the build's
+own page) and then **a row for each pack, by the pack's name**. It shows five rows at a time and
+scrolls as the cursor passes the first or last, going round from the last row to the first.
 
-Whenever a pack gains or changes a feature, its note is updated in the same round. Credits for a
-pack made from another author's work belong here as well as wherever else is decided.
+Choosing a pack's row shows that pack's notes: message `MsgGsPackNotes` plus the pack's number,
+so the messages `MsgGsPackNotes`, `MsgGsPackNotes2`, and so on in `games/book1/text/*.po` (all six
+languages) must be consecutive and in table order. Lines are at most about 27 characters, three to
+a page. After the notes, or the build's own page, Extras opens again on the same row
+(`extrasRow` in [clear.c](../games/tla/src/scene/clear.c)).
+
+A pack's notes say what it changes and, for a pack made from another author's work, whose work it
+is and that it is included with their permission. Whenever a pack gains or changes a feature, its
+notes are updated in the same round.
+
+The old single "Pack Notes" row, which paged through every pack in turn, is gone; its label
+message `MsgGsMenuPackNotes` is left in the text files unused.
 
 ## Adding a pack: the steps
 
@@ -125,7 +135,8 @@ pack made from another author's work belong here as well as wherever else is dec
    [definitions.h](../games/tla/include/system/definitions.h).
 2. Add a name array and an entry at the same place in `GsPacks[]`, before the `NULL` entry, with
    its `needs`, `conflicts` and `flags`.
-3. Add its `MsgGsPackNotes<N>` message after the last one, in all six `.po` files.
+3. Add its `MsgGsPackNotes<N>` message after the last one, in all six `.po` files. Extras gets its row
+   from the table by itself.
 4. Check its name against the letter limit above with the three names on either side of it.
 5. If its bit is 8 or above, test it in `packs[1]`.
 6. Guard each of its changes with the pack's test, so the game with the pack off is unchanged.

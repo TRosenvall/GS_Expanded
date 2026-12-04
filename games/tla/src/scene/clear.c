@@ -628,7 +628,16 @@ top:
     }
     if (result == FILE_ACTION_CREDITS)
     {
-        result = mnBookMenuChoose(BOOK_MENU_FOR_CREDITS);
+        // The row Extras' cursor is on, kept so that a page read comes back to its row.
+        Sint32 extrasRow = 0;
+
+    extras:
+        result = mnExtrasMenuChoose(extrasRow);
+        if (result != -1)
+        {
+            extrasRow  = result;
+            result    += BOOK_MENU_CREDITS;
+        }
         if (result == BOOK_MENU_CREDITS_BOOK_1)
         {
             // The Broken Seal's staff credits, played by Book 1's Title scene.
@@ -650,16 +659,17 @@ top:
             goto finish;
         }
         if (result == BOOK_MENU_CREDITS_EXPANDED)
-            mnFieldMessageShow((Sint32)MsgGsExpandedCredits, FIELD_MESSAGE_ZOOM);
-        // Each pack's changes, a page or more a pack (MsgGsPackNotes; kept up with the packs).
-        // A message a pack, in the packs' order and numbered on from the first: one message of
-        // them all was too long to show.
-        if (result == BOOK_MENU_CREDITS_PACKS)
         {
-            Sint32 pack;
-
-            for (pack = 0; pack < mnPacksCount(); pack++)
-                mnFieldMessageShow((Sint32)MsgGsPackNotes + pack, FIELD_MESSAGE_ZOOM);
+            mnFieldMessageShow((Sint32)MsgGsExpandedCredits, FIELD_MESSAGE_ZOOM);
+            goto extras;
+        }
+        // A pack's row: its changes, and whose work it is, a page or more (MsgGsPackNotes and
+        // on, a message a pack in the packs' order; kept up with the packs).
+        if (result >= BOOK_MENU_CREDITS_PACKS)
+        {
+            mnFieldMessageShow(
+                (Sint32)MsgGsPackNotes + (result - BOOK_MENU_CREDITS_PACKS), FIELD_MESSAGE_ZOOM);
+            goto extras;
         }
         goto top;
     }

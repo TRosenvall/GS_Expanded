@@ -641,3 +641,20 @@ credited for Fallen Star and Risen Star and Caledor for Reloaded.
 Claude's, not decided: where the credit shows (the pack's notes in Extras, the credits roll, the
 patcher's page and the README are the candidates; all four would be the safe reading).
 
+The user, later the same day, as written: "The next big project I think is bringing in the
+modifications within GS Reloaded as a pack. We need to state that it's with permission from and
+created by Caledor. That can be in the extras. I would make the extras menu scrollable and detail
+each pack individually there."
+
+Done (playtest 129): Extras scrolls and has a row for each pack, which shows that pack's notes.
+The Reloaded pack's notes are to say it is Caledor's work, included with his permission.
+
+Claude's, not decided: Reloaded first, its Golden Sun half before its Lost Age half. Counted from
+the two ROMs (record sizes partly guessed, so the counts are rough): in Golden Sun it changes 133
+of 324 items, 292 of 519 abilities, 159 of 165 enemies, 96 of 203 classes, 28 Djinn records, 5 of
+8 characters, 20 of 35 shops and 41 of 44 element presets; in The Lost Age 272 of 516 items, 460
+abilities, 341 of 380 enemies, 216 of 244 classes, nearly every Djinn record, all 8 characters, 30
+of 32 shops, 257 formations, 99 experience entries and 3 summons. Book 1 here runs on The Lost
+Age's tables with its own beside them, so the Golden Sun half's records have to be carried across
+to this build's numbering.
+

@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 129 (2026-12-03)
+
+- Changed: Extras lists each pack on a row of its own, which shows that pack's notes, in place of
+  one Pack Notes row that paged through them all. The list scrolls, and reading a page comes back
+  to the row it was opened from.
+
 ## Playtest 128 (2026-12-03)
 
 - Fixed: Reveal's sparkle over a hidden item in Book 1 showed one or two tiles above the jar, box
