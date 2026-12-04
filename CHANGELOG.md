@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 127 (2026-12-03)
+
+- Fixed: Sheba walked on the spot where she should hang from the edge of Venus Lighthouse's
+  aerie. She is drawn from The Broken Seal's own pictures for the scene.
+- Fixed: Isaac showed a wrong pose as he tossed a coin or medal into Tolbi's spring.
+
 ## Playtest 126 (2026-12-03)
 
 - Fixed (not yet confirmed in a playthrough): Iodem could come out of Faran's house in Lalivero

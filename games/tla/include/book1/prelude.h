@@ -395,6 +395,9 @@ Sint32 scActorFindNearestFloatingPlatform(void);
 #define PARTICLE_ANIMATION_FLICKER 7
 #define CLOAK_END                  (ACT_PACKED | ABILITY_CLOAK)
 #define ANIM_LEADER_CROUCH         35
+// Isaac tossing a coin, by The Broken Seal's number: his sheet keeps that animation at 29 in The
+// Lost Age too, whose ANIM_LEADER_TOSS (39) is Felix's sheet's and on Isaac's is another pose.
+#define B1_ANIM_LEADER_TOSS        29
 #define REVEAL_TICKS               600
 #define DMA_CNT_H_INDEX            5
 #if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH     \

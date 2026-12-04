@@ -1834,7 +1834,7 @@ static Sint32 scTolbiSpringRunToss(Sint32 tossKind)
         }
         if (TossTick == 16)
         {
-            fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_TOSS);
+            fdActorSetAnimation(MainRoutineStateWork.leaderActorId, B1_ANIM_LEADER_TOSS);
             toss->launchFrame = 0;
             toss->velocity.x  = toFIXED(13) / 10;
             toss->velocity.y  = toFIXED(4);

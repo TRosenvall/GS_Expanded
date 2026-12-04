@@ -248,7 +248,10 @@ enum Book1SpriteId {
   SPRITE_B1_GANGWAY = 957,
   SPRITE_B1_WATER_DROP = 958,
   SPRITE_B1_WORLD_MAP_ISLAND = 959,
+  /* Sheba as The Broken Seal draws her, for the poses of hanging from the aerie that The Lost
+   * Age's sheet lacks; added by hand after the converters were retired. */
+  SPRITE_B1_SHEBA = 960,
 };
 /* The rows of the bank: The Lost Age's, then Book 1's. */
-#define BOOK1_SPRITE_BANK_ROWS 960
+#define BOOK1_SPRITE_BANK_ROWS 961
 #endif

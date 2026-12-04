@@ -2310,6 +2310,10 @@ static void scVenusLighthouseAerieStageShebasFall(void)
     fdActorSetPos(ACTOR_SCENE_FELIX, 196, 220);
     fdActorSetAnimation(ACTOR_SCENE_FELIX, FELIX_ANIMATION_KNEEL);
     fdActorSetPos(ACTOR_SHEBA, 188, 316);
+    // The Lost Age's Sheba, whom Book 1 shows her as, has no pictures of hanging on: her 5 to 8
+    // are a party member's poses, and she walked on the spot. She is The Broken Seal's Sheba from
+    // here to her fall.
+    fdActorSetFirstSpriteAnimation(fdActorGet(ACTOR_SHEBA), SPRITE_B1_SHEBA);
     fdActorSetAnimation(ACTOR_SHEBA, SHEBA_ANIMATION_HANG_ONE_HAND);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SHEBA), 0);
     actor           = fdActorGet(ACTOR_BEACON_STATUE_SOUTHWEST);
@@ -2714,6 +2718,10 @@ static void scVenusLighthouseAerieEruptBeacon(void)
     fdActorSetPos(ACTOR_SCENE_FELIX, 196, 220);
     fdActorSetAnimation(ACTOR_SCENE_FELIX, FELIX_ANIMATION_KNEEL);
     fdActorSetPos(ACTOR_SHEBA, 188, 316);
+    // The Lost Age's Sheba, whom Book 1 shows her as, has no pictures of hanging on: her 5 to 8
+    // are a party member's poses, and she walked on the spot. She is The Broken Seal's Sheba from
+    // here to her fall.
+    fdActorSetFirstSpriteAnimation(fdActorGet(ACTOR_SHEBA), SPRITE_B1_SHEBA);
     fdActorSetAnimation(ACTOR_SHEBA, SHEBA_ANIMATION_HANG_ONE_HAND);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SHEBA), 0);
     fdMapGridSetShake(4, 4, 1);
