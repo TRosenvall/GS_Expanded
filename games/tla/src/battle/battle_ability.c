@@ -12,6 +12,43 @@
 // The Grim Reaper's countdown.
 #define CURSE_TURNS           7
 
+#if GS_EXPANDED
+// Golden Sun Reloaded's battle rules, for a Book 1 file with its pack on. Each is read from the
+// hack's btAbilityApplyToTarget beside the clean ROM's (docs/reloaded/tbs-battle-rules.md).
+#define RELOADED GS_BOOK1_RELOADED
+
+// What an ability's effect does under Reloaded, as the effect whose handling it takes. Reloaded
+// moved entries of the effect switch's table: the three "sharply down" effects lower one stage,
+// and the effects The Broken Seal gave no handling (the critical and many-blow ones, which keep
+// their rolls in btActionRunBuild) lower two stages or bring a status. Confusion, charm, reflect
+// and challenge are no longer brought by anything.
+static Sint32 btReloadedEffect(Sint32 effect)
+{
+    switch (effect)
+    {
+        case ABILITY_EFFECT_ATTACK_DOWN_SHARPLY    : return ABILITY_EFFECT_ATTACK_DOWN;
+        case ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY   : return ABILITY_EFFECT_DEFENSE_DOWN;
+        case ABILITY_EFFECT_RESISTANCE_DOWN_SHARPLY: return ABILITY_EFFECT_RESISTANCE_DOWN;
+        case ABILITY_EFFECT_CONFUSION              : return ABILITY_EFFECT_DELUSION;
+        case ABILITY_EFFECT_CHARM                  : return ABILITY_EFFECT_STUN;
+        case ABILITY_EFFECT_REFLECT                : return ABILITY_EFFECT_HAUNT;
+        case ABILITY_EFFECT_CRITICAL_1_IN_64       : return ABILITY_EFFECT_ATTACK_DOWN_SHARPLY;
+        case ABILITY_EFFECT_CRITICAL_1_IN_32       : return ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY;
+        case ABILITY_EFFECT_CRITICAL_1_IN_16       : return ABILITY_EFFECT_RESISTANCE_DOWN_SHARPLY;
+        case ABILITY_EFFECT_CRITICAL_1_IN_8        : return ABILITY_EFFECT_POISON;
+        case ABILITY_EFFECT_CRITICAL_1_IN_4        : return ABILITY_EFFECT_VENOM;
+        case ABILITY_EFFECT_DOUBLE_BLOW_RARE       : return ABILITY_EFFECT_STUN;
+        case ABILITY_EFFECT_TRIPLE_BLOW_RARE       : return ABILITY_EFFECT_HAUNT;
+        case ABILITY_EFFECT_CHALLENGE              : return ABILITY_EFFECT_INSTANT_DEATH;
+        case ABILITY_EFFECT_REVIVE_HALF            :
+        case ABILITY_EFFECT_DEW                    : return ABILITY_EFFECT_REVIVE;
+    }
+    return effect;
+}
+#else
+#define RELOADED 0
+#endif
+
 // The rate gmBattleCalculatePsynergyPowerStub and gmBattleCalculateRecoveryStub scale by: 256 is 1.
 #define FULL_RATE             256
 
@@ -137,8 +174,8 @@ void btPartyInsertUnitCentered(Uint16 *list, Sint32 unit)
                 (damage) /= 2;                                                                     \
             else if (guard == DEFEND_SHIELD)                                                       \
                 (damage) = (damage) * 2 / 5;                                                       \
-            else                                                                                   \
-                (damage) /= 10;                                                                    \
+            else /* Total Defense: a tenth, or a third under Reloaded */                           \
+                (damage) /= RELOADED ? 3 : 10;                                                     \
         }                                                                                          \
     }
 
@@ -766,6 +803,35 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     if (pass == 0)
                         elementBonus = 0;
                     power = ability->power;
+#if GS_EXPANDED
+                    // Reloaded: a summon (known by its ability, the 22 from Venus on, four to an
+                    // element and two spare) adds 2, 4, 6 or 8 percent of the target's max HP,
+                    // with no limit; anything else grows with its user's max PP, by an eighth of
+                    // it and then by ppMax/1024 of itself, and a party member takes it scaled by
+                    // its class's percentage (the last byte of Reloaded's class row, which
+                    // gmUnitCalculate leaves in the unit's second spare byte).
+                    if (RELOADED)
+                    {
+                        if (ability->flags == 0x88 && abilityId >= ABILITY_VENUS
+                            && abilityId < ABILITY_VENUS + 22)
+                        {
+                            Sint32 tier = (abilityId - ABILITY_VENUS) % 6;
+
+                            if (tier < 4)
+                                power += (Uint16)target->hpMax * ((tier + 1) * 2) / 100;
+                        }
+                        else
+                        {
+                            Uint32 ppMax = (Uint16)actor->ppMax;
+
+                            power += ppMax >> 3;
+                            power += (ppMax * power) >> 10;
+                            if (targetId < 8)
+                                power = power * target->unused[1] / 100;
+                        }
+                    }
+                    else
+#endif
                     // A summon, and Meteor Blow, Star Mine and Cruel Ruin, add a share of the
                     // target's max HP, counted up to SUMMON_BONUS_HP_MAX.
                     if (abilityId == ABILITY_METEOR_BLOW || abilityId == ABILITY_STAR_MINE
@@ -926,6 +992,9 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     break;
                 if (hit != 0)
                 {
+                    // Reloaded: Revive's power is how much it restores, not damage.
+                    if (RELOADED && ability->effect == ABILITY_EFFECT_REVIVE)
+                        break;
                     if (ability->power == 0)
                         break;
                     newHp = target->hp;
@@ -992,7 +1061,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
             || btAbilityEffectAppliesToDowned(ability->effect) != 0)
         && hit != 0)
     {
-        switch (ability->effect)
+        switch (RELOADED ? btReloadedEffect(ability->effect) : ability->effect)
         {
 
             // Tonic cures every ailment.
@@ -1223,7 +1292,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     limit   = *stat--;
                     maximum = *(Sint16 *)(stat + 1);
 #endif
-                    heal += maximum * 7 / 100;
+                    heal += maximum * 7 / (RELOADED ? 70 : 100); // Reloaded: a tenth
                 }
                 if (heal > (Sint16)limit)
                     heal = (Sint16)limit;
@@ -1299,7 +1368,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 gmUnitCalculateStub(targetId);
                 btPlaybackPush(PLAYBACK_NUMBER, target->attack - savedTarget->attack);
                 PUSH_MESSAGE(MsgAtkUp);
-                target->attackTurns = STAT_CHANGE_TURNS;
+                target->attackTurns = RELOADED ? 5 : STAT_CHANGE_TURNS; // Reloaded: five turns
                 break;
 
             case ABILITY_EFFECT_DEFENSE_DOWN:
@@ -1335,7 +1404,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 gmUnitCalculateStub(targetId);
                 btPlaybackPush(PLAYBACK_NUMBER, target->defense - savedTarget->defense);
                 PUSH_MESSAGE(MsgDefUp);
-                target->defenseTurns = STAT_CHANGE_TURNS;
+                target->defenseTurns = RELOADED ? 5 : STAT_CHANGE_TURNS; // Reloaded: five turns
                 break;
 
             // The revivals bring back a downed target with all, half, 80% or 60% of its HP.
@@ -1344,6 +1413,15 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     break;
                 PUSH_MESSAGE(MsgRevived);
                 target->hp = target->hpMax;
+                // Reloaded: every revival restores its ability's power in tenths of a percent of
+                // max HP, and one more.
+                if (RELOADED)
+                {
+                    Sint32 hp = (Uint16)target->hpMax * ability->power / 1000;
+
+                    if (hp < (Uint16)target->hpMax)
+                        target->hp = hp + 1;
+                }
                 gmUnitRecalculateGaugesStub(targetId);
                 break;
 
@@ -1384,7 +1462,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 CLAMP_STAT_STAGE(target->resistanceStage);
                 btPlaybackPush(PLAYBACK_NUMBER,
                                (savedTarget->resistanceStage - target->resistanceStage)
-                                   * RESISTANCE_PER_STAGE);
+                                   * (RELOADED ? 15 : RESISTANCE_PER_STAGE));
                 PUSH_MESSAGE(MsgResDown);
                 target->resistanceTurns = STAT_CHANGE_TURNS;
                 break;
@@ -1398,7 +1476,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     target->resistanceStage = STAT_STAGE_MAX;
                 btPlaybackPush(PLAYBACK_NUMBER,
                                (savedTarget->resistanceStage - target->resistanceStage)
-                                   * RESISTANCE_PER_STAGE);
+                                   * (RELOADED ? 15 : RESISTANCE_PER_STAGE));
                 PUSH_MESSAGE(MsgResDown);
                 target->resistanceTurns = STAT_CHANGE_TURNS;
             }
@@ -1409,7 +1487,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 CLAMP_STAT_STAGE(target->resistanceStage);
                 btPlaybackPush(PLAYBACK_NUMBER,
                                (target->resistanceStage - savedTarget->resistanceStage)
-                                   * RESISTANCE_PER_STAGE);
+                                   * (RELOADED ? 15 : RESISTANCE_PER_STAGE));
                 PUSH_MESSAGE(MsgResUp);
                 target->resistanceTurns = STAT_CHANGE_TURNS;
                 break;
@@ -1423,9 +1501,9 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     target->resistanceStage = STAT_STAGE_MAX;
                 btPlaybackPush(PLAYBACK_NUMBER,
                                (target->resistanceStage - savedTarget->resistanceStage)
-                                   * RESISTANCE_PER_STAGE);
+                                   * (RELOADED ? 15 : RESISTANCE_PER_STAGE));
                 PUSH_MESSAGE(MsgResUp);
-                target->resistanceTurns = STAT_CHANGE_TURNS;
+                target->resistanceTurns = RELOADED ? 5 : STAT_CHANGE_TURNS; // Reloaded: five turns
             }
             break;
 
@@ -1479,7 +1557,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
 
             case ABILITY_EFFECT_SEAL_2_TURNS:
                 PUSH_SIDE_MESSAGE(targetId, MsgPsyBlock, MsgPsySeal);
-                target->psySeal |= PSY_SEAL_LUFF;
+                target->psySeal |= RELOADED ? 7 : PSY_SEAL_LUFF; // Reloaded: Bind's bits
                 break;
 
             // Instant death: "X goes down!" on the party, Drown's "X suffocates!" or "X's spirit
@@ -1627,7 +1705,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 if (target->grimReaper == 0)
                 {
                     PUSH_MESSAGE(MsgDeathCurse);
-                    target->grimReaper = CURSE_TURNS;
+                    target->grimReaper = RELOADED ? 4 : CURSE_TURNS; // Reloaded: four turns
                     break;
                 }
                 if (target->grimReaper <= 1)
@@ -1744,7 +1822,9 @@ done:
         btPlaybackPush(PLAYBACK_REFRESH_UNIT, targetId);
     // A haunted unit pays, one time in four, a quarter of what it took, at the end of its action;
     // Daedalus's second strike does not count.
-    if (abilityId != ABILITY_DAEDALUS_STRIKE && actor->haunt != 0 && (gmBattleRandomStub() & 3) == 0
+    if (abilityId != ABILITY_DAEDALUS_STRIKE && actor->haunt != 0
+        && (RELOADED ? (gmBattleRandomStub() & 0xff) <= 102 /* 103 in 256 */
+                     : (gmBattleRandomStub() & 3) == 0)
         && damageDealt > 0)
     {
         Sint32 share;

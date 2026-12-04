@@ -147,12 +147,35 @@ in Extras say so. The hack's ROMs are not in the repository. What is:
 class multipliers are twentieths where the game's are tenths, so its class table without its rule
 doubled every stat. Bring a table in only with the code that reads it.
 
-Done for Book 1: the classes, the characters' growth and starting kit, level-ups that give the
-same gains each time, class multipliers in twentieths, elemental power and resistance up to 255.
-Not done: everything else. Its other changes to the stat calculation (a new equipment effect, a
-changed luck scale), items, abilities, enemies, Djinn, shops, element presets, battle rules, text,
-icons, and the whole of The Lost Age half. Two packs, this and the one planned from Fallen Star
-and Risen Star, are to name each other in `conflicts`.
+What Reloaded changes in Golden Sun was read out of the two ROMs on 4 December and is written
+down in [docs/reloaded/](reloaded/): `tbs-stat-code.md`, `tbs-battle-rules.md` (every changed
+function, with addresses), `tbs-data.md` and `tbs-text-changes.tsv` (its 226 changed messages).
+Those are the specification; check a rule against them before changing it.
+
+Done for Book 1 (playtest 132):
+
+- Tables: classes, characters, items, abilities, element presets, enemies, and the two tables of
+  status chances. Items, abilities and presets are The Lost Age's tables with each field Reloaded
+  changed set to its value; the enemies are Book 1's rows found by their contents.
+- Stat rules (`game_units.c`, `game_levels.c`): fixed level-up gains, class multipliers in
+  twentieths, element cap 255, Defense and Resistance stages, the equipment effect that adds to
+  status chances (kept in `UNIT.unused[0]`), the class's share of Psynergy damage (kept in
+  `UNIT.unused[1]`).
+- Battle rules (`battle_ability.c`, `game_battle_arithmetic.c`): status chances and their roll,
+  Psynergy power growing with max PP, summons' share of max HP, Total Defense, revival, the
+  effects Reloaded gave new meanings (`btReloadedEffect`), durations of two-stage boosts and the
+  curse, Luff's seal, Ember, the haunting's backlash.
+
+Not done, in the order planned: a deluded unit never unleashing and missing more; healing's
+element bonus halved; the early end of stat changes and statuses; summons held back on a battle's
+first two turns (needs a turn counter); revival and stat items from the menu; the item screen's
+lines for two effects; the status screen's Resistance; Djinn, shops, formations, the abilities'
+battle animations, two rare-item entries and nine World Map cells; the 226 messages and eleven
+icons; cosmetic changes (menu layout, Djinn sheets in two animations, one battle sprite). Then
+all of The Lost Age half, which has not been read. One byte Reloaded sets in ten enemy rows
+(offset 30, spare in the clean ROM) has no place in The Lost Age's row and no reader was found.
+Two packs, this and the one planned from Fallen Star and Risen Star, are to name each other in
+`conflicts`.
 
 The first five packs' notes are the messages `MsgGsPackNotes` and on; this pack's is
 `MsgGsPackNotesReloaded`, at the end of the text files, and `clear.c` picks it by the pack's

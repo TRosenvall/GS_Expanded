@@ -6,6 +6,15 @@
 // The highest whole element level, the last row of ElementPowerResistByLevel.
 #define ELEMENT_LEVEL_MAX   15
 
+// The element presets a file's enemies read: the Reloaded pack's in a Book 1 file with it on.
+#if GS_EXPANDED
+#define GS_PRESET_TABLE                                                                            \
+    (GS_BOOK1_RELOADED ? (const ENEMY_ELEMENT_PRESET *)ReloadedBook1PresetWords                    \
+                       : EnemyElementPresetTable)
+#else
+#define GS_PRESET_TABLE EnemyElementPresetTable
+#endif
+
 // Writes each element level in tenths (ELEMENT_LEVEL_SCALE) for a character or an enemy, by its
 // id: an enemy's from its preset, a character's from the Djinn set on it plus its own bonus.
 // `djinn` points at the unit's Djinn bits (djinnHeld); the counts of set Djinn by element follow
@@ -23,7 +32,7 @@ gmUnitGetElementLevels(Sint32 characterOrEnemy, const Uint8 *djinn, Sint32 outpu
         index = gmEnemyGetDefinition(characterOrEnemy)->elementPreset;
         if (index >= ENEMY_ELEMENT_PRESET_COUNT)
             index = 0;
-        table  = EnemyElementPresetTable;
+        table  = GS_PRESET_TABLE;
         preset = &table[index];
         for (i = 0; i < ELEMENT_COUNT; i++)
             output[i] = preset->elementLevels[i] * ELEMENT_LEVEL_SCALE;
@@ -70,7 +79,7 @@ Sint32 gmEnemyGetAttackElement(UNIT *unit)
 
     if (preset >= ENEMY_ELEMENT_PRESET_COUNT)
         preset = 0;
-    return EnemyElementPresetTable[preset].attackElement;
+    return GS_PRESET_TABLE[preset].attackElement;
 }
 
 // Writes a unit's base power and resistance in each element: an enemy's from its preset, a
@@ -93,7 +102,7 @@ void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
         i = 0;
         for (;;)
         {
-            dest[i] = EnemyElementPresetTable[index].stats[i];
+            dest[i] = GS_PRESET_TABLE[index].stats[i];
             i++;
             if (i >= ELEMENT_COUNT)
                 return;

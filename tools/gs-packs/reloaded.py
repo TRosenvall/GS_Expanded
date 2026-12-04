@@ -16,7 +16,14 @@ Lost Age's code reads, which is the layout Book 1's own tables have in this buil
 byte for byte: --check compares it with out/gs-en/gs-en.gba (after `make gs-en`), and a table that
 fails is not to be trusted.
 
-So far: the classes and the characters.
+Book 1 reads The Lost Age's own tables for items, abilities and element presets, and those differ
+from The Broken Seal's in places of their own. For those the pack's table is the build's, with
+each field Reloaded changed set to Reloaded's value and every other field left as the build has
+it. The enemies are Book 1's own rows, which stand at The Lost Age's numbers: each of The Broken
+Seal's rows is found among them by its contents.
+
+So far: the classes, the characters, the items, the abilities, the enemies and the element
+presets. Needs `make gs-en` first, for the build's own tables.
 """
 import hashlib
 import re
@@ -60,12 +67,82 @@ TABLES = [
     ("ReloadedBook1CharacterWords", CHARACTERS, same_row, "Book1CharacterDefinitionTable"),
 ]
 
+ITEMS = (0x07b6a8, 324, 44)         # ItemDefinitionTable
+ABILITIES = (0x07ee58, 519, 16)     # AbilityDefinitions
+ENEMIES = (0x080ec8, 165, 84)       # EnemyDefinitions
+PRESETS = (0x088e38, 44, 24)        # EnemyElementPresetTable
+
+
+def ability_row(row):
+    """An ability: The Broken Seal's 16 bytes as The Lost Age's 12. The icon is a byte there and
+    16 bits here, and the field Psynergy's number moves up beside it."""
+    return (row[0:4] + struct.pack("<HBB", row[4], row[12], 0) + row[8:12])
+
+
+def enemy_row(row):
+    """An enemy: The Lost Age dropped the ten bytes after the regeneration rates (spare, and the
+    first state of its action choice) and added two spare at the end."""
+    return row[0:30] + row[40:84] + b"\0\0"
+
 
 def build_symbols():
     out = subprocess.run(["arm-none-eabi-nm", str(ROOT / "out/gs-en/gs-en.elf")],
                          capture_output=True, text=True, check=True).stdout
     return {m.group(2): int(m.group(1), 16) - 0x08000000
             for m in re.finditer(r"^([0-9a-f]+) \w (\w+)$", out, re.M)}
+
+
+def overlaid(build, symbols, own, own_count, where, turn, clean, hack):
+    """The build's table `own` with every byte Reloaded changed, in the build's layout, set to
+    Reloaded's. Returns the table and how many rows changed."""
+    size = len(turn(bytes(where[2])))
+    at = symbols[own]
+    table = bytearray(build[at:at + own_count * size])
+    changed = 0
+    for i, (was, now) in enumerate(zip(records(clean, where), records(hack, where))):
+        was, now = turn(was), turn(now)
+        if was == now:
+            continue
+        changed += 1
+        for k in range(size):
+            if was[k] != now[k]:
+                table[i * size + k] = now[k]
+    return bytes(table), changed
+
+
+def enemies(build, symbols, clean, hack):
+    """Book 1's enemy rows with Reloaded's stats: each of The Broken Seal's rows is found in
+    Book 1's table by its contents (the name apart, which Book 1 leaves blank)."""
+    at = symbols["Book1EnemyDefinitions"]
+    count = 382
+    table = bytearray(build[at:at + count * 76])
+    place = {}
+    for j in range(count):
+        place.setdefault(bytes(table[j * 76 + 15:(j + 1) * 76]), []).append(j)
+    changed = 0
+    unplaced = []
+    for i, (was, now) in enumerate(zip(records(clean, ENEMIES), records(hack, ENEMIES))):
+        if was == now:
+            continue
+        rows = place.get(enemy_row(was)[15:], [])
+        if len(rows) != 1:
+            unplaced.append(i)   # a blank row, or one Book 1 does not have
+            continue
+        j = rows[0]
+        table[j * 76 + 15:(j + 1) * 76] = enemy_row(now)[15:]
+        changed += 1
+    return bytes(table), changed, unplaced
+
+
+def emit(out, name, data, note):
+    assert len(data) % 4 == 0
+    words = struct.unpack("<%dI" % (len(data) // 4), data)
+    out.append("// " + note)
+    out.append("const Uint32 %s[%d] = {" % (name, len(words)))
+    for i in range(0, len(words), 8):
+        out.append("    " + ", ".join("0x%08x" % w for w in words[i:i + 8]) + ",")
+    out.append("};")
+    print("%s: %s" % (name, note))
 
 
 def main():
@@ -77,16 +154,28 @@ def main():
         sys.exit("The first ROM is not the clean English Golden Sun.")
     if len(hack) < len(clean) or hack[0xa0:0xb0] != clean[0xa0:0xb0]:
         sys.exit("The second ROM is not a Golden Sun ROM.")
+    symbols = build_symbols()
+    build = (ROOT / "out/gs-en/gs-en.gba").read_bytes()
 
     if "--check" in sys.argv:
-        symbols = build_symbols()
-        build = (ROOT / "out/gs-en/gs-en.gba").read_bytes()
         for name, where, turn, own in TABLES:
             ours = b"".join(turn(row) for row in records(clean, where))
             at = symbols[own]
             if build[at:at + len(ours)] != ours:
                 sys.exit("%s: the clean table, turned, is not the build's %s" % (name, own))
             print("checked: %s reads the clean table as %s" % (name, own))
+        # The enemies: every row of The Broken Seal's that is not blank must be found once.
+        at = symbols["Book1EnemyDefinitions"]
+        rows = [build[at + j * 76 + 15:at + (j + 1) * 76] for j in range(382)]
+        found = sum(rows.count(enemy_row(row)[15:]) == 1 for row in records(clean, ENEMIES))
+        print("checked: %d of The Broken Seal's 165 enemy rows found once in Book 1's" % found)
+        if found < 160:
+            sys.exit("the enemies' turning does not give Book 1's rows")
+        # The abilities and items: where both games have a row, how many fields agree.
+        at = symbols["AbilityDefinitions"]
+        same = sum(build[at + i * 12:at + i * 12 + 12] == ability_row(row)
+                   for i, row in enumerate(records(clean, ABILITIES)))
+        print("checked: %d of 519 ability rows are the same in both games' own tables" % same)
 
     out = ["// Generated by tools/gs-packs/reloaded.py from Golden Sun Reloaded: do not edit.",
            "// Golden Sun Reloaded is Caledor's work, included with their permission.",
@@ -95,16 +184,37 @@ def main():
     for name, where, turn, own in TABLES:
         was = [turn(row) for row in records(clean, where)]
         now = [turn(row) for row in records(hack, where)]
-        data = b"".join(now)
-        assert len(data) % 4 == 0
-        words = struct.unpack("<%dI" % (len(data) // 4), data)
-        changed = sum(a != b for a, b in zip(was, now))
-        print("%s: %d of %d rows differ from The Broken Seal's" % (name, changed, len(now)))
-        out.append("// %d of %d rows differ from The Broken Seal's." % (changed, len(now)))
-        out.append("const Uint32 %s[%d] = {" % (name, len(words)))
-        for i in range(0, len(words), 8):
-            out.append("    " + ", ".join("0x%08x" % w for w in words[i:i + 8]) + ",")
-        out.append("};")
+        emit(out, name, b"".join(now), "%d of %d rows differ from The Broken Seal's."
+             % (sum(a != b for a, b in zip(was, now)), len(now)))
+    table, changed = overlaid(build, symbols, "ItemDefinitionTable", 516, ITEMS, same_row,
+                              clean, hack)
+    emit(out, "ReloadedBook1ItemWords", table,
+         "The Lost Age's 516 items with Reloaded's changes to %d of The Broken Seal's 324." % changed)
+    table, changed = overlaid(build, symbols, "AbilityDefinitions", 734, ABILITIES, ability_row,
+                              clean, hack)
+    emit(out, "ReloadedBook1AbilityWords", table,
+         "The Lost Age's 734 abilities with Reloaded's changes to %d of The Broken Seal's 519."
+         % changed)
+    table, changed = overlaid(build, symbols, "EnemyElementPresetTable", 48, PRESETS, same_row,
+                              clean, hack)
+    emit(out, "ReloadedBook1PresetWords", table,
+         "The Lost Age's 48 element presets with Reloaded's changes to %d of the 44 both games have."
+         % changed)
+    table, changed, unplaced = enemies(build, symbols, clean, hack)
+    emit(out, "ReloadedBook1EnemyWords", table,
+         "Book 1's 382 enemy rows with Reloaded's changes to %d; its changed rows %s have no row here."
+         % (changed, unplaced))
+    # The base chance of each ability effect: two tables of 96 bytes that the hack put in what was
+    # empty ROM, read by its gmBattleGetEffectBaseSuccessRate.
+    rates = hack[0x7fff30:0x7fff30 + 96] + hack[0x7fff90:0x7fff90 + 96]
+    if clean[0x7fff30:0x7fff30 + 96].strip(clean[0x7fff30:0x7fff31]) or rates[0] != 0xfb:
+        sys.exit("the effect rate tables are not where they are looked for")
+    out.append("// The base chance of each ability effect, for a target of ordinary Luck and for one with")
+    out.append("// 40 or more: under 151 a chance that is adjusted, from 151 a fixed one of that less 151.")
+    out.append("const Uint8 ReloadedBook1EffectRates[192] = {")
+    for i in range(0, 192, 16):
+        out.append("    " + ", ".join("%3d" % b for b in rates[i:i + 16]) + ",")
+    out.append("};")
     (ROOT / "games/tla/src/book1/reloaded_tables.inc").write_text("\n".join(out) + "\n")
 
 

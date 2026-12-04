@@ -373,7 +373,12 @@ restore_checked:
     }
 
     luck = &unit->luck;
+#if GS_EXPANDED
+    // Reloaded has its own rule for targets of high Luck (its second table, below).
+    if (*luck >= LUCK_IMMUNITY && !GS_BOOK1_RELOADED)
+#else
     if (*luck >= LUCK_IMMUNITY)
+#endif
     {
         switch (effectId)
         {
@@ -393,6 +398,29 @@ restore_checked:
     // A positive base rate is adjusted by the element levels, the target's luck and its weaknesses;
     // 0 or a negative one is a fixed chance.
     score = gmBattleGetEffectBaseSuccessRate(effectId);
+#if GS_EXPANDED
+    // Reloaded keeps the base chances in two tables by the effect, one for a target of ordinary
+    // Luck and one for a target with 40 or more, against which most statuses never take: under
+    // 151 a chance that is adjusted, from 151 a fixed one of that less 151 (251 always, 151
+    // never). Read from its gmBattleGetEffectBaseSuccessRate (docs/reloaded/tbs-battle-rules.md).
+    if (GS_BOOK1_RELOADED && (Uint32)effectId < 96)
+    {
+        score = ReloadedBook1EffectRates[(*luck >= 40 ? 96 : 0) + effectId];
+        if (score >= 151)
+            score = -(score - 151);
+    }
+    // And it adjusts by the caster's level and the target's Luck, with what the caster's
+    // equipment adds (gmUnitCalculate), in place of the two element levels.
+    if (score > 0 && GS_BOOK1_RELOADED)
+    {
+        const UNIT *casterUnit = gmUnitGet(caster);
+
+        score += ((casterUnit->level >> 2) - (*luck >> 1)) * 3 + casterUnit->unused[0];
+        if (gmBattleAbilityIsWeakToEffect(unit, effectId) != 0)
+            score += WEAKNESS_BONUS;
+    }
+    else
+#endif
     if (score > 0)
     {
         Sint32 difference = gmUnitGetElementLevel(caster, element)
@@ -417,6 +445,15 @@ restore_checked:
 
     for (attempt = 0; attempt < attempts; attempt++)
     {
+#if GS_EXPANDED
+        // Reloaded: the chance must be more than the roll, so one of 0 never takes.
+        if (GS_BOOK1_RELOADED)
+        {
+            if (score * successScale / 100 > (Sint32)gmBattleRandomPercent())
+                return 1;
+            continue;
+        }
+#endif
         if (score * successScale / 100 >= (Sint32)gmBattleRandomPercent())
         {
             return 1;

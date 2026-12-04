@@ -1937,4 +1937,17 @@ STATIC_ASSERT(offsetof(VECTOR3, x) == 0);
 STATIC_ASSERT(offsetof(VECTOR3, y) == 4);
 STATIC_ASSERT(offsetof(VECTOR3, z) == 8);
 
+#if GS_EXPANDED
+// The pack's tables for Book 1 (tools/gs-packs/reloaded.py; games/tla/src/book1/tables.c), kept as
+// words: the items, abilities, element presets and enemies, each in the layout and with the
+// numbering of the table it stands in for.
+extern const Uint32 ReloadedBook1ItemWords[];
+extern const Uint32 ReloadedBook1AbilityWords[];
+extern const Uint32 ReloadedBook1PresetWords[];
+extern const Uint32 ReloadedBook1EnemyWords[];
+// Its two tables of the base chance of each ability effect, 96 entries each: for a target of
+// ordinary Luck, then for one with 40 or more.
+extern const unsigned char ReloadedBook1EffectRates[];
+#endif
+
 #endif

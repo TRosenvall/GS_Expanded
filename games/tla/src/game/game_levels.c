@@ -22,6 +22,10 @@ ABILITY_DEFINITION *gmAbilityGetDefinition(Sint32 abilityId)
     if (entryIndex > ABILITY_COUNT)
 #endif
         entryIndex = 0;
+#if GS_EXPANDED
+    if (GS_BOOK1_RELOADED)
+        return &((ABILITY_DEFINITION *)ReloadedBook1AbilityWords)[entryIndex];
+#endif
     return (ABILITY_DEFINITION *)&AbilityDefinitions[entryIndex];
 }
 

@@ -117,7 +117,11 @@ const ENEMY_DEFINITION *gmEnemyGetDefinition(Sint32 enemyId)
     // A Book 1 file fights The Broken Seal's enemies where it has them.
     if (MainRoutineStateWork.book == BOOK_1 && recordIndex < BOOK1_ENEMY_COUNT
         && Book1EnemyDefinitions[recordIndex].name[0] != 0)
+    {
+        if (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
+            return &((const ENEMY_DEFINITION *)ReloadedBook1EnemyWords)[recordIndex];
         return &Book1EnemyDefinitions[recordIndex];
+    }
 #endif
     return &EnemyDefinitions[recordIndex];
 }
@@ -198,6 +202,11 @@ void gmUnitCalculate(Sint32 unitId)
     if (unit->ready)
         stats->actionCount++;
     unit->equipBonus[0] = 0;
+#if GS_EXPANDED
+    // Reloaded's own stat, summed below from its equipment (EQUIP_EFFECT_ADD_COUNTERSTRIKE_RATE).
+    if (GS_BOOK1_RELOADED)
+        unit->unused[0] = 0;
+#endif
 
     // Apply additive equipment and set-Djinn bonuses before class scaling. An enemy (CLASS_NONE)
     // skips equipment, Djinn and class entirely.
@@ -254,6 +263,15 @@ void gmUnitCalculate(Sint32 unitId)
                     case EQUIP_EFFECT_ADD_UNLEASH_CHANCE:
                         unit->equipBonus[0] += stats->amount;
                         break;
+#if GS_EXPANDED
+                    // Reloaded gives this effect, which no item of The Broken Seal has, a
+                    // meaning of its own: percentage points added to the chance of the statuses
+                    // its wearer brings (gmBattleRollEffectSuccess), kept in a spare byte.
+                    case EQUIP_EFFECT_ADD_COUNTERSTRIKE_RATE:
+                        if (GS_BOOK1_RELOADED)
+                            unit->unused[0] += stats->amount;
+                        break;
+#endif
                     case EQUIP_EFFECT_CURSE_REMOVABLE: unit->curse |= CURSE_REMOVABLE; break;
                     case EQUIP_EFFECT_ADD_ACTIONS    : stats->actionCount += stats->amount; break;
                 }
@@ -291,6 +309,12 @@ void gmUnitCalculate(Sint32 unitId)
             // Golden Sun Reloaded keeps a class's multipliers in twentieths, for finer steps (its
             // gmUnitCalculate divides the six by 20), and its class table is written to that.
             Sint32 one = GS_BOOK1_RELOADED ? 2 * STAT_SCALE_ONE : STAT_SCALE_ONE;
+
+            // The share of Psynergy and enemy damage the class takes, a percentage Reloaded keeps
+            // in the last byte of its class row, left where the battle reads it
+            // (btAbilityApplyToTarget).
+            if (GS_BOOK1_RELOADED)
+                unit->unused[1] = classDefinition->weakEffects[3];
 
             stats->hp      = stats->hp * classDefinition->hp / one;
             stats->pp      = stats->pp * classDefinition->pp / one;
@@ -380,13 +404,25 @@ void gmUnitCalculate(Sint32 unitId)
     // Then the battle's changes apply: the Attack, Defense and Agility stages, each an eighth of
     // the stat, a summon's boost to each element's power, and the Resistance stage.
     stats->attack  = stats->attack * (unit->attackStage + 8) / 8;
-    stats->defense = stats->defense * (unit->defenseStage + 8) / 8;
+#if GS_EXPANDED
+    // Reloaded: a Defense stage is three sixteenths where the game's is an eighth.
+    if (GS_BOOK1_RELOADED)
+        stats->defense = stats->defense * (unit->defenseStage * 3 + 16) / 16;
+    else
+#endif
+        stats->defense = stats->defense * (unit->defenseStage + 8) / 8;
     stats->agility = stats->agility * (unit->agilityStage + 8) / 8;
     for (index = 0; index < ELEMENT_COUNT; index++)
         stats->element[index].power +=
             (unit->summonBoost[index] * unit->summonBoost[index] + unit->summonBoost[index]) * 5;
     for (index = 0; index < ELEMENT_COUNT; index++)
-        stats->element[index].resistance += unit->resistanceStage * RESISTANCE_PER_STAGE;
+#if GS_EXPANDED
+        // Reloaded: a Resistance stage is 15.
+        if (GS_BOOK1_RELOADED)
+            stats->element[index].resistance += unit->resistanceStage * 15;
+        else
+#endif
+            stats->element[index].resistance += unit->resistanceStage * RESISTANCE_PER_STAGE;
 
     if (unit->classId != CLASS_NONE)
     {

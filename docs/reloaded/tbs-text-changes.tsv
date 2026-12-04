@@ -1,0 +1,227 @@
+message	name	group	index_in_group	old	new
+123		item descriptions	item 6	Long Sword: Unleashes Aqua Sock	Long Sword: Unleashes Aqua Strike
+128		item descriptions	item 11	Long Sword: Unleashes Demon Fire	Long Sword: Unleashes Demonfire
+137		item descriptions	item 20	Light Blade: Unleashes Cyclone Attack	Light Blade: Unleashes Cyclone Slash
+153		item descriptions	item 36	Axe: Unleashes Barrage	Axe: Unleashes Explosion
+154		item descriptions	item 37	Axe: Unleashes Broil	Axe: Unleashes Fire Attack
+155		item descriptions	item 38	Axe: Unleashes Poison Cloud	Cursed Axe: Unleashes Poison Cloud
+167		item descriptions	item 50	Mace: Unleashes Poison Death (cursed)	Cursed Mace: Unleashes Deadly Poison
+173		item descriptions	item 56	Staff: Unleashes Murk	Staff: Unleashes Milky Cloud
+175		item descriptions	item 58	Staff: Unleashes Psyphon Seal	Ankh: Unleashes Psynergy Leech
+176		item descriptions	item 59	Staff: Unleashes Psynergy Leech	Staff: Unleashes Psyphon Seal
+177		item descriptions	item 60	Staff: Unleashes Frost Bite	Staff: Unleashes Frostbite
+178		item descriptions	item 61	Staff: Unleashes Life Leech	Ankh: Unleashes Life Leech
+179		item descriptions	item 62	Staff: Unleashes Bad Omen	Cursed Staff: Unleashes Bad Omen
+199		item descriptions	item 82	Armor: Resists Water & Fire	Armor: Resists Fire & Water
+200		item descriptions	item 83	Armor: Drops Wind Resistance (cursed)	Armor: Boosts HP, Criticals & Ailments
+202		item descriptions	item 85	Armor: Boosts Attack	Armor: Boosts Attack & Critical Hits
+209		item descriptions	item 92	Clothing: Boosts PP	Clothing
+215		item descriptions	item 98	Clothing: Boosts Agility; resists Wind	Clothing: Boosts Agility & Ailments
+229		item descriptions	item 112	Robe: Resists Wind	Robe: Boosts Agility & Wind
+230		item descriptions	item 113	Robe: Resists Water; boosts HP recovery	Robe: Boosts Water, replenishes HP
+246		item descriptions	item 129	Gloves	Gloves: Boost Attack
+247		item descriptions	item 130	Gloves: Boosts Attack	Gloves: Boost Attack
+248		item descriptions	item 131	Gloves: Boosts Attack	Gloves: Boost Attack & Critical Hits
+249		item descriptions	item 132	Gloves: Boosts Elemental power	Gloves: Boost elemental Power
+250		item descriptions	item 133	Gloves: Boosts Attack	Gloves: Boost Attack & Critical Hits
+251		item descriptions	item 134	Gloves: Use to resist elements	Gloves: Boost Attack & Critical Hits
+257		item descriptions	item 140	Bracelet: Use to cure ailments	Bracelet: Boosts Earth & Water Power
+258		item descriptions	item 141	Bracelet: Use to restore 100 HP	Bracelet: Boosts Fire & Wind Power
+268		item descriptions	item 151	Helm: Boosts Earth power, Critical Hits	Helm: Boosts Earth Power & Criticals
+276		item descriptions	item 159	Crown: Boosts Luck	Hat: Boosts Luck
+278		item descriptions	item 161	Crown: Boosts Critical Hits; restores PP	Hat: Boosts Criticals & PP
+279		item descriptions	item 162	Crown: Replenishes PP (cursed)	Cursed Hat: Boosts PP & Ailments
+281		item descriptions	item 164	Increases random battles when equipped	Hat: Increases random battles
+288		item descriptions	item 171	Circlet: Prevents delusions	Circlet: Deludes enemies
+299		item descriptions	item 182	Replenishes 500 HP	Replenishes 350 HP
+300		item descriptions	item 183	Replenishes all HP	Replenishes 600 HP
+303		item descriptions	item 186	Replenishes all PP	Replenishes 200 PP
+314		item descriptions	item 197	?	Replenishes 20 PP
+367		item descriptions	item 250	Shirt: Boosts Defense & HP	Shirt: Boosts HP
+368		item descriptions	item 251	Shirt: Boosts Defense & Luck	Shirt: Boosts PP
+373		item descriptions	item 256	Boots: Boosts Defense & Critical Hits	Boots: Boost Critical Hits
+374		item descriptions	item 257	Boots: Boosts Defense & Agility	Boots: Boost Agility
+375		item descriptions	item 258	Boots: Boosts Defense; resists Water	Boots: Boosts HP
+376		item descriptions	item 259	Boots: Boosts Defense; decreases Agility	Boots: Decrease Agility
+379		item descriptions	item 262	Ring: Use to restore 7 PP	Ring: Boosts PP
+380		item descriptions	item 263	Ring: Use to boost Attack	Ring: Boosts Critical Hits
+381		item descriptions	item 264	Ring: Use to Lull enemies to sleep	Ring: Boosts Agility
+382		item descriptions	item 265	Ring: Use to restore 70 HP	Ring: Use to restore 100 HP
+384		item descriptions	item 267	Ring: Acts like an Elixir in battle	Ring: Cures Delusion, Stun, & Sleep
+421		item names	item 35	{article_class:2}Giant Axe	{article_class:2}Gigant Axe
+445		item names	item 59	{article_class:2}Psynergy Rod	{article_class:2}Psychic Rod
+482		item names	item 96	{article_class:4}Storm Gear	{article_class:5}Storm Gear
+484		item names	item 98	{article_class:5}Ninja Garb	{article_class:4}Black Garb
+492		item names	item 106	{article_class:2}China Dress	{article_class:2}Cheongsam
+499		item names	item 113	{article_class:3}Oracle's Robe	{article_class:3}Princess Robe
+508		item names	item 122	Mirrored Shield	Mirror Shield
+518		item names	item 132	{article_class:5}Spirit Gloves	{article_class:5}Mystery Gloves
+538		item names	item 152	{article_class:3}Adept's Helm	{article_class:3}Ceres' Helm
+544		item names	item 158	{article_class:2}Mail Cap	{article_class:2}Chain Hood
+546		item names	item 160	{article_class:2}Ninja Hood	{article_class:2}Black Hood
+547		item names	item 161	{article_class:2}Lucky Cap	{article_class:2}Ninja Headband
+548		item names	item 162	{article_class:6}Thunder Crown	{article_class:6}Devil's Crown
+550		item names	item 164	{article_class:6}Lure Cap	{article_class:6}Lure Hat
+583		item names	item 197	?	Mountain Water
+637		item names	item 251	{article_class:2}Silk Shirt	{article_class:2}Silk Bustier
+650		item names	item 264	{article_class:2}Sleep Ring	{article_class:2}Wind Ring
+654		item names	item 268	{article_class:2}Cleric's Ring	{article_class:2}Angel's Ring
+672		enemy names	enemy 17	Lich	Lich Ghost
+706		enemy names	enemy 51	Mauler	Grizzly
+707		enemy names	enemy 52	Ravager	Brown Bear
+708		enemy names	enemy 53	Grisly	Savage Bear
+728		enemy names	enemy 73	Worm	Spear Grub
+751		enemy names	enemy 96	Dread Hound	Cerberus
+752		enemy names	enemy 97	Cerebus	Hell Hound
+842		ability names	ability 23	?	Remedy
+876		ability names	ability 57	Blast	Starburst
+900		ability names	ability 81	?	Punishment
+901		ability names	ability 82	?	Retribution
+902		ability names	ability 83	?	Scourge
+933		ability names	ability 114	Taint	Poison
+934		ability names	ability 115	Poison	Toxic
+949		ability names	ability 130	?	Psy Drain
+950		ability names	ability 131	?	Raise
+951		ability names	ability 132	?	Sweep
+989		ability names	ability 170	Demon Spear	Bravery
+990		ability names	ability 171	Angel Spear	Courage
+1009		ability names	ability 190	Thunderstorm	Thunderhead
+1027		ability names	ability 208	?	Tyrfing
+1035		ability names	ability 216	Aqua Sock	Aqua Strike
+1037		ability names	ability 218	Frost Bite	Frostbite
+1040		ability names	ability 221	Psy Leech	Psynergy Leech
+1041		ability names	ability 222	Broil	Fire Attack
+1044		ability names	ability 225	Barrage	Explosion
+1045		ability names	ability 226	Demon Fire	Demonfire
+1050		ability names	ability 231	Murk	Milky Cloud
+1085		ability names	ability 266	?	Mountain Water
+1088		ability names	ability 269	{article_class:3}Adept Ring	{article_class:3}Unicorn Ring
+1090		ability names	ability 271	?	{article_class:3}Fairy Ring
+1232		ability names	ability 413	?	Break
+1233		ability names	ability 414	?	Freeze Prism
+1234		ability names	ability 415	?	Spark Plasma
+1235		ability names	ability 416	?	Inferno
+1237		ability names	ability 418	?	Mystic Flame
+1238		ability names	ability 419	?	Cutting Edge
+1239		ability names	ability 420	Fire Blessing	Fire Breath
+1240		ability names	ability 421	Fire Blessing	Fire Breath
+1241		ability names	ability 422	Fire Blessing	Fire Breath
+1242		ability names	ability 423	Water Blessing	Water Breath
+1243		ability names	ability 424	Water Blessing	Water Breath
+1244		ability names	ability 425	Water Blessing	Water Breath
+1245		ability names	ability 426	Ice Blessing	Blizzard Breath
+1246		ability names	ability 427	Ice Blessing	Blizzard Breath
+1247		ability names	ability 428	Ice Blessing	Blizzard Breath
+1248		ability names	ability 429	Dark Blessing	Dark Breath
+1249		ability names	ability 430	Dark Blessing	Dark Breath
+1250		ability names	ability 431	Dark Blessing	Acid Breath
+1251		ability names	ability 432	Acid Blessing	Acid Breath
+1252		ability names	ability 433	Storm Blessing	Thunder Breath
+1253		ability names	ability 434	Storm Blessing	Thunder Breath
+1266		ability names	ability 447	?	War Cry
+1267		ability names	ability 448	?	Ghostly Rumble
+1268		ability names	ability 449	?	Ghostly Rumble
+1269		ability names	ability 450	Rumble	Ghostly Rumble
+1294		ability names	ability 475	Mortal Blow	Suicide Sting
+1305		ability names	ability 486	Soothing Star	Healing Spores
+1308		ability names	ability 489	Mad Spatter	Mud Spatter
+1332		ability names	ability 513	Death Size	Death Scythe
+1337		ability names	ability 518	Thrash	Ribbit Stomp
+1361		ability descriptions	ability 23	?	Heal all ailments.
+1419		ability descriptions	ability 81	?	Attack with bolts from the heavens.
+1420		ability descriptions	ability 82	?	Attack with bolts from the heavens.
+1421		ability descriptions	ability 83	?	Attack with bolts from the heavens.
+1430		ability descriptions	ability 92	Restore 300 HP.	Restore 500 HP.
+1433		ability descriptions	ability 95	Restore 1000 HP with faith's power.	Restore 700 HP with faith's power.
+1436		ability descriptions	ability 98	Restore 400 HP to the whole party.	Restore 340 HP to the whole party.
+1442		ability descriptions	ability 104	Drop enemy Attack.	Drop enemy's Attack.
+1443		ability descriptions	ability 105	Drop enemy Attack.	Drop enemy party's Attack.
+1448		ability descriptions	ability 110	Boost Resistance.	Boost ally's Resistance.
+1449		ability descriptions	ability 111	Boost Resistance.	Boost party's Resistance.
+1452		ability descriptions	ability 114	?	Poison multiple foes.
+1457		ability descriptions	ability 119	?	Paralyze a foe.
+1468		ability descriptions	ability 130	?	Drain enemy's PP into yourself.
+1469		ability descriptions	ability 131	?	Revive a downed ally.
+1508		ability descriptions	ability 170	Boost Attack with a demonic blade.	Boost ally's Attack.
+1509		ability descriptions	ability 171	Boost Attack with a heavenly blade.	Boost party's Attack.
+1546		ability descriptions	ability 208	?	Strike with a legendary sword.
+1641		ability descriptions	ability 303	Tangle foes to drop Agility.	Damage foes and drop their Agility.
+1862		class names	class 5	Slayer	Sovereign
+1870		class names	class 13	Champion	Baron
+1871		class names	class 14	Hero	Phalanx
+1877		class names	class 20	Wind Seer	Bolt User
+1879		class names	class 22	Mage	Illusionist
+1880		class names	class 23	Magister	Archmage
+1887		class names	class 30	Water Seer	Water User
+1888		class names	class 31	Scribe	Officiant
+1890		class names	class 33	Paragon	Saint
+1899		class names	class 42	Cavalier	Valiant
+1900		class names	class 43	Guardian	Fearless
+1901		class names	class 44	Protector	Paragon
+1907		class names	class 50	Swordsman	Armed
+1908		class names	class 51	Defender	Fair
+1909		class names	class 52	Cavalier	Virtuous
+1910		class names	class 53	Luminier	Righteous
+1911		class names	class 54	Radiant	Luminier
+1917		class names	class 60	Dragoon	White Knight
+1928		class names	class 71	Illusionist	Practicant
+1929		class names	class 72	Enchanter	Psionicist
+1930		class names	class 73	Conjurer	Spellblade
+1931		class names	class 74	War Adept	Psy Knight
+1938		class names	class 81	Illusionist	Pupil
+1939		class names	class 82	Enchanter	Fated
+1940		class names	class 83	Conjurer	Mystic Knight
+1941		class names	class 84	War Adept	Star Knight
+1947		class names	class 90	Ninja	Shinobi
+1948		class names	class 91	Disciple	Ninja
+1949		class names	class 92	Master	Jonin
+1957		class names	class 100	Seer	Herbalist
+1958		class names	class 101	Diviner	Naturalist
+1959		class names	class 102	Shaman	Therapist
+1960		class names	class 103	Druid	Healer
+1961		class names	class 104	Oracle	Thaumaturge
+1968		class names	class 111	Diviner	Haruspex
+1969		class names	class 112	Shaman	Diviner
+1970		class names	class 113	Druid	Clairvoyant
+1971		class names	class 114	Oracle	Augur
+1977		class names	class 120	Medium	Elementalist
+1978		class names	class 121	Dark Mage	Planar Mage
+1979		class names	class 122	Death Mage	Worldwaker
+1987		class names	class 130	Pilgrim	Monk
+1988		class names	class 131	Wanderer	Yamabushi
+1990		class names	class 133	Water Monk	Shugenja
+1991		class names	class 134	Guru	Enlightened
+1997		class names	class 140	Pilgrim	Disciple
+1998		class names	class 141	Wanderer	Acolyte
+1999		class names	class 142	Ascetic	Cultist
+2000		class names	class 143	Fire Monk	Zealot
+2001		class names	class 144	Guru	Fanatic
+2007		class names	class 150	Ranger	Wild Mage
+2008		class names	class 151	Bard	Channeler
+2009		class names	class 152	Warlock	Fury
+2020		class names	class 163	Barbarian	Berserker
+2021		class names	class 164	Berserker	Black Knight
+2028		class names	class 171	Ronin	Shogun
+2029		class names	class 172	?	Leader
+2030		class names	class 173	?	Warlord
+2037		class names	class 180	Hermit	Student
+2038		class names	class 181	Elder	Researcher
+2041		class names	class 184	Sage	Wise
+2042		class names	class 185	Wizard	Arcanist
+2049		class names	class 192	?	Divine Mage
+2050		class names	class 193	?	Fateweaver
+2502		other		Altin Peak	Altin Mines
+2535		other		Gondowan Cave	SE Karagol Cave
+2544		other		Tunnel Ruins	Venus Ruins
+2898		other		Critical Hits increase	Criticals
+2899		other		Counterstrike rate	Ailments
+2900		other		The curse can be removed	Nullifies curse
+2902		other		Boosts monster encounters	Boosts encounters
+3294		dialogue		Thank you much.{page_break}	Thank you very much.{page_break}
+3323		dialogue		Thank you very much.\nPlease come again.{end_wait}	Thank you much.\nPlease come again.{end_wait}
+4472		dialogue		{actor_name:5} must{pause_20_skippable}{pause_20_skippable} unlock\nthe power.{end_wait}	{actor_name:5} wants{pause_20_skippable}{pause_20_skippable} to unlock\nthe power.{end_wait}
+5486	MsgImilMiaIsAGoodGirlI	dialogue		{actor_name:4} is a good girl.\nI wish I had a\ndaughter like her.{page_break}It's a shame her last\napprentice, Alex,\ndisappeared...{page_break}leaving her all alone.{end_wait}	{actor_name:4} is a good girl.\nI wish I had a\ndaughter like her.{page_break}It's a shame the last\napprentice of her father,\nAlex, disappeared...{page_break}leaving her all alone.{end_wait}
+5564		dialogue		Come here, child...{end_wait}	Move, child...{end_wait}
+5566		dialogue		I should teach you a\nlesson, child, but...{end_wait}	I'd like to teach you\na lesson, child, but...{end_wait}
+5567		dialogue		{actor_name:5}, I'd get your sister\nto obey me, if you hope\nto keep her from harm.{end_wait}	{actor_name:5}, you'd better get your\nsister to obey me, if you hope\nto keep her from harm.{end_wait}
+5578		dialogue		What's the matter!{end_wait}	What's the matter?{end_wait}

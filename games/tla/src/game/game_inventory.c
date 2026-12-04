@@ -3,6 +3,10 @@
 // Returns an item's definition; an inventory entry's other bits are ignored.
 ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)
 {
+#if GS_EXPANDED
+    if (GS_BOOK1_RELOADED)
+        return &((ITEM_DEFINITION *)ReloadedBook1ItemWords)[item & INVENTORY_ITEM_ID_MASK];
+#endif
     return &ItemDefinitionTable[item & INVENTORY_ITEM_ID_MASK];
 }
 

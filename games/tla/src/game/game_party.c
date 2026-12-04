@@ -39,6 +39,8 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
         && Book1EnemyDefinitions[index].name[0] != 0)
     {
         enemy = &Book1EnemyDefinitions[index];
+        if (MainRoutineStateWork.packs[0] & GS_PACK_RELOADED)
+            enemy = &((const ENEMY_DEFINITION *)ReloadedBook1EnemyWords)[index];
     }
     else
     {
