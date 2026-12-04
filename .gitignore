@@ -44,3 +44,6 @@ __pycache__/
 /games/**/list.s
 /games/**/*.list.s
 /games/*/src/map/maps.s
+
+# The patcher is its own repository (GitLab), kept here beside the game.
+/patcher/
