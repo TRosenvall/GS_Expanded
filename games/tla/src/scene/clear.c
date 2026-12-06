@@ -515,6 +515,79 @@ static void scPackSkipPrologue(void)
 }
 #endif
 
+#if GS_EXPANDED
+// The Free Roam pack (docs/ideas/small-changes.md, "Free roam"): a new Book 1 file that starts in
+// Vale's plaza with the story over.
+// The level all eight start at: about where The Broken Seal's four end their journey.
+#define FREE_ROAM_LEVEL 30
+// Where in the plaza the party stands: on the grass south of the Psynergy Stone's pond.
+#define FREE_ROAM_X     216
+#define FREE_ROAM_Z     790
+
+// The story flags of a finished Book 1, each place in its settled state after its own story
+// (tools/gs-packs/free_roam_flags.tsv has the reason for each flag, set or left).
+static const Uint16 FreeRoamFlags[] = {
+#include "../book1/free_roam_flags.inc"
+};
+
+// Every item of both games that gives Psynergy while equipped (the item table's ITEM_TYPE_PSYNERGY
+// rows), in the table's order. They are handed round the eight in turn.
+static const Uint16 FreeRoamPsynergyItems[] = {
+    ITEM_LASH_PEBBLE,  ITEM_POUND_CUBE,  ITEM_ORB_OF_FORCE, ITEM_DOUSE_DROP,   ITEM_FROST_JEWEL,
+    ITEM_LIFTING_GEM,  ITEM_HALT_GEM,    ITEM_CLOAK_BALL,   ITEM_CARRY_STONE,  ITEM_CATCH_BEADS,
+    ITEM_TREMOR_BIT,   ITEM_SCOOP_GEM,   ITEM_CYCLONE_CHIP, ITEM_BURST_BROOCH, ITEM_GRINDSTONE,
+    ITEM_HOVER_JADE,   ITEM_TELEPORT_LAPIS,
+};
+
+// All eight are grown and together at FREE_ROAM_LEVEL with what they start with; every item that
+// gives Psynergy while equipped is handed round, equipped; the flags above are set. No Djinn,
+// chest or find is given: those are still where they were.
+static void scPackFreeRoamStart(void)
+{
+    Uint32 i;
+    Sint32 item, holder = 0;
+
+    gmBook1EndChildhood();
+    syGameFlagClear(FLAG_KEEP_MUSIC_ONCE);
+    for (i = ISAAC; i <= PIERS; i++)
+    {
+        gmPartyAddMember(i);
+        gmUnitLevelUpToStub(i, FREE_ROAM_LEVEL);
+    }
+    for (i = 0; i < ARRAY_COUNT(FreeRoamFlags); i++)
+        syGameFlagSet(FreeRoamFlags[i]);
+    // What the story teaches on the way and the flags above pass over: Hama's lesson, Reveal.
+    gmUnitLearnPsynergy(IVAN, ABILITY_REVEAL);
+    for (item = 0; item < (Sint32)ARRAY_COUNT(FreeRoamPsynergyItems); item++)
+    {
+        Sint32 slot = gmInventoryAddItemStub(ISAAC + holder, FreeRoamPsynergyItems[item]);
+
+        if (slot >= 0)
+            gmInventoryEquip(ISAAC + holder, slot);
+        holder = (holder + 1) % 8;
+    }
+    for (i = ISAAC; i <= PIERS; i++)
+    {
+        gmUnitUpdateClass(i);
+        gmUnitCalculate(i);
+        gmUnitGet(i)->hp = gmUnitGet(i)->hpMax;
+        gmUnitGet(i)->pp = gmUnitGet(i)->ppMax;
+    }
+    // The party's place is given, so the plaza's arrival scripts do not play (as for a test's
+    // start, below).
+    MainRoutineStateWork.x     = toFIXED(FREE_ROAM_X);
+    MainRoutineStateWork.y     = 0;
+    MainRoutineStateWork.z     = toFIXED(FREE_ROAM_Z);
+    MainRoutineStateWork.layer = 0;
+    fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
+    MainRoutineStateWork.hazardLimit  = 16; // HAZARD_LIMIT_DEFAULT
+    MainRoutineStateWork.hazardMode   = HAZARD_COUNT_ON_METATILES;
+    MainRoutineStateWork.hazardDamage = 1;
+    MainRoutineStateWork.haltedActor  = -1;
+    MainRoutineStateWork.cloaked      = 0;
+}
+#endif
+
 Sint32 scInit(void)
 {
     Bool   started = FALSE;
@@ -781,11 +854,12 @@ top:
         {
             // The first five packs' notes are numbered on from MsgGsPackNotes; a later pack's
             // message is named for it and stands at the end of the text.
-            extern Uint8 MsgGsPackNotesReloaded[], MsgGsPackNotesStar[];
+            extern Uint8 MsgGsPackNotesReloaded[], MsgGsPackNotesStar[], MsgGsPackNotesFreeRoam[];
             Sint32       pack = result - BOOK_MENU_CREDITS_PACKS;
 
             mnFieldMessageShow(pack == 5   ? (Sint32)MsgGsPackNotesReloaded
                                : pack == 6 ? (Sint32)MsgGsPackNotesStar
+                               : pack == 7 ? (Sint32)MsgGsPackNotesFreeRoam
                                            : (Sint32)MsgGsPackNotes + pack,
                                FIELD_MESSAGE_ZOOM);
             goto extras;
@@ -1104,6 +1178,14 @@ top:
                     MainRoutineStateWork.haltedActor  = -1;
                     MainRoutineStateWork.cloaked      = 0;
                 }
+                goto finish;
+            }
+            // Free Roam: the file starts in the plaza, the story over. It comes before the
+            // prologue's skip, which it makes moot.
+            if (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+            {
+                scPackFreeRoamStart();
+                fdScriptSetDestination(SCENE_B1_VALE_PLAZA, 0);
                 goto finish;
             }
             // The pack that skips the prologue: the file starts as the village sees the two off.

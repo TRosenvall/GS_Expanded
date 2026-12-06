@@ -21,6 +21,7 @@ pack. The field is part of the saved state, so the packs travel with the save fi
 | 4 | `GS_PACK_QUALITY_OF_LIFE` | Quality of Life |
 | 5 | `GS_PACK_RELOADED` | Golden Sun: Reloaded (see below) |
 | 6 | `GS_PACK_STAR` | Fallen & Risen Star (a row and its credit only, so far) |
+| 7 | `GS_PACK_FREE_ROAM` | Free Roam (see below) |
 
 Code tests a pack with `MainRoutineStateWork.packs[0] & GS_PACK_...`. A pack with bit 8 or above
 is in `packs[1]`; no pack is there yet, and every test written so far reads `packs[0]` only.
@@ -291,6 +292,37 @@ compared with the hacks running.
 when this pack went in; the expanded build now keeps The Lost Age's experience table with its own
 tables (`experience_table.c`, `GS_MOVED_TABLES`), which left about 3 KB. A function called from
 one overlay only can live in that overlay (`gmReloadedBook2Begin` does).
+
+## The Free Roam pack
+
+A new Book 1 file with it starts after the story (`scPackFreeRoamStart` in
+[clear.c](../games/tla/src/scene/clear.c)): Vale's plaza, all eight at level 30 with what each
+starts with, the seventeen items that give Psynergy handed round and equipped, Ivan's Reveal, and
+the story flags of [free_roam_flags.tsv](../tools/gs-packs/free_roam_flags.tsv). It needs the
+World pack and conflicts with both rebalance packs (each of those names it too, so that turning
+one on turns it off); its flags are 0, so it is chosen as the file starts and stays, and the
+World pack then stays with it. In a Book 2 file it does nothing yet.
+
+**The flag list.** `free_roam_flags.tsv` has every named story flag of Book 1 (0x800 to 0x9ff)
+with whether the start sets it, its kind and the reason, read out of the scenes' code;
+`tools/gs-packs/free_roam_flags.py` writes the set ones to `free_roam_flags.inc`. To change the
+state a place starts in, change the `set` column and run the tool. The kinds: SET (a milestone
+true once the place's story is done), CLEAR-TRANSIENT (on only during a stretch of the story, or
+a branch not taken), CLEAR-PUZZLE (a dungeon puzzle left to solve), CLEAR-OPTIONAL (optional
+things left to do, Crossbone Isle among them), DECIDED (chosen against the plain reading; the
+reason says why).
+
+**What is done by code and not by flags.** Nothing in The Broken Seal gates the top of Venus
+Lighthouse, so with the pack on its scene does not play, Saturos, Menardi, Sheba and Felix are
+stood out of sight and the step before the beacon does nothing (`venus_lighthouse_aerie.c`).
+Mercury's top is quiet by its own two flags.
+
+**Decided on the way** (also in the list): the flag for the party's return from Venus Lighthouse
+is left clear, since set it walls Lalivero's north gate and turns the party back at the south
+one, and it is what opens the wharf and the ending; no Black Orb is given. Sol Sanctum stays
+shut, as the story leaves it. Vale and Vault are in their state after Kalay. No ship crosses the
+Karagol (Colosso is over); the cave under Gondowan is the way round and its two puzzles are
+solved.
 
 ## Adding a pack: the steps
 

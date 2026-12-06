@@ -441,6 +441,26 @@ Sint32 scInit(void)
 
     entrance = MainRoutineStateWork.entrance;
 
+    // The Free Roam pack: the story is over, so no one waits at the beacon and nothing plays on
+    // arrival. Saturos, Menardi, Sheba and Felix are stood where the scene keeps its unseen
+    // actors, and the step before the beacon does nothing (scVenusLighthouseAerie-
+    // ConfrontSaturosAndMenardi).
+    if (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+    {
+        static const Uint8 gone[] = { ACTOR_MENARDI, ACTOR_SATUROS, ACTOR_SHEBA, ACTOR_SCENE_FELIX,
+                                      // the party's three, who stand on the arrival tower for the
+                                      // scene that does not play
+                                      ACTOR_GARET, ACTOR_IVAN, ACTOR_MIA };
+        Uint32             i;
+
+        for (i = 0; i < sizeof gone; i++)
+        {
+            fdActorGet(gone[i])->x.fixed = 0;
+            fdActorGet(gone[i])->z.fixed = 0;
+        }
+        entrance = -1;
+    }
+
     switch (entrance)
     {
         case VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR:
@@ -874,6 +894,9 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     Uint32 tick;
     Sint32 receiptMsg;
 
+    // The Free Roam pack: no one is here to confront.
+    if (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+        return;
     fdScriptStart();
     fdCameraGetActor()->motionFlags = 0;
     fdCameraSetSpeed(0.8);

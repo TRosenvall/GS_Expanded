@@ -1,0 +1,288 @@
+number	name	set	kind	reason
+0x800	FLAG_KRADEN_WONDERED_ABOUT_STRANGERS	yes	SET	Overheard-Kraden scene seen; in preset (vale_kradens_cottage.c)
+0x801	FLAG_SANCTUM_VISIT_PLANNED	yes	SET	Kraden set off; removes Kraden, Saturos, Menardi from the cottage yard; clear replays his greeting (vale_kradens_cottage.c, vale.c)
+0x802	FLAG_SOL_SANCTUM_ENTERED	yes	SET	Kraden's welcome inside the door seen; clear replays it (sol_sanctum_entrance.c)
+0x804	FLAG_SEARCHING_FOR_HIDDEN_PASSAGE	yes	SET	Statue-hall scene seen; clear replays it on entering the hall (sol_sanctum_entrance.c)
+0x806	FLAG_VALE_ASKED_IF_GOING_TO_KRADEN	yes	SET	One-time question by a Vale woman; unread once PARTY_LEFT (vale.c)
+0x807	FLAG_VALE_GARET_TOLD_OFF_FOR_FLOWERS	yes	SET	One-time dialogue with Garet's sister; in preset (vale.c)
+0x808	FLAG_MET_SATUROS_AND_MENARDI	yes	SET	Meeting scene seen; hides the puppies in pre-Kalay Vale (vale_kradens_cottage.c, vale.c)
+0x809	FLAG_SOL_SANCTUM_FOUND	yes	SET	Kraden finds the heart of the sanctum; clear replays on entering the Sol room (sol_sanctum_luna_sol_rooms.c)
+0x80a	FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_SEEN	yes	SET	Luna-room intro seen; note it places a Kraden actor in the Luna room (sol_sanctum_luna_sol_rooms.c)
+0x80b	FLAG_SOL_SANCTUM_NORTHWEST_SEAL_OPEN	yes	SET	Seal opened; must match the other three and ALL_SEALS_OPEN (sol_sanctum_statue.c)
+0x80c	FLAG_SOL_SANCTUM_NORTHEAST_SEAL_OPEN	yes	SET	Same group (sol_sanctum_statue.c)
+0x80d	FLAG_SOL_SANCTUM_SOUTHWEST_SEAL_OPEN	yes	SET	Same group (sol_sanctum_statue.c)
+0x80e	FLAG_SOL_SANCTUM_SOUTHEAST_SEAL_OPEN	yes	SET	Same group (sol_sanctum_statue.c)
+0x80f	FLAG_SOL_SANCTUM_ALL_SEALS_OPEN	yes	SET	Set when all four seals are open (sol_sanctum_statue.c)
+0x810	FLAG_SOL_SANCTUM_LUNA_PICTURE_CHANGED	yes	SET	Kraden's picture scene seen (sol_sanctum_luna_sol_rooms.c)
+0x811	FLAG_SOL_SANCTUM_FLOOR_SYMBOL_SEEN	yes	SET	Floor-symbol scene seen (sol_sanctum_luna_sol_rooms.c)
+0x812	FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN	yes	SET	Trap sprung once; not in preset; harmless either way once CENTER_STATUE_MOVED is set (sol_sanctum_statue.c)
+0x813	FLAG_SOL_SANCTUM_KRADEN_SAID_FOUND_SOMETHING	yes	SET	With CENTER_STATUE_MOVED set and this clear, the statue room forces an exit to the Luna/Sol rooms (sol_sanctum_statue.c scSolSanctumStatueSelectStoryExit)
+0x814	FLAG_SOL_SANCTUM_ERUPTED	yes	SET	Eruption happened; Sol Entrance rumbles for good and every sanctum room shakes; clears the Luna/Sol retreat block (sol_sanctum_eruption.c)
+0x815	FLAG_VALE_PARTY_LEFT	yes	SET	Party left Vale; picks after-leaving tables, opens the town gate, Jenna's grandmother sick in bed, warning man blocks the Sol Sanctum path (vale.c, vale_plaza.c, world_map.c)
+0x816	FLAG_SOL_SANCTUM_LEFT_BEAM_SHINING	yes	SET	Beam lit by hand; not in preset; with CENTER_STATUE_MOVED the beams are drawn anyway, so set only for consistency (sol_sanctum_statue.c)
+0x817	FLAG_SOL_SANCTUM_RIGHT_BEAM_SHINING	yes	SET	Same as 0x816 (sol_sanctum_statue.c)
+0x818	FLAG_SOL_SANCTUM_CENTER_STATUE_MOVED	yes	SET	Trap disarmed; statue drawn in the hole, seals stay open (sol_sanctum_statue.c)
+0x819	FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN	yes	SET	Portal to the star room opened; also lifts the retreat block (sol_sanctum_luna_sol_rooms.c)
+0x81a	FLAG_SOL_SANCTUM_FIRST_SMALL_JEWEL_SET	yes	SET	Jewel set, doorway to the statue hall open; pairs with 0xf01 FOUND (sol_sanctum_entrance.c)
+0x81b	FLAG_VALE_FAREWELL_HERB_RECEIVED	yes	SET	Merchant's one-time Herb gift in the after-leaving table; unread after Kalay (cottage_rooms_a.c)
+0x81c	FLAG_READ_THOUGHTS_ABOUT_DORA	no	CLEAR-OPTIONAL	Set by an optional Mind Read after Kalay; only adds Dora's winces in her scene (cottage_rooms_b.c)
+0x81d	FLAG_GARET_CAME_HOME	yes	SET	Clear plus KALAY_REACHED auto-plays the family reunion on entering Garet's house from the east door (cottage_rooms_a.c scInit)
+0x81e	FLAG_VISITED_SICK_DORA	yes	SET	Dora's sickbed scene; starts only on talking to her, so CLEAR is a valid choice if you want to keep it playable (cottage_rooms_b.c)
+0x81f	FLAG_VALE_ASKED_IF_JENNA_IS_BACK	no	CLEAR-OPTIONAL	Talk-only line after Kalay; changes his later line only (vale.c)
+0x820	FLAG_FUCHIN_FALLS_DRAGONS_EYE_SET	no	CLEAR-PUZZLE	Optional cave puzzle; needs the Dragon's Eye item and 0xf13 FOUND (imil_fuchin_falls.c)
+0x821	FLAG_SOL_SANCTUM_SECOND_SMALL_JEWEL_SET	yes	SET	Second relief opened, way to the Luna/Sol rooms; pairs with 0xf02 FOUND (sol_sanctum_entrance.c)
+0x822	FLAG_SOL_SANCTUM_KRADEN_SAID_YOU_FOUND_IT	no	CLEAR-TRANSIENT	Set only by an unused entrance path; no effect either way; not in preset (sol_sanctum_luna_sol_rooms.c)
+0x823	FLAG_VALE_WARNED_AGAINST_MT_ALEPH	yes	SET	Guard's warning seen; clear lets the guard-jumps-out step cue fire in pre-Kalay Vale (vale.c)
+0x825	FLAG_SOL_SANCTUM_MORE_STATUES_SEEN	yes	SET	Second relief room scene seen; clear replays on entry (sol_sanctum_entrance.c)
+0x826	FLAG_SOL_SANCTUM_NORTHWEST_LIGHT_SHOWN	yes	SET	Mirror of its seal; scInit sets it whenever the seal is open, so it is derived (sol_sanctum_luna_sol_rooms.c)
+0x827	FLAG_SOL_SANCTUM_NORTHEAST_LIGHT_SHOWN	yes	SET	Same as 0x826
+0x828	FLAG_SOL_SANCTUM_SOUTHWEST_LIGHT_SHOWN	yes	SET	Same as 0x826
+0x829	FLAG_SOL_SANCTUM_SOUTHEAST_LIGHT_SHOWN	yes	SET	Same as 0x826
+0x82a	FLAG_IMIL_HEARD_MIA_WENT_TO_COUPLE	yes	SET	Megan told where Mia went; unread once SATUROS_BEATEN_AT_MERCURY is set (imil.c)
+0x82b	FLAG_IMIL_MET_MIA	yes	SET	Clear leaves the Mercury door sealed and glowing with no Mia; also gates the Imil meeting scene (imil.c, mercury_lighthouse.c)
+0x82c	FLAG_IMIL_MIA_SENT_FOR	yes	SET	Old man asked for Mia; unread once Saturos is beaten (imil.c)
+0x82d	FLAG_IMIL_JUSTIN_OFFERED_HEALING	no	CLEAR-TRANSIENT	Mia's farewell clears it (imil.c:1723); the settled state is clear, Justin says one line on first talk
+0x82e	FLAG_IMIL_MIA_SAID_FAREWELL	yes	SET	Clear plus SATUROS_BEATEN_AT_MERCURY auto-plays the farewell on entering Imil sanctum (imil.c scInit)
+0x82f	FLAG_VALE_ROCKSLIDE_SURVIVOR_GAVE_UP	no	CLEAR-TRANSIENT	Storm-night branch that excludes ESCAPED (0x839), which the preset sets; read only under FLAG_VALE_STORM (vale_kradens_cottage.c)
+0x830	FLAG_VALE_STORM_FIRST_ROCK_FELL	yes	SET	Prologue step; in preset; read only in the storm scene (vale_prologue.c)
+0x831	FLAG_VALE_STORM_SECOND_ROCK_FELL	yes	SET	Same
+0x832	FLAG_VALE_STORM_THIRD_ROCK_FELL	yes	SET	Same
+0x833	FLAG_VALE_STORM_FOURTH_ROCK_FELL	yes	SET	Same
+0x834	FLAG_VALE_STORM	no	CLEAR-TRANSIENT	Storm in progress; cleared at vale_plaza.c:1418; set it and Vale becomes the prologue scene with rain, storm exits and everyone gone from the houses
+0x835	FLAG_VALE_STORM_BUMPED_INTO_VILLAGER	yes	SET	Prologue step; in preset (vale_prologue.c)
+0x836	FLAG_VALE_STORM_HEARD_GARET	yes	SET	Same
+0x837	FLAG_VALE_STORM_GARET_JOINED	yes	SET	Same
+0x838	FLAG_VALE_BOULDER_FELL	yes	SET	Same
+0x839	FLAG_VALE_ROCKSLIDE_SURVIVOR_ESCAPED	yes	SET	Prologue outcome in preset; excludes 0x82f (vale_kradens_cottage.c)
+0x83a	FLAG_VALE_STORM_SAW_FELIX_HANGING_ON	yes	SET	Prologue step; in preset (vale_prologue.c)
+0x83b	FLAG_SOL_SANCTUM_STAR_ROOM_EXPLAINED	yes	SET	Star room intro seen; clear replays on entry from the Luna/Sol rooms (sol_sanctum_elemental_star_room.c)
+0x83c	FLAG_SOL_SANCTUM_VENUS_STAR_BAGGED	yes	SET	Star taken, pillars risen (sol_sanctum_elemental_star_room.c)
+0x83d	FLAG_SOL_SANCTUM_MERCURY_STAR_BAGGED	yes	SET	Same
+0x83e	FLAG_SOL_SANCTUM_STARS_GIVEN_TO_ALEX	yes	SET	Saturos scene done; note scInit then stages the hostage group in the star room
+0x83f	FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED	yes	SET	Mars Star taken and room collapsed; set together with ERUPTED (sol_sanctum_eruption.c:1590-1591)
+0x840	FLAG_VALE_STORM_SENT_TO_AID_ELDERS	yes	SET	Prologue step in preset; a faithful bug makes it hide the hut owner in the plaza by day until Kalay (vale_plaza.c:981)
+0x841	FLAG_VALE_STORM_BOULDER_SWEPT_THEM_AWAY	yes	SET	Prologue step; in preset (vale_prologue.c)
+0x842	FLAG_VALE_STORM_GARET_LEFT	yes	SET	Prologue step; starts the travelers scene and battle only while FLAG_VALE_STORM is also set (vale_plaza.c:993)
+0x843	FLAG_KOLIMA_CURSE_WITNESSED	yes	SET	Clear plays the curse scene on first entry to Kolima or Kolima Forest; it also conditions the Tret/Laurel voice actors (kolima.c, kolima_forest_entrance.c)
+0x844	FLAG_TRET_DEFEATED	yes	SET	Boss beaten; clear starts Tret's battle inside the tree (tree_rooms.c)
+0x845	FLAG_KOLIMA_CURSE_LIFTED	yes	SET	Villagers human again, Bilibin barricade door open, forest colours back; read in 14 files (kolima_forest_tree.c:814)
+0x847	FLAG_KOLIMA_BRIDGE_LOWERED	yes	SET	Drawbridge down in the scene and on the world map; clear plays the lowering scene on stepping up (kolima.c)
+0x848	FLAG_BILIBIN_JILL_RESCUED	yes	SET	Side rescue that is only possible before the curse lifts; with CURSE_LIFTED and this clear, Jill is simply absent (bilibin.c:802)
+0x849	FLAG_BILIBIN_JILL_GIFT_RECEIVED	yes	SET	Clear (with RESCUED and CURSE_LIFTED) fires the Hard Nut thank-you scene on a step cue at the barricade; CLEAR is valid if you want to hand out the Hard Nut (bilibin.c)
+0x84a	FLAG_MCCOY_PALACE_ADMITTED	yes	SET	Guards stand aside at the door (mccoy_palace_grounds.c)
+0x84b	FLAG_MCCOY_PALACE_VISITED	yes	SET	Set on any palace entry; ADMITTED set with this clear raises the "keeping McCoy waiting" state in Bilibin (bilibin.c:714)
+0x84c	FLAG_MET_LAUREL	yes	SET	First talk with Laurel; unread once CURSE_LIFTED (kolima_forest_tree.c)
+0x84d	FLAG_MCCOY_PALACE_UNUSED_PICK_OFFERED	no	CLEAR-TRANSIENT	Nothing sets it; it would only add an unused line (mccoy_palace.c:298)
+0x84e	FLAG_MCCOY_PALACE_REWARD_TAKEN	yes	SET	One of four chests taken; switches palace dialogue to its final state. The item itself (Vial, Potion, Psy Crystal or Water of Life) must be granted separately if wanted (mccoy_palace.c)
+0x84f	FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY	yes	SET	First audience over; clear with CURSE_LIFTED clear would replay the audience; the reward scene sets it too (mccoy_palace.c)
+0x850	FLAG_VAULT_MET_IVAN	yes	SET	Ivan met in the mayor's house; read only in the pre-Kalay interiors (log_rooms_a.c)
+0x851	FLAG_VAULT_MAYOR_THANKED_PARTY	yes	SET	One-time line (log_rooms_a.c)
+0x852	FLAG_VAULT_SUSPECTS_APPROACHED	yes	SET	Must go with MIND_READ; approached without mind-read starts the chase on entering the inn's upstairs room (log_rooms_a.c:2323)
+0x853	FLAG_VAULT_SUSPECTS_MIND_READ	yes	SET	Suspects exposed (log_rooms_a.c, vault.c)
+0x854	FLAG_VAULT_THIEVES_ATTACKED	yes	SET	Must go with JAILED; attacked without jailed forces a rematch on entering the loft (log_rooms_a.c:2377)
+0x855	FLAG_VAULT_THIEVES_JAILED	yes	SET	Thieves beaten; picks the after-thieves tables, lets Ivan join at Goma Cave, changes sanctum lines (log_rooms_a.c:2813)
+0x856	FLAG_VAULT_IVAN_JOINED_ROD_SEARCH	yes	SET	Must go with JAILED; set without JAILED makes Ivan leave the party at Vault's gates and replay his welcome back (vault.c)
+0x857	FLAG_VAULT_WATER_OF_LIFE_RECEIVED	yes	SET	Mayor's reward in the pre-Kalay house; unreachable after Kalay; item must be granted separately if wanted (log_rooms_a.c)
+0x858	FLAG_VAULT_DOG_SHOWN_PASSAGE	no	CLEAR-OPTIONAL	Optional Bone hint for the hidden passage; only moves the dog (vault_revisit.c)
+0x859	FLAG_VAULT_CRATE_MOVED	yes	SET	Crate puzzle on the way to the loft; solved before THIEVES_JAILED can be true; pre-Kalay interior only (log_rooms_a.c)
+0x85a	FLAG_LUNPA_GUARDS_SUSPECT_KALAY	yes	SET	Really "Hammet's caravan seen leaving"; clear plays the caravan scene on first stepping onto Vault from the world map (world_map.c:839)
+0x85b	FLAG_VAULT_BONE_RECEIVED	no	CLEAR-OPTIONAL	Only switches the inn girl's line between first offer and "more bones?" (log_rooms_a.c, log_rooms_b.c)
+0x85c	(raw, world_map.c)	yes	SET	Set with FLAG_VALE_PARTY_LEFT on first leaving Vale; nothing reads it.
+0x85d	FLAG_BLACK_ORB_RETURNED	yes	SET	Iodem took the orb back; clear (with LALIVERO_WOUNDED_SOLDIERS_SEEN clear) runs the Black Orb scene on leaving Gateway Cave (world_map.c:925-938)
+0x85e	FLAG_MCCOY_PALACE_PARTY_REWARDED	yes	SET	Clear plus CURSE_LIFTED makes the guards "arrest" the party on entering the palace grounds and march it to McCoy (mccoy_palace_grounds.c:380)
+0x85f	FLAG_MCCOY_PALACE_JOB_REFUSED	no	CLEAR-TRANSIENT	Records a "no" to McCoy; only restages the first audience, which no longer plays (mccoy_palace.c)
+0x860	FLAG_GOMA_CAVE_ENTRANCE_STUMP_MOVED	yes	SET	Hand-solved Move puzzle, but it is the stepping stone on the only road Vault to Bilibin; not verified solvable from the cave side. CLEAR is safe if the player can only arrive from the south with Move (goma_cave_entrance.c)
+0x861	FLAG_GOMA_CAVE_ENTRANCE_WEST_PILLAR_ONE_STEP	no	CLEAR-PUZZLE	Pillar position; set, it blocks the ladder; excludes 0x862 (goma_cave_entrance.c)
+0x862	FLAG_GOMA_CAVE_ENTRANCE_WEST_PILLAR_TWO_STEPS	no	CLEAR-PUZZLE	Pillar position; the pillar can always be pushed back (goma_cave_entrance.c)
+0x863	FLAG_GOMA_CAVE_ENTRANCE_EAST_PILLAR_IN_PLACE	yes	SET	Pillar bridge on the same road; same caveat as 0x860 (goma_cave_entrance.c)
+0x864	FLAG_GOMA_CAVE_STREAM_STUMP_MOVED	yes	SET	Stump sunk in the stream as a crossing; same caveat as 0x860 (goma_cave_stream.c)
+0x865	FLAG_GOMA_CAVE_IVAN_JOINED	yes	SET	Clear makes Move on the stump play Ivan's joining scene again; also removes the stump's ivy (goma_cave_entrance.c)
+0x866	FLAG_GOMA_CAVE_ENTRANCE_IVY_BLOWN_AWAY	yes	SET	Ivy over the cave mouth; same caveat as 0x860; CLEAR needs Whirlwind and a south-side arrival (goma_cave_entrance.c)
+0x867	FLAG_VAULT_SAP_CALLED_BY_BELL	no	CLEAR-TRANSIENT	Cleared on every entry to Vault by a path until Sap has joined (vault.c:822, vault_revisit.c:561)
+0x868	FLAG_VAULT_WARNED_OF_ESCAPED_THIEVES	no	CLEAR-OPTIONAL	Set by optional post-Kalay dialogue; no code reads it (vault_revisit.c, log_rooms_b.c)
+0x869	FLAG_GOMA_CAVE_WITNESS_LEFT	no	DECIDED	Left clear: the start gives no Djinn, so Forge and the man beside it are still there. (Reader's note: Removes the man beside Forge; set by the scene after Forge joins. Set it if the start gives Forge, else leave clear. Not checked: how the room behaves with only one of the two set (goma_cave_pillar.c))
+0x870	FLAG_MIA_SENSED_SOMEONE_INSIDE	yes	SET	Mia's line at the door; unread once OPENED_BY_MIA (mercury_lighthouse.c)
+0x871	FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA	yes	SET	Door opened with Ply; clear leaves a second Mia kneeling at the shut door (mercury_lighthouse.c:2970)
+0x872	FLAG_MERCURY_LIGHTHOUSE_ENTERED_BY_MIA	yes	SET	Clear forces the Lizard Man scene and battle on every entry by the front door (mercury_lighthouse_entrance.c:469)
+0x873	FLAG_MIA_JOINED_PARTY	yes	SET	Clear puts a second Mia on the ledge and replays her joining; set drops the statue into the gap (mercury_lighthouse.c:2617)
+0x874	FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN	no	CLEAR-PUZZLE	Statue on the floor switch; solvable by hand, and Isaac standing on the switch also opens it. Setting it places the statue regardless of 0x877 STATUE_FELL (mercury_lighthouse.c)
+0x875	FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED	yes	DECIDED	Set so the lit lighthouse's pools are awake, as they always are by the time Saturos is beaten. (Reader's note: Ply on the goddess wakes the pools; needs Mia in the party. In vanilla it is always set by the time Saturos is beaten, so SET is equally defensible if "lit lighthouse" should look woken)
+0x876	FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN	no	CLEAR-PUZZLE	Pipe-room puzzle; set when all three pipes are joined, cleared again otherwise; only picks the running-channel entrances on the ground floor (mercury_lighthouse.c:518, mercury_lighthouse_entrance.c:849)
+0x877	FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL	no	CLEAR-PUZZLE	Jet-room statue pushed into the hole; hand puzzle, nothing in Imil/Bilibin reads it (mercury_lighthouse.c:1455)
+0x878	FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN	no	CLEAR-PUZZLE	Fallen statue Moved onto the switch holds the upper arch open; if ever SET, 0x877 must be SET too (mercury_lighthouse.c:1070)
+0x879	FLAG_VALE_RETURNED_FROM_MT_ALEPH	yes	SET	Milestone, last entry of Camelot's own preset (games/tla/src/book1/prologue_flags.inc); locks Sol Sanctum's door (sol_sanctum_entrance.c:737)
+0x87a	FLAG_KALAY_REACHED	yes	SET	Set on entry to every Kalay scene; switches Vale, the Vale Sanctum, cottages and Vault to their late-game state (kalay.c:1193, vault.c:780, vale.c)
+0x87b	FLAG_VALE_STORM_SENT_TO_PLAZA	yes	SET	Prologue step, read only in the storm scene; must be CLEAR instead if Free Roam still plays the prologue (vale_prologue.c:900)
+0x87c	FLAG_VALE_STORM_THIRD_MONSTER_FOUGHT	yes	SET	Guards a scripted prologue battle, storm cue table only; same prologue caveat (vale_prologue.c:2878, 3538)
+0x87d	FLAG_VALE_STORM_FIRST_MONSTER_FOUGHT	yes	SET	Same, storm cue table of Kraden's cottage (vale_kradens_cottage.c:1169, 1398)
+0x87e	FLAG_VALE_STORM_SECOND_MONSTER_FOUGHT	yes	SET	Same (vale_kradens_cottage.c:1186, 1400)
+0x87f	FLAG_VALE_STORM_FOURTH_MONSTER_FOUGHT	yes	SET	Same (vale_prologue.c:2895, 3540)
+0x880	FLAG_MERCURY_LIGHTHOUSE_AERIE_ALEX_APPEARED	yes	SET	While clear, stepping on the beacon stairs starts the Saturos confrontation and battle (mercury_lighthouse_aerie.c:2138); set together with 0x881 at :1636
+0x881	FLAG_SATUROS_BEATEN_AT_MERCURY	yes	SET	Boss beaten; fountain flows, Imil healthy and shops open, Bilibin barricade stage moves on (mercury_lighthouse_aerie.c:1637, imil.c, bilibin.c:827)
+0x882	FLAG_BILIBIN_CAVE_SECOND_FIRE_DOUSED	no	CLEAR-PUZZLE	Douse on the fire in the Reveal room; leads only to two chests (bilibin_cave.c:312)
+0x883	FLAG_BILIBIN_CAVE_FIRST_FIRE_DOUSED	no	CLEAR-PUZZLE	Douse on the fire by the first puddle in the ice cave; hand puzzle (bilibin_cave.c:322)
+0x88f	FLAG_NYUNPA_ENLIGHTENED	yes	SET	Set by itself on entering Mogall's third area from the south once 0x893 and 0x89e are set; Nyunpa sits withered, monks get their final lines (mogall_forest.c:1645, fuchin_temple.c:2674)
+0x890	FLAG_FUCHIN_TEMPLE_VISITOR_HEARD_BRIDGE_OPEN	yes	SET	Talk state of the young man from Kolima (answered "yes, bridge is open"); only changes his lines (fuchin_temple.c:299)
+0x891	FLAG_NYUNPA_TEST_ACCEPTED	yes	SET	Nyunpa's test accepted (fuchin_temple.c:595)
+0x892	FLAG_FUCHIN_FALLS_GROTTO_OPENED	yes	SET	The monk has leapt aside; way into Fuchin Falls Cave is open (fuchin_temple.c:404, 2762)
+0x893	FLAG_NYUNPA_TAUGHT_FORCE	yes	SET	While clear with the Orb of Force found (0xf14), entering the temple plays Nyunpa's lesson (fuchin_temple.c:2682, 2000)
+0x894	FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST	yes	SET	While clear, leaving the cave with the Orb triggers the monk's question (fuchin_temple.c:417, 2756)
+0x895	FLAG_XIAN_HEARD_HSU_TRAPPED	yes	SET	While clear, entering Hama's room plays the Reveal lesson; set = Xian's later lines, tree and two students gone from Feh's school (fuchin_temple.c:2739, 2660, xian.c)
+0x896	FLAG_SOL_SANCTUM_ISAAC_SEARCHING_FOR_KRADEN	no	CLEAR-TRANSIENT	Yes/no answer to Kraden inside Sol Sanctum, read only by his talk line; never cleared, not in Camelot's preset, Sol Sanctum is locked anyway (sol_sanctum_luna_sol_rooms.c:660)
+0x897	FLAG_SUHALLA_GATE_SOLDIER_VANISHED	yes	SET	The third wounded soldier has given his message and faded; removes his actor (suhalla_gate.c:542, 211)
+0x898	FLAG_FEH_WAITS_TO_SEE_CHI	no	CLEAR-TRANSIENT	In-progress state; cleared when Feh sees Ki (fuchin_temple.c:1685)
+0x899	FLAG_FEH_CHI_DEMONSTRATION_DECLINED	no	CLEAR-TRANSIENT	Refusal branch (two refusals); never cleared (fuchin_temple.c:1435)
+0x89a	FLAG_FEIZHI_WENT_TO_HSU	yes	SET	Feizhi left the school; unlocks the door to Feh's house (fuchin_temple.c:1161, 1707); needs 0x8b0 and 0x895 with it
+0x89b	FLAG_FEH_SAW_KI	yes	SET	Feh has seen the tree fall and named it Ki (fuchin_temple.c:1686)
+0x89c	FLAG_MOGALL_FOREST_FIRST_APE_SEEN	yes	SET	First-visit ape peek already seen (mogall_forest.c:1397)
+0x89d	FLAG_MOGALL_FOREST_LED_TO_KILLER_APE	yes	SET	While clear, the lone-stump ape scene plays (mogall_forest.c:1259, 2172)
+0x89e	FLAG_MOGALL_FOREST_KILLER_APE_BEATEN	yes	SET	While clear, stepping below the lone stump starts the Killer Ape battle (mogall_forest.c:2175, 1649)
+0x89f	FLAG_SUHALLA_GATE_ATTACK_SEEN	yes	SET	While clear with 0x96f set, stepping to the gate plays Iodem questioning the guards; set also moves the defeat return point to the house past the gate (suhalla_gate.c:787, 203, 453)
+0x8a0	FLAG_TOLBI_SHIP_AT_ISLAND	no	CLEAR-TRANSIENT	Ship at anchor off Crossbone Isle; cleared when it sails on (ship_rooms.c:4769); set would put the ship and a boarding cue on the world map (world_map.c:4143, 4359)
+0x8a3	FLAG_COLOSSO_FAILED_TRIAL_SEEN	yes	SET	Optional viewing in the stands during the trials; unreachable once Colosso is over, value harmless (colosseum_entrance.c:1210)
+0x8a4	FLAG_COLOSSO_CLEARED_TRIAL_SEEN	yes	SET	Same (colosseum_entrance.c:1339)
+0x8a5	FLAG_KALAY_DOCKS_TICKET_BOUGHT	yes	SET	Read only in the pre-crossing docks tables; do not leave a Boat Ticket in the inventory (kalay_tolbi_docks.c:582)
+0x8a6	FLAG_KALAY_DOCKS_CARRYING_MESSAGE	yes	DECIDED	The docks message is counted as carried and delivered: it cannot be started once the ship has crossed. (Reader's note: Side quest in progress. The mother who gives it is in the pre-crossing table only, so with the ship crossed it cannot be started. Set it with 0x8a8 (quest done) or leave both clear (daughter keeps her waiting line)? (kalay_tolbi_docks.c:357, 637))
+0x8a7	FLAG_KALAY_DOCKS_TICKET_HANDED_OVER	yes	SET	Milestone of the crossing, pre-crossing tables only (kalay_tolbi_docks.c:466)
+0x8a8	FLAG_TOLBI_DOCKS_MESSAGE_DELIVERED	yes	DECIDED	See 0x8a6. (Reader's note: See 0x8a6; I lean SET for both, since the quest is otherwise dead (kalay_tolbi_docks.c:648, 1499))
+0x8a9	FLAG_KALAY_DOCKS_WENT_ASHORE	no	CLEAR-TRANSIENT	Party stepped back ashore before sailing; cleared on arrival from the deck (kalay_tolbi_docks.c:740)
+0x8aa	FLAG_TOLBI_DOCKS_ARRIVALS_GREETED	yes	SET	While clear, the pier landing plays the man hurrying over; cleared again on each arrival from the ship (kalay_tolbi_docks.c:285, 770, 1484)
+0x8ab	FLAG_TOLBI_DOCKS_TOUR_GROUP_BLAMED	yes	SET	Post-Colosso cutscene on the meadow; set also removes two guests from the Tolbi inn (kalay_tolbi_docks.c:940, 1527, stucco_rooms_b.c:444)
+0x8ac	FLAG_KALAY_DOCKS_GARET_SAW_KARAGOL	yes	SET	While clear, the first arrival from the south plays Garet's scene (kalay_tolbi_docks.c:730)
+0x8ad	FLAG_VALE_JAR_VIAL	no	CLEAR-OPTIONAL	Item pickup (Vial in a jar) (cottage_rooms_b.c:2055)
+0x8ae	FLAG_VALE_BARREL_COINS	no	CLEAR-OPTIONAL	Item pickup (coins in a barrel) (cottage_rooms_b.c:2057)
+0x8af	FLAG_VALE_PSYNERGY_STONE	no	CLEAR-OPTIONAL	Examine-cue pickup (cottage_rooms_b.c:2059)
+0x8b0	FLAG_FEIZHI_SAW_ROCKSLIDE	yes	SET	While clear with 0x89a set, entering Alpine Crossing from the east plays Feizhi running to a rockslide that is already cleared; set also removes her from Xian (alpine_crossing_lama_temple.c:628, 1342, xian.c:899)
+0x8b1	FLAG_HAMA_REACHED_HSU	yes	SET	One-time scene beside Hsu; also guarded by 0x8b2 (alpine_crossing_lama_temple.c:712, 1052)
+0x8b2	FLAG_HSU_RESCUED	yes	SET	Rockslide and boulder cleared, road west open, Hama back in her room, workers by the road (alpine_crossing_lama_temple.c:846, 1023, fuchin_temple.c:2743)
+0x8b3	FLAG_HSU_RESCUED_WITHOUT_PARTY	no	CLEAR-TRANSIENT	Alternative branch that excludes the main one (Feizhi thanks Hama alone); never cleared (lamakan_desert.c:402, alpine_crossing_lama_temple.c:1018, lacquer_rooms_b.c:572)
+0x8bc	FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN	no	CLEAR-OPTIONAL	Optional post-Colosso scene in the Tolbi inn's north-east guest room, plays once on walking in (stucco_rooms_b.c:429)
+0x8bd	FLAG_STUCCO_ROOMS_B_MEDAL_TAKEN	no	CLEAR-OPTIONAL	Lucky Medal pickup in the barrel (stucco_rooms_b.c:1442)
+0x8be	FLAG_STUCCO_ROOMS_B_MEDAL_WOMAN_SAID_HELLO	no	CLEAR-OPTIONAL	Her one-time line after the medal is taken (stucco_rooms_b.c:592)
+0x8bf	FLAG_TOLBI_CORN_GIVEN	no	CLEAR-OPTIONAL	One-time gift of Corn after Colosso (tolbi.c:558)
+0x8c0	FLAG_TOLBI_SOLDIERS_ASKED_ABOUT_BABI	yes	SET	Festival-stage scene; cue is in the festival table only (tolbi.c:855, 1055)
+0x8c1	FLAG_TOLBI_SPRING_OPENED	yes	SET	The visitor has stepped aside and the gate to Tolbi Spring works; clear only costs one talk (tolbi.c:717, 1058)
+0x8c4	FLAG_CROSSBONE_ISLE_FIRST_IVY_BLOWN_AWAY	no	CLEAR-OPTIONAL	Crossbone Isle; group of four, 0x8c4-0x8c7 (crossbone_isle.c:853-877)
+0x8c8	FLAG_CROSSBONE_ISLE_FIRST_EAST_DOOR_MONSTERS_DEFEATED	no	CLEAR-OPTIONAL	Crossbone Isle; base of a per-floor group indexed by scene, about 0x8c8-0x8d0 (crossbone_isle.c:713, 774)
+0x8d1	FLAG_CROSSBONE_ISLE_DEADBEARD_DEFEATED	no	CLEAR-OPTIONAL	Optional boss; while clear the foredeck stairs start his battle, as intended (crossbone_isle.c:517, 3185)
+0x8d2	FLAG_CROSSBONE_ISLE_FIRST_PASSAGE_OPENED	no	CLEAR-OPTIONAL	Crossbone Isle; base of a per-floor group indexed by scene, 0x8d2 upward (crossbone_isle.c:618-680)
+0x8f0	FLAG_TOLBI_SHIP_MONSTERS_SIGHTED	no	CLEAR-TRANSIENT	On during each attack (the comment says it switches the music); cleared at each rowing-deck fight (tolbi_ship_mast.c:507, ship_rooms.c:1743)
+0x8fb	FLAG_SUHALLA_GATE_ENTERED_FROM_SOUTH	no	CLEAR-TRANSIENT	Remembers the side entered for Retreat; cleared on leaving for the world map (suhalla_gate.c:244, 298)
+0x8fc	FLAG_SUHALLA_GATE_ENTERED_FROM_EAST	no	CLEAR-TRANSIENT	Same (suhalla_gate.c:252, 299)
+0x8fd	FLAG_ALTIN_MINE_FIRST_DRAIN	yes	SET	First water beast beaten; village water drops, item shop opens (altin_peak.c:815, altin.c:838)
+0x8fe	FLAG_ALTIN_MINE_SECOND_DRAIN	yes	SET	Second beast beaten (altin_peak.c:840, altin.c:843)
+0x8ff	FLAG_ALTIN_WATER_BEAST_LEFT	yes	SET	While clear, the beast spits at the village and walking near plays its scare-off scene (altin.c:1085, 907, 1655)
+0x900	FLAG_VALE_STORM_MONSTER_FOUGHT	yes	SET	Set after any prologue monster fight; never read in the sources; same prologue caveat as 0x87b (vale_kradens_cottage.c:1171)
+0x901	FLAG_VALE_THREE_YEARS_LATER	yes	SET	Set by gmBook1EndChildhood at the end of the prologue (games/tla/src/game/game_units.c:852); no reader in the book1 scenes; the old TBS tree uses it for Vale's music (games/tbs/src/field/music_rules.s:39)
+0x902	FLAG_TOLBI_SHIP_DEFEATED_AT_SEA	no	CLEAR-TRANSIENT	Failed branch (party defeated at sea, voyage restarts); set once, never read (ship_rooms.c:2792)
+0x903	FLAG_TOLBI_SHIP_ISLAND_SCOUT_AGREED	no	CLEAR-TRANSIENT	Off-course branch only (Sean asks the party to scout the island); read only in the at-island tables (tolbi_ship_deck.c:2789)
+0x904	FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP	yes	SET	Must follow 0x8fd: while clear, the step cue plays the first beast's route scene although the beast is beaten (altin_peak.c:1615, 3458)
+0x905	FLAG_ALTIN_PEAK_FIRST_BEAST_HOPPED_AWAY	yes	SET	Same, second step cue of that room (altin_peak.c:1702, 3460)
+0x906	FLAG_ALTIN_STATUE_MOVED	no	CLEAR-PUZZLE	Move on Altin's guardian statue; set and cleared by where the statue stands; leads to a Psy Crystal cave (altin.c:824-828)
+0x907	FLAG_ALTIN_MINE_THIRD_DRAIN	yes	SET	Third beast beaten; with 0x8fe the village is fully drained and all shops open (altin_peak.c:868, altin.c:848)
+0x908	FLAG_ALTIN_PEAK_BOULDER_FALLEN	yes	SET	The boulder chase opened the way down to the Hydros Statue; leaving it clear contradicts 0x909 (altin_peak.c:1279, 2059)
+0x909	FLAG_HYDROS_STATUES_DEFEATED	yes	SET	Boss beaten; while clear, stepping before the statue starts its battle; villagers and Vale's healer get later lines (altin_peak.c:2547, 3657, altin.c, sanctum.c:2183)
+0x90a	FLAG_LAMAKAN_MANTICORE_BEATEN	yes	SET	Boss beaten; while clear it attacks, and the bridge south of Vault is drawn broken on the world map (lamakan_desert.c:366, 1498, world_map.c:907)
+0x90b	FLAG_VALE_FIRST_IVY_BLOWN_AWAY	no	CLEAR-PUZZLE	Whirlwind on ivy over a small chest cave in Vale; optional (vale_plaza.c:858)
+0x90c	FLAG_VALE_SECOND_IVY_BLOWN_AWAY	no	CLEAR-PUZZLE	Whirlwind on ivy (vale_plaza.c:865)
+0x90d	FLAG_VALE_THIRD_IVY_BLOWN_AWAY	no	CLEAR-PUZZLE	Whirlwind on ivy (vale_plaza.c:871)
+0x90e	FLAG_COLOSSO_FIRST_MATCH_WON	yes	SET	Finals milestone; set once, no direct read found (colosseum_entrance.c:1401)
+0x90f	FLAG_COLOSSO_SECOND_MATCH_WON	yes	SET	Finals milestone; picks which stage the passages lead to (colosseum_entrance.c:1414, 1736)
+0x910	FLAG_KALAY_HEARD_OF_COLOSSO_TOUR	yes	SET	Milestone; must go with 0x911, or leaving Kalay plays the tour group's departure (stucco_rooms_a.c:235, kalay.c:655)
+0x911	FLAG_KALAY_COLOSSO_TOUR_LEFT	yes	SET	Tour group gone from Kalay; later lines in the inn and at the docks (kalay.c:1123, stucco_rooms_a.c, ship_rooms.c)
+0x912	FLAG_IVAN_REPORTED_TO_LAYANA	yes	SET	While clear, walking up to Hammet's palace plays the guards meeting Ivan; forced on anyway once 0x941 is set (kalay.c:1227, 1287, hammet_palace.c:904)
+0x913	FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS	yes	SET	Layana's scolding seen; forced on once 0x941 is set (hammet_palace.c:216, kalay.c:1226)
+0x914	FLAG_HAMMET_BACK_HOME_SEEN	yes	SET	While clear with 0x941 set, entering Layana's room plays Hammet's homecoming (hammet_palace.c:291, 1137)
+0x915	FLAG_KALAY_TUNNEL_OPEN	yes	SET	Kalay Tunnel opened in thanks; guard aside, barred gate and palace door open; forced on once 0x941 is set (kalay.c:1228, 1302, hammet_palace.c:311)
+0x916	FLAG_KALAY_TOWN_NUT_CAUGHT	no	CLEAR-OPTIONAL	Item pickup (Catch on the circling Nut) (kalay.c:1183)
+0x917	FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS	no	CLEAR-TRANSIENT	Player's choice of rower, one flag per passenger, group of 9 (0x917-0x91f); no canonical value, code handles an empty seat (tolbi_ship_deck.c:2236-2262)
+0x920	FLAG_TOLBI_SHIP_CREW_WONDERED_AT_DELAY	yes	SET	Voyage chain step; read only before arrival (tolbi_ship_deck.c:1081)
+0x921	FLAG_TOLBI_SHIP_CAPTAIN_DECIDED_TO_SAIL	yes	SET	Voyage chain step (ship_rooms.c:2306)
+0x922	FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN	yes	SET	Voyage chain step (ship_rooms.c:1994)
+0x923	FLAG_TOLBI_SHIP_CREWMAN_CAUGHT	yes	SET	Voyage chain step; makes the charm findable, so 0x924 must be set with it (tolbi_ship_deck.c:1191, tolbi_ship_mast.c:342)
+0x924	FLAG_TOLBI_SHIP_ANCHOR_CHARM_FOUND	yes	SET	While clear with 0x922 or 0x923 set, searching the mast top hands out the Anchor Charm (tolbi_ship_mast.c:348, 1099)
+0x925	FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED	yes	SET	Voyage chain step (ship_rooms.c:2605)
+0x926	FLAG_TOLBI_SHIP_SAILING_WITHOUT_REPLACEMENT	yes	SET	Ship has cast off; first flag of the 0x926-0x92b range a defeat at sea clears (ship_rooms.c:3191, 2789)
+0x927	FLAG_TOLBI_SHIP_ROWING	no	CLEAR-TRANSIENT	On only while the oars move; cleared on reaching Tolbi (world_map.c:1548, ship_rooms.c:4292)
+0x928	FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF	yes	SET	Voyage chain step; overridden by 0x93e everywhere I read (ship_rooms.c:3416)
+0x929	FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF	yes	SET	Voyage chain step (ship_rooms.c:4310)
+0x92a	FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF	yes	SET	Voyage chain step (ship_rooms.c:4359)
+0x92b	FLAG_TOLBI_SHIP_KRAKEN_DEFEATED	yes	SET	Boss beaten (tolbi_ship_deck.c:2001)
+0x92c	FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS	no	CLEAR-TRANSIENT	Rower choice, group of 9 (0x92c-0x934); see 0x917
+0x935	FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS	no	CLEAR-TRANSIENT	Rower choice, group of 9 (0x935-0x93d); see 0x917
+0x93e	FLAG_TOLBI_SHIP_REACHED_TOLBI	yes	SET	Crossing finished; picks the "arrived" tables on the ship and the "ship gone" tables at Kalay Docks (world_map.c:1547, tolbi_ship_deck.c:733, kalay_tolbi_docks.c:247)
+0x93f	FLAG_COLOSSEUM_FINALS_ENTERED	yes	SET	Set when the soldiers lead Isaac in; never read (colosseum_entrance.c:886)
+0x940	FLAG_LUNPA_HEARD_OF_PRISONER	yes	SET	Heard in Lunpa that Hammet is held; only feeds a Kalay temp flag (rock_rooms.c:291, kalay.c:1230)
+0x941	FLAG_DODONPA_LOCKED_UP	yes	SET	Toadonpa beaten, Hammet freed; all of Lunpa reopened, Hammet home in Kalay (lunpa_fortress.c:2416, lunpa.c:488, hammet_palace.c:284)
+0x942	FLAG_LUNPA_FORTRESS_TRAP_SEEN	yes	SET	Dodonpa's trap intro seen; only shortens a retry. Cell cannot be re-entered once 0x941 is set (door 4 stays shut, guard posted). lunpa_fortress.c
+0x943	FLAG_LUNPA_FORTRESS_CRATES_MOVED	no	CLEAR-TRANSIENT	Cave crates puzzle; cleared on every arrival at the Fortress Gates (lunpa.c scInit), so setting it is pointless. lunpa_fortress.c
+0x944	FLAG_LUNPA_FORTRESS_FIRST_SWITCH_IVY_BLOWN_AWAY	no	CLEAR-TRANSIENT	Cave ivy puzzle; cleared on every gates arrival. lunpa.c / lunpa_fortress.c
+0x945	FLAG_LUNPA_FORTRESS_PASSAGE_IVY_BLOWN_AWAY	no	CLEAR-TRANSIENT	Same reset. lunpa.c / lunpa_fortress.c
+0x946	FLAG_LUNPA_FORTRESS_SECOND_SWITCH_IVY_BLOWN_AWAY	no	CLEAR-TRANSIENT	Same reset. lunpa.c / lunpa_fortress.c
+0x947	FLAG_LUNPA_FORTRESS_FIRST_SWITCH_FLIPPED	no	CLEAR-TRANSIENT	Cave doorway switch; same reset. lunpa.c / lunpa_fortress.c
+0x948	FLAG_LUNPA_FORTRESS_SECOND_SWITCH_FLIPPED	no	CLEAR-TRANSIENT	Same reset. lunpa.c / lunpa_fortress.c
+0x949	FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN	no	CLEAR-TRANSIENT	Brigand guard beaten; cleared on every gates arrival, so guards always come back. lunpa.c / lunpa_fortress.c
+0x94a	FLAG_LUNPA_FORTRESS_THREE_GUARDS_BEATEN	no	CLEAR-TRANSIENT	Same reset. lunpa.c / lunpa_fortress.c
+0x94b	FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN	no	CLEAR-TRANSIENT	Same reset. lunpa.c / lunpa_fortress.c
+0x94c	FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN	no	CLEAR-TRANSIENT	Same reset. lunpa.c / lunpa_fortress.c
+0x94d	FLAG_LUNPA_CAVE_REUNION_SEEN	yes	SET	Bunza/Hammet reunion seen. If clear with 0x941 set: reunion replays, Garet blocks the gates' upper gap, guard "recognizes Hammet". west_lunpa_cave.c, lunpa.c
+0x94e	FLAG_LUNPA_FORTRESS_REWARD_TAKEN	no	DECIDED	Left clear: the start gives no Djinn, so Donpa still offers Tonic. (Reader's note: Set when Tonic joins (Donpa's reward). SET only if the start gives the party Tonic; else CLEAR so Donpa still offers it. Tonic's actor is placed while FLAG_DJINNI(DJINNI_TONIC) is clear. lunpa_fortress.c)
+0x94f	FLAG_BUNZAS_WAGON_LEFT	yes	SET	If clear with 0x941 set, leaving West Lunpa Cave to the world map plays the wagon boarding and ride to Kalay. world_map.c, west_lunpa_cave.c
+0x950	FLAG_COLOSSO_OVER	yes	SET	Master Tolbi-state switch (after-Colosso tables in palace, town, colosseum, docks, inns). Has side effects, see list 1. babi_palace.c, tolbi.c, colosseum_entrance.c
+0x951	FLAG_WON_COLOSSO	yes	SET	Only read in Babi's after-Colosso audience (Lure Cap prize), which does not replay once 0x96f is set. Give the Lure Cap if set, for consistency. colosseum_navampa_match.c, babi_palace.c
+0x952	FLAG_COLOSSO_HOLDS_EQUIPMENT	no	CLEAR-TRANSIENT	On only while Colosso holds the party's gear; cleared by gmInventorySnapshotRestore. Not used in book1 scenes. Must be CLEAR. games/tla/src/game/game_snapshot.c
+0x960	FLAG_MET_INVISIBLE_BABI	yes	SET	Altmiller Cave meeting seen. altmiller_cave.c
+0x961	FLAG_BABI_CALLED_PARTY_BACK	yes	SET	One-time "Wait..." line; inert once 0x962 is set. altmiller_cave.c
+0x962	FLAG_BABI_SAVED	yes	SET	Babi rescued; removes invisible Babi from the cave, switches Tolbi to finals day (overridden by 0x950). altmiller_cave.c
+0x966	FLAG_BABI_PALACE_FINALS_REST_OFFERED	yes	SET	Finals-day attendant offer seen; only read in the finals phase, unused once 0x950 is set. babi_palace.c
+0x967	FLAG_BABI_PALACE_FINALS_BEDS_OPEN	yes	SET	Set together with 0x966; read only by the finals cue table. Don't-care after 0x950. babi_palace.c
+0x968	FLAG_SHEBA_NOTICED_MIND_READ	yes	SET	One-time reaction in the Babi-missing phase; unreachable later. babi_palace.c
+0x969	FLAG_BABI_PALACE_BEDS_OPEN	yes	SET	Babi-missing-phase beds; read only by that phase's cue table. Don't-care after 0x962; CLEAR is equally safe. babi_palace.c
+0x96a	FLAG_BABI_PALACE_FIRST_NIGHT	yes	SET	First-night good-nights seen; later sleeps go straight to the inn fade. babi_palace.c
+0x96b	FLAG_IODEM_HEARD_SOLDIERS	yes	SET	Iodem/soldiers report scene seen; also removes those actors from the Babi-missing table. babi_palace.c
+0x96c	FLAG_BABI_PALACE_GUARD_GAVE_WORD	yes	SET	Finals-day guard message seen; read only in the finals phase. babi_palace.c
+0x96d	FLAG_BABI_PALACE_GUARD_THANKED_PARTY	yes	SET	Finals-day one-time thanks; same. babi_palace.c
+0x96f	FLAG_BABI_SPOKE_AFTER_COLOSSO	yes	SET	Babi's audience seen. Stops the throne-room cutscene, opens Suhalla Gate, switches Suhalla / Gondowan Passage tables. Needs 0x9a0 set, see list 2. babi_palace.c, suhalla_gate.c, gondowan_cave.c
+0x970	FLAG_TUNNEL_RUINS_IVY_BLOWN_AWAY	no	CLEAR-PUZZLE	Whirlwind ivy on the Oracle's Robe route; hand-solved, nothing else reads it. tunnel_ruins.c
+0x971	FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_IN_FLOOR	no	CLEAR-PUZZLE	Sinking pillar (Douse/Frost) on the Asura's Armor route. tunnel_ruins.c
+0x972	FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_IN_FLOOR	no	CLEAR-PUZZLE	Same room, second pillar. tunnel_ruins.c
+0x973	FLAG_TUNNEL_RUINS_FOUR_PATHS_ROOM_ENTERED	yes	SET	Set on entering the four-walkways room; never read anywhere. Harmless either way. tunnel_ruins.c
+0x974	FLAG_TUNNEL_RUINS_EAST_PILLAR_A_PUSHED_WEST	no	CLEAR-PUZZLE	Remembers a grey pillar's position in Babi Lighthouse basement; set and cleared by Move. tunnel_ruins.c
+0x975	FLAG_TUNNEL_RUINS_EAST_PILLAR_B_PUSHED_WEST	no	CLEAR-PUZZLE	Same, second pillar. tunnel_ruins.c
+0x980	FLAG_BABI_LIGHTHOUSE_BACK_FROM_STONE_DOOR	yes	SET	Locked door downstairs "stays open from then on" once the party has come back through the cave's south-west passage; a permanent shortcut. babi_lighthouse.c
+0x981	FLAG_VENUS_LIGHTHOUSE_ATTACK_TOLD	yes	SET	Dying soldier at Venus Lighthouse Entry has spoken and vanished; SET removes that one actor. venus_lighthouse.c
+0x982	FLAG_VENUS_LIGHTHOUSE_FIRST_PATH	yes	DECIDED	Exactly one of the statue's two paths is set, this one. (Reader's note: Great statue's chosen path; re-searching the statue toggles it against 0x983. Never set both. Both clear is valid ("not yet asked"). I did not verify whether the Tunnel Ruins can be crossed with both clear; setting exactly one (e.g. 0x982) is the safe choice. venus_lighthouse.c, tunnel_ruins.c)
+0x983	FLAG_VENUS_LIGHTHOUSE_SECOND_PATH	no	CLEAR-PUZZLE	Mutually exclusive with 0x982; leave clear if 0x982 is set. venus_lighthouse.c
+0x984	FLAG_TUNNEL_RUINS_STATUE_DOOR_OPEN	no	CLEAR-PUZZLE	Five lady statues door into Venus Lighthouse; set/cleared by where the statues stand, and scInit repositions them if set. On the only route up to the upper floors, but the aerie should stay unreachable anyway, see answer (a). tunnel_ruins.c
+0x985	FLAG_BABI_LIGHTHOUSE_DOOR_OPEN	no	CLEAR-TRANSIENT	Truth door's current state; closes itself behind the party (scBabiLighthouseCloseTruthDoor), reopens by the Reveal switch or from the far side. babi_lighthouse.c
+0x986	FLAG_VENUS_LIGHTHOUSE_PILLAR_AT_WALL	yes	SET	Only gates Garet's one-time remark when the pillar reaches the wall. venus_lighthouse.c
+0x987	FLAG_VENUS_LIGHTHOUSE_PILLAR_CARRIED	no	CLEAR-PUZZLE	Carry puzzle on the ground floor; pillar is repositioned when set. venus_lighthouse.c
+0x988	FLAG_BABI_LIGHTHOUSE_ASKED_TO_FOLLOW	yes	SET	Faran's "open the door" scene seen; clear would replay it at the cave mouth. babi_lighthouse.c
+0x989	FLAG_BABI_LIGHTHOUSE_DOOR_SHOWN	yes	SET	First door-opening scene seen; clear would replay it the first time the door opens. babi_lighthouse.c
+0x98a	FLAG_BABI_LIGHTHOUSE_IODEM_ARRIVED	yes	SET	Iodem has reached Babi Lighthouse; suppresses his turn-back scene on Gondowan Passage and the wounded-soldiers scene in Suhalla. gondowan_cave.c, timber_rooms_a.c
+0x990	FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS	no	CLEAR-TRANSIENT	Base of a 9-flag group (0x990-0x998, by offset): which passenger rows in seat 4 during the Karagol crossing; cleared by SHIP_CLEAR_ROWING_SELECTIONS. ship_rooms.c
+0x9a0	FLAG_IODEM_FOLLOWING_PARTY	yes	SET	Name is transient, but nothing clears it after Iodem reaches Babi Lighthouse (only saying "yes, go back" on the bridge clears it). With 0x96f set and this clear, Iodem stands on Gondowan Passage and re-joins. Needs 0x98a, 0x9b0, 0x9b6 set alongside. gondowan_cave.c
+0x9a2	FLAG_GONDOWAN_CAVE_STUMP_MOVED	yes	SET	Hand-solved, but kept as a story flag "so the cave stays solved", and the cave is the land link between Tolbi/Gondowan and the Kalay side once no ship sails. I did not verify the puzzle can be solved coming from the east mouth, so SET avoids a possible block. gondowan_cave.c
+0x9a5	FLAG_GONDOWAN_CAVE_PILLAR_DROPPED	yes	SET	Same reasoning; pillar in the crevice. gondowan_cave.c
+0x9a7	FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED	no	DECIDED	Left clear although it is the lighthouse's milestone: set, it walls Lalivero's north gate and turns the party back at the south one. The aerie is emptied by code instead (venus_lighthouse_aerie.c). (Reader's note: It is the "Venus Lighthouse done" milestone, but SET seals Lalivero (see list 1). SET only if the Lalivero gates are patched; otherwise leave CLEAR. lalivero.c, timber_rooms_bc.c)
+0x9a8	FLAG_VAULT_CAVE_SWITCH_FLIPPED	no	CLEAR-TRANSIENT	Optional cave's pool switch; cleared every time the party comes down the ladder from Vault. vault_cave.c
+0x9a9	FLAG_VAULT_CAVE_SOUTH_PILLAR_ON_SWITCH	no	CLEAR-PUZZLE	Optional Vault Cave flame-pillar gate. vault_cave.c
+0x9aa	FLAG_VAULT_CAVE_NORTH_PILLAR_ON_SWITCH	no	CLEAR-PUZZLE	Optional Vault Cave, second gate. vault_cave.c
+0x9af	FLAG_LUNPA_GATE_GUARD_SAW_HAMMET	yes	SET	One-time guard line, only reachable between 0x941 and 0x94d; inert afterwards. lunpa.c
+0x9b0	FLAG_IODEM_MET_WOUNDED_SOLDIERS	yes	SET	Suhalla wounded-soldiers scene seen; also removes Iodem's placeholder actor there. timber_rooms_a.c
+0x9b5	FLAG_SUHALLA_DESERT_TALKED_OF_SHEBA	yes	SET	Iodem's "press on?" scene seen. With 0x9a0 and 0x9b0 set it would replay unless this is set or Lalivero's area-visited flag is set. suhalla_desert.c
+0x9b6	FLAG_SUHALLA_DESERT_IODEM_WARNED	yes	SET	Iodem's first-storm warning seen; with 0x9a0 set it would replay if clear. suhalla_desert.c
+0x9b7	FLAG_SUHALLA_DESERT_CHASING_SANDSTORM_DOUSED	yes	SET	Storm Lizard's chasing storm, gone for good once doused (boss beaten). The other storms are area flags and return regardless. CLEAR is safe if you want the chase kept. suhalla_desert.c
+0x9b8	FLAG_LALIVERO_WOUNDED_SOLDIERS_SEEN	yes	SET	Lalivero arrival scene seen; also stops the Black Orb scene outside Gateway Cave (world_map.c tests this or 0x85d). lalivero.c
+0x9ba	FLAG_IODEM_FAREWELL_SEEN	no	DECIDED	Read only with 0x9a7, which is left clear. No Black Orb is given. (Reader's note: Iodem's Black Orb hand-over seen; only read in the after-lighthouse tables (needs 0x9a7). Give the Black Orb if set. lalivero.c)
+0x9bb	FLAG_LALIVERO_WHARF_OPEN	no	DECIDED	Read only with 0x9a7. Left clear so the wharf stays shut and the ending cannot be started. (Reader's note: Wharf guard has stepped aside; only read when 0x9a7 is set. Opens the way to the ending scene. lalivero.c)
+0x9bc	FLAG_IODEM_ASKED_TO_MEET	no	DECIDED	Read only with 0x9a7, which is left clear. (Reader's note: Iodem's call-out in Faran's house seen; only read in the after-lighthouse table. timber_rooms_bc.c)
+0x9bf	FLAG_SAW_SHIP_AT_IDEJIMA	yes	SET	Optional Idejima scene seen; only picks dialogue variants in scenes already marked seen. CLEAR is equally safe provided 0x9b8 or 0x85d is set. world_map.c
+0x9c0	FLAG_CROSSBONE_ISLE_FIRST_BLUE_DOOR_OPEN	no	CLEAR-OPTIONAL	Base of 4 blue doors (0x9c0-0x9c3, by offset); opened with Blue Keys. crossbone_isle_keys.c
+0x9c4	FLAG_CROSSBONE_ISLE_RED_DOOR_OPEN	no	CLEAR-OPTIONAL	Opened with the Red Key (which is consumed). crossbone_isle_keys.c
+0x9c8	FLAG_CROSSBONE_ISLE_BANE_FIRST_ESCAPE	no	CLEAR-OPTIONAL	Bane (Djinni) chase, step 1. crossbone_isle_keys.c
+0x9c9	FLAG_CROSSBONE_ISLE_BANE_SECOND_ESCAPE	no	CLEAR-OPTIONAL	Bane chase, step 2. crossbone_isle_keys.c
+0x9ca	FLAG_CROSSBONE_ISLE_BANE_LAST_ESCAPE	no	CLEAR-OPTIONAL	Bane chase, step 3. crossbone_isle_keys.c
+0x9f0	FLAG_SANCTUM_QUEST_ACCEPTED	yes	SET	Set when Isaac accepts the Wise One's mission in Vale Sanctum; never read in book1 source. sanctum.c
+0xf01	FLAG_SOL_SANCTUM_FIRST_SMALL_JEWEL_FOUND	yes	SET	Goes with 0x81a: the jewel was found and set.
+0xf02	FLAG_SOL_SANCTUM_SECOND_SMALL_JEWEL_FOUND	yes	SET	Goes with 0x821.

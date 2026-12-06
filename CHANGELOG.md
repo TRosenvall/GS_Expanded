@@ -6,6 +6,17 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 142 (2026-12-06)
+
+- Added: a Free Roam pack, its first step. A new Book 1 file with it starts in Vale's plaza, by
+  the Psynergy Stone's pond, with the story over: all eight characters at level 30, every item
+  that gives Psynergy handed round and equipped, Ivan knowing Reveal, and 200 story flags set so
+  that each place is as its own story left it. Djinn, chests and equipment are not given. It
+  turns on Book 2 Map in Book 1, cannot be on with Golden Sun: Reloaded or Fallen & Risen Star,
+  and stays for the file.
+- With the pack on, no one waits at the top of either lighthouse and no battle starts there.
+- Not yet in this step: the boat by Vale, the opened mountain, the places of The Lost Age.
+
 ## Playtest 141 (2026-12-05)
 
 - Fixed: the Playtest Relic works only while equipped. Until now carrying it was enough, so Equip

@@ -1439,6 +1439,7 @@ typedef struct MAIN_ROUTINE_STATE
 #    define GS_PACK_QUALITY_OF_LIFE      (1 << 4)
 #    define GS_PACK_RELOADED             (1 << 5)
 #    define GS_PACK_STAR                 (1 << 6)
+#    define GS_PACK_FREE_ROAM            (1 << 7)
 // The Fallen Star and Risen Star pack is on in this file (VanishMantle's two hacks, Fallen Star
 // for Book 1 and Risen Star for Book 2).
 #    define GS_STAR       (MainRoutineStateWork.packs[0] & GS_PACK_STAR)

@@ -1266,6 +1266,7 @@ static const Uint8 PackWorldName[]     = "Book 2 Map in Book 1";
 static const Uint8 PackQolName[]       = "Quality of Life";
 static const Uint8 PackReloadedName[]  = "Golden Sun: Reloaded";
 static const Uint8 PackStarName[]      = "Fallen & Risen Star";
+static const Uint8 PackFreeRoamName[]  = "Free Roam";
 
 // A pack's place in this table is its bit in a file (GS_PACK_PLAYTEST and the rest,
 // system/definitions.h).
@@ -1289,12 +1290,18 @@ static const GS_PACK GsPacks[] = {
     // Golden Sun Reloaded, Caledor's rebalance of both games, included with their permission
     // (GS_PACK_RELOADED; tools/gs-packs/reloaded.py). It changes what a file is from its first
     // battle, so it is chosen as the file starts and neither added nor removed afterwards.
-    { PackReloadedName, 0, GS_PACK_STAR, 0 },
+    { PackReloadedName, 0, GS_PACK_STAR | GS_PACK_FREE_ROAM, 0 },
     // Golden Sun: Fallen Star and Risen Star, VanishMantle's two hacks, included with their
     // permission, as one pack: Fallen Star in Book 1 and Risen Star in Book 2 (GS_PACK_STAR).
     // Like Reloaded it is chosen as the file starts and stays; the two rework the same tables,
     // so a file has one or the other.
-    { PackStarName, 0, GS_PACK_RELOADED, 0 },
+    { PackStarName, 0, GS_PACK_RELOADED | GS_PACK_FREE_ROAM, 0 },
+    // Free Roam: a new Book 1 file starts in Vale's plaza after the story, with all eight
+    // characters, every Psynergy item and each place in its settled state (scPackFreeRoamStart,
+    // clear.c). It needs The Lost Age's World Map, which is to be opened up for it, and is not
+    // for the rebalance packs, which were made for the story as it is. It makes the file what it
+    // is, so it is chosen as the file starts and stays.
+    { PackFreeRoamName, GS_PACK_WORLD, GS_PACK_RELOADED | GS_PACK_STAR, 0 },
     { NULL, 0, 0, 0 } // the end
 };
 

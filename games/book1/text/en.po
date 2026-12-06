@@ -136275,7 +136275,7 @@ msgctxt "MsgGsExpandedCredits"
 msgid "23194"
 msgstr ""
 "Golden Sun: Expanded\n"
-"Playtest 141{page_break}"
+"Playtest 142{page_break}"
 "Decompilation\n"
 "Pascal Pixel{page_break}"
 "Design and direction\n"
@@ -136504,89 +136504,105 @@ msgstr ""
 "starts and stays for it.\n"
 "Not with Reloaded.{page_break}"
 
-msgctxt "MsgReloadedBook1Text"
+msgctxt "MsgGsPackNotesFreeRoam"
 msgid "23227"
+msgstr ""
+"Free Roam\n"
+"A new Book 1 file starts in\n"
+"Vale's plaza, the story over.{page_break}"
+"All eight are with you at\n"
+"level 30, with every item\n"
+"that gives Psynergy.{page_break}"
+"Each place is as its own\n"
+"story left it. Djinn and\n"
+"chests are still to find.{page_break}"
+"A first step: the lands\n"
+"beyond Book 1's are not\n"
+"open yet.{page_break}"
+"It needs Book 2 Map in\n"
+"Book 1 and stays for the\n"
+"file. Not with Reloaded{page_break}"
+"or Fallen & Risen Star.{page_break}"
+
+msgctxt "MsgReloadedBook1Text"
+msgid "23228"
 msgstr "Long Sword: Unleashes Aqua Strike"
 
 msgctxt "message"
-msgid "23228"
+msgid "23229"
 msgstr "Long Sword: Unleashes Demonfire"
 
 msgctxt "message"
-msgid "23229"
+msgid "23230"
 msgstr "Light Blade: Unleashes Cyclone Slash"
 
 msgctxt "message"
-msgid "23230"
+msgid "23231"
 msgstr "Axe: Unleashes Explosion"
 
 msgctxt "message"
-msgid "23231"
+msgid "23232"
 msgstr "Axe: Unleashes Fire Attack"
 
 msgctxt "message"
-msgid "23232"
+msgid "23233"
 msgstr "Cursed Axe: Unleashes Poison Cloud"
 
 msgctxt "message"
-msgid "23233"
+msgid "23234"
 msgstr "Cursed Mace: Unleashes Deadly Poison"
 
 msgctxt "message"
-msgid "23234"
+msgid "23235"
 msgstr "Staff: Unleashes Milky Cloud"
 
 msgctxt "message"
-msgid "23235"
+msgid "23236"
 msgstr "Ankh: Unleashes Psynergy Leech"
 
 msgctxt "message"
-msgid "23236"
+msgid "23237"
 msgstr "Staff: Unleashes Psyphon Seal"
 
 msgctxt "message"
-msgid "23237"
+msgid "23238"
 msgstr "Staff: Unleashes Frostbite"
 
 msgctxt "message"
-msgid "23238"
+msgid "23239"
 msgstr "Ankh: Unleashes Life Leech"
 
 msgctxt "message"
-msgid "23239"
+msgid "23240"
 msgstr "Cursed Staff: Unleashes Bad Omen"
 
 msgctxt "message"
-msgid "23240"
+msgid "23241"
 msgstr "Armor: Resists Fire & Water"
 
 msgctxt "message"
-msgid "23241"
+msgid "23242"
 msgstr "Armor: Boosts HP, Criticals & Ailments"
 
 msgctxt "message"
-msgid "23242"
+msgid "23243"
 msgstr "Armor: Boosts Attack & Critical Hits"
 
 msgctxt "message"
-msgid "23243"
+msgid "23244"
 msgstr "Clothing"
 
 msgctxt "message"
-msgid "23244"
+msgid "23245"
 msgstr "Clothing: Boosts Agility & Ailments"
 
 msgctxt "message"
-msgid "23245"
+msgid "23246"
 msgstr "Robe: Boosts Agility & Wind"
 
 msgctxt "message"
-msgid "23246"
-msgstr "Robe: Boosts Water, replenishes HP"
-
-msgctxt "message"
 msgid "23247"
-msgstr "Gloves: Boost Attack"
+msgstr "Robe: Boosts Water, replenishes HP"
 
 msgctxt "message"
 msgid "23248"
@@ -136594,15 +136610,15 @@ msgstr "Gloves: Boost Attack"
 
 msgctxt "message"
 msgid "23249"
-msgstr "Gloves: Boost Attack & Critical Hits"
+msgstr "Gloves: Boost Attack"
 
 msgctxt "message"
 msgid "23250"
-msgstr "Gloves: Boost elemental Power"
+msgstr "Gloves: Boost Attack & Critical Hits"
 
 msgctxt "message"
 msgid "23251"
-msgstr "Gloves: Boost Attack & Critical Hits"
+msgstr "Gloves: Boost elemental Power"
 
 msgctxt "message"
 msgid "23252"
@@ -136610,319 +136626,319 @@ msgstr "Gloves: Boost Attack & Critical Hits"
 
 msgctxt "message"
 msgid "23253"
-msgstr "Bracelet: Boosts Earth & Water Power"
+msgstr "Gloves: Boost Attack & Critical Hits"
 
 msgctxt "message"
 msgid "23254"
-msgstr "Bracelet: Boosts Fire & Wind Power"
+msgstr "Bracelet: Boosts Earth & Water Power"
 
 msgctxt "message"
 msgid "23255"
-msgstr "Helm: Boosts Earth Power & Criticals"
+msgstr "Bracelet: Boosts Fire & Wind Power"
 
 msgctxt "message"
 msgid "23256"
-msgstr "Hat: Boosts Luck"
+msgstr "Helm: Boosts Earth Power & Criticals"
 
 msgctxt "message"
 msgid "23257"
-msgstr "Hat: Boosts Criticals & PP"
+msgstr "Hat: Boosts Luck"
 
 msgctxt "message"
 msgid "23258"
-msgstr "Cursed Hat: Boosts PP & Ailments"
+msgstr "Hat: Boosts Criticals & PP"
 
 msgctxt "message"
 msgid "23259"
-msgstr "Hat: Increases random battles"
+msgstr "Cursed Hat: Boosts PP & Ailments"
 
 msgctxt "message"
 msgid "23260"
-msgstr "Circlet: Deludes enemies"
+msgstr "Hat: Increases random battles"
 
 msgctxt "message"
 msgid "23261"
-msgstr "Replenishes 350 HP"
+msgstr "Circlet: Deludes enemies"
 
 msgctxt "message"
 msgid "23262"
-msgstr "Replenishes 600 HP"
+msgstr "Replenishes 350 HP"
 
 msgctxt "message"
 msgid "23263"
-msgstr "Replenishes 200 PP"
+msgstr "Replenishes 600 HP"
 
 msgctxt "message"
 msgid "23264"
-msgstr "Replenishes 20 PP"
+msgstr "Replenishes 200 PP"
 
 msgctxt "message"
 msgid "23265"
-msgstr "Shirt: Boosts HP"
+msgstr "Replenishes 20 PP"
 
 msgctxt "message"
 msgid "23266"
-msgstr "Shirt: Boosts PP"
+msgstr "Shirt: Boosts HP"
 
 msgctxt "message"
 msgid "23267"
-msgstr "Boots: Boost Critical Hits"
+msgstr "Shirt: Boosts PP"
 
 msgctxt "message"
 msgid "23268"
-msgstr "Boots: Boost Agility"
+msgstr "Boots: Boost Critical Hits"
 
 msgctxt "message"
 msgid "23269"
-msgstr "Boots: Boosts HP"
+msgstr "Boots: Boost Agility"
 
 msgctxt "message"
 msgid "23270"
-msgstr "Boots: Decrease Agility"
+msgstr "Boots: Boosts HP"
 
 msgctxt "message"
 msgid "23271"
-msgstr "Ring: Boosts PP"
+msgstr "Boots: Decrease Agility"
 
 msgctxt "message"
 msgid "23272"
-msgstr "Ring: Boosts Critical Hits"
+msgstr "Ring: Boosts PP"
 
 msgctxt "message"
 msgid "23273"
-msgstr "Ring: Boosts Agility"
+msgstr "Ring: Boosts Critical Hits"
 
 msgctxt "message"
 msgid "23274"
-msgstr "Ring: Use to restore 100 HP"
+msgstr "Ring: Boosts Agility"
 
 msgctxt "message"
 msgid "23275"
-msgstr "Ring: Cures Delusion, Stun, & Sleep"
+msgstr "Ring: Use to restore 100 HP"
 
 msgctxt "message"
 msgid "23276"
-msgstr "{article_class:2}Gigant Axe"
+msgstr "Ring: Cures Delusion, Stun, & Sleep"
 
 msgctxt "message"
 msgid "23277"
-msgstr "{article_class:2}Psychic Rod"
+msgstr "{article_class:2}Gigant Axe"
 
 msgctxt "message"
 msgid "23278"
-msgstr "{article_class:5}Storm Gear"
+msgstr "{article_class:2}Psychic Rod"
 
 msgctxt "message"
 msgid "23279"
-msgstr "{article_class:4}Black Garb"
+msgstr "{article_class:5}Storm Gear"
 
 msgctxt "message"
 msgid "23280"
-msgstr "{article_class:2}Cheongsam"
+msgstr "{article_class:4}Black Garb"
 
 msgctxt "message"
 msgid "23281"
-msgstr "{article_class:3}Princess Robe"
+msgstr "{article_class:2}Cheongsam"
 
 msgctxt "message"
 msgid "23282"
-msgstr "Mirror Shield"
+msgstr "{article_class:3}Princess Robe"
 
 msgctxt "message"
 msgid "23283"
-msgstr "{article_class:5}Mystery Gloves"
+msgstr "Mirror Shield"
 
 msgctxt "message"
 msgid "23284"
-msgstr "{article_class:3}Ceres' Helm"
+msgstr "{article_class:5}Mystery Gloves"
 
 msgctxt "message"
 msgid "23285"
-msgstr "{article_class:2}Chain Hood"
+msgstr "{article_class:3}Ceres' Helm"
 
 msgctxt "message"
 msgid "23286"
-msgstr "{article_class:2}Black Hood"
+msgstr "{article_class:2}Chain Hood"
 
 msgctxt "message"
 msgid "23287"
-msgstr "{article_class:2}Ninja Headband"
+msgstr "{article_class:2}Black Hood"
 
 msgctxt "message"
 msgid "23288"
-msgstr "{article_class:6}Devil's Crown"
+msgstr "{article_class:2}Ninja Headband"
 
 msgctxt "message"
 msgid "23289"
-msgstr "{article_class:6}Lure Hat"
+msgstr "{article_class:6}Devil's Crown"
 
 msgctxt "message"
 msgid "23290"
-msgstr "Mountain Water"
+msgstr "{article_class:6}Lure Hat"
 
 msgctxt "message"
 msgid "23291"
-msgstr "{article_class:2}Silk Bustier"
-
-msgctxt "message"
-msgid "23292"
-msgstr "{article_class:2}Wind Ring"
-
-msgctxt "message"
-msgid "23293"
-msgstr "{article_class:2}Angel's Ring"
-
-msgctxt "message"
-msgid "23294"
-msgstr "Lich Ghost"
-
-msgctxt "message"
-msgid "23295"
-msgstr "Grizzly"
-
-msgctxt "message"
-msgid "23296"
-msgstr "Brown Bear"
-
-msgctxt "message"
-msgid "23297"
-msgstr "Savage Bear"
-
-msgctxt "message"
-msgid "23298"
-msgstr "Spear Grub"
-
-msgctxt "message"
-msgid "23299"
-msgstr "Cerberus"
-
-msgctxt "message"
-msgid "23300"
-msgstr "Hell Hound"
-
-msgctxt "message"
-msgid "23301"
-msgstr "Remedy"
-
-msgctxt "message"
-msgid "23302"
-msgstr "Starburst"
-
-msgctxt "message"
-msgid "23303"
-msgstr "Punishment"
-
-msgctxt "message"
-msgid "23304"
-msgstr "Retribution"
-
-msgctxt "message"
-msgid "23305"
-msgstr "Scourge"
-
-msgctxt "message"
-msgid "23306"
-msgstr "Poison"
-
-msgctxt "message"
-msgid "23307"
-msgstr "Toxic"
-
-msgctxt "message"
-msgid "23308"
-msgstr "Psy Drain"
-
-msgctxt "message"
-msgid "23309"
-msgstr "Raise"
-
-msgctxt "message"
-msgid "23310"
-msgstr "Sweep"
-
-msgctxt "message"
-msgid "23311"
-msgstr "Bravery"
-
-msgctxt "message"
-msgid "23312"
-msgstr "Courage"
-
-msgctxt "message"
-msgid "23313"
-msgstr "Thunderhead"
-
-msgctxt "message"
-msgid "23314"
-msgstr "Tyrfing"
-
-msgctxt "message"
-msgid "23315"
-msgstr "Aqua Strike"
-
-msgctxt "message"
-msgid "23316"
-msgstr "Frostbite"
-
-msgctxt "message"
-msgid "23317"
-msgstr "Psynergy Leech"
-
-msgctxt "message"
-msgid "23318"
-msgstr "Fire Attack"
-
-msgctxt "message"
-msgid "23319"
-msgstr "Explosion"
-
-msgctxt "message"
-msgid "23320"
-msgstr "Demonfire"
-
-msgctxt "message"
-msgid "23321"
-msgstr "Milky Cloud"
-
-msgctxt "message"
-msgid "23322"
 msgstr "Mountain Water"
 
 msgctxt "message"
+msgid "23292"
+msgstr "{article_class:2}Silk Bustier"
+
+msgctxt "message"
+msgid "23293"
+msgstr "{article_class:2}Wind Ring"
+
+msgctxt "message"
+msgid "23294"
+msgstr "{article_class:2}Angel's Ring"
+
+msgctxt "message"
+msgid "23295"
+msgstr "Lich Ghost"
+
+msgctxt "message"
+msgid "23296"
+msgstr "Grizzly"
+
+msgctxt "message"
+msgid "23297"
+msgstr "Brown Bear"
+
+msgctxt "message"
+msgid "23298"
+msgstr "Savage Bear"
+
+msgctxt "message"
+msgid "23299"
+msgstr "Spear Grub"
+
+msgctxt "message"
+msgid "23300"
+msgstr "Cerberus"
+
+msgctxt "message"
+msgid "23301"
+msgstr "Hell Hound"
+
+msgctxt "message"
+msgid "23302"
+msgstr "Remedy"
+
+msgctxt "message"
+msgid "23303"
+msgstr "Starburst"
+
+msgctxt "message"
+msgid "23304"
+msgstr "Punishment"
+
+msgctxt "message"
+msgid "23305"
+msgstr "Retribution"
+
+msgctxt "message"
+msgid "23306"
+msgstr "Scourge"
+
+msgctxt "message"
+msgid "23307"
+msgstr "Poison"
+
+msgctxt "message"
+msgid "23308"
+msgstr "Toxic"
+
+msgctxt "message"
+msgid "23309"
+msgstr "Psy Drain"
+
+msgctxt "message"
+msgid "23310"
+msgstr "Raise"
+
+msgctxt "message"
+msgid "23311"
+msgstr "Sweep"
+
+msgctxt "message"
+msgid "23312"
+msgstr "Bravery"
+
+msgctxt "message"
+msgid "23313"
+msgstr "Courage"
+
+msgctxt "message"
+msgid "23314"
+msgstr "Thunderhead"
+
+msgctxt "message"
+msgid "23315"
+msgstr "Tyrfing"
+
+msgctxt "message"
+msgid "23316"
+msgstr "Aqua Strike"
+
+msgctxt "message"
+msgid "23317"
+msgstr "Frostbite"
+
+msgctxt "message"
+msgid "23318"
+msgstr "Psynergy Leech"
+
+msgctxt "message"
+msgid "23319"
+msgstr "Fire Attack"
+
+msgctxt "message"
+msgid "23320"
+msgstr "Explosion"
+
+msgctxt "message"
+msgid "23321"
+msgstr "Demonfire"
+
+msgctxt "message"
+msgid "23322"
+msgstr "Milky Cloud"
+
+msgctxt "message"
 msgid "23323"
-msgstr "{article_class:3}Unicorn Ring"
+msgstr "Mountain Water"
 
 msgctxt "message"
 msgid "23324"
-msgstr "{article_class:3}Fairy Ring"
+msgstr "{article_class:3}Unicorn Ring"
 
 msgctxt "message"
 msgid "23325"
-msgstr "Break"
+msgstr "{article_class:3}Fairy Ring"
 
 msgctxt "message"
 msgid "23326"
-msgstr "Freeze Prism"
+msgstr "Break"
 
 msgctxt "message"
 msgid "23327"
-msgstr "Spark Plasma"
+msgstr "Freeze Prism"
 
 msgctxt "message"
 msgid "23328"
-msgstr "Inferno"
+msgstr "Spark Plasma"
 
 msgctxt "message"
 msgid "23329"
-msgstr "Mystic Flame"
+msgstr "Inferno"
 
 msgctxt "message"
 msgid "23330"
-msgstr "Cutting Edge"
+msgstr "Mystic Flame"
 
 msgctxt "message"
 msgid "23331"
-msgstr "Fire Breath"
+msgstr "Cutting Edge"
 
 msgctxt "message"
 msgid "23332"
@@ -136934,7 +136950,7 @@ msgstr "Fire Breath"
 
 msgctxt "message"
 msgid "23334"
-msgstr "Water Breath"
+msgstr "Fire Breath"
 
 msgctxt "message"
 msgid "23335"
@@ -136946,7 +136962,7 @@ msgstr "Water Breath"
 
 msgctxt "message"
 msgid "23337"
-msgstr "Blizzard Breath"
+msgstr "Water Breath"
 
 msgctxt "message"
 msgid "23338"
@@ -136958,7 +136974,7 @@ msgstr "Blizzard Breath"
 
 msgctxt "message"
 msgid "23340"
-msgstr "Dark Breath"
+msgstr "Blizzard Breath"
 
 msgctxt "message"
 msgid "23341"
@@ -136966,7 +136982,7 @@ msgstr "Dark Breath"
 
 msgctxt "message"
 msgid "23342"
-msgstr "Acid Breath"
+msgstr "Dark Breath"
 
 msgctxt "message"
 msgid "23343"
@@ -136974,7 +136990,7 @@ msgstr "Acid Breath"
 
 msgctxt "message"
 msgid "23344"
-msgstr "Thunder Breath"
+msgstr "Acid Breath"
 
 msgctxt "message"
 msgid "23345"
@@ -136982,11 +136998,11 @@ msgstr "Thunder Breath"
 
 msgctxt "message"
 msgid "23346"
-msgstr "War Cry"
+msgstr "Thunder Breath"
 
 msgctxt "message"
 msgid "23347"
-msgstr "Ghostly Rumble"
+msgstr "War Cry"
 
 msgctxt "message"
 msgid "23348"
@@ -136998,31 +137014,31 @@ msgstr "Ghostly Rumble"
 
 msgctxt "message"
 msgid "23350"
-msgstr "Suicide Sting"
+msgstr "Ghostly Rumble"
 
 msgctxt "message"
 msgid "23351"
-msgstr "Healing Spores"
+msgstr "Suicide Sting"
 
 msgctxt "message"
 msgid "23352"
-msgstr "Mud Spatter"
+msgstr "Healing Spores"
 
 msgctxt "message"
 msgid "23353"
-msgstr "Death Scythe"
+msgstr "Mud Spatter"
 
 msgctxt "message"
 msgid "23354"
-msgstr "Ribbit Stomp"
+msgstr "Death Scythe"
 
 msgctxt "message"
 msgid "23355"
-msgstr "Heal all ailments."
+msgstr "Ribbit Stomp"
 
 msgctxt "message"
 msgid "23356"
-msgstr "Attack with bolts from the heavens."
+msgstr "Heal all ailments."
 
 msgctxt "message"
 msgid "23357"
@@ -137034,491 +137050,491 @@ msgstr "Attack with bolts from the heavens."
 
 msgctxt "message"
 msgid "23359"
-msgstr "Restore 500 HP."
+msgstr "Attack with bolts from the heavens."
 
 msgctxt "message"
 msgid "23360"
-msgstr "Restore 700 HP with faith's power."
+msgstr "Restore 500 HP."
 
 msgctxt "message"
 msgid "23361"
-msgstr "Restore 340 HP to the whole party."
+msgstr "Restore 700 HP with faith's power."
 
 msgctxt "message"
 msgid "23362"
-msgstr "Drop enemy's Attack."
+msgstr "Restore 340 HP to the whole party."
 
 msgctxt "message"
 msgid "23363"
-msgstr "Drop enemy party's Attack."
+msgstr "Drop enemy's Attack."
 
 msgctxt "message"
 msgid "23364"
-msgstr "Boost ally's Resistance."
+msgstr "Drop enemy party's Attack."
 
 msgctxt "message"
 msgid "23365"
-msgstr "Boost party's Resistance."
+msgstr "Boost ally's Resistance."
 
 msgctxt "message"
 msgid "23366"
-msgstr "Poison multiple foes."
+msgstr "Boost party's Resistance."
 
 msgctxt "message"
 msgid "23367"
-msgstr "Paralyze a foe."
+msgstr "Poison multiple foes."
 
 msgctxt "message"
 msgid "23368"
-msgstr "Drain enemy's PP into yourself."
+msgstr "Paralyze a foe."
 
 msgctxt "message"
 msgid "23369"
-msgstr "Revive a downed ally."
+msgstr "Drain enemy's PP into yourself."
 
 msgctxt "message"
 msgid "23370"
-msgstr "Boost ally's Attack."
+msgstr "Revive a downed ally."
 
 msgctxt "message"
 msgid "23371"
-msgstr "Boost party's Attack."
+msgstr "Boost ally's Attack."
 
 msgctxt "message"
 msgid "23372"
-msgstr "Strike with a legendary sword."
+msgstr "Boost party's Attack."
 
 msgctxt "message"
 msgid "23373"
-msgstr "Damage foes and drop their Agility."
+msgstr "Strike with a legendary sword."
 
 msgctxt "message"
 msgid "23374"
-msgstr "Sovereign"
+msgstr "Damage foes and drop their Agility."
 
 msgctxt "message"
 msgid "23375"
-msgstr "Baron"
+msgstr "Sovereign"
 
 msgctxt "message"
 msgid "23376"
-msgstr "Phalanx"
+msgstr "Baron"
 
 msgctxt "message"
 msgid "23377"
-msgstr "Bolt User"
+msgstr "Phalanx"
 
 msgctxt "message"
 msgid "23378"
-msgstr "Illusionist"
+msgstr "Bolt User"
 
 msgctxt "message"
 msgid "23379"
-msgstr "Archmage"
+msgstr "Illusionist"
 
 msgctxt "message"
 msgid "23380"
-msgstr "Water User"
+msgstr "Archmage"
 
 msgctxt "message"
 msgid "23381"
-msgstr "Officiant"
+msgstr "Water User"
 
 msgctxt "message"
 msgid "23382"
-msgstr "Saint"
+msgstr "Officiant"
 
 msgctxt "message"
 msgid "23383"
-msgstr "Valiant"
+msgstr "Saint"
 
 msgctxt "message"
 msgid "23384"
-msgstr "Fearless"
+msgstr "Valiant"
 
 msgctxt "message"
 msgid "23385"
-msgstr "Paragon"
+msgstr "Fearless"
 
 msgctxt "message"
 msgid "23386"
-msgstr "Armed"
+msgstr "Paragon"
 
 msgctxt "message"
 msgid "23387"
-msgstr "Fair"
+msgstr "Armed"
 
 msgctxt "message"
 msgid "23388"
-msgstr "Virtuous"
+msgstr "Fair"
 
 msgctxt "message"
 msgid "23389"
-msgstr "Righteous"
+msgstr "Virtuous"
 
 msgctxt "message"
 msgid "23390"
-msgstr "Luminier"
+msgstr "Righteous"
 
 msgctxt "message"
 msgid "23391"
-msgstr "White Knight"
+msgstr "Luminier"
 
 msgctxt "message"
 msgid "23392"
-msgstr "Practicant"
+msgstr "White Knight"
 
 msgctxt "message"
 msgid "23393"
-msgstr "Psionicist"
+msgstr "Practicant"
 
 msgctxt "message"
 msgid "23394"
-msgstr "Spellblade"
+msgstr "Psionicist"
 
 msgctxt "message"
 msgid "23395"
-msgstr "Psy Knight"
+msgstr "Spellblade"
 
 msgctxt "message"
 msgid "23396"
-msgstr "Pupil"
+msgstr "Psy Knight"
 
 msgctxt "message"
 msgid "23397"
-msgstr "Fated"
+msgstr "Pupil"
 
 msgctxt "message"
 msgid "23398"
-msgstr "Mystic Knight"
+msgstr "Fated"
 
 msgctxt "message"
 msgid "23399"
-msgstr "Star Knight"
+msgstr "Mystic Knight"
 
 msgctxt "message"
 msgid "23400"
-msgstr "Shinobi"
+msgstr "Star Knight"
 
 msgctxt "message"
 msgid "23401"
-msgstr "Ninja"
+msgstr "Shinobi"
 
 msgctxt "message"
 msgid "23402"
-msgstr "Jonin"
+msgstr "Ninja"
 
 msgctxt "message"
 msgid "23403"
-msgstr "Herbalist"
+msgstr "Jonin"
 
 msgctxt "message"
 msgid "23404"
-msgstr "Naturalist"
+msgstr "Herbalist"
 
 msgctxt "message"
 msgid "23405"
-msgstr "Therapist"
+msgstr "Naturalist"
 
 msgctxt "message"
 msgid "23406"
-msgstr "Healer"
+msgstr "Therapist"
 
 msgctxt "message"
 msgid "23407"
-msgstr "Thaumaturge"
+msgstr "Healer"
 
 msgctxt "message"
 msgid "23408"
-msgstr "Haruspex"
+msgstr "Thaumaturge"
 
 msgctxt "message"
 msgid "23409"
-msgstr "Diviner"
+msgstr "Haruspex"
 
 msgctxt "message"
 msgid "23410"
-msgstr "Clairvoyant"
+msgstr "Diviner"
 
 msgctxt "message"
 msgid "23411"
-msgstr "Augur"
+msgstr "Clairvoyant"
 
 msgctxt "message"
 msgid "23412"
-msgstr "Elementalist"
+msgstr "Augur"
 
 msgctxt "message"
 msgid "23413"
-msgstr "Planar Mage"
+msgstr "Elementalist"
 
 msgctxt "message"
 msgid "23414"
-msgstr "Worldwaker"
+msgstr "Planar Mage"
 
 msgctxt "message"
 msgid "23415"
-msgstr "Monk"
+msgstr "Worldwaker"
 
 msgctxt "message"
 msgid "23416"
-msgstr "Yamabushi"
+msgstr "Monk"
 
 msgctxt "message"
 msgid "23417"
-msgstr "Shugenja"
+msgstr "Yamabushi"
 
 msgctxt "message"
 msgid "23418"
-msgstr "Enlightened"
+msgstr "Shugenja"
 
 msgctxt "message"
 msgid "23419"
-msgstr "Disciple"
+msgstr "Enlightened"
 
 msgctxt "message"
 msgid "23420"
-msgstr "Acolyte"
+msgstr "Disciple"
 
 msgctxt "message"
 msgid "23421"
-msgstr "Cultist"
+msgstr "Acolyte"
 
 msgctxt "message"
 msgid "23422"
-msgstr "Zealot"
+msgstr "Cultist"
 
 msgctxt "message"
 msgid "23423"
-msgstr "Fanatic"
+msgstr "Zealot"
 
 msgctxt "message"
 msgid "23424"
-msgstr "Wild Mage"
+msgstr "Fanatic"
 
 msgctxt "message"
 msgid "23425"
-msgstr "Channeler"
+msgstr "Wild Mage"
 
 msgctxt "message"
 msgid "23426"
-msgstr "Fury"
+msgstr "Channeler"
 
 msgctxt "message"
 msgid "23427"
-msgstr "Berserker"
+msgstr "Fury"
 
 msgctxt "message"
 msgid "23428"
-msgstr "Black Knight"
+msgstr "Berserker"
 
 msgctxt "message"
 msgid "23429"
-msgstr "Shogun"
+msgstr "Black Knight"
 
 msgctxt "message"
 msgid "23430"
-msgstr "Leader"
+msgstr "Shogun"
 
 msgctxt "message"
 msgid "23431"
-msgstr "Warlord"
+msgstr "Leader"
 
 msgctxt "message"
 msgid "23432"
-msgstr "Student"
+msgstr "Warlord"
 
 msgctxt "message"
 msgid "23433"
-msgstr "Researcher"
+msgstr "Student"
 
 msgctxt "message"
 msgid "23434"
-msgstr "Wise"
+msgstr "Researcher"
 
 msgctxt "message"
 msgid "23435"
-msgstr "Arcanist"
+msgstr "Wise"
 
 msgctxt "message"
 msgid "23436"
-msgstr "Divine Mage"
+msgstr "Arcanist"
 
 msgctxt "message"
 msgid "23437"
-msgstr "Fateweaver"
+msgstr "Divine Mage"
 
 msgctxt "message"
 msgid "23438"
-msgstr "Altin Mines"
+msgstr "Fateweaver"
 
 msgctxt "message"
 msgid "23439"
-msgstr "SE Karagol Cave"
+msgstr "Altin Mines"
 
 msgctxt "message"
 msgid "23440"
-msgstr "Venus Ruins"
+msgstr "SE Karagol Cave"
 
 msgctxt "message"
 msgid "23441"
-msgstr "Criticals"
+msgstr "Venus Ruins"
 
 msgctxt "message"
 msgid "23442"
-msgstr "Ailments"
+msgstr "Criticals"
 
 msgctxt "message"
 msgid "23443"
-msgstr "Nullifies curse"
+msgstr "Ailments"
 
 msgctxt "message"
 msgid "23444"
-msgstr "Boosts encounters"
+msgstr "Nullifies curse"
 
 msgctxt "message"
 msgid "23445"
-msgstr "Thank you very much.{page_break}"
+msgstr "Boosts encounters"
 
 msgctxt "message"
 msgid "23446"
-msgstr "Thank you much.\nPlease come again.{end_wait}"
+msgstr "Thank you very much.{page_break}"
 
 msgctxt "message"
 msgid "23447"
-msgstr "{actor_name:5} wants{pause_20_skippable}{pause_20_skippable} to unlock\nthe power.{end_wait}"
+msgstr "Thank you much.\nPlease come again.{end_wait}"
 
 msgctxt "message"
 msgid "23448"
-msgstr "{actor_name:4} is a good girl.\nI wish I had a\ndaughter like her.{page_break}It's a shame the last\napprentice of her father,\nAlex, disappeared...{page_break}leaving her all alone.{end_wait}"
+msgstr "{actor_name:5} wants{pause_20_skippable}{pause_20_skippable} to unlock\nthe power.{end_wait}"
 
 msgctxt "message"
 msgid "23449"
-msgstr "Move, child...{end_wait}"
+msgstr "{actor_name:4} is a good girl.\nI wish I had a\ndaughter like her.{page_break}It's a shame the last\napprentice of her father,\nAlex, disappeared...{page_break}leaving her all alone.{end_wait}"
 
 msgctxt "message"
 msgid "23450"
-msgstr "I'd like to teach you\na lesson, child, but...{end_wait}"
+msgstr "Move, child...{end_wait}"
 
 msgctxt "message"
 msgid "23451"
-msgstr "{actor_name:5}, you'd better get your\nsister to obey me, if you hope\nto keep her from harm.{end_wait}"
+msgstr "I'd like to teach you\na lesson, child, but...{end_wait}"
 
 msgctxt "message"
 msgid "23452"
+msgstr "{actor_name:5}, you'd better get your\nsister to obey me, if you hope\nto keep her from harm.{end_wait}"
+
+msgctxt "message"
+msgid "23453"
 msgstr "What's the matter?{end_wait}"
 
 msgctxt "MsgReloadedBook2Text"
-msgid "23453"
+msgid "23454"
 msgstr "Long Sword: Unleashes Aqua Strike"
 
 msgctxt "message"
-msgid "23454"
+msgid "23455"
 msgstr "Long Sword: Unleashes Armageddon"
 
 msgctxt "message"
-msgid "23455"
+msgid "23456"
 msgstr "Cursed Sword: Unleashes Demonfire"
 
 msgctxt "message"
-msgid "23456"
+msgid "23457"
 msgstr "Long Sword: Unleashes Tidal Wave"
 
 msgctxt "message"
-msgid "23457"
+msgid "23458"
 msgstr "Axe: Unleashes Explosion"
 
 msgctxt "message"
-msgid "23458"
+msgid "23459"
 msgstr "Axe: Unleashes Fire Attack"
 
 msgctxt "message"
-msgid "23459"
+msgid "23460"
 msgstr "Cursed Axe: Unleashes Poison Cloud"
 
 msgctxt "message"
-msgid "23460"
+msgid "23461"
 msgstr "Mace: Replenishes 220 HP"
 
 msgctxt "message"
-msgid "23461"
+msgid "23462"
 msgstr "Cursed Mace: Unleashes Deadly Poison"
 
 msgctxt "message"
-msgid "23462"
+msgid "23463"
 msgstr "Mace: Unleashes Punishing Fire"
 
 msgctxt "message"
-msgid "23463"
+msgid "23464"
 msgstr "Staff: Unleashes Milky Cloud"
 
 msgctxt "message"
-msgid "23464"
+msgid "23465"
 msgstr "Ankh: Unleashes Psynergy Leech"
 
 msgctxt "message"
-msgid "23465"
+msgid "23466"
 msgstr "Staff: Unleashes Psyphon Seal"
 
 msgctxt "message"
-msgid "23466"
+msgid "23467"
 msgstr "Staff: Unleashes Frostbite"
 
 msgctxt "message"
-msgid "23467"
+msgid "23468"
 msgstr "Ankh: Unleashes Life Leech"
 
 msgctxt "message"
-msgid "23468"
+msgid "23469"
 msgstr "Cursed Staff: Unleashes Bad Omen"
 
 msgctxt "message"
-msgid "23469"
+msgid "23470"
 msgstr "Cursed Staff: Unleashes Soul Doom"
 
 msgctxt "message"
-msgid "23470"
+msgid "23471"
 msgstr "Armor: Resists Fire & Water"
 
 msgctxt "message"
-msgid "23471"
+msgid "23472"
 msgstr "Armor: Boosts HP, Criticals & Ailments"
 
 msgctxt "message"
-msgid "23472"
+msgid "23473"
 msgstr "Armor: Boosts Attack; replenishes HP"
 
 msgctxt "message"
-msgid "23473"
+msgid "23474"
 msgstr "Armor: Boosts Attack & Critical Hits"
 
 msgctxt "message"
-msgid "23474"
+msgid "23475"
 msgstr "Clothing"
 
 msgctxt "message"
-msgid "23475"
+msgid "23476"
 msgstr "Clothing: Boosts Agility & Ailments"
 
 msgctxt "message"
-msgid "23476"
+msgid "23477"
 msgstr "Robe: Use to drop an enemy's Attack"
 
 msgctxt "message"
-msgid "23477"
+msgid "23478"
 msgstr "Robe: Boosts Earth & Water Power"
 
 msgctxt "message"
-msgid "23478"
+msgid "23479"
 msgstr "Robe: Boosts Agility & Wind"
 
 msgctxt "message"
-msgid "23479"
-msgstr "Robe: Boosts Water, replenishes HP"
-
-msgctxt "message"
 msgid "23480"
-msgstr "Gloves: Boost Attack"
+msgstr "Robe: Boosts Water, replenishes HP"
 
 msgctxt "message"
 msgid "23481"
@@ -137526,15 +137542,15 @@ msgstr "Gloves: Boost Attack"
 
 msgctxt "message"
 msgid "23482"
-msgstr "Gloves: Boost Attack & Critical Hits"
+msgstr "Gloves: Boost Attack"
 
 msgctxt "message"
 msgid "23483"
-msgstr "Gloves: Boost elemental Power"
+msgstr "Gloves: Boost Attack & Critical Hits"
 
 msgctxt "message"
 msgid "23484"
-msgstr "Gloves: Boost Attack & Critical Hits"
+msgstr "Gloves: Boost elemental Power"
 
 msgctxt "message"
 msgid "23485"
@@ -137542,751 +137558,751 @@ msgstr "Gloves: Boost Attack & Critical Hits"
 
 msgctxt "message"
 msgid "23486"
-msgstr "Bracelet: Boosts Earth & Water Power"
-
-msgctxt "message"
-msgid "23487"
-msgstr "Bracelet: Boosts Fire & Wind Power"
-
-msgctxt "message"
-msgid "23488"
-msgstr "Helm: Boosts Earth Power & Criticals"
-
-msgctxt "message"
-msgid "23489"
-msgstr "Hat: Boosts Luck"
-
-msgctxt "message"
-msgid "23490"
-msgstr "Hat: Boosts Criticals & PP"
-
-msgctxt "message"
-msgid "23491"
-msgstr "Cursed Hat: Boosts PP & Ailments"
-
-msgctxt "message"
-msgid "23492"
-msgstr "Circlet: Deludes enemies"
-
-msgctxt "message"
-msgid "23493"
-msgstr "Replenishes 350 HP"
-
-msgctxt "message"
-msgid "23494"
-msgstr "Replenishes 600 HP"
-
-msgctxt "message"
-msgid "23495"
-msgstr "Replenishes 200 PP"
-
-msgctxt "message"
-msgid "23496"
-msgstr "Replenishes 180 HP to all"
-
-msgctxt "message"
-msgid "23497"
-msgstr "Replenishes 20 PP"
-
-msgctxt "message"
-msgid "23498"
-msgstr "Bestows Mind Read when equipped"
-
-msgctxt "message"
-msgid "23499"
-msgstr "Ticket for use in a special game"
-
-msgctxt "message"
-msgid "23500"
-msgstr "Replenishes 100 HP"
-
-msgctxt "message"
-msgid "23501"
-msgstr "Shirt: Boosts HP"
-
-msgctxt "message"
-msgid "23502"
-msgstr "Shirt: Boosts PP"
-
-msgctxt "message"
-msgid "23503"
-msgstr "Boots: Boost Critical Hits"
-
-msgctxt "message"
-msgid "23504"
-msgstr "Boots: Boost Agility"
-
-msgctxt "message"
-msgid "23505"
-msgstr "Boots: Boost HP"
-
-msgctxt "message"
-msgid "23506"
-msgstr "Boots: Decrease Agility"
-
-msgctxt "message"
-msgid "23507"
-msgstr "Ring: Boosts PP"
-
-msgctxt "message"
-msgid "23508"
-msgstr "Ring: Boosts Critical Hits"
-
-msgctxt "message"
-msgid "23509"
-msgstr "Ring: Boosts Agility"
-
-msgctxt "message"
-msgid "23510"
-msgstr "Ring: Use to restore 100 HP"
-
-msgctxt "message"
-msgid "23511"
-msgstr "Ring: Cures Delusion, Stun, & Sleep"
-
-msgctxt "message"
-msgid "23512"
-msgstr "Light Blade: Unleashes Lethe Albion"
-
-msgctxt "message"
-msgid "23513"
-msgstr "Long Sword: Unleashes Ceres' Legend"
-
-msgctxt "message"
-msgid "23514"
-msgstr "Light Blade: Unleashes Heaven Vengeance"
-
-msgctxt "message"
-msgid "23515"
-msgstr "Staff: Unleashes Mother Earth"
-
-msgctxt "message"
-msgid "23516"
-msgstr "Axe: Unleashes Olympus Rage"
-
-msgctxt "message"
-msgid "23517"
-msgstr "Axe: Unleashes Sargasso"
-
-msgctxt "message"
-msgid "23518"
-msgstr "Axe: Unleashes Ocean's Roar"
-
-msgctxt "message"
-msgid "23519"
-msgstr "Mace: Unleashes Death Call"
-
-msgctxt "message"
-msgid "23520"
-msgstr "Staff: Unleashes Bursting Star"
-
-msgctxt "message"
-msgid "23521"
-msgstr "Staff: Unleashes Impious Flame"
-
-msgctxt "message"
-msgid "23522"
-msgstr "Ankh: Unleashes Nirvana"
-
-msgctxt "message"
-msgid "23523"
-msgstr "Ankh: Use to resist elements"
-
-msgctxt "message"
-msgid "23524"
-msgstr "Staff: Unleashes Final Judgement"
-
-msgctxt "message"
-msgid "23525"
-msgstr "Ankh: Use to restore 700 HP"
-
-msgctxt "message"
-msgid "23526"
-msgstr "Staff: Unleashes Pharaoh's Curse"
-
-msgctxt "message"
-msgid "23527"
-msgstr "Armor: Boosts elemental Power"
-
-msgctxt "message"
-msgid "23528"
-msgstr "Armor: Boosts HP & Criticals"
-
-msgctxt "message"
-msgid "23529"
-msgstr "Armor: Boosts HP & Luck; resists Earth"
-
-msgctxt "message"
-msgid "23530"
-msgstr "Cursed Armor: Boosts HP & Criticals"
-
-msgctxt "message"
-msgid "23531"
-msgstr "Armor: Boosts elemental Power"
-
-msgctxt "message"
-msgid "23532"
-msgstr "Armor: Deludes enemies"
-
-msgctxt "message"
-msgid "23533"
-msgstr "Armor: Replenishes HP"
-
-msgctxt "message"
-msgid "23534"
-msgstr "Armor: Boosts Critical Hits"
-
-msgctxt "message"
-msgid "23535"
-msgstr "Clothing: Use to restore 180 HP"
-
-msgctxt "message"
-msgid "23536"
-msgstr "Clothing: Boosts Critical Hits"
-
-msgctxt "message"
-msgid "23537"
-msgstr "Clothing"
-
-msgctxt "message"
-msgid "23538"
-msgstr "Clothing: Boosts Agility"
-
-msgctxt "message"
-msgid "23539"
-msgstr "Clothing: Use to lull enemies to sleep"
-
-msgctxt "message"
-msgid "23540"
-msgstr "Clothing: Boosts Luck"
-
-msgctxt "message"
-msgid "23541"
-msgstr "Clothing: Boosts Attack & Critical Hits"
-
-msgctxt "message"
-msgid "23542"
-msgstr "Clothing: Boosts Water & Fire Power"
-
-msgctxt "message"
-msgid "23543"
-msgstr "Robe: Boosts Fire, replenishes PP"
-
-msgctxt "message"
-msgid "23544"
-msgstr "Robe: Boosts Fire & Wind Power"
-
-msgctxt "message"
-msgid "23545"
-msgstr "Robe: Replenishes & boosts HP"
-
-msgctxt "message"
-msgid "23546"
-msgstr "Robe: Boosts Wind & Earth Power"
-
-msgctxt "message"
-msgid "23547"
-msgstr "Robe: Boosts Ailm. & Atk, rep. HP & PP"
-
-msgctxt "message"
-msgid "23548"
-msgstr "Cursed Robe: Boosts elemental Power"
-
-msgctxt "message"
-msgid "23549"
-msgstr "Shield: Resists Earth, replenishes PP"
-
-msgctxt "message"
-msgid "23550"
-msgstr "Shield: Resists Fire & Water"
-
-msgctxt "message"
-msgid "23551"
-msgstr "Shield: Resists Fire, replenishes HP"
-
-msgctxt "message"
-msgid "23552"
-msgstr "Cursed Shield: Boosts Atk, Ailm. & Crits"
-
-msgctxt "message"
-msgid "23553"
-msgstr "Shield: Boosts Jupiter, replenishes PP"
-
-msgctxt "message"
-msgid "23554"
-msgstr "Shield: Boosts Criticals"
-
-msgctxt "message"
-msgid "23555"
-msgstr "Gloves: Boost Agility & Wind Power"
-
-msgctxt "message"
-msgid "23556"
-msgstr "Gloves: Boost Earth Power & HP"
-
-msgctxt "message"
-msgid "23557"
-msgstr "Gloves: Boost Earth & Fire Power"
-
-msgctxt "message"
-msgid "23558"
-msgstr "Gloves: Boost Water & Fire Power"
-
-msgctxt "message"
-msgid "23559"
 msgstr "Gloves: Boost Attack & Critical Hits"
 
 msgctxt "message"
-msgid "23560"
-msgstr "Gloves: Replenish & boost PP"
+msgid "23487"
+msgstr "Bracelet: Boosts Earth & Water Power"
 
 msgctxt "message"
-msgid "23561"
-msgstr "Bracelet: Boosts Water Power"
+msgid "23488"
+msgstr "Bracelet: Boosts Fire & Wind Power"
 
 msgctxt "message"
-msgid "23562"
-msgstr "Bracelet: Boosts Critical Hits"
+msgid "23489"
+msgstr "Helm: Boosts Earth Power & Criticals"
 
 msgctxt "message"
-msgid "23563"
-msgstr "Bracelet: Boosts PP & Ailments"
+msgid "23490"
+msgstr "Hat: Boosts Luck"
 
 msgctxt "message"
-msgid "23564"
-msgstr "Bracelet: Boosts Wind & Earth Power"
+msgid "23491"
+msgstr "Hat: Boosts Criticals & PP"
 
 msgctxt "message"
-msgid "23565"
-msgstr "Bracelet: Boosts Water & Wind Power"
+msgid "23492"
+msgstr "Cursed Hat: Boosts PP & Ailments"
 
 msgctxt "message"
-msgid "23566"
-msgstr "Helm: Bestows Fire Breath"
+msgid "23493"
+msgstr "Circlet: Deludes enemies"
 
 msgctxt "message"
-msgid "23567"
-msgstr "Helm: Boosts Critical Hits"
+msgid "23494"
+msgstr "Replenishes 350 HP"
 
 msgctxt "message"
-msgid "23568"
-msgstr "Cursed Helm: Boosts Attack & Criticals"
+msgid "23495"
+msgstr "Replenishes 600 HP"
 
 msgctxt "message"
-msgid "23569"
-msgstr "Helm: Boosts PP & Luck"
+msgid "23496"
+msgstr "Replenishes 200 PP"
 
 msgctxt "message"
-msgid "23570"
-msgstr "Helm: Replenishes HP"
+msgid "23497"
+msgstr "Replenishes 180 HP to all"
 
 msgctxt "message"
-msgid "23571"
-msgstr "Helm: Boosts PP"
+msgid "23498"
+msgstr "Replenishes 20 PP"
 
 msgctxt "message"
-msgid "23572"
-msgstr "Hat: Boosts Luck, Resists Wind"
+msgid "23499"
+msgstr "Bestows Mind Read when equipped"
 
 msgctxt "message"
-msgid "23573"
-msgstr "Hat: Use to restore 70 HP"
+msgid "23500"
+msgstr "Ticket for use in a special game"
 
 msgctxt "message"
-msgid "23574"
-msgstr "Hat: Boosts Attack"
+msgid "23501"
+msgstr "Replenishes 100 HP"
 
 msgctxt "message"
-msgid "23575"
-msgstr "Hat: Use to release Water Breath"
+msgid "23502"
+msgstr "Shirt: Boosts HP"
 
 msgctxt "message"
-msgid "23576"
-msgstr "Hat: Use to release Fire Breath"
+msgid "23503"
+msgstr "Shirt: Boosts PP"
 
 msgctxt "message"
-msgid "23577"
-msgstr "Hat: Replenishes PP"
-
-msgctxt "message"
-msgid "23578"
-msgstr "Hat: Boosts Attack & Ailments"
-
-msgctxt "message"
-msgid "23579"
-msgstr "Circlet: Boosts Water Resistance"
-
-msgctxt "message"
-msgid "23580"
-msgstr "Circlet: Boosts PP & Ailments"
-
-msgctxt "message"
-msgid "23581"
-msgstr "Circlet: Boosts Luck, replenishes PP"
-
-msgctxt "message"
-msgid "23582"
-msgstr "Cursed Circlet: Boosts PP & Criticals"
-
-msgctxt "message"
-msgid "23583"
-msgstr "Circlet: Boosts Wind Power"
-
-msgctxt "message"
-msgid "23584"
-msgstr "Circlet: Boosts Luck"
-
-msgctxt "message"
-msgid "23585"
-msgstr "Circlet: Boosts PP & Ailments"
-
-msgctxt "message"
-msgid "23586"
-msgstr "Shirt: Boosts Luck"
-
-msgctxt "message"
-msgid "23587"
-msgstr "Shirt: Replenishes HP"
-
-msgctxt "message"
-msgid "23588"
-msgstr "Shirt: Replenishes PP"
-
-msgctxt "message"
-msgid "23589"
-msgstr "Shirt: Boosts Critical Hits"
-
-msgctxt "message"
-msgid "23590"
-msgstr "Boots"
-
-msgctxt "message"
-msgid "23591"
-msgstr "Boots: Boost Resist"
-
-msgctxt "message"
-msgid "23592"
-msgstr "Boots: Resist Earth"
-
-msgctxt "message"
-msgid "23593"
-msgstr "Greaves: Boost Earth Power"
-
-msgctxt "message"
-msgid "23594"
-msgstr "Greaves: Boost Water Power"
-
-msgctxt "message"
-msgid "23595"
+msgid "23504"
 msgstr "Boots: Boost Critical Hits"
 
 msgctxt "message"
+msgid "23505"
+msgstr "Boots: Boost Agility"
+
+msgctxt "message"
+msgid "23506"
+msgstr "Boots: Boost HP"
+
+msgctxt "message"
+msgid "23507"
+msgstr "Boots: Decrease Agility"
+
+msgctxt "message"
+msgid "23508"
+msgstr "Ring: Boosts PP"
+
+msgctxt "message"
+msgid "23509"
+msgstr "Ring: Boosts Critical Hits"
+
+msgctxt "message"
+msgid "23510"
+msgstr "Ring: Boosts Agility"
+
+msgctxt "message"
+msgid "23511"
+msgstr "Ring: Use to restore 100 HP"
+
+msgctxt "message"
+msgid "23512"
+msgstr "Ring: Cures Delusion, Stun, & Sleep"
+
+msgctxt "message"
+msgid "23513"
+msgstr "Light Blade: Unleashes Lethe Albion"
+
+msgctxt "message"
+msgid "23514"
+msgstr "Long Sword: Unleashes Ceres' Legend"
+
+msgctxt "message"
+msgid "23515"
+msgstr "Light Blade: Unleashes Heaven Vengeance"
+
+msgctxt "message"
+msgid "23516"
+msgstr "Staff: Unleashes Mother Earth"
+
+msgctxt "message"
+msgid "23517"
+msgstr "Axe: Unleashes Olympus Rage"
+
+msgctxt "message"
+msgid "23518"
+msgstr "Axe: Unleashes Sargasso"
+
+msgctxt "message"
+msgid "23519"
+msgstr "Axe: Unleashes Ocean's Roar"
+
+msgctxt "message"
+msgid "23520"
+msgstr "Mace: Unleashes Death Call"
+
+msgctxt "message"
+msgid "23521"
+msgstr "Staff: Unleashes Bursting Star"
+
+msgctxt "message"
+msgid "23522"
+msgstr "Staff: Unleashes Impious Flame"
+
+msgctxt "message"
+msgid "23523"
+msgstr "Ankh: Unleashes Nirvana"
+
+msgctxt "message"
+msgid "23524"
+msgstr "Ankh: Use to resist elements"
+
+msgctxt "message"
+msgid "23525"
+msgstr "Staff: Unleashes Final Judgement"
+
+msgctxt "message"
+msgid "23526"
+msgstr "Ankh: Use to restore 700 HP"
+
+msgctxt "message"
+msgid "23527"
+msgstr "Staff: Unleashes Pharaoh's Curse"
+
+msgctxt "message"
+msgid "23528"
+msgstr "Armor: Boosts elemental Power"
+
+msgctxt "message"
+msgid "23529"
+msgstr "Armor: Boosts HP & Criticals"
+
+msgctxt "message"
+msgid "23530"
+msgstr "Armor: Boosts HP & Luck; resists Earth"
+
+msgctxt "message"
+msgid "23531"
+msgstr "Cursed Armor: Boosts HP & Criticals"
+
+msgctxt "message"
+msgid "23532"
+msgstr "Armor: Boosts elemental Power"
+
+msgctxt "message"
+msgid "23533"
+msgstr "Armor: Deludes enemies"
+
+msgctxt "message"
+msgid "23534"
+msgstr "Armor: Replenishes HP"
+
+msgctxt "message"
+msgid "23535"
+msgstr "Armor: Boosts Critical Hits"
+
+msgctxt "message"
+msgid "23536"
+msgstr "Clothing: Use to restore 180 HP"
+
+msgctxt "message"
+msgid "23537"
+msgstr "Clothing: Boosts Critical Hits"
+
+msgctxt "message"
+msgid "23538"
+msgstr "Clothing"
+
+msgctxt "message"
+msgid "23539"
+msgstr "Clothing: Boosts Agility"
+
+msgctxt "message"
+msgid "23540"
+msgstr "Clothing: Use to lull enemies to sleep"
+
+msgctxt "message"
+msgid "23541"
+msgstr "Clothing: Boosts Luck"
+
+msgctxt "message"
+msgid "23542"
+msgstr "Clothing: Boosts Attack & Critical Hits"
+
+msgctxt "message"
+msgid "23543"
+msgstr "Clothing: Boosts Water & Fire Power"
+
+msgctxt "message"
+msgid "23544"
+msgstr "Robe: Boosts Fire, replenishes PP"
+
+msgctxt "message"
+msgid "23545"
+msgstr "Robe: Boosts Fire & Wind Power"
+
+msgctxt "message"
+msgid "23546"
+msgstr "Robe: Replenishes & boosts HP"
+
+msgctxt "message"
+msgid "23547"
+msgstr "Robe: Boosts Wind & Earth Power"
+
+msgctxt "message"
+msgid "23548"
+msgstr "Robe: Boosts Ailm. & Atk, rep. HP & PP"
+
+msgctxt "message"
+msgid "23549"
+msgstr "Cursed Robe: Boosts elemental Power"
+
+msgctxt "message"
+msgid "23550"
+msgstr "Shield: Resists Earth, replenishes PP"
+
+msgctxt "message"
+msgid "23551"
+msgstr "Shield: Resists Fire & Water"
+
+msgctxt "message"
+msgid "23552"
+msgstr "Shield: Resists Fire, replenishes HP"
+
+msgctxt "message"
+msgid "23553"
+msgstr "Cursed Shield: Boosts Atk, Ailm. & Crits"
+
+msgctxt "message"
+msgid "23554"
+msgstr "Shield: Boosts Jupiter, replenishes PP"
+
+msgctxt "message"
+msgid "23555"
+msgstr "Shield: Boosts Criticals"
+
+msgctxt "message"
+msgid "23556"
+msgstr "Gloves: Boost Agility & Wind Power"
+
+msgctxt "message"
+msgid "23557"
+msgstr "Gloves: Boost Earth Power & HP"
+
+msgctxt "message"
+msgid "23558"
+msgstr "Gloves: Boost Earth & Fire Power"
+
+msgctxt "message"
+msgid "23559"
+msgstr "Gloves: Boost Water & Fire Power"
+
+msgctxt "message"
+msgid "23560"
+msgstr "Gloves: Boost Attack & Critical Hits"
+
+msgctxt "message"
+msgid "23561"
+msgstr "Gloves: Replenish & boost PP"
+
+msgctxt "message"
+msgid "23562"
+msgstr "Bracelet: Boosts Water Power"
+
+msgctxt "message"
+msgid "23563"
+msgstr "Bracelet: Boosts Critical Hits"
+
+msgctxt "message"
+msgid "23564"
+msgstr "Bracelet: Boosts PP & Ailments"
+
+msgctxt "message"
+msgid "23565"
+msgstr "Bracelet: Boosts Wind & Earth Power"
+
+msgctxt "message"
+msgid "23566"
+msgstr "Bracelet: Boosts Water & Wind Power"
+
+msgctxt "message"
+msgid "23567"
+msgstr "Helm: Bestows Fire Breath"
+
+msgctxt "message"
+msgid "23568"
+msgstr "Helm: Boosts Critical Hits"
+
+msgctxt "message"
+msgid "23569"
+msgstr "Cursed Helm: Boosts Attack & Criticals"
+
+msgctxt "message"
+msgid "23570"
+msgstr "Helm: Boosts PP & Luck"
+
+msgctxt "message"
+msgid "23571"
+msgstr "Helm: Replenishes HP"
+
+msgctxt "message"
+msgid "23572"
+msgstr "Helm: Boosts PP"
+
+msgctxt "message"
+msgid "23573"
+msgstr "Hat: Boosts Luck, Resists Wind"
+
+msgctxt "message"
+msgid "23574"
+msgstr "Hat: Use to restore 70 HP"
+
+msgctxt "message"
+msgid "23575"
+msgstr "Hat: Boosts Attack"
+
+msgctxt "message"
+msgid "23576"
+msgstr "Hat: Use to release Water Breath"
+
+msgctxt "message"
+msgid "23577"
+msgstr "Hat: Use to release Fire Breath"
+
+msgctxt "message"
+msgid "23578"
+msgstr "Hat: Replenishes PP"
+
+msgctxt "message"
+msgid "23579"
+msgstr "Hat: Boosts Attack & Ailments"
+
+msgctxt "message"
+msgid "23580"
+msgstr "Circlet: Boosts Water Resistance"
+
+msgctxt "message"
+msgid "23581"
+msgstr "Circlet: Boosts PP & Ailments"
+
+msgctxt "message"
+msgid "23582"
+msgstr "Circlet: Boosts Luck, replenishes PP"
+
+msgctxt "message"
+msgid "23583"
+msgstr "Cursed Circlet: Boosts PP & Criticals"
+
+msgctxt "message"
+msgid "23584"
+msgstr "Circlet: Boosts Wind Power"
+
+msgctxt "message"
+msgid "23585"
+msgstr "Circlet: Boosts Luck"
+
+msgctxt "message"
+msgid "23586"
+msgstr "Circlet: Boosts PP & Ailments"
+
+msgctxt "message"
+msgid "23587"
+msgstr "Shirt: Boosts Luck"
+
+msgctxt "message"
+msgid "23588"
+msgstr "Shirt: Replenishes HP"
+
+msgctxt "message"
+msgid "23589"
+msgstr "Shirt: Replenishes PP"
+
+msgctxt "message"
+msgid "23590"
+msgstr "Shirt: Boosts Critical Hits"
+
+msgctxt "message"
+msgid "23591"
+msgstr "Boots"
+
+msgctxt "message"
+msgid "23592"
+msgstr "Boots: Boost Resist"
+
+msgctxt "message"
+msgid "23593"
+msgstr "Boots: Resist Earth"
+
+msgctxt "message"
+msgid "23594"
+msgstr "Greaves: Boost Earth Power"
+
+msgctxt "message"
+msgid "23595"
+msgstr "Greaves: Boost Water Power"
+
+msgctxt "message"
 msgid "23596"
-msgstr "Boots: Boost Luck"
+msgstr "Boots: Boost Critical Hits"
 
 msgctxt "message"
 msgid "23597"
-msgstr "Ring: Restores 80 HP to all allies"
+msgstr "Boots: Boost Luck"
 
 msgctxt "message"
 msgid "23598"
-msgstr "Ring: Boosts Ailments"
+msgstr "Ring: Restores 80 HP to all allies"
 
 msgctxt "message"
 msgid "23599"
-msgstr "Ring: Boosts Defense & Resist"
+msgstr "Ring: Boosts Ailments"
 
 msgctxt "message"
 msgid "23600"
-msgstr "Ring: Replenishes & boosts PP"
+msgstr "Ring: Boosts Defense & Resist"
 
 msgctxt "message"
 msgid "23601"
-msgstr "Ring: Boosts Attack & Critical Hits"
+msgstr "Ring: Replenishes & boosts PP"
 
 msgctxt "message"
 msgid "23602"
-msgstr "Ring: Boosts HP"
+msgstr "Ring: Boosts Attack & Critical Hits"
 
 msgctxt "message"
 msgid "23603"
-msgstr "Ring: Boosts elemental Power"
+msgstr "Ring: Boosts HP"
 
 msgctxt "message"
 msgid "23604"
-msgstr "{article_class:6}Sol Blade"
+msgstr "Ring: Boosts elemental Power"
 
 msgctxt "message"
 msgid "23605"
-msgstr "{article_class:5}Caladbolg"
+msgstr "{article_class:6}Sol Blade"
 
 msgctxt "message"
 msgid "23606"
-msgstr "Kikuichimonji"
+msgstr "{article_class:5}Caladbolg"
 
 msgctxt "message"
 msgid "23607"
-msgstr "{article_class:2}Gigant Axe"
+msgstr "Kikuichimonji"
 
 msgctxt "message"
 msgid "23608"
-msgstr "Alecto's Mace"
+msgstr "{article_class:2}Gigant Axe"
 
 msgctxt "message"
 msgid "23609"
-msgstr "{article_class:2}Psychic Rod"
+msgstr "Alecto's Mace"
 
 msgctxt "message"
 msgid "23610"
-msgstr "Ker's Weight"
+msgstr "{article_class:2}Psychic Rod"
 
 msgctxt "message"
 msgid "23611"
-msgstr "{article_class:2}Leather Armor"
+msgstr "Ker's Weight"
 
 msgctxt "message"
 msgid "23612"
-msgstr "{article_class:2}Psynergy Armor"
+msgstr "{article_class:2}Leather Armor"
 
 msgctxt "message"
 msgid "23613"
-msgstr "{article_class:2}Chain Mail"
+msgstr "{article_class:2}Psynergy Armor"
 
 msgctxt "message"
 msgid "23614"
-msgstr "{article_class:2}Steel Armor"
+msgstr "{article_class:2}Chain Mail"
 
 msgctxt "message"
 msgid "23615"
-msgstr "{article_class:2}Spirit Armor"
+msgstr "{article_class:2}Steel Armor"
 
 msgctxt "message"
 msgid "23616"
-msgstr "{article_class:2}Spiked Armor"
+msgstr "{article_class:2}Spirit Armor"
 
 msgctxt "message"
 msgid "23617"
-msgstr "{article_class:4}Adept's Clothes"
+msgstr "{article_class:2}Spiked Armor"
 
 msgctxt "message"
 msgid "23618"
-msgstr "{article_class:2}Black Garb"
+msgstr "{article_class:4}Adept's Clothes"
 
 msgctxt "message"
 msgid "23619"
-msgstr "{article_class:2}Cheongsam"
+msgstr "{article_class:2}Black Garb"
 
 msgctxt "message"
 msgid "23620"
-msgstr "{article_class:5}Princess' Robe"
+msgstr "{article_class:2}Cheongsam"
 
 msgctxt "message"
 msgid "23621"
-msgstr "{article_class:2}Mirror Shield"
+msgstr "{article_class:5}Princess' Robe"
 
 msgctxt "message"
 msgid "23622"
-msgstr "{article_class:4}Leather Gloves"
+msgstr "{article_class:2}Mirror Shield"
 
 msgctxt "message"
 msgid "23623"
-msgstr "{article_class:4}War Gloves"
+msgstr "{article_class:4}Leather Gloves"
 
 msgctxt "message"
 msgid "23624"
-msgstr "{article_class:4}Mystery Gloves"
+msgstr "{article_class:4}War Gloves"
 
 msgctxt "message"
 msgid "23625"
-msgstr "{article_class:4}Battle Gloves"
+msgstr "{article_class:4}Mystery Gloves"
 
 msgctxt "message"
 msgid "23626"
-msgstr "{article_class:4}Aura Gloves"
+msgstr "{article_class:4}Battle Gloves"
 
 msgctxt "message"
 msgid "23627"
-msgstr "{article_class:5}Ceres' Helm"
+msgstr "{article_class:4}Aura Gloves"
 
 msgctxt "message"
 msgid "23628"
-msgstr "{article_class:2}Chain Hood"
+msgstr "{article_class:5}Ceres' Helm"
 
 msgctxt "message"
 msgid "23629"
-msgstr "{article_class:2}Black Hood"
+msgstr "{article_class:2}Chain Hood"
 
 msgctxt "message"
 msgid "23630"
-msgstr "{article_class:2}Ninja Headband"
+msgstr "{article_class:2}Black Hood"
 
 msgctxt "message"
 msgid "23631"
-msgstr "{article_class:6}Devil's Crown"
+msgstr "{article_class:2}Ninja Headband"
 
 msgctxt "message"
 msgid "23632"
-msgstr "{article_class:6}Lure Hat"
+msgstr "{article_class:6}Devil's Crown"
 
 msgctxt "message"
 msgid "23633"
-msgstr "{article_class:4}Mountain Water"
+msgstr "{article_class:6}Lure Hat"
 
 msgctxt "message"
 msgid "23634"
-msgstr "{article_class:6}Mind Ribbon"
+msgstr "{article_class:4}Mountain Water"
 
 msgctxt "message"
 msgid "23635"
-msgstr "{article_class:6}Black Orb"
+msgstr "{article_class:6}Mind Ribbon"
 
 msgctxt "message"
 msgid "23636"
-msgstr "{article_class:2}Silk Bustier"
+msgstr "{article_class:6}Black Orb"
 
 msgctxt "message"
 msgid "23637"
-msgstr "{article_class:2}Wind Ring"
+msgstr "{article_class:2}Silk Bustier"
 
 msgctxt "message"
 msgid "23638"
-msgstr "{article_class:3}Angel's Ring"
+msgstr "{article_class:2}Wind Ring"
 
 msgctxt "message"
 msgid "23639"
-msgstr "{article_class:5}Laevateinn"
+msgstr "{article_class:3}Angel's Ring"
 
 msgctxt "message"
 msgid "23640"
-msgstr "{article_class:5}Murakumo"
+msgstr "{article_class:5}Laevateinn"
 
 msgctxt "message"
 msgid "23641"
-msgstr "{article_class:2}Sidereal Edge"
+msgstr "{article_class:5}Murakumo"
 
 msgctxt "message"
 msgid "23642"
-msgstr "{article_class:5}Tisiphone Edge"
+msgstr "{article_class:2}Sidereal Edge"
 
 msgctxt "message"
 msgid "23643"
-msgstr "{article_class:5}Gaia's Staff"
+msgstr "{article_class:5}Tisiphone Edge"
 
 msgctxt "message"
 msgid "23644"
-msgstr "{article_class:6}Herculean Axe"
+msgstr "{article_class:5}Gaia's Staff"
 
 msgctxt "message"
 msgid "23645"
-msgstr "{article_class:2}Deepsea Axe"
+msgstr "{article_class:6}Herculean Axe"
 
 msgctxt "message"
 msgid "23646"
-msgstr "{article_class:6}Rising Mace"
+msgstr "{article_class:2}Deepsea Axe"
 
 msgctxt "message"
 msgid "23647"
-msgstr "{article_class:6}Asteria's Staff"
+msgstr "{article_class:6}Rising Mace"
 
 msgctxt "message"
 msgid "23648"
-msgstr "{article_class:2}Cultist's Rod"
+msgstr "{article_class:6}Asteria's Staff"
 
 msgctxt "message"
 msgid "23649"
-msgstr "{article_class:2}Matoi"
+msgstr "{article_class:2}Cultist's Rod"
 
 msgctxt "message"
 msgid "23650"
-msgstr "{article_class:6}Planet Armor"
+msgstr "{article_class:2}Matoi"
 
 msgctxt "message"
 msgid "23651"
-msgstr "{article_class:2}Dragon Mail"
+msgstr "{article_class:6}Planet Armor"
 
 msgctxt "message"
 msgid "23652"
-msgstr "{article_class:5}Arcadia Mail"
+msgstr "{article_class:2}Dragon Mail"
 
 msgctxt "message"
 msgid "23653"
-msgstr "{article_class:6}Valkyrie Mail"
+msgstr "{article_class:5}Arcadia Mail"
 
 msgctxt "message"
 msgid "23654"
-msgstr "{article_class:2}Festival Happi"
+msgstr "{article_class:6}Valkyrie Mail"
 
 msgctxt "message"
 msgid "23655"
-msgstr "{article_class:6}Dark Robe"
+msgstr "{article_class:2}Festival Happi"
 
 msgctxt "message"
 msgid "23656"
-msgstr "{article_class:6}Terror Shield"
+msgstr "{article_class:6}Dark Robe"
 
 msgctxt "message"
 msgid "23657"
-msgstr "{article_class:6}Cosmos Shield"
+msgstr "{article_class:6}Terror Shield"
 
 msgctxt "message"
 msgid "23658"
-msgstr "Selene's Armlet"
+msgstr "{article_class:6}Cosmos Shield"
 
 msgctxt "message"
 msgid "23659"
-msgstr "{article_class:6}Fear Helm"
+msgstr "Selene's Armlet"
 
 msgctxt "message"
 msgid "23660"
-msgstr "{article_class:6}Millenium Helm"
+msgstr "{article_class:6}Fear Helm"
 
 msgctxt "message"
 msgid "23661"
-msgstr "{article_class:6}Demon Circlet"
+msgstr "{article_class:6}Millenium Helm"
 
 msgctxt "message"
 msgid "23662"
-msgstr "{article_class:2}Berserk Circlet"
+msgstr "{article_class:6}Demon Circlet"
 
 msgctxt "message"
 msgid "23663"
-msgstr "Knight Greaves"
+msgstr "{article_class:2}Berserk Circlet"
 
 msgctxt "message"
 msgid "23664"
-msgstr "{article_class:5}Silver Greaves"
+msgstr "Knight Greaves"
 
 msgctxt "message"
 msgid "23665"
-msgstr "{article_class:6}Luna Ring"
+msgstr "{article_class:5}Silver Greaves"
 
 msgctxt "message"
 msgid "23666"
-msgstr "{article_class:6}Iridial Ring"
+msgstr "{article_class:6}Luna Ring"
 
 msgctxt "message"
 msgid "23667"
-msgstr "{article_class:6}Sol Ring"
+msgstr "{article_class:6}Iridial Ring"
 
 msgctxt "message"
 msgid "23668"
-msgstr "{article_class:6}Orichalcum"
+msgstr "{article_class:6}Sol Ring"
 
 msgctxt "message"
 msgid "23669"
-msgstr "{article_class:5}Necronomicon"
+msgstr "{article_class:6}Orichalcum"
 
 msgctxt "message"
 msgid "23670"
-msgstr "Crab"
+msgstr "{article_class:5}Necronomicon"
 
 msgctxt "message"
 msgid "23671"
-msgstr "Pebble Crab"
+msgstr "Crab"
 
 msgctxt "message"
 msgid "23672"
-msgstr "Orochi"
+msgstr "Pebble Crab"
 
 msgctxt "message"
 msgid "23673"
@@ -138306,31 +138322,31 @@ msgstr "Orochi"
 
 msgctxt "message"
 msgid "23677"
-msgstr "Orochi 6"
+msgstr "Orochi"
 
 msgctxt "message"
 msgid "23678"
-msgstr "Orochi 7"
+msgstr "Orochi 6"
 
 msgctxt "message"
 msgid "23679"
-msgstr "Brutal Wolf"
+msgstr "Orochi 7"
 
 msgctxt "message"
 msgid "23680"
-msgstr "Artic Goblin"
+msgstr "Brutal Wolf"
 
 msgctxt "message"
 msgid "23681"
-msgstr "Nue"
+msgstr "Artic Goblin"
 
 msgctxt "message"
 msgid "23682"
-msgstr "Mini Death"
+msgstr "Nue"
 
 msgctxt "message"
 msgid "23683"
-msgstr "Balrog"
+msgstr "Mini Death"
 
 msgctxt "message"
 msgid "23684"
@@ -138342,235 +138358,235 @@ msgstr "Balrog"
 
 msgctxt "message"
 msgid "23686"
-msgstr "Lich Ghost"
+msgstr "Balrog"
 
 msgctxt "message"
 msgid "23687"
-msgstr "Grizzly"
+msgstr "Lich Ghost"
 
 msgctxt "message"
 msgid "23688"
-msgstr "Brown Bear"
+msgstr "Grizzly"
 
 msgctxt "message"
 msgid "23689"
-msgstr "Savage Bear"
+msgstr "Brown Bear"
 
 msgctxt "message"
 msgid "23690"
-msgstr "Spear Grub"
+msgstr "Savage Bear"
 
 msgctxt "message"
 msgid "23691"
-msgstr "Cerberus"
+msgstr "Spear Grub"
 
 msgctxt "message"
 msgid "23692"
-msgstr "Fenrir"
+msgstr "Cerberus"
 
 msgctxt "message"
 msgid "23693"
-msgstr "Hell Hound"
+msgstr "Fenrir"
 
 msgctxt "message"
 msgid "23694"
-msgstr "Hell Chimera"
+msgstr "Hell Hound"
 
 msgctxt "message"
 msgid "23695"
-msgstr "Heal"
+msgstr "Hell Chimera"
 
 msgctxt "message"
 msgid "23696"
-msgstr "Heal Well"
+msgstr "Heal"
 
 msgctxt "message"
 msgid "23697"
-msgstr "Potent Heal"
+msgstr "Heal Well"
 
 msgctxt "message"
 msgid "23698"
-msgstr "Blessing"
+msgstr "Potent Heal"
 
 msgctxt "message"
 msgid "23699"
-msgstr "Waterspout"
+msgstr "Blessing"
 
 msgctxt "message"
 msgid "23700"
-msgstr "Remedy"
+msgstr "Waterspout"
 
 msgctxt "message"
 msgid "23701"
-msgstr "Wave"
+msgstr "Remedy"
 
 msgctxt "message"
 msgid "23702"
-msgstr "Tidal Wave"
+msgstr "Wave"
 
 msgctxt "message"
 msgid "23703"
-msgstr "Tidal Surge"
+msgstr "Tidal Wave"
 
 msgctxt "message"
 msgid "23704"
-msgstr "Starburst"
+msgstr "Tidal Surge"
 
 msgctxt "message"
 msgid "23705"
-msgstr "Punishment"
+msgstr "Starburst"
 
 msgctxt "message"
 msgid "23706"
-msgstr "Retribution"
+msgstr "Punishment"
 
 msgctxt "message"
 msgid "23707"
-msgstr "Scourge"
+msgstr "Retribution"
 
 msgctxt "message"
 msgid "23708"
-msgstr "Boon"
+msgstr "Scourge"
 
 msgctxt "message"
 msgid "23709"
-msgstr "Nature Boon"
+msgstr "Boon"
 
 msgctxt "message"
 msgid "23710"
-msgstr "Vital Boon"
+msgstr "Nature Boon"
 
 msgctxt "message"
 msgid "23711"
-msgstr "Poison"
+msgstr "Vital Boon"
 
 msgctxt "message"
 msgid "23712"
-msgstr "Toxic"
+msgstr "Poison"
 
 msgctxt "message"
 msgid "23713"
-msgstr "Psy Drain"
+msgstr "Toxic"
 
 msgctxt "message"
 msgid "23714"
-msgstr "Raise"
+msgstr "Psy Drain"
 
 msgctxt "message"
 msgid "23715"
-msgstr "Astral Veil"
+msgstr "Raise"
 
 msgctxt "message"
 msgid "23716"
-msgstr "Veil"
+msgstr "Astral Veil"
 
 msgctxt "message"
 msgid "23717"
-msgstr "Screen"
+msgstr "Veil"
 
 msgctxt "message"
 msgid "23718"
-msgstr "Bravery"
+msgstr "Screen"
 
 msgctxt "message"
 msgid "23719"
-msgstr "Courage"
+msgstr "Bravery"
 
 msgctxt "message"
 msgid "23720"
-msgstr "Tyrfing"
+msgstr "Courage"
 
 msgctxt "message"
 msgid "23721"
-msgstr "Meltdown"
+msgstr "Tyrfing"
 
 msgctxt "message"
 msgid "23722"
-msgstr "Deadly Poison"
+msgstr "Meltdown"
 
 msgctxt "message"
 msgid "23723"
-msgstr "Aqua Strike"
+msgstr "Deadly Poison"
 
 msgctxt "message"
 msgid "23724"
-msgstr "Frostbite"
+msgstr "Aqua Strike"
 
 msgctxt "message"
 msgid "23725"
-msgstr "Psynergy Leech"
+msgstr "Frostbite"
 
 msgctxt "message"
 msgid "23726"
-msgstr "Fire Attack"
+msgstr "Psynergy Leech"
 
 msgctxt "message"
 msgid "23727"
-msgstr "Explosion"
+msgstr "Fire Attack"
 
 msgctxt "message"
 msgid "23728"
-msgstr "Milky Cloud"
+msgstr "Explosion"
 
 msgctxt "message"
 msgid "23729"
-msgstr "Rolling Fire"
+msgstr "Milky Cloud"
 
 msgctxt "message"
 msgid "23730"
-msgstr "Anathema"
+msgstr "Rolling Fire"
 
 msgctxt "message"
 msgid "23731"
-msgstr "Swiftness"
+msgstr "Anathema"
 
 msgctxt "message"
 msgid "23732"
-msgstr "{article_class:4}Mountain Water"
+msgstr "Swiftness"
 
 msgctxt "message"
 msgid "23733"
-msgstr "{article_class:2}Unicorn Ring"
+msgstr "{article_class:4}Mountain Water"
 
 msgctxt "message"
 msgid "23734"
-msgstr "{article_class:2}Fairy Ring"
+msgstr "{article_class:2}Unicorn Ring"
 
 msgctxt "message"
 msgid "23735"
-msgstr "{article_class:2}Spirit Ring"
+msgstr "{article_class:2}Fairy Ring"
 
 msgctxt "message"
 msgid "23736"
-msgstr "Cutting Edge"
+msgstr "{article_class:2}Spirit Ring"
 
 msgctxt "message"
 msgid "23737"
-msgstr "Ice Breath"
+msgstr "Cutting Edge"
 
 msgctxt "message"
 msgid "23738"
-msgstr "Drain Soul"
+msgstr "Ice Breath"
 
 msgctxt "message"
 msgid "23739"
-msgstr "Typhoon Blow"
+msgstr "Drain Soul"
 
 msgctxt "message"
 msgid "23740"
-msgstr "Hell Blades"
+msgstr "Typhoon Blow"
 
 msgctxt "message"
 msgid "23741"
-msgstr "Water Breath"
+msgstr "Hell Blades"
 
 msgctxt "message"
 msgid "23742"
-msgstr "Fire Breath"
+msgstr "Water Breath"
 
 msgctxt "message"
 msgid "23743"
-msgstr "Thunder Breath"
+msgstr "Fire Breath"
 
 msgctxt "message"
 msgid "23744"
@@ -138582,7 +138598,7 @@ msgstr "Thunder Breath"
 
 msgctxt "message"
 msgid "23746"
-msgstr "Ghostly Rumble"
+msgstr "Thunder Breath"
 
 msgctxt "message"
 msgid "23747"
@@ -138594,163 +138610,163 @@ msgstr "Ghostly Rumble"
 
 msgctxt "message"
 msgid "23749"
-msgstr "Forcible Blow"
+msgstr "Ghostly Rumble"
 
 msgctxt "message"
 msgid "23750"
-msgstr "Mud Spatter"
+msgstr "Forcible Blow"
 
 msgctxt "message"
 msgid "23751"
-msgstr "Ribbit Stomp"
+msgstr "Mud Spatter"
 
 msgctxt "message"
 msgid "23752"
-msgstr "Poison Tail"
+msgstr "Ribbit Stomp"
 
 msgctxt "message"
 msgid "23753"
-msgstr "Punishing Fire"
+msgstr "Poison Tail"
 
 msgctxt "message"
 msgid "23754"
-msgstr "Death Call"
+msgstr "Punishing Fire"
 
 msgctxt "message"
 msgid "23755"
-msgstr "Heaven Vengeance"
+msgstr "Death Call"
 
 msgctxt "message"
 msgid "23756"
-msgstr "Armageddon"
+msgstr "Heaven Vengeance"
 
 msgctxt "message"
 msgid "23757"
-msgstr "Tidal Wave"
+msgstr "Armageddon"
 
 msgctxt "message"
 msgid "23758"
-msgstr "Soul Doom"
+msgstr "Tidal Wave"
 
 msgctxt "message"
 msgid "23759"
-msgstr "Pharaoh's Curse"
+msgstr "Soul Doom"
 
 msgctxt "message"
 msgid "23760"
-msgstr "Ocean's Roar"
+msgstr "Pharaoh's Curse"
 
 msgctxt "message"
 msgid "23761"
-msgstr "Impious Flame"
+msgstr "Ocean's Roar"
 
 msgctxt "message"
 msgid "23762"
-msgstr "Bursting Star"
+msgstr "Impious Flame"
 
 msgctxt "message"
 msgid "23763"
-msgstr "Olympus Rage"
+msgstr "Bursting Star"
 
 msgctxt "message"
 msgid "23764"
-msgstr "Final Judgement"
+msgstr "Olympus Rage"
 
 msgctxt "message"
 msgid "23765"
-msgstr "Ceres' Legend"
+msgstr "Final Judgement"
 
 msgctxt "message"
 msgid "23766"
-msgstr "Sabre Rain"
+msgstr "Ceres' Legend"
 
 msgctxt "message"
 msgid "23767"
-msgstr "Ghost Army"
+msgstr "Sabre Rain"
 
 msgctxt "message"
 msgid "23768"
-msgstr "Fear Puppet"
+msgstr "Ghost Army"
 
 msgctxt "message"
 msgid "23769"
-msgstr "Sand Breath"
+msgstr "Fear Puppet"
 
 msgctxt "message"
 msgid "23770"
-msgstr "Final Nemesis"
+msgstr "Sand Breath"
 
 msgctxt "message"
 msgid "23771"
-msgstr "Black Blizzard"
+msgstr "Final Nemesis"
 
 msgctxt "message"
 msgid "23772"
-msgstr "Aqua Breath"
+msgstr "Black Blizzard"
 
 msgctxt "message"
 msgid "23773"
-msgstr "Giga Impact"
+msgstr "Aqua Breath"
 
 msgctxt "message"
 msgid "23774"
-msgstr "Harden"
+msgstr "Giga Impact"
 
 msgctxt "message"
 msgid "23775"
-msgstr "Axe Throw"
+msgstr "Harden"
 
 msgctxt "message"
 msgid "23776"
-msgstr "Triplestep"
+msgstr "Axe Throw"
 
 msgctxt "message"
 msgid "23777"
-msgstr "Deathstab"
+msgstr "Triplestep"
 
 msgctxt "message"
 msgid "23778"
-msgstr "Fulminous Edge"
+msgstr "Deathstab"
 
 msgctxt "message"
 msgid "23779"
-msgstr "Dark Contact"
+msgstr "Fulminous Edge"
 
 msgctxt "message"
 msgid "23780"
-msgstr "Mind Crush"
+msgstr "Dark Contact"
 
 msgctxt "message"
 msgid "23781"
-msgstr "Pure Ply"
+msgstr "Mind Crush"
 
 msgctxt "message"
 msgid "23782"
-msgstr "Restore 75 HP to the whole party."
+msgstr "Pure Ply"
 
 msgctxt "message"
 msgid "23783"
-msgstr "Restore 160 HP to the whole party."
+msgstr "Restore 75 HP to the whole party."
 
 msgctxt "message"
 msgid "23784"
-msgstr "Restore 320 HP to the whole party."
+msgstr "Restore 160 HP to the whole party."
 
 msgctxt "message"
 msgid "23785"
-msgstr "Maximize ally's Attack."
+msgstr "Restore 320 HP to the whole party."
 
 msgctxt "message"
 msgid "23786"
-msgstr "Strike with a water tornado."
+msgstr "Maximize ally's Attack."
 
 msgctxt "message"
 msgid "23787"
-msgstr "Heal all ailments."
+msgstr "Strike with a water tornado."
 
 msgctxt "message"
 msgid "23788"
-msgstr "Attack with the power of the sea."
+msgstr "Heal all ailments."
 
 msgctxt "message"
 msgid "23789"
@@ -138762,7 +138778,7 @@ msgstr "Attack with the power of the sea."
 
 msgctxt "message"
 msgid "23791"
-msgstr "Attack with bolts from the heavens."
+msgstr "Attack with the power of the sea."
 
 msgctxt "message"
 msgid "23792"
@@ -138774,887 +138790,887 @@ msgstr "Attack with bolts from the heavens."
 
 msgctxt "message"
 msgid "23794"
-msgstr "Restore 80 HP."
+msgstr "Attack with bolts from the heavens."
 
 msgctxt "message"
 msgid "23795"
-msgstr "Restore 180 HP."
+msgstr "Restore 80 HP."
 
 msgctxt "message"
 msgid "23796"
-msgstr "Restore 600 HP."
+msgstr "Restore 180 HP."
 
 msgctxt "message"
 msgid "23797"
-msgstr "Restore 60 HP to the whole party."
+msgstr "Restore 600 HP."
 
 msgctxt "message"
 msgid "23798"
-msgstr "Restore 130 HP to the whole party."
+msgstr "Restore 60 HP to the whole party."
 
 msgctxt "message"
 msgid "23799"
-msgstr "Restore 260 HP to the whole party."
+msgstr "Restore 130 HP to the whole party."
 
 msgctxt "message"
 msgid "23800"
-msgstr "Restore 500 HP."
+msgstr "Restore 260 HP to the whole party."
 
 msgctxt "message"
 msgid "23801"
-msgstr "Restore 220 HP with faith's power."
+msgstr "Restore 500 HP."
 
 msgctxt "message"
 msgid "23802"
-msgstr "Restore 700 HP with faith's power."
+msgstr "Restore 220 HP with faith's power."
 
 msgctxt "message"
 msgid "23803"
-msgstr "Restore 170 HP to the whole party."
-
-msgctxt "message"
-msgid "23804"
-msgstr "Restore 340 HP to the whole party."
-
-msgctxt "message"
-msgid "23805"
-msgstr "Drop enemy's Attack."
-
-msgctxt "message"
-msgid "23806"
-msgstr "Drop enemy party's Attack."
-
-msgctxt "message"
-msgid "23807"
-msgstr "Boost ally's Resistance."
-
-msgctxt "message"
-msgid "23808"
-msgstr "Boost party's Resistance."
-
-msgctxt "message"
-msgid "23809"
-msgstr "Poison multiple foes."
-
-msgctxt "message"
-msgid "23810"
-msgstr "Paralyze a foe."
-
-msgctxt "message"
-msgid "23811"
-msgstr "Drain enemy's PP into yourself."
-
-msgctxt "message"
-msgid "23812"
-msgstr "Revive a downed ally."
-
-msgctxt "message"
-msgid "23813"
-msgstr "Boost ally's Resistance."
-
-msgctxt "message"
-msgid "23814"
-msgstr "Boost party's Resistance."
-
-msgctxt "message"
-msgid "23815"
-msgstr "Boost ally's Attack."
-
-msgctxt "message"
-msgid "23816"
-msgstr "Boost party's Attack."
-
-msgctxt "message"
-msgid "23817"
-msgstr "Strike with a legendary sword."
-
-msgctxt "message"
-msgid "23818"
-msgstr "Attack with pillars of flames."
-
-msgctxt "message"
-msgid "23819"
-msgstr "Fling a ball of fire at the enemy."
-
-msgctxt "message"
-msgid "23820"
-msgstr "Damage foes and drop their Agility."
-
-msgctxt "message"
-msgid "23821"
-msgstr "Damage and slow foes with mud."
-
-msgctxt "message"
-msgid "23822"
-msgstr "A foe attacks itself or other enemies."
-
-msgctxt "message"
-msgid "23823"
-msgstr "Strike to reduce a foe's Resistance."
-
-msgctxt "message"
-msgid "23824"
-msgstr "Strike to reduce a foe's Defense."
-
-msgctxt "message"
-msgid "23825"
-msgstr "Boost party Resistance."
-
-msgctxt "message"
-msgid "23826"
-msgstr "Strike and reduce a foe's Attack."
-
-msgctxt "message"
-msgid "23827"
-msgstr "Stun foes with a strong blow."
-
-msgctxt "message"
-msgid "23828"
-msgstr "Counter the enemies' attacks."
-
-msgctxt "message"
-msgid "23829"
-msgstr "Attack with raining blades."
-
-msgctxt "message"
-msgid "23830"
-msgstr "Reduce a foe's Attack."
-
-msgctxt "message"
-msgid "23831"
-msgstr "Conjure pixies to restore 120 HP."
-
-msgctxt "message"
-msgid "23832"
-msgstr "Conjure faeries to restore 180 HP."
-
-msgctxt "message"
-msgid "23833"
-msgstr "Conjure pixies to restore 260 HP."
-
-msgctxt "message"
-msgid "23834"
-msgstr "Conjure a succubus to restore 500 HP."
-
-msgctxt "message"
-msgid "23835"
-msgstr "Restore 200 HP to all allies."
-
-msgctxt "message"
-msgid "23836"
-msgstr "Restore 120 PP with cleansing flame."
-
-msgctxt "message"
-msgid "23837"
-msgstr "Strike with a dreadful spirit."
-
-msgctxt "message"
-msgid "23838"
 msgstr "Restore 700 HP with faith's power."
 
 msgctxt "message"
+msgid "23804"
+msgstr "Restore 170 HP to the whole party."
+
+msgctxt "message"
+msgid "23805"
+msgstr "Restore 340 HP to the whole party."
+
+msgctxt "message"
+msgid "23806"
+msgstr "Drop enemy's Attack."
+
+msgctxt "message"
+msgid "23807"
+msgstr "Drop enemy party's Attack."
+
+msgctxt "message"
+msgid "23808"
+msgstr "Boost ally's Resistance."
+
+msgctxt "message"
+msgid "23809"
+msgstr "Boost party's Resistance."
+
+msgctxt "message"
+msgid "23810"
+msgstr "Poison multiple foes."
+
+msgctxt "message"
+msgid "23811"
+msgstr "Paralyze a foe."
+
+msgctxt "message"
+msgid "23812"
+msgstr "Drain enemy's PP into yourself."
+
+msgctxt "message"
+msgid "23813"
+msgstr "Revive a downed ally."
+
+msgctxt "message"
+msgid "23814"
+msgstr "Boost ally's Resistance."
+
+msgctxt "message"
+msgid "23815"
+msgstr "Boost party's Resistance."
+
+msgctxt "message"
+msgid "23816"
+msgstr "Boost ally's Attack."
+
+msgctxt "message"
+msgid "23817"
+msgstr "Boost party's Attack."
+
+msgctxt "message"
+msgid "23818"
+msgstr "Strike with a legendary sword."
+
+msgctxt "message"
+msgid "23819"
+msgstr "Attack with pillars of flames."
+
+msgctxt "message"
+msgid "23820"
+msgstr "Fling a ball of fire at the enemy."
+
+msgctxt "message"
+msgid "23821"
+msgstr "Damage foes and drop their Agility."
+
+msgctxt "message"
+msgid "23822"
+msgstr "Damage and slow foes with mud."
+
+msgctxt "message"
+msgid "23823"
+msgstr "A foe attacks itself or other enemies."
+
+msgctxt "message"
+msgid "23824"
+msgstr "Strike to reduce a foe's Resistance."
+
+msgctxt "message"
+msgid "23825"
+msgstr "Strike to reduce a foe's Defense."
+
+msgctxt "message"
+msgid "23826"
+msgstr "Boost party Resistance."
+
+msgctxt "message"
+msgid "23827"
+msgstr "Strike and reduce a foe's Attack."
+
+msgctxt "message"
+msgid "23828"
+msgstr "Stun foes with a strong blow."
+
+msgctxt "message"
+msgid "23829"
+msgstr "Counter the enemies' attacks."
+
+msgctxt "message"
+msgid "23830"
+msgstr "Attack with raining blades."
+
+msgctxt "message"
+msgid "23831"
+msgstr "Reduce a foe's Attack."
+
+msgctxt "message"
+msgid "23832"
+msgstr "Conjure pixies to restore 120 HP."
+
+msgctxt "message"
+msgid "23833"
+msgstr "Conjure faeries to restore 180 HP."
+
+msgctxt "message"
+msgid "23834"
+msgstr "Conjure pixies to restore 260 HP."
+
+msgctxt "message"
+msgid "23835"
+msgstr "Conjure a succubus to restore 500 HP."
+
+msgctxt "message"
+msgid "23836"
+msgstr "Restore 200 HP to all allies."
+
+msgctxt "message"
+msgid "23837"
+msgstr "Restore 120 PP with cleansing flame."
+
+msgctxt "message"
+msgid "23838"
+msgstr "Strike with a dreadful spirit."
+
+msgctxt "message"
 msgid "23839"
-msgstr "Sovereign"
+msgstr "Restore 700 HP with faith's power."
 
 msgctxt "message"
 msgid "23840"
-msgstr "Guard"
+msgstr "Sovereign"
 
 msgctxt "message"
 msgid "23841"
-msgstr "Soldier"
+msgstr "Guard"
 
 msgctxt "message"
 msgid "23842"
-msgstr "Warrior"
+msgstr "Soldier"
 
 msgctxt "message"
 msgid "23843"
-msgstr "Baron"
+msgstr "Warrior"
 
 msgctxt "message"
 msgid "23844"
-msgstr "Phalanx"
+msgstr "Baron"
 
 msgctxt "message"
 msgid "23845"
-msgstr "Bolt User"
+msgstr "Phalanx"
 
 msgctxt "message"
 msgid "23846"
-msgstr "Magician"
+msgstr "Bolt User"
 
 msgctxt "message"
 msgid "23847"
-msgstr "Illusionist"
+msgstr "Magician"
 
 msgctxt "message"
 msgid "23848"
-msgstr "Archmage"
+msgstr "Illusionist"
 
 msgctxt "message"
 msgid "23849"
-msgstr "Sorcerer"
+msgstr "Archmage"
 
 msgctxt "message"
 msgid "23850"
-msgstr "Water User"
+msgstr "Sorcerer"
 
 msgctxt "message"
 msgid "23851"
-msgstr "Officiant"
+msgstr "Water User"
 
 msgctxt "message"
 msgid "23852"
-msgstr "Cleric"
+msgstr "Officiant"
 
 msgctxt "message"
 msgid "23853"
-msgstr "Saint"
+msgstr "Cleric"
 
 msgctxt "message"
 msgid "23854"
-msgstr "Angel"
+msgstr "Saint"
 
 msgctxt "message"
 msgid "23855"
-msgstr "?"
+msgstr "Angel"
 
 msgctxt "message"
 msgid "23856"
-msgstr "Rogue"
+msgstr "?"
 
 msgctxt "message"
 msgid "23857"
-msgstr "Knave"
+msgstr "Rogue"
 
 msgctxt "message"
 msgid "23858"
-msgstr "Outlaw"
+msgstr "Knave"
 
 msgctxt "message"
 msgid "23859"
-msgstr "Veteran"
+msgstr "Outlaw"
 
 msgctxt "message"
 msgid "23860"
-msgstr "Conqueror"
+msgstr "Veteran"
 
 msgctxt "message"
 msgid "23861"
-msgstr "Flame User"
+msgstr "Conqueror"
 
 msgctxt "message"
 msgid "23862"
-msgstr "Witch"
+msgstr "Flame User"
 
 msgctxt "message"
 msgid "23863"
-msgstr "Hex"
+msgstr "Witch"
 
 msgctxt "message"
 msgid "23864"
-msgstr "Fire Master"
+msgstr "Hex"
 
 msgctxt "message"
 msgid "23865"
-msgstr "Incendiary"
+msgstr "Fire Master"
 
 msgctxt "message"
 msgid "23866"
-msgstr "Wind User"
+msgstr "Incendiary"
 
 msgctxt "message"
 msgid "23867"
-msgstr "Sybil"
+msgstr "Wind User"
 
 msgctxt "message"
 msgid "23868"
-msgstr "Mystic"
+msgstr "Sybil"
 
 msgctxt "message"
 msgid "23869"
-msgstr "Priestess"
+msgstr "Mystic"
 
 msgctxt "message"
 msgid "23870"
-msgstr "Prophet"
+msgstr "Priestess"
 
 msgctxt "message"
 msgid "23871"
-msgstr "Mariner"
+msgstr "Prophet"
 
 msgctxt "message"
 msgid "23872"
-msgstr "Privateer"
+msgstr "Mariner"
 
 msgctxt "message"
 msgid "23873"
-msgstr "Captain"
+msgstr "Privateer"
 
 msgctxt "message"
 msgid "23874"
-msgstr "Commander"
+msgstr "Captain"
 
 msgctxt "message"
 msgid "23875"
-msgstr "Admiral"
+msgstr "Commander"
 
 msgctxt "message"
 msgid "23876"
-msgstr "?"
+msgstr "Admiral"
 
 msgctxt "message"
 msgid "23877"
-msgstr "Swordsman"
+msgstr "?"
 
 msgctxt "message"
 msgid "23878"
-msgstr "Defender"
-
-msgctxt "message"
-msgid "23879"
-msgstr "Valiant"
-
-msgctxt "message"
-msgid "23880"
-msgstr "Fearless"
-
-msgctxt "message"
-msgid "23881"
-msgstr "Paragon"
-
-msgctxt "message"
-msgid "23882"
-msgstr "Protector"
-
-msgctxt "message"
-msgid "23883"
-msgstr "Armed"
-
-msgctxt "message"
-msgid "23884"
-msgstr "Fair"
-
-msgctxt "message"
-msgid "23885"
-msgstr "Virtuous"
-
-msgctxt "message"
-msgid "23886"
-msgstr "Righteous"
-
-msgctxt "message"
-msgid "23887"
-msgstr "White Knight"
-
-msgctxt "message"
-msgid "23888"
-msgstr "Templar"
-
-msgctxt "message"
-msgid "23889"
-msgstr "Paladin"
-
-msgctxt "message"
-msgid "23890"
-msgstr "Apprentice"
-
-msgctxt "message"
-msgid "23891"
-msgstr "Practicant"
-
-msgctxt "message"
-msgid "23892"
-msgstr "Psionicist"
-
-msgctxt "message"
-msgid "23893"
-msgstr "Spellblade"
-
-msgctxt "message"
-msgid "23894"
-msgstr "Psy Knight"
-
-msgctxt "message"
-msgid "23895"
-msgstr "Psy Champion"
-
-msgctxt "message"
-msgid "23896"
-msgstr "Page"
-
-msgctxt "message"
-msgid "23897"
-msgstr "Pupil"
-
-msgctxt "message"
-msgid "23898"
-msgstr "Fated"
-
-msgctxt "message"
-msgid "23899"
-msgstr "Mystic Knight"
-
-msgctxt "message"
-msgid "23900"
-msgstr "Star Knight"
-
-msgctxt "message"
-msgid "23901"
-msgstr "Sun Champion"
-
-msgctxt "message"
-msgid "23902"
-msgstr "Shinobi"
-
-msgctxt "message"
-msgid "23903"
-msgstr "Ninja"
-
-msgctxt "message"
-msgid "23904"
-msgstr "Jonin"
-
-msgctxt "message"
-msgid "23905"
-msgstr "?"
-
-msgctxt "message"
-msgid "23906"
-msgstr "Herbalist"
-
-msgctxt "message"
-msgid "23907"
-msgstr "Naturalist"
-
-msgctxt "message"
-msgid "23908"
-msgstr "Therapist"
-
-msgctxt "message"
-msgid "23909"
-msgstr "Healer"
-
-msgctxt "message"
-msgid "23910"
-msgstr "Thaumaturge"
-
-msgctxt "message"
-msgid "23911"
-msgstr "Druid"
-
-msgctxt "message"
-msgid "23912"
-msgstr "Seer"
-
-msgctxt "message"
-msgid "23913"
-msgstr "Haruspex"
-
-msgctxt "message"
-msgid "23914"
-msgstr "Diviner"
-
-msgctxt "message"
-msgid "23915"
-msgstr "Clairvoyant"
-
-msgctxt "message"
-msgid "23916"
-msgstr "Augur"
-
-msgctxt "message"
-msgid "23917"
-msgstr "Oracle"
-
-msgctxt "message"
-msgid "23918"
-msgstr "Elementalist"
-
-msgctxt "message"
-msgid "23919"
-msgstr "Planar Mage"
-
-msgctxt "message"
-msgid "23920"
-msgstr "Worldwaker"
-
-msgctxt "message"
-msgid "23921"
-msgstr "?"
-
-msgctxt "message"
-msgid "23922"
-msgstr "Monk"
-
-msgctxt "message"
-msgid "23923"
-msgstr "Yamabushi"
-
-msgctxt "message"
-msgid "23924"
-msgstr "Ascetic"
-
-msgctxt "message"
-msgid "23925"
-msgstr "Shugenja"
-
-msgctxt "message"
-msgid "23926"
-msgstr "Enlightened"
-
-msgctxt "message"
-msgid "23927"
-msgstr "Guru"
-
-msgctxt "message"
-msgid "23928"
-msgstr "Disciple"
-
-msgctxt "message"
-msgid "23929"
-msgstr "Acolyte"
-
-msgctxt "message"
-msgid "23930"
-msgstr "Cultist"
-
-msgctxt "message"
-msgid "23931"
-msgstr "Zealot"
-
-msgctxt "message"
-msgid "23932"
-msgstr "Fanatic"
-
-msgctxt "message"
-msgid "23933"
-msgstr "Inquisitor"
-
-msgctxt "message"
-msgid "23934"
-msgstr "Wild Mage"
-
-msgctxt "message"
-msgid "23935"
-msgstr "Channeler"
-
-msgctxt "message"
-msgid "23936"
-msgstr "Fury"
-
-msgctxt "message"
-msgid "23937"
-msgstr "Brute"
-
-msgctxt "message"
-msgid "23938"
-msgstr "Ruffian"
-
-msgctxt "message"
-msgid "23939"
-msgstr "Savage"
-
-msgctxt "message"
-msgid "23940"
-msgstr "Berserker"
-
-msgctxt "message"
-msgid "23941"
-msgstr "Black Knight"
-
-msgctxt "message"
-msgid "23942"
-msgstr "Chaos Lord"
-
-msgctxt "message"
-msgid "23943"
-msgstr "Samurai"
-
-msgctxt "message"
-msgid "23944"
-msgstr "Shogun"
-
-msgctxt "message"
-msgid "23945"
-msgstr "Leader"
-
-msgctxt "message"
-msgid "23946"
-msgstr "Warlord"
-
-msgctxt "message"
-msgid "23947"
-msgstr "Student"
-
-msgctxt "message"
-msgid "23948"
-msgstr "Researcher"
-
-msgctxt "message"
-msgid "23949"
-msgstr "Scholar"
-
-msgctxt "message"
-msgid "23950"
-msgstr "Savant"
-
-msgctxt "message"
-msgid "23951"
-msgstr "Wise"
-
-msgctxt "message"
-msgid "23952"
-msgstr "Arcanist"
-
-msgctxt "message"
-msgid "23953"
-msgstr "White Mage"
-
-msgctxt "message"
-msgid "23954"
-msgstr "Pure Mage"
-
-msgctxt "message"
-msgid "23955"
-msgstr "Divine Mage"
-
-msgctxt "message"
-msgid "23956"
-msgstr "Fateweaver"
-
-msgctxt "message"
-msgid "23957"
-msgstr "Monk"
-
-msgctxt "message"
-msgid "23958"
-msgstr "Yamabushi"
-
-msgctxt "message"
-msgid "23959"
-msgstr "Ascetic"
-
-msgctxt "message"
-msgid "23960"
-msgstr "Shugenja"
-
-msgctxt "message"
-msgid "23961"
-msgstr "Enlightened"
-
-msgctxt "message"
-msgid "23962"
-msgstr "Duelist"
-
-msgctxt "message"
-msgid "23963"
-msgstr "Vanguard"
-
-msgctxt "message"
-msgid "23964"
-msgstr "Valkyrie"
-
-msgctxt "message"
-msgid "23965"
-msgstr "Disciple"
-
-msgctxt "message"
-msgid "23966"
-msgstr "Acolyte"
-
-msgctxt "message"
-msgid "23967"
-msgstr "Cultist"
-
-msgctxt "message"
-msgid "23968"
-msgstr "Zealot"
-
-msgctxt "message"
-msgid "23969"
-msgstr "Fanatic"
-
-msgctxt "message"
-msgid "23970"
-msgstr "Inquisitor"
-
-msgctxt "message"
-msgid "23971"
-msgstr "Infidel"
-
-msgctxt "message"
-msgid "23972"
-msgstr "Apostate"
-
-msgctxt "message"
-msgid "23973"
-msgstr "Heretic"
-
-msgctxt "message"
-msgid "23974"
-msgstr "Novice"
-
-msgctxt "message"
-msgid "23975"
-msgstr "Miko"
-
-msgctxt "message"
-msgid "23976"
-msgstr "High Miko"
-
-msgctxt "message"
-msgid "23977"
-msgstr "Master Miko"
-
-msgctxt "message"
-msgid "23978"
-msgstr "Mystic Miko"
-
-msgctxt "message"
-msgid "23979"
-msgstr "Radiant Miko"
-
-msgctxt "message"
-msgid "23980"
-msgstr "Red Mage"
-
-msgctxt "message"
-msgid "23981"
-msgstr "Incantatrix"
-
-msgctxt "message"
-msgid "23982"
-msgstr "Warden"
-
-msgctxt "message"
-msgid "23983"
-msgstr "Guardian"
-
-msgctxt "message"
-msgid "23984"
 msgstr "Swordsman"
 
 msgctxt "message"
-msgid "23985"
+msgid "23879"
 msgstr "Defender"
 
 msgctxt "message"
-msgid "23986"
+msgid "23880"
 msgstr "Valiant"
 
 msgctxt "message"
-msgid "23987"
+msgid "23881"
 msgstr "Fearless"
 
 msgctxt "message"
-msgid "23988"
+msgid "23882"
 msgstr "Paragon"
 
 msgctxt "message"
-msgid "23989"
+msgid "23883"
 msgstr "Protector"
 
 msgctxt "message"
-msgid "23990"
-msgstr "Counselor"
-
-msgctxt "message"
-msgid "23991"
-msgstr "Strategist"
-
-msgctxt "message"
-msgid "23992"
-msgstr "General"
-
-msgctxt "message"
-msgid "23993"
+msgid "23884"
 msgstr "Armed"
 
 msgctxt "message"
-msgid "23994"
+msgid "23885"
 msgstr "Fair"
 
 msgctxt "message"
-msgid "23995"
+msgid "23886"
 msgstr "Virtuous"
 
 msgctxt "message"
-msgid "23996"
+msgid "23887"
 msgstr "Righteous"
 
 msgctxt "message"
-msgid "23997"
-msgstr "Luminier"
+msgid "23888"
+msgstr "White Knight"
 
 msgctxt "message"
-msgid "23998"
-msgstr "Radiant"
+msgid "23889"
+msgstr "Templar"
 
 msgctxt "message"
-msgid "23999"
-msgstr "Renegade"
+msgid "23890"
+msgstr "Paladin"
 
 msgctxt "message"
-msgid "24000"
-msgstr "Avenger"
+msgid "23891"
+msgstr "Apprentice"
 
 msgctxt "message"
-msgid "24001"
-msgstr "Destroyer"
+msgid "23892"
+msgstr "Practicant"
 
 msgctxt "message"
-msgid "24002"
-msgstr "Seafarer"
+msgid "23893"
+msgstr "Psionicist"
 
 msgctxt "message"
-msgid "24003"
-msgstr "Explorer"
+msgid "23894"
+msgstr "Spellblade"
 
 msgctxt "message"
-msgid "24004"
-msgstr "Globetrotter"
+msgid "23895"
+msgstr "Psy Knight"
 
 msgctxt "message"
-msgid "24005"
-msgstr "Waverider"
+msgid "23896"
+msgstr "Psy Champion"
 
 msgctxt "message"
-msgid "24006"
-msgstr "Windrider"
+msgid "23897"
+msgstr "Page"
 
 msgctxt "message"
-msgid "24007"
-msgstr "Sea Lord"
+msgid "23898"
+msgstr "Pupil"
 
 msgctxt "message"
-msgid "24008"
-msgstr "Saint Knight"
+msgid "23899"
+msgstr "Fated"
 
 msgctxt "message"
-msgid "24009"
-msgstr "Holy Knight"
+msgid "23900"
+msgstr "Mystic Knight"
 
 msgctxt "message"
-msgid "24010"
-msgstr "Herald"
+msgid "23901"
+msgstr "Star Knight"
 
 msgctxt "message"
-msgid "24011"
-msgstr "Archon"
+msgid "23902"
+msgstr "Sun Champion"
 
 msgctxt "message"
-msgid "24012"
+msgid "23903"
+msgstr "Shinobi"
+
+msgctxt "message"
+msgid "23904"
+msgstr "Ninja"
+
+msgctxt "message"
+msgid "23905"
+msgstr "Jonin"
+
+msgctxt "message"
+msgid "23906"
 msgstr "?"
 
 msgctxt "message"
+msgid "23907"
+msgstr "Herbalist"
+
+msgctxt "message"
+msgid "23908"
+msgstr "Naturalist"
+
+msgctxt "message"
+msgid "23909"
+msgstr "Therapist"
+
+msgctxt "message"
+msgid "23910"
+msgstr "Healer"
+
+msgctxt "message"
+msgid "23911"
+msgstr "Thaumaturge"
+
+msgctxt "message"
+msgid "23912"
+msgstr "Druid"
+
+msgctxt "message"
+msgid "23913"
+msgstr "Seer"
+
+msgctxt "message"
+msgid "23914"
+msgstr "Haruspex"
+
+msgctxt "message"
+msgid "23915"
+msgstr "Diviner"
+
+msgctxt "message"
+msgid "23916"
+msgstr "Clairvoyant"
+
+msgctxt "message"
+msgid "23917"
+msgstr "Augur"
+
+msgctxt "message"
+msgid "23918"
+msgstr "Oracle"
+
+msgctxt "message"
+msgid "23919"
+msgstr "Elementalist"
+
+msgctxt "message"
+msgid "23920"
+msgstr "Planar Mage"
+
+msgctxt "message"
+msgid "23921"
+msgstr "Worldwaker"
+
+msgctxt "message"
+msgid "23922"
+msgstr "?"
+
+msgctxt "message"
+msgid "23923"
+msgstr "Monk"
+
+msgctxt "message"
+msgid "23924"
+msgstr "Yamabushi"
+
+msgctxt "message"
+msgid "23925"
+msgstr "Ascetic"
+
+msgctxt "message"
+msgid "23926"
+msgstr "Shugenja"
+
+msgctxt "message"
+msgid "23927"
+msgstr "Enlightened"
+
+msgctxt "message"
+msgid "23928"
+msgstr "Guru"
+
+msgctxt "message"
+msgid "23929"
+msgstr "Disciple"
+
+msgctxt "message"
+msgid "23930"
+msgstr "Acolyte"
+
+msgctxt "message"
+msgid "23931"
+msgstr "Cultist"
+
+msgctxt "message"
+msgid "23932"
+msgstr "Zealot"
+
+msgctxt "message"
+msgid "23933"
+msgstr "Fanatic"
+
+msgctxt "message"
+msgid "23934"
+msgstr "Inquisitor"
+
+msgctxt "message"
+msgid "23935"
+msgstr "Wild Mage"
+
+msgctxt "message"
+msgid "23936"
+msgstr "Channeler"
+
+msgctxt "message"
+msgid "23937"
+msgstr "Fury"
+
+msgctxt "message"
+msgid "23938"
+msgstr "Brute"
+
+msgctxt "message"
+msgid "23939"
+msgstr "Ruffian"
+
+msgctxt "message"
+msgid "23940"
+msgstr "Savage"
+
+msgctxt "message"
+msgid "23941"
+msgstr "Berserker"
+
+msgctxt "message"
+msgid "23942"
+msgstr "Black Knight"
+
+msgctxt "message"
+msgid "23943"
+msgstr "Chaos Lord"
+
+msgctxt "message"
+msgid "23944"
+msgstr "Samurai"
+
+msgctxt "message"
+msgid "23945"
+msgstr "Shogun"
+
+msgctxt "message"
+msgid "23946"
+msgstr "Leader"
+
+msgctxt "message"
+msgid "23947"
+msgstr "Warlord"
+
+msgctxt "message"
+msgid "23948"
+msgstr "Student"
+
+msgctxt "message"
+msgid "23949"
+msgstr "Researcher"
+
+msgctxt "message"
+msgid "23950"
+msgstr "Scholar"
+
+msgctxt "message"
+msgid "23951"
+msgstr "Savant"
+
+msgctxt "message"
+msgid "23952"
+msgstr "Wise"
+
+msgctxt "message"
+msgid "23953"
+msgstr "Arcanist"
+
+msgctxt "message"
+msgid "23954"
+msgstr "White Mage"
+
+msgctxt "message"
+msgid "23955"
+msgstr "Pure Mage"
+
+msgctxt "message"
+msgid "23956"
+msgstr "Divine Mage"
+
+msgctxt "message"
+msgid "23957"
+msgstr "Fateweaver"
+
+msgctxt "message"
+msgid "23958"
+msgstr "Monk"
+
+msgctxt "message"
+msgid "23959"
+msgstr "Yamabushi"
+
+msgctxt "message"
+msgid "23960"
+msgstr "Ascetic"
+
+msgctxt "message"
+msgid "23961"
+msgstr "Shugenja"
+
+msgctxt "message"
+msgid "23962"
+msgstr "Enlightened"
+
+msgctxt "message"
+msgid "23963"
+msgstr "Duelist"
+
+msgctxt "message"
+msgid "23964"
+msgstr "Vanguard"
+
+msgctxt "message"
+msgid "23965"
+msgstr "Valkyrie"
+
+msgctxt "message"
+msgid "23966"
+msgstr "Disciple"
+
+msgctxt "message"
+msgid "23967"
+msgstr "Acolyte"
+
+msgctxt "message"
+msgid "23968"
+msgstr "Cultist"
+
+msgctxt "message"
+msgid "23969"
+msgstr "Zealot"
+
+msgctxt "message"
+msgid "23970"
+msgstr "Fanatic"
+
+msgctxt "message"
+msgid "23971"
+msgstr "Inquisitor"
+
+msgctxt "message"
+msgid "23972"
+msgstr "Infidel"
+
+msgctxt "message"
+msgid "23973"
+msgstr "Apostate"
+
+msgctxt "message"
+msgid "23974"
+msgstr "Heretic"
+
+msgctxt "message"
+msgid "23975"
+msgstr "Novice"
+
+msgctxt "message"
+msgid "23976"
+msgstr "Miko"
+
+msgctxt "message"
+msgid "23977"
+msgstr "High Miko"
+
+msgctxt "message"
+msgid "23978"
+msgstr "Master Miko"
+
+msgctxt "message"
+msgid "23979"
+msgstr "Mystic Miko"
+
+msgctxt "message"
+msgid "23980"
+msgstr "Radiant Miko"
+
+msgctxt "message"
+msgid "23981"
+msgstr "Red Mage"
+
+msgctxt "message"
+msgid "23982"
+msgstr "Incantatrix"
+
+msgctxt "message"
+msgid "23983"
+msgstr "Warden"
+
+msgctxt "message"
+msgid "23984"
+msgstr "Guardian"
+
+msgctxt "message"
+msgid "23985"
+msgstr "Swordsman"
+
+msgctxt "message"
+msgid "23986"
+msgstr "Defender"
+
+msgctxt "message"
+msgid "23987"
+msgstr "Valiant"
+
+msgctxt "message"
+msgid "23988"
+msgstr "Fearless"
+
+msgctxt "message"
+msgid "23989"
+msgstr "Paragon"
+
+msgctxt "message"
+msgid "23990"
+msgstr "Protector"
+
+msgctxt "message"
+msgid "23991"
+msgstr "Counselor"
+
+msgctxt "message"
+msgid "23992"
+msgstr "Strategist"
+
+msgctxt "message"
+msgid "23993"
+msgstr "General"
+
+msgctxt "message"
+msgid "23994"
+msgstr "Armed"
+
+msgctxt "message"
+msgid "23995"
+msgstr "Fair"
+
+msgctxt "message"
+msgid "23996"
+msgstr "Virtuous"
+
+msgctxt "message"
+msgid "23997"
+msgstr "Righteous"
+
+msgctxt "message"
+msgid "23998"
+msgstr "Luminier"
+
+msgctxt "message"
+msgid "23999"
+msgstr "Radiant"
+
+msgctxt "message"
+msgid "24000"
+msgstr "Renegade"
+
+msgctxt "message"
+msgid "24001"
+msgstr "Avenger"
+
+msgctxt "message"
+msgid "24002"
+msgstr "Destroyer"
+
+msgctxt "message"
+msgid "24003"
+msgstr "Seafarer"
+
+msgctxt "message"
+msgid "24004"
+msgstr "Explorer"
+
+msgctxt "message"
+msgid "24005"
+msgstr "Globetrotter"
+
+msgctxt "message"
+msgid "24006"
+msgstr "Waverider"
+
+msgctxt "message"
+msgid "24007"
+msgstr "Windrider"
+
+msgctxt "message"
+msgid "24008"
+msgstr "Sea Lord"
+
+msgctxt "message"
+msgid "24009"
+msgstr "Saint Knight"
+
+msgctxt "message"
+msgid "24010"
+msgstr "Holy Knight"
+
+msgctxt "message"
+msgid "24011"
+msgstr "Herald"
+
+msgctxt "message"
+msgid "24012"
+msgstr "Archon"
+
+msgctxt "message"
 msgid "24013"
-msgstr "Pierrot"
+msgstr "?"
 
 msgctxt "message"
 msgid "24014"
-msgstr "Jester"
+msgstr "Pierrot"
 
 msgctxt "message"
 msgid "24015"
@@ -139666,7 +139682,7 @@ msgstr "Jester"
 
 msgctxt "message"
 msgid "24017"
-msgstr "Juggler"
+msgstr "Jester"
 
 msgctxt "message"
 msgid "24018"
@@ -139674,15 +139690,15 @@ msgstr "Juggler"
 
 msgctxt "message"
 msgid "24019"
-msgstr "Acrobat"
+msgstr "Juggler"
 
 msgctxt "message"
 msgid "24020"
-msgstr "Trainer"
+msgstr "Acrobat"
 
 msgctxt "message"
 msgid "24021"
-msgstr "Wild Tamer"
+msgstr "Trainer"
 
 msgctxt "message"
 msgid "24022"
@@ -139694,7 +139710,7 @@ msgstr "Wild Tamer"
 
 msgctxt "message"
 msgid "24024"
-msgstr "Beast Tamer"
+msgstr "Wild Tamer"
 
 msgctxt "message"
 msgid "24025"
@@ -139702,15 +139718,15 @@ msgstr "Beast Tamer"
 
 msgctxt "message"
 msgid "24026"
-msgstr "Dragontamer"
+msgstr "Beast Tamer"
 
 msgctxt "message"
 msgid "24027"
-msgstr "Dark Mage"
+msgstr "Dragontamer"
 
 msgctxt "message"
 msgid "24028"
-msgstr "Necrolyte"
+msgstr "Dark Mage"
 
 msgctxt "message"
 msgid "24029"
@@ -139722,7 +139738,7 @@ msgstr "Necrolyte"
 
 msgctxt "message"
 msgid "24031"
-msgstr "Death Mage"
+msgstr "Necrolyte"
 
 msgctxt "message"
 msgid "24032"
@@ -139730,11 +139746,11 @@ msgstr "Death Mage"
 
 msgctxt "message"
 msgid "24033"
-msgstr "Necromancer"
+msgstr "Death Mage"
 
 msgctxt "message"
 msgid "24034"
-msgstr "?"
+msgstr "Necromancer"
 
 msgctxt "message"
 msgid "24035"
@@ -139786,191 +139802,191 @@ msgstr "?"
 
 msgctxt "message"
 msgid "24047"
-msgstr "Criticals"
+msgstr "?"
 
 msgctxt "message"
 msgid "24048"
-msgstr "Ailments"
+msgstr "Criticals"
 
 msgctxt "message"
 msgid "24049"
-msgstr "Nullifies curse"
+msgstr "Ailments"
 
 msgctxt "message"
 msgid "24050"
-msgstr "Here's the item you wanted.\nNow, about the payment...{page_break}Is {argument_signed_number} coins\nall right with you?{end_now}"
+msgstr "Nullifies curse"
 
 msgctxt "message"
 msgid "24051"
-msgstr "Hm... {argument_item_name:2}...\nDoes {argument_signed_number} coin{plural_suffix} sound fair?{end_now}"
+msgstr "Here's the item you wanted.\nNow, about the payment...{page_break}Is {argument_signed_number} coins\nall right with you?{end_now}"
 
 msgctxt "message"
 msgid "24052"
-msgstr "Hm... {argument_item_name:2}... How\ndoes {argument_signed_number} coin{plural_suffix} sound?{end_now}"
+msgstr "Hm... {argument_item_name:2}...\nDoes {argument_signed_number} coin{plural_suffix} sound fair?{end_now}"
 
 msgctxt "message"
 msgid "24053"
-msgstr "Hama{end_wait}"
+msgstr "Hm... {argument_item_name:2}... How\ndoes {argument_signed_number} coin{plural_suffix} sound?{end_now}"
 
 msgctxt "message"
 msgid "24054"
-msgstr "Don't you remember that\norb Saturos was\ncarrying?{end_wait}"
+msgstr "Hama{end_wait}"
 
 msgctxt "message"
 msgid "24055"
-msgstr "No one ships to Apojii so\nI wonder if wares are scarce.{page_break}On the other hand, I suppose some\nwares are unique to Apojii.{end_wait}"
+msgstr "Don't you remember that\norb Saturos was\ncarrying?{end_wait}"
 
 msgctxt "message"
 msgid "24056"
-msgstr "Finishing blow? All I\ndid was stab it with\nMurakumo.{end_wait}"
+msgstr "No one ships to Apojii so\nI wonder if wares are scarce.{page_break}On the other hand, I suppose some\nwares are unique to Apojii.{end_wait}"
 
 msgctxt "message"
 msgid "24057"
-msgstr "That's right. Piercing\nit with Murakumo was\nhardly a finishing blow.{end_wait}"
+msgstr "Finishing blow? All I\ndid was stab it with\nMurakumo.{end_wait}"
 
 msgctxt "message"
 msgid "24058"
-msgstr "Where its tail fell,\nMurakumo lay hidden.\nThat's the legend, anyway.{end_wait}"
+msgstr "That's right. Piercing\nit with Murakumo was\nhardly a finishing blow.{end_wait}"
 
 msgctxt "message"
 msgid "24059"
-msgstr "The legend says that Murakumo\nis a powerful weapon for\nfighting dragons.{page_break}I trust you'll test the legend,\nshould the time come.{end_wait}"
+msgstr "Where its tail fell,\nMurakumo lay hidden.\nThat's the legend, anyway.{end_wait}"
 
 msgctxt "message"
 msgid "24060"
-msgstr "No, we paid for everything\nwe brought back with us.{end_wait}"
+msgstr "The legend says that Murakumo\nis a powerful weapon for\nfighting dragons.{page_break}I trust you'll test the legend,\nshould the time come.{end_wait}"
 
 msgctxt "message"
 msgid "24061"
-msgstr "Hama!{end_wait}"
+msgstr "No, we paid for everything\nwe brought back with us.{end_wait}"
 
 msgctxt "message"
 msgid "24062"
-msgstr "Hama! You...know {actor_name:1}?\nAnd his companions, too?{end_wait}"
+msgstr "Hama!{end_wait}"
 
 msgctxt "message"
 msgid "24063"
-msgstr "I'm Hama, descendant\nof the Anemos."
+msgstr "Hama! You...know {actor_name:1}?\nAnd his companions, too?{end_wait}"
 
 msgctxt "message"
 msgid "24064"
-msgstr "But Hama's waiting for us.\nLet's go to our ship!{end_wait}"
+msgstr "I'm Hama, descendant\nof the Anemos."
 
 msgctxt "message"
 msgid "24065"
-msgstr "Hama returned to Contigo\nafter all these years... Right\nwhen we finished the wings!{end_wait}"
+msgstr "But Hama's waiting for us.\nLet's go to our ship!{end_wait}"
 
 msgctxt "message"
 msgid "24066"
-msgstr "Hama wouldn't let us get\nany closer, so we're waiting\nhere to watch the ship leave.{end_wait}"
+msgstr "Hama returned to Contigo\nafter all these years... Right\nwhen we finished the wings!{end_wait}"
 
 msgctxt "message"
 msgid "24067"
-msgstr "Hama is the new leader of\nContigo. She bears the powers\nof the Anemos, after all.{page_break}But I still think she shouldn't\nbe ordering us to help fix\nup your boat.{end_wait}"
+msgstr "Hama wouldn't let us get\nany closer, so we're waiting\nhere to watch the ship leave.{end_wait}"
 
 msgctxt "message"
 msgid "24068"
-msgstr "Hama says that our own\nhopes and dreams might\nprevent the boat from flying.{page_break}It's as though, by wanting it\ntoo much, we'll actually\nprevent it from happening.{end_wait}"
+msgstr "Hama is the new leader of\nContigo. She bears the powers\nof the Anemos, after all.{page_break}But I still think she shouldn't\nbe ordering us to help fix\nup your boat.{end_wait}"
 
 msgctxt "message"
 msgid "24069"
-msgstr "If everyone will just obey\nHama's request, the ship\nwill surely fly.{end_wait}"
+msgstr "Hama says that our own\nhopes and dreams might\nprevent the boat from flying.{page_break}It's as though, by wanting it\ntoo much, we'll actually\nprevent it from happening.{end_wait}"
 
 msgctxt "message"
 msgid "24070"
-msgstr "Hama was telling us that the\nworld is a dangerous place.\nI wonder what she meant.{page_break}I think she's concerned about\nthe elemental balance...{end_wait}"
+msgstr "If everyone will just obey\nHama's request, the ship\nwill surely fly.{end_wait}"
 
 msgctxt "message"
 msgid "24071"
-msgstr "I guess the lighthouse was\nlit because {actor_name:3} and Hama\nfinally returned to Contigo.{end_wait}"
+msgstr "Hama was telling us that the\nworld is a dangerous place.\nI wonder what she meant.{page_break}I think she's concerned about\nthe elemental balance...{end_wait}"
 
 msgctxt "message"
 msgid "24072"
-msgstr "Hama will stay with us, but\n{actor_name:3} is leaving again.{page_break}The power of Anemos must\nbe a terrible responsibility\nfor such a young boy.{end_wait}"
+msgstr "I guess the lighthouse was\nlit because {actor_name:3} and Hama\nfinally returned to Contigo.{end_wait}"
 
 msgctxt "message"
 msgid "24073"
-msgstr "I wonder how {actor_name:3} feels\nnow that he knows what\nhappened to his mother.{page_break}Hama seems so closed up...\nI wonder if she'll talk to him\nabout it...{end_wait}"
+msgstr "Hama will stay with us, but\n{actor_name:3} is leaving again.{page_break}The power of Anemos must\nbe a terrible responsibility\nfor such a young boy.{end_wait}"
 
 msgctxt "message"
 msgid "24074"
-msgstr "Hama says that if {actor_name:3}\nfails, it will continue to get\ncolder and colder.{end_wait}"
+msgstr "I wonder how {actor_name:3} feels\nnow that he knows what\nhappened to his mother.{page_break}Hama seems so closed up...\nI wonder if she'll talk to him\nabout it...{end_wait}"
 
 msgctxt "message"
 msgid "24075"
-msgstr "Hama...{end_wait}"
+msgstr "Hama says that if {actor_name:3}\nfails, it will continue to get\ncolder and colder.{end_wait}"
 
 msgctxt "message"
 msgid "24076"
-msgstr "What? Hama, what do you\nmean? What's happening?{end_wait}"
+msgstr "Hama...{end_wait}"
 
 msgctxt "message"
 msgid "24077"
-msgstr "If what Hama's saying is\ntrue, we'd better get moving\nagain, {actor_name:5}.{end_wait}"
+msgstr "What? Hama, what do you\nmean? What's happening?{end_wait}"
 
 msgctxt "message"
 msgid "24078"
-msgstr "Hama told us that we wouldn't\nbe able to fly very high until we\nwere more familiar with Hover.{end_wait}"
+msgstr "If what Hama's saying is\ntrue, we'd better get moving\nagain, {actor_name:5}.{end_wait}"
 
 msgctxt "message"
 msgid "24079"
-msgstr "Hama...{pause_20_skippable} Sister...{end_wait}"
+msgstr "Hama told us that we wouldn't\nbe able to fly very high until we\nwere more familiar with Hover.{end_wait}"
 
 msgctxt "message"
 msgid "24080"
-msgstr "Master Hama! Did you receive\na message, too?{end_wait}"
+msgstr "Hama...{pause_20_skippable} Sister...{end_wait}"
 
 msgctxt "message"
 msgid "24081"
-msgstr "Master Hama... My parents...{end_wait}"
+msgstr "Master Hama! Did you receive\na message, too?{end_wait}"
 
 msgctxt "message"
 msgid "24082"
-msgstr "What do you mean,\nMaster Hama?{end_wait}"
+msgstr "Master Hama... My parents...{end_wait}"
 
 msgctxt "message"
 msgid "24083"
-msgstr "But there can be no doubt. The\nfire Psynergy released by the\nbeacon rekindled their spirits.{end_wait}"
+msgstr "What do you mean,\nMaster Hama?{end_wait}"
 
 msgctxt "message"
 msgid "24084"
-msgstr "When {actor_name:5} left the town, he wasn't\nmuch of a fighter... He wasn't\nmuch of anything, really...{page_break}When did he become\nmightier than the mightiest\nof Prox's warriors?{end_wait}"
+msgstr "But there can be no doubt. The\nfire Psynergy released by the\nbeacon rekindled their spirits.{end_wait}"
 
 msgctxt "message"
 msgid "24085"
+msgstr "When {actor_name:5} left the town, he wasn't\nmuch of a fighter... He wasn't\nmuch of anything, really...{page_break}When did he become\nmightier than the mightiest\nof Prox's warriors?{end_wait}"
+
+msgctxt "message"
+msgid "24086"
 msgstr "Our conversation with Hama\nafter we ignited the beacon...{end_wait}"
 
 msgctxt "MsgStarBook1Text"
-msgid "24086"
+msgid "24087"
 msgstr "Playing Ver 1. 0. 1. s {end_wait}"
 
 msgctxt "message"
-msgid "24087"
+msgid "24088"
 msgstr "Fallen Star...{end_now}"
 
 msgctxt "message"
-msgid "24088"
+msgid "24089"
 msgstr "Long Sword: Shatter Chance, 15"
 
 msgctxt "message"
-msgid "24089"
+msgid "24090"
 msgstr "Long Sword: Shatter Chance, 20"
 
 msgctxt "message"
-msgid "24090"
+msgid "24091"
 msgstr "Long Sword: Shatter Chance, 30"
 
 msgctxt "message"
-msgid "24091"
+msgid "24092"
 msgstr "Long Sword: Shatter Chance, 40"
 
 msgctxt "message"
-msgid "24092"
-msgstr "Long Sword: Unleashes Draw Out"
-
-msgctxt "message"
 msgid "24093"
-msgstr "Long Sword: Unleashes Solar"
+msgstr "Long Sword: Unleashes Draw Out"
 
 msgctxt "message"
 msgid "24094"
@@ -139978,35 +139994,35 @@ msgstr "Long Sword: Unleashes Solar"
 
 msgctxt "message"
 msgid "24095"
-msgstr "Long Sword: Unleashes Draw Out"
+msgstr "Long Sword: Unleashes Solar"
 
 msgctxt "message"
 msgid "24096"
-msgstr "Light Blade: Rending Edge Chance, 15"
+msgstr "Long Sword: Unleashes Draw Out"
 
 msgctxt "message"
 msgid "24097"
-msgstr "Light Blade: Rending Edge Chance, 20"
+msgstr "Light Blade: Rending Edge Chance, 15"
 
 msgctxt "message"
 msgid "24098"
-msgstr "Light Blade: Rending Edge Chance, 30"
+msgstr "Light Blade: Rending Edge Chance, 20"
 
 msgctxt "message"
 msgid "24099"
-msgstr "Light Blade: Rending Edge Chance, 40"
+msgstr "Light Blade: Rending Edge Chance, 30"
 
 msgctxt "message"
 msgid "24100"
-msgstr "Light Blade: Unleashes Breeze Bite"
+msgstr "Light Blade: Rending Edge Chance, 40"
 
 msgctxt "message"
 msgid "24101"
-msgstr "Staff: Unleashes Breeze Bite"
+msgstr "Light Blade: Unleashes Breeze Bite"
 
 msgctxt "message"
 msgid "24102"
-msgstr "Axe: Numbing Strike Chance, 15"
+msgstr "Staff: Unleashes Breeze Bite"
 
 msgctxt "message"
 msgid "24103"
@@ -140014,79 +140030,79 @@ msgstr "Axe: Numbing Strike Chance, 15"
 
 msgctxt "message"
 msgid "24104"
-msgstr "Axe: Numbing Strike Chance, 30"
+msgstr "Axe: Numbing Strike Chance, 15"
 
 msgctxt "message"
 msgid "24105"
-msgstr "Mace: Unleashes Singe"
+msgstr "Axe: Numbing Strike Chance, 30"
 
 msgctxt "message"
 msgid "24106"
-msgstr "Mace: Ruin Chance, 15"
+msgstr "Mace: Unleashes Singe"
 
 msgctxt "message"
 msgid "24107"
-msgstr "Mace: Ruin Chance, 20"
+msgstr "Mace: Ruin Chance, 15"
 
 msgctxt "message"
 msgid "24108"
-msgstr "Mace: Ruin Chance, 30"
+msgstr "Mace: Ruin Chance, 20"
 
 msgctxt "message"
 msgid "24109"
-msgstr "Mace: Ruin Chance, 40"
+msgstr "Mace: Ruin Chance, 30"
 
 msgctxt "message"
 msgid "24110"
-msgstr "Staff: Unleashes Zero Degree"
+msgstr "Mace: Ruin Chance, 40"
 
 msgctxt "message"
 msgid "24111"
-msgstr "Staff: Psy Drain Chance, 30"
+msgstr "Staff: Unleashes Zero Degree"
 
 msgctxt "message"
 msgid "24112"
-msgstr "Staff: Has very mysterious powers..."
+msgstr "Staff: Psy Drain Chance, 30"
 
 msgctxt "message"
 msgid "24113"
-msgstr "Armor: Boosts HP but Lowers Agi"
+msgstr "Staff: Has very mysterious powers..."
 
 msgctxt "message"
 msgid "24114"
-msgstr "Armor: Boosts PP & HP but Lowers Agi"
+msgstr "Armor: Boosts HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24115"
-msgstr "Armor: Boosts HP but Lowers Agi"
+msgstr "Armor: Boosts PP & HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24116"
-msgstr "Armor: Doubles Def but Lowers agi"
-
-msgctxt "message"
-msgid "24117"
 msgstr "Armor: Boosts HP but Lowers Agi"
 
 msgctxt "message"
+msgid "24117"
+msgstr "Armor: Doubles Def but Lowers agi"
+
+msgctxt "message"
 msgid "24118"
-msgstr "Armor: Boost Attack and HP, Lowers Agi"
+msgstr "Armor: Boosts HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24119"
-msgstr "Armor: Forged from Deadbear's Soul"
+msgstr "Armor: Boost Attack and HP, Lowers Agi"
 
 msgctxt "message"
 msgid "24120"
-msgstr "Armor: Boosts Attack regen HP lower Agi"
+msgstr "Armor: Forged from Deadbear's Soul"
 
 msgctxt "message"
 msgid "24121"
-msgstr "Armor: Boosts Attack, Lowers Agi"
+msgstr "Armor: Boosts Attack regen HP lower Agi"
 
 msgctxt "message"
 msgid "24122"
-msgstr "Clothing: Boost Agi & HP Regen"
+msgstr "Armor: Boosts Attack, Lowers Agi"
 
 msgctxt "message"
 msgid "24123"
@@ -140094,31 +140110,31 @@ msgstr "Clothing: Boost Agi & HP Regen"
 
 msgctxt "message"
 msgid "24124"
-msgstr "Clothing: Resists Water but Lowers Agi"
-
-msgctxt "message"
-msgid "24125"
-msgstr "Clothing: Boosts PP, Agi & HP Regen"
-
-msgctxt "message"
-msgid "24126"
-msgstr "Clothing: Boost Agi greatly, lowers HP."
-
-msgctxt "message"
-msgid "24127"
 msgstr "Clothing: Boost Agi & HP Regen"
 
 msgctxt "message"
+msgid "24125"
+msgstr "Clothing: Resists Water but Lowers Agi"
+
+msgctxt "message"
+msgid "24126"
+msgstr "Clothing: Boosts PP, Agi & HP Regen"
+
+msgctxt "message"
+msgid "24127"
+msgstr "Clothing: Boost Agi greatly, lowers HP."
+
+msgctxt "message"
 msgid "24128"
-msgstr "Clothing: Boosts Agi & Luck; resists Fire"
+msgstr "Clothing: Boost Agi & HP Regen"
 
 msgctxt "message"
 msgid "24129"
-msgstr "Clothing: Boosts Agi and PP"
+msgstr "Clothing: Boosts Agi & Luck; resists Fire"
 
 msgctxt "message"
 msgid "24130"
-msgstr "Robe: PP Regen & Boosts Luck"
+msgstr "Clothing: Boosts Agi and PP"
 
 msgctxt "message"
 msgid "24131"
@@ -140134,47 +140150,47 @@ msgstr "Robe: PP Regen & Boosts Luck"
 
 msgctxt "message"
 msgid "24134"
-msgstr "Robe: Boosts PP & Luck; PP Regen "
+msgstr "Robe: PP Regen & Boosts Luck"
 
 msgctxt "message"
 msgid "24135"
-msgstr "Robe: Regen PP & HP, Boost Luck"
+msgstr "Robe: Boosts PP & Luck; PP Regen "
 
 msgctxt "message"
 msgid "24136"
-msgstr "Robe: Regen & Boost PP"
+msgstr "Robe: Regen PP & HP, Boost Luck"
 
 msgctxt "message"
 msgid "24137"
-msgstr "Robe: Regen HP and PP"
+msgstr "Robe: Regen & Boost PP"
 
 msgctxt "message"
 msgid "24138"
-msgstr "Robe: Boosts Jupiter & Agi"
+msgstr "Robe: Regen HP and PP"
 
 msgctxt "message"
 msgid "24139"
-msgstr "Robe: Regen HP & PP, Boost Mercury"
+msgstr "Robe: Boosts Jupiter & Agi"
 
 msgctxt "message"
 msgid "24140"
-msgstr "A fake star modeled after Venus."
+msgstr "Robe: Regen HP & PP, Boost Mercury"
 
 msgctxt "message"
 msgid "24141"
-msgstr "A fake star modeled after Mars."
+msgstr "A fake star modeled after Venus."
 
 msgctxt "message"
 msgid "24142"
-msgstr "A fake star modeled after Jupiter."
+msgstr "A fake star modeled after Mars."
 
 msgctxt "message"
 msgid "24143"
-msgstr "A fake star modeled after Mercury."
+msgstr "A fake star modeled after Jupiter."
 
 msgctxt "message"
 msgid "24144"
-msgstr "Shield: HP Regen but lowers Agi"
+msgstr "A fake star modeled after Mercury."
 
 msgctxt "message"
 msgid "24145"
@@ -140190,19 +140206,19 @@ msgstr "Shield: HP Regen but lowers Agi"
 
 msgctxt "message"
 msgid "24148"
-msgstr "Shield: Grants Radiant Field"
+msgstr "Shield: HP Regen but lowers Agi"
 
 msgctxt "message"
 msgid "24149"
-msgstr "Shield: Grants Terra Wraith"
+msgstr "Shield: Grants Radiant Field"
 
 msgctxt "message"
 msgid "24150"
-msgstr "Shield: Grants Ember Wraith"
+msgstr "Shield: Grants Terra Wraith"
 
 msgctxt "message"
 msgid "24151"
-msgstr "Gloves: Boosts Agi & Luck"
+msgstr "Shield: Grants Ember Wraith"
 
 msgctxt "message"
 msgid "24152"
@@ -140214,11 +140230,11 @@ msgstr "Gloves: Boosts Agi & Luck"
 
 msgctxt "message"
 msgid "24154"
-msgstr "Gloves: Boosts Attack and HP"
+msgstr "Gloves: Boosts Agi & Luck"
 
 msgctxt "message"
 msgid "24155"
-msgstr "Gloves: Boosts Attack, Agi & Luck"
+msgstr "Gloves: Boosts Attack and HP"
 
 msgctxt "message"
 msgid "24156"
@@ -140226,11 +140242,11 @@ msgstr "Gloves: Boosts Attack, Agi & Luck"
 
 msgctxt "message"
 msgid "24157"
-msgstr "Gloves: Grants Spirit Surge; Lowers Stats."
+msgstr "Gloves: Boosts Attack, Agi & Luck"
 
 msgctxt "message"
 msgid "24158"
-msgstr "Bracelet: HP & PP Regen"
+msgstr "Gloves: Grants Spirit Surge; Lowers Stats."
 
 msgctxt "message"
 msgid "24159"
@@ -140238,27 +140254,27 @@ msgstr "Bracelet: HP & PP Regen"
 
 msgctxt "message"
 msgid "24160"
-msgstr "Bracelet: HP & PP Regen, lowers Agi"
-
-msgctxt "message"
-msgid "24161"
 msgstr "Bracelet: HP & PP Regen"
 
 msgctxt "message"
+msgid "24161"
+msgstr "Bracelet: HP & PP Regen, lowers Agi"
+
+msgctxt "message"
 msgid "24162"
-msgstr "Bracelet: Bestows Restore"
+msgstr "Bracelet: HP & PP Regen"
 
 msgctxt "message"
 msgid "24163"
-msgstr "Bracelet: Bestows Wish Well"
+msgstr "Bracelet: Bestows Restore"
 
 msgctxt "message"
 msgid "24164"
-msgstr "Bracelet: Grants Magic Shield"
+msgstr "Bracelet: Bestows Wish Well"
 
 msgctxt "message"
 msgid "24165"
-msgstr "Helm: Boosts HP but Lowers Agi"
+msgstr "Bracelet: Grants Magic Shield"
 
 msgctxt "message"
 msgid "24166"
@@ -140282,11 +140298,11 @@ msgstr "Helm: Boosts HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24171"
-msgstr "Helm: Strengthens adepts, lowers Agi"
+msgstr "Helm: Boosts HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24172"
-msgstr "Hat: Boosts Agi & HP Regens"
+msgstr "Helm: Strengthens adepts, lowers Agi"
 
 msgctxt "message"
 msgid "24173"
@@ -140298,19 +140314,19 @@ msgstr "Hat: Boosts Agi & HP Regens"
 
 msgctxt "message"
 msgid "24175"
-msgstr "Crown: Boosts Luck & Criticals"
+msgstr "Hat: Boosts Agi & HP Regens"
 
 msgctxt "message"
 msgid "24176"
-msgstr "Hat: Greatly boosts Agi, HP Regen"
+msgstr "Crown: Boosts Luck & Criticals"
 
 msgctxt "message"
 msgid "24177"
-msgstr "Crown: Boosts Criticals; regen PP & HP"
+msgstr "Hat: Greatly boosts Agi, HP Regen"
 
 msgctxt "message"
 msgid "24178"
-msgstr "Circlet: Boosts & Regens PP"
+msgstr "Crown: Boosts Criticals; regen PP & HP"
 
 msgctxt "message"
 msgid "24179"
@@ -140326,1003 +140342,1003 @@ msgstr "Circlet: Boosts & Regens PP"
 
 msgctxt "message"
 msgid "24182"
-msgstr "Circlet: Regen PP & Boosts Attack"
+msgstr "Circlet: Boosts & Regens PP"
 
 msgctxt "message"
 msgid "24183"
-msgstr "Circlet: Grants Torrent"
+msgstr "Circlet: Regen PP & Boosts Attack"
 
 msgctxt "message"
 msgid "24184"
-msgstr "Unleash: Draw Out"
+msgstr "Circlet: Grants Torrent"
 
 msgctxt "message"
 msgid "24185"
-msgstr "Shield: Unique foreign & made of steal"
+msgstr "Unleash: Draw Out"
 
 msgctxt "message"
 msgid "24186"
-msgstr "Helm: Unique foreign & made of steal"
+msgstr "Shield: Unique foreign & made of steal"
 
 msgctxt "message"
 msgid "24187"
-msgstr "Armor: Foreign made, protects chest"
+msgstr "Helm: Unique foreign & made of steal"
 
 msgctxt "message"
 msgid "24188"
-msgstr "Gloves: Crimson foreign guantlet"
+msgstr "Armor: Foreign made, protects chest"
 
 msgctxt "message"
 msgid "24189"
-msgstr "Charm: Deadbeard's keepsake"
+msgstr "Gloves: Crimson foreign guantlet"
 
 msgctxt "message"
 msgid "24190"
-msgstr "Replenishes 50 HP and Heals Poison"
+msgstr "Charm: Deadbeard's keepsake"
 
 msgctxt "message"
 msgid "24191"
-msgstr "Replenishes 200 HP and Status Effects"
+msgstr "Replenishes 50 HP and Heals Poison"
 
 msgctxt "message"
 msgid "24192"
-msgstr "Replenishes 50 PP"
+msgstr "Replenishes 200 HP and Status Effects"
 
 msgctxt "message"
 msgid "24193"
-msgstr "Revives Downed Characters"
+msgstr "Replenishes 50 PP"
 
 msgctxt "message"
 msgid "24194"
-msgstr "Moderately Heals Party"
+msgstr "Revives Downed Characters"
 
 msgctxt "message"
 msgid "24195"
-msgstr "Elixer"
+msgstr "Moderately Heals Party"
 
 msgctxt "message"
 msgid "24196"
-msgstr "Instantly Seal psynergy."
+msgstr "Elixer"
 
 msgctxt "message"
 msgid "24197"
-msgstr "Instantly Seal psynergy"
+msgstr "Instantly Seal psynergy."
 
 msgctxt "message"
 msgid "24198"
-msgstr "A fake star modeled after Venus."
+msgstr "Instantly Seal psynergy"
 
 msgctxt "message"
 msgid "24199"
-msgstr "A fake star modeled after Mercury."
-
-msgctxt "message"
-msgid "24200"
-msgstr "A fake star modeled after Mars."
-
-msgctxt "message"
-msgid "24201"
-msgstr "A fake star modeled after Jupiter."
-
-msgctxt "message"
-msgid "24202"
-msgstr "Party recovers 30 percent of their HP."
-
-msgctxt "message"
-msgid "24203"
-msgstr "Bestows Void Vortex to Ivan."
-
-msgctxt "message"
-msgid "24204"
-msgstr "Bestows Aqua Rift to Mia."
-
-msgctxt "message"
-msgid "24205"
-msgstr "Boots: Increase HP and Def, lower Agi"
-
-msgctxt "message"
-msgid "24206"
-msgstr "Boots: Lowers Defense & Critical Hits"
-
-msgctxt "message"
-msgid "24207"
-msgstr "Bestows Haste."
-
-msgctxt "message"
-msgid "24208"
-msgstr "Bestows Earth Glave to Isaac."
-
-msgctxt "message"
-msgid "24209"
-msgstr "Bestows Phoenix Soul to Garet."
-
-msgctxt "message"
-msgid "24210"
-msgstr "Ring: Use to poison enemies"
-
-msgctxt "message"
-msgid "24211"
-msgstr "Ring: Heals Ailments when used"
-
-msgctxt "message"
-msgid "24212"
-msgstr "Ring: Stops curse's effects, Drain 40 HP"
-
-msgctxt "message"
-msgid "24213"
-msgstr "{article_class:2}Sun Crest"
-
-msgctxt "message"
-msgid "24214"
-msgstr "Masamune"
-
-msgctxt "message"
-msgid "24215"
-msgstr "Forming Edge"
-
-msgctxt "message"
-msgid "24216"
-msgstr "Cinder"
-
-msgctxt "message"
-msgid "24217"
-msgstr "Ice Cap"
-
-msgctxt "message"
-msgid "24218"
-msgstr "{article_class:4}Dragon Skin"
-
-msgctxt "message"
-msgid "24219"
-msgstr "Fallen Venus"
-
-msgctxt "message"
-msgid "24220"
-msgstr "Fallen Mars"
-
-msgctxt "message"
-msgid "24221"
-msgstr "Fallen Jupiter"
-
-msgctxt "message"
-msgid "24222"
-msgstr "Fallen Mercury"
-
-msgctxt "message"
-msgid "24223"
-msgstr "Basilisk Shield"
-
-msgctxt "message"
-msgid "24224"
-msgstr "Dragon Scales"
-
-msgctxt "message"
-msgid "24225"
-msgstr "{article_class:5}\nEidolon Brace"
-
-msgctxt "message"
-msgid "24226"
-msgstr "{article_class:5}Broken"
-
-msgctxt "message"
-msgid "24227"
-msgstr "Genji Shield"
-
-msgctxt "message"
-msgid "24228"
-msgstr "Genji Helmet"
-
-msgctxt "message"
-msgid "24229"
-msgstr "Genji Armor"
-
-msgctxt "message"
-msgid "24230"
-msgstr "Genji Gauntlet"
-
-msgctxt "message"
-msgid "24231"
-msgstr "Bone Anchor"
-
-msgctxt "message"
-msgid "24232"
-msgstr "{article_class:3}Psy Shard"
-
-msgctxt "message"
-msgid "24233"
-msgstr "{article_class:3}Water of Life"
-
-msgctxt "message"
-msgid "24234"
-msgstr "{article_class:4}Water of Aleph"
-
-msgctxt "message"
-msgid "24235"
-msgstr "Elixer"
-
-msgctxt "message"
-msgid "24236"
-msgstr "Psyphon Plume"
-
-msgctxt "message"
-msgid "24237"
-msgstr "Antidote"
-
-msgctxt "message"
-msgid "24238"
-msgstr "Broke Venus"
-
-msgctxt "message"
-msgid "24239"
-msgstr "Broke Mercury"
-
-msgctxt "message"
-msgid "24240"
-msgstr "Broke Mars"
-
-msgctxt "message"
-msgid "24241"
-msgstr "Broke Jupiter"
-
-msgctxt "message"
-msgid "24242"
-msgstr "{article_class:2}Sacred Water"
-
-msgctxt "message"
-msgid "24243"
-msgstr "Vortex Ring"
-
-msgctxt "message"
-msgid "24244"
-msgstr "Tidal Ring"
-
-msgctxt "message"
-msgid "24245"
-msgstr "Turtle Boots"
-
-msgctxt "message"
-msgid "24246"
-msgstr "{article_class:5}Atlanta's Leaf"
-
-msgctxt "message"
-msgid "24247"
-msgstr "Glaive Ring"
-
-msgctxt "message"
-msgid "24248"
-msgstr "Phoenix Ring"
-
-msgctxt "message"
-msgid "24249"
-msgstr "{article_class:2}Ivy Ring"
-
-msgctxt "message"
-msgid "24250"
-msgstr "Kain"
-
-msgctxt "message"
-msgid "24251"
-msgstr "Gnome Mage"
-
-msgctxt "message"
-msgid "24252"
-msgstr "???"
-
-msgctxt "message"
-msgid "24253"
-msgstr "Fuhjin"
-
-msgctxt "message"
-msgid "24254"
-msgstr "Luna"
-
-msgctxt "message"
-msgid "24255"
-msgstr "Jupiter Spirit"
-
-msgctxt "message"
-msgid "24256"
-msgstr "Venus Soul"
-
-msgctxt "message"
-msgid "24257"
-msgstr "Grisly"
-
-msgctxt "message"
-msgid "24258"
-msgstr "Teruko"
-
-msgctxt "message"
-msgid "24259"
-msgstr "Venus Spirit"
-
-msgctxt "message"
-msgid "24260"
-msgstr "Shade"
-
-msgctxt "message"
-msgid "24261"
-msgstr "Salamander"
-
-msgctxt "message"
-msgid "24262"
-msgstr "Mars Soul"
-
-msgctxt "message"
-msgid "24263"
-msgstr "Mars Spirit"
-
-msgctxt "message"
-msgid "24264"
-msgstr "Lizard Guard"
-
-msgctxt "message"
-msgid "24265"
-msgstr "Raziel"
-
-msgctxt "message"
-msgid "24266"
-msgstr "Auronymous"
-
-msgctxt "message"
-msgid "24267"
-msgstr "Kyouzan"
-
-msgctxt "message"
-msgid "24268"
-msgstr "Mercury Soul"
-
-msgctxt "message"
-msgid "24269"
-msgstr "Mystery Dragon"
-
-msgctxt "message"
-msgid "24270"
-msgstr "Alice"
-
-msgctxt "message"
-msgid "24271"
-msgstr "Mercury Spirit"
-
-msgctxt "message"
-msgid "24272"
-msgstr "Jupiter Soul"
-
-msgctxt "message"
-msgid "24273"
-msgstr "Earth Glaives"
-
-msgctxt "message"
-msgid "24274"
-msgstr "Sand Blades"
-
-msgctxt "message"
-msgid "24275"
-msgstr "Soul Grasp"
-
-msgctxt "message"
-msgid "24276"
-msgstr "Venom Cloud"
-
-msgctxt "message"
-msgid "24277"
-msgstr "Earth Glaive"
-
-msgctxt "message"
-msgid "24278"
-msgstr "Legacy"
-
-msgctxt "message"
-msgid "24279"
-msgstr "Prism Veil"
-
-msgctxt "message"
-msgid "24280"
-msgstr "Aqua Rift"
-
-msgctxt "message"
-msgid "24281"
-msgstr "Living Water"
-
-msgctxt "message"
-msgid "24282"
-msgstr "Rift"
-
-msgctxt "message"
-msgid "24283"
-msgstr "Dragon Arte"
-
-msgctxt "message"
-msgid "24284"
-msgstr "Phoenix Soul"
-
-msgctxt "message"
-msgid "24285"
-msgstr "Solar Flash"
-
-msgctxt "message"
-msgid "24286"
-msgstr "Ether Flames"
-
-msgctxt "message"
-msgid "24287"
-msgstr "Solar Ray"
-
-msgctxt "message"
-msgid "24288"
-msgstr "Ember Wraith"
-
-msgctxt "message"
-msgid "24289"
-msgstr "Air Render"
-
-msgctxt "message"
-msgid "24290"
-msgstr "Haste"
-
-msgctxt "message"
-msgid "24291"
-msgstr "Rending Shadow"
-
-msgctxt "message"
-msgid "24292"
-msgstr "Void Vortex"
-
-msgctxt "message"
-msgid "24293"
-msgstr "Fulmination"
-
-msgctxt "message"
-msgid "24294"
-msgstr "Void Lightning"
-
-msgctxt "message"
-msgid "24295"
-msgstr "Valkyrie"
-
-msgctxt "message"
-msgid "24296"
-msgstr "Gravitation"
-
-msgctxt "message"
-msgid "24297"
-msgstr "Supersonic Gale"
-
-msgctxt "message"
-msgid "24298"
-msgstr "Astral Line"
-
-msgctxt "message"
-msgid "24299"
-msgstr "Terra Wraith"
-
-msgctxt "message"
-msgid "24300"
-msgstr "Spirit Surge"
-
-msgctxt "message"
-msgid "24301"
-msgstr "Torrent"
-
-msgctxt "message"
-msgid "24302"
-msgstr "Storm Tempest"
-
-msgctxt "message"
-msgid "24303"
-msgstr "Lost Souls"
-
-msgctxt "message"
-msgid "24304"
-msgstr "Arcana"
-
-msgctxt "message"
-msgid "24305"
-msgstr "Magna"
-
-msgctxt "message"
-msgid "24306"
-msgstr "Fortuna"
-
-msgctxt "message"
-msgid "24307"
-msgstr "Divina"
-
-msgctxt "message"
-msgid "24308"
-msgstr "Sacred Water"
-
-msgctxt "message"
-msgid "24309"
-msgstr "Shatter"
-
-msgctxt "message"
-msgid "24310"
-msgstr "Numbing Strike"
-
-msgctxt "message"
-msgid "24311"
-msgstr "Ruin"
-
-msgctxt "message"
-msgid "24312"
-msgstr "Rending Edge"
-
-msgctxt "message"
-msgid "24313"
-msgstr "Sacred Ashe"
-
-msgctxt "message"
-msgid "24314"
-msgstr "Frostbite Pinion"
-
-msgctxt "message"
-msgid "24315"
-msgstr "Cleansing"
-
-msgctxt "message"
-msgid "24316"
-msgstr "Reverse"
-
-msgctxt "message"
-msgid "24317"
-msgstr "Mercury Rush"
-
-msgctxt "message"
-msgid "24318"
-msgstr "Burning Brand"
-
-msgctxt "message"
-msgid "24319"
-msgstr "Illusion Flame"
-
-msgctxt "message"
-msgid "24320"
-msgstr "Seething Cloud"
-
-msgctxt "message"
-msgid "24321"
-msgstr "Acid Flames"
-
-msgctxt "message"
-msgid "24322"
-msgstr "Ice Vortex"
-
-msgctxt "message"
-msgid "24323"
-msgstr "Heaven's Brand"
-
-msgctxt "message"
-msgid "24324"
-msgstr "Dream Flare"
-
-msgctxt "message"
-msgid "24325"
-msgstr "Grand Gale"
-
-msgctxt "message"
-msgid "24326"
-msgstr "Psyphon Feather"
-
-msgctxt "message"
-msgid "24327"
-msgstr "Radiant Field"
-
-msgctxt "message"
-msgid "24328"
-msgstr "{article_class:3}Water of Life"
-
-msgctxt "message"
-msgid "24329"
-msgstr "{article_class:3}Ring of Life"
-
-msgctxt "message"
-msgid "24330"
-msgstr "Psy Shard"
-
-msgctxt "message"
-msgid "24331"
-msgstr "Elixer"
-
-msgctxt "message"
-msgid "24332"
-msgstr "Water of Anemos"
-
-msgctxt "message"
-msgid "24333"
-msgstr "Draw Out"
-
-msgctxt "message"
-msgid "24334"
-msgstr "Calamity"
-
-msgctxt "message"
-msgid "24335"
-msgstr "Fissure"
-
-msgctxt "message"
-msgid "24336"
-msgstr "Mourning Blade"
-
-msgctxt "message"
-msgid "24337"
-msgstr "Black Feathers"
-
-msgctxt "message"
-msgid "24338"
-msgstr "Life Render"
-
-msgctxt "message"
-msgid "24339"
-msgstr "Soul Void"
-
-msgctxt "message"
-msgid "24340"
-msgstr "Perish Blade"
-
-msgctxt "message"
-msgid "24341"
-msgstr "Alpha"
-
-msgctxt "message"
-msgid "24342"
-msgstr "Beta"
-
-msgctxt "message"
-msgid "24343"
-msgstr "Gamma"
-
-msgctxt "message"
-msgid "24344"
-msgstr "Delta"
-
-msgctxt "message"
-msgid "24345"
-msgstr "Heat Field"
-
-msgctxt "message"
-msgid "24346"
-msgstr "Ashe Flames"
-
-msgctxt "message"
-msgid "24347"
-msgstr "Pirate Brand"
-
-msgctxt "message"
-msgid "24348"
-msgstr "Cutlass"
-
-msgctxt "message"
-msgid "24349"
-msgstr "Phoenix Ashe"
-
-msgctxt "message"
-msgid "24350"
-msgstr "Zero Degree"
-
-msgctxt "message"
-msgid "24351"
-msgstr "Breeze Bite"
-
-msgctxt "message"
-msgid "24352"
-msgstr "Singe"
-
-msgctxt "message"
-msgid "24353"
-msgstr "Solar"
-
-msgctxt "message"
-msgid "24354"
-msgstr "Poison Gas"
-
-msgctxt "message"
-msgid "24355"
-msgstr "Soul Search"
-
-msgctxt "message"
-msgid "24356"
-msgstr "Killing Strike"
-
-msgctxt "message"
-msgid "24357"
-msgstr "Throw Venus endowed shuriken."
-
-msgctxt "message"
-msgid "24358"
-msgstr "Send spirits to tie up an enemies body."
-
-msgctxt "message"
-msgid "24359"
-msgstr "Unleash toxic pollen and gas."
-
-msgctxt "message"
-msgid "24360"
-msgstr "Summon a glaive from the earth."
-
-msgctxt "message"
-msgid "24361"
-msgstr "A whirl of sand that blasts enemies"
-
-msgctxt "message"
-msgid "24362"
-msgstr "Cover a ally in a protective viel."
-
-msgctxt "message"
-msgid "24363"
-msgstr "Summon otherworldy snow and ice."
-
-msgctxt "message"
-msgid "24364"
-msgstr "Summon other Worldly Water."
-
-msgctxt "message"
-msgid "24365"
-msgstr "Summon a fire dragon to attack."
-
-msgctxt "message"
-msgid "24366"
-msgstr "Revive allies with heat of a phoenix."
-
-msgctxt "message"
-msgid "24367"
-msgstr "Summon the spirit flame of Mars."
-
-msgctxt "message"
-msgid "24368"
-msgstr "Summon heat to sooth pain"
-
-msgctxt "message"
-msgid "24369"
-msgstr "Summon the ghost of a phoenix"
-
-msgctxt "message"
-msgid "24370"
-msgstr "A fast attack that can divide air itself."
-
-msgctxt "message"
-msgid "24371"
-msgstr "Gives the targe 2 turns next round."
-
-msgctxt "message"
-msgid "24372"
-msgstr "Wind that passes through the soul."
-
-msgctxt "message"
-msgid "24373"
-msgstr "Summon a cloud of Lightning."
-
-msgctxt "message"
-msgid "24374"
-msgstr "Restore 70 HP and heal Poison."
-
-msgctxt "message"
-msgid "24375"
-msgstr "Restore 150 HP and heal Poison."
-
-msgctxt "message"
-msgid "24376"
-msgstr "Restore 300 HP and heal Poison."
-
-msgctxt "message"
-msgid "24377"
-msgstr "Stars fall on the Enemy."
-
-msgctxt "message"
-msgid "24378"
-msgstr "Summon the spirit of a sword."
-
-msgctxt "message"
-msgid "24379"
-msgstr "Cut some HP to regen more than half."
-
-msgctxt "message"
-msgid "24380"
-msgstr "Send roaring tides at the enemy."
-
-msgctxt "message"
-msgid "24381"
-msgstr "Heals 150 HP"
-
-msgctxt "message"
-msgid "24382"
-msgstr "Gather heat to recover PP & Boost Res"
-
-msgctxt "message"
-msgid "24383"
-msgstr "Replenishes HP and Heals Poison"
-
-msgctxt "message"
-msgid "24384"
-msgstr "Recover Some PP"
-
-msgctxt "message"
-msgid "24385"
-msgstr "Restore 300 HP, Half damage for 1 turn."
-
-msgctxt "message"
-msgid "24386"
-msgstr "A sword technique used by Deadbeard"
-
-msgctxt "MsgStarBook2Text"
-msgid "24387"
-msgstr "Risen Star"
-
-msgctxt "message"
-msgid "24388"
-msgstr "Playing Version  1 . 0009"
-
-msgctxt "message"
-msgid "24389"
-msgstr "- Vanish Mantle"
-
-msgctxt "message"
-msgid "24390"
-msgstr "Long Sword: Shatter Chance, 15"
-
-msgctxt "message"
-msgid "24391"
-msgstr "Long Sword: Shatter Chance, 20"
-
-msgctxt "message"
-msgid "24392"
-msgstr "Long Sword: Shatter Chance, 30"
-
-msgctxt "message"
-msgid "24393"
-msgstr "Long Sword: Shatter Chance, 40"
-
-msgctxt "message"
-msgid "24394"
-msgstr "Long Sword: Unleashes Draw Out"
-
-msgctxt "message"
-msgid "24395"
-msgstr "Long Sword: Unleashes Solar"
-
-msgctxt "message"
-msgid "24396"
-msgstr "Formless: Unleashes Meteor"
-
-msgctxt "message"
-msgid "24397"
-msgstr "Band: Said to bring forth Iris"
-
-msgctxt "message"
-msgid "24398"
-msgstr "Light Blade: Rending Edge Chance, 15"
-
-msgctxt "message"
-msgid "24399"
-msgstr "Light Blade: Rending Edge Chance, 20"
-
-msgctxt "message"
-msgid "24400"
-msgstr "Light Blade: Rending Edge Chance, 30"
-
-msgctxt "message"
-msgid "24401"
-msgstr "Light Blade: Rending Edge Chance, 40"
-
-msgctxt "message"
-msgid "24402"
-msgstr "Staff: Unleashes Breeze Bite"
-
-msgctxt "message"
-msgid "24403"
-msgstr "Axe: Numbing Strike Chance, 15"
-
-msgctxt "message"
-msgid "24404"
-msgstr "Axe: Numbing Strike Chance, 25"
-
-msgctxt "message"
-msgid "24405"
-msgstr "Axe: Numbing Strike Chance, 40"
-
-msgctxt "message"
-msgid "24406"
-msgstr "Mace: Unleashes Singe"
-
-msgctxt "message"
-msgid "24407"
-msgstr "Formless: Unleashes Thor"
-
-msgctxt "message"
-msgid "24408"
-msgstr "Formless: Unleashes Boreas"
-
-msgctxt "message"
-msgid "24409"
-msgstr "Formless: Unleashes Judgment"
-
-msgctxt "message"
-msgid "24410"
-msgstr "Mace: Ruin Chance, 15"
-
-msgctxt "message"
-msgid "24411"
-msgstr "Mace: Ruin Chance, 20"
-
-msgctxt "message"
-msgid "24412"
-msgstr "Mace: Ruin Chance, 30"
-
-msgctxt "message"
-msgid "24413"
-msgstr "Mace: Ruin Chance, 40"
-
-msgctxt "message"
-msgid "24414"
-msgstr "Staff: Unleashes Zero Degree"
-
-msgctxt "message"
-msgid "24415"
-msgstr "Staff: Psyphon Chance, 30"
-
-msgctxt "message"
-msgid "24416"
-msgstr "Staff: Has very mysterious powers"
-
-msgctxt "message"
-msgid "24417"
 msgstr "A fake star modeled after Venus."
 
 msgctxt "message"
-msgid "24418"
-msgstr "A fake star modeled after Mars."
-
-msgctxt "message"
-msgid "24419"
-msgstr "A fake star modeled after Jupiter."
-
-msgctxt "message"
-msgid "24420"
+msgid "24200"
 msgstr "A fake star modeled after Mercury."
 
 msgctxt "message"
+msgid "24201"
+msgstr "A fake star modeled after Mars."
+
+msgctxt "message"
+msgid "24202"
+msgstr "A fake star modeled after Jupiter."
+
+msgctxt "message"
+msgid "24203"
+msgstr "Party recovers 30 percent of their HP."
+
+msgctxt "message"
+msgid "24204"
+msgstr "Bestows Void Vortex to Ivan."
+
+msgctxt "message"
+msgid "24205"
+msgstr "Bestows Aqua Rift to Mia."
+
+msgctxt "message"
+msgid "24206"
+msgstr "Boots: Increase HP and Def, lower Agi"
+
+msgctxt "message"
+msgid "24207"
+msgstr "Boots: Lowers Defense & Critical Hits"
+
+msgctxt "message"
+msgid "24208"
+msgstr "Bestows Haste."
+
+msgctxt "message"
+msgid "24209"
+msgstr "Bestows Earth Glave to Isaac."
+
+msgctxt "message"
+msgid "24210"
+msgstr "Bestows Phoenix Soul to Garet."
+
+msgctxt "message"
+msgid "24211"
+msgstr "Ring: Use to poison enemies"
+
+msgctxt "message"
+msgid "24212"
+msgstr "Ring: Heals Ailments when used"
+
+msgctxt "message"
+msgid "24213"
+msgstr "Ring: Stops curse's effects, Drain 40 HP"
+
+msgctxt "message"
+msgid "24214"
+msgstr "{article_class:2}Sun Crest"
+
+msgctxt "message"
+msgid "24215"
+msgstr "Masamune"
+
+msgctxt "message"
+msgid "24216"
+msgstr "Forming Edge"
+
+msgctxt "message"
+msgid "24217"
+msgstr "Cinder"
+
+msgctxt "message"
+msgid "24218"
+msgstr "Ice Cap"
+
+msgctxt "message"
+msgid "24219"
+msgstr "{article_class:4}Dragon Skin"
+
+msgctxt "message"
+msgid "24220"
+msgstr "Fallen Venus"
+
+msgctxt "message"
+msgid "24221"
+msgstr "Fallen Mars"
+
+msgctxt "message"
+msgid "24222"
+msgstr "Fallen Jupiter"
+
+msgctxt "message"
+msgid "24223"
+msgstr "Fallen Mercury"
+
+msgctxt "message"
+msgid "24224"
+msgstr "Basilisk Shield"
+
+msgctxt "message"
+msgid "24225"
+msgstr "Dragon Scales"
+
+msgctxt "message"
+msgid "24226"
+msgstr "{article_class:5}\nEidolon Brace"
+
+msgctxt "message"
+msgid "24227"
+msgstr "{article_class:5}Broken"
+
+msgctxt "message"
+msgid "24228"
+msgstr "Genji Shield"
+
+msgctxt "message"
+msgid "24229"
+msgstr "Genji Helmet"
+
+msgctxt "message"
+msgid "24230"
+msgstr "Genji Armor"
+
+msgctxt "message"
+msgid "24231"
+msgstr "Genji Gauntlet"
+
+msgctxt "message"
+msgid "24232"
+msgstr "Bone Anchor"
+
+msgctxt "message"
+msgid "24233"
+msgstr "{article_class:3}Psy Shard"
+
+msgctxt "message"
+msgid "24234"
+msgstr "{article_class:3}Water of Life"
+
+msgctxt "message"
+msgid "24235"
+msgstr "{article_class:4}Water of Aleph"
+
+msgctxt "message"
+msgid "24236"
+msgstr "Elixer"
+
+msgctxt "message"
+msgid "24237"
+msgstr "Psyphon Plume"
+
+msgctxt "message"
+msgid "24238"
+msgstr "Antidote"
+
+msgctxt "message"
+msgid "24239"
+msgstr "Broke Venus"
+
+msgctxt "message"
+msgid "24240"
+msgstr "Broke Mercury"
+
+msgctxt "message"
+msgid "24241"
+msgstr "Broke Mars"
+
+msgctxt "message"
+msgid "24242"
+msgstr "Broke Jupiter"
+
+msgctxt "message"
+msgid "24243"
+msgstr "{article_class:2}Sacred Water"
+
+msgctxt "message"
+msgid "24244"
+msgstr "Vortex Ring"
+
+msgctxt "message"
+msgid "24245"
+msgstr "Tidal Ring"
+
+msgctxt "message"
+msgid "24246"
+msgstr "Turtle Boots"
+
+msgctxt "message"
+msgid "24247"
+msgstr "{article_class:5}Atlanta's Leaf"
+
+msgctxt "message"
+msgid "24248"
+msgstr "Glaive Ring"
+
+msgctxt "message"
+msgid "24249"
+msgstr "Phoenix Ring"
+
+msgctxt "message"
+msgid "24250"
+msgstr "{article_class:2}Ivy Ring"
+
+msgctxt "message"
+msgid "24251"
+msgstr "Kain"
+
+msgctxt "message"
+msgid "24252"
+msgstr "Gnome Mage"
+
+msgctxt "message"
+msgid "24253"
+msgstr "???"
+
+msgctxt "message"
+msgid "24254"
+msgstr "Fuhjin"
+
+msgctxt "message"
+msgid "24255"
+msgstr "Luna"
+
+msgctxt "message"
+msgid "24256"
+msgstr "Jupiter Spirit"
+
+msgctxt "message"
+msgid "24257"
+msgstr "Venus Soul"
+
+msgctxt "message"
+msgid "24258"
+msgstr "Grisly"
+
+msgctxt "message"
+msgid "24259"
+msgstr "Teruko"
+
+msgctxt "message"
+msgid "24260"
+msgstr "Venus Spirit"
+
+msgctxt "message"
+msgid "24261"
+msgstr "Shade"
+
+msgctxt "message"
+msgid "24262"
+msgstr "Salamander"
+
+msgctxt "message"
+msgid "24263"
+msgstr "Mars Soul"
+
+msgctxt "message"
+msgid "24264"
+msgstr "Mars Spirit"
+
+msgctxt "message"
+msgid "24265"
+msgstr "Lizard Guard"
+
+msgctxt "message"
+msgid "24266"
+msgstr "Raziel"
+
+msgctxt "message"
+msgid "24267"
+msgstr "Auronymous"
+
+msgctxt "message"
+msgid "24268"
+msgstr "Kyouzan"
+
+msgctxt "message"
+msgid "24269"
+msgstr "Mercury Soul"
+
+msgctxt "message"
+msgid "24270"
+msgstr "Mystery Dragon"
+
+msgctxt "message"
+msgid "24271"
+msgstr "Alice"
+
+msgctxt "message"
+msgid "24272"
+msgstr "Mercury Spirit"
+
+msgctxt "message"
+msgid "24273"
+msgstr "Jupiter Soul"
+
+msgctxt "message"
+msgid "24274"
+msgstr "Earth Glaives"
+
+msgctxt "message"
+msgid "24275"
+msgstr "Sand Blades"
+
+msgctxt "message"
+msgid "24276"
+msgstr "Soul Grasp"
+
+msgctxt "message"
+msgid "24277"
+msgstr "Venom Cloud"
+
+msgctxt "message"
+msgid "24278"
+msgstr "Earth Glaive"
+
+msgctxt "message"
+msgid "24279"
+msgstr "Legacy"
+
+msgctxt "message"
+msgid "24280"
+msgstr "Prism Veil"
+
+msgctxt "message"
+msgid "24281"
+msgstr "Aqua Rift"
+
+msgctxt "message"
+msgid "24282"
+msgstr "Living Water"
+
+msgctxt "message"
+msgid "24283"
+msgstr "Rift"
+
+msgctxt "message"
+msgid "24284"
+msgstr "Dragon Arte"
+
+msgctxt "message"
+msgid "24285"
+msgstr "Phoenix Soul"
+
+msgctxt "message"
+msgid "24286"
+msgstr "Solar Flash"
+
+msgctxt "message"
+msgid "24287"
+msgstr "Ether Flames"
+
+msgctxt "message"
+msgid "24288"
+msgstr "Solar Ray"
+
+msgctxt "message"
+msgid "24289"
+msgstr "Ember Wraith"
+
+msgctxt "message"
+msgid "24290"
+msgstr "Air Render"
+
+msgctxt "message"
+msgid "24291"
+msgstr "Haste"
+
+msgctxt "message"
+msgid "24292"
+msgstr "Rending Shadow"
+
+msgctxt "message"
+msgid "24293"
+msgstr "Void Vortex"
+
+msgctxt "message"
+msgid "24294"
+msgstr "Fulmination"
+
+msgctxt "message"
+msgid "24295"
+msgstr "Void Lightning"
+
+msgctxt "message"
+msgid "24296"
+msgstr "Valkyrie"
+
+msgctxt "message"
+msgid "24297"
+msgstr "Gravitation"
+
+msgctxt "message"
+msgid "24298"
+msgstr "Supersonic Gale"
+
+msgctxt "message"
+msgid "24299"
+msgstr "Astral Line"
+
+msgctxt "message"
+msgid "24300"
+msgstr "Terra Wraith"
+
+msgctxt "message"
+msgid "24301"
+msgstr "Spirit Surge"
+
+msgctxt "message"
+msgid "24302"
+msgstr "Torrent"
+
+msgctxt "message"
+msgid "24303"
+msgstr "Storm Tempest"
+
+msgctxt "message"
+msgid "24304"
+msgstr "Lost Souls"
+
+msgctxt "message"
+msgid "24305"
+msgstr "Arcana"
+
+msgctxt "message"
+msgid "24306"
+msgstr "Magna"
+
+msgctxt "message"
+msgid "24307"
+msgstr "Fortuna"
+
+msgctxt "message"
+msgid "24308"
+msgstr "Divina"
+
+msgctxt "message"
+msgid "24309"
+msgstr "Sacred Water"
+
+msgctxt "message"
+msgid "24310"
+msgstr "Shatter"
+
+msgctxt "message"
+msgid "24311"
+msgstr "Numbing Strike"
+
+msgctxt "message"
+msgid "24312"
+msgstr "Ruin"
+
+msgctxt "message"
+msgid "24313"
+msgstr "Rending Edge"
+
+msgctxt "message"
+msgid "24314"
+msgstr "Sacred Ashe"
+
+msgctxt "message"
+msgid "24315"
+msgstr "Frostbite Pinion"
+
+msgctxt "message"
+msgid "24316"
+msgstr "Cleansing"
+
+msgctxt "message"
+msgid "24317"
+msgstr "Reverse"
+
+msgctxt "message"
+msgid "24318"
+msgstr "Mercury Rush"
+
+msgctxt "message"
+msgid "24319"
+msgstr "Burning Brand"
+
+msgctxt "message"
+msgid "24320"
+msgstr "Illusion Flame"
+
+msgctxt "message"
+msgid "24321"
+msgstr "Seething Cloud"
+
+msgctxt "message"
+msgid "24322"
+msgstr "Acid Flames"
+
+msgctxt "message"
+msgid "24323"
+msgstr "Ice Vortex"
+
+msgctxt "message"
+msgid "24324"
+msgstr "Heaven's Brand"
+
+msgctxt "message"
+msgid "24325"
+msgstr "Dream Flare"
+
+msgctxt "message"
+msgid "24326"
+msgstr "Grand Gale"
+
+msgctxt "message"
+msgid "24327"
+msgstr "Psyphon Feather"
+
+msgctxt "message"
+msgid "24328"
+msgstr "Radiant Field"
+
+msgctxt "message"
+msgid "24329"
+msgstr "{article_class:3}Water of Life"
+
+msgctxt "message"
+msgid "24330"
+msgstr "{article_class:3}Ring of Life"
+
+msgctxt "message"
+msgid "24331"
+msgstr "Psy Shard"
+
+msgctxt "message"
+msgid "24332"
+msgstr "Elixer"
+
+msgctxt "message"
+msgid "24333"
+msgstr "Water of Anemos"
+
+msgctxt "message"
+msgid "24334"
+msgstr "Draw Out"
+
+msgctxt "message"
+msgid "24335"
+msgstr "Calamity"
+
+msgctxt "message"
+msgid "24336"
+msgstr "Fissure"
+
+msgctxt "message"
+msgid "24337"
+msgstr "Mourning Blade"
+
+msgctxt "message"
+msgid "24338"
+msgstr "Black Feathers"
+
+msgctxt "message"
+msgid "24339"
+msgstr "Life Render"
+
+msgctxt "message"
+msgid "24340"
+msgstr "Soul Void"
+
+msgctxt "message"
+msgid "24341"
+msgstr "Perish Blade"
+
+msgctxt "message"
+msgid "24342"
+msgstr "Alpha"
+
+msgctxt "message"
+msgid "24343"
+msgstr "Beta"
+
+msgctxt "message"
+msgid "24344"
+msgstr "Gamma"
+
+msgctxt "message"
+msgid "24345"
+msgstr "Delta"
+
+msgctxt "message"
+msgid "24346"
+msgstr "Heat Field"
+
+msgctxt "message"
+msgid "24347"
+msgstr "Ashe Flames"
+
+msgctxt "message"
+msgid "24348"
+msgstr "Pirate Brand"
+
+msgctxt "message"
+msgid "24349"
+msgstr "Cutlass"
+
+msgctxt "message"
+msgid "24350"
+msgstr "Phoenix Ashe"
+
+msgctxt "message"
+msgid "24351"
+msgstr "Zero Degree"
+
+msgctxt "message"
+msgid "24352"
+msgstr "Breeze Bite"
+
+msgctxt "message"
+msgid "24353"
+msgstr "Singe"
+
+msgctxt "message"
+msgid "24354"
+msgstr "Solar"
+
+msgctxt "message"
+msgid "24355"
+msgstr "Poison Gas"
+
+msgctxt "message"
+msgid "24356"
+msgstr "Soul Search"
+
+msgctxt "message"
+msgid "24357"
+msgstr "Killing Strike"
+
+msgctxt "message"
+msgid "24358"
+msgstr "Throw Venus endowed shuriken."
+
+msgctxt "message"
+msgid "24359"
+msgstr "Send spirits to tie up an enemies body."
+
+msgctxt "message"
+msgid "24360"
+msgstr "Unleash toxic pollen and gas."
+
+msgctxt "message"
+msgid "24361"
+msgstr "Summon a glaive from the earth."
+
+msgctxt "message"
+msgid "24362"
+msgstr "A whirl of sand that blasts enemies"
+
+msgctxt "message"
+msgid "24363"
+msgstr "Cover a ally in a protective viel."
+
+msgctxt "message"
+msgid "24364"
+msgstr "Summon otherworldy snow and ice."
+
+msgctxt "message"
+msgid "24365"
+msgstr "Summon other Worldly Water."
+
+msgctxt "message"
+msgid "24366"
+msgstr "Summon a fire dragon to attack."
+
+msgctxt "message"
+msgid "24367"
+msgstr "Revive allies with heat of a phoenix."
+
+msgctxt "message"
+msgid "24368"
+msgstr "Summon the spirit flame of Mars."
+
+msgctxt "message"
+msgid "24369"
+msgstr "Summon heat to sooth pain"
+
+msgctxt "message"
+msgid "24370"
+msgstr "Summon the ghost of a phoenix"
+
+msgctxt "message"
+msgid "24371"
+msgstr "A fast attack that can divide air itself."
+
+msgctxt "message"
+msgid "24372"
+msgstr "Gives the targe 2 turns next round."
+
+msgctxt "message"
+msgid "24373"
+msgstr "Wind that passes through the soul."
+
+msgctxt "message"
+msgid "24374"
+msgstr "Summon a cloud of Lightning."
+
+msgctxt "message"
+msgid "24375"
+msgstr "Restore 70 HP and heal Poison."
+
+msgctxt "message"
+msgid "24376"
+msgstr "Restore 150 HP and heal Poison."
+
+msgctxt "message"
+msgid "24377"
+msgstr "Restore 300 HP and heal Poison."
+
+msgctxt "message"
+msgid "24378"
+msgstr "Stars fall on the Enemy."
+
+msgctxt "message"
+msgid "24379"
+msgstr "Summon the spirit of a sword."
+
+msgctxt "message"
+msgid "24380"
+msgstr "Cut some HP to regen more than half."
+
+msgctxt "message"
+msgid "24381"
+msgstr "Send roaring tides at the enemy."
+
+msgctxt "message"
+msgid "24382"
+msgstr "Heals 150 HP"
+
+msgctxt "message"
+msgid "24383"
+msgstr "Gather heat to recover PP & Boost Res"
+
+msgctxt "message"
+msgid "24384"
+msgstr "Replenishes HP and Heals Poison"
+
+msgctxt "message"
+msgid "24385"
+msgstr "Recover Some PP"
+
+msgctxt "message"
+msgid "24386"
+msgstr "Restore 300 HP, Half damage for 1 turn."
+
+msgctxt "message"
+msgid "24387"
+msgstr "A sword technique used by Deadbeard"
+
+msgctxt "MsgStarBook2Text"
+msgid "24388"
+msgstr "Risen Star"
+
+msgctxt "message"
+msgid "24389"
+msgstr "Playing Version  1 . 0009"
+
+msgctxt "message"
+msgid "24390"
+msgstr "- Vanish Mantle"
+
+msgctxt "message"
+msgid "24391"
+msgstr "Long Sword: Shatter Chance, 15"
+
+msgctxt "message"
+msgid "24392"
+msgstr "Long Sword: Shatter Chance, 20"
+
+msgctxt "message"
+msgid "24393"
+msgstr "Long Sword: Shatter Chance, 30"
+
+msgctxt "message"
+msgid "24394"
+msgstr "Long Sword: Shatter Chance, 40"
+
+msgctxt "message"
+msgid "24395"
+msgstr "Long Sword: Unleashes Draw Out"
+
+msgctxt "message"
+msgid "24396"
+msgstr "Long Sword: Unleashes Solar"
+
+msgctxt "message"
+msgid "24397"
+msgstr "Formless: Unleashes Meteor"
+
+msgctxt "message"
+msgid "24398"
+msgstr "Band: Said to bring forth Iris"
+
+msgctxt "message"
+msgid "24399"
+msgstr "Light Blade: Rending Edge Chance, 15"
+
+msgctxt "message"
+msgid "24400"
+msgstr "Light Blade: Rending Edge Chance, 20"
+
+msgctxt "message"
+msgid "24401"
+msgstr "Light Blade: Rending Edge Chance, 30"
+
+msgctxt "message"
+msgid "24402"
+msgstr "Light Blade: Rending Edge Chance, 40"
+
+msgctxt "message"
+msgid "24403"
+msgstr "Staff: Unleashes Breeze Bite"
+
+msgctxt "message"
+msgid "24404"
+msgstr "Axe: Numbing Strike Chance, 15"
+
+msgctxt "message"
+msgid "24405"
+msgstr "Axe: Numbing Strike Chance, 25"
+
+msgctxt "message"
+msgid "24406"
+msgstr "Axe: Numbing Strike Chance, 40"
+
+msgctxt "message"
+msgid "24407"
+msgstr "Mace: Unleashes Singe"
+
+msgctxt "message"
+msgid "24408"
+msgstr "Formless: Unleashes Thor"
+
+msgctxt "message"
+msgid "24409"
+msgstr "Formless: Unleashes Boreas"
+
+msgctxt "message"
+msgid "24410"
+msgstr "Formless: Unleashes Judgment"
+
+msgctxt "message"
+msgid "24411"
+msgstr "Mace: Ruin Chance, 15"
+
+msgctxt "message"
+msgid "24412"
+msgstr "Mace: Ruin Chance, 20"
+
+msgctxt "message"
+msgid "24413"
+msgstr "Mace: Ruin Chance, 30"
+
+msgctxt "message"
+msgid "24414"
+msgstr "Mace: Ruin Chance, 40"
+
+msgctxt "message"
+msgid "24415"
+msgstr "Staff: Unleashes Zero Degree"
+
+msgctxt "message"
+msgid "24416"
+msgstr "Staff: Psyphon Chance, 30"
+
+msgctxt "message"
+msgid "24417"
+msgstr "Staff: Has very mysterious powers"
+
+msgctxt "message"
+msgid "24418"
+msgstr "A fake star modeled after Venus."
+
+msgctxt "message"
+msgid "24419"
+msgstr "A fake star modeled after Mars."
+
+msgctxt "message"
+msgid "24420"
+msgstr "A fake star modeled after Jupiter."
+
+msgctxt "message"
 msgid "24421"
-msgstr "Armor: Boosts HP but Lowers Agi"
+msgstr "A fake star modeled after Mercury."
 
 msgctxt "message"
 msgid "24422"
-msgstr "Armor: Boosts PP & HP but Lowers Agi"
+msgstr "Armor: Boosts HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24423"
-msgstr "Armor: Boosts HP but Lowers Agi"
+msgstr "Armor: Boosts PP & HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24424"
-msgstr "Armor: Doubles Def but Lowers agi"
-
-msgctxt "message"
-msgid "24425"
 msgstr "Armor: Boosts HP but Lowers Agi"
 
 msgctxt "message"
+msgid "24425"
+msgstr "Armor: Doubles Def but Lowers agi"
+
+msgctxt "message"
 msgid "24426"
-msgstr "Armor: Boost Attack and HP, Lowers Agi"
+msgstr "Armor: Boosts HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24427"
-msgstr "Armor: Forged from Deadbeard's Soul"
+msgstr "Armor: Boost Attack and HP, Lowers Agi"
 
 msgctxt "message"
 msgid "24428"
-msgstr "Armor: Boosts Atk, Regen HP, lowers Agi"
+msgstr "Armor: Forged from Deadbeard's Soul"
 
 msgctxt "message"
 msgid "24429"
-msgstr "Armor: Boosts Atk, lowers Agi"
+msgstr "Armor: Boosts Atk, Regen HP, lowers Agi"
 
 msgctxt "message"
 msgid "24430"
-msgstr "Mantle: Bestows Vanishaga"
+msgstr "Armor: Boosts Atk, lowers Agi"
 
 msgctxt "message"
 msgid "24431"
-msgstr "Clothing: Boost Agi & HP Regen"
+msgstr "Mantle: Bestows Vanishaga"
 
 msgctxt "message"
 msgid "24432"
@@ -141330,31 +141346,31 @@ msgstr "Clothing: Boost Agi & HP Regen"
 
 msgctxt "message"
 msgid "24433"
-msgstr "Clothing: Resists Water but Lowers Agi"
-
-msgctxt "message"
-msgid "24434"
-msgstr "Clothing: Boosts PP, Agi & HP Regen"
-
-msgctxt "message"
-msgid "24435"
-msgstr "Clothing: Boost Agi greatly, lowers HP."
-
-msgctxt "message"
-msgid "24436"
 msgstr "Clothing: Boost Agi & HP Regen"
 
 msgctxt "message"
+msgid "24434"
+msgstr "Clothing: Resists Water but Lowers Agi"
+
+msgctxt "message"
+msgid "24435"
+msgstr "Clothing: Boosts PP, Agi & HP Regen"
+
+msgctxt "message"
+msgid "24436"
+msgstr "Clothing: Boost Agi greatly, lowers HP."
+
+msgctxt "message"
 msgid "24437"
-msgstr "Clothing: Boosts Agi & Luck; resists Fire"
+msgstr "Clothing: Boost Agi & HP Regen"
 
 msgctxt "message"
 msgid "24438"
-msgstr "Clothing: Boosts Agi and PP"
+msgstr "Clothing: Boosts Agi & Luck; resists Fire"
 
 msgctxt "message"
 msgid "24439"
-msgstr "Robe: PP Regen & Boosts Luck"
+msgstr "Clothing: Boosts Agi and PP"
 
 msgctxt "message"
 msgid "24440"
@@ -141370,47 +141386,47 @@ msgstr "Robe: PP Regen & Boosts Luck"
 
 msgctxt "message"
 msgid "24443"
-msgstr "Robe: Boosts PP & Luck; PP Regen "
+msgstr "Robe: PP Regen & Boosts Luck"
 
 msgctxt "message"
 msgid "24444"
-msgstr "Robe: Regen PP & HP, Boost Luck"
+msgstr "Robe: Boosts PP & Luck; PP Regen "
 
 msgctxt "message"
 msgid "24445"
-msgstr "Robe: Regen & Boost PP"
+msgstr "Robe: Regen PP & HP, Boost Luck"
 
 msgctxt "message"
 msgid "24446"
-msgstr "Robe: Regen HP and PP"
+msgstr "Robe: Regen & Boost PP"
 
 msgctxt "message"
 msgid "24447"
-msgstr "Robe: Boosts Jupiter & Agi"
+msgstr "Robe: Regen HP and PP"
 
 msgctxt "message"
 msgid "24448"
-msgstr "Robe: Regen HP & PP, Boost Mercury"
+msgstr "Robe: Boosts Jupiter & Agi"
 
 msgctxt "message"
 msgid "24449"
-msgstr "A fake star modeled after Venus."
+msgstr "Robe: Regen HP & PP, Boost Mercury"
 
 msgctxt "message"
 msgid "24450"
-msgstr "A fake star modeled after Mars."
+msgstr "A fake star modeled after Venus."
 
 msgctxt "message"
 msgid "24451"
-msgstr "A fake star modeled after Jupiter."
+msgstr "A fake star modeled after Mars."
 
 msgctxt "message"
 msgid "24452"
-msgstr "A fake star modeled after Mercury."
+msgstr "A fake star modeled after Jupiter."
 
 msgctxt "message"
 msgid "24453"
-msgstr "Shield: HP Regen but lowers Agi"
+msgstr "A fake star modeled after Mercury."
 
 msgctxt "message"
 msgid "24454"
@@ -141426,19 +141442,19 @@ msgstr "Shield: HP Regen but lowers Agi"
 
 msgctxt "message"
 msgid "24457"
-msgstr "Shield: Grants Angel Spear"
+msgstr "Shield: HP Regen but lowers Agi"
 
 msgctxt "message"
 msgid "24458"
-msgstr "Shield: Grants Terra Wraith"
+msgstr "Shield: Grants Angel Spear"
 
 msgctxt "message"
 msgid "24459"
-msgstr "Shield: Grants Ember Wraith"
+msgstr "Shield: Grants Terra Wraith"
 
 msgctxt "message"
 msgid "24460"
-msgstr "Gloves: Boosts Agi & Luck"
+msgstr "Shield: Grants Ember Wraith"
 
 msgctxt "message"
 msgid "24461"
@@ -141450,23 +141466,23 @@ msgstr "Gloves: Boosts Agi & Luck"
 
 msgctxt "message"
 msgid "24463"
-msgstr "Gloves: Boosts Attack and HP"
+msgstr "Gloves: Boosts Agi & Luck"
 
 msgctxt "message"
 msgid "24464"
-msgstr "Gloves: Boosts Attack, Agi & Luck"
+msgstr "Gloves: Boosts Attack and HP"
 
 msgctxt "message"
 msgid "24465"
-msgstr "Gloves: Boosts Elemental power"
+msgstr "Gloves: Boosts Attack, Agi & Luck"
 
 msgctxt "message"
 msgid "24466"
-msgstr "Gloves: Grants Spirit Surge; Lowers Stats."
+msgstr "Gloves: Boosts Elemental power"
 
 msgctxt "message"
 msgid "24467"
-msgstr "Bracelet: HP & PP Regen"
+msgstr "Gloves: Grants Spirit Surge; Lowers Stats."
 
 msgctxt "message"
 msgid "24468"
@@ -141474,27 +141490,27 @@ msgstr "Bracelet: HP & PP Regen"
 
 msgctxt "message"
 msgid "24469"
-msgstr "Bracelet: HP & PP Regen, lowers Agi"
-
-msgctxt "message"
-msgid "24470"
 msgstr "Bracelet: HP & PP Regen"
 
 msgctxt "message"
+msgid "24470"
+msgstr "Bracelet: HP & PP Regen, lowers Agi"
+
+msgctxt "message"
 msgid "24471"
-msgstr "Bracelet: Bestows Restore"
+msgstr "Bracelet: HP & PP Regen"
 
 msgctxt "message"
 msgid "24472"
-msgstr "Bracelet: Bestows Wish Well"
+msgstr "Bracelet: Bestows Restore"
 
 msgctxt "message"
 msgid "24473"
-msgstr "Bracelet: Grants Magic Shield"
+msgstr "Bracelet: Bestows Wish Well"
 
 msgctxt "message"
 msgid "24474"
-msgstr "Helm: Boosts HP but Lowers Agi"
+msgstr "Bracelet: Grants Magic Shield"
 
 msgctxt "message"
 msgid "24475"
@@ -141518,15 +141534,15 @@ msgstr "Helm: Boosts HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24480"
-msgstr "Helm: Boosts Earth power & Criticals"
+msgstr "Helm: Boosts HP but Lowers Agi"
 
 msgctxt "message"
 msgid "24481"
-msgstr "Helm: Empowers adepts, lowers Agi"
+msgstr "Helm: Boosts Earth power & Criticals"
 
 msgctxt "message"
 msgid "24482"
-msgstr "Hat: Boosts Agi & HP Regens"
+msgstr "Helm: Empowers adepts, lowers Agi"
 
 msgctxt "message"
 msgid "24483"
@@ -141538,19 +141554,19 @@ msgstr "Hat: Boosts Agi & HP Regens"
 
 msgctxt "message"
 msgid "24485"
-msgstr "Crown: Boosts Luck & Criticals"
+msgstr "Hat: Boosts Agi & HP Regens"
 
 msgctxt "message"
 msgid "24486"
-msgstr "Hat: Greatly boosts Agi, HP Regen"
+msgstr "Crown: Boosts Luck & Criticals"
 
 msgctxt "message"
 msgid "24487"
-msgstr "Crown: Boosts Criticals; regen PP & HP"
+msgstr "Hat: Greatly boosts Agi, HP Regen"
 
 msgctxt "message"
 msgid "24488"
-msgstr "Circlet: Boosts & Regens PP"
+msgstr "Crown: Boosts Criticals; regen PP & HP"
 
 msgctxt "message"
 msgid "24489"
@@ -141566,347 +141582,347 @@ msgstr "Circlet: Boosts & Regens PP"
 
 msgctxt "message"
 msgid "24492"
-msgstr "Circlet: Regen PP & Boosts Attack"
+msgstr "Circlet: Boosts & Regens PP"
 
 msgctxt "message"
 msgid "24493"
-msgstr "Circlet: Ride that Surf!"
+msgstr "Circlet: Regen PP & Boosts Attack"
 
 msgctxt "message"
 msgid "24494"
-msgstr "Shield: Made from foreign steel"
+msgstr "Circlet: Ride that Surf!"
 
 msgctxt "message"
 msgid "24495"
-msgstr "Helm: Made from foreign steel"
+msgstr "Shield: Made from foreign steel"
 
 msgctxt "message"
 msgid "24496"
-msgstr "Armor: Made from foreign steel"
+msgstr "Helm: Made from foreign steel"
 
 msgctxt "message"
 msgid "24497"
-msgstr "Gloves: Made from foreign steel"
+msgstr "Armor: Made from foreign steel"
 
 msgctxt "message"
 msgid "24498"
-msgstr "Charm: Deadbeard's Keepsake"
+msgstr "Gloves: Made from foreign steel"
 
 msgctxt "message"
 msgid "24499"
-msgstr "Replenishes 50 HP and Heals Poison"
+msgstr "Charm: Deadbeard's Keepsake"
 
 msgctxt "message"
 msgid "24500"
-msgstr "Replenishes 200 HP and Status Effects"
+msgstr "Replenishes 50 HP and Heals Poison"
 
 msgctxt "message"
 msgid "24501"
-msgstr "Replenishes 50 PP"
+msgstr "Replenishes 200 HP and Status Effects"
 
 msgctxt "message"
 msgid "24502"
-msgstr "Revives Downed Characters"
+msgstr "Replenishes 50 PP"
 
 msgctxt "message"
 msgid "24503"
-msgstr "Moderately Heals Party"
+msgstr "Revives Downed Characters"
 
 msgctxt "message"
 msgid "24504"
-msgstr "Instantly Seal psynergy"
+msgstr "Moderately Heals Party"
 
 msgctxt "message"
 msgid "24505"
-msgstr "Bestows Burst Edge to Felix."
+msgstr "Instantly Seal psynergy"
 
 msgctxt "message"
 msgid "24506"
-msgstr "Grants Ni Mizu Hebi to Piers"
+msgstr "Bestows Burst Edge to Felix."
 
 msgctxt "message"
 msgid "24507"
-msgstr "Grants Noburu Taika to Jenna"
+msgstr "Grants Ni Mizu Hebi to Piers"
 
 msgctxt "message"
 msgid "24508"
-msgstr "Grants Gravity Well to Sheba"
+msgstr "Grants Noburu Taika to Jenna"
 
 msgctxt "message"
 msgid "24509"
-msgstr "Party recovers 30 percent of their HP."
+msgstr "Grants Gravity Well to Sheba"
 
 msgctxt "message"
 msgid "24510"
-msgstr "Bestows Void Vortex to Ivan."
+msgstr "Party recovers 30 percent of their HP."
 
 msgctxt "message"
 msgid "24511"
-msgstr "Bestows Aqua Rift to Mia."
+msgstr "Bestows Void Vortex to Ivan."
 
 msgctxt "message"
 msgid "24512"
-msgstr "Boots: Increase HP and Def, lower Agi"
+msgstr "Bestows Aqua Rift to Mia."
 
 msgctxt "message"
 msgid "24513"
-msgstr "Boots: Lowers Defense & Critical Hits"
+msgstr "Boots: Increase HP and Def, lower Agi"
 
 msgctxt "message"
 msgid "24514"
-msgstr "Bestows Haste."
+msgstr "Boots: Lowers Defense & Critical Hits"
 
 msgctxt "message"
 msgid "24515"
-msgstr "Bestows Earth Glaive to Isaac."
+msgstr "Bestows Haste."
 
 msgctxt "message"
 msgid "24516"
-msgstr "Bestows Phoenix Spirits to Garet."
+msgstr "Bestows Earth Glaive to Isaac."
 
 msgctxt "message"
 msgid "24517"
-msgstr "Ring: Use to poison enemies"
+msgstr "Bestows Phoenix Spirits to Garet."
 
 msgctxt "message"
 msgid "24518"
-msgstr "Ring: Heals Ailments when used"
+msgstr "Ring: Use to poison enemies"
 
 msgctxt "message"
 msgid "24519"
-msgstr "Sword: Unleashes Acheron's Grief"
+msgstr "Ring: Heals Ailments when used"
 
 msgctxt "message"
 msgid "24520"
-msgstr "Staff: Bestows Resist"
+msgstr "Sword: Unleashes Acheron's Grief"
 
 msgctxt "message"
 msgid "24521"
-msgstr "Staff: Bestows Earnest Ply"
+msgstr "Staff: Bestows Resist"
 
 msgctxt "message"
 msgid "24522"
-msgstr "Armor: Resists all elements"
+msgstr "Staff: Bestows Earnest Ply"
 
 msgctxt "message"
 msgid "24523"
-msgstr "Armor: Once worn by a Titan"
+msgstr "Armor: Resists all elements"
 
 msgctxt "message"
 msgid "24524"
-msgstr "Cursed Armor: Worn by a select few Ninja"
+msgstr "Armor: Once worn by a Titan"
 
 msgctxt "message"
 msgid "24525"
-msgstr "Armor: Imbued with the power of Sol"
+msgstr "Cursed Armor: Worn by a select few Ninja"
 
 msgctxt "message"
 msgid "24526"
-msgstr "Armor: Bestows Thunder Mine"
+msgstr "Armor: Imbued with the power of Sol"
 
 msgctxt "message"
 msgid "24527"
-msgstr "Armor: Regens Half HP but Lowers Atk"
+msgstr "Armor: Bestows Thunder Mine"
 
 msgctxt "message"
 msgid "24528"
-msgstr "Armor: Boost HP & PP but lowers Agi"
+msgstr "Armor: Regens Half HP but Lowers Atk"
 
 msgctxt "message"
 msgid "24529"
-msgstr "Clothes: Bestows Ply Well"
+msgstr "Armor: Boost HP & PP but lowers Agi"
 
 msgctxt "message"
 msgid "24530"
-msgstr "Clothes: Once worn by Iris"
+msgstr "Clothes: Bestows Ply Well"
 
 msgctxt "message"
 msgid "24531"
-msgstr "Clothes: Boosts & Regens HP, lowers Agi"
+msgstr "Clothes: Once worn by Iris"
 
 msgctxt "message"
 msgid "24532"
-msgstr "Clothes: Boosts Spd but lowers def"
+msgstr "Clothes: Boosts & Regens HP, lowers Agi"
 
 msgctxt "message"
 msgid "24533"
-msgstr "Clothes: Bestows Sleep"
+msgstr "Clothes: Boosts Spd but lowers def"
 
 msgctxt "message"
 msgid "24534"
-msgstr "Clothes: Boosts Atk, PP & PP Regen"
+msgstr "Clothes: Bestows Sleep"
 
 msgctxt "message"
 msgid "24535"
-msgstr "Robe: Resists all elements"
+msgstr "Clothes: Boosts Atk, PP & PP Regen"
 
 msgctxt "message"
 msgid "24536"
-msgstr "Robe: Regen HP & PP, boost Agi & PP"
+msgstr "Robe: Resists all elements"
 
 msgctxt "message"
 msgid "24537"
-msgstr "Shield: Resists all elements"
+msgstr "Robe: Regen HP & PP, boost Agi & PP"
 
 msgctxt "message"
 msgid "24538"
-msgstr "Shield: Raises elemental power"
+msgstr "Shield: Resists all elements"
 
 msgctxt "message"
 msgid "24539"
-msgstr "Shield: Resists Wind and boosts Agi"
+msgstr "Shield: Raises elemental power"
 
 msgctxt "message"
 msgid "24540"
-msgstr "Shield: Regens HP & PP"
+msgstr "Shield: Resists Wind and boosts Agi"
 
 msgctxt "message"
 msgid "24541"
-msgstr "Gloves: Raises Speed & Wind power"
+msgstr "Shield: Regens HP & PP"
 
 msgctxt "message"
 msgid "24542"
-msgstr "Gloves: Bestows High Impact"
+msgstr "Gloves: Raises Speed & Wind power"
 
 msgctxt "message"
 msgid "24543"
-msgstr "Gloves: Boosts Unleash Rate however..."
+msgstr "Gloves: Bestows High Impact"
 
 msgctxt "message"
 msgid "24544"
-msgstr "Bracelet: Bestows Restore"
+msgstr "Gloves: Boosts Unleash Rate however..."
 
 msgctxt "message"
 msgid "24545"
-msgstr "Bracelet: Bestows Thorny Grave"
+msgstr "Bracelet: Bestows Restore"
 
 msgctxt "message"
 msgid "24546"
-msgstr "Armlet: Boost PP, Regen HP & lower Agi"
+msgstr "Bracelet: Bestows Thorny Grave"
 
 msgctxt "message"
 msgid "24547"
-msgstr "Helm: Resists all elements"
+msgstr "Armlet: Boost PP, Regen HP & lower Agi"
 
 msgctxt "message"
 msgid "24548"
-msgstr "Helm: Once worn by Iris"
+msgstr "Helm: Resists all elements"
 
 msgctxt "message"
 msgid "24549"
-msgstr "Helm: Raises HP & PP"
+msgstr "Helm: Once worn by Iris"
 
 msgctxt "message"
 msgid "24550"
-msgstr "Helm: Full HP Regen but no Def"
+msgstr "Helm: Raises HP & PP"
 
 msgctxt "message"
 msgid "24551"
-msgstr "Helm: Boosts HP & PP"
+msgstr "Helm: Full HP Regen but no Def"
 
 msgctxt "message"
 msgid "24552"
-msgstr "Cap: Bestows Potent Cure"
+msgstr "Helm: Boosts HP & PP"
 
 msgctxt "message"
 msgid "24553"
-msgstr "Crown: Boosts HP, PP & Atk; lowers Agi"
+msgstr "Cap: Bestows Potent Cure"
 
 msgctxt "message"
 msgid "24554"
-msgstr "Mask: Use to release Chill Breath"
+msgstr "Crown: Boosts HP, PP & Atk; lowers Agi"
 
 msgctxt "message"
 msgid "24555"
-msgstr "Mask: Use to release Flame Breath"
+msgstr "Mask: Use to release Chill Breath"
 
 msgctxt "message"
 msgid "24556"
-msgstr "Crown: Boosts & Regens PP"
+msgstr "Mask: Use to release Flame Breath"
 
 msgctxt "message"
 msgid "24557"
-msgstr "Hood: Worn by Dullahan's Executioner"
+msgstr "Crown: Boosts & Regens PP"
 
 msgctxt "message"
 msgid "24558"
-msgstr "Circlet: Contains the essence of stars"
+msgstr "Hood: Worn by Dullahan's Executioner"
 
 msgctxt "message"
 msgid "24559"
-msgstr "Cursed Circlet: Raises Agi & Atk"
+msgstr "Circlet: Contains the essence of stars"
 
 msgctxt "message"
 msgid "24560"
-msgstr "Circlet: Boosts Wind and Agi, PP Regen"
+msgstr "Cursed Circlet: Raises Agi & Atk"
 
 msgctxt "message"
 msgid "24561"
-msgstr "Circlet: Boosts Atk but lowers Luck "
+msgstr "Circlet: Boosts Wind and Agi, PP Regen"
 
 msgctxt "message"
 msgid "24562"
-msgstr "Shirt: Reduces Defense, HP Regens"
+msgstr "Circlet: Boosts Atk but lowers Luck "
 
 msgctxt "message"
 msgid "24563"
-msgstr "Boots: Boosts Def and HP, lowers Agi"
+msgstr "Shirt: Reduces Defense, HP Regens"
 
 msgctxt "message"
 msgid "24564"
-msgstr "Boots: Boosts Def, HP & Luck lowers Agi"
+msgstr "Boots: Boosts Def and HP, lowers Agi"
 
 msgctxt "message"
 msgid "24565"
-msgstr "Boots: Greatly raises Agi"
+msgstr "Boots: Boosts Def, HP & Luck lowers Agi"
 
 msgctxt "message"
 msgid "24566"
-msgstr "Boots: Boosts Def, Agi & Atk, Lowers PP"
+msgstr "Boots: Greatly raises Agi"
 
 msgctxt "message"
 msgid "24567"
-msgstr "Ring: Bestows Pure Ply"
+msgstr "Boots: Boosts Def, Agi & Atk, Lowers PP"
 
 msgctxt "message"
 msgid "24568"
-msgstr "Ring: Bestows Astral Line"
+msgstr "Ring: Bestows Pure Ply"
 
 msgctxt "message"
 msgid "24569"
-msgstr "Ring: Bestows Cool Aura"
+msgstr "Ring: Bestows Astral Line"
 
 msgctxt "message"
 msgid "24570"
-msgstr "Ring: Bestows Icarus"
+msgstr "Ring: Bestows Cool Aura"
 
 msgctxt "message"
 msgid "24571"
-msgstr "Ring: Bestows Revive"
+msgstr "Ring: Bestows Icarus"
 
 msgctxt "message"
 msgid "24572"
-msgstr "Ring: Boosts HP but lowers PP"
+msgstr "Ring: Bestows Revive"
 
 msgctxt "message"
 msgid "24573"
-msgstr "Ring: Grants Hikariuzu but lowers stats"
+msgstr "Ring: Boosts HP but lowers PP"
 
 msgctxt "message"
 msgid "24574"
-msgstr "A bomb that deals damage to a foe's PP."
+msgstr "Ring: Grants Hikariuzu but lowers stats"
 
 msgctxt "message"
 msgid "24575"
-msgstr "Prop: Equip to change your class"
+msgstr "A bomb that deals damage to a foe's PP."
 
 msgctxt "message"
 msgid "24576"
-msgstr "Gem: Equip to change your class"
+msgstr "Prop: Equip to change your class"
 
 msgctxt "message"
 msgid "24577"
-msgstr "Stone: Equip to change your class"
+msgstr "Gem: Equip to change your class"
 
 msgctxt "message"
 msgid "24578"
@@ -141914,247 +141930,247 @@ msgstr "Stone: Equip to change your class"
 
 msgctxt "message"
 msgid "24579"
-msgstr "Masamune"
+msgstr "Stone: Equip to change your class"
 
 msgctxt "message"
 msgid "24580"
-msgstr "Sun Crest"
+msgstr "Masamune"
 
 msgctxt "message"
 msgid "24581"
-msgstr "Pyre Form"
+msgstr "Sun Crest"
 
 msgctxt "message"
 msgid "24582"
-msgstr "Iris Band"
+msgstr "Pyre Form"
 
 msgctxt "message"
 msgid "24583"
-msgstr "{article_class:2}Kunai"
+msgstr "Iris Band"
 
 msgctxt "message"
 msgid "24584"
-msgstr "{article_class:5}Bizen Boat"
+msgstr "{article_class:2}Kunai"
 
 msgctxt "message"
 msgid "24585"
-msgstr "Forming Edge"
+msgstr "{article_class:5}Bizen Boat"
 
 msgctxt "message"
 msgid "24586"
-msgstr "Cinder"
+msgstr "Forming Edge"
 
 msgctxt "message"
 msgid "24587"
-msgstr "Aero Form"
+msgstr "Cinder"
 
 msgctxt "message"
 msgid "24588"
-msgstr "Aqua Form"
+msgstr "Aero Form"
 
 msgctxt "message"
 msgid "24589"
-msgstr "Terra Form"
+msgstr "Aqua Form"
 
 msgctxt "message"
 msgid "24590"
-msgstr "Ice Cap"
+msgstr "Terra Form"
 
 msgctxt "message"
 msgid "24591"
-msgstr "Risen Venus"
+msgstr "Ice Cap"
 
 msgctxt "message"
 msgid "24592"
-msgstr "Risen Mars"
+msgstr "Risen Venus"
 
 msgctxt "message"
 msgid "24593"
-msgstr "Risen Jupiter"
+msgstr "Risen Mars"
 
 msgctxt "message"
 msgid "24594"
-msgstr "Risen Mercury"
+msgstr "Risen Jupiter"
 
 msgctxt "message"
 msgid "24595"
-msgstr "{article_class:4}Dragon Skin"
+msgstr "Risen Mercury"
 
 msgctxt "message"
 msgid "24596"
-msgstr "Vanish Mantle"
+msgstr "{article_class:4}Dragon Skin"
 
 msgctxt "message"
 msgid "24597"
-msgstr "Fallen Venus"
+msgstr "Vanish Mantle"
 
 msgctxt "message"
 msgid "24598"
-msgstr "Fallen Mars"
+msgstr "Fallen Venus"
 
 msgctxt "message"
 msgid "24599"
-msgstr "Fallen Jupiter"
+msgstr "Fallen Mars"
 
 msgctxt "message"
 msgid "24600"
-msgstr "Fallen Mercury"
+msgstr "Fallen Jupiter"
 
 msgctxt "message"
 msgid "24601"
-msgstr "Basilisk Shield"
+msgstr "Fallen Mercury"
 
 msgctxt "message"
 msgid "24602"
-msgstr "Dragon Scales"
+msgstr "Basilisk Shield"
 
 msgctxt "message"
 msgid "24603"
-msgstr "{article_class:5}\nEidolon Brace"
+msgstr "Dragon Scales"
 
 msgctxt "message"
 msgid "24604"
-msgstr "{article_class:2}Grand Circlet"
+msgstr "{article_class:5}\nEidolon Brace"
 
 msgctxt "message"
 msgid "24605"
-msgstr "Genji Shield"
+msgstr "{article_class:2}Grand Circlet"
 
 msgctxt "message"
 msgid "24606"
-msgstr "Genji Helmet"
+msgstr "Genji Shield"
 
 msgctxt "message"
 msgid "24607"
-msgstr "Genji Armor"
+msgstr "Genji Helmet"
 
 msgctxt "message"
 msgid "24608"
-msgstr "Genji Gauntlet"
+msgstr "Genji Armor"
 
 msgctxt "message"
 msgid "24609"
-msgstr "Bone Anchor"
+msgstr "Genji Gauntlet"
 
 msgctxt "message"
 msgid "24610"
-msgstr "{article_class:3}Psy Shard"
+msgstr "Bone Anchor"
 
 msgctxt "message"
 msgid "24611"
-msgstr "{article_class:3}Water of Life"
+msgstr "{article_class:3}Psy Shard"
 
 msgctxt "message"
 msgid "24612"
-msgstr "{article_class:4}Water of Aleph"
+msgstr "{article_class:3}Water of Life"
 
 msgctxt "message"
 msgid "24613"
-msgstr "Psyphon Plume"
+msgstr "{article_class:4}Water of Aleph"
 
 msgctxt "message"
 msgid "24614"
-msgstr "Burst Ring"
+msgstr "Psyphon Plume"
 
 msgctxt "message"
 msgid "24615"
-msgstr "Mizu Ring"
+msgstr "Burst Ring"
 
 msgctxt "message"
 msgid "24616"
-msgstr "Taika Ring"
+msgstr "Mizu Ring"
 
 msgctxt "message"
 msgid "24617"
-msgstr "Gravity Ring"
+msgstr "Taika Ring"
 
 msgctxt "message"
 msgid "24618"
-msgstr "{article_class:2}Sacred Water"
+msgstr "Gravity Ring"
 
 msgctxt "message"
 msgid "24619"
-msgstr "Life Pinion"
+msgstr "{article_class:2}Sacred Water"
 
 msgctxt "message"
 msgid "24620"
-msgstr "Vortex Ring"
+msgstr "Life Pinion"
 
 msgctxt "message"
 msgid "24621"
-msgstr "Tidal Ring"
+msgstr "Vortex Ring"
 
 msgctxt "message"
 msgid "24622"
-msgstr "Turtle Boots"
+msgstr "Tidal Ring"
 
 msgctxt "message"
 msgid "24623"
-msgstr "{article_class:5}Atlanta's Leaf"
+msgstr "Turtle Boots"
 
 msgctxt "message"
 msgid "24624"
-msgstr "Glaive Ring"
+msgstr "{article_class:5}Atlanta's Leaf"
 
 msgctxt "message"
 msgid "24625"
-msgstr "Phoenix Ring"
+msgstr "Glaive Ring"
 
 msgctxt "message"
 msgid "24626"
-msgstr "{article_class:2}Ivy Ring"
+msgstr "Phoenix Ring"
 
 msgctxt "message"
 msgid "24627"
-msgstr "{article_class:2}Buster Sword"
+msgstr "{article_class:2}Ivy Ring"
 
 msgctxt "message"
 msgid "24628"
-msgstr "{article_class:2}Mythril Circlet"
+msgstr "{article_class:2}Buster Sword"
 
 msgctxt "message"
 msgid "24629"
-msgstr "{article_class:2}Knight's Greaves"
+msgstr "{article_class:2}Mythril Circlet"
 
 msgctxt "message"
 msgid "24630"
-msgstr "{article_class:2}Silver Greaves"
+msgstr "{article_class:2}Knight's Greaves"
 
 msgctxt "message"
 msgid "24631"
-msgstr "Psynergy Bomb"
+msgstr "{article_class:2}Silver Greaves"
 
 msgctxt "message"
 msgid "24632"
-msgstr "{article_class:2}Replica"
+msgstr "Psynergy Bomb"
 
 msgctxt "message"
 msgid "24633"
-msgstr "{article_class:2}Aura Gem"
+msgstr "{article_class:2}Replica"
 
 msgctxt "message"
 msgid "24634"
-msgstr "{article_class:5}Sol Monograph"
+msgstr "{article_class:2}Aura Gem"
 
 msgctxt "message"
 msgid "24635"
-msgstr "White Stone"
+msgstr "{article_class:5}Sol Monograph"
 
 msgctxt "message"
 msgid "24636"
-msgstr "All Stone"
+msgstr "White Stone"
 
 msgctxt "message"
 msgid "24637"
-msgstr "Demi Venus"
+msgstr "All Stone"
 
 msgctxt "message"
 msgid "24638"
-msgstr "Ven Djinni"
+msgstr "Demi Venus"
 
 msgctxt "message"
 msgid "24639"
-msgstr "Venus Shade"
+msgstr "Ven Djinni"
 
 msgctxt "message"
 msgid "24640"
@@ -142162,15 +142178,15 @@ msgstr "Venus Shade"
 
 msgctxt "message"
 msgid "24641"
-msgstr "Demi Mercury"
+msgstr "Venus Shade"
 
 msgctxt "message"
 msgid "24642"
-msgstr "Mer Djinni"
+msgstr "Demi Mercury"
 
 msgctxt "message"
 msgid "24643"
-msgstr "Mercury Shade"
+msgstr "Mer Djinni"
 
 msgctxt "message"
 msgid "24644"
@@ -142178,11 +142194,11 @@ msgstr "Mercury Shade"
 
 msgctxt "message"
 msgid "24645"
-msgstr "Demi Mars"
+msgstr "Mercury Shade"
 
 msgctxt "message"
 msgid "24646"
-msgstr "Ma Djinni"
+msgstr "Demi Mars"
 
 msgctxt "message"
 msgid "24647"
@@ -142190,7 +142206,7 @@ msgstr "Ma Djinni"
 
 msgctxt "message"
 msgid "24648"
-msgstr "Mars Shade"
+msgstr "Ma Djinni"
 
 msgctxt "message"
 msgid "24649"
@@ -142198,11 +142214,11 @@ msgstr "Mars Shade"
 
 msgctxt "message"
 msgid "24650"
-msgstr "Demi Jupiter"
+msgstr "Mars Shade"
 
 msgctxt "message"
 msgid "24651"
-msgstr "Jupiter Shade"
+msgstr "Demi Jupiter"
 
 msgctxt "message"
 msgid "24652"
@@ -142210,811 +142226,811 @@ msgstr "Jupiter Shade"
 
 msgctxt "message"
 msgid "24653"
-msgstr "Raiden"
+msgstr "Jupiter Shade"
 
 msgctxt "message"
 msgid "24654"
-msgstr "Rise"
+msgstr "Raiden"
 
 msgctxt "message"
 msgid "24655"
-msgstr "Brute"
+msgstr "Rise"
 
 msgctxt "message"
 msgid "24656"
-msgstr "Ruffian"
+msgstr "Brute"
 
 msgctxt "message"
 msgid "24657"
-msgstr "Raziel"
+msgstr "Ruffian"
 
 msgctxt "message"
 msgid "24658"
-msgstr "Chestbeater Ex"
+msgstr "Raziel"
 
 msgctxt "message"
 msgid "24659"
-msgstr "King Scorpion Ex"
+msgstr "Chestbeater Ex"
 
 msgctxt "message"
 msgid "24660"
-msgstr "Briggs Ex"
+msgstr "King Scorpion Ex"
 
 msgctxt "message"
 msgid "24661"
-msgstr "Sea Fighter Ex"
+msgstr "Briggs Ex"
 
 msgctxt "message"
 msgid "24662"
-msgstr "Aqua Hydra Ex"
+msgstr "Sea Fighter Ex"
 
 msgctxt "message"
 msgid "24663"
-msgstr "Serpent Ex"
+msgstr "Aqua Hydra Ex"
 
 msgctxt "message"
 msgid "24664"
-msgstr "?"
+msgstr "Serpent Ex"
 
 msgctxt "message"
 msgid "24665"
-msgstr "Poseidon Ex"
-
-msgctxt "message"
-msgid "24666"
-msgstr "Moapa Ex"
-
-msgctxt "message"
-msgid "24667"
-msgstr "Knight Ex"
-
-msgctxt "message"
-msgid "24668"
-msgstr "Zodiac"
-
-msgctxt "message"
-msgid "24669"
-msgstr "Kyouzan"
-
-msgctxt "message"
-msgid "24670"
-msgstr "Grand Phoenix"
-
-msgctxt "message"
-msgid "24671"
-msgstr "Royal Phoenix"
-
-msgctxt "message"
-msgid "24672"
-msgstr "Isutodoragon"
-
-msgctxt "message"
-msgid "24673"
-msgstr "Avimander Ex"
-
-msgctxt "message"
-msgid "24674"
-msgstr "Wraith Ape"
-
-msgctxt "message"
-msgid "24675"
-msgstr "Luna"
-
-msgctxt "message"
-msgid "24676"
-msgstr "Wraith Core"
-
-msgctxt "message"
-msgid "24677"
-msgstr "Knight Goblin"
-
-msgctxt "message"
-msgid "24678"
-msgstr "Teruko"
-
-msgctxt "message"
-msgid "24679"
-msgstr "Toadonpa Ex"
-
-msgctxt "message"
-msgid "24680"
-msgstr "Alice"
-
-msgctxt "message"
-msgid "24681"
-msgstr "Wraith Statue"
-
-msgctxt "message"
-msgid "24682"
-msgstr "Wraith Tret"
-
-msgctxt "message"
-msgid "24683"
-msgstr "Wraith Kraken"
-
-msgctxt "message"
-msgid "24684"
-msgstr "Wraith Lizard"
-
-msgctxt "message"
-msgid "24685"
-msgstr "Agatio Ex"
-
-msgctxt "message"
-msgid "24686"
-msgstr "Wraith Saturos"
-
-msgctxt "message"
-msgid "24687"
-msgstr "Karst Ex"
-
-msgctxt "message"
-msgid "24688"
-msgstr "Wraith Menardi"
-
-msgctxt "message"
-msgid "24689"
-msgstr "Wraith Dragon"
-
-msgctxt "message"
-msgid "24690"
-msgstr "Deadbeard Ex"
-
-msgctxt "message"
-msgid "24691"
-msgstr "Replica"
-
-msgctxt "message"
-msgid "24692"
-msgstr "Mimic Ex"
-
-msgctxt "message"
-msgid "24693"
-msgstr "Mimic Ex Plus"
-
-msgctxt "message"
-msgid "24694"
-msgstr "Earth Glaves"
-
-msgctxt "message"
-msgid "24695"
-msgstr "Sand Blades"
-
-msgctxt "message"
-msgid "24696"
-msgstr "Grand Saber"
-
-msgctxt "message"
-msgid "24697"
-msgstr "Prism Light"
-
-msgctxt "message"
-msgid "24698"
-msgstr "Heat Vein"
-
-msgctxt "message"
-msgid "24699"
-msgstr "Psy Storm"
-
-msgctxt "message"
-msgid "24700"
-msgstr "Rift"
-
-msgctxt "message"
-msgid "24701"
-msgstr "Rending Shadow"
-
-msgctxt "message"
-msgid "24702"
-msgstr "Dragon Arte"
-
-msgctxt "message"
-msgid "24703"
-msgstr "Solar Ray"
-
-msgctxt "message"
-msgid "24704"
-msgstr "Cure"
-
-msgctxt "message"
-msgid "24705"
-msgstr "Cura"
-
-msgctxt "message"
-msgid "24706"
-msgstr "Curaga"
-
-msgctxt "message"
-msgid "24707"
-msgstr "Raise"
-
-msgctxt "message"
-msgid "24708"
-msgstr "Regen"
-
-msgctxt "message"
-msgid "24709"
-msgstr "Poison"
-
-msgctxt "message"
-msgid "24710"
-msgstr "Venom"
-
-msgctxt "message"
-msgid "24711"
-msgstr "Cutlass Fury"
-
-msgctxt "message"
-msgid "24712"
-msgstr "Cross Aura"
-
-msgctxt "message"
-msgid "24713"
-msgstr "Drive Aura"
-
-msgctxt "message"
-msgid "24714"
-msgstr "Aegis Aura"
-
-msgctxt "message"
-msgid "24715"
-msgstr "Ward Aura"
-
-msgctxt "message"
-msgid "24716"
-msgstr "Astral Line"
-
-msgctxt "message"
-msgid "24717"
-msgstr "Pirate Brand"
-
-msgctxt "message"
-msgid "24718"
-msgstr "Air Render"
-
-msgctxt "message"
-msgid "24719"
-msgstr "Gravity Well"
-
-msgctxt "message"
-msgid "24720"
-msgstr "Zeal"
-
-msgctxt "message"
-msgid "24721"
-msgstr "Healing Zeal"
-
-msgctxt "message"
-msgid "24722"
-msgstr "Cool Zeal"
-
-msgctxt "message"
-msgid "24723"
-msgstr "Diamondberg"
-
-msgctxt "message"
-msgid "24724"
-msgstr "Gather Burst"
-
-msgctxt "message"
-msgid "24725"
-msgstr "Noburu Taika"
-
-msgctxt "message"
-msgid "24726"
-msgstr "Protect"
-
-msgctxt "message"
-msgid "24727"
-msgstr "Shell"
-
-msgctxt "message"
-msgid "24728"
-msgstr "Esuna"
-
-msgctxt "message"
-msgid "24729"
-msgstr "Detox"
-
-msgctxt "message"
-msgid "24730"
-msgstr "Holy"
-
-msgctxt "message"
-msgid "24731"
-msgstr "Burst Edge"
-
-msgctxt "message"
-msgid "24732"
-msgstr "Shatter"
-
-msgctxt "message"
-msgid "24733"
-msgstr "Numbing Strike"
-
-msgctxt "message"
-msgid "24734"
-msgstr "Ruin"
-
-msgctxt "message"
-msgid "24735"
-msgstr "Rending Edge"
-
-msgctxt "message"
-msgid "24736"
-msgstr "Psyphon"
-
-msgctxt "message"
-msgid "24737"
-msgstr "Frostbite Pinion"
-
-msgctxt "message"
-msgid "24738"
-msgstr "Reverse"
-
-msgctxt "message"
-msgid "24739"
-msgstr "Psy Shard"
-
-msgctxt "message"
-msgid "24740"
-msgstr "Cleansing"
-
-msgctxt "message"
-msgid "24741"
-msgstr "Mercury Rush"
-
-msgctxt "message"
-msgid "24742"
-msgstr "Water of Aleph"
-
-msgctxt "message"
-msgid "24743"
-msgstr "Draw Out"
-
-msgctxt "message"
-msgid "24744"
-msgstr "Psyphon Feather"
-
-msgctxt "message"
-msgid "24745"
-msgstr "Sacred Water"
-
-msgctxt "message"
-msgid "24746"
-msgstr "Psy Shard"
-
-msgctxt "message"
-msgid "24747"
-msgstr "Ni Mizu Hebi"
-
-msgctxt "message"
-msgid "24748"
-msgstr "Burning Brand"
-
-msgctxt "message"
-msgid "24749"
-msgstr "Illusion Flame"
-
-msgctxt "message"
-msgid "24750"
-msgstr "Seething Cloud"
-
-msgctxt "message"
-msgid "24751"
-msgstr "Acid Flames"
-
-msgctxt "message"
-msgid "24752"
-msgstr "Counter Flares"
-
-msgctxt "message"
-msgid "24753"
-msgstr "Phoenix Soul"
-
-msgctxt "message"
-msgid "24754"
-msgstr "Earth Glaive"
-
-msgctxt "message"
-msgid "24755"
-msgstr "Haste"
-
-msgctxt "message"
-msgid "24756"
-msgstr "Aqua Rift"
-
-msgctxt "message"
-msgid "24757"
-msgstr "Void Vortex"
-
-msgctxt "message"
-msgid "24758"
-msgstr "Spirit Surge"
-
-msgctxt "message"
-msgid "24759"
-msgstr "Ember Wraith"
-
-msgctxt "message"
-msgid "24760"
-msgstr "Terra Wraith"
-
-msgctxt "message"
-msgid "24761"
-msgstr "Fulmination"
-
-msgctxt "message"
-msgid "24762"
-msgstr "Living Water"
-
-msgctxt "message"
-msgid "24763"
-msgstr "Ether Flames"
-
-msgctxt "message"
-msgid "24764"
-msgstr "Legacy"
-
-msgctxt "message"
-msgid "24765"
-msgstr "Zero Degree"
-
-msgctxt "message"
-msgid "24766"
-msgstr "Singe"
-
-msgctxt "message"
-msgid "24767"
-msgstr "Breeze Bite"
-
-msgctxt "message"
-msgid "24768"
-msgstr "Solar"
-
-msgctxt "message"
-msgid "24769"
-msgstr "Ice Vortex"
-
-msgctxt "message"
-msgid "24770"
-msgstr "Dream Flare"
-
-msgctxt "message"
-msgid "24771"
-msgstr "Heaven's Brand"
-
-msgctxt "message"
-msgid "24772"
-msgstr "Grand Gale"
-
-msgctxt "message"
-msgid "24773"
-msgstr "Arcana"
-
-msgctxt "message"
-msgid "24774"
-msgstr "Magna"
-
-msgctxt "message"
-msgid "24775"
-msgstr "Fortuna"
-
-msgctxt "message"
-msgid "24776"
-msgstr "Divina"
-
-msgctxt "message"
-msgid "24777"
-msgstr "Calamity"
-
-msgctxt "message"
-msgid "24778"
-msgstr "Fissure"
-
-msgctxt "message"
-msgid "24779"
-msgstr "Curse Pyre"
-
-msgctxt "message"
-msgid "24780"
-msgstr "Mourning Blade"
-
-msgctxt "message"
-msgid "24781"
-msgstr "Perish Blade"
-
-msgctxt "message"
-msgid "24782"
-msgstr "Soul Void"
-
-msgctxt "message"
-msgid "24783"
-msgstr "Jimen Ora"
-
-msgctxt "message"
-msgid "24784"
-msgstr "Flame Brand"
-
-msgctxt "message"
-msgid "24785"
-msgstr "Heizubasuto"
-
-msgctxt "message"
-msgid "24786"
-msgstr "Focus Freeze"
-
-msgctxt "message"
-msgid "24787"
-msgstr "Killing Strike"
-
-msgctxt "message"
-msgid "24788"
-msgstr "Solar Flash"
-
-msgctxt "message"
-msgid "24789"
-msgstr "Ashe Flames"
-
-msgctxt "message"
-msgid "24790"
-msgstr "Phoenix Ashe"
-
-msgctxt "message"
-msgid "24791"
-msgstr "Sacred Ashe"
-
-msgctxt "message"
-msgid "24792"
-msgstr "Heat Field"
-
-msgctxt "message"
-msgid "24793"
-msgstr "Alpha"
-
-msgctxt "message"
-msgid "24794"
-msgstr "Doom"
-
-msgctxt "message"
-msgid "24795"
-msgstr "Life Render"
-
-msgctxt "message"
-msgid "24796"
-msgstr "Black Feathers"
-
-msgctxt "message"
-msgid "24797"
 msgstr "?"
 
 msgctxt "message"
-msgid "24798"
-msgstr "Beta"
+msgid "24666"
+msgstr "Poseidon Ex"
 
 msgctxt "message"
-msgid "24799"
-msgstr "Gamma"
+msgid "24667"
+msgstr "Moapa Ex"
 
 msgctxt "message"
-msgid "24800"
-msgstr "Evil Breath"
+msgid "24668"
+msgstr "Knight Ex"
 
 msgctxt "message"
-msgid "24801"
-msgstr "Delta"
+msgid "24669"
+msgstr "Zodiac"
 
 msgctxt "message"
-msgid "24802"
-msgstr "Void Lightning"
+msgid "24670"
+msgstr "Kyouzan"
 
 msgctxt "message"
-msgid "24803"
-msgstr "Hikariuzu"
+msgid "24671"
+msgstr "Grand Phoenix"
 
 msgctxt "message"
-msgid "24804"
-msgstr "Cutlass"
+msgid "24672"
+msgstr "Royal Phoenix"
 
 msgctxt "message"
-msgid "24805"
-msgstr "Prism Veil"
+msgid "24673"
+msgstr "Isutodoragon"
 
 msgctxt "message"
-msgid "24806"
-msgstr "Valkyrie"
+msgid "24674"
+msgstr "Avimander Ex"
 
 msgctxt "message"
-msgid "24807"
-msgstr "Gravitation"
+msgid "24675"
+msgstr "Wraith Ape"
 
 msgctxt "message"
-msgid "24808"
-msgstr "Supersonic Gale"
+msgid "24676"
+msgstr "Luna"
 
 msgctxt "message"
-msgid "24809"
-msgstr "R - Cannon"
+msgid "24677"
+msgstr "Wraith Core"
 
 msgctxt "message"
-msgid "24810"
-msgstr "Stone Strike"
+msgid "24678"
+msgstr "Knight Goblin"
 
 msgctxt "message"
-msgid "24811"
-msgstr "Aqua Strike"
+msgid "24679"
+msgstr "Teruko"
 
 msgctxt "message"
-msgid "24812"
-msgstr "Ember Strike"
+msgid "24680"
+msgstr "Toadonpa Ex"
 
 msgctxt "message"
-msgid "24813"
-msgstr "Aero Strike"
+msgid "24681"
+msgstr "Alice"
 
 msgctxt "message"
-msgid "24814"
-msgstr "Monadoburst"
+msgid "24682"
+msgstr "Wraith Statue"
 
 msgctxt "message"
-msgid "24815"
-msgstr "Spiral Flare"
+msgid "24683"
+msgstr "Wraith Tret"
 
 msgctxt "message"
-msgid "24816"
-msgstr "Indignation"
+msgid "24684"
+msgstr "Wraith Kraken"
 
 msgctxt "message"
-msgid "24817"
-msgstr "Eagle Drive"
+msgid "24685"
+msgstr "Wraith Lizard"
 
 msgctxt "message"
-msgid "24818"
-msgstr "Fox Drive"
+msgid "24686"
+msgstr "Agatio Ex"
 
 msgctxt "message"
-msgid "24819"
-msgstr "Bear Drive"
+msgid "24687"
+msgstr "Wraith Saturos"
 
 msgctxt "message"
-msgid "24820"
-msgstr "Snake Drive"
+msgid "24688"
+msgstr "Karst Ex"
 
 msgctxt "message"
-msgid "24821"
-msgstr "Strike Aura"
+msgid "24689"
+msgstr "Wraith Menardi"
 
 msgctxt "message"
-msgid "24822"
-msgstr "Gait Aura"
+msgid "24690"
+msgstr "Wraith Dragon"
 
 msgctxt "message"
-msgid "24823"
-msgstr "Nature Aura"
+msgid "24691"
+msgstr "Deadbeard Ex"
 
 msgctxt "message"
-msgid "24824"
-msgstr "Aerate Aura"
+msgid "24692"
+msgstr "Replica"
 
 msgctxt "message"
-msgid "24825"
-msgstr "Void Aura"
+msgid "24693"
+msgstr "Mimic Ex"
 
 msgctxt "message"
-msgid "24826"
-msgstr "Giga Impact"
+msgid "24694"
+msgstr "Mimic Ex Plus"
 
 msgctxt "message"
-msgid "24827"
-msgstr "Limit Aura"
-
-msgctxt "message"
-msgid "24828"
-msgstr "Vanishaga"
-
-msgctxt "message"
-msgid "24829"
-msgstr "Soul Grasp"
-
-msgctxt "message"
-msgid "24830"
-msgstr "Life Tap"
-
-msgctxt "message"
-msgid "24831"
-msgstr "Megabuster"
-
-msgctxt "message"
-msgid "24832"
-msgstr "Zero Saber"
-
-msgctxt "message"
-msgid "24833"
-msgstr "Dragon Rage"
-
-msgctxt "message"
-msgid "24834"
-msgstr "Surf"
-
-msgctxt "message"
-msgid "24835"
-msgstr "Icarus"
-
-msgctxt "message"
-msgid "24836"
-msgstr "Stone Flow"
-
-msgctxt "message"
-msgid "24837"
-msgstr "Aqua Flow"
-
-msgctxt "message"
-msgid "24838"
-msgstr "Ember Flow"
-
-msgctxt "message"
-msgid "24839"
-msgstr "Aero Flow"
-
-msgctxt "message"
-msgid "24840"
-msgstr "Stone Void"
-
-msgctxt "message"
-msgid "24841"
-msgstr "Aqua Void"
-
-msgctxt "message"
-msgid "24842"
-msgstr "Ember Void"
-
-msgctxt "message"
-msgid "24843"
-msgstr "Aero Void"
-
-msgctxt "message"
-msgid "24844"
-msgstr "Raging Dragon"
-
-msgctxt "message"
-msgid "24845"
-msgstr "Wall"
-
-msgctxt "message"
-msgid "24846"
+msgid "24695"
 msgstr "Earth Glaves"
 
 msgctxt "message"
+msgid "24696"
+msgstr "Sand Blades"
+
+msgctxt "message"
+msgid "24697"
+msgstr "Grand Saber"
+
+msgctxt "message"
+msgid "24698"
+msgstr "Prism Light"
+
+msgctxt "message"
+msgid "24699"
+msgstr "Heat Vein"
+
+msgctxt "message"
+msgid "24700"
+msgstr "Psy Storm"
+
+msgctxt "message"
+msgid "24701"
+msgstr "Rift"
+
+msgctxt "message"
+msgid "24702"
+msgstr "Rending Shadow"
+
+msgctxt "message"
+msgid "24703"
+msgstr "Dragon Arte"
+
+msgctxt "message"
+msgid "24704"
+msgstr "Solar Ray"
+
+msgctxt "message"
+msgid "24705"
+msgstr "Cure"
+
+msgctxt "message"
+msgid "24706"
+msgstr "Cura"
+
+msgctxt "message"
+msgid "24707"
+msgstr "Curaga"
+
+msgctxt "message"
+msgid "24708"
+msgstr "Raise"
+
+msgctxt "message"
+msgid "24709"
+msgstr "Regen"
+
+msgctxt "message"
+msgid "24710"
+msgstr "Poison"
+
+msgctxt "message"
+msgid "24711"
+msgstr "Venom"
+
+msgctxt "message"
+msgid "24712"
+msgstr "Cutlass Fury"
+
+msgctxt "message"
+msgid "24713"
+msgstr "Cross Aura"
+
+msgctxt "message"
+msgid "24714"
+msgstr "Drive Aura"
+
+msgctxt "message"
+msgid "24715"
+msgstr "Aegis Aura"
+
+msgctxt "message"
+msgid "24716"
+msgstr "Ward Aura"
+
+msgctxt "message"
+msgid "24717"
+msgstr "Astral Line"
+
+msgctxt "message"
+msgid "24718"
+msgstr "Pirate Brand"
+
+msgctxt "message"
+msgid "24719"
+msgstr "Air Render"
+
+msgctxt "message"
+msgid "24720"
+msgstr "Gravity Well"
+
+msgctxt "message"
+msgid "24721"
+msgstr "Zeal"
+
+msgctxt "message"
+msgid "24722"
+msgstr "Healing Zeal"
+
+msgctxt "message"
+msgid "24723"
+msgstr "Cool Zeal"
+
+msgctxt "message"
+msgid "24724"
+msgstr "Diamondberg"
+
+msgctxt "message"
+msgid "24725"
+msgstr "Gather Burst"
+
+msgctxt "message"
+msgid "24726"
+msgstr "Noburu Taika"
+
+msgctxt "message"
+msgid "24727"
+msgstr "Protect"
+
+msgctxt "message"
+msgid "24728"
+msgstr "Shell"
+
+msgctxt "message"
+msgid "24729"
+msgstr "Esuna"
+
+msgctxt "message"
+msgid "24730"
+msgstr "Detox"
+
+msgctxt "message"
+msgid "24731"
+msgstr "Holy"
+
+msgctxt "message"
+msgid "24732"
+msgstr "Burst Edge"
+
+msgctxt "message"
+msgid "24733"
+msgstr "Shatter"
+
+msgctxt "message"
+msgid "24734"
+msgstr "Numbing Strike"
+
+msgctxt "message"
+msgid "24735"
+msgstr "Ruin"
+
+msgctxt "message"
+msgid "24736"
+msgstr "Rending Edge"
+
+msgctxt "message"
+msgid "24737"
+msgstr "Psyphon"
+
+msgctxt "message"
+msgid "24738"
+msgstr "Frostbite Pinion"
+
+msgctxt "message"
+msgid "24739"
+msgstr "Reverse"
+
+msgctxt "message"
+msgid "24740"
+msgstr "Psy Shard"
+
+msgctxt "message"
+msgid "24741"
+msgstr "Cleansing"
+
+msgctxt "message"
+msgid "24742"
+msgstr "Mercury Rush"
+
+msgctxt "message"
+msgid "24743"
+msgstr "Water of Aleph"
+
+msgctxt "message"
+msgid "24744"
+msgstr "Draw Out"
+
+msgctxt "message"
+msgid "24745"
+msgstr "Psyphon Feather"
+
+msgctxt "message"
+msgid "24746"
+msgstr "Sacred Water"
+
+msgctxt "message"
+msgid "24747"
+msgstr "Psy Shard"
+
+msgctxt "message"
+msgid "24748"
+msgstr "Ni Mizu Hebi"
+
+msgctxt "message"
+msgid "24749"
+msgstr "Burning Brand"
+
+msgctxt "message"
+msgid "24750"
+msgstr "Illusion Flame"
+
+msgctxt "message"
+msgid "24751"
+msgstr "Seething Cloud"
+
+msgctxt "message"
+msgid "24752"
+msgstr "Acid Flames"
+
+msgctxt "message"
+msgid "24753"
+msgstr "Counter Flares"
+
+msgctxt "message"
+msgid "24754"
+msgstr "Phoenix Soul"
+
+msgctxt "message"
+msgid "24755"
+msgstr "Earth Glaive"
+
+msgctxt "message"
+msgid "24756"
+msgstr "Haste"
+
+msgctxt "message"
+msgid "24757"
+msgstr "Aqua Rift"
+
+msgctxt "message"
+msgid "24758"
+msgstr "Void Vortex"
+
+msgctxt "message"
+msgid "24759"
+msgstr "Spirit Surge"
+
+msgctxt "message"
+msgid "24760"
+msgstr "Ember Wraith"
+
+msgctxt "message"
+msgid "24761"
+msgstr "Terra Wraith"
+
+msgctxt "message"
+msgid "24762"
+msgstr "Fulmination"
+
+msgctxt "message"
+msgid "24763"
+msgstr "Living Water"
+
+msgctxt "message"
+msgid "24764"
+msgstr "Ether Flames"
+
+msgctxt "message"
+msgid "24765"
+msgstr "Legacy"
+
+msgctxt "message"
+msgid "24766"
+msgstr "Zero Degree"
+
+msgctxt "message"
+msgid "24767"
+msgstr "Singe"
+
+msgctxt "message"
+msgid "24768"
+msgstr "Breeze Bite"
+
+msgctxt "message"
+msgid "24769"
+msgstr "Solar"
+
+msgctxt "message"
+msgid "24770"
+msgstr "Ice Vortex"
+
+msgctxt "message"
+msgid "24771"
+msgstr "Dream Flare"
+
+msgctxt "message"
+msgid "24772"
+msgstr "Heaven's Brand"
+
+msgctxt "message"
+msgid "24773"
+msgstr "Grand Gale"
+
+msgctxt "message"
+msgid "24774"
+msgstr "Arcana"
+
+msgctxt "message"
+msgid "24775"
+msgstr "Magna"
+
+msgctxt "message"
+msgid "24776"
+msgstr "Fortuna"
+
+msgctxt "message"
+msgid "24777"
+msgstr "Divina"
+
+msgctxt "message"
+msgid "24778"
+msgstr "Calamity"
+
+msgctxt "message"
+msgid "24779"
+msgstr "Fissure"
+
+msgctxt "message"
+msgid "24780"
+msgstr "Curse Pyre"
+
+msgctxt "message"
+msgid "24781"
+msgstr "Mourning Blade"
+
+msgctxt "message"
+msgid "24782"
+msgstr "Perish Blade"
+
+msgctxt "message"
+msgid "24783"
+msgstr "Soul Void"
+
+msgctxt "message"
+msgid "24784"
+msgstr "Jimen Ora"
+
+msgctxt "message"
+msgid "24785"
+msgstr "Flame Brand"
+
+msgctxt "message"
+msgid "24786"
+msgstr "Heizubasuto"
+
+msgctxt "message"
+msgid "24787"
+msgstr "Focus Freeze"
+
+msgctxt "message"
+msgid "24788"
+msgstr "Killing Strike"
+
+msgctxt "message"
+msgid "24789"
+msgstr "Solar Flash"
+
+msgctxt "message"
+msgid "24790"
+msgstr "Ashe Flames"
+
+msgctxt "message"
+msgid "24791"
+msgstr "Phoenix Ashe"
+
+msgctxt "message"
+msgid "24792"
+msgstr "Sacred Ashe"
+
+msgctxt "message"
+msgid "24793"
+msgstr "Heat Field"
+
+msgctxt "message"
+msgid "24794"
+msgstr "Alpha"
+
+msgctxt "message"
+msgid "24795"
+msgstr "Doom"
+
+msgctxt "message"
+msgid "24796"
+msgstr "Life Render"
+
+msgctxt "message"
+msgid "24797"
+msgstr "Black Feathers"
+
+msgctxt "message"
+msgid "24798"
+msgstr "?"
+
+msgctxt "message"
+msgid "24799"
+msgstr "Beta"
+
+msgctxt "message"
+msgid "24800"
+msgstr "Gamma"
+
+msgctxt "message"
+msgid "24801"
+msgstr "Evil Breath"
+
+msgctxt "message"
+msgid "24802"
+msgstr "Delta"
+
+msgctxt "message"
+msgid "24803"
+msgstr "Void Lightning"
+
+msgctxt "message"
+msgid "24804"
+msgstr "Hikariuzu"
+
+msgctxt "message"
+msgid "24805"
+msgstr "Cutlass"
+
+msgctxt "message"
+msgid "24806"
+msgstr "Prism Veil"
+
+msgctxt "message"
+msgid "24807"
+msgstr "Valkyrie"
+
+msgctxt "message"
+msgid "24808"
+msgstr "Gravitation"
+
+msgctxt "message"
+msgid "24809"
+msgstr "Supersonic Gale"
+
+msgctxt "message"
+msgid "24810"
+msgstr "R - Cannon"
+
+msgctxt "message"
+msgid "24811"
+msgstr "Stone Strike"
+
+msgctxt "message"
+msgid "24812"
+msgstr "Aqua Strike"
+
+msgctxt "message"
+msgid "24813"
+msgstr "Ember Strike"
+
+msgctxt "message"
+msgid "24814"
+msgstr "Aero Strike"
+
+msgctxt "message"
+msgid "24815"
+msgstr "Monadoburst"
+
+msgctxt "message"
+msgid "24816"
+msgstr "Spiral Flare"
+
+msgctxt "message"
+msgid "24817"
+msgstr "Indignation"
+
+msgctxt "message"
+msgid "24818"
+msgstr "Eagle Drive"
+
+msgctxt "message"
+msgid "24819"
+msgstr "Fox Drive"
+
+msgctxt "message"
+msgid "24820"
+msgstr "Bear Drive"
+
+msgctxt "message"
+msgid "24821"
+msgstr "Snake Drive"
+
+msgctxt "message"
+msgid "24822"
+msgstr "Strike Aura"
+
+msgctxt "message"
+msgid "24823"
+msgstr "Gait Aura"
+
+msgctxt "message"
+msgid "24824"
+msgstr "Nature Aura"
+
+msgctxt "message"
+msgid "24825"
+msgstr "Aerate Aura"
+
+msgctxt "message"
+msgid "24826"
+msgstr "Void Aura"
+
+msgctxt "message"
+msgid "24827"
+msgstr "Giga Impact"
+
+msgctxt "message"
+msgid "24828"
+msgstr "Limit Aura"
+
+msgctxt "message"
+msgid "24829"
+msgstr "Vanishaga"
+
+msgctxt "message"
+msgid "24830"
+msgstr "Soul Grasp"
+
+msgctxt "message"
+msgid "24831"
+msgstr "Life Tap"
+
+msgctxt "message"
+msgid "24832"
+msgstr "Megabuster"
+
+msgctxt "message"
+msgid "24833"
+msgstr "Zero Saber"
+
+msgctxt "message"
+msgid "24834"
+msgstr "Dragon Rage"
+
+msgctxt "message"
+msgid "24835"
+msgstr "Surf"
+
+msgctxt "message"
+msgid "24836"
+msgstr "Icarus"
+
+msgctxt "message"
+msgid "24837"
+msgstr "Stone Flow"
+
+msgctxt "message"
+msgid "24838"
+msgstr "Aqua Flow"
+
+msgctxt "message"
+msgid "24839"
+msgstr "Ember Flow"
+
+msgctxt "message"
+msgid "24840"
+msgstr "Aero Flow"
+
+msgctxt "message"
+msgid "24841"
+msgstr "Stone Void"
+
+msgctxt "message"
+msgid "24842"
+msgstr "Aqua Void"
+
+msgctxt "message"
+msgid "24843"
+msgstr "Ember Void"
+
+msgctxt "message"
+msgid "24844"
+msgstr "Aero Void"
+
+msgctxt "message"
+msgid "24845"
+msgstr "Raging Dragon"
+
+msgctxt "message"
+msgid "24846"
+msgstr "Wall"
+
+msgctxt "message"
 msgid "24847"
-msgstr "Throw Venus endowed shuriken"
+msgstr "Earth Glaves"
 
 msgctxt "message"
 msgid "24848"
-msgstr "Summon amethyst swords from the sky."
+msgstr "Throw Venus endowed shuriken"
 
 msgctxt "message"
 msgid "24849"
-msgstr "A flash of light boosts an ally's speed."
+msgstr "Summon amethyst swords from the sky."
 
 msgctxt "message"
 msgid "24850"
-msgstr "Intense heat blasts through defenses."
+msgstr "A flash of light boosts an ally's speed."
 
 msgctxt "message"
 msgid "24851"
-msgstr "Sacrifice some of your PP for an Ally."
+msgstr "Intense heat blasts through defenses."
 
 msgctxt "message"
 msgid "24852"
-msgstr "Summon a fire dragon to attack."
+msgstr "Sacrifice some of your PP for an Ally."
 
 msgctxt "message"
 msgid "24853"
-msgstr "Summon heat to sooth pain"
+msgstr "Summon a fire dragon to attack."
 
 msgctxt "message"
 msgid "24854"
-msgstr "White Magick that soothes injuries"
+msgstr "Summon heat to sooth pain"
 
 msgctxt "message"
 msgid "24855"
@@ -143026,668 +143042,672 @@ msgstr "White Magick that soothes injuries"
 
 msgctxt "message"
 msgid "24857"
-msgstr "White Magick that ressurects the lost"
+msgstr "White Magick that soothes injuries"
 
 msgctxt "message"
 msgid "24858"
-msgstr "White Magick that invigorates life force"
+msgstr "White Magick that ressurects the lost"
 
 msgctxt "message"
 msgid "24859"
-msgstr "Restore 80 HP to the whole party."
+msgstr "White Magick that invigorates life force"
 
 msgctxt "message"
 msgid "24860"
-msgstr "Restore 160 HP to the whole party."
+msgstr "Restore 80 HP to the whole party."
 
 msgctxt "message"
 msgid "24861"
-msgstr "Restore 400 HP to the whole party."
+msgstr "Restore 160 HP to the whole party."
 
 msgctxt "message"
 msgid "24862"
-msgstr "Attack with a cloud of poison"
+msgstr "Restore 400 HP to the whole party."
 
 msgctxt "message"
 msgid "24863"
-msgstr "Attack with a cloud of deadly poison"
+msgstr "Attack with a cloud of poison"
 
 msgctxt "message"
 msgid "24864"
-msgstr "Unleash your fury on a single enemy."
+msgstr "Attack with a cloud of deadly poison"
 
 msgctxt "message"
 msgid "24865"
-msgstr "An aura that will counter attacks."
+msgstr "Unleash your fury on a single enemy."
 
 msgctxt "message"
 msgid "24866"
-msgstr "An aura that grants 2 turns next round."
+msgstr "An aura that will counter attacks."
 
 msgctxt "message"
 msgid "24867"
-msgstr "An aura that adds defensive boons."
+msgstr "An aura that grants 2 turns next round."
 
 msgctxt "message"
 msgid "24868"
-msgstr "An aura that adds resistive boons."
+msgstr "An aura that adds defensive boons."
 
 msgctxt "message"
 msgid "24869"
-msgstr "A sword technique used by Deadbeard"
+msgstr "An aura that adds resistive boons."
 
 msgctxt "message"
 msgid "24870"
-msgstr "A fast attack that can divide air itself."
+msgstr "A sword technique used by Deadbeard"
 
 msgctxt "message"
 msgid "24871"
-msgstr "Summon a blast of electric energy."
+msgstr "A fast attack that can divide air itself."
 
 msgctxt "message"
 msgid "24872"
-msgstr "Restore 100 HP with heat's energy."
+msgstr "Summon a blast of electric energy."
 
 msgctxt "message"
 msgid "24873"
-msgstr "Restore 200 HP with heat's energy."
+msgstr "Restore 100 HP with heat's energy."
 
 msgctxt "message"
 msgid "24874"
-msgstr "Restore 1000 HP with heat's energy."
+msgstr "Restore 200 HP with heat's energy."
 
 msgctxt "message"
 msgid "24875"
-msgstr "Freeze and crush foes."
+msgstr "Restore 1000 HP with heat's energy."
 
 msgctxt "message"
 msgid "24876"
-msgstr "Unleash a flurry of light to slow foes."
+msgstr "Freeze and crush foes."
 
 msgctxt "message"
 msgid "24877"
-msgstr "Call forth a destructive blast of fire."
+msgstr "Unleash a flurry of light to slow foes."
 
 msgctxt "message"
 msgid "24878"
-msgstr "White Magick creates invisible armor"
+msgstr "Call forth a destructive blast of fire."
 
 msgctxt "message"
 msgid "24879"
-msgstr "White Magick creates mystical veil"
+msgstr "White Magick creates invisible armor"
 
 msgctxt "message"
 msgid "24880"
-msgstr "White Magick heals negative statuses"
+msgstr "White Magick creates mystical veil"
 
 msgctxt "message"
 msgid "24881"
-msgstr "White Magick rids body of poison"
+msgstr "White Magick heals negative statuses"
 
 msgctxt "message"
 msgid "24882"
-msgstr "White Magick attack of sacred light"
+msgstr "White Magick rids body of poison"
 
 msgctxt "message"
 msgid "24883"
-msgstr "Summon the blade of Judgement."
+msgstr "White Magick attack of sacred light"
 
 msgctxt "message"
 msgid "24884"
-msgstr "Restore 300 HP, Half damage for 1 turn."
+msgstr "Summon the blade of Judgement."
 
 msgctxt "message"
 msgid "24885"
-msgstr "Summon water spirits to strike foes."
+msgstr "Restore 300 HP, Half damage for 1 turn."
 
 msgctxt "message"
 msgid "24886"
-msgstr "Revive allies with heat of a pheonix."
+msgstr "Summon water spirits to strike foes."
 
 msgctxt "message"
 msgid "24887"
-msgstr "Summon a glaive from the earth."
+msgstr "Revive allies with heat of a pheonix."
 
 msgctxt "message"
 msgid "24888"
-msgstr "Gives the target 2 turns next round."
+msgstr "Summon a glaive from the earth."
 
 msgctxt "message"
 msgid "24889"
-msgstr "Summon otherworldy snow and ice."
+msgstr "Gives the target 2 turns next round."
 
 msgctxt "message"
 msgid "24890"
-msgstr "Wind that passes through the soul."
+msgstr "Summon otherworldy snow and ice."
 
 msgctxt "message"
 msgid "24891"
-msgstr "Cut the HP but cast Regen."
+msgstr "Wind that passes through the soul."
 
 msgctxt "message"
 msgid "24892"
-msgstr "Summon the ghost of a Pheonix"
+msgstr "Cut the HP but cast Regen."
 
 msgctxt "message"
 msgid "24893"
-msgstr "Summon the spirit of a sword."
+msgstr "Summon the ghost of a Pheonix"
 
 msgctxt "message"
 msgid "24894"
-msgstr "Summon a cloud of Lightning."
+msgstr "Summon the spirit of a sword."
 
 msgctxt "message"
 msgid "24895"
-msgstr "Summon other worldly water."
+msgstr "Summon a cloud of Lightning."
 
 msgctxt "message"
 msgid "24896"
-msgstr "Summon the spirit flame of Mars."
+msgstr "Summon other worldly water."
 
 msgctxt "message"
 msgid "24897"
-msgstr "A whirl of sand that blasts enemies."
+msgstr "Summon the spirit flame of Mars."
 
 msgctxt "message"
 msgid "24898"
-msgstr "Protective aura decends on all and heals."
+msgstr "A whirl of sand that blasts enemies."
 
 msgctxt "message"
 msgid "24899"
-msgstr "Release a gasp of flames."
+msgstr "Protective aura decends on all and heals."
 
 msgctxt "message"
 msgid "24900"
-msgstr "Let loose a flourish of electric clouds."
+msgstr "Release a gasp of flames."
 
 msgctxt "message"
 msgid "24901"
-msgstr "Bring forth a pillar of cold air."
+msgstr "Let loose a flourish of electric clouds."
 
 msgctxt "message"
 msgid "24902"
-msgstr "Ignite the air with your breath."
+msgstr "Bring forth a pillar of cold air."
 
 msgctxt "message"
 msgid "24903"
-msgstr "Chill the air with your breath."
+msgstr "Ignite the air with your breath."
 
 msgctxt "message"
 msgid "24904"
-msgstr "Free their soul and attack with light."
+msgstr "Chill the air with your breath."
 
 msgctxt "message"
 msgid "24905"
-msgstr "Cover an ally in a protective viel."
+msgstr "Free their soul and attack with light."
 
 msgctxt "message"
 msgid "24906"
-msgstr "Blast a foe with a shot of Ether."
+msgstr "Cover an ally in a protective viel."
 
 msgctxt "message"
 msgid "24907"
-msgstr "An attack embued with Earth Elementals"
-
-msgctxt "message"
-msgid "24908"
-msgstr "An attack embued with Water Elementals"
-
-msgctxt "message"
-msgid "24909"
-msgstr "An attack embued with Fire Elementals"
-
-msgctxt "message"
-msgid "24910"
-msgstr "An attack embued with Wind Elementals"
-
-msgctxt "message"
-msgid "24911"
-msgstr "Strike with a blade of Ether."
-
-msgctxt "message"
-msgid "24912"
-msgstr "Focus pure fire & thrust it at a foe."
-
-msgctxt "message"
-msgid "24913"
-msgstr "Drop the lightning of god on the target."
-
-msgctxt "message"
-msgid "24914"
-msgstr "Throws the trident to attack foes."
-
-msgctxt "message"
-msgid "24915"
-msgstr "An aura that grants extra strength."
-
-msgctxt "message"
-msgid "24916"
-msgstr "An aura that grants extra speed."
-
-msgctxt "message"
-msgid "24917"
-msgstr "An aura that grants regeneration."
-
-msgctxt "message"
-msgid "24918"
-msgstr "An aura that removes all ailments."
-
-msgctxt "message"
-msgid "24919"
-msgstr "An aura that nullifies damage recieved."
-
-msgctxt "message"
-msgid "24920"
-msgstr "An aura that instantly ends the round."
-
-msgctxt "message"
-msgid "24921"
-msgstr "Vanish from site for 1 turn."
-
-msgctxt "message"
-msgid "24922"
 msgstr "Blast a foe with a shot of Ether."
 
 msgctxt "message"
+msgid "24908"
+msgstr "An attack embued with Earth Elementals"
+
+msgctxt "message"
+msgid "24909"
+msgstr "An attack embued with Water Elementals"
+
+msgctxt "message"
+msgid "24910"
+msgstr "An attack embued with Fire Elementals"
+
+msgctxt "message"
+msgid "24911"
+msgstr "An attack embued with Wind Elementals"
+
+msgctxt "message"
+msgid "24912"
+msgstr "Strike with a blade of Ether."
+
+msgctxt "message"
+msgid "24913"
+msgstr "Focus pure fire & thrust it at a foe."
+
+msgctxt "message"
+msgid "24914"
+msgstr "Drop the lightning of god on the target."
+
+msgctxt "message"
+msgid "24915"
+msgstr "Throws the trident to attack foes."
+
+msgctxt "message"
+msgid "24916"
+msgstr "An aura that grants extra strength."
+
+msgctxt "message"
+msgid "24917"
+msgstr "An aura that grants extra speed."
+
+msgctxt "message"
+msgid "24918"
+msgstr "An aura that grants regeneration."
+
+msgctxt "message"
+msgid "24919"
+msgstr "An aura that removes all ailments."
+
+msgctxt "message"
+msgid "24920"
+msgstr "An aura that nullifies damage recieved."
+
+msgctxt "message"
+msgid "24921"
+msgstr "An aura that instantly ends the round."
+
+msgctxt "message"
+msgid "24922"
+msgstr "Vanish from site for 1 turn."
+
+msgctxt "message"
 msgid "24923"
-msgstr "Release a full charge blast of energy."
+msgstr "Blast a foe with a shot of Ether."
 
 msgctxt "message"
 msgid "24924"
-msgstr "Slash with a blade of energy."
+msgstr "Release a full charge blast of energy."
 
 msgctxt "message"
 msgid "24925"
-msgstr "Unleash a controlled fury."
+msgstr "Slash with a blade of energy."
 
 msgctxt "message"
 msgid "24926"
-msgstr "Call forth a massive tidal wave."
+msgstr "Unleash a controlled fury."
 
 msgctxt "message"
 msgid "24927"
-msgstr "Summon an archer to shoot down a foe"
+msgstr "Call forth a massive tidal wave."
 
 msgctxt "message"
 msgid "24928"
-msgstr "Strike with a flow of earthly might"
+msgstr "Summon an archer to shoot down a foe"
 
 msgctxt "message"
 msgid "24929"
-msgstr "Strike with a flow of watery might"
+msgstr "Strike with a flow of earthly might"
 
 msgctxt "message"
 msgid "24930"
-msgstr "Strike with a flow of fiery might"
+msgstr "Strike with a flow of watery might"
 
 msgctxt "message"
 msgid "24931"
-msgstr "Strike with a flow of windy might"
+msgstr "Strike with a flow of fiery might"
 
 msgctxt "message"
 msgid "24932"
-msgstr "A blast of earth elementals"
+msgstr "Strike with a flow of windy might"
 
 msgctxt "message"
 msgid "24933"
-msgstr "A blast of water elementals"
+msgstr "A blast of earth elementals"
 
 msgctxt "message"
 msgid "24934"
-msgstr "A blast of fire elementals"
+msgstr "A blast of water elementals"
 
 msgctxt "message"
 msgid "24935"
-msgstr "A blast of wind elementals"
+msgstr "A blast of fire elementals"
 
 msgctxt "message"
 msgid "24936"
-msgstr "White Magick creates a protective aura"
+msgstr "A blast of wind elementals"
 
 msgctxt "message"
 msgid "24937"
-msgstr "Restore 2000 HP with faith's power."
+msgstr "White Magick creates a protective aura"
 
 msgctxt "message"
 msgid "24938"
-msgstr "Brawler"
+msgstr "Restore 2000 HP with faith's power."
 
 msgctxt "message"
 msgid "24939"
-msgstr "Gladiator"
+msgstr "Brawler"
 
 msgctxt "message"
 msgid "24940"
-msgstr "Baron"
+msgstr "Gladiator"
 
 msgctxt "message"
 msgid "24941"
-msgstr "Lord"
+msgstr "Baron"
 
 msgctxt "message"
 msgid "24942"
-msgstr "Slayer"
+msgstr "Lord"
 
 msgctxt "message"
 msgid "24943"
-msgstr "Wind Seer"
+msgstr "Slayer"
 
 msgctxt "message"
 msgid "24944"
-msgstr "Astrologist"
+msgstr "Wind Seer"
 
 msgctxt "message"
 msgid "24945"
-msgstr "Soothsayer"
+msgstr "Astrologist"
 
 msgctxt "message"
 msgid "24946"
-msgstr "Prophetess"
+msgstr "Soothsayer"
 
 msgctxt "message"
 msgid "24947"
-msgstr "Spellbinder"
+msgstr "Prophetess"
 
 msgctxt "message"
 msgid "24948"
-msgstr "Swordsman"
+msgstr "Spellbinder"
 
 msgctxt "message"
 msgid "24949"
-msgstr "Defender"
-
-msgctxt "message"
-msgid "24950"
-msgstr "Cavalier"
-
-msgctxt "message"
-msgid "24951"
-msgstr "Guardian"
-
-msgctxt "message"
-msgid "24952"
-msgstr "Protector"
-
-msgctxt "message"
-msgid "24953"
 msgstr "Swordsman"
 
 msgctxt "message"
-msgid "24954"
+msgid "24950"
 msgstr "Defender"
 
 msgctxt "message"
-msgid "24955"
+msgid "24951"
 msgstr "Cavalier"
 
 msgctxt "message"
+msgid "24952"
+msgstr "Guardian"
+
+msgctxt "message"
+msgid "24953"
+msgstr "Protector"
+
+msgctxt "message"
+msgid "24954"
+msgstr "Swordsman"
+
+msgctxt "message"
+msgid "24955"
+msgstr "Defender"
+
+msgctxt "message"
 msgid "24956"
-msgstr "Luminier"
+msgstr "Cavalier"
 
 msgctxt "message"
 msgid "24957"
-msgstr "Radiant"
+msgstr "Luminier"
 
 msgctxt "message"
 msgid "24958"
-msgstr "Dragoon"
+msgstr "Radiant"
 
 msgctxt "message"
 msgid "24959"
-msgstr "Templar"
+msgstr "Dragoon"
 
 msgctxt "message"
 msgid "24960"
-msgstr "Paladin"
+msgstr "Templar"
 
 msgctxt "message"
 msgid "24961"
-msgstr "Apprentice"
+msgstr "Paladin"
 
 msgctxt "message"
 msgid "24962"
-msgstr "Illusionist"
+msgstr "Apprentice"
 
 msgctxt "message"
 msgid "24963"
-msgstr "Enchanter"
-
-msgctxt "message"
-msgid "24964"
-msgstr "Conjurer"
-
-msgctxt "message"
-msgid "24965"
-msgstr "War Adept"
-
-msgctxt "message"
-msgid "24966"
-msgstr "Page"
-
-msgctxt "message"
-msgid "24967"
 msgstr "Illusionist"
 
 msgctxt "message"
-msgid "24968"
+msgid "24964"
 msgstr "Enchanter"
 
 msgctxt "message"
-msgid "24969"
+msgid "24965"
 msgstr "Conjurer"
 
 msgctxt "message"
-msgid "24970"
+msgid "24966"
 msgstr "War Adept"
 
 msgctxt "message"
-msgid "24971"
-msgstr "Ninja"
+msgid "24967"
+msgstr "Page"
 
 msgctxt "message"
-msgid "24972"
-msgstr "Disciple"
+msgid "24968"
+msgstr "Illusionist"
 
 msgctxt "message"
-msgid "24973"
-msgstr "Master"
+msgid "24969"
+msgstr "Enchanter"
 
 msgctxt "message"
-msgid "24974"
-msgstr "Seer"
-
-msgctxt "message"
-msgid "24975"
-msgstr "Diviner"
-
-msgctxt "message"
-msgid "24976"
-msgstr "Shaman"
-
-msgctxt "message"
-msgid "24977"
-msgstr "Druid"
-
-msgctxt "message"
-msgid "24978"
-msgstr "Oracle"
-
-msgctxt "message"
-msgid "24979"
-msgstr "Seer"
-
-msgctxt "message"
-msgid "24980"
-msgstr "Diviner"
-
-msgctxt "message"
-msgid "24981"
-msgstr "Shaman"
-
-msgctxt "message"
-msgid "24982"
-msgstr "Druid"
-
-msgctxt "message"
-msgid "24983"
-msgstr "Oracle"
-
-msgctxt "message"
-msgid "24984"
-msgstr "Medium"
-
-msgctxt "message"
-msgid "24985"
+msgid "24970"
 msgstr "Conjurer"
 
 msgctxt "message"
+msgid "24971"
+msgstr "War Adept"
+
+msgctxt "message"
+msgid "24972"
+msgstr "Ninja"
+
+msgctxt "message"
+msgid "24973"
+msgstr "Disciple"
+
+msgctxt "message"
+msgid "24974"
+msgstr "Master"
+
+msgctxt "message"
+msgid "24975"
+msgstr "Seer"
+
+msgctxt "message"
+msgid "24976"
+msgstr "Diviner"
+
+msgctxt "message"
+msgid "24977"
+msgstr "Shaman"
+
+msgctxt "message"
+msgid "24978"
+msgstr "Druid"
+
+msgctxt "message"
+msgid "24979"
+msgstr "Oracle"
+
+msgctxt "message"
+msgid "24980"
+msgstr "Seer"
+
+msgctxt "message"
+msgid "24981"
+msgstr "Diviner"
+
+msgctxt "message"
+msgid "24982"
+msgstr "Shaman"
+
+msgctxt "message"
+msgid "24983"
+msgstr "Druid"
+
+msgctxt "message"
+msgid "24984"
+msgstr "Oracle"
+
+msgctxt "message"
+msgid "24985"
+msgstr "Medium"
+
+msgctxt "message"
 msgid "24986"
-msgstr "Dark Mage"
+msgstr "Conjurer"
 
 msgctxt "message"
 msgid "24987"
-msgstr "Pilgrim"
+msgstr "Dark Mage"
 
 msgctxt "message"
 msgid "24988"
-msgstr "Wanderer"
-
-msgctxt "message"
-msgid "24989"
-msgstr "Ascetic"
-
-msgctxt "message"
-msgid "24990"
-msgstr "Water Monk"
-
-msgctxt "message"
-msgid "24991"
-msgstr "Guru"
-
-msgctxt "message"
-msgid "24992"
 msgstr "Pilgrim"
 
 msgctxt "message"
-msgid "24993"
+msgid "24989"
 msgstr "Wanderer"
 
 msgctxt "message"
-msgid "24994"
+msgid "24990"
 msgstr "Ascetic"
 
 msgctxt "message"
-msgid "24995"
-msgstr "Fire Monk"
+msgid "24991"
+msgstr "Water Monk"
 
 msgctxt "message"
-msgid "24996"
+msgid "24992"
 msgstr "Guru"
 
 msgctxt "message"
+msgid "24993"
+msgstr "Pilgrim"
+
+msgctxt "message"
+msgid "24994"
+msgstr "Wanderer"
+
+msgctxt "message"
+msgid "24995"
+msgstr "Ascetic"
+
+msgctxt "message"
+msgid "24996"
+msgstr "Fire Monk"
+
+msgctxt "message"
 msgid "24997"
-msgstr "Brute"
+msgstr "Guru"
 
 msgctxt "message"
 msgid "24998"
-msgstr "Ruffian"
+msgstr "Brute"
 
 msgctxt "message"
 msgid "24999"
-msgstr "Savage"
+msgstr "Ruffian"
 
 msgctxt "message"
 msgid "25000"
-msgstr "Barbarian"
+msgstr "Savage"
 
 msgctxt "message"
 msgid "25001"
-msgstr "Berserker"
+msgstr "Barbarian"
 
 msgctxt "message"
 msgid "25002"
-msgstr "Chaos Lord"
+msgstr "Berserker"
 
 msgctxt "message"
 msgid "25003"
-msgstr "Ranger"
+msgstr "Chaos Lord"
 
 msgctxt "message"
 msgid "25004"
-msgstr "Bard"
+msgstr "Ranger"
 
 msgctxt "message"
 msgid "25005"
-msgstr "Warlock"
+msgstr "Bard"
 
 msgctxt "message"
 msgid "25006"
-msgstr "Samurai"
+msgstr "Warlock"
 
 msgctxt "message"
 msgid "25007"
-msgstr "Ronin"
+msgstr "Samurai"
 
 msgctxt "message"
 msgid "25008"
-msgstr "Hermit"
+msgstr "Ronin"
 
 msgctxt "message"
 msgid "25009"
-msgstr "Elder"
+msgstr "Hermit"
 
 msgctxt "message"
 msgid "25010"
-msgstr "Scholar"
+msgstr "Elder"
 
 msgctxt "message"
 msgid "25011"
-msgstr "Savant"
+msgstr "Scholar"
 
 msgctxt "message"
 msgid "25012"
-msgstr "Sage"
+msgstr "Savant"
 
 msgctxt "message"
 msgid "25013"
-msgstr "Wizard"
+msgstr "Sage"
 
 msgctxt "message"
 msgid "25014"
-msgstr "White Mage"
+msgstr "Wizard"
 
 msgctxt "message"
 msgid "25015"
-msgstr "Pure Mage"
+msgstr "White Mage"
 
 msgctxt "message"
 msgid "25016"
-msgstr "Priest"
+msgstr "Pure Mage"
 
 msgctxt "message"
 msgid "25017"
-msgstr "Universalist"
+msgstr "Priest"
 
 msgctxt "message"
 msgid "25018"
-msgstr "Priest 2"
+msgstr "Universalist"
 
 msgctxt "message"
 msgid "25019"
-msgstr "Replicator"
+msgstr "Priest 2"
 
 msgctxt "message"
 msgid "25020"
-msgstr "Orabureika"
+msgstr "Replicator"
 
 msgctxt "message"
 msgid "25021"
-msgstr "Summoner"
+msgstr "Orabureika"
 
 msgctxt "message"
 msgid "25022"
-msgstr "{argument_actor_name:1} casts {argument_ability_name}!"
+msgstr "Summoner"
 
 msgctxt "message"
 msgid "25023"
+msgstr "{argument_actor_name:1} casts {argument_ability_name}!"
+
+msgctxt "message"
+msgid "25024"
 msgstr "{protagonist_name}'s PP is maxed out! {page_break}"

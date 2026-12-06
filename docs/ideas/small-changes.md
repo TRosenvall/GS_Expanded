@@ -766,3 +766,24 @@ Claude's, not decided:
   code, so town to map stays a loading screen. The enlarged Vale (91 by 138) would be twelve such
   maps, three by four, cut on the 42-cell lines, which settles where its seams go. To be proven
   first on the smallest case: Vale, Kraden's cottage and the cave entrance.
+
+Proposed by Claude, 5 December, and agreed: the order is (1) the Free Roam start with the first
+game's places only, (2) the boat and the missing mountain from a picture the user approves, (3) a
+seamless trial on Vale, Kraden's cottage and the cave entrance, (4) the enlarged Vale cut on the
+42-cell lines, (5) The Lost Age's places in the same file. "Finished" is each place in its
+settled state after its own story, the lighthouses' last battles marked as fought, from a list
+drafted place by place with the doubtful ones put to the user. Free Roam is fixed once a file
+starts, which fixes the Book 2 Map pack for that file too.
+
+The user, 6 December, as written: "Yes, you are correct on everything. Eventually, I think free
+roam will become the base for expanding or adding additional stories. Like if a town is now 3x4
+map areas, a small map edit could make it so only 7 of the twelve are accessible without really
+changing much, so the power is there to condense or restrict total playable area as needed
+without tossing the whole world or duplicating scenes, just small edits with flags. But you have
+the right idea in everything."
+
+Started (playtest 142): the Free Roam pack's first step, the start. Chosen by Claude where the
+user had not said, and put to the user: level 30 for all eight; no Djinn, equipment or coins
+beyond what each starts with; Sol Sanctum left shut; Lalivero left as before the lighthouse so
+its gates stay open; the settled state of each flag as listed in
+tools/gs-packs/free_roam_flags.tsv. See docs/packs.md, "The Free Roam pack".
