@@ -888,6 +888,13 @@ SECTIONS
         /* The Broken Seal's formations are not const in its source; nothing
            writes them, and they stay in the ROM. */
         "*/games/tla/src/book1/tables.o"(.data)
+        /* The pictures of Book 1's lighthouse transitions, which The Broken
+           Seal keeps in its World Map's overlay. That overlay has to end
+           before the world's metatiles (0x02010000), and with the Free Roam
+           pack's ship in it the pictures no longer fit: the scene reads them
+           from here. */
+        . = ALIGN(4);
+        "*/games/book1/tbs/src/graphics/world_map/lighthouse_transition.list.o"(.rodata)
         . = ALIGN(4);
         "*/games/book1/src/overlays.o"(.rodata)
         /* Book 1's music: The Broken Seal's voices and samples, its songs, and

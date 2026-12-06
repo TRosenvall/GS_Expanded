@@ -57,6 +57,14 @@ extern const Uint16         Book1EncounterDjinnBattles[][2];
 // drawn with the snowfield's graphics set now (field_world_map.c).
 void   fdBook1WorldAddSnowViewMetatiles(void);
 Sint32 fdWorldMapShowsSnowfield(void);
+// The Free Roam pack's ship (games/book1/src/scene/shared/free_roam_ship.c): where it lies moored
+// as the file starts, in Book 1's world pixels, and the way it heads. It is at the east end of the
+// beach south-west of the coast road west of Vale, by the river's mouth, its bow to the sand: the
+// one stretch of that coast where the map lets a party step ashore from the open sea, so the
+// party boards it from the sand and lands on the sand again without moving it.
+#define FREE_ROAM_SHIP_X         5104
+#define FREE_ROAM_SHIP_Z         1377
+#define FREE_ROAM_SHIP_FACING    FACING_SOUTH
 // A Book 1 file on The Broken Seal's own world.
 #define BOOK1_OWN_WORLD          (BOOK_IS_1 && !BOOK1_PACK_WORLD_SHOWN)
 

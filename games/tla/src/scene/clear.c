@@ -518,6 +518,7 @@ static void scPackSkipPrologue(void)
 #if GS_EXPANDED
 // The Free Roam pack (docs/ideas/small-changes.md, "Free roam"): a new Book 1 file that starts in
 // Vale's plaza with the story over.
+#include "book1/world.h" // where the pack's ship lies moored
 // The level all eight start at: about where The Broken Seal's four end their journey.
 #define FREE_ROAM_LEVEL 30
 // Where in the plaza the party stands: on the grass south of the Psynergy Stone's pond.
@@ -580,6 +581,13 @@ static void scPackFreeRoamStart(void)
     MainRoutineStateWork.z     = toFIXED(FREE_ROAM_Z);
     MainRoutineStateWork.layer = 0;
     fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
+    // The ship: it sails and flies from the start, and lies moored west of Vale
+    // (games/book1/src/scene/shared/free_roam_ship.c). Book 1 uses neither flag's number.
+    syGameFlagSet(FLAG_SHIP_CAN_SAIL);
+    syGameFlagSet(FLAG_SHIP_FLIES);
+    MainRoutineStateWork.shipX      = toFIXED(FREE_ROAM_SHIP_X);
+    MainRoutineStateWork.shipZ      = toFIXED(FREE_ROAM_SHIP_Z);
+    MainRoutineStateWork.shipFacing = FREE_ROAM_SHIP_FACING;
     MainRoutineStateWork.hazardLimit  = 16; // HAZARD_LIMIT_DEFAULT
     MainRoutineStateWork.hazardMode   = HAZARD_COUNT_ON_METATILES;
     MainRoutineStateWork.hazardDamage = 1;

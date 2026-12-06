@@ -6,6 +6,15 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 145 (2026-12-06)
+
+- **Free Roam: the ship.** The Lost Age's ship is moored at the beach by the river's mouth west
+  of Vale, with its wings from the start. A beside it boards; A at a shore lands; B takes off and
+  comes down, and Hover works from the Psynergy menu. It flies over grass, road and water, not
+  forest or mountain, so the new road is its way to Vale, where it can set down beside the town.
+  Places are entered on foot: aboard, the ship does not go into towns. A Free Roam file from
+  before this build gets the ship too. The ship's cabins are not in.
+
 ## Playtest 144 (2026-12-06)
 
 - **Free Roam: the road west of Vale is a clear corridor.** The flying ship cannot cross forest,

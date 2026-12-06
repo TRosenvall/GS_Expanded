@@ -195,8 +195,9 @@ enum
 // STEP_CUE_AREA (scWorldMapUpdateAreaContacts).
 typedef enum WORLD_MAP_ACTOR_ID
 {
-    // The Venus Djinni: Flint, circling his spot until the party meets him, and later Vine.
-    ACTOR_VENUS_DJINNI = ACTOR_FIRST_PLACED,
+    // The Venus Djinni's row: Flint, circling his spot until the party meets him, and later Vine.
+    // The actor is ACTOR_VENUS_DJINNI, below the list.
+    ACTOR_VENUS_DJINNI_ROW = ACTOR_FIRST_PLACED,
     // The Mars Djinni Corona.
     ACTOR_CORONA,
     // The Mercury Djinni Hail.
@@ -242,7 +243,9 @@ typedef enum WORLD_MAP_ACTOR_ID
     ACTOR_TO_MOGALL_FOREST_SIGN,
     ACTOR_TO_KALAY_TUNNEL_ENTRANCE,
     // After three signposts (SPRITE_SIGNPOST). Unused: they stand at the map's origin, out of the
-    // player's reach, and no code moves them.
+    // player's reach, and no code moves them. The Free Roam pack gives the last one's row to the
+    // Venus Djinni (shared/free_roam_ship.c).
+    ACTOR_SPARE_SIGNPOST   = ACTOR_TO_KALAY_TUNNEL_ENTRANCE + 3,
     ACTOR_TO_KOLIMA_BRIDGE = ACTOR_TO_KALAY_TUNNEL_ENTRANCE + 4,
     ACTOR_TO_GONDOWAN_PASSAGE,
     // The Tolbi-bound Ship at anchor off Crossbone Isle, after the wreck of Babi's ship
@@ -253,6 +256,11 @@ typedef enum WORLD_MAP_ACTOR_ID
     // Placed by the coast once he has handed over the Black Orb.
     ACTOR_IODEM
 } WORLD_MAP_ACTOR_ID;
+
+// The Venus Djinni's actor: his own row's, but with the Free Roam pack on the spare signpost's,
+// the first placed actor there being the ship (shared/free_roam_ship.c).
+static Sint32 VenusDjinniActor = ACTOR_VENUS_DJINNI_ROW;
+#define ACTOR_VENUS_DJINNI VenusDjinniActor
 
 // The metatile behavior raised by touching an area's actor.
 #define STEP_CUE_AREA(actorId) (STEP_CUE_AREA_BASE + (actorId))
@@ -616,6 +624,8 @@ static Sint32 scWorldMapHideStormOnOddTicks(ACTOR *actor)
     return 1;
 }
 
+#include "shared/free_roam_ship.c"
+
 // Chooses the actors for the entrance.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -649,6 +659,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     }
 
     gmFlagSet(FLAG_WORLD_MAP_ORDINARY_ACTORS);
+    // The Free Roam pack: the ship is the first of them.
+    if (FREE_ROAM_SHIP)
+        scFreeRoamShipTakeFirstRow();
     return WorldMapActorPlacements;
 }
 
@@ -763,7 +776,11 @@ static void scWorldMapEnterLalivero(void)
 
 const CUE *scGetCues(void)
 {
-    return WorldMapCues;
+    // The Free Roam pack: the ship's cues aboard, and the boarding with Book 1's on foot. Any other
+    // file starts past the boarding's row.
+    if (FREE_ROAM_SHIP)
+        return scFreeRoamShipGetCues();
+    return WorldMapCues + 1;
 }
 
 // Run each tick on the map, where scInit adds it: it shows only the area pictures near the view
@@ -902,6 +919,7 @@ static Sint32 scB1WorldMapInit(void)
         fdCameraSetSpeed(8);
         gmFlagClear(FLAG_SHOW_AREA_NAME);
         sySetTickEvent(scWorldMapUpdateAreaContacts, EVENT_PASS_TICK);
+        scFreeRoamShipInit();
         // The bridge south of Vault, which the quake broke as Hammet's caravan left, lies broken
         // until the Manticore of the Lamakan Desert is beaten.
         if (gmFlagGet(FLAG_LAMAKAN_MANTICORE_BEATEN) == 0)
@@ -4250,11 +4268,14 @@ ACTOR_PLACE WorldMapActorPlacementsBeforeShebasFall[] = {
 };
 
 CUE WorldMapCues[] = {
+    // The Free Roam pack's row: A beside the ship boards it. Other files start at the next row
+    // (scGetCues).
+    { CUE_RAISED, WORLD_MAP_RAISED_BOARD_SHIP, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapBoardShip) },
     { CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_FLINT, FLAG_DJINNI(DJINNI_FLINT),
       SCRIPT_REF(scWorldMapMeetFlint) },
     { CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_STORM, FLAG_WORLD_MAP_STORM_GONE,
       SCRIPT_REF(scWorldMapWalkIntoStorm) },
-    { CUE_TALK, ACTOR_VENUS_DJINNI, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapMeetVine) },
+    { CUE_TALK, ACTOR_VENUS_DJINNI_ROW, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapMeetVine) },
     { CUE_TALK, ACTOR_CORONA, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapMeetCorona) },
     { CUE_TALK, ACTOR_HAIL, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapMeetHail) },
     { CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_VINE, FLAG_DJINNI(DJINNI_VINE),

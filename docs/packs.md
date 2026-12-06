@@ -317,6 +317,15 @@ The road is also the flying ship's way in from the sea (the user, 6 December: "T
 over trees, so a path is needed"): the ship flies over grass, sand and water but not forest or
 mountain, so no forest stands within a small tile of the road. Keep that when changing the cells.
 
+**The ship.** A Free Roam file has The Lost Age's ship with its wings (`FLAG_SHIP_CAN_SAIL`,
+`FLAG_SHIP_FLIES`, numbers Book 1 does not use), moored at `FREE_ROAM_SHIP_X/Z`
+([world.h](../games/tla/include/book1/world.h)). Book 1's World Map scene has the glue for it in
+`games/book1/src/scene/shared/free_roam_ship.c` (boarding, landing, taking off, the gauge); the
+movement is the engine's. The engine takes the scene's first actor for the ship, so with the pack
+on the ship has that row and the map's Venus Djinni a spare one. Aboard, the scene's cue table is
+the ship's own. That scene's overlay is nearly full (the link fails past 0x02010000): anything
+more for it has to go elsewhere.
+
 **The flag list.** `free_roam_flags.tsv` has every named story flag of Book 1 (0x800 to 0x9ff)
 with whether the start sets it, its kind and the reason, read out of the scenes' code;
 `tools/gs-packs/free_roam_flags.py` writes the set ones to `free_roam_flags.inc`. To change the
