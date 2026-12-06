@@ -857,3 +857,12 @@ taken away by its scene when found, and The Lost Age's six met as battles on the
 the same flags. All seventy-two flags are set at the start. Not played place by place. Still to
 look at with The Lost Age's finished-story list: scenes that hand a Djinni over in the story
 (Piers' two at Kibombo, the reunion) would still play, giving nothing.
+
+The user, 6 December, as written: "Frankly, I think every treasure chest should be removed
+completely. Every gate open, even the Kaylay tunnel that's typically guarded."
+
+Taken up (Claude's reading, not decided): for Free Roam only. "Chest" is read as chests and
+Mimics; Psynergy Stones and the summons' tablets stay, and the finds in jars, barrels and the
+ground stay until the user says. "Every gate open" is read as every guard, gate, locked door and
+blocked way in both books that the story opens or that a chest's key opened, since the chests are
+gone; it is the same work as the finished-story list for The Lost Age's places.
