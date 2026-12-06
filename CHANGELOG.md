@@ -6,6 +6,14 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 146 (2026-12-06)
+
+- **Free Roam: Book 1's flags have their own place in the file.** Nothing to see: a first step
+  towards a Free Roam file that plays both books' places. Book 1's story, treasure, visited-place
+  and shop flags are kept at numbers The Lost Age never uses, so the two books' flags no longer
+  share numbers in such a file. A Free Roam file from playtests 142 to 145 is moved over as it is
+  loaded.
+
 ## Playtest 145 (2026-12-06)
 
 - **Free Roam: the ship.** The Lost Age's ship is moored at the beach by the river's mouth west

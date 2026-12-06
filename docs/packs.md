@@ -326,6 +326,22 @@ on the ship has that row and the map's Venus Djinni a spare one. Aboard, the sce
 the ship's own. That scene's overlay is nearly full (the link fails past 0x02010000): anything
 more for it has to go elsewhere.
 
+**Flags by book.** A Free Roam file is to play both books' places, and the two games use the same
+flag numbers for different things: from 0x800 up, at 0x180 to 0x1ff and in the shops' rows. In
+such a file, while it is in Book 1, `syGameFlagOfBook` ([system_flags.c](../games/tla/src/system/system_flags.c))
+keeps each of Book 1's flags of those kinds so many numbers along, where The Lost Age has none:
+
+| Book 1's flags | Kept at |
+|---|---|
+| story, 0x800 to 0x9ff | 0xc00 to 0xdff |
+| treasure, 0xec0 to 0xfff | 0xac0 to 0xbff |
+| places visited, 0x180 to 0x1ff | 0xe80 to 0xeff |
+| shops' rows, 0x400 to 0x439 | 0xe07 to 0xe40 |
+
+Everything that reads or sets a flag goes through those functions, so Book 1's scenes and the
+flag lists are unchanged. Code that reaches into `GameFlagBytes` itself must mind this. 0xaa6
+(`FLAG_FREE_ROAM_FLAGS_BY_BOOK`) marks a file kept so; 0xaa7 to 0xabf are still free.
+
 **The flag list.** `free_roam_flags.tsv` has every named story flag of Book 1 (0x800 to 0x9ff)
 with whether the start sets it, its kind and the reason, read out of the scenes' code;
 `tools/gs-packs/free_roam_flags.py` writes the set ones to `free_roam_flags.inc`. To change the

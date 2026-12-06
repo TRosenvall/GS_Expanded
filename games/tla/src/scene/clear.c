@@ -66,6 +66,35 @@ static void gmReloadedBook2Begin(void)
 
 #if GS_EXPANDED
 #include "b1_flags.h"
+// A Free Roam file keeps Book 1's flags by book (syGameFlagOfBook, system_flags.c), and has this
+// flag set to say so: one of the numbers neither book uses.
+#define FLAG_FREE_ROAM_FLAGS_BY_BOOK 0xaa6
+// A Free Roam file of playtests 142 to 145 has Book 1's flags at Book 1's own numbers. As it is
+// loaded they are moved to where the file keeps them now, once.
+static void scFreeRoamMoveFlags(void)
+{
+    static const Uint16 ranges[4][3] = {
+        { 0x800, 0x9ff, 0xc00 }, { 0xec0, 0xfff, 0xac0 }, { 0x180, 0x1ff, 0xe80 }, { 0x400, 0x439, 0xe07 }
+    };
+    Uint32 range, from, to;
+
+    if (!(MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+        || MainRoutineStateWork.book != BOOK_1 || syGameFlagGet(FLAG_FREE_ROAM_FLAGS_BY_BOOK))
+        return;
+    for (range = 0; range < 4; range++)
+    {
+        for (from = ranges[range][0], to = ranges[range][2]; from <= ranges[range][1]; from++, to++)
+        {
+            if (GameFlagBytes[from >> 3] & (1 << (from & 7)))
+            {
+                GameFlagBytes[from >> 3] &= ~(1 << (from & 7));
+                GameFlagBytes[to >> 3]   |= 1 << (to & 7);
+            }
+        }
+    }
+    syGameFlagSet(FLAG_FREE_ROAM_FLAGS_BY_BOOK);
+}
+
 // The Playtest pack turned off on a started file: its relics are taken from all eight characters,
 // the Hermes' Water it gave Isaac in Book 1 is taken back, and everyone's stats are worked out
 // again without it. Of the water only ever one is taken, and only if the party holds a bottle more
@@ -557,6 +586,7 @@ static void scPackFreeRoamStart(void)
     }
     for (i = 0; i < ARRAY_COUNT(FreeRoamFlags); i++)
         syGameFlagSet(FreeRoamFlags[i]);
+    syGameFlagSet(FLAG_FREE_ROAM_FLAGS_BY_BOOK);
     // What the story teaches on the way and the flags above pass over: Hama's lesson, Reveal.
     gmUnitLearnPsynergy(IVAN, ABILITY_REVEAL);
     for (item = 0; item < (Sint32)ARRAY_COUNT(FreeRoamPsynergyItems); item++)
@@ -1224,6 +1254,9 @@ top:
         result = mnSaveChooseAndLoadFile(FILE_LIST_CONTINUE);
         if (result == -1)
             goto top;
+#if GS_EXPANDED
+        scFreeRoamMoveFlags();
+#endif
         fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
         {
             MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;

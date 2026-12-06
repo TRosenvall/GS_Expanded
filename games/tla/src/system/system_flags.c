@@ -30,6 +30,45 @@ UNIT *gmUnitGet(Uint32 unitId)
 // dropped (GAME_FLAG_BYTE), so a number past 4095 wraps onto a flag below it rather than reaching
 // other memory.
 
+#if GS_EXPANDED
+// A Free Roam file holds both books' flags in the one array. The two games use the same numbers
+// for different things from 0x800 up, for the places visited and for the shops' rows, and The Lost
+// Age uses none of 0xaa6 to 0xdff, 0xe07 to 0xe40 or 0xe79 to 0xeff (surveyed 6 December 2026,
+// docs/ideas/free-roam-book2-base.md). While such a file is in Book 1, each of Book 1's flags of
+// those kinds is kept so many numbers along, in that room: its story at 0xc00, its treasure at
+// 0xac0, its places visited at 0xe80 and its shops' rows at 0xe07. The rest (the party, the Djinn,
+// the system's, the temporaries, the enemies met) are the same flags in both books.
+// The functions below are The Lost Age's, kept as they are under other names; the ones the game
+// calls follow them and give each its flag's number for the book.
+static Sint32 syGameFlagOfBook(Sint32 flag)
+{
+    if ((MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM) && MainRoutineStateWork.book == BOOK_1)
+    {
+        Uint32 number = (Uint32)flag & 0xfff;
+
+        if (number >= 0x800 && number <= 0x9ff)
+            return number + 0x400;
+        if (number >= 0xec0)
+            return number - 0x400;
+        if (number >= 0x180 && number <= 0x1ff)
+            return number + 0xd00;
+        if (number >= 0x400 && number <= 0x439)
+            return number + 0xa07;
+    }
+    return flag;
+}
+#    define syGameFlagGet syGameFlagGetAsNumbered
+#    define syGameFlagSet syGameFlagSetAsNumbered
+#    define syGameFlagClear syGameFlagClearAsNumbered
+#    define syGameFlagToggle syGameFlagToggleAsNumbered
+#    define syGameFlagGetByte syGameFlagGetByteAsNumbered
+#    define syGameFlagSetByte syGameFlagSetByteAsNumbered
+#    define syGameFlagIncrementByte syGameFlagIncrementByteAsNumbered
+#    define syGameFlagDecrementByte syGameFlagDecrementByteAsNumbered
+#    define syGameFlagGetNibble syGameFlagGetNibbleAsNumbered
+#    define syGameFlagSetNibble syGameFlagSetNibbleAsNumbered
+#endif
+
 // Returns 1 when `flags` is set and 0 when it is clear.
 Sint32 syGameFlagGet(Sint32 flag)
 {
@@ -140,3 +179,56 @@ void syGameFlagSetNibble(Sint32 flag, Sint32 value)
 
 #undef GAME_FLAG_BYTE_MAX
 #undef GAME_FLAG_NIBBLE_MASK
+
+#if GS_EXPANDED
+#    undef syGameFlagGet
+#    undef syGameFlagSet
+#    undef syGameFlagClear
+#    undef syGameFlagToggle
+#    undef syGameFlagGetByte
+#    undef syGameFlagSetByte
+#    undef syGameFlagIncrementByte
+#    undef syGameFlagDecrementByte
+#    undef syGameFlagGetNibble
+#    undef syGameFlagSetNibble
+Sint32 syGameFlagGet(Sint32 flag)
+{
+    return syGameFlagGetAsNumbered(syGameFlagOfBook(flag));
+}
+Sint32 syGameFlagSet(Sint32 flag)
+{
+    return syGameFlagSetAsNumbered(syGameFlagOfBook(flag));
+}
+void syGameFlagClear(Sint32 flag)
+{
+    syGameFlagClearAsNumbered(syGameFlagOfBook(flag));
+}
+Uint32 syGameFlagToggle(Sint32 flag)
+{
+    return syGameFlagToggleAsNumbered(syGameFlagOfBook(flag));
+}
+Sint32 syGameFlagGetByte(Sint32 flag)
+{
+    return syGameFlagGetByteAsNumbered(syGameFlagOfBook(flag));
+}
+Uint32 syGameFlagSetByte(Uint32 flag, Uint8 value)
+{
+    return syGameFlagSetByteAsNumbered(syGameFlagOfBook(flag), value);
+}
+Uint8 syGameFlagIncrementByte(Sint32 flag)
+{
+    return syGameFlagIncrementByteAsNumbered(syGameFlagOfBook(flag));
+}
+Uint8 syGameFlagDecrementByte(Sint32 flag)
+{
+    return syGameFlagDecrementByteAsNumbered(syGameFlagOfBook(flag));
+}
+Sint32 syGameFlagGetNibble(Uint32 flag)
+{
+    return syGameFlagGetNibbleAsNumbered(syGameFlagOfBook(flag));
+}
+void syGameFlagSetNibble(Sint32 flag, Sint32 value)
+{
+    syGameFlagSetNibbleAsNumbered(syGameFlagOfBook(flag), value);
+}
+#endif

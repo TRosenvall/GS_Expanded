@@ -81,3 +81,14 @@ step 5.
   suggestion: yes, the file's book decides, so the party does not change at a door).
 - Whether Book 1's enemies keep The Broken Seal's strength inside Book 1's places (Claude's
   suggestion: yes, as the combined ROM's rule for Book 1 says).
+
+## Progress
+
+- **Step 1, done another way (playtest 146).** The survey found The Lost Age uses no flag from
+  0xaa6 to 0xdff, 0xe07 to 0xe40 or 0xe79 to 0xeff, so no second array is needed, as the user
+  asked: Book 1's flags are kept in that room of the same 4,096, by the flag functions, while a
+  Free Roam file is in Book 1 (docs/packs.md, "Flags by book"). The save is untouched.
+- Still to sort in step 3: engine code that reads one of The Lost Age's own flags of those ranges
+  while a Book 1 scene runs (the ship's, the transferred data's, Trial Road's) has to name its
+  book, and Book 1's numbers named in engine code (Colosso's 0x952, Vault's bridge 0x90a, 0x901,
+  0xf26) already follow the file's book through the functions.
