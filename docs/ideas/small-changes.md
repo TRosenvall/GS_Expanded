@@ -787,3 +787,31 @@ user had not said, and put to the user: level 30 for all eight; no Djinn, equipm
 beyond what each starts with; Sol Sanctum left shut; Lalivero left as before the lighthouse so
 its gates stay open; the settled state of each flag as listed in
 tools/gs-packs/free_roam_flags.tsv. See docs/packs.md, "The Free Roam pack".
+
+The user, 6 December, as written: "Keep in mind that this free roam should effectively be all of
+book 1 rebuilt into book 2"
+
+Claude's reading (Claude's, not decided): the Free Roam world is The Lost Age's world with the
+whole of The Broken Seal inside it, so where the two games have a thing each, Free Roam takes The
+Lost Age's and Book 1's places are fitted to it, not the other way round. What that changes:
+
+- The boat is The Lost Age's own ship, sailed by The Lost Age's own World Map scene
+  (`games/tla/src/scene/world_map.c`: boarding, landing, later flight). A Book 1 file runs Book 1's
+  World Map scene, which knows only the Tolbi-bound Ship, so a copy of the ship put into that
+  scene would be work thrown away. A Free Roam file's World Map should be The Lost Age's scene,
+  with Book 1's 81 places entered from it.
+- That is the start of stage 5 (both books' scenes in one file), brought forward: a scene's book
+  has to be the scene's, not the file's (the engine asks which book in some 109 places), and the
+  file needs both books' flags side by side, since the two number theirs over the same range.
+- Packs 142's start (a Book 1 file) stays as the way in until that is built.
+
+Found while looking at the map for stage 2 (6 December; from the map's own collision data, a
+point every 4 pixels, not walked in the game):
+
+- With the bridge south of Vault whole, the west coast by Vale can already be walked to: south
+  over Vale's bridge, over Vault's, west, then north over the bridge at the river's mouth. It is
+  some sixty cells; through the mountain at F5 it would be about twelve.
+- A mountain cannot be taken off the map by emptying cells. Each is drawn across both layers,
+  the layers' cells are made of 256 small tiles a layer, and the mountains overlap, so the ground
+  under one and the hidden side of its neighbour have to be made up from the tiles the map has.
+  To be shown to the user as a picture, before and after, before it is built.
