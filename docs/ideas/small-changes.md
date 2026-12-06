@@ -824,3 +824,11 @@ Done in playtest 143: the road runs from the coast road through the gap to the r
 trees on both sides (docs/packs.md, "The Free Roam pack", The map). (Claude's, not decided: "the
 boat to go between the two areas" is read as the party walking between the boat's coast and Vale;
 the gap is land, and no water was added.)
+
+The user, 6 December, as written: "The boat can't fly over trees, so a path is needed"
+
+So "the boat to go between the two areas" meant the flying ship itself: the road through the gap
+is its way from the sea to Vale. Done in playtest 144: the forest beside the road is cleared so
+that the ship's rule for flight (grass, sand, water; not forest or mountain) is met from the coast
+to Vale's gate. (Claude's earlier reading above, the party walking, was wrong.) This also says the
+Free Roam ship is to have its wings from the start (Claude's, not decided).

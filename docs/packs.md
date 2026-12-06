@@ -313,6 +313,10 @@ loaded. What may be walked on follows from the small tiles, so nothing else has 
 layer has 256 small tiles and no more can be added: new ground is made by recombining them. Run
 the tool after `snow_view.py` if that one's count of added metatiles changes.
 
+The road is also the flying ship's way in from the sea (the user, 6 December: "The boat can't fly
+over trees, so a path is needed"): the ship flies over grass, sand and water but not forest or
+mountain, so no forest stands within a small tile of the road. Keep that when changing the cells.
+
 **The flag list.** `free_roam_flags.tsv` has every named story flag of Book 1 (0x800 to 0x9ff)
 with whether the start sets it, its kind and the reason, read out of the scenes' code;
 `tools/gs-packs/free_roam_flags.py` writes the set ones to `free_roam_flags.inc`. To change the

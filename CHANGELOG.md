@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 144 (2026-12-06)
+
+- **Free Roam: the road west of Vale is a clear corridor.** The flying ship cannot cross forest,
+  so the trees beside the new road are cleared: open grass and road run all the way from the
+  coast to the ground by Vale, wide enough for the ship by the game's own flight rules. Trees
+  remain only away from the road.
+
 ## Playtest 143 (2026-12-06)
 
 - **Free Roam: the mountain west of Vale is gone.** With the Free Roam pack on, the mountain
