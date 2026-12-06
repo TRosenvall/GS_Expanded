@@ -848,3 +848,12 @@ The user, 6 December, as written: "We want to start with all 72 djinn in the pla
 Done in playtest 148. Chosen by Claude where the user had not said: each element's Djinn go to
 its own two Adepts, nine each, and are set (not on standby), so each of the eight starts in the
 top class of their own element.
+
+The user, 6 December, as written: "There should be no djinni to find the free roam"
+
+So it is since playtest 148, by the code: every Djinni placed in either book's scenes (95 rows)
+appears only while its found flag is clear, the one placed always (Cannon, on Dehkan Plateau) is
+taken away by its scene when found, and The Lost Age's six met as battles on the map are behind
+the same flags. All seventy-two flags are set at the start. Not played place by place. Still to
+look at with The Lost Age's finished-story list: scenes that hand a Djinni over in the story
+(Piers' two at Kibombo, the reunion) would still play, giving nothing.
