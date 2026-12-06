@@ -832,3 +832,13 @@ is its way from the sea to Vale. Done in playtest 144: the forest beside the roa
 that the ship's rule for flight (grass, sand, water; not forest or mountain) is met from the coast
 to Vale's gate. (Claude's earlier reading above, the party walking, was wrong.) This also says the
 Free Roam ship is to have its wings from the start (Claude's, not decided).
+
+The user, 6 December, as written: "So wait… are you starting in book 1 and porting everything to
+it?" and, after Claude set out the two ways (a Free Roam file stays a Book 1 file and takes Book
+2's things one at a time; or it becomes a Book 2 file that Book 1's 81 places are added to, with
+both books' flags side by side): "That makes sense, let's keep going"
+
+Claude's reading (Claude's, not decided): the ship being added to the Book 1 file goes on, so
+there is a boat to try soon, and the Book 2 base is where Free Roam is headed; its groundwork (a
+second set of flags in a file, a scene knowing its own book) starts now. To be confirmed with the
+user, since "keep going" could also have meant only one of the two.
