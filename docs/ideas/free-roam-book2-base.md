@@ -49,6 +49,22 @@ nothing here is built, and the open choices at the end are the user's.
 Each step can be built and tried on its own; the first playtest that looks different is after
 step 5.
 
+## Notes while preparing (6 December, Claude's)
+
+- **Flags, the user's question:** "Why do we need additional flags? Can't we just use what's
+  already present?" The Lost Age's code names almost no flag from 0xb00 to 0xdff. If its data
+  (chests, map changes) leaves that block alone too, Book 1's flags can be read so many numbers
+  further on while a Book 1 scene runs, inside the 4,096 a file has, and step 1's second array is
+  not needed. A survey of The Lost Age's flag use, data included, decides it.
+- **Steps 2 and 4 the other way round:** let the file's `book` be the book of the scene that is
+  running (set as each scene loads, in a file of both books), and give the 25 or so tests that
+  mean the file a name of their own. That changes 25 places, not 80.
+- **Step 5 in detail:** a World Map scene has a table from a cell's place code to a scene and its
+  entrance (`SCENE_EXIT`), and a list of where each of its own entrances puts the party. The Lost
+  Age's scene takes Book 1's 81 rows, on codes it does not use itself (a code is a byte, and both
+  books count theirs from 1), and Book 1's entrances moved 4,096 pixels each way; a Book 1
+  scene's way out to Book 1's World Map is sent to The Lost Age's at the matching entrance.
+
 ## Risks
 
 - A flag written just after a scene asks to leave, or during a battle, going to the wrong book.
