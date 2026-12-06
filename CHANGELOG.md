@@ -6,6 +6,15 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 141 (2026-12-05)
+
+- Fixed: the Playtest Relic works only while equipped. Until now carrying it was enough, so Equip
+  and Remove in the Item menu changed nothing. It is handed out equipped. On a file from before
+  this build the relics are not equipped: equip one to have the stats at their limit again.
+- Fixed: turning the Playtest pack off on a saved file takes the relics back from everyone and
+  works the stats out again. In Book 1 it also takes back the Hermes' Water the pack gave, one
+  at most, and none if the party has only the bottle from Imil's chest.
+
 ## Playtest 140 (2026-12-04)
 
 - Added: every line the hacks reworded. Golden Sun: Reloaded's eight changed lines of Book 1's

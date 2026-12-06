@@ -726,3 +726,43 @@ at the places the picture has them, not cell by cell; take heights from the terr
 face is a step down); then walk the result with a program from the entrances, which finds the
 places that cannot be reached, the picture's flaws among them, before anyone plays it. People in
 the picture give only where someone stands. A first trial on the smallest part, Kraden's cottage.
+
+The user, 5 December, on what Free Roam is, as written: "The next pack is going to be free roam.
+Effectively, I want this mode to start with all 8 characters, all equipable psynergy granting
+items, and all story flags finished. It should require the book 2 map in book 1, and the end
+battles in the lighthouses should be disabled. Additionally, the boat should be sitting just
+outside Vale, the player should start standing in the plaza and a mountain should be missing that
+should allow us access to the wider world outside of Angara. All locations should be available,
+etc."
+
+And on where it is to go: "Eventually I want to include bigger towns, villages, and cities, like
+the vale image we've been working on, and I want to change locale displays such that every map is
+only ever the max map size divided by 9. That way we can always just display the map the player
+is on and the eight surrounding maps. Loading screens can still happen when going up and down
+stairs, but ideally, I want to eliminate loading screens between things like Kraden's house and
+the vale map and the vale cave entrance map. So even though each map is smaller, each map also
+becomes seamless with the surrounding maps."
+
+Claude's, not decided:
+
+- The start is close to what a Debug file already does (a preset party, kits, a chosen scene), so
+  the first Free Roam can be small: a new file with the pack begins in Vale's plaza with the eight,
+  the Psynergy items, and a list of flags set.
+- "All story flags finished" needs a list made place by place. Finished does not mean every flag:
+  some places end worse than they began (Vale itself, at the end of The Lost Age), and a flag set
+  can take people or doors away. Proposed: each place in its settled state after its own story,
+  the lighthouses' last battles marked as fought.
+- "All locations" is the large part. The Book 2 Map in Book 1 pack shows The Lost Age's map with
+  The Broken Seal's 81 places on it; The Lost Age's own places are drawn but cannot be entered
+  from a Book 1 file. Entering them means one file that runs scenes of both books, which nothing
+  does yet (a file is of one book; its flags, its scene numbers and its messages are that book's).
+- The boat by Vale and the missing mountain are changes to the map's cells with the pack on; Vale
+  is inland, so where the water is to reach it has to be chosen on the map.
+- The nine maps: a scene's grid is 128 cells a side, so nine maps of up to 42 by 42 fit it, which
+  is the arithmetic of the idea. What it asks of the engine: the nine share one set of tiles and
+  colours (about 1,500 tiles, 4,096 blocks, 14 palettes between them); stepping over an edge moves
+  the grid by one map and loads three new ones while the game runs; each map's people, events and
+  exits come and go with it; the memory for nine maps' people. The World Map is drawn by other
+  code, so town to map stays a loading screen. The enlarged Vale (91 by 138) would be twelve such
+  maps, three by four, cut on the 42-cell lines, which settles where its seams go. To be proven
+  first on the smallest case: Vale, Kraden's cottage and the cave entrance.

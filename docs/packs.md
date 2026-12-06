@@ -99,7 +99,7 @@ All in [clear.c](../games/tla/src/scene/clear.c), the File Screen:
 | From | Call | What happens to the result |
 |---|---|---|
 | **New Game**, after the book is chosen | `mnPacksMenuRun(0, 0)` | Stored in the new file. B goes back to the File Screen. |
-| **Packs** icon, after a saved file is chosen | `mnPacksMenuRun(packs, 1)` | If changed: stored, the Playtest pack's outfit applied, and the file written back at once. |
+| **Packs** icon, after a saved file is chosen | `mnPacksMenuRun(packs, 1)` | If changed: stored, the Playtest pack's outfit applied (turned on) or taken back (turned off, `gmPackPlaytestTakeBack`: the relics from all eight, one Hermes' Water or Empty Bottle in Book 1 if the party holds one more than the story has given, and the stats worked out again), and the file written back at once. |
 | **Debug**, after the book is chosen | `mnPacksMenuRun(0, 0)` | Stored in the test file; B keeps none. |
 
 The Packs icon says so when the build has no packs, and when no file is saved.

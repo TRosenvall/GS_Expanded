@@ -64,6 +64,76 @@ static void gmReloadedBook2Begin(void)
 #endif
 #endif
 
+#if GS_EXPANDED
+#include "b1_flags.h"
+// The Playtest pack turned off on a started file: its relics are taken from all eight characters,
+// the Hermes' Water it gave Isaac in Book 1 is taken back, and everyone's stats are worked out
+// again without it. Of the water only ever one is taken, and only if the party holds a bottle more
+// (full or empty) than the story has given: one once Imil's chest is opened, none before. A full one
+// goes first before Imil's is found, an empty one after, so that water the player has drawn stays.
+// It stands here, with its caller, since the game's own bank of code has little room.
+static void gmPackPlaytestTakeBack(void)
+{
+    Sint32 unitId, slot, bottles = 0;
+    Sint32 found[2][2];   // the first Hermes' Water and the first Empty Bottle: whose, and where
+    Sint32 story, kind;
+
+    found[0][0] = found[1][0] = -1;
+    for (unitId = ISAAC; unitId <= PIERS; unitId++)
+    {
+        UNIT *unit = gmUnitGet(unitId);
+
+        for (slot = INVENTORY_SLOTS - 1; slot >= 0; slot--)
+        {
+            Sint32 item = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
+
+            if (item == ITEM_GS_PLAYTEST_RING)
+            {
+                unit->inventory[slot] = 0;
+                continue;
+            }
+            if (item != ITEM_HERMES_WATER && item != ITEM_EMPTY_BOTTLE)
+                continue;
+            kind = item == ITEM_EMPTY_BOTTLE;
+            bottles += 1 + ((unit->inventory[slot] & INVENTORY_QUANTITY_MASK) >> INVENTORY_QUANTITY_SHIFT);
+            found[kind][0] = unitId;
+            found[kind][1] = slot;
+        }
+    }
+    if (MainRoutineStateWork.book == BOOK_1)
+    {
+        story = syGameFlagGet(FLAG_IMIL_EMPTY_BOTTLE) ? 1 : 0;
+        kind  = story;
+        if (found[kind][0] == -1)
+            kind ^= 1;
+        if (bottles > story && found[kind][0] != -1)
+        {
+            UNIT *unit = gmUnitGet(found[kind][0]);
+
+            if (unit->inventory[found[kind][1]] & INVENTORY_QUANTITY_MASK)
+                unit->inventory[found[kind][1]] -= INVENTORY_QUANTITY_STEP;
+            else
+                unit->inventory[found[kind][1]] = 0;
+        }
+    }
+    for (unitId = ISAAC; unitId <= PIERS; unitId++)
+    {
+        UNIT  *unit = gmUnitGet(unitId);
+        Sint32 to   = 0;
+
+        // Close the gaps the items left.
+        for (slot = 0; slot < INVENTORY_SLOTS; slot++)
+        {
+            if (unit->inventory[slot] != 0)
+                unit->inventory[to++] = unit->inventory[slot];
+        }
+        while (to < INVENTORY_SLOTS)
+            unit->inventory[to++] = 0;
+        gmUnitCalculateStub(unitId);
+    }
+}
+#endif
+
 // The two secret button codes, each ended by 0, and for each whether it is unlocked, how many of
 // its keys have been pressed in order, and whether a key is still held.
 extern Uint16      ClearButtonCode[];
@@ -616,8 +686,11 @@ top:
             {
                 MainRoutineStateWork.packs[0] = result;
                 MainRoutineStateWork.packs[1] = result >> 8;
-                // The Playtest pack, turned on, kits the party out.
+                // The Playtest pack, turned on, kits the party out; turned off, takes its kit
+                // back.
                 gmPackPlaytestOutfit();
+                if ((packs & GS_PACK_PLAYTEST) && !(result & GS_PACK_PLAYTEST))
+                    gmPackPlaytestTakeBack();
                 if (!(packs & GS_PACK_PLAYTEST) && syGameFlagGet(FLAG_IN_PARTY(ISAAC)))
                     gmPackPlaytestGiveItems(ISAAC);
                 mnSaveBuildFileSummary();
