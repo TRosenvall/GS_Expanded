@@ -16,6 +16,9 @@
 #include "field/lucky_wheels_stubs.h"
 #include "field/super_lucky_dice_stubs.h"
 #include "window/stubs.h"
+#if GS_EXPANDED
+#include "book1/free_roam.h"
+#endif
 
 // The ROM's caller here is compiled against this form, which takes the entrance where the
 // definition takes nothing.
@@ -270,6 +273,10 @@ void gmMainRoutineRun(Sint32 start)
             syGameFlagClear(FLAG_SKIP_SCENE_CHANGE_SOUND);
         else
             sySoundPlayStub(SE_STOP_ACTION_SE);
+#if GS_EXPANDED
+        // A Free Roam file's book is that of the scene about to load (system_flags.c).
+        syFreeRoamFollowScene();
+#endif
         record   = &table[MainRoutineStateWork.next];
         entrance = MainRoutineStateWork.entrance;
 

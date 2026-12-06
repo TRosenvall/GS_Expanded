@@ -303,6 +303,53 @@ World pack and conflicts with both rebalance packs (each of those names it too, 
 one on turns it off); its flags are 0, so it is chosen as the file starts and stays, and the
 World pack then stays with it. In a Book 2 file it does nothing yet.
 
+**A file of both books (playtest 147).** A Free Roam file's `book` is the book of the scene that
+is running. `syFreeRoamFollowScene` ([system_flags.c](../games/tla/src/system/system_flags.c)),
+called by `gmMainRoutineRun` as each scene loads, sets it from the scene's row of the scene table
+(325 to 529 are Book 1's); a battle or a minigame keeps the book of the scene it began in, and the
+title and the File Screen leave it alone. So everything that goes with a place (maps, scripts,
+exits, encounters, enemies, shops, treasure, music, area names, the flags' numbers below) is asked
+of the right book by the same tests of `book` as before. What must not change at a door tests
+`GS_FILE_IS_BOOK1` ([definitions.h](../games/tla/include/system/definitions.h)): a Book 1 file
+that is not a Free Roam file. By that test a Free Roam party's classes, character definitions and
+class names are The Lost Age's everywhere, and the hand-off to Book 2 and the debug menus do not
+take the file for a Book 1 file. The party still sets out with The Broken Seal's starting levels
+and equipment (the pack is set aside while the characters are made, `clear.c`). The File Screen
+reads a file's packs with its book (`BUP_SUMMARY_PACKS`) and shows such a file as **FR**; the area
+beside it is named by the saved scene's book.
+
+**The World Map is The Lost Age's own scene.** Book 1's World Map scene is not loaded in a Free
+Roam file, but for the visit to Crossbone Isle (its entrances 74 to 77, which keep Book 1's own
+world as before). What that scene knew is read out of its source by
+`tools/gs-packs/free_roam_places.py` into `free_roam_places.inc` (three lists in the ROM,
+`games/tla/src/book1/tables.c`, described in
+[free_roam.h](../games/tla/include/book1/free_roam.h)), and The Lost Age's scene has the pack's
+part in `games/tla/src/book1/scene/shared/free_roam_world_map.c`:
+
+- **Out of a Book 1 place.** A Book 1 scene leaves for Book 1's World Map by entrance N as
+  always; `syFreeRoamFollowScene` makes that The Lost Age's World Map at entrance 128 + N, and
+  the scene's `scGetEntrances` puts the party where Book 1's entrance N does, 4,096 pixels
+  further east and south (`FreeRoamEntrances`). The story's own entrances (the caravan, the
+  crossing, the lighthouses lit, the ending) are given the ordinary arrival nearest each.
+- **Into a Book 1 place by its picture.** The 39 pictures of Book 1's towns and caves
+  (`FreeRoamAreas`) are made and released as the camera passes, as The Lost Age's own are; the
+  leader touching one raises step cue 204, and the place is entered by the entrance Book 1's
+  scene takes, the other one from the other side for the places with two (Vault's north gate
+  and Kolima's east edge with the Quality of Life pack only). The Lost Age's own six pictures of
+  Book 1's lands, which lead nowhere, are not placed in such a file.
+- **Into a Book 1 place by a cell.** Twelve of Book 1's place codes are ways in (the deserts,
+  the Alpine Crossing, Mogall Forest's sign, Venus Lighthouse, Suhalla Gate, the barricade's
+  east side). `fdWorldMapWriteLayerMetatileTile` lays them over The Lost Age's cells 8 tiles
+  along as codes 192 to 203, which no cell or picture of The Lost Age's raises
+  (`FreeRoamCellDoors`); Book 1's other coded cells are cleared, since The Lost Age's map still
+  has The Broken Seal's numbers on most of them and would take them for its own Djinn's grounds
+  and exits. The ship passes over them.
+- The Lost Age's own places and cues are as in Book 2, in the state a Book 2 file begins in.
+  Echo's lesson does not play in such a file.
+
+The overlay of The Lost Age's World Map must end before 0x02010000 like Book 1's; the link now
+fails if any overlay of the expanded build passes it. About 2,100 bytes are left in this one.
+
 **The map.** With the pack on, the mountain between the coast road west of Vale and Vale's valley
 is gone, a road runs through the gap and trees fill the rest. The changed cells are listed in
 [free_roam_world.tsv](../tools/gs-packs/free_roam_world.tsv) (The Broken Seal's cell column and
@@ -317,14 +364,16 @@ The road is also the flying ship's way in from the sea (the user, 6 December: "T
 over trees, so a path is needed"): the ship flies over grass, sand and water but not forest or
 mountain, so no forest stands within a small tile of the road. Keep that when changing the cells.
 
-**The ship.** A Free Roam file has The Lost Age's ship with its wings (`FLAG_SHIP_CAN_SAIL`,
-`FLAG_SHIP_FLIES`, numbers Book 1 does not use), moored at `FREE_ROAM_SHIP_X/Z`
-([world.h](../games/tla/include/book1/world.h)). Book 1's World Map scene has the glue for it in
-`games/book1/src/scene/shared/free_roam_ship.c` (boarding, landing, taking off, the gauge); the
-movement is the engine's. The engine takes the scene's first actor for the ship, so with the pack
-on the ship has that row and the map's Venus Djinni a spare one. Aboard, the scene's cue table is
-the ship's own. That scene's overlay is nearly full (the link fails past 0x02010000): anything
-more for it has to go elsewhere.
+**The ship.** A Free Roam file has The Lost Age's own ship on The Lost Age's World Map, moored at
+`FREE_ROAM_SHIP_X/Z` ([world.h](../games/tla/include/book1/world.h), Book 1's pixels; the file
+holds them 4,096 further on). The start sets three of The Lost Age's flags for it by their own
+numbers (`scFreeRoamSetShipFlags`, `clear.c`): `FLAG_SHIP_CAN_SAIL`, `FLAG_SHIP_FLIES` and
+`FLAG_SHIP_TOOK_OFF` (the first flight's scene is behind it), with 0xaa7
+(`FLAG_FREE_ROAM_BOTH_BOOKS`) to mark the file. A file of an earlier playtest is brought over as
+it is loaded (`scFreeRoamMoveFlags`): the flags, the mooring moved, the party's classes worked
+out again; one saved on Book 1's World Map arrives afresh by the entrance it last came onto the
+map by. The stopgap ship in Book 1's World Map scene
+(`games/book1/src/scene/shared/free_roam_ship.c`) is no longer reached.
 
 **Flags by book.** A Free Roam file is to play both books' places, and the two games use the same
 flag numbers for different things: from 0x800 up, at 0x180 to 0x1ff and in the shops' rows. In
@@ -339,8 +388,10 @@ keeps each of Book 1's flags of those kinds so many numbers along, where The Los
 | shops' rows, 0x400 to 0x439 | 0xe07 to 0xe40 |
 
 Everything that reads or sets a flag goes through those functions, so Book 1's scenes and the
-flag lists are unchanged. Code that reaches into `GameFlagBytes` itself must mind this. 0xaa6
-(`FLAG_FREE_ROAM_FLAGS_BY_BOOK`) marks a file kept so; 0xaa7 to 0xabf are still free.
+flag lists are unchanged. Code that reaches into `GameFlagBytes` itself must mind this, and so
+must code that names a flag of the other book than the scene's: `GS_FLAG_SET_AS_NUMBERED` and
+`FREE_ROAM_BOOK1_STORY_FLAG` (free_roam.h) are for that. 0xaa6 (`FLAG_FREE_ROAM_FLAGS_BY_BOOK`)
+marks a file kept so and 0xaa7 a file of both books; 0xaa8 to 0xabf are still free.
 
 **The flag list.** `free_roam_flags.tsv` has every named story flag of Book 1 (0x800 to 0x9ff)
 with whether the start sets it, its kind and the reason, read out of the scenes' code;

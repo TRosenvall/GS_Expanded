@@ -25,6 +25,9 @@
 #include "scene/staff_credit.h"
 #include "window/window.h"
 #include "text/msg_ids.h"
+#if GS_EXPANDED
+#include "book1/free_roam.h"
+#endif
 
 // Set by the two debug arrivals, WORLD_MAP_DEBUG_FLIGHT and WORLD_MAP_DEBUG_SAILING; no code of
 // this game reads it.
@@ -304,8 +307,19 @@ void scWorldMapMeetCore(void)
     WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_CORE, DJINNI_CORE);
 }
 
+#if GS_EXPANDED
+// The Free Roam pack's part of this scene (../book1/scene/shared/free_roam_world_map.c).
+const SCENE_ENTRANCE *scFreeRoamGetEntrances(void);
+void                  scFreeRoamStartAreas(void);
+#endif
+
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
+#if GS_EXPANDED
+    // A Free Roam file come out of one of Book 1's places: where Book 1's World Map puts it.
+    if (GS_FREE_ROAM && MainRoutineStateWork.entrance >= FREE_ROAM_ENTRANCE_FIRST)
+        return scFreeRoamGetEntrances();
+#endif
     return SceneEntrances;
 }
 
@@ -958,6 +972,11 @@ Sint32        scInit(void)
     fdCameraSetSpeed(8);
     syGameFlagClear(FLAG_SHOW_AREA_NAME);
     scWorldMapStartPlacedActors();
+#if GS_EXPANDED
+    // A Free Roam file: Book 1's places stand on the map too.
+    if (GS_FREE_ROAM)
+        scFreeRoamStartAreas();
+#endif
     if (syGameFlagGet(FLAG_ALHAFRA_SHIP_GONE))
         fdSetWorldMapWindowMetatileTile(0, 240, 336, 288);
     if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT))
@@ -993,6 +1012,12 @@ Sint32        scInit(void)
         case WORLD_MAP_DRIFT_NORTH   : scWorldMapDriftNorthOfContinent(); break;
         case WORLD_MAP_PIERS_DJINN   : gmPartyGivePiersDjinn(); break;
         case WORLD_MAP_FROM_DAILA_SOUTH:
+#if GS_EXPANDED
+            // A Free Roam file: no lesson. Echo's is written for Felix's party of three at the
+            // start of its story (the battle leads Felix through the commands).
+            if (GS_FREE_ROAM)
+                break;
+#endif
             if (syGameFlagGet(FLAG_DJINNI(DJINNI_ECHO)) == 0)
             {
                 fdActorSetScript(ACTOR_ECHO, WorldMapEchoScript);
@@ -2444,7 +2469,16 @@ Sint32 scWorldMapSetPlacedActorTile(ACTOR *actor)
     return 1;
 }
 
+#if GS_EXPANDED
+// This scene's copy of the placed actors asks the Free Roam pack's part which of The Lost Age's
+// pictures it stands in for (the staff credits' copy does not).
+#define FREE_ROAM_WORLD_MAP
+Sint32 scFreeRoamHasPicture(Sint32 x, Sint32 z);
+#endif
 #include "shared/world_map_objects.c"
+#if GS_EXPANDED
+#include "../book1/scene/shared/free_roam_world_map.c"
+#endif
 
 // The ship's flicker and its sparks while it powers up (SHIP_POWERING_UP).
 void scWorldMapFlashPoweringUp(ACTOR *actor)
@@ -3376,6 +3410,10 @@ LATE_DATA CUE SceneCues[] = {
     {CUE_EXIT, WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_SOUTH, CONDITION_ALWAYS,
         WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_SOUTH},
     {CUE_TALK, ACTOR_GOLDEN_BOOTS, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapPickUpGoldenBoots)},
+#if GS_EXPANDED
+    // The Free Roam pack's: Book 1's places. Nothing raises these step cues in any other file.
+    FREE_ROAM_CUES
+#endif
     {CUE_TABLE_END},
 };
 // clang-format on

@@ -112,7 +112,7 @@ void fdWorldMapPreloadCurrentTileBlock(void)
         fdBook1WorldMapChooseSnowfieldTiles(perspective);
         // Under the map pack the tiles around Imil have a form for each set: they are loaded
         // again as the set changes.
-        if (BOOK1_ON_BOOK2_WORLD)
+        if (BOOK1_ON_BOOK2_WORLD || FREE_ROAM_ON_BOOK2_WORLD)
             fdWorldMapUpdateCurrentTileBlock();
 #endif
     }

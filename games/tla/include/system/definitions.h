@@ -1440,6 +1440,15 @@ typedef struct MAIN_ROUTINE_STATE
 #    define GS_PACK_RELOADED             (1 << 5)
 #    define GS_PACK_STAR                 (1 << 6)
 #    define GS_PACK_FREE_ROAM            (1 << 7)
+// The Free Roam pack is on in this file: a file of both books. Its `book` is the book of the scene
+// that is running, set as each scene loads (syFreeRoamFollowScene), so it changes at a door: what
+// goes with the place (maps, scripts, exits, encounters, enemies, shops, treasure, music, area
+// names) tests `book`, and what must stay the same through a door tests GS_FILE_IS_BOOK1.
+#    define GS_FREE_ROAM     (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+// The file is a Book 1 file: the party's class, level and character tables are The Broken Seal's,
+// and the File Screen, the hand-off and the debug menus treat it as Book 1's. A Free Roam file is
+// not one: its party reads The Lost Age's tables wherever it stands.
+#    define GS_FILE_IS_BOOK1 (MainRoutineStateWork.book == BOOK_1 && !GS_FREE_ROAM)
 // The Fallen Star and Risen Star pack is on in this file (VanishMantle's two hacks, Fallen Star
 // for Book 1 and Risen Star for Book 2).
 #    define GS_STAR       (MainRoutineStateWork.packs[0] & GS_PACK_STAR)
@@ -1683,6 +1692,12 @@ typedef struct BUP_SECTOR_HEADER
 // file's saved MainRoutineStateWork. The summary has no room for it, so in RAM it takes the first
 // of the sector header's four reserved bytes, which hold nothing the game reads.
 #define BUP_SUMMARY_BOOK(summary) ((summary)->slotHeader[offsetof(BUP_SECTOR_HEADER, reserved)])
+// Likewise the first byte of its packs: syBupLoadFileSummaries reads the four bytes from `book`
+// to `packs` into the four reserved ones. A Free Roam file's saved book is that of the scene it
+// was saved in; its packs say it is a file of both books.
+#define BUP_SUMMARY_PACKS(summary)                                                                 \
+    ((summary)->slotHeader[offsetof(BUP_SECTOR_HEADER, reserved) + offsetof(MAIN_ROUTINE_STATE, packs)   \
+                           - offsetof(MAIN_ROUTINE_STATE, book)])
 #endif
 
 STATIC_ASSERT(sizeof(BUP_SUMMARY) == 64);

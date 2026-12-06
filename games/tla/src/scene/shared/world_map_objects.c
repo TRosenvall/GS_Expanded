@@ -101,6 +101,13 @@ void          scWorldMapUpdatePlacedActors(void)
 
         if (placement->markers == WORLD_MAP_MARKER_SHIP)
             continue;
+#if GS_EXPANDED && defined(FREE_ROAM_WORLD_MAP)
+        // A Free Roam file has a picture of its own on each of Book 1's places, one that is a way
+        // in: this map's own pictures there, which lead nowhere, are not placed.
+        if (placement->place == 120 && GS_FREE_ROAM
+            && scFreeRoamHasPicture(placement->x, placement->z))
+            continue;
+#endif
         actor = *slot;
         px    = toFIXED(placement->x);
         pz    = toFIXED(placement->z);

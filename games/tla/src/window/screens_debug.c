@@ -34,8 +34,11 @@ static Sint32 mnDebugBook1SceneCode(Sint32 scene)
         return scene - 331;
     return -1;
 }
-#define DEBUG_SCENE_FIRST (MainRoutineStateWork.book == BOOK_1 ? BOOK1_SCENE_FIRST : 0)
-#define DEBUG_SCENE_LAST  (MainRoutineStateWork.book == BOOK_1 ? BOOK1_SCENE_LAST : DEBUG_SCENE_MAX)
+// By the file: a Book 1 file's scenes are Book 1's, a Book 2 file's The Lost Age's, and a Free
+// Roam file's both (its book is only that of the scene it stands in).
+#define DEBUG_BOOK1_SCENES (GS_FILE_IS_BOOK1 || GS_FREE_ROAM)
+#define DEBUG_SCENE_FIRST  (GS_FILE_IS_BOOK1 ? BOOK1_SCENE_FIRST : 0)
+#define DEBUG_SCENE_LAST   (DEBUG_BOOK1_SCENES ? BOOK1_SCENE_LAST : DEBUG_SCENE_MAX)
 #else
 #define DEBUG_SCENE_FIRST 0
 #define DEBUG_SCENE_LAST  DEBUG_SCENE_MAX
@@ -55,7 +58,7 @@ void mnDebugSceneSelectDrawRow(void *window, Sint16 scene, const Sint16 *entranc
     mnTextDrawString(MenuColonString, window, DEBUG_ROW_COLON_X, 0);
 #if GS_EXPANDED
     // A Book 1 scene's code is The Broken Seal's, by that game's number for the scene.
-    if (MainRoutineStateWork.book == BOOK_1)
+    if (DEBUG_BOOK1_SCENES && selected >= BOOK1_SCENE_FIRST)
     {
         Sint32 code = mnDebugBook1SceneCode(selected);
 
@@ -114,7 +117,7 @@ Sint16 mnDebugSceneSelectRun(void)
             &arrow, DEBUG_SCENE_SELECTOR_COLON_X, field * 14 + DEBUG_SCENE_SELECTOR_FIRST_ROW_Y);
 #if GS_EXPANDED
         // Book 1's five unused numbers are stepped over, the way the step was going.
-        if (MainRoutineStateWork.book == BOOK_1 && result >= BOOK1_SCENE_GAP_FIRST
+        if (DEBUG_BOOK1_SCENES && result >= BOOK1_SCENE_GAP_FIRST
             && result <= BOOK1_SCENE_GAP_LAST)
         {
             result = result > scene ? BOOK1_SCENE_GAP_LAST + 1 : BOOK1_SCENE_GAP_FIRST - 1;

@@ -253,8 +253,9 @@ const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 index)
     const CHARACTER_DEFINITION *base;
 
 #if GS_EXPANDED
-    // A Book 1 file takes The Broken Seal's definition where it has one.
-    if (MainRoutineStateWork.book == BOOK_1 && Book1CharacterDefinitionTable[index].hp[0] != 0)
+    // A Book 1 file takes The Broken Seal's definition where it has one. A Free Roam file's party
+    // takes The Lost Age's wherever it stands (GS_FILE_IS_BOOK1).
+    if (GS_FILE_IS_BOOK1 && Book1CharacterDefinitionTable[index].hp[0] != 0)
     {
         // The Reloaded pack's growth, starting levels and equipment (book1/classes.h).
         if (GS_REBALANCED)

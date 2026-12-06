@@ -1062,11 +1062,16 @@ void mnFileListDrawSummary(WINDOW *window, BUP_SUMMARY *summary)
         // The class is named as the file's own book names it, whatever book is loaded: a message
         // is found by the loaded book (mnMessageFind), so the book is the file's while it draws.
         {
-            Sint32 loaded = MainRoutineStateWork.book;
+            Sint32 loaded      = MainRoutineStateWork.book;
+            Sint32 loadedPacks = MainRoutineStateWork.packs[0];
 
-            MainRoutineStateWork.book = BUP_SUMMARY_BOOK(summary);
+            // The file's packs too: a Free Roam file's classes are The Lost Age's whatever book
+            // the scene it was saved in is of (GS_FILE_IS_BOOK1).
+            MainRoutineStateWork.book     = BUP_SUMMARY_BOOK(summary);
+            MainRoutineStateWork.packs[0] = BUP_SUMMARY_PACKS(summary);
             mnTextDrawMessageAsTiles(summary->classId + (Sint32)MsgClassName, window, 0, 16);
-            MainRoutineStateWork.book = loaded;
+            MainRoutineStateWork.book     = loaded;
+            MainRoutineStateWork.packs[0] = loadedPacks;
         }
 #else
         mnTextDrawMessageAsTiles(summary->classId + (Sint32)MsgClassName, window, 0, 16);
@@ -1131,6 +1136,9 @@ void mnFileListDrawSummary(WINDOW *window, BUP_SUMMARY *summary)
 // A file's badge in the file list, by its book.
 static const Uint8 FileListBook1Badge[] = "B1";
 static const Uint8 FileListBook2Badge[] = "B2";
+// A Free Roam file, a file of both books: its saved book is only that of the scene it was saved
+// in, so its row has a badge of its own.
+static const Uint8 FileListFreeRoamBadge[] = "FR";
 // The menus' rows are messages of the expanded build's own (tools/gs-book1/merge_text.py), so each
 // language has its own. The book menu's two rows.
 static const Uint8 *const BookMenuRows[]    = { MsgGsMenuBook1, MsgGsMenuBook2 };
@@ -1855,8 +1863,10 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 purpose)
 #endif
 #if GS_EXPANDED
             // The file's book, between the leader's name and the area.
-            mnTextDrawString((Uint8 *)(BUP_SUMMARY_BOOK(summary) == BOOK_1 ? FileListBook1Badge
-                                                                           : FileListBook2Badge),
+            mnTextDrawString((Uint8 *)((BUP_SUMMARY_PACKS(summary) & GS_PACK_FREE_ROAM)
+                                           ? FileListFreeRoamBadge
+                                       : BUP_SUMMARY_BOOK(summary) == BOOK_1 ? FileListBook1Badge
+                                                                             : FileListBook2Badge),
                              (Sint32)fileList,
                              FILE_LIST_BOOK_X,
                              y);

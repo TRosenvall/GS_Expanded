@@ -1159,6 +1159,7 @@ void fdMapLoadMetatilesAndShapes(void)
 
 #if GS_EXPANDED
 #include "book1/world.h"
+#include "book1/free_roam.h"
 // A cell of The Broken Seal's World Map that carries a place code (tools/gs-packs/world_places.py).
 typedef struct BOOK1_WORLD_PLACE
 {
@@ -1204,7 +1205,7 @@ void fdBook1WorldAddSnowViewMetatiles(void)
 {
     Uint32 i;
 
-    if (!BOOK1_ON_BOOK2_WORLD)
+    if (!BOOK1_ON_BOOK2_WORLD && !FREE_ROAM_ON_BOOK2_WORLD)
         return;
     for (i = 0; i < sizeof(Book1SnowViewAdded); i++)
         RamMapMetatileBuffer[BOOK1_SNOW_VIEW_FIRST_ADDED * 4 + i] =
@@ -1260,6 +1261,43 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
                               * sizeof(WORLD_MAP_METATILE));
 
 #if GS_EXPANDED
+    // A Free Roam file on The Lost Age's own World Map scene: that map's own tiles and cells, with
+    // what Book 1's lands need laid over them below. The lists are by Book 1's tiles, which that
+    // map has BOOK1_WORLD_SHIFT_TILES further east and south.
+    if (FREE_ROAM_ON_BOOK2_WORLD)
+    {
+        worldTileX -= BOOK1_WORLD_SHIFT_TILES;
+        worldTileY -= BOOK1_WORLD_SHIFT_TILES;
+        // Book 1's cells that are ways in carry codes of the pack's own, which that scene answers
+        // (FreeRoamCellDoors). Its other coded cells (the Djinn's grounds, the storm's, the
+        // wreck's, the Turtle Boots', Crossbone Isle's) carry none: The Lost Age's map still has
+        // The Broken Seal's numbers on most of them, which its own scene would take for its own
+        // Djinn's grounds and exits.
+        if (layer == 0)
+        {
+            Uint8                   *cells = (Uint8 *)decodedTile;
+            const BOOK1_WORLD_PLACE *place;
+
+            for (place = Book1WorldPlaces; place->code != 0; place++)
+            {
+                if ((place->column >> 4) == (worldTileX & 31)
+                    && (place->row >> 4) == (worldTileY & 31))
+                {
+                    Uint32 door;
+                    Uint32 code = 0;
+
+                    for (door = 0; door < FREE_ROAM_CELL_DOOR_COUNT; door++)
+                    {
+                        if (FreeRoamCellDoors[door].code == place->code)
+                            code = FREE_ROAM_CELL_CODE_FIRST + door;
+                    }
+                    cells[((place->row & 15) * WORLD_MAP_TILE_METATILES + (place->column & 15))
+                              * sizeof(WORLD_MAP_METATILE)
+                          + 2] = code;
+                }
+            }
+        }
+    }
     // Book 1 on The Lost Age's map: a tile Book 1 needs as The Broken Seal has it is written over
     // The Lost Age's, whole.
     if (BOOK1_ON_BOOK2_WORLD)
@@ -1306,8 +1344,8 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
     // The six tiles around Imil show The Broken Seal's own form of them: seen from the green
     // lands, the one with the snow drawn white; each cell keeps the rest of its word (the region,
     // the place code, what may be walked on).
-    if (BOOK1_ON_BOOK2_WORLD && (worldTileY & 31) <= 1 && (worldTileX & 31) >= 10
-        && (worldTileX & 31) <= 12)
+    if ((BOOK1_ON_BOOK2_WORLD || FREE_ROAM_ON_BOOK2_WORLD) && (worldTileY & 31) <= 1
+        && (worldTileX & 31) >= 10 && (worldTileX & 31) <= 12)
     {
         // With the snowfield's set shown they take The Broken Seal's form for that set too: The
         // Lost Age never shows this ground, and some of its cells there draw nothing.
@@ -1323,7 +1361,8 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
         }
     }
     // The Free Roam pack's cells: each takes its metatile and keeps the rest of its word.
-    if (BOOK1_ON_BOOK2_WORLD && (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM))
+    if ((BOOK1_ON_BOOK2_WORLD && (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM))
+        || FREE_ROAM_ON_BOOK2_WORLD)
     {
         Uint32 i;
 

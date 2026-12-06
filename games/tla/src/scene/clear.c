@@ -69,30 +69,97 @@ static void gmReloadedBook2Begin(void)
 // A Free Roam file keeps Book 1's flags by book (syGameFlagOfBook, system_flags.c), and has this
 // flag set to say so: one of the numbers neither book uses.
 #define FLAG_FREE_ROAM_FLAGS_BY_BOOK 0xaa6
-// A Free Roam file of playtests 142 to 145 has Book 1's flags at Book 1's own numbers. As it is
-// loaded they are moved to where the file keeps them now, once.
-static void scFreeRoamMoveFlags(void)
+#include "book1/free_roam.h"
+#include "book1/world.h" // where the pack's ship lies moored
+
+// A flag of Book 1's as the loaded file keeps it. A Free Roam file's book is that of the scene it
+// was saved in (book1/free_roam.h), and its Book 1 flags are found by a Book 1 scene's numbers.
+static Sint32 scBook1FlagGet(Sint32 flag)
 {
+    Uint8  book = MainRoutineStateWork.book;
+    Sint32 set;
+
+    if (GS_FREE_ROAM)
+        MainRoutineStateWork.book = BOOK_1;
+    set                       = syGameFlagGet(flag);
+    MainRoutineStateWork.book = book;
+    return set;
+}
+
+// The Lost Age's flags a Free Roam file has from the start, by The Lost Age's own numbers (set
+// while the file's book may be Book 1, when the flag functions would move them): the ship sails
+// (FLAG_SHIP_CAN_SAIL: its actor is placed where it was left, A beside it boards it, and the
+// Lemurian Ship's place on the map no longer leads to its deck), it has its wings
+// (FLAG_SHIP_FLIES: Hover lifts it), and its first flight is behind it (FLAG_SHIP_TOOK_OFF:
+// without it, sailing over the water off Atteka Inlet with the wings plays that scene, which
+// hides the party and brings Kraden on deck).
+static void scFreeRoamSetShipFlags(void)
+{
+    GS_FLAG_SET_AS_NUMBERED(FLAG_SHIP_CAN_SAIL);
+    GS_FLAG_SET_AS_NUMBERED(FLAG_SHIP_FLIES);
+    GS_FLAG_SET_AS_NUMBERED(FLAG_SHIP_TOOK_OFF);
+    GS_FLAG_SET_AS_NUMBERED(FLAG_FREE_ROAM_BOTH_BOOKS);
+}
+
+// A Free Roam file of an earlier playtest, brought up to date as it is loaded, each step once.
+// Playtests 142 to 145 have Book 1's flags at Book 1's own numbers: they are moved to where the
+// file keeps them now. Playtests 142 to 146 are Book 1 files with a World Map of Book 1's own
+// scene: the ship gets The Lost Age's flags, and where it lies is moved to The Lost Age's map,
+// where the same land is FREE_ROAM_WORLD_SHIFT further east and south. A file saved on that World
+// Map cannot keep its place there (what it kept of the scene's actors is of Book 1's scene, not
+// The Lost Age's): the party arrives ashore by the entrance it last came onto the map by, and the
+// ship is back where it was boarded. Returns whether that is so.
+static Bool scFreeRoamMoveFlags(void)
+{
+    Bool placeLost = FALSE;
+
     static const Uint16 ranges[4][3] = {
         { 0x800, 0x9ff, 0xc00 }, { 0xec0, 0xfff, 0xac0 }, { 0x180, 0x1ff, 0xe80 }, { 0x400, 0x439, 0xe07 }
     };
     Uint32 range, from, to;
 
-    if (!(MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
-        || MainRoutineStateWork.book != BOOK_1 || syGameFlagGet(FLAG_FREE_ROAM_FLAGS_BY_BOOK))
-        return;
-    for (range = 0; range < 4; range++)
+    if (!GS_FREE_ROAM)
+        return FALSE;
+    if (!syGameFlagGet(FLAG_FREE_ROAM_FLAGS_BY_BOOK))
     {
-        for (from = ranges[range][0], to = ranges[range][2]; from <= ranges[range][1]; from++, to++)
+        for (range = 0; range < 4; range++)
         {
-            if (GameFlagBytes[from >> 3] & (1 << (from & 7)))
+            for (from = ranges[range][0], to = ranges[range][2]; from <= ranges[range][1];
+                 from++, to++)
             {
-                GameFlagBytes[from >> 3] &= ~(1 << (from & 7));
-                GameFlagBytes[to >> 3]   |= 1 << (to & 7);
+                if (GameFlagBytes[from >> 3] & (1 << (from & 7)))
+                {
+                    GameFlagBytes[from >> 3] &= ~(1 << (from & 7));
+                    GameFlagBytes[to >> 3]   |= 1 << (to & 7);
+                }
             }
         }
+        syGameFlagSet(FLAG_FREE_ROAM_FLAGS_BY_BOOK);
     }
-    syGameFlagSet(FLAG_FREE_ROAM_FLAGS_BY_BOOK);
+    if (!syGameFlagGet(FLAG_FREE_ROAM_BOTH_BOOKS))
+    {
+        scFreeRoamSetShipFlags();
+        if (MainRoutineStateWork.shipX != 0)
+        {
+            MainRoutineStateWork.shipX += toFIXED(FREE_ROAM_WORLD_SHIFT);
+            MainRoutineStateWork.shipZ += toFIXED(FREE_ROAM_WORLD_SHIFT);
+        }
+        if (MainRoutineStateWork.next == SCENE_B1_WORLD_MAP && !BOOK1_AT_CROSSBONE)
+        {
+            placeLost                          = TRUE;
+            MainRoutineStateWork.ownerOverride = 0;
+            MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_WORLD_MAP;
+            syGameFlagClear(FLAG_SAILING);
+        }
+        // The party's classes and stats were worked out by The Broken Seal's tables, and are The
+        // Lost Age's now (GS_FILE_IS_BOOK1): worked out again.
+        for (from = ISAAC; from <= PIERS; from++)
+        {
+            gmUnitUpdateClass(from);
+            gmUnitCalculate(from);
+        }
+    }
+    return placeLost;
 }
 
 // The Playtest pack turned off on a started file: its relics are taken from all eight characters,
@@ -129,9 +196,10 @@ static void gmPackPlaytestTakeBack(void)
             found[kind][1] = slot;
         }
     }
-    if (MainRoutineStateWork.book == BOOK_1)
+    // A Free Roam file has it too: Isaac's party is Book 1's (gmPackPlaytestGiveItems).
+    if (GS_FILE_IS_BOOK1 || GS_FREE_ROAM)
     {
-        story = syGameFlagGet(FLAG_IMIL_EMPTY_BOTTLE) ? 1 : 0;
+        story = scBook1FlagGet(FLAG_IMIL_EMPTY_BOTTLE) ? 1 : 0;
         kind  = story;
         if (found[kind][0] == -1)
             kind ^= 1;
@@ -547,7 +615,6 @@ static void scPackSkipPrologue(void)
 #if GS_EXPANDED
 // The Free Roam pack (docs/ideas/small-changes.md, "Free roam"): a new Book 1 file that starts in
 // Vale's plaza with the story over.
-#include "book1/world.h" // where the pack's ship lies moored
 // The level all eight start at: about where The Broken Seal's four end their journey.
 #define FREE_ROAM_LEVEL 30
 // Where in the plaza the party stands: on the grass south of the Psynergy Stone's pond.
@@ -611,12 +678,11 @@ static void scPackFreeRoamStart(void)
     MainRoutineStateWork.z     = toFIXED(FREE_ROAM_Z);
     MainRoutineStateWork.layer = 0;
     fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
-    // The ship: it sails and flies from the start, and lies moored west of Vale
-    // (games/book1/src/scene/shared/free_roam_ship.c). Book 1 uses neither flag's number.
-    syGameFlagSet(FLAG_SHIP_CAN_SAIL);
-    syGameFlagSet(FLAG_SHIP_FLIES);
-    MainRoutineStateWork.shipX      = toFIXED(FREE_ROAM_SHIP_X);
-    MainRoutineStateWork.shipZ      = toFIXED(FREE_ROAM_SHIP_Z);
+    // The ship is The Lost Age's own, on The Lost Age's World Map: it sails and flies from the
+    // start, and lies moored west of Vale.
+    scFreeRoamSetShipFlags();
+    MainRoutineStateWork.shipX      = toFIXED(FREE_ROAM_SHIP_X + FREE_ROAM_WORLD_SHIFT);
+    MainRoutineStateWork.shipZ      = toFIXED(FREE_ROAM_SHIP_Z + FREE_ROAM_WORLD_SHIFT);
     MainRoutineStateWork.shipFacing = FREE_ROAM_SHIP_FACING;
     MainRoutineStateWork.hazardLimit  = 16; // HAZARD_LIMIT_DEFAULT
     MainRoutineStateWork.hazardMode   = HAZARD_COUNT_ON_METATILES;
@@ -642,8 +708,7 @@ Sint32 scInit(void)
     // saved, and CLEAR_BOOK1_HANDOFF follows at once. The Broken Seal's epilogue with Jenna and
     // Kraden on the World Map and its "To Be Continued" are left out: Book 2 opens with them. The
     // file saved here is still a Book 1 file, and continuing it goes straight to the hand-off.
-    if (MainRoutineStateWork.entrance == CLEAR_FROM_EPILOGUE
-        && MainRoutineStateWork.book == BOOK_1)
+    if (MainRoutineStateWork.entrance == CLEAR_FROM_EPILOGUE && GS_FILE_IS_BOOK1)
     {
         do
         {
@@ -672,8 +737,7 @@ Sint32 scInit(void)
     // time runs on and the file's slot is kept. The Lost Age's intro follows and then Jenna's
     // prologue; its story crawl, which retells the book just played, is left to the File Screen's
     // Extras.
-    if (MainRoutineStateWork.entrance == CLEAR_BOOK1_HANDOFF
-        && MainRoutineStateWork.book == BOOK_1)
+    if (MainRoutineStateWork.entrance == CLEAR_BOOK1_HANDOFF && GS_FILE_IS_BOOK1)
     {
         Uint8 *image    = BupBuffer;
         Uint32 playTime = PlayTimeTicks;
@@ -939,7 +1003,16 @@ top:
             // from another game: it is that game. Both books' leaders are named here, Isaac and
             // then Felix, and with either button code all eight in order; Book 2 does not ask
             // again when the book is handed on.
-            gmBook1StartNewGame();
+            // A Free Roam file's party reads The Lost Age's tables (GS_FILE_IS_BOOK1), but it sets
+            // out as a Book 1 file's does, with The Broken Seal's starting levels and equipment:
+            // the pack is set aside while the characters are made.
+            {
+                Uint8 packs0 = MainRoutineStateWork.packs[0];
+
+                MainRoutineStateWork.packs[0] &= ~GS_PACK_FREE_ROAM;
+                gmBook1StartNewGame();
+                MainRoutineStateWork.packs[0] = packs0;
+            }
             i = ISAAC;
             for (;;)
             {
@@ -1139,6 +1212,15 @@ top:
             // it leaves the prologue, with no random battles, at any scene.
             if (Book1TestStart[0] != BOOK1_TEST_START_NONE)
             {
+                // With the Free Roam pack on, that pack's start, at the test's scene: any scene of
+                // either book (the file's book follows the scene).
+                if (GS_FREE_ROAM)
+                {
+                    scPackFreeRoamStart();
+                    fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
+                }
+                else
+                {
                 gmBook1EndChildhood();
                 gmPartyAddMember(GARET);
                 // Strong enough to win the battles a test walks into.
@@ -1146,6 +1228,7 @@ top:
                 gmUnitLevelUpToStub(GARET, 40);
                 // Reveal, to test its markers with.
                 gmUnitLearnPsynergyStub(ISAAC, ABILITY_REVEAL);
+                }
                 // Coins, Game Tickets and Lucky Medals for the games a test may play.
                 gmPartyAdjustCoinsStub(20000);
                 {
@@ -1254,10 +1337,12 @@ top:
         result = mnSaveChooseAndLoadFile(FILE_LIST_CONTINUE);
         if (result == -1)
             goto top;
-#if GS_EXPANDED
-        scFreeRoamMoveFlags();
-#endif
         fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
+#if GS_EXPANDED
+        // An earlier playtest's Free Roam file saved on Book 1's World Map arrives afresh.
+        if (scFreeRoamMoveFlags())
+            fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
+#endif
         {
             MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
@@ -1326,13 +1411,17 @@ top:
         result = mnBookMenuChoose(BOOK_MENU_FOR_BATTLE);
         if (result == -1)
             goto top;
-        if (result == BOOK_2 && MainRoutineStateWork.book == BOOK_1)
+        // A Free Roam file is a file of both books, with all eight: either arena takes it as it
+        // stands. Its book is made the arena's here, for the flags read below.
+        if (GS_FREE_ROAM)
+            MainRoutineStateWork.book = result;
+        if (result == BOOK_2 && GS_FILE_IS_BOOK1)
         {
             // A Book 1 file has no Book 2 party yet.
             mnFieldMessageShow((Sint32)MsgGsArenaNeedsBook2File, FIELD_MESSAGE_ZOOM);
             goto top;
         }
-        if (result == BOOK_1 && MainRoutineStateWork.book == BOOK_2)
+        if (result == BOOK_1 && MainRoutineStateWork.book == BOOK_2 && !GS_FREE_ROAM)
         {
             // A Book 2 file in Book 1's arena fights with Isaac's party as the file holds it: the
             // one carried over from Book 1, or The Lost Age's default one. The file's flags are
@@ -1443,8 +1532,9 @@ link:
     // The expanded build's Code. A Book 1 file gives its password once the book is finished (the
     // file that continues at the hand-off), of any level, packed from the file as it stands. A
     // Book 2 file shows the password kept when its data arrived, or takes one as Update does,
-    // until the reunion.
-    if (MainRoutineStateWork.book == BOOK_1)
+    // until the reunion. A Free Roam file has no password to give (its book is never finished) and
+    // takes none: it is answered as a Book 1 file that is not finished.
+    if (GS_FILE_IS_BOOK1 || GS_FREE_ROAM)
     {
         Uint8 code[PASSWORD_GOLD_BYTES_FOR_CODE];
 

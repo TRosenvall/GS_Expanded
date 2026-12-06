@@ -6,6 +6,21 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 147 (2026-12-06)
+
+- **Free Roam is a file of both books, on The Lost Age's own World Map.** Out of Vale's gate the
+  map is Book 2's scene: its ship (moored west of Vale, with its wings), its map screen, its own
+  places entered as in Book 2. Book 1's places stand on it where they belong and are entered and
+  left as before. The file is in Book 1 inside Book 1's places and in Book 2 everywhere else.
+- Changed with it: the party's classes and stats follow The Lost Age's tables everywhere in Free
+  Roam; the File Screen marks such a file "FR"; battles on the map are The Lost Age's, also in
+  Book 1's lands, while battles inside Book 1's places stay Book 1's.
+- Not in this mode yet: the four Djinn met on Book 1's map (Flint, Vine, Corona, Hail) and Echo,
+  the Turtle Boots' spot, Crossbone Isle from the map. The Lost Age's places are as a new Book 2
+  file has them, not finished.
+- A Free Roam file from an earlier playtest is brought over as it is loaded; one saved on the map
+  comes back on foot by the place it last left.
+
 ## Playtest 146 (2026-12-06)
 
 - **Free Roam: Book 1's flags have their own place in the file.** Nothing to see: a first step

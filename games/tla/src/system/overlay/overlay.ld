@@ -20,6 +20,17 @@
     RODATA(graphics/field/cached_b.list) \
     RODATA(graphics/field/cached_c.list)
 
+/* The expanded build: an overlay and what it keeps in memory must end before the map's
+   metatiles (MapGridMetatileBuffer, 0x02010000), which every map and the World Map load after
+   it. Book 1's overlays have the same guard (src/book1/overlay.ld). The World Map's overlay,
+   which holds the Free Roam pack's part too, is the one near it. */
+#if GS_EXPANDED
+#define GS_OVERLAY_FITS \
+    ASSERT(. <= 0x02010000, "an overlay runs into the map's metatiles at 0x02010000")
+#else
+#define GS_OVERLAY_FITS
+#endif
+
 #define OVERLAY_LAYOUT(entry, object, body, bss_sections) \
 SECTIONS \
 { \
@@ -34,6 +45,7 @@ SECTIONS \
     { \
         bss_sections \
     } \
+    GS_OVERLAY_FITS \
     /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
 }
 

@@ -53,6 +53,11 @@ extern const Uint16         Book1EncounterDjinnBattles[][2];
     ((MainRoutineStateWork.packs[0] & GS_PACK_WORLD) && !BOOK1_AT_CROSSBONE)
 #define BOOK1_ON_BOOK2_WORLD     (BOOK_IS_1 && BOOK1_PACK_WORLD_SHOWN)
 #define BOOK1_WORLD_SHIFT_TILES  8
+// A Free Roam file on The Lost Age's own World Map scene (book1/free_roam.h): the file's book is
+// the scene's, The Lost Age, and the map is neither shifted nor stripped of its own places. What
+// Book 1's lands need on it (the cells that are ways in, the snowy north seen from the green
+// lands, the pack's own cells west of Vale) is laid over it. Asked only by the World Map's code.
+#define FREE_ROAM_ON_BOOK2_WORLD (!BOOK_IS_1 && (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM))
 // The pack's snowy north (field_map_grid.c): the metatiles it adds, and whether the World Map is
 // drawn with the snowfield's graphics set now (field_world_map.c).
 void   fdBook1WorldAddSnowViewMetatiles(void);

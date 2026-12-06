@@ -232,3 +232,49 @@ void syGameFlagSetNibble(Sint32 flag, Sint32 value)
     syGameFlagSetNibbleAsNumbered(syGameFlagOfBook(flag), value);
 }
 #endif
+
+#if GS_EXPANDED
+#include "scene_ids.h"
+#include "book1/scene_ids.h"
+#include "book1/free_roam.h"
+
+// Book 1's rows of the scene table (field/scenes.s); the engines' and filler rows among them, 507
+// to 511, are no scenes.
+#define BOOK1_SCENE_ROW_FIRST 325
+#define BOOK1_SCENE_ROW_LAST  529
+// The entrances of Book 1's World Map for the visit to Crossbone Isle (book1/world.h,
+// BOOK1_AT_CROSSBONE), which keeps Book 1's own World Map scene.
+#define BOOK1_CROSSBONE_ENTRANCE_FIRST 74
+#define BOOK1_CROSSBONE_ENTRANCE_LAST  77
+
+// A Free Roam file is a file of both books: as each scene loads, the file's book becomes that
+// scene's, so that everything asked of "the book" while it runs (its maps, flags, enemies, shops)
+// is asked of the right one. A battle or a minigame keeps the book of the scene it began in, and
+// the title and the File Screen leave it as it is. Never worked out from the next scene's number
+// at any other time: that number changes while the old scene is still running.
+// Book 1's scenes leave for Book 1's World Map by its entrances; in such a file that is The Lost
+// Age's World Map, which takes the same entrance FREE_ROAM_ENTRANCE_FIRST further on
+// (games/tla/src/scene/world_map.c).
+// It stands here, away from its caller (gmMainRoutineRun), since the game's own bank of code has
+// little room.
+void syFreeRoamFollowScene(void)
+{
+    MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;
+    Sint32              next  = state->next;
+
+    if (!(state->packs[0] & GS_PACK_FREE_ROAM))
+        return;
+    if ((next >= ENGINE_SUPER_LUCKY_DICE && next <= ENGINE_BATTLE) || next == SCENE_TITLE
+        || next == SCENE_CLEAR)
+        return;
+    if (next == SCENE_B1_WORLD_MAP
+        && (Uint32)(state->entrance - BOOK1_CROSSBONE_ENTRANCE_FIRST)
+               > BOOK1_CROSSBONE_ENTRANCE_LAST - BOOK1_CROSSBONE_ENTRANCE_FIRST)
+    {
+        next             = SCENE_WORLD_MAP;
+        state->next      = next;
+        state->entrance += FREE_ROAM_ENTRANCE_FIRST;
+    }
+    state->book = next >= BOOK1_SCENE_ROW_FIRST && next <= BOOK1_SCENE_ROW_LAST ? BOOK_1 : BOOK_2;
+}
+#endif

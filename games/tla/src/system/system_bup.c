@@ -404,12 +404,13 @@ Sint32 syBupLoadFileSummaries(void)
                       (Uint8 *)&summary->secondPartPlayTime,
                       sizeof(summary->secondPartPlayTime));
 #if GS_EXPANDED
-            // The file's book, from its saved MainRoutineStateWork.
+            // The file's book and its packs, from its saved MainRoutineStateWork: the four bytes
+            // from `book` to `packs`.
             ReadFlash(sector,
                       BUP_HEADER_BYTES + BUP_IMAGE_MAIN_ROUTINE_STATE
                           + offsetof(MAIN_ROUTINE_STATE, book),
                       &BUP_SUMMARY_BOOK(summary),
-                      1);
+                      4);
 #endif
             count++;
         }

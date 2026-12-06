@@ -92,3 +92,12 @@ step 5.
   while a Book 1 scene runs (the ship's, the transferred data's, Trial Road's) has to name its
   book, and Book 1's numbers named in engine code (Colosso's 0x952, Vault's bridge 0x90a, 0x901,
   0xf26) already follow the file's book through the functions.
+- **Steps 2, 4 and 5 and the ship of step 6, built (playtest 147).** Done the other way round, as
+  the notes above suggest: the file's `book` follows the scene (`syFreeRoamFollowScene`), and the
+  tests that mean the file use `GS_FILE_IS_BOOK1`. The Lost Age's World Map scene answers Book
+  1's places and Book 1's scenes leave to it; the ship is The Lost Age's own. docs/packs.md,
+  "The Free Roam pack", has how; docs/book1/GAPS.md what was seen and what is left.
+- Still open after that: the battles on the map in Book 1's lands are The Lost Age's, by the
+  region numbers its map has there; Book 1's four Djinn of the map, the Turtle Boots and the
+  wreck have no way to be met; The Lost Age's places are in the state a new Book 2 file has
+  them in, with scripts written for Felix; step 6's list of The Lost Age's finished flags.

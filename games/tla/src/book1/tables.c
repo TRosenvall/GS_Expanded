@@ -147,3 +147,42 @@ typedef Uint16 DJINNI_BATTLE[2]; // a zone, then a slot
 const volatile Uint16 Book1TestStart[6] = {BOOK1_TEST_START_NONE, 0, 0, 0, 0, 0};
 // More story flags for a test start to set (0 for none).
 const volatile Uint16 Book1TestFlags[12] = {0};
+
+// The Free Roam pack: Book 1's places as The Lost Age's World Map answers them
+// (book1/free_roam.h, tools/gs-packs/free_roam_places.py).
+#include "book1/free_roam.h"
+#include "macros.h"
+#include "static_assert.h"
+#include "b1_sprite_rows.h"
+#include "field/scene_tables.h"
+#include "free_roam_places.inc"
+
+#define X(scene) extern char scene;
+FREE_ROAM_SCENES(X)
+#undef X
+
+const FREE_ROAM_AREA FreeRoamAreas[] = {
+#define X(sprite, x, z, facing, kind, scene, entrance, other)                                      \
+    { sprite, x, z, facing, (Uint32)&scene, kind, entrance, other, 0 },
+// A picture with no way in has no scene: its row holds the list's own address, never read.
+#define FreeRoamNoScene FreeRoamAreas
+    FREE_ROAM_AREAS(X)
+#undef X
+#undef FreeRoamNoScene
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+};
+
+const FREE_ROAM_DOOR FreeRoamCellDoors[FREE_ROAM_CELL_DOOR_COUNT] = {
+#define X(code, scene, entrance) { (Uint32)&scene, code, entrance },
+    FREE_ROAM_CELL_DOORS(X)
+#undef X
+};
+
+const FREE_ROAM_ENTRANCE FreeRoamEntrances[] = {
+#define X(x, z, facing) { x, z, facing },
+    FREE_ROAM_ENTRANCES(X)
+#undef X
+};
+const Uint8 FreeRoamEntranceCount = ARRAY_COUNT(FreeRoamEntrances);
+STATIC_ASSERT(ARRAY_COUNT(FreeRoamAreas) - 1 <= FREE_ROAM_AREA_SLOTS);
+STATIC_ASSERT(FREE_ROAM_ENTRANCE_FIRST + ARRAY_COUNT(FreeRoamEntrances) <= 256);

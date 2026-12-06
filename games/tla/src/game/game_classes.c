@@ -205,8 +205,9 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
 #if GS_EXPANDED
     // A Book 1 file takes its class as The Broken Seal does: Isaac and Garet are children through
     // the prologue, Jenna is a Flame User whatever her Djinn, and the rest take the last class of
-    // the series in The Broken Seal's table.
-    if (MainRoutineStateWork.book == BOOK_1)
+    // the series in The Broken Seal's table. A Free Roam file's party takes The Lost Age's
+    // classes wherever it stands (GS_FILE_IS_BOOK1).
+    if (GS_FILE_IS_BOOK1)
     {
         if (syGameFlagGet(FLAG_CHILDHOOD))
         {
@@ -313,7 +314,7 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item)
 CLASS_DEFINITION *gmClassGetDefinition(Sint32 classId)
 {
 #if GS_EXPANDED
-    if (MainRoutineStateWork.book == BOOK_1 && classId < BOOK1_CLASS_COUNT)
+    if (GS_FILE_IS_BOOK1 && classId < BOOK1_CLASS_COUNT)
         return (CLASS_DEFINITION *)&BOOK1_CLASS_TABLE[classId];
 #endif
     return (CLASS_DEFINITION *)&GS_CLASS_TABLE[classId];

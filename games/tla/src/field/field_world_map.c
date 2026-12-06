@@ -491,7 +491,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
         && perspective->resources == Book1WorldMapGraphicsResources[WORLD_MAP_GRAPHICS_SNOWFIELD])
         fdWorldMapUpdateCurrentTileBlock();
     // Under the map pack the tiles around Imil change with the set both ways.
-    if (BOOK1_ON_BOOK2_WORLD)
+    if (BOOK1_ON_BOOK2_WORLD || FREE_ROAM_ON_BOOK2_WORLD)
         fdWorldMapUpdateCurrentTileBlock();
 #endif
     syHeapRelease(buf);

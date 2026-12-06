@@ -55,7 +55,9 @@ void gmPackPlaytestGiveItems(Sint32 unitId)
     UNIT  *unit;
     Sint32 slot;
 
-    if (!(MainRoutineStateWork.packs[0] & GS_PACK_PLAYTEST) || MainRoutineStateWork.book != BOOK_1
+    // A Book 1 file, or a Free Roam file, whose Isaac is Book 1's: not by the scene's book, which
+    // in a Free Roam file changes at a door.
+    if (!(MainRoutineStateWork.packs[0] & GS_PACK_PLAYTEST) || !(GS_FILE_IS_BOOK1 || GS_FREE_ROAM)
         || unitId != ISAAC)
         return;
     unit = gmUnitGet(ISAAC);

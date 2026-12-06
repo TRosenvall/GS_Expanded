@@ -694,7 +694,8 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
         msg = (Sint32)MsgGsPlaytestRingHelp;
     // A Book 1 file reads The Broken Seal's text where the two games number a table alike and word
     // it differently: the class names, whose last three The Lost Age gave to other classes.
-    if (MainRoutineStateWork.book == BOOK_1 && msg >= (Sint32)MsgClassName
+    // By the file, not the scene: a Free Roam file's classes are The Lost Age's everywhere.
+    if (GS_FILE_IS_BOOK1 && msg >= (Sint32)MsgClassName
         && msg < (Sint32)MsgClassName + BOOK1_CLASS_COUNT)
         msg += (Sint32)MsgB1ClassName - (Sint32)MsgClassName;
     // Likewise the area names, which Book 1's rules index as The Broken Seal numbers them.
@@ -725,7 +726,9 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
                 high = middle - 1;
         }
     }
-    if (MainRoutineStateWork.book == BOOK_1)
+    // By the file: the words of the party's items and abilities and of its battles do not change
+    // as a Free Roam file walks through a door.
+    if (GS_FILE_IS_BOOK1)
     {
         Uint32 i;
 
