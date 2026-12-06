@@ -866,3 +866,11 @@ Mimics; Psynergy Stones and the summons' tablets stay, and the finds in jars, ba
 ground stay until the user says. "Every gate open" is read as every guard, gate, locked door and
 blocked way in both books that the story opens or that a chest's key opened, since the chests are
 gone; it is the same work as the finished-story list for The Lost Age's places.
+
+The user, 6 December, on the gates, as written: "As in, when Hammet goes past the guard he opens
+it. It should be in that open state" and "Not just gone entirely"
+
+So a gate is to be as the story leaves it once opened (the guard stood aside, the gate drawn
+open), not taken off the map. That is what the story's own flags give: Kalay Tunnel's is
+`FLAG_KALAY_TUNNEL_OPEN` (0x915), set in the Free Roam start since playtest 142. Where a gate has
+no opened state of its own in the game, it is to be put to the user rather than removed.
