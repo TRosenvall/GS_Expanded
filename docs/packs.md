@@ -379,6 +379,21 @@ map by. The stopgap ship in Book 1's World Map scene
 each element's eighteen go to its two Adepts, nine each, set, and every Djinni's found flag is
 set. `FLAG_FREE_ROAM_ALL_DJINN` (0xaa8) marks a file that has had them.
 
+**No treasure chests.** A Free Roam file has no chest and no Mimic in either book (the user,
+6 December: "every treasure chest should be removed completely"). `fdPlaceTreasureSpots`
+([field_engine_treasure_spots.c](../games/tla/src/field/field_engine_treasure_spots.c)) makes no
+actor for a row of kind `CONTAINER_CHEST` or `CONTAINER_MIMIC`, and lets go a chest a Book 1
+scene stands on the spot itself; the rows are not taken out, because a scene names its other
+treasure by its place among them (`FIELD_TREASURE_ACTOR + n`). Nothing of a chest is in either
+book's map art, so that is all there is to see, and the spot can be walked over. A Book 1 chest
+also has an examine cue on its metatile: `fdFreeRoamChestCue` is true of it, and the search
+(`fdActorGetCueMetatileAheadOfCurrent`) and Reveal's markers pass it over, so A there opens the
+menu as on bare ground. Psynergy Stones, summon tablets and what is in jars, barrels, boxes,
+ponds and the ground are as before. Four of The Lost Age's scenes that reach for a chest's actor
+without asking whether it is there now ask (Champa, the Madra Catacombs' bookshelf, the Lemurian
+ship's hold, Jupiter Lighthouse's upper hall). What only a chest gave is not given by anything
+yet (the Ruin Key, the Aquarius Stone, the Small Jewels, the Mystic Draught, the Empty Bottle).
+
 **Flags by book.** A Free Roam file is to play both books' places, and the two games use the same
 flag numbers for different things: from 0x800 up, at 0x180 to 0x1ff and in the shops' rows. In
 such a file, while it is in Book 1, `syGameFlagOfBook` ([system_flags.c](../games/tla/src/system/system_flags.c))

@@ -1141,8 +1141,14 @@ void scLemurianShipParchHold(void)
     fdActorSetPosFX(
         MainRoutineStateWork.leaderActorId, leader->x.fixed, leader->z.fixed - toFIXED(304));
     actor = fdActorGetById(FIELD_TREASURE_ACTOR);
-    fdActorSetPosFX(FIELD_TREASURE_ACTOR, actor->x.fixed, actor->z.fixed - toFIXED(304));
-    scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 0);
+#if GS_EXPANDED
+    // A Free Roam file has no chests (fdFreeRoamChestCue).
+    if (actor != NULL)
+#endif
+    {
+        fdActorSetPosFX(FIELD_TREASURE_ACTOR, actor->x.fixed, actor->z.fixed - toFIXED(304));
+        scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 0);
+    }
     sySynch(10);
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
     sySynch(1);
@@ -2003,12 +2009,18 @@ void scLemurianShipSetUpHold(void)
     if (fdScriptGetFlag(FLAG_AQUA_HYDRA_BEATEN))
     {
         actor              = fdActorGetById(FIELD_TREASURE_ACTOR);
-        actor->motionFlags = 0;
-        fdActorSetPosAndResetMotion(
-            fdActorGetById(FIELD_TREASURE_ACTOR), toFIXED(136), -toFIXED(32), toFIXED(392));
-        actor->groundHeight = -toFIXED(16);
-        fdActorSetSpritePriority(FIELD_TREASURE_ACTOR, 3);
-        scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 1);
+#if GS_EXPANDED
+        // A Free Roam file has no chests (fdFreeRoamChestCue).
+        if (actor != NULL)
+#endif
+        {
+            actor->motionFlags = 0;
+            fdActorSetPosAndResetMotion(
+                fdActorGetById(FIELD_TREASURE_ACTOR), toFIXED(136), -toFIXED(32), toFIXED(392));
+            actor->groundHeight = -toFIXED(16);
+            fdActorSetSpritePriority(FIELD_TREASURE_ACTOR, 3);
+            scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 1);
+        }
         fdActorSetPos(ACTOR_HOLD_JELLY_A, 0, 0);
         fdActorSetPos(ACTOR_HOLD_JELLY_B, 0, 0);
         fdActorSetPos(ACTOR_HOLD_JELLY_C, 0, 0);
@@ -2021,8 +2033,14 @@ void scLemurianShipSetUpHold(void)
     {
         ACTOR *chest = fdActorGetById(FIELD_TREASURE_ACTOR);
 
-        fdActorSetPosFX(FIELD_TREASURE_ACTOR, chest->x.fixed, chest->z.fixed - toFIXED(304));
-        scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 0);
+#if GS_EXPANDED
+        // A Free Roam file has no chests (fdFreeRoamChestCue).
+        if (chest != NULL)
+#endif
+        {
+            fdActorSetPosFX(FIELD_TREASURE_ACTOR, chest->x.fixed, chest->z.fixed - toFIXED(304));
+            scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 0);
+        }
         fdMapGridCopyMetatileAttributes(6, 0, 1, 2, 6, 4);
         fdMapGridSetCameraBounds(toFIXED(8), toFIXED(16), toFIXED(248), toFIXED(256));
         fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);

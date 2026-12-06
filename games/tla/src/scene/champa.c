@@ -219,6 +219,11 @@ void scChampaEnterDoor(Sint32 door)
 // into the village, holding the Viking Helm, for as long as the Psynergy lasts.
 void scChampaRevealTreasureSpot(void)
 {
+#if GS_EXPANDED
+    // A Free Roam file has no chests (fdFreeRoamChestCue).
+    if (fdActorGet(ACTOR_VIKING_HELM_CHEST) == NULL)
+        return;
+#endif
     fdTreasureSpotSetPos(ACTOR_VIKING_HELM_CHEST, toFIXED(392), toFIXED(568));
     fdActorGet(ACTOR_VIKING_HELM_CHEST)->motionFlags = 0;
     fdActorGet(ACTOR_VIKING_HELM_CHEST)->y.fixed     = toFIXED(32);

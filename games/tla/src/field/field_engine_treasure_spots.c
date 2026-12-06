@@ -111,6 +111,22 @@ static Sint16 *fdBook1SceneItemGetRows(void)
     *row = 0;
     return count != 0 ? rows : NULL;
 }
+
+// A Free Roam file has no treasure chests, in either book (the user, 6 December: "every treasure
+// chest should be removed completely"). The rows stay as they are, since a scene names its other
+// treasure by its place among them; fdPlaceTreasureSpots makes no actor for a chest or a Mimic, and
+// with no actor nothing opens one. That is all of it in The Lost Age's scenes. In a Book 1 scene
+// the chest's examine cue is still on its metatile: this is true of such a cue (one that gives an
+// item, coins or a Mimic; a scene's own function is the scene's affair), and the search and Reveal
+// pass it over.
+Bool fdFreeRoamChestCue(const struct CUE_VIEW *cue)
+{
+    if (!GS_FREE_ROAM || MainRoutineStateWork.book != BOOK_1 || cue == NULL)
+        return FALSE;
+    return (cue->flags & BOOK1_EXAMINE_CUE_MASK) == EXAMINE_CUE(EXAMINE_CHEST)
+        && (cue->result & FIND_FUNCTION_BITS) == 0
+        && (cue->result & FIND_TYPE_MASK) != BOOK1_FIND_PSYNERGY_STONE;
+}
 #endif
 
 Sint16 *fdSceneItemGetRows(void)
@@ -201,7 +217,7 @@ void fdPlaceTreasureSpots(void)
             }
 #if GS_EXPANDED
             // A few of The Broken Seal's scenes stand a chest's actor on the spot themselves
-            // (Gondowan Cave's river room, Lunpa Fortress); most draw the chest in the map. With
+            // (Gondowan Cave's river room, Lunpa Fortress); most leave it to the engine. With
             // this engine's own chest on the spot too, that actor stayed in front of it, shut,
             // once the chest was opened. The scene's chest on a chest's metatile is let go.
             if (MainRoutineStateWork.book == BOOK_1 && kind == SPRITE_CHEST)
@@ -224,8 +240,12 @@ void fdPlaceTreasureSpots(void)
                     fdActorReleaseById(placed);
                 }
             }
+            // No chest in a Free Roam file (fdFreeRoamChestCue), the scene's own let go above.
+            if (GS_FREE_ROAM && kind == SPRITE_CHEST)
+                actor = NULL;
+            else
 #endif
-            actor = fdActorCreateStub(kind, pos[0], pos[1], pos[2]);
+                actor = fdActorCreateStub(kind, pos[0], pos[1], pos[2]);
             if (actor != NULL)
             {
                 if (state->mode == ACTOR_SYSTEM_WORLD_MAP)

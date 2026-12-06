@@ -358,6 +358,10 @@ Sint32  fdMeasurePsynergyHeight(Sint32 id, ACTOR *actor, Sint32 *pos);
 // into.
 Sint16 *fdSceneItemGetRows(void);
 Sint32  fdSceneItemFindPos(Sint32 value, Sint32 *out);
+#if GS_EXPANDED
+// Whether cue is a chest's in a Book 1 scene of a Free Roam file, which has no chests.
+Bool fdFreeRoamChestCue(const struct CUE_VIEW *cue);
+#endif
 void    fdPlaceTreasureSpots(void);
 void    fdTreasureSpotLaunchMimic(Uint32 objectId);
 void    fdTreasureSpotOpenEmptyChest(Uint32 objectId);

@@ -1393,6 +1393,11 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
         else if (fdFindCue(CUE_EXAMINE, behavior) != 0)
         {
             result = behavior;
+#if GS_EXPANDED
+            // A chest's spot in a Free Roam file, where no chest stands.
+            if (fdFreeRoamChestCue(fdFindCue(CUE_EXAMINE, behavior)))
+                result = 0;
+#endif
         }
         if (result == 0 && state->mode == ACTOR_SYSTEM_WORLD_MAP)
         {

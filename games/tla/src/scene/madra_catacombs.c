@@ -451,6 +451,11 @@ void scMadraCatacombsShakeBookshelf(void)
     if (fdScriptGetFlag(FLAG_MADRA_CATACOMBS_CHEST_FELL) == 0)
     {
         actor = fdActorGetById(ACTOR_SHELF_CHEST);
+#if GS_EXPANDED
+        // A Free Roam file has no chests (fdFreeRoamChestCue).
+        if (actor == NULL)
+            return;
+#endif
         x     = actor->x.fixed;
         if (x < (toFIXED(186)))
         {
@@ -787,11 +792,17 @@ void scMadraCatacombsSetUpBookshelfRoom(void)
     else
     {
         actor                                   = fdActorGetById(ACTOR_SHELF_CHEST);
-        actor->collisionFlags                   = ACTOR_NOT_TARGETED;
-        actor->motionFlags                      = ACTOR_FALLS;
-        actor->y.fixed                          = toFIXED(32);
-        actor->groundHeight                     = toFIXED(32);
-        actor->update                           = scMadraCatacombsRockChestWithBookshelf;
+#if GS_EXPANDED
+        // A Free Roam file has no chests (fdFreeRoamChestCue).
+        if (actor != NULL)
+#endif
+        {
+            actor->collisionFlags = ACTOR_NOT_TARGETED;
+            actor->motionFlags    = ACTOR_FALLS;
+            actor->y.fixed        = toFIXED(32);
+            actor->groundHeight   = toFIXED(32);
+            actor->update         = scMadraCatacombsRockChestWithBookshelf;
+        }
         fdActorGetById(ACTOR_BOOKSHELF)->scaleY = toFIXED(4) / 5;
     }
 }

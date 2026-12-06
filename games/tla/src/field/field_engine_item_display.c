@@ -363,6 +363,8 @@ static void fdBook1SpawnRevealMarkers(void)
             continue;
         if (cue->condition == -1 || syGameFlagGet(cue->condition))
             continue;
+        if (fdFreeRoamChestCue(cue))
+            continue;
         if (fdSceneItemFindPos(subject, pos))
             continue;
         distance = leaderColumn - FIELD_METATILE(pos[0]);

@@ -662,7 +662,11 @@ Sint32 scInit(void)
         fdActorSetPosAndFacing(ACTOR_ALEX, toFIXED(64), toFIXED(225), angle);
     }
     fdActorPlaceBlocks(JupiterLighthousePushedBlocks);
-    fdActorSetMovementType(fdActorGet(FIELD_TREASURE_ACTOR), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
+#if GS_EXPANDED
+    // A Free Roam file has no chests (fdFreeRoamChestCue).
+    if (fdActorGet(FIELD_TREASURE_ACTOR) != NULL)
+#endif
+        fdActorSetMovementType(fdActorGet(FIELD_TREASURE_ACTOR), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
     actor              = fdActorGet(ACTOR_LOWER_BEAM);
     actor->scaleX      = 0;
     actor->motionFlags = 0;

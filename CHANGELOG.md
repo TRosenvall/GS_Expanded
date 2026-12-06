@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 149 (2026-12-06)
+
+- **Free Roam has no treasure chests.** In both books' places no chest and no Mimic stands:
+  nothing is drawn there, the spot can be walked over, and nothing is found. Psynergy Stones and
+  the summons' tablets stay, as do the finds in jars, barrels and the ground.
+
 ## Playtest 148 (2026-12-06)
 
 - **Free Roam starts with all 72 Djinn.** Each element's eighteen go nine and nine to its two

@@ -874,3 +874,8 @@ So a gate is to be as the story leaves it once opened (the guard stood aside, th
 open), not taken off the map. That is what the story's own flags give: Kalay Tunnel's is
 `FLAG_KALAY_TUNNEL_OPEN` (0x915), set in the Free Roam start since playtest 142. Where a gate has
 no opened state of its own in the game, it is to be put to the user rather than removed.
+
+Chests done in playtest 149 (docs/packs.md, "No treasure chests"). For the user to decide, the
+other finds left in place: The Lost Age has 44 on or in the ground (the story's own among them:
+the prongs, the Red Key, the Dancing Idol), 33 jars, 24 barrels, 14 boxes, 5 ponds and a grave;
+Book 1 has 26 jars, 30 barrels, 5 boxes, 3 ovens, 2 beds, a grave, a pillar and one on the ground.
