@@ -676,8 +676,8 @@ static const Uint16 FreeRoamPsynergyItems[] = {
 };
 
 // All eight are grown and together at FREE_ROAM_LEVEL with what they start with; every item that
-// gives Psynergy while equipped is handed round, equipped; the flags above are set. No Djinn,
-// chest or find is given: those are still where they were.
+// gives Psynergy while equipped is handed round, equipped; the flags above are set; all the Djinn
+// are given (scFreeRoamGiveDjinn). No chest or find is given: those are still where they were.
 static void scPackFreeRoamStart(void)
 {
     Uint32 i;
