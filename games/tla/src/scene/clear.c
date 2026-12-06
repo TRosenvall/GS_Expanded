@@ -162,6 +162,45 @@ static Bool scFreeRoamMoveFlags(void)
     return placeLost;
 }
 
+// A Free Roam file has all seventy-two Djinn (the user, 6 December 2026: "We want to start with
+// all 72 djinn in the player inventory"): each element's eighteen go nine and nine to its two
+// Adepts, set, and are marked as found, so that none waits in the field. Once a file; an earlier
+// playtest's file gets them as it is loaded, whatever Djinn it had found being kept where they are.
+#define FLAG_FREE_ROAM_ALL_DJINN 0xaa8
+static void scFreeRoamGiveDjinn(void)
+{
+    // By element (Venus, Mercury, Mars, Jupiter): its two Adepts.
+    static const Uint8 adepts[4][2] = {
+        { ISAAC, FELIX }, { MIA, PIERS }, { GARET, JENNA }, { IVAN, SHEBA }
+    };
+    Sint32 element, djinni;
+
+    if (syGameFlagGet(FLAG_FREE_ROAM_ALL_DJINN))
+        return;
+    for (element = 0; element < 4; element++)
+    {
+        for (djinni = 0; djinni < DJINN_PER_ELEMENT; djinni++)
+        {
+            Sint32 flag = FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinni);
+
+            if (syGameFlagGet(flag))
+                continue;
+            if (gmDjinnGive(adepts[element][djinni & 1], element, djinni) < 0)
+                gmDjinnGive(adepts[element][(djinni & 1) ^ 1], element, djinni);
+            syGameFlagSet(flag);
+        }
+    }
+    gmDjinnSetAllForParty();
+    for (element = ISAAC; element <= PIERS; element++)
+    {
+        gmUnitUpdateClass(element);
+        gmUnitCalculate(element);
+        gmUnitGet(element)->hp = gmUnitGet(element)->hpMax;
+        gmUnitGet(element)->pp = gmUnitGet(element)->ppMax;
+    }
+    syGameFlagSet(FLAG_FREE_ROAM_ALL_DJINN);
+}
+
 // The Playtest pack turned off on a started file: its relics are taken from all eight characters,
 // the Hermes' Water it gave Isaac in Book 1 is taken back, and everyone's stats are worked out
 // again without it. Of the water only ever one is taken, and only if the party holds a bottle more
@@ -671,6 +710,7 @@ static void scPackFreeRoamStart(void)
         gmUnitGet(i)->hp = gmUnitGet(i)->hpMax;
         gmUnitGet(i)->pp = gmUnitGet(i)->ppMax;
     }
+    scFreeRoamGiveDjinn();
     // The party's place is given, so the plaza's arrival scripts do not play (as for a test's
     // start, below).
     MainRoutineStateWork.x     = toFIXED(FREE_ROAM_X);
@@ -1340,6 +1380,8 @@ top:
         fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
 #if GS_EXPANDED
         // An earlier playtest's Free Roam file saved on Book 1's World Map arrives afresh.
+        if (GS_FREE_ROAM)
+            scFreeRoamGiveDjinn();
         if (scFreeRoamMoveFlags())
             fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
 #endif

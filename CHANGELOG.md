@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 148 (2026-12-06)
+
+- **Free Roam starts with all 72 Djinn.** Each element's eighteen go nine and nine to its two
+  Adepts (Venus to Isaac and Felix, Mars to Garet and Jenna, Jupiter to Ivan and Sheba, Mercury
+  to Mia and Piers), set, and none waits in the field. A Free Roam file from an earlier playtest
+  gets them as it is loaded.
+
 ## Playtest 147 (2026-12-06)
 
 - **Free Roam is a file of both books, on The Lost Age's own World Map.** Out of Vale's gate the

@@ -842,3 +842,9 @@ Claude's reading (Claude's, not decided): the ship being added to the Book 1 fil
 there is a boat to try soon, and the Book 2 base is where Free Roam is headed; its groundwork (a
 second set of flags in a file, a scene knowing its own book) starts now. To be confirmed with the
 user, since "keep going" could also have meant only one of the two.
+
+The user, 6 December, as written: "We want to start with all 72 djinn in the player inventory"
+
+Done in playtest 148. Chosen by Claude where the user had not said: each element's Djinn go to
+its own two Adepts, nine each, and are set (not on standby), so each of the eight starts in the
+top class of their own element.

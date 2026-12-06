@@ -375,6 +375,10 @@ out again; one saved on Book 1's World Map arrives afresh by the entrance it las
 map by. The stopgap ship in Book 1's World Map scene
 (`games/book1/src/scene/shared/free_roam_ship.c`) is no longer reached.
 
+**The Djinn.** A Free Roam file has all seventy-two from the start (`scFreeRoamGiveDjinn`):
+each element's eighteen go to its two Adepts, nine each, set, and every Djinni's found flag is
+set. `FLAG_FREE_ROAM_ALL_DJINN` (0xaa8) marks a file that has had them.
+
 **Flags by book.** A Free Roam file is to play both books' places, and the two games use the same
 flag numbers for different things: from 0x800 up, at 0x180 to 0x1ff and in the shops' rows. In
 such a file, while it is in Book 1, `syGameFlagOfBook` ([system_flags.c](../games/tla/src/system/system_flags.c))
