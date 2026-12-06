@@ -696,3 +696,33 @@ are exact GBA colours and 98.2 percent Vale's own palette, on the 8-pixel grid f
 down; a map is at most 128 cells a side (`MAPGRID_SIZE`), so 138 rows are ten too many for one
 scene, and a scene's upper layers share that grid.
 
+
+The user, on the 138 rows, as written: "Luckily, Vale is already in two areas, north and south 3
+if you include Kraden's house". So the larger Vale stays the game's separate scenes (`b1_vale`,
+`b1_vale_plaza`, `b1_vale_kradens_cottage`), each within the 128 cells. Not yet said: where in the
+picture one scene ends and the next begins.
+
+Measured further: the picture cannot be turned into a map as it stands. Its 12,467 cells of 16
+pixels hold 10,312 different ones and 28,825 different 8-pixel tiles, where a scene has at most
+4,096 blocks and about 1,500 tiles; about a quarter of it is the game's art exactly, parts sit 1
+to 7 pixels off the grid, and about a quarter matches little.
+
+The user, 4 December, as written: "First, let's not change the prologue scene with the rain. And
+then what if we take this approach instead. Rather than matching pixel for pixel, can you get an
+idea of what each tile is supposed to represent? Grass, tree, stair, wall, house, etc. Then we
+match those?"
+
+Decided, then: `b1_vale_prologue` (the night of the storm) is left as it is, with the pack on or
+off. The picture is read for what each cell is, and the map is built of Vale's real blocks to
+that plan; it will not be the picture pixel for pixel.
+
+Claude's, not decided: a first rough reading by colour alone named 85 percent of the cells (grass
+37, trees 20, cliff faces 18, water 5, roofs 3, paths 2) and puts the river, the terraces, the
+woods, the ponds and the houses where the picture has them. The 15 percent it could not name are
+the parts that matter most for walking: cliff tops and edges, stairs, bridges, fences, waterfalls,
+house walls and doors. Proposed: name those by comparing each cell with Vale's own blocks, whose
+kinds are known; put houses, bridges, stairs and the like down whole, copied from the real Vale,
+at the places the picture has them, not cell by cell; take heights from the terraces (each cliff
+face is a step down); then walk the result with a program from the entrances, which finds the
+places that cannot be reached, the picture's flaws among them, before anyone plays it. People in
+the picture give only where someone stands. A first trial on the smallest part, Kraden's cottage.
