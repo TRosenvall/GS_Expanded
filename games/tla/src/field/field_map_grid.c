@@ -1194,6 +1194,10 @@ static const BOOK1_WORLD_TILE Book1WorldTiles[] = {
 #include "../book1/world_tiles.inc"
 };
 
+// The Free Roam pack's cells west of Vale: the mountain gone, a road through the gap and trees
+// (tools/gs-packs/free_roam_world.py).
+#include "../book1/free_roam_world.inc"
+
 // Adds the metatiles those tiles need after The Lost Age's last, in the metatile buffer just
 // filled (it has room for some 1,300 more).
 void fdBook1WorldAddSnowViewMetatiles(void)
@@ -1205,6 +1209,9 @@ void fdBook1WorldAddSnowViewMetatiles(void)
     for (i = 0; i < sizeof(Book1SnowViewAdded); i++)
         RamMapMetatileBuffer[BOOK1_SNOW_VIEW_FIRST_ADDED * 4 + i] =
             ((const Uint8 *)Book1SnowViewAdded)[i];
+    for (i = 0; i < sizeof(FreeRoamWorldAdded); i++)
+        RamMapMetatileBuffer[FREE_ROAM_WORLD_FIRST_ADDED * 4 + i] =
+            ((const Uint8 *)FreeRoamWorldAdded)[i];
 }
 
 static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
@@ -1313,6 +1320,21 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
         {
             if (view[cell] != BOOK1_SNOW_VIEW_KEEP)
                 decodedTile[cell * (sizeof(WORLD_MAP_METATILE) / 2)] = view[cell];
+        }
+    }
+    // The Free Roam pack's cells: each takes its metatile and keeps the rest of its word.
+    if (BOOK1_ON_BOOK2_WORLD && (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM))
+    {
+        Uint32 i;
+
+        for (i = 0; i < ARRAY_COUNT(FreeRoamWorldCells); i++)
+        {
+            const Uint16 *cell = FreeRoamWorldCells[i];
+
+            if (cell[2] == layer && (cell[0] >> 4) == (worldTileX & 31)
+                && (cell[1] >> 4) == (worldTileY & 31))
+                decodedTile[((cell[1] & 15) * WORLD_MAP_TILE_METATILES + (cell[0] & 15))
+                            * (sizeof(WORLD_MAP_METATILE) / 2)] = cell[3];
         }
     }
     // The bridge south of Vault is one cell of the upper layer. The quake breaks it as Hammet's

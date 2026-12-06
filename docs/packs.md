@@ -303,6 +303,16 @@ World pack and conflicts with both rebalance packs (each of those names it too, 
 one on turns it off); its flags are 0, so it is chosen as the file starts and stays, and the
 World pack then stays with it. In a Book 2 file it does nothing yet.
 
+**The map.** With the pack on, the mountain between the coast road west of Vale and Vale's valley
+is gone, a road runs through the gap and trees fill the rest. The changed cells are listed in
+[free_roam_world.tsv](../tools/gs-packs/free_roam_world.tsv) (The Broken Seal's cell column and
+row, the layer, the cell's four small tiles); `tools/gs-packs/free_roam_world.py` gives each the
+metatile with those four tiles, adding the ones The Lost Age lacks after the snow view's, and
+writes `free_roam_world.inc`, which `fdWorldMapWriteLayerMetatileTile` lays over the tile as it is
+loaded. What may be walked on follows from the small tiles, so nothing else has to change. A
+layer has 256 small tiles and no more can be added: new ground is made by recombining them. Run
+the tool after `snow_view.py` if that one's count of added metatiles changes.
+
 **The flag list.** `free_roam_flags.tsv` has every named story flag of Book 1 (0x800 to 0x9ff)
 with whether the start sets it, its kind and the reason, read out of the scenes' code;
 `tools/gs-packs/free_roam_flags.py` writes the set ones to `free_roam_flags.inc`. To change the

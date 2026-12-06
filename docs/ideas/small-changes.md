@@ -815,3 +815,12 @@ point every 4 pixels, not walked in the game):
   the layers' cells are made of 256 small tiles a layer, and the mountains overlap, so the ground
   under one and the hidden side of its neighbour have to be made up from the tiles the map has.
   To be shown to the user as a picture, before and after, before it is built.
+
+The user, 6 December, on the picture of the mountain removed, as written: "Can you fill the gap
+with a path to connect the two spots and trees otherwise? It looks great, and that should allow
+the boat to go between the two areas. Otherwise yes, it looks great!"
+
+Done in playtest 143: the road runs from the coast road through the gap to the road by Vale, with
+trees on both sides (docs/packs.md, "The Free Roam pack", The map). (Claude's, not decided: "the
+boat to go between the two areas" is read as the party walking between the boat's coast and Vale;
+the gap is land, and no water was added.)

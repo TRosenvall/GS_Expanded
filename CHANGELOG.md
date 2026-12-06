@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 143 (2026-12-06)
+
+- **Free Roam: the mountain west of Vale is gone.** With the Free Roam pack on, the mountain
+  between the coast road and Vale's valley is taken off the World Map, a road runs through the gap
+  from the coast road to the road by Vale, and trees fill the rest. The west coast is a short walk
+  from Vale's gate. The boat is not there yet.
+
 ## Playtest 142 (2026-12-06)
 
 - Added: a Free Roam pack, its first step. A new Book 1 file with it starts in Vale's plaza, by
