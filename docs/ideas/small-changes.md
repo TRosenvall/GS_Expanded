@@ -934,3 +934,13 @@ as out.
 Done in playtest 151: no finds, Book 1's battles in Book 1's lands, and the checks (docs/packs.md).
 For the user: an ordinary Book 1 file has no place to wake after a lost battle either (it goes to
 the title); the fix was kept to Free Roam, and can be given to every Book 1 file.
+
+The user, 6 December, as written: "Let's add it as a feature to the QoL pack, yes. Also for Free
+Roam, let's give the player all summon tablets and remove them from the overworld. Same with
+psynergy stones."
+
+Decided by that: Book 1's places to wake after a lost battle are part of the Quality of Life pack
+for an ordinary Book 1 file (Free Roam has them regardless); a Free Roam file starts with every
+summons the tablets teach, and no tablet stands anywhere; no Psynergy Stone stands anywhere
+either. (Claude's reading of "same with psynergy stones": they are removed; there is nothing of
+theirs to give.)
