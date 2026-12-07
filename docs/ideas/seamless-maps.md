@@ -70,3 +70,27 @@ step 3, the editor in the game is widened to a place's own map, and the user bui
 Vale by hand in it. That editor will need more room on the cartridge than the 510 cells of the
 World Map's (a place's cell has three layers and more to it): the user's idea of giving up two
 of the three files for the room (small-changes.md, 7 December) comes in with it.
+
+The user, 7 December, on the three choices, as written: "I'm not sure how to handle who redraws
+the seams. Each map should be stitched to the next on every boarder tile. Vale already works
+that way. Yes, I think the cave entrance should stay with its own name, music, and battles, but
+it should also be streamed. Like since these are smaller maps, we can conceivably have more
+granular control over enemy spawn tables and location music. And I agree with the script across
+the seam. Not yet for now, but yes eventually."
+
+Decided by that:
+
+- Maps meet along the whole of every border, cell to cell, not only at the passes.
+- The cave mouth keeps its own name, music and battles, and is streamed with the rest. So the
+  name, the music and the battle table belong to a map of 32 (or a group of them), not to a
+  scene: walking onto a map with another name, tune or table changes it there, without a load.
+  This also lets a place's parts differ where the user wants (a tune for one corner, battles
+  only in one field).
+- A script reaching across a seam: not in the trial; wanted later.
+
+On who redraws seams (Claude's, not decided): a place drawn as one picture and then cut on the
+32-cell lines has its seams already stitched, which is how the enlarged Vale will be made, by
+the user in the editor. Redrawing is only needed where two of the game's own maps, drawn apart,
+are laid side by side, as in the trial; there Claude drafts and the user mends in the editor.
+The joining tool can list every border cell where the two sides do not continue (ground against
+cliff, a tree cut in half), so the mending has a list to work from.
