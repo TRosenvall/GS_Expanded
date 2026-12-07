@@ -6,6 +6,17 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 164 (2026-12-07)
+
+- Joined places: the camera returns to the party at 2 pixels a tick, not 4, where a blank
+  stretch beside the map ends; a view that jumps 8 pixels or more across in a tick is redrawn
+  whole. The tile artifacts the user reported were not reproduced.
+- **Joined places can be given empty chunks to build on:**
+  `tools/gs-maps/grow_place.py NAME north|south|west|east [CHUNKS]`. Vale's place has a row of
+  two north of Vale; the editor reaches them and the camera shows them.
+- The edits sector's word at 0x0C records the joined place's layout; edits made before a place
+  was grown north or west are moved with it by the game and by `save_edits.py`.
+
 ## Playtest 163 (2026-12-07)
 
 - Fixed, Free Roam: a Book 1 battle on the World Map plays Book 1's battle theme; the World Map

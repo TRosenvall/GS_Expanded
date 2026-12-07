@@ -17,7 +17,10 @@
 //   0x06  2  the count of entries, 0 to 510
 //   0x08  4  the checksum: the sum of the bytes of the count's edits (8 bytes each), plus the
 //            count
-//   0x0C  4  zero
+//   0x0C  4  the layout of the joined places the list was made under: the sum of their layout
+//            numbers (field/seam.h, SEAM_MAP.layout), 0 while none is grown north or west and in
+//            every list of before 7 December. A list read under another sum has its entries
+//            for the joined place moved with the place's cells, or left out (syMapEditsRead).
 //   0x10  8 each: the edits, 510 at most
 //
 // A World Map edit is one cell of one layer as it should be: a cell is 32 pixels of the world, two by two
@@ -165,7 +168,7 @@ typedef struct WORLD_EDITS
     Uint16   version;
     Uint16   count;
     Uint32   checksum;
-    Uint32   zero;
+    Uint32   layout;
     WORLD_EDIT edits[MAP_EDITS_MAX];
 } WORLD_EDITS;
 

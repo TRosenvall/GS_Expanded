@@ -141,6 +141,52 @@ map's `raise` in places.tsv by hand (2 for each row) and run
 `python3 tools/gs-maps/join_maps.py b1_vale_west`. The tool's `borders.tsv` in the same folder
 lists the border rows where the two sides do not continue.
 
+### Giving a joined place more ground
+
+A joined place can be given empty chunks (32 by 32 cells each, a whole row or column of them) on
+any side, to build on in the game's editor. The steps, for a row of chunks north of Vale:
+
+1. If the save file has edits you made in the game and have not brought in yet, bring them in
+   first. This matters when growing north or west, because the whole place moves down or right
+   and the cartridge's edits count in the place's cells:
+
+       python3 tools/gs-maps/save_edits.py path/to/your.sav
+
+2. Grow the place (`north`, `south`, `west` or `east`, and how many chunks, 1 if left out):
+
+       python3 tools/gs-maps/grow_place.py b1_vale_west north
+
+   It keeps the count in `tools/gs-maps/joined/b1_vale_west/grow.tsv`, moves the place's other
+   tables when the side is north or west, and joins the place again.
+
+3. Build a playtest (below) and start or continue a Free Roam file.
+
+4. In Vale, open the editor (hold L, press SELECT) and move the cursor onto the new chunks: they
+   are blank. Copy ground and pictures there from anywhere in the place (mode `All`, or `Pict`
+   and `Grnd` apart); within about 30 cells of the source, as above. START leaves the editor
+   and you can walk onto what you laid, as far as you laid a way to it.
+
+5. When you want the new ground kept in the sources, bring the save's edits in again (step 1's
+   command) and build.
+
+Things to know:
+
+- The new cells are walls until something walkable is pasted on them, and the camera may show
+  them (it is kept off the other blank parts of a place).
+- On raised ground a cell's picture is drawn north of where it is walked on, by half its height
+  in cells (Vale's top plateau is 28 steps high: 14 rows). The editor shows the grid flat, so
+  the ground you walk on and the picture you see there are two different rectangles. A paste in
+  mode `All` of a tall enough rectangle carries both.
+- While the party is on a new chunk the nearest map's scene stays in charge (Vale's, north of
+  Vale); `chunks.tsv` can name another.
+- Edits still on the cartridge from before the place was grown north or west are moved with
+  it, by the game when it reads them and by `save_edits.py` (it says so), so nothing lands a
+  chunk off. Bringing them in first (step 1) is still the tidy order. Growing south or east
+  moves nothing.
+- A place is 8 chunks each way at most.
+- To take chunks away again, give a negative count (`grow_place.py b1_vale_west north -1`);
+  what was built on them goes with them.
+
 A chunk of 32 by 32 cells can be given to one scene whole, and has columns for an area name, a
 tune and an encounter table of its own, in `tools/gs-maps/joined/NAME/chunks.tsv` (the game does
 not read the last three yet). `charge.tsv` still says by rectangles whose code runs where.

@@ -774,10 +774,10 @@ of `edits.tsv`. Bring a save in against the place as it was joined for the build
 made with.
 
 **On a joined place** (`b1_vale_west`: Vale whole with Kraden's cottage's ground, 60 by 94
-cells) only a window of 64 by 64 cells is in memory at a time, moved as the view moves
+cells, and 32 empty rows north of them since 7 December) only a window of 64 by 64 cells is in memory at a time, moved as the view moves
 ([seamless-maps.md](ideas/seamless-maps.md), "Built: step 3"). The editor is a place of the
 joined map like its scenes, so its cursor goes over the whole place and the window follows it. An
-entry's cells are the place's own (bytes, so up to 255; this place needs 96). What that changes
+entry's cells are the place's own (bytes, so up to 255; this place needs 128). What that changes
 for now:
 
 - A paste shows only as far as both its source and its destination are in the window at that
@@ -792,6 +792,24 @@ for now:
   later is not played again until the place is next loaded there.
 - `save_edits.py` has none of these limits: it plays the entries on the whole place's tables.
   Bake a save's edits in before trusting a long-distance copy.
+
+**A joined place grown.** A joined place may have empty chunks beyond its maps
+(`tools/gs-maps/grow_place.py`, [editing-maps-by-hand.md](editing-maps-by-hand.md), "Giving a
+joined place more ground"): blank walls the camera may show, which the editor's cursor reaches
+like any cell of the place. Since 7 December `b1_vale_west` has a row of two such chunks north of
+Vale, so the place is 60 by 126 cells (2 chunks by 4), Vale's own first row is the place's row
+32 and Kraden's ground's is row 53. Growing north or west moves every cell of the place, and an
+entry counts in the place's cells, so the sector's word at 0x0C (zero until then) now holds the
+layout the list was made under: the sum of the joined places' layout numbers, 256 for each chunk
+grown on the north plus 1 for each on the west. A build that reads a list made under another layout
+moves its entries for the joined place by as many chunks (`syMapEditsRead`,
+[system_bup.c](../games/tla/src/system/system_bup.c)), so edits made before the place was grown
+stay where they were made; the cartridge has them moved once the editor next writes the list.
+An entry that would leave the place is left out, and so are all of them if there is ever more
+than one joined place (one word cannot say which place moved). The World Map's entries, the
+other local maps' and the checkpoints are not touched. `save_edits.py` does the same, with a
+message. A build of before 7 December does
+not look at the word.
 
 What it does not do: it cannot change what a scene's code copies in or the people and objects,
 it shows no walls at a glance (the panel's second line reads the cursor's cell), and with the Quality

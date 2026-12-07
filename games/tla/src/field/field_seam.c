@@ -412,6 +412,21 @@ void fdSeamWindowUpdate(void)
         if (ground > span[3])
             span[3] = ground;
     }
+    // And the ground under the leader, whom a camera box may hold the view away from; no further
+    // than the window can hold with the view.
+    {
+        ACTOR *leader = fdGetPartyActor();
+
+        if (leader != NULL)
+        {
+            Sint32 ground = (FIXEDtoINT(leader->z.fixed) >> 4) + place->row + 1;
+
+            if (ground > span[2] + 28)
+                ground = span[2] + 28;
+            if (ground > span[3])
+                span[3] = ground;
+        }
+    }
     fdSeamWindowCorner(place, &column, &row);
     columns = fdSeamWindowStep(span[0], span[1], column, seam->chunksX);
     rows    = fdSeamWindowStep(span[2], span[3], row, seam->chunksY);

@@ -1,4 +1,4 @@
 scene	column	row	width	height
-ValeKradensCottage	0	0	31	64
-Vale	31	0	29	96
-Vale	0	64	31	32
+ValeKradensCottage	0	32	31	64
+Vale	31	32	29	96
+Vale	0	96	31	32

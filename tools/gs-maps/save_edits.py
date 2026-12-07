@@ -68,6 +68,11 @@ Unlike the World Map's cells, a copy played twice is not always the same as once
 cells an earlier one changed): bring a save's local edits in once, build, then forget them on the
 cartridge before making more. Rows already at the end of a joined place's edits.tsv are not added
 a second time.
+
+A joined place that was grown north or west (grow_place.py) has its cells moved. The sector's
+word at 0x0C is the layout a save's edits were made under, and edits of the place made before it
+was grown are moved by as many chunks with a message, as the game itself moves them; with more
+than one joined place, where the word cannot say which one moved, they are left out.
 """
 import struct
 import subprocess
@@ -76,7 +81,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import world_tiled  # noqa: E402  (its base() and listed(), and the list's place)
-from join_maps import BOOK, EDIT_MODES, ROOT, camel, table  # noqa: E402
+from join_maps import BOOK, EDIT_MODES, ROOT, camel, layout_number, read_grow, table  # noqa: E402
 from town_tiled import decode, editions, encode, read_grid, write_grid  # noqa: E402
 
 SECTOR = 15
@@ -115,6 +120,8 @@ def read(path):
         raise SystemExit("the edits are of version %d; this reads versions 1 to 3" % version)
     if count > MAX:
         raise SystemExit("the sector claims %d edits; it holds %d at most" % (count, MAX))
+    global LAYOUT
+    LAYOUT = struct.unpack_from("<I", sector, 12)[0]
     body = sector[16:16 + 8 * count]
     if (sum(body) + count) & 0xffffffff != checksum:
         raise SystemExit("the edits' checksum is wrong: the sector is damaged or half written")
@@ -319,9 +326,45 @@ def add_to_joined(name, copies):
     return len(rows)
 
 
+# The layout of the joined places the save's list was made under (the sector's word at 0x0C).
+LAYOUT = 0
+
+
+def joined_layout():
+    """The sum of the joined places' layout numbers as the sources stand (join_maps.py,
+    "Growing"): what a build of them writes in the sector."""
+    return sum(layout_number(read_grow(places.parent))
+               for places in (ROOT / "tools/gs-maps/joined").glob("*/places.tsv"))
+
+
 def local_maps(copies, only_list):
     """Prints the local maps' copies and, unless only listing, plays them on the sources."""
     folders = map_folders()
+    joined = [c for c in copies if (ROOT / "tools/gs-maps/joined" / str(folders.get(c[0]))).is_dir()]
+    if joined and LAYOUT != joined_layout():
+        # Made under another layout of the joined places: with one joined place the layout says by
+        # how many chunks its cells have moved since, and the edits are moved, as the game moves
+        # them (syMapEditsRead); otherwise they are left out, as the game leaves them out.
+        now = joined_layout()
+        dx, dy = ((now & 255) - (LAYOUT & 255)) * 32, ((now >> 8) - (LAYOUT >> 8)) * 32
+        places = list((ROOT / "tools/gs-maps/joined").glob("*/places.tsv"))
+
+        def moved(c):
+            cells = [(2, 3)] if c[1] == "paint" else [(2, 3), (4, 5)]
+            c = list(c)
+            for x, y in cells:
+                c[x], c[y] = c[x] + dx, c[y] + dy
+                if not (0 <= c[x] <= 255 and 0 <= c[y] <= 255):
+                    return None
+            return tuple(c)
+
+        fixed = [moved(c) if c in joined and len(places) == 1 else None if c in joined else c for c in copies]
+        print("%d edit(s) of a joined place were made under layout %d and the place is now laid out as %d\n"
+              "(grown north or west since, tools/gs-maps/grow_place.py): %d moved by %d column(s) and %d\n"
+              "row(s), as the game moves them, and %d left out."
+              % (len(joined), LAYOUT, now, len([c for c in fixed if c]) - (len(copies) - len(joined)), dx, dy,
+                 len([c for c in fixed if c is None])))
+        copies = [c for c in fixed if c]
     by_map = {}
     for copy in copies:
         name = folders.get(copy[0])

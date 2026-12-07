@@ -1,0 +1,7 @@
+side	chunks
+# The empty chunks of 32 by 32 cells the place has beyond its maps on each side
+# (grow_place.py changes this and moves the place's other tables to suit).
+north	1
+south	0
+west	0
+east	0

@@ -17,6 +17,10 @@
 // scene's own pixels stay what they were and nothing that is placed by them moves. A chunk is 512
 // pixels, twice the screen map's 256, so the picture on the screen stays as it is. The grid's
 // fourth quarter holds the stashes (the cells a scene copies doors from) and is never moved.
+//
+// A place may have empty chunks beyond its maps (the tool's grow.tsv), to be built on in the
+// editor. They are cells of the place like any other; a scene's own pixels are negative north or
+// west of its ground's corner.
 
 #include "types.h"
 
@@ -74,6 +78,10 @@ typedef struct SEAM_MAP
     Uint8                 chunksX, chunksY;   // the place, in chunks: its cells in ROM are as many
     Uint8                 placeCount;
     Uint8                 chargeCount;
+    // 256 for each empty chunk the place was grown by on the north plus 1 for each on the west
+    // (the tool's grow.tsv): the cartridge's edits count in the place's cells, so those made
+    // under another number are moved as they are read (syMapEditsRead).
+    Uint16                layout;
     const SEAM_PLACE     *places;
     const SEAM_CHARGE    *charge;
     const Uint32         *cells;              // chunksX * SEAM_CHUNK a row, three layers

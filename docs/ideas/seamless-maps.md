@@ -235,3 +235,76 @@ hardware.
 - **A chunk's name, music and encounters** are columns only.
 - The window is checked every tick, but the scene's hand-over only while the player walks, as
   before.
+
+## Built: ground to grow into, and the camera's return (7 December, on playtest 163's code)
+
+**Empty chunks.** A joined place can be given empty chunks on any side
+(`tools/gs-maps/grow_place.py NAME north|south|west|east [CHUNKS]`, which keeps the counts in
+the place's `grow.tsv` and runs `join_maps.py`; the steps for the user are in
+[editing-maps-by-hand.md](../editing-maps-by-hand.md)). What a grown chunk is:
+
+- Cells of the place and of its store in ROM like any other: blank pictures on the three
+  layers, walls (behavior 255), flat. Nothing new in the engine holds them.
+- Not in the camera's boxes, so the camera shows them and what is built there is seen. The other
+  blank parts of a place (west of Vale beside Kraden's ground) stay boxed.
+- In the charge of the nearest map's scene: the tool writes that scene as the chunk's own in the
+  engine's table of chunks unless `chunks.tsv` names one. The engine already read a chunk's
+  scene, so the scene simply stays in charge as the party walks on, with its people and code
+  running. No scene's rectangles were widened: a scene's map copies still reach only its own
+  map's cells.
+- A scene's own pixels are still counted from its own ground's corner, so on a chunk north of
+  Vale the leader's z is negative in Vale's pixels. The engine finds a cell by shifting, which
+  is right for negative numbers; the saved position is the same signed pixels.
+- Growing north or west moves the place: `grow_place.py` adds the chunks' cells to the maps'
+  rows in `places.tsv`, to `charge.tsv`, `seam.tsv`, both ends of each copy and each paint's
+  cell in `edits.tsv`, and to the chunks of `chunks.tsv`. Growing south or east moves nothing;
+  the place's bounds then reach the grown edge.
+- The cartridge's edits count in the place's cells, so the engine's table has a layout number
+  (256 for each chunk on the north, 1 for each on the west) and the edits' sector keeps the one
+  its list was made under; the joined place's entries of a list of another layout are moved by
+  as many chunks as it is read (docs/packs.md, "A joined place grown").
+
+The trial: `b1_vale_west` grown by one row of chunks on the north, so the place is 60 by 126
+cells, 2 chunks by 4, 122,880 bytes of cells in ROM.
+
+**Seen in the emulator** (by the agent that built it): six walks in Vale and Kraden's ground,
+with both hand-overs, end at the same pixel with the same picture as before the place was grown
+(five of six frames identical, the sixth a person's step apart). Arrivals at six of Vale's
+entrances and three of Kraden's. Vale's north stairs still lead to Sol Sanctum's entrance. In
+the editor the cursor reaches the new rows (row 6 read as a wall); three pastes in mode `All`
+laid a strip of Vale's top plateau from row 55 up to row 20, twelve rows into the new chunk;
+out of the editor the leader walked up it onto the new chunk (Vale's z of -200, Vale's scene
+still in charge) and back. With the leader moved by hand to the south of Vale and back, the
+window went from the place's row 0 to row 64 and back to 0 and the pasted strip was there
+again. A save on the new chunk and Continue: the same spot. The save's edits baked with
+`save_edits.py` and the game built again: the same walk, save and Continue with nothing on the
+cartridge. A list stamped with the old layout (a paste over Vale's north stairs and a paint, in
+the old rows): the game played the paste 32 rows down, where it was meant, and `save_edits.py`
+listed both moved. The test's pastes were then taken out again; the grown layout was kept.
+
+**Not seen:** a place grown west, east or south (the tool's moves of the tables were only run
+for north); a window move east or west on a place wider than two chunks, which is the same code
+as north and south and was last run on the temporary layout of step 3; a house door entered
+after growing; a chunk given to another scene by `chunks.tsv`; taking chunks away with a
+negative count; Psynergy, people or a battle on a grown chunk.
+
+**Limits.** A place is 8 chunks each way at most (a byte counts its cells in the editor's
+entries). A grown chunk has no people, no cues of its own (a cue's behavior pasted there is not
+answered: the ground is not the scene's own), no name, music or encounters of its own. A paste
+in mode `All` from raised ground carries the pictures and the ground of the same cells, which
+on ground 28 steps high are 14 rows apart; a tall rectangle carries both.
+
+**The camera where a box ends.** Reported on playtest 162: the camera jumping back to the
+middle with tile artifacts where blank ground beside the party gives way to a map. Measured:
+where a camera box stops applying, or the nearer of its edges changes, the point the camera
+keeps to jumps by up to 110 pixels, and the camera went to it at its usual top speed of 4
+pixels a tick, about a third of a second for the whole way. It never moved further than 4
+pixels in a tick in any walk tried, and no stale tile was found after one (a settled frame set
+against a fresh load at the same spot, six walks): the artifacts were not reproduced. On a
+joined place the follow's top speed is now 2 pixels a tick (the leader runs at 1.5), so the
+return takes about twice as long and is the same when a hand-over or a window move falls in it;
+within 16 pixels of its point the step is what it was. As a net, when the view has moved 8
+pixels or more across in one tick on a joined place, the screen is drawn whole instead of one
+column (`fdMapGridUpdateLayerScroll`): seen with the camera pushed 80 pixels in one tick, the
+picture whole. The window now also keeps the ground under the leader, whom a box may hold up to
+96 pixels from the camera's point. Nothing changes on any other map.

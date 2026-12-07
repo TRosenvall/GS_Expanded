@@ -614,6 +614,13 @@ void fdMapGridUpdateLayerScroll(void)
         if (step < -toFIXED(16))
             baseY = map->view[1] + toFIXED(16);
     }
+#if GS_EXPANDED
+    // A joined place: the scroll below draws one new column of tiles and one new row of cells a
+    // tick, so a view that has moved further across than a tile (a script's camera, a camera box
+    // that ended) would leave columns undrawn. The screen is drawn whole there instead.
+    if ((Uint32)(baseX - map->view[0] + toFIXED(8) - 1) >= (Uint32)toFIXED(16) - 1 && fdSeamCurrent() != NULL)
+        fdMapGridSetCameraCenter(baseX + FIELD_VIEW_FOCUS_X, baseY + FIELD_VIEW_FOCUS_Y);
+#endif
     map->view[0] = baseX;
     map->view[1] = baseY;
     for (layerIndex = 0; layerIndex <= 2; layerIndex++, layer++)

@@ -469,6 +469,7 @@ void syBupSetProgressCallback(void (*progress)(Sint32 step))
 
 #if GS_EXPANDED
 #include "book1/map_edits.h"
+#include "field/seam.h"
 
 // The sum the sector's header keeps: the bytes of its edits, plus their count.
 static Uint32 syMapEditsChecksum(const WORLD_EDITS *edits)
@@ -493,6 +494,61 @@ void syMapEditsRead(WORLD_EDITS *edits)
     {
         DMA_FILL32(0, edits, sizeof(*edits));
         edits->magic = MAP_EDITS_MAGIC;
+    }
+    // A joined place's entries count in the place's cells, which move when the place is grown
+    // north or west (field/seam.h): the entries of a list made under another layout are moved
+    // by as many chunks. With more than one joined place the sum of their layouts does not say
+    // which one moved, and with a cell that would leave the place there is nowhere to move it:
+    // those entries are left out.
+    {
+        Uint32 layout = 0;
+        Uint32 m, from, to;
+        Sint32 columns, rows;
+
+        for (m = 0; m < SeamMapCount; m++)
+            layout += SeamMaps[m].layout;
+        if (edits->layout != layout)
+        {
+            columns = ((Sint32)(layout & 255) - (Sint32)(edits->layout & 255)) * SEAM_CHUNK;
+            rows    = ((Sint32)(layout >> 8) - (Sint32)(edits->layout >> 8)) * SEAM_CHUNK;
+            for (from = 0, to = 0; from < edits->count; from++)
+            {
+                LOCAL_EDIT *edit = (LOCAL_EDIT *)&edits->edits[to];
+
+                edits->edits[to] = edits->edits[from];
+                if (MAP_EDITS_IS_LOCAL(edit->map))
+                {
+                    for (m = 0; m < SeamMapCount; m++)
+                    {
+                        if ((edit->map & MAP_EDITS_LOCAL_MAP_MASK) == (Uint32)SeamMaps[m].map)
+                            break;
+                    }
+                    if (m < SeamMapCount)
+                    {
+                        Sint32 column = edit->srcColumn + columns;
+                        Sint32 row    = edit->srcRow + rows;
+
+                        if (SeamMapCount != 1 || (Uint32)column > 255 || (Uint32)row > 255)
+                            continue;
+                        edit->srcColumn = column;
+                        edit->srcRow    = row;
+                        // (A paint has its tile where a copy has its destination.)
+                        if (MAP_EDITS_LOCAL_MODE(edit->map) != LOCAL_EDIT_PAINT)
+                        {
+                            column = edit->destColumn + columns;
+                            row    = edit->destRow + rows;
+                            if ((Uint32)column > 255 || (Uint32)row > 255)
+                                continue;
+                            edit->destColumn = column;
+                            edit->destRow    = row;
+                        }
+                    }
+                }
+                to++;
+            }
+            edits->count  = to;
+            edits->layout = layout;
+        }
     }
     // An older list is a version 3 list without what came later (checkpoints, the local maps'
     // copies): it is written back as version 3.

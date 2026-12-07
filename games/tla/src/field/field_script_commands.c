@@ -5,6 +5,12 @@
 // at once and 0 to end the actor's tick. Part of field.c.
 
 #include "sounds.h"
+#if GS_EXPANDED
+#include "field/seam.h"
+
+// SC_CAMERA's top speed on a joined place (16.16 pixels a tick).
+#define CAMERA_FOLLOW_JOINED_SPEED toFIXED(2)
+#endif
 
 // The heading of each direction-pad combination (facing.c), read here and by the leader's controls
 // after this file in field.c, on foot as on the World Map.
@@ -743,6 +749,13 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
                 distance = sySquartFX(syIWRAMMulFX(dx, dx) + syIWRAMMulFX(dz, dz));
             if ((moveStep = distance / 8) > camera->speedLimit)
                 moveStep = camera->speedLimit;
+#if GS_EXPANDED
+            // A joined place (field/seam.h): where a camera box ends, the point to keep to jumps by
+            // as much as half a screen, and the camera went to it at its 4 pixels a tick. There it
+            // goes at 2, a little over the leader's run: within 16 pixels the step is the same.
+            if (moveStep > CAMERA_FOLLOW_JOINED_SPEED && fdSeamCurrent() != NULL)
+                moveStep = CAMERA_FOLLOW_JOINED_SPEED;
+#endif
             if (distance < CAMERA_FOLLOW_SNAP_DISTANCE)
             {
                 camera->x.fixed = x;

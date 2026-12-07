@@ -1106,3 +1106,15 @@ place of 64 KB, which doubles the .sav and keeps the three files; (b) the two fi
 ("squash saves"); or both. An editor-only build (a build flag, as GS_PLAYTEST is) can carry
 this so that a release keeps its ordinary saves. And since each round's edits are baked into
 the ROM on the Mac, the chip only has to hold what was drawn since the last bake.
+
+## Paint mode: hold B to copy several tiles (2026-12-07, not started)
+
+The user: "On the paint tool, you can press B to copy which is great, can you make it so the copy
+select starts when B is pressed and it copies until B is let go? So I can press and hold B, move
+through several tiles and let go, then go press A somewhere else to copy the whole selection?"
+
+(Claude's, not decided.) A tap of B stays the one-tile pick-up. Held and moved, B marks a
+rectangle of 8-pixel tiles on the paint layer; letting go takes it as the pen; A lays the whole
+rectangle with its corner at the cursor. Kept on the cartridge as one entry a stamp (mode 7:
+source and destination in quarter cells, width and height up to 16, the layer), not one a tile,
+so a stamp costs one of the 510.

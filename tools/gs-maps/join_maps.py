@@ -27,6 +27,9 @@ What it reads, all plain tables (tools/gs-maps/joined/NAME/):
   seam.tsv     the cells redrawn where the maps meet, by hand: the joined column and row, the
                layer, what to do (copy, picture, ground, behavior, attribute) and its source (a
                map's own column, row and layer; or a number).
+  grow.tsv     (may be absent) how many empty chunks the place has beyond its maps on each side:
+               a row `north 1` (south, west, east alike). Written by grow_place.py, which also
+               moves everything above when the place grows north or west; see "Growing" below.
   edits.tsv    (may be absent) rectangles of the joined ground copied to another place of it,
                made in the game's own editor and added here by save_edits.py: the source's
                column and row, the destination's, the width and height, all in joined cells, and
@@ -83,6 +86,21 @@ ground is laid raise / 2 rows south of its pictures. The pictures then meet and 
 A scene's own pixels are counted from its ground's corner. The window has to hold the view and
 the ground under the leader at once, which it does for ground up to 40 steps high; the report
 says how high the place's ground goes.
+
+Growing. grow.tsv gives the place empty chunks to build on in the game's editor. A chunk on the
+north or west is there because places.tsv has the maps start that many chunks in (grow_place.py
+moves them, and every other table that counts in the place's cells); one on the south or east is
+added after the maps' own chunks, and the place's bounds then reach that edge. The grown cells
+are blank walls like any cell no map covers, with two differences: the camera may show them (they
+are left out of the camera's boxes), and a chunk that is grown whole is given to the scene of the
+nearest map unless chunks.tsv names one, so that scene's people and code keep running while the
+party is on it. The scene's own pixels are still counted from its own ground's corner, so they are
+negative north or west of it. A row or a column of the place is a byte in the editor's entries:
+a place is 8 chunks (256 cells) each way at most. The engine's table carries a layout number
+(256 for each chunk on the north plus 1 for each on the west, 0 for a place not grown that way):
+edits kept on a cartridge count in the place's cells, so they belong to one layout, and the game
+moves those made under another by as many chunks (system_bup.c, syMapEditsRead), as save_edits.py
+does; with more than one joined place they are left out instead.
 
 One tileset. The tiles the maps draw are gathered, the same picture kept once (flips counted the
 same), and numbered again: the ground layer sees slots 0 to 1,023 and the upper layers 512 to
@@ -144,6 +162,26 @@ EDIT_MODES = ("all", "pictures", "ground", "layer0", "layer1", "layer2")  # as t
 def table(path):
     lines = Path(path).read_text().rstrip("\n").split("\n")
     return [line.split("\t") for line in lines[1:] if line and not line.startswith("#")]
+
+
+SIDES = ("north", "south", "west", "east")
+
+
+def read_grow(folder):
+    """grow.tsv of a joined place's folder: the empty chunks on each side, 0 when it is absent."""
+    grow = dict.fromkeys(SIDES, 0)
+    path = Path(folder) / "grow.tsv"
+    if path.exists():
+        for side, chunks in table(path):
+            if side not in grow or int(chunks) < 0:
+                sys.exit(f"grow.tsv: a row is one of {', '.join(SIDES)} and a count of chunks, 0 or more")
+            grow[side] = int(chunks)
+    return grow
+
+
+def layout_number(grow):
+    """What the engine's table and a cartridge's edits carry (field/seam.h, SEAM_MAP.layout)."""
+    return grow["north"] * 256 + grow["west"]
 
 
 def numbers(path):
@@ -309,6 +347,7 @@ class Joiner:
             # A place: the map, its scene, its column, and the rows of its pictures and its ground.
             self.places.append((self.maps[map_name], scene, int(column), int(row), int(row) + int(raised) // 2))
         self.charge = [(r[0], *[int(v) for v in r[1:5]]) for r in table(self.inputs / "charge.tsv")]
+        self.grow = read_grow(self.inputs)
         self.first = self.places[0][0]
         # The place's three layers, each as wide and high as the place (whole chunks), and a
         # fourth sheet of the grid's quarter for the stashes: made by lay_out.
@@ -337,10 +376,37 @@ class Joiner:
                 sys.exit(f"{m.name}: a map's column and row in the joined ground are 0 or more")
             self.width = max(self.width, column + m.width)
             self.height = max(self.height, ground + m.height)
-        # The place in whole chunks, two by two at least (the window).
-        self.chunks_x = max(2, -(-self.width // CHUNK))
-        self.chunks_y = max(2, -(-self.height // CHUNK))
+        # The place in whole chunks, two by two at least (the window), and the empty chunks of
+        # grow.tsv: the north's and the west's are before the maps already (places.tsv), the
+        # south's and the east's are added, and the place then reaches that edge.
+        grow = self.grow
+        for m, scene, column, row, ground in self.places:
+            if column < grow["west"] * CHUNK or row < grow["north"] * CHUNK:
+                sys.exit(
+                    f"{m.name} is at column {column}, row {row}: inside the {grow['west']} chunk(s) grow.tsv "
+                    f"keeps empty on the west and the {grow['north']} on the north (grow_place.py moves the maps)"
+                )
+        maps_width, maps_height = self.width, self.height
+        self.chunks_x = max(2, -(-self.width // CHUNK)) + grow["east"]
+        self.chunks_y = max(2, -(-self.height // CHUNK)) + grow["south"]
         self.wide, self.high = self.chunks_x * CHUNK, self.chunks_y * CHUNK
+        if self.wide > 256 or self.high > 256:
+            sys.exit(f"the place is {self.wide} by {self.high} cells: over 256, which the editor's entries count to")
+        if grow["east"]:
+            self.width = self.wide
+        if grow["south"]:
+            self.height = self.high
+        # The grown cells: the camera may show them.
+        self.grown = [
+            [
+                y < grow["north"] * CHUNK
+                or x < grow["west"] * CHUNK
+                or (grow["south"] > 0 and y >= maps_height)
+                or (grow["east"] > 0 and x >= maps_width)
+                for x in range(self.wide)
+            ]
+            for y in range(self.high)
+        ]
         self.sheets = [[[Cell() for _ in range(self.wide)] for _ in range(self.high)] for _ in range(3)]
         self.sheets.append([[Cell() for _ in range(QUARTER)] for _ in range(QUARTER)])
         self.covered = [[False] * self.wide for _ in range(self.high)]
@@ -362,6 +428,12 @@ class Joiner:
             f"The place: {self.width} by {self.height} cells, kept as {self.chunks_x} by {self.chunks_y} "
             f"chunks of {CHUNK} ({self.wide} by {self.high})."
         )
+        if any(grow.values()):
+            self.say(
+                "Grown (grow.tsv): "
+                + ", ".join(f"{grow[side]} on the {side}" for side in SIDES if grow[side])
+                + f" chunk(s) of empty ground the camera may show; layout number {layout_number(grow)}."
+            )
         # The stashes, on shelves in the fourth quarter.
         shelf_x = shelf_y = shelf_height = 0
         for map_name, x, y, w, h, layer in table(self.inputs / "stashes.tsv"):
@@ -942,7 +1014,8 @@ class Joiner:
         image.save(path, bits=4)
 
     def camera_boxes(self):
-        """The rectangles of the joined ground no map covers, in cells: rows of equal cover, merged."""
+        """The rectangles of the joined ground no map covers, in cells: rows of equal cover, merged.
+        The grown cells (grow.tsv) are left out: they are empty to be built on, and seen."""
         boxes = []
         open_boxes = {}
         for y in range(self.height + 1):
@@ -950,9 +1023,9 @@ class Joiner:
             if y < self.height:
                 x = 0
                 while x < self.width:
-                    if not self.covered[y][x]:
+                    if not (self.covered[y][x] or self.grown[y][x]):
                         start = x
-                        while x < self.width and not self.covered[y][x]:
+                        while x < self.width and not (self.covered[y][x] or self.grown[y][x]):
                             x += 1
                         runs.add((start, x))
                     else:
@@ -980,7 +1053,7 @@ class Joiner:
                 out.append((cx, cy, *rows.pop((cx, cy), ["", "", "", ""])))
         if rows:
             sys.exit(f"chunks.tsv: no chunk {sorted(rows)[0]} in a place of {self.chunks_x} by {self.chunks_y}")
-        if not path.exists():
+        if not path.exists() or len(out) != len([r for r in table(path)]):
             path.write_text(
                 head + "\n"
                 "# What a chunk of 32 by 32 cells has of its own (join_maps.py); an empty field is the\n"
@@ -988,6 +1061,18 @@ class Joiner:
                 + "".join("\t".join(str(v) for v in row).rstrip("\t") + "\n" for row in out)
             )
         return out
+
+    def nearest_scene(self, cx, cy):
+        """The scene of the map whose ground is nearest the middle of chunk (cx, cy)."""
+        x, y = cx * CHUNK + CHUNK / 2, cy * CHUNK + CHUNK / 2
+
+        def distance(place):
+            m, scene, column, row, ground = place
+            dx = max(column - x, 0, x - (column + m.width))
+            dy = max(ground - y, 0, y - (ground + m.height))
+            return dx * dx + dy * dy
+
+        return min(self.places, key=distance)[1]
 
     def write_engine_table(self):
         boxes = self.camera_boxes()
@@ -1049,15 +1134,24 @@ class Joiner:
         for cx, cy, scene, area, music, encounters in self.read_chunks():
             if scene and scene not in scenes:
                 sys.exit(f"chunks.tsv: {scene} is not one of the place's scenes")
+            note = ""
+            if not scene and all(
+                self.grown[cy * CHUNK + y][cx * CHUNK + x] for y in range(CHUNK) for x in range(CHUNK)
+            ):
+                # A chunk grown whole: the nearest map's scene stays in charge on it.
+                scene = self.nearest_scene(cx, cy)
+                note = " (grown: the nearest map's scene)"
+                self.say(f"Chunk ({cx}, {cy}) is grown: {scene} is in charge of it.")
             lines.append(
                 f"    {{{scenes.index(scene) if scene else -1}, {area or -1}, {music or -1}, {encounters or -1}}},"
-                f" // {cx}, {cy}"
+                f" // {cx}, {cy}{note}"
             )
         lines.append("};")
         lines.append(
             f"#define SEAM_{self.name.upper()} "
             f"{{(Sint32)&MapIndex{camel}, {self.width}, {self.height}, {self.chunks_x}, {self.chunks_y}, "
-            f"{len(self.places) + 1}, {len(self.charge)}, Seam{camel}Places, Seam{camel}Charge, "
+            f"{len(self.places) + 1}, {len(self.charge)}, {layout_number(self.grow)}, "
+            f"Seam{camel}Places, Seam{camel}Charge, "
             f"Tileset{camel}PlaceCells, Tileset{camel}PlaceShape, Seam{camel}Chunks}}"
         )
         (ROOT / f"games/tla/src/book1/seam_{self.name}.inc").write_text("\n".join(lines) + "\n")
