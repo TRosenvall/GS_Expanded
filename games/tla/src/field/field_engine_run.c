@@ -37,6 +37,7 @@ Bool fdLeaderStepOffTightrope(void);
 // already in MainRoutineStateWork: a random battle, a party that fell outside battle, Retreat or a
 // script's destination.
 #if GS_EXPANDED
+#include "field/seam.h"
 // The Quality of Life pack's L and R on a local map.
 //
 // R is the front party member's field Psynergy: a tap casts the one that member used last; held, R
@@ -741,7 +742,15 @@ Sint32 fdEngineRun(void)
     }
     else
     {
+#if GS_EXPANDED
+        // A Free Roam file entering a joined place takes the joined map, and the scene its own
+        // view of it (field/seam.h).
+        fdSeamChooseMap();
         fdMapGridLoadMapStub(MainRoutineStateWork.mapId);
+        fdSeamMapLoaded();
+#else
+        fdMapGridLoadMapStub(MainRoutineStateWork.mapId);
+#endif
         mode = ACTOR_SYSTEM_MAP;
         fdEncounterSelectMapZones(TRUE);
     }
@@ -758,6 +767,9 @@ Sint32 fdEngineRun(void)
 #endif
     state->cues = (const void *)SCENE_ENTRIES->cues();
     fdApplyEntrance();
+#if GS_EXPANDED
+    fdSeamSetCamera();
+#endif
     fdActorResetForLeader((Sint32)SCENE_ENTRIES->placements());
     fdPlaceTreasureSpots();
     if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
@@ -1297,6 +1309,11 @@ Sint32 fdEngineRun(void)
         do
         {
             sySynch(1);
+#if GS_EXPANDED
+            // A joined map: the scene is handed over as the leader crosses a seam.
+            if (fdSeamUpdate())
+                break;
+#endif
             leader = fdGetPartyActor();
             if (DebugMode == 0 || !syGameFlagGet(FLAG_DEBUG_STEPS_OFF))
             {

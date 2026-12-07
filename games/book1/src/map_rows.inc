@@ -177,3 +177,5 @@
 	map B1LemurianShip, FieldB1LemurianShip, TilesetB1LemurianShipPalette, TilesetB1LemurianShipTilesA, TilesetB1LemurianShipTilesB, TilesetB1LemurianShipTilesC, TilesetB1LemurianShipTilesD
 	map B1TolbiSpring, FieldB1TolbiSpring, TilesetB1TolbiSpringPalette, TilesetB1TolbiSpringTilesA, TilesetB1TolbiSpringTilesB, TilesetB1TolbiSpringTilesC, TilesetLemuriaSpringTilesD
 	map B1BattleArena, FieldB1BattleArena, TilesetB1PaletteBattleArena, TilesetLobbyTilesA, TilesetLobbyTilesB, TilesetLobbyTilesC, TilesetLobbyTilesD
+@ The joined maps (tools/gs-maps/join_maps.py), after the converted ones.
+	map B1ValeWest, FieldB1ValeWest, TilesetB1ValeWestPalette, TilesetB1ValeWestTilesA, TilesetB1ValeWestTilesB, TilesetB1ValeWestTilesC, TilesetB1ValeWestTilesD

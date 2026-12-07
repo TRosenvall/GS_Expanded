@@ -332,7 +332,7 @@ void   fdActorResetForLeader(Sint32 table)
         // (its fdActorSystemSpawnForScene): a Book 1 map's layers start elsewhere in the grid, and
         // from a layer's own start the metatile under a leader arriving on a vine is another.
         if (MainRoutineStateWork.book == BOOK_1)
-            metatile = (MAP_METATILE *)RamMapMetatileBuffer
+            metatile = (MAP_METATILE *)RamMapMetatileBuffer + fdSeamWholeGridOffset()
                      + ((actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS))
                         + ((actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE));
 #endif

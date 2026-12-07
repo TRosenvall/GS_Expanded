@@ -533,6 +533,13 @@
 	stub fdEffectStartFadeOverlay
 @ Lamakan Desert: its shimmer ends.
 	stub fdLineScrollStop
+@ A Book 1 scene's copies of its map's rectangles, by its own grid (book1/prelude.h, field/seam.h).
+	stub scSeamCopyTilesIndicesRect, fdSeamCopyTilesIndicesRect
+	stub scSeamCopyAttributeRect, fdSeamCopyAttributeRect
+	stub scSeamCopyDrawnPicturesRect, fdSeamCopyDrawnPicturesRect
+	stub scSeamCopyRawMetatilesRect, fdSeamCopyRawMetatilesRect
+	stub scSeamCopyMetatilesRect, fdSeamCopyMetatilesRect
+	stub scSeamPlayMapEdit, fdSeamPlayMapEdit
 @ The map editor (book1/map_edits.h).
 	stub scMapEditsSave, syMapEditsSave
 	stub scMapEditsInstall, fdMapEditsInstall

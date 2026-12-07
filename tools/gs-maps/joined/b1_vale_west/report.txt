@@ -1,0 +1,29 @@
+b1_vale: 30 by 94 cells at column 30; its rows 0 to 63 are drawn from row 0 and walked on from row 0; rows 64 to 93 are left out
+b1_vale_kradens_cottage: 30 by 35 cells at column 0; its rows 0 to 34 are drawn from row 14 and walked on from row 22 (raised 16 steps)
+b1_vale: stash 8 by 4 at its (0, 96), layer 1, kept at (64, 64)
+b1_vale: stash 10 by 3 at its (0, 101), layer 2, kept at (72, 64)
+b1_vale_kradens_cottage: stash 6 by 3 at its (0, 35), layer 1, kept at (82, 64)
+
+The seam's cells (seam.tsv), by joined column, row and layer:
+  (29, 38) layer 0: behavior 1 -> 0
+  (29, 39) layer 0: behavior 1 -> 0
+  (29, 40) layer 0: behavior 1 -> 0
+  (29, 41) layer 0: behavior 1 -> 0
+  (29, 42) layer 0: behavior 1 -> 0
+  (29, 49) layer 0: behavior 2 -> 0
+  (29, 50) layer 0: behavior 2 -> 0
+  (29, 51) layer 0: behavior 2 -> 0
+  (30, 38) layer 0: behavior 3 -> 0
+  (30, 39) layer 0: behavior 3 -> 0
+  (30, 40) layer 0: behavior 3 -> 0
+  (30, 49) layer 0: behavior 4 -> 0
+  (30, 50) layer 0: behavior 4 -> 0
+
+The palette (14 rows of 16):
+  b1_vale_kradens_cottage row 9 -> row 9; colours renumbered 1->2
+  colours shown: 174 of 210
+
+Tiles: 1120 of 1536 slots (376 only the ground shows, 707 only the upper layers, 29 both, 61 animated); the ground layer sees 608 of its 1,024 slots, the upper layers 739 of theirs
+Map pictures: 2104 of 4,095. Shapes: 89 of 256.
+Checked: every cell outside seam.tsv is drawn exactly as its own map draws it.
+Borders: 64 rows along the borders; the pictures break at 60, the ground at 54 (borders.tsv lists each).

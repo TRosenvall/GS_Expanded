@@ -502,3 +502,10 @@
 	map_resource TilesetB1TolbiSpringTilesC
 	map_resource FieldB1BattleArena
 	map_resource TilesetB1PaletteBattleArena
+@ The joined maps (tools/gs-maps/join_maps.py).
+	map_resource FieldB1ValeWest
+	map_resource TilesetB1ValeWestPalette
+	map_resource TilesetB1ValeWestTilesA
+	map_resource TilesetB1ValeWestTilesB
+	map_resource TilesetB1ValeWestTilesC
+	map_resource TilesetB1ValeWestTilesD

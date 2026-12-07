@@ -94,3 +94,19 @@ the user in the editor. Redrawing is only needed where two of the game's own map
 are laid side by side, as in the trial; there Claude drafts and the user mends in the editor.
 The joining tool can list every border cell where the two sides do not continue (ground against
 cliff, a tree cut in half), so the mending has a list to work from.
+
+## Built on 7 December: steps 1 and 2, as a trial
+
+- **The tool** is `tools/gs-maps/join_maps.py` (its head says what it reads and writes); the trial's
+  tables are in `tools/gs-maps/joined/b1_vale_west/`, and `borders.tsv` there lists every cell of
+  the border and whether the pictures and the ground continue across it.
+- **Heights decide where a map sits.** A map draws ground of height h (steps of 8 pixels) h steps
+  north of where it is walked on, and each map counts heights from a level of its own: Vale's west
+  passes are at 20 and 16, the same passes in Kraden's map at 4 and 0. Kraden's map is therefore
+  raised 16 steps: its pictures lie from row 14 of the joined ground and its ground from row 22.
+  Laid by the rows of the exits alone (22 for both), as the survey did, the pictures are eight
+  rows out.
+- **The hand-over** is `games/tla/src/field/field_seam.c` (`field/seam.h`), for a Free Roam file
+  only. Each scene keeps its own pixels; the layers' starts are moved instead.
+- Vale's rows 64 to 93 are not in the joined map: south of row 58 Vale's own map is loaded with a
+  fade at the same spot, and the joined one again north of row 56.

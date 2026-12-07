@@ -5,6 +5,16 @@
 // declarations for what The Broken Seal's scenes take from headers this engine does not have, and
 // The Broken Seal's names for what The Lost Age calls differently.
 
+// A Book 1 scene copies rectangles of its map by its own grid's columns and rows. On a joined map
+// (field/seam.h) its cells are elsewhere in the grid, so every such copy goes through the engine's
+// fdSeam routines, which find them; on any other map they do what the routines named here do.
+#define fdMapGridCopyMetatileTilesIndicesRect scSeamCopyTilesIndicesRect
+#define fdMapCopyMetatileAttributeRect        scSeamCopyAttributeRect
+#define fdMapGridCopyDrawnPicturesRect        scSeamCopyDrawnPicturesRect
+#define fdMapCopyRawMetatilesRect             scSeamCopyRawMetatilesRect
+#define fdMapCopyMetatilesRect                scSeamCopyMetatilesRect
+#define fdMapGridPlayMapEdit                  scSeamPlayMapEdit
+
 #include "area_ids.h"
 #include "flags.h"
 #include "scene_ids.h"

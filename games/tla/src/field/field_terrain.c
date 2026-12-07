@@ -1,6 +1,9 @@
 // The ground heights and the collision of metatiles and the World Map. Part of field.c.
 
 #include "field/curve.h"
+#if GS_EXPANDED
+#include "field/seam.h"
+#endif
 
 // How the ground at a point stands to a height (fdMapGridCheckCollisionAt): level enough to walk
 // on, rising more than 8 pixels above it, falling more than 12 below it, or a wall.
@@ -489,6 +492,11 @@ Sint32 fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height
     {
         metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
+#if GS_EXPANDED
+        // A joined map (field/seam.h): the scene's own first cell is not the grid's.
+        metatiles += fdSeamWholeGridOffset() * sizeof(MAP_METATILE);
+        shapes    += fdSeamWholeGridOffset();
+#endif
     }
     index      = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);
     metatiles += index * 4;
@@ -531,6 +539,11 @@ Sint32 fdMapGridCheckCollision(ACTOR *actor, POS *pos)
     {
         metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
+#if GS_EXPANDED
+        // A joined map (field/seam.h): the scene's own first cell is not the grid's.
+        metatiles += fdSeamWholeGridOffset() * sizeof(MAP_METATILE);
+        shapes    += fdSeamWholeGridOffset();
+#endif
     }
     index      = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);
     metatiles += index * 4;
@@ -572,6 +585,11 @@ Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
     {
         metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
+#if GS_EXPANDED
+        // A joined map (field/seam.h): the scene's own first cell is not the grid's.
+        metatiles += fdSeamWholeGridOffset() * sizeof(MAP_METATILE);
+        shapes    += fdSeamWholeGridOffset();
+#endif
     }
     index      = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);
     metatiles += index * 4;

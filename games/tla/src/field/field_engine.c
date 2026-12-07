@@ -35,6 +35,9 @@
 #include "field_engine_script.c"
 #include "field_engine_requests.c"
 #include "field_engine_actor_commands.c"
+#if GS_EXPANDED
+#include "field_seam.c"
+#endif
 
 #undef syGameFlagGetByte
 #undef fdActorSetHorizontalPosWithTerrain

@@ -214,3 +214,9 @@ const Uint16 FreeRoamRegionRows[257] = { FREE_ROAM_REGION_ROWS };
 const Uint8  FreeRoamRegionRuns[][2] = { FREE_ROAM_REGION_RUNS };
 STATIC_ASSERT(ARRAY_COUNT(FreeRoamAreas) - 1 <= FREE_ROAM_AREA_SLOTS);
 STATIC_ASSERT(FREE_ROAM_ENTRANCE_FIRST + ARRAY_COUNT(FreeRoamEntrances) <= 256);
+
+// The joined maps (field/seam.h), written by tools/gs-maps/join_maps.py.
+#include "field/seam.h"
+#include "seam_b1_vale_west.inc"
+const SEAM_MAP SeamMaps[]   = {SEAM_B1_VALE_WEST};
+const Uint8    SeamMapCount = sizeof(SeamMaps) / sizeof(SeamMaps[0]);

@@ -244,6 +244,14 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
                      + z / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE];
         event      = tile->collisionCode;
         attributes = tile->attributeB;
+#if GS_EXPANDED
+        // On a joined map the leader may stand a little way onto the next place's ground before
+        // its scene takes charge: that ground's cues are not this scene's.
+        if (event - METATILE_BEHAVIOR_CUE_FIRST
+                <= METATILE_BEHAVIOR_CUE_LAST - METATILE_BEHAVIOR_CUE_FIRST
+            && fdSeamIsForeignGround(x, z))
+            event = 0;
+#endif
     }
     state->prevMetatile    = state->currentMetatile;
     state->currentMetatile = tile;

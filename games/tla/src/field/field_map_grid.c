@@ -336,6 +336,17 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     return 2;
 }
 
+#if GS_EXPANDED
+// Loads map's own scene block (its points) over the loaded one: a joined map's scenes each read
+// their own map's (field/seam.h).
+void fdMapGridLoadSceneBlock(Sint32 index)
+{
+    MAP_HEADER *header = (MAP_HEADER *)MAPGRID_RESOURCE(MapsWork[index].header);
+
+    syDecompressTaggedLZ((Uint8 *)header + header->script, RamMapCollision + MAPGRID_SHAPE_TABLE_BYTES);
+}
+#endif
+
 // Centres the camera on the point the map follows (origin: x, height, z), or on (0, 0) when there
 // is none, and scrolls the layers there. A followed point whose view would overlap one of the map's
 // camera boxes is first moved to the box's nearest edge, so the view starts outside it.

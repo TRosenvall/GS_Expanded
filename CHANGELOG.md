@@ -6,6 +6,15 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 156 (2026-12-07)
+
+- **A first seamless join, in Free Roam: Vale and Kraden's cottage's ground.** The party walks
+  between them through both passes with no fade and no loading: the ground is one, the view
+  scrolls across, and each place's people, doors and events take over as the line is crossed.
+  A trial: the seam is a rough draft (trees are cut at the line), only Vale's upper two thirds
+  are joined (walking south past them fades into Vale's own map, and back), and people of the
+  place being entered appear as the line is crossed.
+
 ## Playtest 155 (2026-12-07)
 
 - **The map editor has checkpoints.** L+A sets one. L+R+Start now goes back to the last
