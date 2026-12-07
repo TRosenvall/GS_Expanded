@@ -93,6 +93,43 @@ def flipped(tile, flip):
     return b"".join(rows)
 
 
+def camel(name):
+    return "".join(word[:1].upper() + word[1:] for word in name.split("_"))
+
+
+def art_of(name):
+    """The pictures a map is drawn with, as its row of map_rows.inc names them: the files of its
+    palette and its four tile sheets (a, b, c, d), None for one that has no file. A map may take
+    another map's sheets, a palette of its own (b1_palette), or The Lost Age's."""
+    field = "Field" + camel(name)
+    row = None
+    for line in (BOOK / "map_rows.inc").read_text().split("\n"):
+        parts = [p.strip() for p in line.replace("\tmap ", "").split(",")]
+        if line.startswith("\tmap ") and len(parts) >= 7 and parts[1] == field:
+            row = parts[2:7]
+            break
+    files = {}
+    for tree in (ROOT / "games/tla/src/graphics/tileset", BOOK / "graphics/tileset"):
+        for folder in tree.iterdir():
+            if not folder.is_dir():
+                continue
+            resource = "Tileset" + camel(folder.name)
+            files[resource + "Palette"] = folder / "palette.png"
+            for part in "abcd":
+                files[resource + "Tiles" + part.upper()] = folder / f"tiles_{part}.png"
+            if folder.name == "b1_palette":
+                for picture in folder.glob("*.png"):
+                    files[resource + camel(picture.stem)] = picture
+    if row is None:  # a map with no row yet: its own folder's
+        own = "Tileset" + camel(table(BOOK / "map" / name / "tilesets.tsv")[0][0])
+        row = [own + "Palette"] + [own + "Tiles" + part for part in "ABCD"]
+    out = {}
+    for key, resource in zip(("palette", "a", "b", "c", "d"), row):
+        path = files.get(resource)
+        out[key] = path if path and path.exists() else None
+    return out
+
+
 class Map:
     """One of Book 1's maps, read from its tables."""
 
@@ -115,7 +152,7 @@ class Map:
         self.behavior = numbers(folder / "grid_behavior.tsv")
         self.attribute = numbers(folder / "grid_shape.tsv")
         self.shape = numbers(folder / "shape_grid.tsv")
-        self.shapes = [tuple(r) for r in numbers(folder / "shapes.tsv")]
+        self.shapes = [tuple(r) for r in numbers(folder / "shapes.tsv")] if (folder / "shapes.tsv").exists() else []
         self.actor = {}
         if (folder / "grid_actors.tsv").exists():
             for x, y, layer, priority in numbers(folder / "grid_actors.tsv"):
@@ -129,15 +166,18 @@ class Map:
                     for q in range(4)
                 )
             )
-        tileset = table(folder / "tilesets.tsv")[0][0]
-        art = BOOK / "graphics/tileset" / tileset
+        art = art_of(name)
         self.tiles = []
         for part in "abc":
-            self.tiles += self.sheet(art / f"tiles_{part}.png")
-        self.animation_tiles = self.sheet(art / "tiles_d.png")
-        self.sheet_palette = Image.open(art / "tiles_a.png").getpalette()[:48]
-        image = Image.open(art / "palette.png").convert("RGB")
-        self.palette = [[image.getpixel((x, y)) for x in range(16)] for y in range(14)]
+            self.tiles += self.sheet(art[part])
+        self.animation_tiles = self.sheet(art["d"])
+        first = next((art[part] for part in "abcd" if art[part]), None)
+        self.sheet_palette = Image.open(first).getpalette()[:48] if first else [0] * 48
+        self.palette = [[(96, 96, 96)] * 16 for _ in range(16)]
+        if art["palette"]:
+            image = Image.open(art["palette"]).convert("RGB")
+            for y in range(min(image.height, 16)):
+                self.palette[y] = [image.getpixel((x, y)) for x in range(16)]
         script = folder / "tileset_anims.tsv"
         self.animation = table(script) if script.exists() else []
         # The slots the animation script writes: never the same tile as a still one.
@@ -148,13 +188,17 @@ class Map:
 
     @staticmethod
     def sheet(path):
+        """A sheet's 512 tiles; blank ones for a sheet the map has none of."""
+        if not path:
+            return [bytes(64)] * ZONE
         image = Image.open(path)
         pixels = image.load()
-        return [
+        tiles = [
             bytes(pixels[tx * 8 + x, ty * 8 + y] for y in range(8) for x in range(8))
             for ty in range(image.height // 8)
             for tx in range(image.width // 8)
         ]
+        return (tiles + [bytes(64)] * ZONE)[:max(ZONE, len(tiles))]
 
     def slot(self, layer, tile):
         """The tileset slot (0 the first tile of char block 1) a layer's tile number shows."""
@@ -311,7 +355,7 @@ class Joiner:
                                 colours.update(
                                     m.animation_tiles[source - 1536] if source >= 1536 else m.tiles[source]
                                 )
-        self.palette = [list(row) for row in self.first.palette]
+        self.palette = [list(row) for row in self.first.palette[:14]]
         taken = [set() for _ in range(14)]
         self.recolour = {}  # (map, row) -> (joined row, {colour number: joined colour number})
         self.say()

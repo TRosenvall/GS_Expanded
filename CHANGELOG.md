@@ -11,6 +11,10 @@ Playtests before 39 were not recorded one by one. Their work is summed up under
 - The seamless trial: Kraden's cottage's ground sits one row higher against Vale, where the
   user saw it was a row too low. `tools/gs-maps/bump_map.py` moves a map of a joined ground up,
   down, left or right by cells.
+- Since, with no new build (tools only): `tools/gs-maps/town_tiled.py` takes any of Book 1's
+  174 local maps to Tiled and back (three picture layers; behavior, attribute and shape as
+  number layers), and joins again a joined place the map is part of. The steps are in
+  [docs/editing-maps-by-hand.md](docs/editing-maps-by-hand.md).
 
 ## Playtest 156 (2026-12-07)
 
