@@ -502,7 +502,9 @@ void fdSetRestartPoint(void)
 
 #if GS_EXPANDED
     // A Free Roam file in one of Book 1's places: The Broken Seal's rules (book1/free_roam.h).
-    if (GS_FREE_ROAM && party->book == BOOK_1)
+    // The same for an ordinary Book 1 file with the Quality of Life pack (the user, 6 December):
+    // without them a Book 1 file has no place to wake after a lost battle, and goes to the title.
+    if ((GS_FREE_ROAM || (party->packs[0] & GS_PACK_QUALITY_OF_LIFE)) && party->book == BOOK_1)
     {
         const BOOK1_RESTART_RULE *book1;
 

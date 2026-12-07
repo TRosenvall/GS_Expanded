@@ -797,9 +797,15 @@ Sint32 scPrepareMap(void)
         || scene == SCENE_MARS_LIGHTHOUSE_JUPITER_LEDGE || scene == SCENE_MARS_LIGHTHOUSE_MARS_LEDGE
         || scene == SCENE_MARS_LIGHTHOUSE_VENUS_LEDGE)
     {
+#if GS_EXPANDED
+        // The Free Roam pack: the beacon is lit and Prox's storm is over, on the ledges too.
+        if (!GS_FREE_ROAM)
+#endif
+        {
         fdWeatherStartRain(1);
         scMarsLighthouseHallStartRainWave(
             1, toFIXED(1), toFIXED(4), toFIXED(2), toFIXED(1), toFIXED(1) / 2, toFIXED(1) / 4);
+        }
     }
     if (scene == SCENE_MARS_LIGHTHOUSE_BEACON_LEDGE)
     {

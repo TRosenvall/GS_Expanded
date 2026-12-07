@@ -6,6 +6,17 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 152 (2026-12-06)
+
+- **Free Roam: every summons, and no tablets or Psynergy Stones.** A Free Roam file knows the
+  thirteen summons the stone tablets teach; no tablet and no Psynergy Stone stands anywhere.
+- **Free Roam: Prox is calm.** No storm, the people in their fair-weather places, saving allowed,
+  the road north open, and no farewell that leads to the credits.
+- **Free Roam: Lunpa's south gate stands open,** and the fortress gates' guards let the party by.
+- **Free Roam: the trees by the removed mountain are tidied.** The cut-off scraps are gone.
+- **Quality of Life: a place to wake after a lost battle in Book 1.** With the pack on, an
+  ordinary Book 1 file wakes in the last Sanctum's town; without it a loss still goes to the title.
+
 ## Playtest 151 (2026-12-06)
 
 - **Free Roam: nothing to find.** Jars, barrels, boxes, graves, ovens, beds, ponds and the ground

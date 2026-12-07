@@ -944,3 +944,14 @@ for an ordinary Book 1 file (Free Roam has them regardless); a Free Roam file st
 summons the tablets teach, and no tablet stands anywhere; no Psynergy Stone stands anywhere
 either. (Claude's reading of "same with psynergy stones": they are removed; there is nothing of
 theirs to give.)
+
+### Editing maps by hand (6 December, not started)
+
+The user, as written, on seeing the tidied trees by the removed mountain: "Hm… we need a way for
+me to make manual edits to the maps easier :-/"
+
+Claude's answer on editing maps by hand (not decided): Tiled, the free map editor, with a script
+to put a map and its tiles out as a Tiled file and one to read the saved file back into the
+project's own lists; the tile pictures stay on the user's machine, out of the repo. Or an editor
+page of our own, which takes longer. Asked of the user: whether Tiled may be installed, and which
+maps first (the World Map round Vale, or Vale itself).

@@ -443,6 +443,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
+#if GS_EXPANDED
+    // The Free Roam pack: the beacon is lit and the storm is over, but nobody waits at the south
+    // gate to say farewell, whatever the two flags say.
+    if (GS_FREE_ROAM && scene == SCENE_PROX_SOUTH_GATE)
+        return ProxSouthGatePlacements;
+#endif
     if (scene == SCENE_PROX_SOUTH_GATE && fdScriptGetFlag(FLAG_THANKED_FOR_BEACON)
         && !fdScriptGetFlag(FLAG_SAID_FAREWELL))
         return ProxSouthGateFarewellPlacements;
@@ -494,7 +500,24 @@ const CUE *scGetCues(void)
     if (scene == SCENE_PROX)
         return ProxTownCues;
     if (scene == SCENE_PROX_NORTH)
+    {
+#if GS_EXPANDED
+        // The Free Roam pack: the man who kept the road north stands aside (scProxInitNorth), so
+        // he does not say the road is blocked off: he says his neighbour's line, that the beacon
+        // is still lit.
+        if (GS_FREE_ROAM)
+        {
+            CUE *cue;
+
+            for (cue = ProxNorthCues; cue->control != CUE_TABLE_END; cue++)
+            {
+                if (cue->value == MSGNO(MsgProxSorryFelixButThisRoad))
+                    cue->value = MSGNO(MsgProxIfYoureWorriedAboutLighthouse);
+            }
+        }
+#endif
         return ProxNorthCues;
+    }
     if (scene == SCENE_PROX_HOUSES)
         return ProxHousesCues;
     if (scene == SCENE_PROX_CAVE_HOMES)
@@ -1749,7 +1772,13 @@ Sint32 scInit(void)
 {
     Sint32 scene;
 
+#if GS_EXPANDED
+    // The Free Roam pack: the beacon is lit (the storm is over), and Prox can still be saved in and
+    // retreated from.
+    if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT) && !GS_FREE_ROAM)
+#else
     if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
+#endif
     {
         fdScriptSetFlag(FLAG_CANNOT_SAVE_HERE);
         fdScriptSetFlag(FLAG_RETREAT_BLOCKED);
@@ -1886,6 +1915,17 @@ void scProxInitNorth(void)
         fdMapGridCopyMetatilesTo(48, 36, 69, 8, 3, 2);
         fdMapGridCopyMetatileAttributes(72, 13, 1, 3, 70, 20);
         fdActorSetPos(ACTOR_MOLD, 0, 0);
+#if GS_EXPANDED
+        // The Free Roam pack: the three who stand in a row across the road north once the beacon is
+        // lit stand either side of it, as far apart as Puelle and the elder stand before, so the
+        // road to the lighthouse is open.
+        if (GS_FREE_ROAM)
+        {
+            fdActorSetPos(ACTOR_VILLAGER_WITH_WEAK_PSYNERGY, 140, 120);
+            fdActorSetPos(ACTOR_VILLAGER_GUARDING_THE_ROAD, 180, 120);
+            fdActorSetPos(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, 196, 120);
+        }
+#endif
     }
     else
     {
@@ -1921,6 +1961,11 @@ void scProxInitHouses(void)
     sySetTickEvent(scProxMatchHousesPriority, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == PROX_HOUSES_FROM_MARS_LIGHTHOUSE_AERIE)
     {
+#if GS_EXPANDED
+        // The Free Roam pack: the clan's thanks, the first step of the ending, do not play.
+        if (GS_FREE_ROAM)
+            return;
+#endif
         if (!fdScriptGetFlag(FLAG_THANKED_FOR_BEACON))
         {
             scProxGiveThanksForBeacon();
@@ -1961,6 +2006,11 @@ void scProxSayFarewell(void)
 {
     Uint32 i;
 
+#if GS_EXPANDED
+    // The Free Roam pack: no farewell and no credits, whatever the flags say.
+    if (GS_FREE_ROAM)
+        return;
+#endif
     if (fdScriptGetFlag(FLAG_THANKED_FOR_BEACON) != 0)
     {
         fdScriptStart();

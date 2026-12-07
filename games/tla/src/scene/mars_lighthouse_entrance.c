@@ -1430,6 +1430,10 @@ Sint32        scInit(void)
     scFlameThrowersCreate();
     if (scene == SCENE_MARS_LIGHTHOUSE_OUTSIDE)
     {
+#if GS_EXPANDED
+        // The Free Roam pack: the beacon is lit and Prox's storm is over, here as in the village.
+        if (!GS_FREE_ROAM)
+#endif
         fdWeatherStartRain(1);
     }
     else if (scene == SCENE_MARS_LIGHTHOUSE_ICE_SHAFT)

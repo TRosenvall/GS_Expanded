@@ -915,6 +915,9 @@ static inline void scLunpaCopyGatewayCollision(Sint32 srcColumn, Sint32 srcRow)
 // Cloak's cast does.
 static void scLunpaGuardsBlockGate(void)
 {
+    // The Free Roam pack: the guards stand aside and let the party by (scInit).
+    if (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+        return;
     if (MainRoutineStateWork.cloaked == 0)
     {
         fdScriptStart();
@@ -1038,7 +1041,8 @@ static void scLunpaCloakFades(void)
     gmFlagClear(FLAG_LUNPA_FORTRESS_GATES_CLOAK_CAST);
     gmFlagClear(FLAG_LUNPA_FORTRESS_GATES_GUARDS_AT_DOOR);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
-    if (leader->x.fixed > toFIXED(104) && leader->x.fixed < toFIXED(240)
+    // The Free Roam pack: nobody is caught as Cloak fades.
+    if (!(MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM) && leader->x.fixed > toFIXED(104) && leader->x.fixed < toFIXED(240)
         && leader->z.fixed > toFIXED(160) && leader->z.fixed < toFIXED(248))
     {
         syCloseEvent(scLunpaWatchForUncloakedParty);
@@ -1234,6 +1238,19 @@ Sint32 scInit(void)
             fdActorSetSpriteFlags(puddle, 0);
         }
         gmFlagSet(FLAG_LUNPA_SECRETS_HIDDEN);
+        // The Free Roam pack: the south gate stands open. The game has no opened state for it, so
+        // its two door leaves are taken away and the lintel and the two gold posts are left: the
+        // four by two metatiles of the upper layer at (12, 25) are drawn from the copies kept at
+        // (60, 64), a post either side of nothing, and the two middle columns under the lintel
+        // become ground to walk on, in both directions. The road in from the World Map ends south
+        // of the gate as before, and the two guards stand either side of it where they always did.
+        if (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+        {
+            fdMapGridCopyMetatilesTo(60, 64, 44, 25, 4, 2);
+            // Under the lintel the party is drawn behind it, as on the row north of it.
+            fdMapGridCopyMetatileAttributes(13, 24, 2, 1, 13, 25);
+            fdMapGridCopyMetatileAttributes(13, 28, 2, 1, 13, 26);
+        }
     }
     if (MainRoutineStateWork.next == SCENE_LUNPA_FORTRESS_GATES)
     {
@@ -1257,7 +1274,18 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.cloaked != 0)
             scLunpaCastCloak();
 #endif
-        sySetTickEvent(scLunpaWatchForUncloakedParty, EVENT_PASS_TICK);
+        // The Free Roam pack: the story is over and every way is open, so the two guards stand
+        // aside, a step further from the gap in the upper palisade each, and watch for nobody: an
+        // uncloaked party walks through the yard and up to the fortress door.
+        if (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+        {
+            fdActorSetPos(ACTOR_LEFT_GUARD, 128, 200);
+            fdActorSetPos(ACTOR_RIGHT_GUARD, 192, 200);
+        }
+        else
+        {
+            sySetTickEvent(scLunpaWatchForUncloakedParty, EVENT_PASS_TICK);
+        }
         // The fortress's puzzles and beaten guards are reset.
         gmFlagClear(FLAG_LUNPA_FORTRESS_FIRST_SWITCH_IVY_BLOWN_AWAY);
         gmFlagClear(FLAG_LUNPA_FORTRESS_PASSAGE_IVY_BLOWN_AWAY);

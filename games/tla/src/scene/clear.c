@@ -682,6 +682,10 @@ static void scFreeRoamSetBook2Flags(void)
 {
     Uint32 i;
 
+    // The list as it changed after a file may have had it: Mars Lighthouse's beacon is lit, which
+    // ends Prox's storm (prox.c keeps the rest of what the flag did away from a Free Roam file).
+    GS_FLAG_SET_AS_NUMBERED(FLAG_MARS_BEACON_LIT);
+    GS_FLAG_SET_AS_NUMBERED(FLAG_MARS_BEACON_BURNING);
     if (GS_FLAG_GET_AS_NUMBERED(FLAG_FREE_ROAM_BOOK2_FINISHED))
         return;
     for (i = 0; i < ARRAY_COUNT(FreeRoamBook2Flags); i++)
@@ -697,6 +701,16 @@ static void scFreeRoamSetBook2Flags(void)
     // Book 1's list as it changed with this one: Sol Sanctum's door is no longer
     // locked (FLAG_VALE_RETURNED_FROM_MT_ALEPH, 0x879, left clear). A new file never had it.
     GameFlagBytes[FREE_ROAM_BOOK1_STORY_FLAG(0x879) >> 3] &= ~(1 << (FREE_ROAM_BOOK1_STORY_FLAG(0x879) & 7));
+}
+
+// A Free Roam file knows every summons the stone tablets teach, and no tablet stands anywhere
+// (fdFreeRoamTakeFinds): a summons is known by its tablet's flag, which is its own number.
+static void scFreeRoamTeachSummons(void)
+{
+    Sint32 summon;
+
+    for (summon = SUMMON_ZAGAN; summon <= SUMMON_IRIS; summon++)
+        GS_FLAG_SET_AS_NUMBERED(FLAG_SUMMON_TABLET(summon));
 }
 
 // A Free Roam file with no restart point (a new one, which starts in Vale's plaza by no entrance,
@@ -758,7 +772,7 @@ static void scPackFreeRoamStart(void)
     }
     scFreeRoamGiveDjinn();
     scFreeRoamSetBook2Flags();
-    scFreeRoamSetRestartPoint();
+    scFreeRoamSetRestartPoint(), scFreeRoamTeachSummons();
     // The party's place is given, so the plaza's arrival scripts do not play (as for a test's
     // start, below).
     MainRoutineStateWork.x     = toFIXED(FREE_ROAM_X);
@@ -1444,7 +1458,7 @@ top:
         if (GS_FREE_ROAM)
         {
             scFreeRoamSetBook2Flags();
-            scFreeRoamSetRestartPoint();
+            scFreeRoamSetRestartPoint(), scFreeRoamTeachSummons();
         }
 #endif
         {

@@ -525,6 +525,30 @@ opened state of their own and are as they were. Vale and Vault are in their stat
 Karagol (Colosso is over); the cave under Gondowan is the way round and its two puzzles are
 solved.
 
+**Since playtest 152** (these replace what is said above where they differ):
+
+- **Prox is calm.** `FLAG_MARS_BEACON_LIT` (0xa3d) and 0xa3c are set, and `prox.c` tests
+  `GS_FREE_ROAM` for what the flag would otherwise bring: saving and Retreat stay allowed, the
+  three villagers stand either side of the road north, the farewell party is not placed and
+  `scProxSayFarewell` returns at once. Mars Lighthouse's outside and ledges have no rain. The
+  World Map round Prox keeps its blizzard look, which goes by the map's region, not the flag.
+- **Lunpa's south gate is open.** The game has no opened gate, so one is made: four new metatiles
+  in `b1_lunpa` (a gate post each side, nothing between), drawn over the gate's leaves by
+  `lunpa.c` with the two middle columns walkable. The fortress gates' guards stand a step
+  further out and neither warn off nor catch the party.
+- **No Psynergy Stones and no tablets; every summons known.** `FREE_ROAM_KEEPS_SPOT` keeps
+  nothing now, so `fdFreeRoamTakeFinds` sets the stones' and the tablets' flags too and no actor
+  is made for them; a Book 1 stone's cue is passed over like a chest's. A tablet's flag is its
+  summons' number, and `scFreeRoamTeachSummons` (`clear.c`) sets all thirteen at the start and
+  on Continue.
+- **The map west of Vale tidied:** the forest scraps left by clearing the ship's corridor are
+  gone, forest edges redrawn and lone trees kept whole (`free_roam_world.tsv`, 69 cells).
+
+**Quality of Life: a place to wake.** Book 1's eighteen restart rules (`Book1SceneRestartRules`)
+apply to an ordinary Book 1 file with the Quality of Life pack on, as they do to a Free Roam file
+(`fdSetRestartPoint`, `field_engine_encounter.c`). Without them a Book 1 file has no restart place
+and a lost battle goes to the title.
+
 ## Adding a pack: the steps
 
 1. Add `GS_PACK_<NAME>` with the next free bit in

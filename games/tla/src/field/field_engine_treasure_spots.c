@@ -124,8 +124,7 @@ Bool fdFreeRoamChestCue(const struct CUE_VIEW *cue)
     if (!GS_FREE_ROAM || MainRoutineStateWork.book != BOOK_1 || cue == NULL)
         return FALSE;
     return (cue->flags & BOOK1_EXAMINE_CUE_MASK) == EXAMINE_CUE(EXAMINE_CHEST)
-        && (cue->result & FIND_FUNCTION_BITS) == 0
-        && (cue->result & FIND_TYPE_MASK) != BOOK1_FIND_PSYNERGY_STONE;
+        && (cue->result & FIND_FUNCTION_BITS) == 0;
 }
 
 // Nor has a Free Roam file anything to find in a jar, a barrel, a box, a pond, a grave or on or
@@ -139,8 +138,11 @@ Bool fdFreeRoamChestCue(const struct CUE_VIEW *cue)
 // Psynergy Stones and the summons' tablets are as ever. Book 1's finds are examine cues:
 // fdBook1ExamineFind and fdBook1SpawnRevealMarkers pass them over.
 #include "book1/free_roam.h"
-#define FREE_ROAM_KEEPS_SPOT(type)                                                                 \
-    ((type) == CONTAINER_PSYNERGY_STONE || (type) == CONTAINER_STONE_TABLET)
+// Nor a Psynergy Stone or a summons' tablet (the user, 6 December: "give the player all summon
+// tablets and remove them from the overworld. Same with psynergy stones"): no spot of any kind
+// is kept. A tablet's flag is its summons', so setting it teaches the summons; the start teaches
+// them all besides (scFreeRoamTeachSummons, clear.c).
+#define FREE_ROAM_KEEPS_SPOT(type) (0)
 void fdFreeRoamTakeFinds(void)
 {
     const Sint16 *row = SceneItems;
