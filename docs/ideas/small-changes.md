@@ -988,3 +988,31 @@ an unused part of 12 KB (the fourth of its five places, read by nothing) and an 
 edits could also be shown at once in the game, so a change is seen where it will be. Slower to
 paint large areas with than Tiled, since it is worked with the buttons; good for touching up
 what is seen while playing. The World Map first; a place's own map (bigger sets of tiles) after.
+
+The user, 7 December, as written: "Yes, this is good, thank you. Very unorthodox. But helpful. We
+can just tackle small bits one at a time. It does make me wonder a couple things. If we break
+maps into 32x32 chunks. And a script in the original map went passed that… will the map break?
+And also, is there a chance we can put a button that kills the remaining two save files and
+gives all three save files data into one save file so I can pass you much more data? Like there
+are three files normally, but if I go into extras or settings, I can squash saves into one file?"
+
+Claude's answers (not decided):
+
+- Scripts and 32-cell maps. A scene's grid is 128 cells a side, which is four maps of 32 by four:
+  every one of the games' own maps fits in it whole. So for a place kept at its own size, a
+  script that walks someone or pans the view across several 32-cell maps need not break: while a
+  script runs, the loading of maps by where the party stands is held, and the maps the script
+  reaches are kept in. What does need care: a place made bigger than 128 cells (the enlarged
+  Vale is 138 down) cannot be in the grid whole, so its scripts must keep to what is loaded or
+  name the maps they need; a script's positions, exits and step regions are numbers in the old
+  map's space and must be carried into the new; people belong to a map and come and go with it,
+  so one a script calls from far off has to be brought in first. The seamless trial is where this
+  is proven, on Vale.
+- More room for edits. The cartridge has five places of 12 KB for three files (two are spares the
+  saving rotates through) and the unused 4 KB. Keeping one file and one spare would free three
+  places: about 40 KB with the 4 KB, some ten thousand edits against one thousand. An Extras
+  action could do it: it asks, erases files 2 and 3, and marks the cartridge so that saving
+  keeps out of those places. It means changing where the game writes its saves, which is the
+  code a mistake costs most in, so: after the first editor is proven, and when the room is in
+  fact short (a town's maps will need it; World Map touch-ups sent a bit at a time will not,
+  since each sending can be built in and forgotten on the cartridge).
