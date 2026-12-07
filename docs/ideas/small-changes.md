@@ -1047,3 +1047,14 @@ the outdoors, seven are spare, so the nearest one to three insides could be kept
 for: two doors equally near swapping back and forth (keep the loaded one until another is
 clearly nearer), and the pictures' budget. A survey of the engine and of Vale's maps is running;
 the insides are part of it.
+
+The user, 7 December, as written: "It would be really nice to get this implemented, but keep in
+mind that a future project will be swapping out the hardware for the DS's hardware. This will
+eventually give us the complete flexibility we need"
+
+How Claude takes it (not decided): the seamless maps are built for the GBA now, but so that they
+carry over. What a place is cut into, where its people, doors and events sit, and which maps
+neighbour which are kept as data that does not depend on the GBA's limits; the limits themselves
+(tiles and colours in memory at once, how many maps are held) are met plainly on the GBA, with a
+short fade or a swap where they bind, and not with costly tricks that the DS's hardware would
+make needless.
