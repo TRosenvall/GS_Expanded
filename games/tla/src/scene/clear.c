@@ -654,8 +654,8 @@ static void scPackSkipPrologue(void)
 #if GS_EXPANDED
 // The Free Roam pack (docs/ideas/small-changes.md, "Free roam"): a new Book 1 file that starts in
 // Vale's plaza with the story over.
-// The level all eight start at: about where The Broken Seal's four end their journey.
-#define FREE_ROAM_LEVEL 30
+// The level all eight start at (the user's choice, 60; it was 30 until playtest 159).
+#define FREE_ROAM_LEVEL 60
 // Where in the plaza the party stands: on the grass south of the Psynergy Stone's pond.
 #define FREE_ROAM_X     216
 #define FREE_ROAM_Z     790
@@ -1459,6 +1459,13 @@ top:
         {
             scFreeRoamSetBook2Flags();
             scFreeRoamSetRestartPoint(), scFreeRoamTeachSummons();
+            // A file from before playtest 159, when the pack's level was 30, is brought up.
+            {
+                Sint32 unit;
+
+                for (unit = ISAAC; unit <= PIERS; unit++)
+                    gmUnitLevelUpToStub(unit, FREE_ROAM_LEVEL);
+            }
         }
 #endif
         {

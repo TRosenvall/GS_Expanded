@@ -1285,10 +1285,10 @@ static const GS_PACK GsPacks[] = {
     // A new Book 1 file starts as Isaac and Garet take their leave of Vale, at level 3, with no
     // chest of the prologue or Sol Sanctum opened (clear.c). It acts once, as the file starts, so
     // it is neither added nor removed afterwards.
-    { PackSkipName, 0, 0, 0 },
+    { PackSkipName, 0, GS_PACK_FREE_ROAM, 0 },
     // A new Book 2 file starts as Felix wakes on Idejima, run aground near Daila (clear.c). It acts
     // once too.
-    { PackBook2SkipName, 0, 0, 0 },
+    { PackBook2SkipName, 0, GS_PACK_FREE_ROAM, 0 },
     // Book 1 is played on The Lost Age's World Map (book1/world.h). A trial: the land and the
     // places are there; what plays on the map has not all been gone through.
     { PackWorldName, 0, 0, GS_PACK_REMOVABLE | GS_PACK_ADDABLE },
@@ -1309,7 +1309,8 @@ static const GS_PACK GsPacks[] = {
     // clear.c). It needs The Lost Age's World Map, which is to be opened up for it, and is not
     // for the rebalance packs, which were made for the story as it is. It makes the file what it
     // is, so it is chosen as the file starts and stays.
-    { PackFreeRoamName, GS_PACK_WORLD, GS_PACK_RELOADED | GS_PACK_STAR, 0 },
+    { PackFreeRoamName, GS_PACK_WORLD,
+      GS_PACK_RELOADED | GS_PACK_STAR | GS_PACK_PROLOGUE_SKIP | GS_PACK_BOOK2_PROLOGUE_SKIP, 0 },
     { NULL, 0, 0, 0 } // the end
 };
 

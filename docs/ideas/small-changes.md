@@ -1058,3 +1058,8 @@ neighbour which are kept as data that does not depend on the GBA's limits; the l
 (tiles and colours in memory at once, how many maps are held) are met plainly on the GBA, with a
 short fade or a swap where they bind, and not with costly tricks that the DS's hardware would
 make needless.
+
+## Free Roam: level 60, and not with the Prologue Skips (2026-12-07, done in playtest 159)
+
+The user: "Under free roam, can you make everyone level 60 and can you make it so the pack is
+mutually exclusive with the Skip book 1 prologue and Skip book 2 prologue"

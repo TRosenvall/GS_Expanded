@@ -296,10 +296,10 @@ one overlay only can live in that overlay (`gmReloadedBook2Begin` does).
 ## The Free Roam pack
 
 A new Book 1 file with it starts after the story (`scPackFreeRoamStart` in
-[clear.c](../games/tla/src/scene/clear.c)): Vale's plaza, all eight at level 30 with what each
+[clear.c](../games/tla/src/scene/clear.c)): Vale's plaza, all eight at level 60 (30 until playtest 159; an older file is brought up as it is continued) with what each
 starts with, the seventeen items that give Psynergy handed round and equipped, Ivan's Reveal, and
 the story flags of [free_roam_flags.tsv](../tools/gs-packs/free_roam_flags.tsv). It needs the
-World pack and conflicts with both rebalance packs (each of those names it too, so that turning
+World pack and conflicts with both rebalance packs and both Prologue Skips (each of those names it too, so that turning
 one on turns it off); its flags are 0, so it is chosen as the file starts and stays, and the
 World pack then stays with it. In a Book 2 file it does nothing yet.
 

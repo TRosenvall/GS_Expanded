@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 159 (2026-12-07)
+
+- Free Roam: all eight start at level 60 (it was 30); a Free Roam file from before is brought
+  up to 60 as it is continued.
+- Free Roam and the two Prologue Skips exclude each other in the Packs menu.
+
 ## Playtest 158 (2026-12-07)
 
 - **The map editor now works in Book 1's towns, caves and rooms.** In a Free Roam file, on foot,
