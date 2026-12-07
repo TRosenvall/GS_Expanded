@@ -885,3 +885,22 @@ in its storm; Alhafra as after Briggs sails; Air's Rock and the lighthouses' roo
 Lunpa's south gate, Lalivero's wharf and Sol Sanctum's inner portal shut; the four tablet
 Psynergies taught at the start; Sol Sanctum's warning man moved aside to a spot of Claude's
 choosing.
+
+The user, 6 December, as written: "Yes, Book 1's lands should have its encounters. Not all of
+those are in book 2, so they should be ported if necessary. Yes, no items in jars, barrels or on
+the ground. Though examine text can remain. FR is a great substitute for B1 and B2, let's keep
+it." and "Would it be better to lower the map size to 32x32 instead of 42x42?"
+
+Decided by that: on the World Map, Book 1's lands have Book 1's battles in a Free Roam file; the
+finds in jars, barrels, boxes and the ground give nothing in Free Roam, the line shown on looking
+staying; the File Screen's "FR" stays.
+
+On 32 by 32 (Claude's answer, the user's to decide): yes, better. A scene's grid is 128 cells a
+side, so 32 divides it exactly (four by four) where 42 leaves two cells over. A background's tile
+map on the GBA is 512 pixels a side, which is 32 cells of 16 pixels: a 32-cell map is exactly one
+of the screen's own maps, and the World Map's tiles are 512 pixels too. Nine maps of 32 take 96
+of the 128 cells, which leaves a spare row and column of maps to load the next ones into before
+the old are let go, so crossing an edge need not wait. A crossing loads three maps of 1,024 cells,
+not three of 1,764. The cost: more maps for the same place (the enlarged Vale, 91 by 138 cells,
+is fifteen maps, three by five, not twelve) and so more edges for people and events to be handed
+across. The seams fall on 32-cell lines.
