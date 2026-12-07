@@ -490,13 +490,15 @@ void syMapEditsLoad(void)
     WORLD_EDITS *edits = &FreeRoamMapEdits;
 
     ReadFlash(MAP_EDITS_SECTOR, 0, (Uint8 *)edits, sizeof(*edits));
-    if (edits->magic != MAP_EDITS_MAGIC || edits->version != MAP_EDITS_VERSION
+    if (edits->magic != MAP_EDITS_MAGIC
+        || (edits->version != MAP_EDITS_VERSION && edits->version != MAP_EDITS_VERSION_1)
         || edits->count > MAP_EDITS_MAX || edits->checksum != syMapEditsChecksum())
     {
         DMA_FILL32(0, edits, sizeof(*edits));
-        edits->magic   = MAP_EDITS_MAGIC;
-        edits->version = MAP_EDITS_VERSION;
+        edits->magic = MAP_EDITS_MAGIC;
     }
+    // A version 1 list is a version 2 list without checkpoints: it is written back as version 2.
+    edits->version = MAP_EDITS_VERSION;
 }
 
 // Writes FreeRoamMapEdits to that sector and reads it back, as syBupWriteSector does a save's: the

@@ -1254,7 +1254,8 @@ void fdMapEditsInstall(void)
 
 // Lays the edits of one tile of one layer over its cells, just decoded: each edited cell takes
 // its edit's metatile and keeps the rest of its word. The tile is The Lost Age's own column and
-// row.
+// row. The list is gone through in order, so of two edits of a cell the later shows; a
+// checkpoint's entry (column 0xFFFF) is in no tile.
 static void fdMapEditsApply(Uint16 *cells, Uint32 layer, Uint32 column, Uint32 row)
 {
     const WORLD_EDIT *edit  = FreeRoamMapEdits.edits;

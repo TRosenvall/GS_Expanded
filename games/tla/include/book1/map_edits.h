@@ -11,8 +11,8 @@
 // The sector, 4,096 bytes at offset 0xF000 of a save file, all little-endian:
 //
 //   0x00  4  the magic, "GSME"
-//   0x04  2  the version, 1
-//   0x06  2  the count of edits, 0 to 510
+//   0x04  2  the version, 2 (1 is read too: the same without checkpoints)
+//   0x06  2  the count of entries, 0 to 510
 //   0x08  4  the checksum: the sum of the bytes of the count's edits (8 bytes each), plus the
 //            count
 //   0x0C  4  zero
@@ -27,14 +27,22 @@
 //   4  4  the cell's four small tiles of that layer's sheet: top left, top right, bottom left,
 //         bottom right
 //
-// A cell of a layer has one edit at most. A sector that is erased (all 0xFF) or fails any of the
-// checks holds no edits.
+// An entry whose column is 0xFFFF (its other bytes 0xFFFF and zeros) is a checkpoint, set in the
+// editor (L+A): it marks the list as it stood then, and going back to it cuts the list there.
+// The entries are in the order they were made and a later one wins. Since the last checkpoint a
+// cell of a layer has one edit at most, which a new paste rewrites; an edit from before the last
+// checkpoint is left as it is and the paste adds another after it, so that cutting the list at
+// the checkpoint brings the older one back. A checkpoint takes one of the 510 entries.
+//
+// A sector that is erased (all 0xFF) or fails any of the checks holds no edits.
 
 #include "types.h"
 
 #define MAP_EDITS_SECTOR    15
 #define MAP_EDITS_MAGIC     0x454d5347 // "GSME"
-#define MAP_EDITS_VERSION   1
+#define MAP_EDITS_VERSION   2
+#define MAP_EDITS_VERSION_1 1 // no checkpoints; read, and written back as version 2
+#define MAP_EDITS_CHECKPOINT 0xffff // an entry's column
 #define MAP_EDITS_MAX       510
 #define MAP_EDITS_LAYER_BIT 0x8000
 
@@ -61,7 +69,7 @@ typedef struct WORLD_EDITS
 // that the expanded build's local maps use for their metatiles (system/ewram.s).
 extern WORLD_EDITS FreeRoamMapEdits;
 
-// Edit number i is shown through a metatile of its own, this one plus i: the metatiles after the
+// Entry number i is shown through a metatile of its own, this one plus i: the metatiles after the
 // last the Free Roam pack's own list adds (field_map_grid.c).
 Sint32 fdMapEditsFirstMetatile(void);
 // Writes each edit's four small tiles into its metatile.

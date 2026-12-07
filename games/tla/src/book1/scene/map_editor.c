@@ -66,6 +66,7 @@ Uint8     Clip[2][CLIP_MAX * CLIP_MAX];
 WORLD_EDITS Undo;
 char      Line[64];
 Sint32    HelpShown;
+char      NoticeLine[40];
 
 extern SCENE_ENTRANCE SceneEntrances[];
 extern Uint32         SceneExits[];
@@ -207,25 +208,33 @@ static char *edPutNumber(char *out, Uint32 value)
 }
 
 // The keys, shown in turn while there is no notice.
-static const char *const Help[3] = {
+static const char *const Help[4] = {
     "B,B copy  A paste  L+B undo",
     "SELECT layers  R fast  START end",
-    "L+R+START forgets all edits",
+    "L+A checkpoint",
+    "L+R+START back to checkpoint",
 };
 
-// The panel: what a paste writes, the edits used of 510, the clipboard's size and the cursor's
-// small tile; and below, the notice of what was just done, or the keys.
+static Sint32 edLastCheckpoint(Sint32 *count);
+
+// The panel: what a paste writes, the entries used of 510 (edits and checkpoints), the number of
+// checkpoints, the clipboard's size and the cursor's small tile; and below, the notice of what
+// was just done, or the keys.
 static void edDrawPanel(void)
 {
-    char *out = Line;
+    char  *out = Line;
+    Sint32 checkpoints;
 
     mnWindowSpriteRedrawSavedRect(Panel);
+    edLastCheckpoint(&checkpoints);
     out = edPutString(out, PasteLayers == LAYERS_BOTH     ? "Both"
-                           : PasteLayers == LAYERS_GROUND ? "Ground"
-                                                          : "Upper");
+                           : PasteLayers == LAYERS_GROUND ? "Grnd"
+                                                          : "Uppr");
     out = edPutString(out, " ");
     out = edPutNumber(out, FreeRoamMapEdits.count);
-    out = edPutString(out, "/510 ");
+    out = edPutString(out, "/510 c");
+    out = edPutNumber(out, checkpoints);
+    out = edPutString(out, " ");
     out = edPutNumber(out, ClipWidth);
     out = edPutString(out, "x");
     out = edPutNumber(out, ClipHeight);
@@ -295,6 +304,64 @@ static void edMove(Sint32 dx, Sint32 dz)
     edDrawPanel();
 }
 
+// The entry of the last checkpoint, or -1 with none; *count takes how many there are.
+static Sint32 edLastCheckpoint(Sint32 *count)
+{
+    Sint32 last = -1;
+    Sint32 i;
+
+    *count = 0;
+    for (i = 0; i < FreeRoamMapEdits.count; i++)
+    {
+        if (FreeRoamMapEdits.edits[i].column == MAP_EDITS_CHECKPOINT)
+        {
+            last = i;
+            (*count)++;
+        }
+    }
+    return last;
+}
+
+// A notice with a checkpoint's number in it.
+static void edNoticeCheckpoint(const char *before, Sint32 number, const char *after)
+{
+    char *out = NoticeLine;
+
+    out    = edPutString(out, before);
+    out    = edPutNumber(out, number);
+    out    = edPutString(out, after);
+    *out   = 0;
+    Notice = NoticeLine;
+}
+
+// Sets a checkpoint: an entry that marks the list as it stands, for edForget to go back to.
+static void edCheckpoint(void)
+{
+    WORLD_EDITS *edits = &FreeRoamMapEdits;
+    WORLD_EDIT  *entry;
+    Sint32       count;
+    Sint32       last = edLastCheckpoint(&count);
+
+    if (last == edits->count - 1)
+    {
+        Notice = last < 0 ? "No edits to checkpoint" : "No edits since the last one";
+        return;
+    }
+    if (edits->count >= MAP_EDITS_MAX)
+    {
+        Notice = "Full! Send the save, forget";
+        return;
+    }
+    entry         = &edits->edits[edits->count++];
+    entry->column = MAP_EDITS_CHECKPOINT;
+    entry->row    = MAP_EDITS_CHECKPOINT;
+    *(Uint32 *)entry->tiles = 0;
+    // The last paste is behind the checkpoint now: taking it back would take the checkpoint too.
+    UndoValid = 0;
+    Dirty     = 1;
+    edNoticeCheckpoint("Checkpoint ", count + 1, " set");
+}
+
 // Copies the whole list, a word at a time.
 static void edCopyEdits(const WORLD_EDITS *from, WORLD_EDITS *to)
 {
@@ -339,6 +406,10 @@ static void edPaste(void)
     WORLD_EDITS *edits = &FreeRoamMapEdits;
     Sint32     full  = 0;
     Sint32     layer, row, column, part;
+    Sint32     checkpoints;
+    // An edit made before the last checkpoint is not rewritten: the cell takes a new one after
+    // it, which shows in its place, and going back to the checkpoint brings the old one back.
+    Uint32     firstOwn = FirstMetatile + edLastCheckpoint(&checkpoints) + 1;
 
     if (ClipWidth == 0)
     {
@@ -379,8 +450,7 @@ static void edPaste(void)
                 if (!changed)
                     continue;
                 // A cell shown through an edit's metatile has that edit.
-                if (metatile >= (Uint32)FirstMetatile
-                    && metatile < (Uint32)FirstMetatile + edits->count)
+                if (metatile >= firstOwn && metatile < (Uint32)FirstMetatile + edits->count)
                 {
                     edit = &edits->edits[metatile - FirstMetatile];
                 }
@@ -441,12 +511,19 @@ static void edSave(void)
     Dirty = 0;
 }
 
-// Forgets every edit, on the cartridge too, after asking.
+// Goes back to the last checkpoint, after asking: the edits made since are forgotten and the
+// checkpoint with them, so that the next time goes back to the one before. With no checkpoint
+// every edit is forgotten. The cartridge is written at once.
 static void edForget(void)
 {
     Uint32 push;
+    Sint32 count;
+    Sint32 last = edLastCheckpoint(&count);
 
-    Notice = "Forget ALL edits? A yes B no";
+    if (last < 0)
+        Notice = "Forget ALL edits? A yes B no";
+    else
+        edNoticeCheckpoint("To checkpoint ", count, "? A yes B no");
     edDrawPanel();
     do
     {
@@ -455,12 +532,16 @@ static void edForget(void)
     } while (!(push & (KEY_A | KEY_B)));
     if (push & KEY_A)
     {
-        FreeRoamMapEdits.count = 0;
+        FreeRoamMapEdits.count = last < 0 ? 0 : last;
         UndoValid              = 0;
         Dirty                  = 1;
+        // The metatiles of the entries that stay are theirs already; the view is loaded again.
         edSave();
         edViewRound(0);
-        Notice = "Forgotten";
+        if (last < 0)
+            Notice = "All edits forgotten";
+        else
+            edNoticeCheckpoint("Back at checkpoint ", count, "");
     }
     else
     {
@@ -527,7 +608,7 @@ Sint32 scInit(void)
         tick++;
         if ((tick & 127) == 0 && Notice == 0)
         {
-            HelpShown = (HelpShown + 1) % 3;
+            HelpShown = (HelpShown + 1) & 3;
             edDrawPanel();
         }
         keys = PerWork.data;
@@ -574,7 +655,10 @@ Sint32 scInit(void)
         else if (push & KEY_A)
         {
             edMarkers(0);
-            edPaste();
+            if (keys & KEY_L)
+                edCheckpoint();
+            else
+                edPaste();
             edDrawPanel();
         }
 

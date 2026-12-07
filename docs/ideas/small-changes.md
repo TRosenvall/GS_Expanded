@@ -1021,3 +1021,14 @@ The map editor in the game is built (playtest 154), for the World Map in a Free 
 docs/packs.md, "The map editor (in the game)". Departures from what Claude first told the user:
 an edit is a whole cell and 510 fit (not about a thousand small tiles); the view is steeper, not
 from straight above; the entry is hold L, then Select.
+
+The user, 7 December, on the editor, as written: "This is really cool. I'm currently trying to
+undo the changes made to the trees around the mountains in vale. I can conceivably just paste in
+the correct changes instead of removing the trees entirely. One change I'd like is that when I do
+L+R+Start, it kills all changes. I'd like a way to create checkpoints between pastes so that if I
+do L+R+Start, I only remove all edits to the last checkpoint. Can you add that feature and re add
+the messed up trees around vale?"
+
+So: the map west of Vale goes back to how playtests 144 to 151 had it (the road and its clear
+corridor, with the cut-off trees still there), for the user to mend by pasting; and the editor
+gets checkpoints.

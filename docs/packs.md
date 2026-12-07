@@ -568,12 +568,13 @@ open aboard the ship, in a script, or in any other kind of file.
 | B, then B | marks one corner, then the other, and copies that patch (both layers), 32 by 32 small tiles at most; twice on one spot copies one small tile |
 | A | pastes the clipboard with its top left at the cursor |
 | SELECT | what a paste writes: both layers, the ground only, the upper only |
-| L + B | takes back the last paste |
-| L + R + START | forgets every edit, on the cartridge too (asks first: A yes, B no) |
+| L + B | takes back the last paste (not past a checkpoint set after it) |
+| L + A | sets a checkpoint: the map as it is now, to go back to |
+| L + R + START | goes back to the last checkpoint: the edits made since are forgotten, and that checkpoint with them, so the next time goes back to the one before; with no checkpoint, forgets every edit. It asks first and says which (A yes, B no), and writes the cartridge at once |
 | START | writes the edits to the cartridge and leaves |
 
-The panel's first line: what a paste writes, the edits used of 510, the clipboard's size, the
-cursor's small tile (column, row; the world is 1,024 each way). The second: what was just done,
+The panel's first line: what a paste writes, the entries used of 510 (edits and checkpoints),
+the number of checkpoints (`c2`), the clipboard's size, the cursor's small tile (column, row; the world is 1,024 each way). The second: what was just done,
 or the keys in turn.
 
 The edits are the cartridge's, not a file's: they are kept in flash sector 15 (offset 0xF000 of
@@ -585,13 +586,20 @@ from the title leaves it. The layout is in
 [map_edits.h](../games/tla/include/book1/map_edits.h): the magic `GSME`, a version, a count, a
 checksum, then an edit of 8 bytes for each changed cell of a layer (The Lost Age's cell column
 and row, the layer in the row's top bit, the cell's four small tiles). The editor works by the
-small tile and writes the whole cell it changes; a cell of a layer has one edit, so pasting over
-a paste costs nothing more, and a paste that changes nothing costs nothing. At 510 the list is
-full: the paste stops where it is, says so, and can be taken back.
+small tile and writes the whole cell it changes, and a paste that changes nothing costs nothing.
+The entries are in the order they were made and a later one wins. A checkpoint is an entry too
+(column 0xFFFF), kept on the cartridge like the edits, so checkpoints outlast the editor and a
+reset; going back to one cuts the list there. Since the last checkpoint a cell of a layer has
+one edit, which pasting over it rewrites at no cost; an edit from before the last checkpoint is
+left alone and the paste adds another after it, which is what lets the checkpoint bring the
+older one back. So a checkpoint costs one entry, and one more for each older cell pasted over
+after it. The sector is version 2; a version 1 sector (playtest 154's, no checkpoints) is read
+as it is and written back as version 2. At 510 the list is full: a paste stops where it is,
+says so, and can be taken back; a checkpoint is refused.
 
 While such a file is on the map the list is in memory (`FreeRoamMapEdits`, 4 KB the World Map
 leaves unused), and `fdWorldMapWriteLayerMetatileTile` lays it over each tile as it is loaded,
-after the pack's own cells. Edit number *i* is shown through a metatile of its own, the *i*-th
+after the pack's own cells. Entry number *i* is shown through a metatile of its own, the *i*-th
 after the last one `free_roam_world.py` adds (`fdMapEditsInstall`), so nothing is searched. The
 metatile buffer has room for 1,191 after those today; if the pack's own list ever leaves fewer
 than 510, the edits past the room are kept but not shown. What may be walked on follows from
@@ -599,7 +607,8 @@ the small tiles, as for every cell.
 
 `tools/gs-maps/save_edits.py SAVE.sav` reads the sector out of a save file, checks it, writes
 each edit into `free_roam_world.tsv` (a cell that ends as The Lost Age's own map has it is
-dropped) and runs `free_roam_world.py`; `--list` only prints the edits. A save of before the
+dropped) and runs `free_roam_world.py`; `--list` only prints the edits. It merges every edit
+the save holds, the later of two for a cell, and says how many checkpoints lie among them. A save of before the
 editor has the sector erased and holds none. Once the edits are built into the game the same
 edits still on the cartridge draw what the map now has, and do no harm; forget them in the
 editor to have the room back.

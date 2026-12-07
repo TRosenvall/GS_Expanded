@@ -6,6 +6,15 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 155 (2026-12-07)
+
+- **The map editor has checkpoints.** L+A sets one. L+R+Start now goes back to the last
+  checkpoint and removes it; pressed again, to the one before; with none left it forgets every
+  edit, as before. Checkpoints are kept on the cartridge with the edits (each takes one of the
+  510 places). Edits made with playtest 154 are kept.
+- **The trees west of Vale are back as playtests 144 to 151 had them** (the cut-off ones too),
+  to be mended in the editor.
+
 ## Playtest 154 (2026-12-07)
 
 - **A map editor in the game, for the World Map in a Free Roam file.** On foot on the map, hold
