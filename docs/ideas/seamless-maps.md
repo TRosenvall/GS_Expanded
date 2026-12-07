@@ -1,0 +1,59 @@
+# Seamless maps of 32 by 32 cells (a plan, not started)
+
+The user's aim (4 to 7 December 2026, their words are in small-changes.md): every place cut into
+maps of 32 by 32 cells, the ones round the party kept loaded, and walking between them (Vale,
+Kraden's cottage, the cave entrance) without a loading screen; doors and stairs may load; later
+the DS's hardware gives the room the GBA lacks, so this is built to carry over and meets the
+GBA's limits plainly. This is Claude's plan from a survey of the engine and of Vale's maps on
+7 December; nothing is built, and the choices at the end are the user's.
+
+## What the survey found
+
+- **The grid holds two by two maps of 32, not nine.** A scene's grid of 128 by 128 cells holds
+  all three layers of a map side by side (ground, middle, overhead: bridges and roofs need all
+  three). A layer's own window is at most 64 by 64 cells, which is two maps of 32 by two. What
+  was written before ("nine maps in the grid", "sixteen places, seven spare") overlooked the
+  layers. Two by two is enough: the screen is 15 by 10 cells, and the four maps kept are the
+  ones round the view, moved as the party crosses the middle of a map.
+- **A map of 32 can be copied in from ROM in under a frame.** Today a map is one packed stream
+  for the whole grid and cannot be cut; the maps of 32 need a store of their own in ROM, not
+  packed (about 15 KB each; Vale whole is about 180 KB; the ROM has 10 MB free).
+- **A scene's code cannot be merged.** A scene's code has 32 KB of room; Vale's is 30.8 KB
+  already. So two joined places stay two scenes, and the scene is handed over as the party
+  crosses the seam: the map stays, the code, the people and the events of the place entered
+  take over (a frame or two). Each place's scripts, positions and people stay as they are.
+- **Vale's outdoor places share room for one set of pictures.** Vale with Kraden's cottage's
+  ground: 1,152 of 1,536 tiles, 127 of 210 colours, 2,582 of 4,096 map pictures. Vale with the
+  plaza fits too. All four outdoor places together are at the limit of map pictures.
+- **Insides cannot be in memory with the outdoors.** Vale with either of the houses' room maps is
+  over the tiles and the colours by a third. A door therefore keeps a short fade in which the
+  pictures are swapped; what can be saved is the rest of the loading. On the DS this limit goes.
+- **The places were not drawn to join.** Kraden's cottage's ground sits west of Vale and the
+  plaza south-east of it, and their passes line up to within a cell, but cliffs and rows of
+  trees stop at each map's edge: every seam needs a strip redrawn by hand. The cave mouth
+  overlaps Kraden's map by ten rows and has to be fitted.
+- **About 55 places in the engine and the scenes read the grid without wrapping**; each has to
+  go through one helper before maps can move through the grid. A missed one breaks walking there
+  with no error.
+
+## The steps
+
+1. **A tool that joins two places' data**: one set of tiles, colours and map pictures for both,
+   the two maps laid out as they sit, the edge exits taken off, and the maps of 32 written to
+   ROM. Kept as data that does not depend on the GBA.
+2. **The trial: Vale's top part with Kraden's cottage's ground**, which fit the grid as they
+   are, joined, with the scene handed over at the seam. No loading screen between them. This
+   proves the joined ground, the people and the scripts without yet moving maps through the
+   grid.
+3. **Maps moving through the grid**: the grid read through the helper everywhere, and the four
+   maps round the view copied in as the party walks. Then the whole of Vale, the plaza and the
+   cave mouth; then a place bigger than the grid (the enlarged Vale).
+4. **Doors**: the inside's pictures swapped in a short fade, the rest kept; later.
+
+## The user's choices
+
+- Who redraws each seam, and how (the editors so far are for the World Map; a place's map needs
+  the same: Tiled first, since a seam is many cells).
+- Whether the cave mouth stays a place of its own (its own name, music and battles) once joined.
+- Whether a script may reach across a seam (a person called from the next place), or keeps to
+  its own place for now.
