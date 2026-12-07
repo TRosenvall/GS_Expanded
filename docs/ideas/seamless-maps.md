@@ -110,3 +110,10 @@ cliff, a tree cut in half), so the mending has a list to work from.
   only. Each scene keeps its own pixels; the layers' starts are moved instead.
 - Vale's rows 64 to 93 are not in the joined map: south of row 58 Vale's own map is loaded with a
   fade at the same spot, and the joined one again north of row 56.
+
+The user, 7 December, on playtest 156, as written: "Hm… we should have a way to bump maps up,
+down, left, or right. Currently the Kraden map is offset down by 1 tile too many."
+
+Done in playtest 157: Kraden's map is at row 13 (was 14), and `tools/gs-maps/bump_map.py` moves
+a map by cells. With the move the tool counts 45 border rows whose pictures do not continue,
+against 60 before. Both passes were walked again in the emulator.

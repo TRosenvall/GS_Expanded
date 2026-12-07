@@ -36,6 +36,19 @@ Vale is in column 11, row 2). Paint the ground layer with the ground sheet and t
 with the upper sheet only. Keep the road west of Vale free of forest and mountain, or the ship
 cannot fly along it.
 
+## Joined places (the seamless trial)
+
+Where two places are joined into one ground, `tools/gs-maps/joined/NAME/places.tsv` says which
+map sits where. To move one of them by a cell:
+
+    python3 tools/gs-maps/bump_map.py b1_vale_west b1_vale_kradens_cottage up 1
+
+(`up`, `down`, `left` or `right`, and how many cells.) It builds the joined map again; then build
+a playtest. If the pictures meet but one side stands a step higher than the other, change that
+map's `raise` in places.tsv by hand (2 for each row) and run
+`python3 tools/gs-maps/join_maps.py b1_vale_west`. The tool's `borders.tsv` in the same folder
+lists the border rows where the two sides do not continue.
+
 ## Building a playtest yourself
 
     python3 tools/gs-book1/cut_playtest.py

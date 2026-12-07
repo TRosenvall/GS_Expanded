@@ -16,8 +16,8 @@ static const SEAM_RECT SeamB1ValeWestValeRects[] = {
 };
 static const Sint16 SeamB1ValeWestValeCameraBoxes[] = {
     // what the camera may not show, in the scene's own pixels: left, top, right, bottom
-    -480, 0, 0, 224,
-    -480, 784, 0, 1024,
+    -480, 0, 0, 208,
+    -480, 768, 0, 1024,
     -1,
 };
 extern char SceneIdB1ValeKradensCottage;
@@ -25,22 +25,22 @@ extern char MapIndexB1ValeKradensCottage;
 static const SEAM_RECT SeamB1ValeWestValeKradensCottageRects[] = {
     // the scene's own grid: column, row, width, height; then the joined grid's column, and its
     // row for a cell's picture and for a cell's ground
-    {0, 0, 30, 35, 0, 14, 22},
-    {30, 0, 30, 35, 0, 78, 86},
-    {60, 0, 30, 35, 64, 14, 22},
+    {0, 0, 30, 35, 0, 13, 21},
+    {30, 0, 30, 35, 0, 77, 85},
+    {60, 0, 30, 35, 64, 13, 21},
     {0, 35, 6, 3, 82, 64, 64},
     {0, 0, 0, 0, 0, 0, 0},
 };
 static const Sint16 SeamB1ValeWestValeKradensCottageCameraBoxes[] = {
     // what the camera may not show, in the scene's own pixels: left, top, right, bottom
-    0, -352, 480, -128,
-    0, 432, 480, 672,
+    0, -336, 480, -128,
+    0, 432, 480, 688,
     -1,
 };
 static const SEAM_PLACE SeamB1ValeWestPlaces[] = {
     // scene, its own map, its ground's corner (column, row) and size in the joined ground, rects, boxes
     {(Sint32)&SceneIdB1Vale, (Sint32)&MapIndexB1Vale, 30, 0, 30, 64, SeamB1ValeWestValeRects, SeamB1ValeWestValeCameraBoxes},
-    {(Sint32)&SceneIdB1ValeKradensCottage, (Sint32)&MapIndexB1ValeKradensCottage, 0, 22, 30, 35, SeamB1ValeWestValeKradensCottageRects, SeamB1ValeWestValeKradensCottageCameraBoxes},
+    {(Sint32)&SceneIdB1ValeKradensCottage, (Sint32)&MapIndexB1ValeKradensCottage, 0, 21, 30, 35, SeamB1ValeWestValeKradensCottageRects, SeamB1ValeWestValeKradensCottageCameraBoxes},
 };
 static const SEAM_CHARGE SeamB1ValeWestCharge[] = {
     // the place in charge of a rectangle of the joined ground: place, column, row, width, height

@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 157 (2026-12-07)
+
+- The seamless trial: Kraden's cottage's ground sits one row higher against Vale, where the
+  user saw it was a row too low. `tools/gs-maps/bump_map.py` moves a map of a joined ground up,
+  down, left or right by cells.
+
 ## Playtest 156 (2026-12-07)
 
 - **A first seamless join, in Free Roam: Vale and Kraden's cottage's ground.** The party walks

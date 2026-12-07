@@ -12,48 +12,48 @@ column	row	picture	ground	west	east
 30	10	breaks (colours 219 apart)	breaks	wall	level 0
 30	11	breaks (colours 158 apart)	breaks	wall	level 0
 30	12	breaks (colours 216 apart)	breaks	wall	level 0
-30	13	breaks (colours 124 apart)	breaks	wall	level 0
-30	14	breaks (colours 102 apart)	breaks	wall	level 0
-30	15	breaks (colours 127 apart)	breaks	wall	level 0
-30	16	breaks (colours 72 apart)	breaks	wall	level 0
+30	13	breaks (colours 73 apart)	breaks	wall	level 0
+30	14	continues	breaks	wall	level 0
+30	15	breaks (colours 138 apart)	breaks	wall	level 0
+30	16	breaks (colours 80 apart)	breaks	wall	level 0
 30	17	continues	breaks	wall	level 0
-30	18	breaks (colours 118 apart)	breaks	wall	level 36
+30	18	breaks (colours 121 apart)	breaks	wall	level 36
 30	19	continues	breaks	wall	level 36
-30	20	breaks (colours 71 apart)	breaks	wall	level 36
-30	21	breaks (colours 84 apart)	breaks	wall	level 36
-30	22	breaks (colours 121 apart)	breaks	wall	level 32
-30	23	breaks (colours 200 apart)	breaks	wall	level 28
-30	24	breaks (colours 105 apart)	continues	wall	wall
-30	25	breaks (colours 165 apart)	continues	wall	wall
-30	26	breaks (colours 146 apart)	continues	wall	wall
-30	27	breaks (colours 98 apart)	breaks	wall	level 28
-30	28	breaks (colours 142 apart)	breaks	wall	level 28
-30	29	breaks (colours 64 apart)	breaks	wall	level 28
-30	30	breaks (colours 222 apart)	breaks	wall	level 28
-30	31	breaks (colours 116 apart)	breaks	wall	level 28
-30	32	breaks (colours 98 apart)	breaks	wall	level 28
-30	33	continues	breaks	wall	level 28
-30	34	breaks (colours 71 apart)	breaks	wall	level 28
-30	35	breaks (colours 116 apart)	breaks	wall	level 28
-30	36	breaks (colours 116 apart)	breaks	wall	level 28
-30	37	breaks (colours 146 apart)	breaks	wall	level 24
-30	38	breaks (colours 133 apart)	breaks	level 24	level 20
-30	39	breaks (colours 83 apart)	continues	level 20	level 20
-30	40	breaks (colours 118 apart)	continues	level 20	level 20
-30	41	breaks (colours 136 apart)	breaks	level 20	level 24
-30	42	breaks (colours 132 apart)	breaks	level 24	wall
-30	43	breaks (colours 98 apart)	continues	wall	wall
-30	44	breaks (colours 76 apart)	breaks	wall	level 24
+30	20	continues	breaks	wall	level 36
+30	21	continues	breaks	wall	level 36
+30	22	continues	breaks	wall	level 32
+30	23	breaks (colours 99 apart)	breaks	wall	level 28
+30	24	continues	continues	wall	wall
+30	25	breaks (colours 83 apart)	continues	wall	wall
+30	26	continues	continues	wall	wall
+30	27	continues	breaks	wall	level 28
+30	28	continues	breaks	wall	level 28
+30	29	breaks (colours 66 apart)	breaks	wall	level 28
+30	30	breaks (colours 114 apart)	breaks	wall	level 28
+30	31	breaks (colours 139 apart)	breaks	wall	level 28
+30	32	continues	breaks	wall	level 28
+30	33	breaks (colours 70 apart)	breaks	wall	level 28
+30	34	breaks (colours 100 apart)	breaks	wall	level 28
+30	35	breaks (colours 121 apart)	breaks	wall	level 28
+30	36	breaks (colours 83 apart)	breaks	wall	level 28
+30	37	continues	continues	level 24	level 24
+30	38	continues	continues	level 20	level 20
+30	39	continues	continues	level 20	level 20
+30	40	continues	continues	level 20	level 20
+30	41	continues	continues	level 24	level 24
+30	42	continues	continues	wall	wall
+30	43	continues	continues	wall	wall
+30	44	breaks (colours 109 apart)	breaks	wall	level 24
 30	45	continues	breaks	wall	level 24
-30	46	breaks (colours 88 apart)	breaks	wall	level 24
-30	47	breaks (colours 186 apart)	continues	wall	wall
-30	48	breaks (colours 180 apart)	continues	wall	wall
+30	46	breaks (colours 108 apart)	breaks	wall	level 24
+30	47	breaks (colours 143 apart)	continues	wall	wall
+30	48	breaks (colours 275 apart)	breaks	level 16	wall
 30	49	breaks (colours 294 apart)	continues	level 16	level 16
 30	50	breaks (colours 303 apart)	continues	level 16	level 16
-30	51	breaks (colours 278 apart)	breaks	level 16	level 18
+30	51	breaks (colours 278 apart)	breaks	level 20	level 18
 30	52	breaks (colours 166 apart)	breaks	level 20	level 18
 30	53	breaks (colours 136 apart)	breaks	level 20	level 18
-30	54	breaks (colours 242 apart)	breaks	level 20	level 18
+30	54	breaks (colours 242 apart)	breaks	wall	level 18
 30	55	breaks (colours 265 apart)	breaks	wall	level 18
 30	56	breaks (colours 205 apart)	breaks	wall	level 18
 30	57	breaks (colours 175 apart)	breaks	wall	level 18
