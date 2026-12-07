@@ -6,6 +6,19 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 150 (2026-12-06)
+
+- **Free Roam: The Lost Age's places are as their stories leave them, and the gates are open.**
+  A list of 614 of Book 2's story flags (249 set) is applied at the start, as Book 1's is: Madra's
+  guards let the party in, Kibombo's ceremony is over, the lighthouses are lit or thawed with no
+  one at the top and no last battle, the reunion counts as held, and the doors that needed a key
+  from a chest are open. Felix, Sheba, Piers and Jenna know the Psynergy the stone tablets teach.
+- Book 1: the fence beside Kalay Tunnel's guard is drawn open, and Sol Sanctum's door is unlocked.
+- Left as they are, for the user to decide: Prox stays in its storm (lit, it bars its own road and
+  leads to the credits); Alhafra is as after Briggs sails; Air's Rock and the lighthouses' inner
+  puzzles are unsolved; Lunpa's south gate, Lalivero's wharf and Sol Sanctum's inner portal stay
+  shut. A Free Roam file from an earlier playtest gets all this as it is loaded.
+
 ## Playtest 149 (2026-12-06)
 
 - **Free Roam has no treasure chests.** In both books' places no chest and no Mimic stands:

@@ -879,3 +879,9 @@ Chests done in playtest 149 (docs/packs.md, "No treasure chests"). For the user 
 other finds left in place: The Lost Age has 44 on or in the ground (the story's own among them:
 the prongs, the Red Key, the Dancing Idol), 33 jars, 24 barrels, 14 boxes, 5 ponds and a grave;
 Book 1 has 26 jars, 30 barrels, 5 boxes, 3 ovens, 2 beds, a grave, a pillar and one on the ground.
+
+Gates done in playtest 150, by the stories' own flags (docs/packs.md). Put to the user: Prox left
+in its storm; Alhafra as after Briggs sails; Air's Rock and the lighthouses' rooms unsolved;
+Lunpa's south gate, Lalivero's wharf and Sol Sanctum's inner portal shut; the four tablet
+Psynergies taught at the start; Sol Sanctum's warning man moved aside to a spot of Claude's
+choosing.
