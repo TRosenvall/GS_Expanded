@@ -904,3 +904,14 @@ the old are let go, so crossing an edge need not wait. A crossing loads three ma
 not three of 1,764. The cost: more maps for the same place (the enlarged Vale, 91 by 138 cells,
 is fifteen maps, three by five, not twelve) and so more edges for people and events to be handed
 across. The seams fall on 32-cell lines.
+
+The user, 6 December, on what playtest 150 left for them, as written: "Kill the prox storm,alhafra
+is correct, the lighthouses and rocks inner rooms are fine. We should open Lunpa's South Gate.
+Agreed on both Lalivero's wharf and Sol Sanctum. Everything looks good, thank you"
+
+Decided by that: Prox is to be without its storm in Free Roam (without the clan barring the road
+north or the farewell that leads to the credits, which the lit-beacon flag brings; to be done by
+a test in the scene if the flag cannot be split); Lunpa's south gate is to be open, though the
+game never opens it, so its opened look has to be made; Alhafra stays as after Briggs sails; Air's
+Rock and the lighthouses' inner rooms stay unsolved; Lalivero's wharf and Sol Sanctum's inner
+portal stay shut. The 32-cell map size stands unless the user says otherwise.
