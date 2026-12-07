@@ -7,6 +7,11 @@
 // to a battle, and it goes back the same way, to where it stood. Taking an edit back shortens
 // the list and opens the scene again, which loads the map with what is left. The whole editor
 // runs in the scene's initialization, before the field engine's own loop.
+//
+// Its paint mode puts one 8-pixel tile of the map's tileset (the pen: a tile of the layer's 1,024,
+// its flips and its palette row) on a quarter of a cell of one picture layer, an entry a quarter
+// (a LOCAL_PAINT). The pen is picked up from the map or chosen on the sheet of the layer's tiles
+// (edPicker), which is drawn on the layer's own background in place of the map.
 
 #include "game/game.h"
 #include "field/field.h"
@@ -31,6 +36,22 @@ void   scLocalEditPaste(const LOCAL_EDIT *edit);
 #define PANEL_BOTTOM    (DISPLAY_HEIGHT / 8 - PANEL_TILE_ROWS)
 // How far the two rectangles shown are lightened and darkened in turn.
 #define MARK_SHADE      7
+// MainRoutineStateWork.editorMode: the copies' modes, then painting on each picture layer.
+#define MODE_COUNT      (LOCAL_EDIT_MODES + 3)
+#define PAINTING        (MainRoutineStateWork.editorMode >= LOCAL_EDIT_MODES)
+#define PAINT_LAYER     (MainRoutineStateWork.editorMode - LOCAL_EDIT_MODES)
+// A tile as a cell picture holds one.
+#define TILE_NUMBER     0x03ff
+#define TILE_FLIP_H     0x0400
+#define TILE_FLIP_V     0x0800
+#define TILE_ROW_SHIFT  12
+#define TILE_ROWS       14 // a map's palette rows
+// The sheet of a layer's tiles: 32 by 32, of which the screen shows so many whole ones beside the
+// panel, wherever the layer's scroll stands.
+#define SHEET_SIDE      32
+#define SHEET_COLUMNS   29
+#define SHEET_ROWS      12
+#define Pen             LOCAL_PEN_AT
 
 // What the editor says as it opens again (MainRoutineStateWork.editorNote).
 enum
@@ -46,6 +67,9 @@ Sint32      CursorZ;
 Sint32      MinX, MinZ, MaxX, MaxZ; // the map's cells, the last ones included
 Sint32      AnchorX;                // -1: no corner marked
 Sint32      AnchorZ;
+Sint32      QuarterX, QuarterZ; // paint mode: the cursor's quarter of its cell, 0 or 1 each
+Uint16     *PreviewAt;          // the screen tile that shows the pen for now, or 0
+Uint16      PreviewWas;
 Sint32      Dirty;
 Sint32      PanelRow;
 Sint32      HelpShown;
@@ -112,15 +136,51 @@ static char *edPutNumber(char *out, Uint32 value)
     return out;
 }
 
-static const char *const Modes[LOCAL_EDIT_MODES] = {"All", "Pict", "Grnd", "Lay0", "Lay1", "Lay2"};
+static const char *const Modes[MODE_COUNT] = {"All",  "Pict", "Grnd", "Lay0", "Lay1",
+                                              "Lay2", "Pnt0", "Pnt1", "Pnt2"};
+static const char *const Quarters[4]       = {"TL", "TR", "BL", "BR"};
 
-// The keys, shown in turn while there is no notice. A line of the panel holds 28 characters.
-static const char *const Help[4] = {
+// The keys, shown in turn while there is no notice: the copies', then paint mode's. A line of the
+// panel holds 28 characters.
+static const char *const Help[8] = {
     "B,B copy  A paste  L+B undo",
     "SEL mode  R fast  START end",
-    "L+A checkpoint",
+    "L+A checkpoint  L+SEL paint",
     "L+R+START back to checkpoint",
+    "A paint B pick up R+B sheet",
+    "SEL layer  L+SEL copy mode",
+    "L+B undo  L+A checkpoint",
+    "R fast  START end",
 };
+
+// A tile as the panel says it: its number, its palette row, and h and v for its flips.
+static char *edPutTile(char *out, Uint32 tile)
+{
+    out    = edPutNumber(out, tile & TILE_NUMBER);
+    *out++ = '/';
+    out    = edPutNumber(out, tile >> TILE_ROW_SHIFT);
+    if (tile & TILE_FLIP_H)
+        *out++ = 'h';
+    if (tile & TILE_FLIP_V)
+        *out++ = 'v';
+    return out;
+}
+
+// The layer the cursor is on: the one painted, or the ground's.
+static MAP_LAYER *edLayer(void)
+{
+    MAP_STATE *map = RamHeapSlots->mapGrid;
+
+    return &map->layers[PAINTING ? PAINT_LAYER : 0];
+}
+
+// Paint mode: the tile the map has in the cursor's quarter.
+static Uint32 edTileHere(void)
+{
+    Uint32 word = ((Uint32 *)edLayer()->metatiles)[CursorZ * MAPGRID_SIZE + CursorX];
+
+    return ((Uint16 *)RamMapBlocks)[(word & 0xfff) * 4 + QuarterZ * 2 + QuarterX];
+}
 
 // The entry of the last checkpoint, or -1 with none; *count takes how many there are.
 static Sint32 edLastCheckpoint(Sint32 *count)
@@ -152,13 +212,26 @@ static Uint32 edSpan(Sint32 from, Sint32 to, Sint32 screen)
     return from << 8 | to;
 }
 
-// Shows two rectangles of cells through the screen's two windows, inside which the map's layers
-// are lightened or darkened: the cells a paste would write, or with a corner marked those between
-// it and the cursor; and the cells copied.
+// Lightens or darkens the map's layers inside the screen's two windows: window 0 is the rectangle
+// given, in the screen's pixels.
+static void edMark(Sint32 x, Sint32 z, Sint32 width, Sint32 height, Sint32 dark)
+{
+    REG_WIN0H  = edSpan(x, x + width, DISPLAY_WIDTH);
+    REG_WIN0V  = edSpan(z, z + height, DISPLAY_HEIGHT);
+    REG_WININ  = (WININ_WIN0_ALL | WININ_WIN1_ALL);
+    REG_WINOUT = WINOUT_WIN01_ALL & ~WINOUT_WIN01_CLR;
+    REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG1 << 1 | BLDCNT_TGT1_BG1 << 2 | BLDCNT_TGT1_BD
+               | (dark ? BLDCNT_EFFECT_DARKEN : BLDCNT_EFFECT_LIGHTEN);
+    REG_BLDY     = MARK_SHADE;
+    REG_DISPCNT |= DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+}
+
+// Shows two rectangles of cells through the windows: the cells a paste would write, or with a
+// corner marked those between it and the cursor; and the cells copied. In paint mode the one
+// quarter under the cursor.
 static void edShowMarks(Sint32 dark)
 {
-    MAP_STATE *map   = RamHeapSlots->mapGrid;
-    MAP_LAYER *layer = &map->layers[0];
+    MAP_LAYER *layer = edLayer();
     Uint8     *clip  = MainRoutineStateWork.editorClip;
     // (A joined place's window starts where the layer's start says, which may be before the grid's
     // first cell: field/seam.h.)
@@ -169,6 +242,12 @@ static void edShowMarks(Sint32 dark)
     Sint32     width = 1;
     Sint32     height = 1;
 
+    if (PAINTING)
+    {
+        REG_WIN1H = 0;
+        edMark(x * CELL + QuarterX * 8 - left, z * CELL + QuarterZ * 8 - top, 8, 8, dark);
+        return;
+    }
     if (AnchorX >= 0)
     {
         if (AnchorX < x)
@@ -187,20 +266,9 @@ static void edShowMarks(Sint32 dark)
         if (z + height > MaxZ + 1)
             height = MaxZ + 1 - z;
     }
-    x         = x * CELL - left;
-    z         = z * CELL - top;
-    REG_WIN0H = edSpan(x, x + width * CELL, DISPLAY_WIDTH);
-    REG_WIN0V = edSpan(z, z + height * CELL, DISPLAY_HEIGHT);
-    x         = clip[0] * CELL - left;
-    z         = clip[1] * CELL - top;
-    REG_WIN1H = edSpan(x, x + clip[2] * CELL, DISPLAY_WIDTH);
-    REG_WIN1V = edSpan(z, z + clip[3] * CELL, DISPLAY_HEIGHT);
-    REG_WININ = (WININ_WIN0_ALL | WININ_WIN1_ALL);
-    REG_WINOUT = WINOUT_WIN01_ALL & ~WINOUT_WIN01_CLR;
-    REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG1 << 1 | BLDCNT_TGT1_BG1 << 2 | BLDCNT_TGT1_BD
-               | (dark ? BLDCNT_EFFECT_DARKEN : BLDCNT_EFFECT_LIGHTEN);
-    REG_BLDY     = MARK_SHADE;
-    REG_DISPCNT |= DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
+    REG_WIN1H = edSpan(clip[0] * CELL - left, (clip[0] + clip[2]) * CELL - left, DISPLAY_WIDTH);
+    REG_WIN1V = edSpan(clip[1] * CELL - top, (clip[1] + clip[3]) * CELL - top, DISPLAY_HEIGHT);
+    edMark(x * CELL - left, z * CELL - top, width * CELL, height * CELL, dark);
 }
 
 // The panel, three lines: what a paste writes, the entries used of 510 (edits and checkpoints),
@@ -234,47 +302,265 @@ static void edDrawPanel(void)
     out = edPutString(out, " ");
     out = edPutNumber(out, List.count);
     out = edPutString(out, "/510 ");
-    out = edPutNumber(out, MainRoutineStateWork.editorClip[2]);
-    out = edPutString(out, "x");
-    out = edPutNumber(out, MainRoutineStateWork.editorClip[3]);
-    out = edPutString(out, " ");
+    if (!PAINTING)
+    {
+        out = edPutNumber(out, MainRoutineStateWork.editorClip[2]);
+        out = edPutString(out, "x");
+        out = edPutNumber(out, MainRoutineStateWork.editorClip[3]);
+        out = edPutString(out, " ");
+    }
     out = edPutNumber(out, CursorX);
     out = edPutString(out, ",");
     out = edPutNumber(out, CursorZ);
+    if (PAINTING)
+    {
+        out = edPutString(out, " ");
+        out = edPutString(out, Quarters[QuarterZ * 2 + QuarterX]);
+    }
     *out = 0;
     mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Panel, 0, 0);
-    out = edPutString(Line, "Ground ");
-    out = edPutNumber(out, layer->metatiles[cell].collisionCode);
-    if (layer->metatiles[cell].collisionCode == 255)
-        out = edPutString(out, " wall");
-    out = edPutString(out, "  a");
-    out = edPutNumber(out, layer->metatiles[cell].attributeB);
-    out = edPutString(out, "  s");
-    out = edPutNumber(out, layer->terrainIds[cell]);
+    if (PAINTING)
+    {
+        // The pen, and what the map has in the cursor's quarter.
+        out = edPutString(Line, "Pen ");
+        out = edPutTile(out, Pen->tile);
+        out = edPutString(out, "  map ");
+        out = edPutTile(out, edTileHere());
+    }
+    else
+    {
+        out = edPutString(Line, "Ground ");
+        out = edPutNumber(out, layer->metatiles[cell].collisionCode);
+        if (layer->metatiles[cell].collisionCode == 255)
+            out = edPutString(out, " wall");
+        out = edPutString(out, "  a");
+        out = edPutNumber(out, layer->metatiles[cell].attributeB);
+        out = edPutString(out, "  s");
+        out = edPutNumber(out, layer->terrainIds[cell]);
+    }
     *out = 0;
     mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Panel, 0, 16);
-    mnTextDrawStringInWindow((Uint8 *)(Notice != 0 ? Notice : Help[HelpShown]), (Sint32)Panel, 0, 32);
+    mnTextDrawStringInWindow((Uint8 *)(Notice != 0 ? Notice : Help[HelpShown + (PAINTING ? 4 : 0)]),
+                             (Sint32)Panel, 0, 32);
 }
 
 // Moves the cursor, and the camera with it: it cuts there and a tick passes. The camera is kept
 // at height 0, where a cell of the grid is drawn at its own place whatever its ground's height.
+// In paint mode a step is a quarter of a cell, 8 pixels.
 static void edMove(Sint32 dx, Sint32 dz)
 {
-    Sint32 x = CursorX + dx;
-    Sint32 z = CursorZ + dz;
+    Sint32 fine = PAINTING;
+    Sint32 x    = fine ? CursorX * 2 + QuarterX + dx : (CursorX + dx) * 2;
+    Sint32 z    = fine ? CursorZ * 2 + QuarterZ + dz : (CursorZ + dz) * 2;
 
-    if (x < MinX)
-        x = MinX;
-    if (x > MaxX)
-        x = MaxX;
-    if (z < MinZ)
-        z = MinZ;
-    if (z > MaxZ)
-        z = MaxZ;
-    CursorX = x;
-    CursorZ = z;
-    fdCameraMoveWithinMapBounds(toFIXED(x * CELL + CELL / 2), 0, toFIXED(z * CELL + CELL / 2), 0);
+    if (x < MinX * 2)
+        x = MinX * 2;
+    if (x > MaxX * 2 + fine)
+        x = MaxX * 2 + fine;
+    if (z < MinZ * 2)
+        z = MinZ * 2;
+    if (z > MaxZ * 2 + fine)
+        z = MaxZ * 2 + fine;
+    CursorX  = x >> 1;
+    CursorZ  = z >> 1;
+    QuarterX = x & 1;
+    QuarterZ = z & 1;
+    fdCameraMoveWithinMapBounds(toFIXED(x * 8 + (fine ? 4 : 8)), 0, toFIXED(z * 8 + (fine ? 4 : 8)), 0);
     edDrawPanel();
+}
+
+// Paint mode: shows the pen in the cursor's quarter, on the screen only, or puts back what the
+// screen had there.
+static void edPreview(Sint32 show)
+{
+    if (PreviewAt != 0)
+    {
+        *PreviewAt = PreviewWas;
+        PreviewAt  = 0;
+    }
+    if (show)
+    {
+        MAP_LAYER *layer = edLayer();
+        // A layer's screen map is 32 by 32 tiles, the grid's tiles wrapped round.
+        Sint32     x     = (((Sint16)layer->originX + CursorX) * 2 + QuarterX) & 31;
+        Sint32     z     = (((Sint16)layer->originY / MAPGRID_SIZE + CursorZ) * 2 + QuarterZ) & 31;
+
+        PreviewAt  = (Uint16 *)BG_SCREEN_BLOCK(5 + PAINT_LAYER) + z * 32 + x;
+        PreviewWas = *PreviewAt;
+        *PreviewAt = Pen->tile;
+    }
+}
+
+// Draws the view again as the grid has it.
+static void edRedraw(void)
+{
+    LOCAL_EDIT nothing;
+
+    nothing.map   = MAP_EDITS_LOCAL_ENTRY(LOCAL_EDIT_ALL, 0);
+    nothing.width = nothing.height = 0;
+    nothing.srcColumn = nothing.srcRow = nothing.destColumn = nothing.destRow = 0;
+    scLocalEditPaste(&nothing);
+}
+
+// Paints the cursor's quarter with the pen: the list takes an entry, or the quarter's own entry
+// is rewritten if it has one since the last checkpoint and the map's last copy (before either,
+// the order of the entries matters).
+static void edPaint(void)
+{
+    Uint32       where = QuarterZ * 2 + QuarterX + PAINT_LAYER * 4;
+    Uint32       map   = MAP_EDITS_LOCAL_ENTRY(LOCAL_EDIT_PAINT, MainRoutineStateWork.mapId);
+    LOCAL_PAINT  paint;
+    LOCAL_PAINT *entry;
+    Sint32       i;
+
+    if (edTileHere() == Pen->tile)
+        return;
+    for (i = List.count - 1; i >= 0; i--)
+    {
+        entry = (LOCAL_PAINT *)&List.edits[i];
+        if (entry->map == MAP_EDITS_CHECKPOINT)
+            i = 0;
+        else if (entry->map == map)
+        {
+            if (entry->column == CursorX && entry->row == CursorZ && entry->where == where)
+                break;
+        }
+        else if (MAP_EDITS_IS_LOCAL(entry->map)
+                 && (entry->map & MAP_EDITS_LOCAL_MAP_MASK) == (Uint32)MainRoutineStateWork.mapId)
+            i = 0;
+    }
+    if (i < 0 && List.count >= MAP_EDITS_MAX)
+    {
+        Notice = "Full! Send the save, forget";
+        return;
+    }
+    paint.map    = map;
+    paint.column = CursorX;
+    paint.row    = CursorZ;
+    paint.tile   = Pen->tile;
+    paint.where  = where;
+    paint.zero   = 0;
+    scLocalEditPaste((const LOCAL_EDIT *)&paint);
+    if (edTileHere() != Pen->tile)
+    {
+        // The map's table of cell pictures has no room for the picture this would make.
+        Notice = "No room: 4095 cell pictures";
+        return;
+    }
+    if (i < 0)
+        i = List.count++;
+    *(LOCAL_PAINT *)&List.edits[i] = paint;
+    Dirty                          = 1;
+    Notice                         = 0;
+}
+
+// The sheet: the 1,024 tiles the painted layer can show, drawn on that layer's own screen map
+// with the pen's palette row and flips, the other layers hidden. The pad moves over it (the sheet
+// scrolls under the panel's 12 free rows), L and R change the palette row, SELECT and START flip,
+// A takes the tile for the pen and B leaves the pen as it was.
+static void edPicker(void)
+{
+    MAP_LAYER *layer  = edLayer();
+    Uint16    *screen = (Uint16 *)BG_SCREEN_BLOCK(5 + PAINT_LAYER);
+    Uint16     shown  = REG_DISPCNT;
+    Uint32     pen    = Pen->tile;
+    Uint32     drawn  = 0xffffffff;
+    Sint32     viewX  = 0;
+    Sint32     viewZ  = 0;
+    Sint32     held   = 0;
+    Sint32     tick   = 0;
+
+    REG_DISPCNT = (shown & ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON))
+                | DISPCNT_BG3_ON >> PAINT_LAYER;
+    for (;;)
+    {
+        Sint32 x = pen & (SHEET_SIDE - 1);
+        Sint32 z = (pen & TILE_NUMBER) / SHEET_SIDE;
+        // The first whole tile of the screen map the screen shows, and of the rows beside the panel.
+        Sint32 baseX = (FIXEDtoINT(layer->x) + 7) >> 3;
+        Sint32 baseZ = ((FIXEDtoINT(layer->y) + 7) >> 3) + (PanelRow == 0 ? PANEL_TILE_ROWS : 0);
+        Uint32 state;
+        Uint32 keys, push;
+        char  *out;
+
+        if (x < viewX)
+            viewX = x;
+        if (x >= viewX + SHEET_COLUMNS)
+            viewX = x - SHEET_COLUMNS + 1;
+        if (z < viewZ)
+            viewZ = z;
+        if (z >= viewZ + SHEET_ROWS)
+            viewZ = z - SHEET_ROWS + 1;
+        state = (pen & ~TILE_NUMBER) | viewX | viewZ << 5 | (baseX & 31) << 16 | (baseZ & 31) << 21;
+        if (state != drawn)
+        {
+            Sint32 i, j;
+
+            for (i = 0; i < SHEET_SIDE; i++)
+            {
+                for (j = 0; j < SHEET_SIDE; j++)
+                    screen[((baseZ + i) & 31) * 32 + ((baseX + j) & 31)] =
+                        (pen & ~TILE_NUMBER)
+                        | (((viewZ + i) & 31) * SHEET_SIDE + ((viewX + j) & 31));
+            }
+            drawn = state;
+        }
+        mnWindowSpriteRedrawSavedRect(Panel);
+        out = edPutString(Line, "Tile ");
+        out = edPutNumber(out, pen & TILE_NUMBER);
+        out = edPutString(out, "  palette ");
+        out = edPutNumber(out, pen >> TILE_ROW_SHIFT);
+        if (pen & TILE_FLIP_H)
+            out = edPutString(out, "  flip h");
+        if (pen & TILE_FLIP_V)
+            out = edPutString(out, (pen & TILE_FLIP_H) ? "v" : "  flip v");
+        *out = 0;
+        mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Panel, 0, 0);
+        mnTextDrawStringInWindow((Uint8 *)"L,R palette  SEL,START flip", (Sint32)Panel, 0, 16);
+        mnTextDrawStringInWindow((Uint8 *)"A take  B cancel", (Sint32)Panel, 0, 32);
+        do
+        {
+            REG_WIN1H = 0;
+            edMark((baseX + x - viewX) * 8 - FIXEDtoINT(layer->x),
+                   (baseZ + z - viewZ) * 8 - FIXEDtoINT(layer->y), 8, 8, (tick >> 4) & 1);
+            sySynch(1);
+            tick++;
+            keys = PerWork.data;
+            push = PerWork.push;
+            if (keys & (KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN))
+                held++;
+            else
+                held = 0;
+        } while (push == 0 && !(held > 20 && (held & 3) == 0));
+
+        if (push & KEY_A)
+        {
+            Pen->tile = pen;
+            break;
+        }
+        if (push & KEY_B)
+            break;
+        if (push & KEY_SELECT)
+            pen ^= TILE_FLIP_H;
+        if (push & KEY_START)
+            pen ^= TILE_FLIP_V;
+        if (push & (KEY_L | KEY_R))
+        {
+            Sint32 row = (pen >> TILE_ROW_SHIFT) + ((push & KEY_R) ? 1 : TILE_ROWS - 1);
+
+            pen = (pen & ~(15 << TILE_ROW_SHIFT)) | (row % TILE_ROWS) << TILE_ROW_SHIFT;
+        }
+        if ((keys & KEY_LEFT) && x > 0)
+            pen--;
+        if ((keys & KEY_RIGHT) && x < SHEET_SIDE - 1)
+            pen++;
+        if ((keys & KEY_UP) && z > 0)
+            pen -= SHEET_SIDE;
+        if ((keys & KEY_DOWN) && z < SHEET_SIDE - 1)
+            pen += SHEET_SIDE;
+    }
+    REG_DISPCNT = (REG_DISPCNT & (DISPCNT_WIN0_ON | DISPCNT_WIN1_ON)) | shown;
+    edRedraw();
 }
 
 // A notice with a checkpoint's number in it.
@@ -455,8 +741,17 @@ Sint32 scInit(void)
                 : party->editorNote == NOTE_FORGOTTEN ? "All edits forgotten"
                 : party->editorNote == NOTE_BACK      ? "Back at the checkpoint"
                                                       : 0;
-    if (party->editorMode >= LOCAL_EDIT_MODES)
+    if (party->editorMode >= MODE_COUNT)
         party->editorMode = LOCAL_EDIT_ALL;
+    if (Pen->magic != LOCAL_PEN_MAGIC)
+    {
+        Pen->magic   = LOCAL_PEN_MAGIC;
+        Pen->tile    = 0;
+        Pen->quarter = 0;
+    }
+    QuarterX  = Pen->quarter & 1;
+    QuarterZ  = Pen->quarter >> 1 & 1;
+    PreviewAt = 0;
     scMapEditsRead(&List);
     MinX    = FIXEDtoINT(map->minX) / CELL;
     MinZ    = FIXEDtoINT(map->minZ) / CELL;
@@ -482,7 +777,10 @@ Sint32 scInit(void)
         Sint32 dz = 0;
 
         edShowMarks((tick >> 4) & 1);
+        // Paint mode: the pen is shown in the cursor's quarter every other half second.
+        edPreview(PAINTING && ((tick >> 5) & 1));
         sySynch(1);
+        edPreview(0);
         tick++;
         if ((tick & 127) == 0 && Notice == 0)
         {
@@ -506,9 +804,24 @@ Sint32 scInit(void)
         }
         if (push & KEY_SELECT)
         {
-            party->editorMode = (party->editorMode + 1) % LOCAL_EDIT_MODES;
+            // The next of the copies' modes or of the layers painted; with L held, the other kind.
+            Sint32 mode = party->editorMode;
+
+            if (keys & KEY_L)
+                mode = mode < LOCAL_EDIT_MODES ? LOCAL_EDIT_MODES : LOCAL_EDIT_ALL;
+            else if (mode < LOCAL_EDIT_MODES)
+                mode = (mode + 1) % LOCAL_EDIT_MODES;
+            else
+            {
+                // (A layer the map does not show is passed over.)
+                do
+                    mode = mode + 1 < MODE_COUNT ? mode + 1 : LOCAL_EDIT_MODES;
+                while (map->enabled[mode - LOCAL_EDIT_MODES] == 0 && mode != party->editorMode);
+            }
+            party->editorMode = mode;
+            AnchorX           = -1;
             Notice            = 0;
-            edDrawPanel();
+            edMove(0, 0);
         }
         else if (push & KEY_B)
         {
@@ -518,6 +831,16 @@ Sint32 scInit(void)
                 {
                     again = 1;
                     break;
+                }
+            }
+            else if (PAINTING)
+            {
+                if (keys & KEY_R)
+                    edPicker();
+                else
+                {
+                    Pen->tile = edTileHere();
+                    Notice    = "Picked up";
                 }
             }
             else if (AnchorX < 0)
@@ -536,13 +859,15 @@ Sint32 scInit(void)
         {
             if (keys & KEY_L)
                 edCheckpoint();
+            else if (PAINTING)
+                edPaint();
             else
                 edPaste();
             edDrawPanel();
         }
 
         // The pad: a step as it goes down, then after a third of a second a step every other
-        // tick; eight cells a step with R held.
+        // tick; eight cells (in paint mode, quarters) a step with R held.
         if (keys & (KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN))
             held++;
         else
@@ -561,8 +886,15 @@ Sint32 scInit(void)
             if (Notice != 0 && AnchorX < 0)
                 Notice = 0;
             edMove(dx, dz);
+            // Paint mode: with A held the cursor paints as it goes.
+            if (PAINTING && (keys & (KEY_A | KEY_L)) == KEY_A)
+            {
+                edPaint();
+                edDrawPanel();
+            }
         }
     }
+    Pen->quarter = QuarterX + QuarterZ * 2;
 
     edSave();
     REG_DISPCNT &= ~(DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);

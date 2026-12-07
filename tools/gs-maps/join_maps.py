@@ -31,7 +31,8 @@ What it reads, all plain tables (tools/gs-maps/joined/NAME/):
                made in the game's own editor and added here by save_edits.py: the source's
                column and row, the destination's, the width and height, all in joined cells, and
                the mode (all, pictures, ground, layer0, layer1, layer2). They are played in
-               order after the seam's cells, on each layer.
+               order after the seam's cells, on each layer. A row whose mode is `paint` is one
+               8-pixel tile painted on a quarter of a cell (see "Paints" below).
 
 and the maps' own sources (games/book1/src/map/<map>/, games/book1/src/graphics/tileset/<map>/).
 
@@ -51,6 +52,8 @@ What it writes, all generated (do not edit; run the tool again):
   tools/gs-maps/joined/NAME/borders.tsv      every cell along a border between two maps, and
                                              whether the two sides continue there (the pictures'
                                              facing edges, and the ground's level and walls)
+  tools/gs-maps/joined/NAME/origins.tsv      where each slot of the one tileset and each row of
+                                             the one palette came from (see "Paints" below)
 
 The place. The joined ground is as large as its maps make it, kept in whole chunks of 32 by 32
 cells (two by two at least). Its cells are five plain tables, a number a cell, a row of the table
@@ -91,6 +94,30 @@ its colours, a missing colour taking a place no tile uses; its tiles' pixels are
 suit (a row that finds no room stops the tool: Vale's plaza's does). One table of map pictures
 (4,095 at most) and one of shapes (256) for the whole place; the report gives each count, and
 the bytes the place's cells take in ROM.
+
+Paints. The game's editor can also put one tile of the place's tileset on a quarter of a cell.
+The game names that tile by its slot in the one tileset and its row of the one palette, which
+are numbered here and change whenever the maps do. So origins.tsv says where each came from:
+
+  tile     the joined slot; the map, that map's own slot, the palette row of that map the tile's
+           pixels are numbered for (empty for an animated tile), and the flip (h, v, hv or -)
+           that turns the joined tile into the map's. A tile several maps share lists one of
+           them; the blank tile's map is `-`.
+  palette  the joined row; a map and its own row that was given that row (a row may list more
+           than one; a row no map's tiles use lists the first map's).
+
+and save_edits.py writes a paint into edits.tsv by those origins, as a row
+
+  column  row  layer  quarter  tile  palette  paint
+
+the cell in joined cells, the layer (0 the ground's, 1, 2), the quarter (0 top left, 1 top
+right, 2 bottom left, 3 bottom right), the tile as map:slot:row:flip (the map's own slot, the
+palette row its pixels are numbered for, and how the map's tile is flipped: h, v, hv or -) and
+the palette as map:row. A paint is played in its turn among the copies (a copy of pictures takes
+a cell's paints with it), but it is turned back into a slot and a row only after the tiles and
+the palette are numbered, and it adds no tile: the numbering is the same with or without it. A
+paint whose tile is no longer in the tileset, or is in a slot its layer cannot show, stops the
+tool with a message that names its row of edits.tsv.
 """
 import sys
 from collections import OrderedDict
@@ -249,6 +276,7 @@ class Cell:
 
     def __init__(self, source=None, x=0, y=0, layer=0):
         self.picture = None
+        self.paints = None  # {quarter: a paint of edits.tsv}, over the picture
         self.behavior, self.attribute, self.shape, self.actor = WALL, 0, None, (0, 0)
         if source:
             self.draw(source, x, y, layer)
@@ -385,9 +413,12 @@ class Joiner:
             return
         self.say()
         self.say("The edits made in the game (edits.tsv):")
-        for row in rows:
-            sx, sy, dx, dy, w, h = [int(v) for v in row[:6]]
+        for number, row in enumerate(rows, 1):
             mode = row[6]
+            if mode == "paint":
+                self.replay_paint(number, row)
+                continue
+            sx, sy, dx, dy, w, h = [int(v) for v in row[:6]]
             if mode not in EDIT_MODES:
                 sys.exit(f"edits.tsv: unknown mode {mode}")
             for layer in range(3):
@@ -396,7 +427,7 @@ class Joiner:
                 if not (pictures or ground) or max(sx, dx) + w > self.wide or max(sy, dy) + h > self.high:
                     continue
                 taken = [
-                    [(c.picture, c.behavior, c.attribute, c.shape, c.actor) for c in line[sx:sx + w]]
+                    [(c.picture, c.behavior, c.attribute, c.shape, c.actor, c.paints) for c in line[sx:sx + w]]
                     for line in self.sheets[layer][sy:sy + h]
                 ]
                 for y in range(h):
@@ -404,10 +435,104 @@ class Joiner:
                         cell = self.sheets[layer][dy + y][dx + x]
                         if pictures:
                             cell.picture = taken[y][x][0]
+                            cell.paints = taken[y][x][5]
                             self.edited.add((dx + x, dy + y))
                         if ground:
-                            cell.behavior, cell.attribute, cell.shape, cell.actor = taken[y][x][1:]
+                            cell.behavior, cell.attribute, cell.shape, cell.actor = taken[y][x][1:5]
             self.say(f"  {w} by {h} from ({sx}, {sy}) to ({dx}, {dy}): {mode}")
+
+    def replay_paint(self, number, row):
+        """A paint of edits.tsv (its row `number`): kept on its cell until the tiles are numbered."""
+        try:
+            column, line, layer, quarter = [int(v) for v in row[:4]]
+            name, slot, pal, flip = row[4].split(":")
+            pal_map, pal_row = row[5].split(":")
+            paint = (
+                name, int(slot), int(pal) if pal else None, sum({"h": 1, "v": 2, "-": 0}[c] for c in flip),
+                pal_map, int(pal_row), number,
+            )
+        except (ValueError, KeyError, IndexError):
+            sys.exit(f"edits.tsv row {number}: not a paint as save_edits.py writes one")
+        if not (0 <= layer < 3 and 0 <= quarter < 4 and 0 <= column < self.wide and 0 <= line < self.high):
+            sys.exit(f"edits.tsv row {number}: no such cell, layer or quarter")
+        cell = self.sheets[layer][line][column]
+        cell.paints = {**(cell.paints or {}), quarter: paint}
+        self.edited.add((column, line))
+        self.say(f"  ({column}, {line}) layer {layer} quarter {quarter}: tile {row[4]}, palette {row[5]}")
+
+    def paint_entry(self, paint, ground):
+        """A paint as a quarter of a map picture: the tile's number as the layer counts it, its
+        flip and its palette row, by the numbering just made."""
+        name, slot, pal, flip, pal_map, pal_row, number = paint
+        where = f"edits.tsv row {number}"
+        extra = 0
+        if name == "-":
+            tile = self.blank
+        else:
+            m = self.maps.get(name)
+            if m is None or not 0 <= slot < len(m.tiles):
+                sys.exit(f"{where}: {name} slot {slot} is no tile of this place's maps")
+            if pal is None:
+                if (name, slot, "animated") not in self.tile_of:
+                    sys.exit(f"{where}: {name} slot {slot} is not an animated tile of the tileset")
+                tile, extra = self.tile_of[(name, slot, "animated")]
+            else:
+                if (name, pal) not in self.recolour:
+                    sys.exit(f"{where}: no tile of {name} is drawn with its palette row {pal} any more")
+                mapping = self.recolour[(name, pal)][1]
+                picture = m.tiles[slot]
+                if mapping:
+                    if any(c not in mapping for c in picture):
+                        sys.exit(f"{where}: {name} slot {slot} is not in the tileset with row {pal}'s colours")
+                    picture = bytes(mapping[c] for c in picture)
+                tile = self._ids.get(min(flipped(picture, f) for f in range(4)))
+                if tile is None:
+                    sys.exit(f"{where}: {name} slot {slot} is no longer a tile of the tileset")
+                extra = next(f for f in range(4) if flipped(self.tile_uses[tile][0], f) == picture)
+        if tile not in self.slot_of:
+            sys.exit(f"{where}: {name} slot {slot} is no longer a tile of the tileset")
+        new = self.slot_of[tile]
+        if (new >= 2 * ZONE) if ground else (new < ZONE):
+            sys.exit(
+                f"{where}: the tile ({name} slot {slot}) is in slot {new} of the tileset, which "
+                + ("the ground layer" if ground else "an upper layer") + " cannot show"
+            )
+        if (pal_map, pal_row) in self.recolour:
+            line = self.recolour[(pal_map, pal_row)][0]
+        elif pal_map in ("-", self.first.name) and 0 <= pal_row < 14:
+            line = pal_row
+        else:
+            sys.exit(f"{where}: no tile of {pal_map} is drawn with its palette row {pal_row} any more")
+        return (new if ground else new - ZONE, flip ^ extra, line)
+
+    def origins(self):
+        """The rows of origins.tsv: where each slot of the tileset and each palette row came from."""
+        letters = ("-", "h", "v", "hv")
+        tiles = {self.slot_of[self.blank]: ("-", 0, "", "-")}
+        for (name, slot, mapping), (tile, extra) in self.tile_of.items():
+            if tile not in self.slot_of or self.slot_of[tile] in tiles:
+                continue
+            if mapping == "animated":
+                pal = ""
+            else:
+                # A row of the map whose colours are numbered the way this tile's pixels are.
+                pal = next(
+                    (
+                        p
+                        for (n, p), (_, own) in sorted(self.recolour.items())
+                        if n == name and (tuple(sorted(own.items())) if own else None) == mapping
+                    ),
+                    None,
+                )
+                if pal is None:
+                    continue
+            tiles[self.slot_of[tile]] = (name, slot, pal, letters[extra])
+        rows = [("tile", new, *origin) for new, origin in sorted(tiles.items())]
+        for line in range(14):
+            from_maps = sorted(key for key, (new, _) in self.recolour.items() if new == line)
+            for name, pal in from_maps or [(self.first.name, line)]:
+                rows.append(("palette", line, name, "", pal, ""))
+        return rows
 
     # The palette.
 
@@ -614,6 +739,15 @@ class Joiner:
         blank = self.slot_of[self.blank]
 
         def entry_of(cell, ground):
+            if cell.paints:
+                # The cell without its paints, then each painted quarter (the layer is the one
+                # the cell is on).
+                bare = Cell()
+                bare.picture = cell.picture
+                entry = list(entry_of(bare, ground))
+                for quarter, paint in cell.paints.items():
+                    entry[quarter] = self.paint_entry(paint, ground)
+                return tuple(entry)
             if not cell.picture:
                 # A blank cell: the blank tile as the layer that shows it sees it.
                 return tuple((blank if ground else blank - ZONE, 0, 0) for _ in range(4))
@@ -1067,6 +1201,10 @@ class Joiner:
         self.number_cells()
         self.write()
         self.pictures()
+        (self.inputs / "origins.tsv").write_text(
+            "what\tjoined\tmap\tslot\trow\tflip\n"
+            + "".join("\t".join(str(v) for v in row) + "\n" for row in self.origins())
+        )
         (self.inputs / "report.txt").write_text("\n".join(self.report) + "\n")
 
 

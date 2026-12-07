@@ -6,6 +6,22 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 162 (2026-12-07)
+
+- **The local map editor has a paint mode** (L+SELECT inside the editor): the cursor moves by
+  8-pixel quarters on one picture layer, B picks a tile up from the map, R+B opens a sheet of
+  the layer's 1,024 tiles (L/R palette row, SELECT/START flips), and A paints, making cell
+  pictures the map did not have. Undo, checkpoints and forgetting work as for pastes.
+- A paint is one entry of the cartridge's list (mode 6: cell, layer, quarter, tile with flips and
+  palette row); the sector stays version 3. The game replays paints with the copies at map load
+  and as a joined place's chunks come in, adding new cell pictures after the map's own (4,095
+  at most).
+- `save_edits.py` lists paints and bakes them in: new rows of a map's `metatile_tiles.tsv` and
+  its `grid_picture` tables, or for a joined place rows of `edits.tsv` named by source map, slot
+  and palette row.
+- `join_maps.py` writes `origins.tsv` (where each tile slot and palette row of a joined place
+  came from) and replays paints after numbering, so a paint never changes the numbering.
+
 ## Playtest 161 (2026-12-07)
 
 - **Free Roam: all of Vale is one place with Kraden's cottage's ground.** The fade partway down

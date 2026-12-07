@@ -59,6 +59,28 @@
 // played in order on the map as it is loaded (fdLocalEditsApply), before the scene's own code
 // runs, so a copy may take cells an earlier one changed. tools/gs-maps/save_edits.py plays them
 // on the map's tables.
+//
+// A paint. In the same editor's paint mode one 8-pixel tile of the map's tileset is put on one
+// quarter of a cell of one picture layer. Such an entry has mode 6 (LOCAL_EDIT_PAINT):
+//
+//   0  2  as a copy's, the mode 6
+//   2  1  the cell's column                            3  1  the cell's row
+//   4  2  the tile as the map's table of cell pictures holds one: bits 0 to 9 the tile's number
+//         as the layer counts it (the ground layer's 0 is tileset slot 0, an upper layer's is
+//         slot 512), bit 10 mirrored left to right, bit 11 upside down, bits 12 to 15 the
+//         palette row (0 to 13)
+//   6  1  bits 0 and 1 the quarter (0 top left, 1 top right, 2 bottom left, 3 bottom right);
+//         bits 2 and 3 the layer (0 the ground's, 1, 2)
+//   7  1  zero
+//
+// It is played in its turn among the copies (fdLocalEditPaintCell): the cell takes the picture
+// that is its own with that quarter changed, the one the map's table already has or, with none,
+// a new one after the table's last (a table holds 4,095; with no room the paint is left out).
+// A map's table in memory ends at the first picture whose four tiles are all 0xFFFF: the loader
+// fills the room after a Book 1 map's own with that in a Free Roam file. Since the last
+// checkpoint, and after the map's last copy, a quarter has one paint at most, which painting it
+// again rewrites. A build of before the paints plays the copies and leaves the paints out (no
+// layer is the one their mode names), so the version is still 3.
 
 #include "types.h"
 
@@ -89,6 +111,36 @@ typedef struct LOCAL_EDIT
     Uint8  height;
 } LOCAL_EDIT;
 
+// A paint, in a LOCAL_EDIT's place.
+typedef struct LOCAL_PAINT
+{
+    Uint16 map; // MAP_EDITS_LOCAL, LOCAL_EDIT_PAINT and the map
+    Uint8  column;
+    Uint8  row;
+    Uint16 tile;  // the picture table's halfword: the tile, its flips, its palette row
+    Uint8  where; // the quarter, and the layer times 4
+    Uint8  zero;
+} LOCAL_PAINT;
+
+#define LOCAL_PAINT_QUARTER(where) ((where) & 3)
+#define LOCAL_PAINT_LAYER(where)   (((where) >> 2) & 3)
+// A map's cell pictures in memory: 4,095 at most, four halfwords each; a picture of four of these
+// is none, the table's end.
+#define LOCAL_PAINT_PICTURES       4095
+#define LOCAL_PAINT_NO_TILE        0xffff
+// The editor's pen, kept where the 4,096th picture would be, which no map has: it stays through
+// the map being loaded again (an edit taken back).
+typedef struct LOCAL_PEN
+{
+    Uint16 magic;
+    Uint16 tile;    // as LOCAL_PAINT.tile
+    Uint8  quarter; // the cursor's quarter of its cell
+    Uint8  unused[3];
+} LOCAL_PEN;
+
+#define LOCAL_PEN_MAGIC            0x4e50
+#define LOCAL_PEN_AT               ((LOCAL_PEN *)(0x02020000 + LOCAL_PAINT_PICTURES * 8))
+
 #define MAP_EDITS_LOCAL            0x8000
 #define MAP_EDITS_LOCAL_MAP_MASK   0x0fff
 #define MAP_EDITS_LOCAL_MODE(map)  (((map) >> 12) & 7)
@@ -103,7 +155,8 @@ enum
     LOCAL_EDIT_LAYER_0,
     LOCAL_EDIT_LAYER_1,
     LOCAL_EDIT_LAYER_2,
-    LOCAL_EDIT_MODES
+    LOCAL_EDIT_MODES, // the copies' modes
+    LOCAL_EDIT_PAINT = LOCAL_EDIT_MODES
 };
 
 typedef struct WORLD_EDITS
@@ -143,6 +196,8 @@ Sint32 syMapEditsWrite(WORLD_EDITS *edits);
 void fdLocalEditCopy(const LOCAL_EDIT *edit);
 void fdLocalEditPaste(const LOCAL_EDIT *edit);
 void fdLocalEditsApply(void);
+// A paint (a LOCAL_PAINT) made on the cell whose word is given.
+void fdLocalEditPaintCell(const LOCAL_EDIT *edit, Uint32 *cell);
 // The local maps' editor's scene, after the World Map's editor's; it has no map of its own.
 extern char SceneIdLocalMapEditor;
 #define SCENE_LOCAL_MAP_EDITOR ((Sint32)&SceneIdLocalMapEditor)

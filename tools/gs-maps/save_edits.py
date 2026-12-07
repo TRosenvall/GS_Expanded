@@ -45,6 +45,25 @@ They are played here in the order they were made, as the game plays them when it
   a joined place    (tools/gs-maps/joined/<name>/) by adding the rectangles to its edits.tsv,
                     which join_maps.py plays on the joined ground. The place is then joined again.
 
+A paint. The same editor's paint mode puts one 8-pixel tile of the map's tileset on a quarter
+of a cell of one picture layer: an entry of mode 6 with the cell's column and row, the layer, the
+quarter (0 top left, 1 top right, 2 bottom left, 3 bottom right) and the tile as the map's table
+of cell pictures holds one (its number as the layer counts it, its flips, its palette row). The
+cell's new picture is its own with that quarter changed. Paints are played in their turn among
+the copies:
+
+  an ordinary map   the picture is looked for in the map's metatile_tiles.tsv and added as a new
+                    row at its end if it is not there (4,095 rows at most); the cell of
+                    grid_picture.tsv takes its number, in every language's edition. A tile that
+                    is not of the map's own tileset (a number below the layer's first slot) is
+                    refused;
+  a joined place    the game's tile is a slot of the place's one tileset and its palette row a
+                    row of the one palette, both numbered by join_maps.py. They are turned
+                    through the place's origins.tsv into a map's own slot and palette row, and
+                    the paint is added to edits.tsv in that form (join_maps.py, "Paints"), so
+                    that it still names the same tile when the place is numbered again. Run this
+                    against the place as it was joined for the build the save was made with.
+
 Unlike the World Map's cells, a copy played twice is not always the same as once (a copy from
 cells an earlier one changed): bring a save's local edits in once, build, then forget them on the
 cartridge before making more. Rows already at the end of a joined place's edits.tsv are not added
@@ -67,6 +86,11 @@ VERSIONS = (1, 2, 3)  # 1 has no checkpoints, 2 no local maps
 LOCAL = 0x8000  # in an entry's first halfword: a local map's copy
 SIZE = 128  # a local map's grid
 CHECKPOINT = 0xffff
+PAINT = 6  # a local edit's mode: a paint
+PICTURES = 4095  # a map's cell pictures at most
+ZONE = 512  # tiles in a char block
+FLIPS = ("", "h", "v", "hv")
+QUARTERS = ("top left", "top right", "bottom left", "bottom right")
 MAX = 510
 SHIFT_CELLS = world_tiled.SHIFT * 16  # The Broken Seal's cell is The Lost Age's less this
 
@@ -74,7 +98,9 @@ SHIFT_CELLS = world_tiled.SHIFT * 16  # The Broken Seal's cell is The Lost Age's
 def read(path):
     """The save's edits: the World Map's, {(layer, column, row): tiles} by The Lost Age's cells,
     the last word on a cell winning; how many checkpoints lie among them; and the local maps'
-    copies in order, (map row, mode, source column, row, destination column, row, width, height).
+    edits in order: a copy is (map row, mode, source column, row, destination column, row, width,
+    height), a paint (map row, "paint", column, row, layer, quarter, tile number, flip, palette
+    row), the flip 1 for left to right plus 2 for upside down.
     """
     data = Path(path).read_bytes()
     if len(data) < (SECTOR + 1) * SECTOR_SIZE:
@@ -101,9 +127,14 @@ def read(path):
             checkpoints += 1
         elif column & LOCAL:
             mode = (column >> 12) & 7
-            if mode >= len(EDIT_MODES):
+            if mode == PAINT:
+                tile = a | b << 8
+                copies.append((column & 0xfff, "paint", row & 255, row >> 8, (c >> 2) & 3, c & 3,
+                               tile & 1023, (tile >> 10) & 3, tile >> 12))
+            elif mode >= len(EDIT_MODES):
                 raise SystemExit("entry %d has a layer mode this does not know (%d)" % (i, mode))
-            copies.append((column & 0xfff, EDIT_MODES[mode], row & 255, row >> 8, a, b, c, d))
+            else:
+                copies.append((column & 0xfff, EDIT_MODES[mode], row & 255, row >> 8, a, b, c, d))
         else:
             edits[row >> 15, column & 511, row & 511] = (a, b, c, d)
     return edits, checkpoints, copies
@@ -148,11 +179,56 @@ def copy_plane(get, put, layers, copy, pictures):
                 put(ox + dx + x, oy + dy + y, taken[y][x])
 
 
+def check_paint(name, bases, paint):
+    """Refuses an ordinary map's paint whose tile is not of the map's own tileset."""
+    column, row, layer, quarter, tile = paint[2:7]
+    if not 0 <= bases[layer] * ZONE + tile - ZONE < 3 * ZONE:
+        raise SystemExit("%s: the paint at column %d row %d of layer %d (%s) uses tile %d, which is "
+                         "not of the map's own tileset (layer %d's first is %d). Nothing was written"
+                         % (name, column, row, layer, QUARTERS[quarter], tile, layer,
+                            ZONE - bases[layer] * ZONE))
+
+
+def map_bases(name):
+    """Each layer's character base, from the map's header: its tile 0 is tileset slot
+    base * 512 - 512."""
+    return [int(v) for v in table(BOOK / "map" / name / "header.tsv")[0][7:10]]
+
+
+def paint_picture(name, pictures, bases, grid, layers, paint):
+    """Plays one paint on a map's picture grid, as the game does (fdLocalEditPaintCell): the
+    cell takes the row of the picture table (pictures, each [tile, flip, palette] * 4 as the
+    table's text has them) that is its own with the quarter changed, added if it is not there."""
+    column, row, layer, quarter, tile, flip, pal = paint[2:]
+    ox, oy = layers[layer]
+    if ox + column >= SIZE or oy + row >= SIZE:
+        return
+    check_paint(name, bases, paint)
+    picture = list(pictures[grid[oy + row][ox + column]])
+    picture[quarter * 3:quarter * 3 + 3] = [str(tile), FLIPS[flip], str(pal)]
+    same = lambda a, b: all(  # noqa: E731  (an empty palette is 0)
+        (a[i], a[i + 1], a[i + 2] or "0") == (b[i], b[i + 1], b[i + 2] or "0") for i in range(0, 12, 3))
+    for number, other in enumerate(pictures):
+        if same(picture, other):
+            break
+    else:
+        number = len(pictures)
+        if number >= PICTURES:
+            raise SystemExit("%s: no room for a new cell picture (%d at most)" % (name, PICTURES))
+        pictures.append(picture)
+    grid[oy + row][ox + column] = number
+
+
 def play_on_tables(name, copies):
-    """An ordinary map's copies, played on every edition of its tables. Returns what was written:
-    [(file name, cells changed)]."""
+    """An ordinary map's copies and paints, played on every edition of its tables. Returns what
+    was written: [(file name, cells changed)]."""
     folder = BOOK / "map" / name
     layers = [(int(r[0]) // 2, int(r[1]) // 2) for r in table(folder / "layers.tsv")]
+    bases = map_bases(name)
+    table_file = folder / "metatile_tiles.tsv"
+    table_lines = table_file.read_text().rstrip("\n").split("\n")
+    picture_rows = [(line.split("\t") + [""] * 12)[:12] for line in table_lines[1:]]
+    had = len(picture_rows)
     written = []
     for stem in ("grid_picture", "grid_behavior", "grid_shape", "shape_grid"):
         pictures = stem == "grid_picture"
@@ -166,11 +242,17 @@ def play_on_tables(name, copies):
                 grid[y][x] = value
 
             for copy in copies:
-                copy_plane(lambda x, y: grid[y][x], put, layers, copy, pictures)
+                if copy[1] != "paint":
+                    copy_plane(lambda x, y: grid[y][x], put, layers, copy, pictures)
+                elif pictures:
+                    paint_picture(name, picture_rows, bases, grid, layers, copy)
             changed = sum(a != b for old, new in zip(was, grid) for a, b in zip(old, new))
             if changed:
                 write_grid(file, head, encode(grid) if pictures else grid)
                 written.append((file.name, changed))
+    if len(picture_rows) > had:
+        table_file.write_text("\n".join(table_lines + ["\t".join(row) for row in picture_rows[had:]]) + "\n")
+        written.append((table_file.name, len(picture_rows) - had))
     # The few cells that give an actor a layer and a priority: part of the ground.
     for file in editions(folder, "grid_actors"):
         lines = file.read_text().rstrip("\n").split("\n")
@@ -187,7 +269,8 @@ def play_on_tables(name, copies):
                 cells[x, y] = value
 
         for copy in copies:
-            copy_plane(lambda x, y: cells.get((x, y)), put_actor, layers, copy, False)
+            if copy[1] != "paint":
+                copy_plane(lambda x, y: cells.get((x, y)), put_actor, layers, copy, False)
         if cells != was:
             rows = ["\t".join([str(x), str(y), *rest]) for (x, y), rest in sorted(cells.items(), key=lambda c: (c[0][1], c[0][0]))]
             file.write_text("\n".join(lines[:1] + rows) + "\n")
@@ -195,12 +278,41 @@ def play_on_tables(name, copies):
     return written
 
 
+def joined_paint(name, origins, bases, paint):
+    """A joined place's paint as a row of its edits.tsv: the game's tile and palette row turned
+    through the place's origins.tsv into a map's own (join_maps.py, "Paints")."""
+    column, row, layer, quarter, tile, flip, pal = paint[2:]
+    slot = bases[layer] * ZONE + tile - ZONE
+    where = "%s: the paint at column %d row %d of layer %d" % (name, column, row, layer)
+    origin = next((r for r in origins if r[0] == "tile" and int(r[1]) == slot), None)
+    if origin is None:
+        raise SystemExit("%s uses tile %d (slot %d of the tileset), which holds no tile of the "
+                         "place. Nothing was written" % (where, tile, slot))
+    tile_map, own_slot, own_row, extra = origin[2], origin[3], origin[4], FLIPS.index(origin[5].strip("-"))
+    rows = [(r[2], r[4]) for r in origins if r[0] == "palette" and int(r[1]) == pal]
+    if not rows:
+        raise SystemExit("%s uses palette row %d, which the place has not" % (where, pal))
+    # The tile's own map and row if that row is this one, else its map's, else the first listed.
+    rows.sort(key=lambda r: (r != (tile_map, own_row), r[0] != tile_map))
+    return "\t".join([str(column), str(row), str(layer), str(quarter),
+                      "%s:%s:%s:%s" % (tile_map, own_slot, own_row, FLIPS[flip ^ extra] or "-"),
+                      "%s:%s" % rows[0], "paint"])
+
+
 def add_to_joined(name, copies):
-    """A joined place's copies, added to its edits.tsv. Returns how many rows were added."""
-    path = ROOT / "tools/gs-maps/joined" / name / "edits.tsv"
+    """A joined place's copies and paints, added to its edits.tsv. Returns how many rows were
+    added."""
+    folder = ROOT / "tools/gs-maps/joined" / name
+    path = folder / "edits.tsv"
     head = "source_column\tsource_row\tcolumn\trow\twidth\theight\tmode"
     lines = path.read_text().rstrip("\n").split("\n") if path.exists() else [head]
-    rows = ["\t".join([*map(str, copy[2:]), copy[1]]) for copy in copies]
+    rows = []
+    for copy in copies:
+        if copy[1] != "paint":
+            rows.append("\t".join([*map(str, copy[2:]), copy[1]]))
+            continue
+        rows.append(joined_paint(name, [r + [""] * 6 for r in table(folder / "origins.tsv")],
+                                 map_bases(name), copy))
     if lines[-len(rows):] == rows:
         return 0
     path.write_text("\n".join(lines + rows) + "\n")
@@ -216,6 +328,11 @@ def local_maps(copies, only_list):
         if name is None:
             raise SystemExit("an edit names map row %d, which is no map of Book 1's" % copy[0])
         by_map.setdefault(name, []).append(copy)
+        if copy[1] == "paint":
+            print("%s (map row %d)  paint  column %d row %d  layer %d  %s  tile %d%s  palette row %d"
+                  % (name, copy[0], copy[2], copy[3], copy[4], QUARTERS[copy[5]], copy[6],
+                     " flipped " + FLIPS[copy[7]] if copy[7] else "", copy[8]))
+            continue
         print("%s (map row %d)  %d by %d cells from column %d row %d to column %d row %d  %s"
               % (name, copy[0], copy[6], copy[7], copy[2], copy[3], copy[4], copy[5], copy[1]))
     print("%d local map edit%s on %d map%s" % (len(copies), "" if len(copies) == 1 else "s",
@@ -224,6 +341,20 @@ def local_maps(copies, only_list):
         return
     joined_root = ROOT / "tools/gs-maps/joined"
     join = []
+    # Every paint is looked over before anything is written.
+    for name, own in by_map.items():
+        paints = [copy for copy in own if copy[1] == "paint"]
+        if not paints:
+            continue
+        if not (joined_root / name).is_dir():
+            for paint in paints:
+                check_paint(name, map_bases(name), paint)
+            continue
+        if not (joined_root / name / "origins.tsv").exists():
+            raise SystemExit("%s has no origins.tsv: join it first (tools/gs-maps/join_maps.py %s)" % (name, name))
+        origins = [r + [""] * 6 for r in table(joined_root / name / "origins.tsv")]
+        for paint in paints:
+            joined_paint(name, origins, map_bases(name), paint)
     for name, own in by_map.items():
         if (joined_root / name).is_dir():
             added = add_to_joined(name, own)

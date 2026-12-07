@@ -623,9 +623,11 @@ after `MapEditor`), with no map of its own: it keeps the one the scene before it
 (`gmMainRoutineRun`) and the book that scene was of. The map is loaded afresh with its edits and
 without the scene's own changes (a door a scene copies in is shown shut), nobody is on it, and
 it is seen flat: the camera is kept at height 0, so every cell of the grid is drawn at its own
-place, where on raised ground the scene shows it some rows further north. Nothing here is
-copied to a clipboard and no new picture can be made: an edit is a rectangle of the map's own
-cells copied to another place of the same map.
+place, where on raised ground the scene shows it some rows further north. It has two kinds of
+edit. In copy mode, the one it opens in, an edit is a rectangle of the map's own cells copied to
+another place of the same map (nothing is copied to a clipboard). In paint mode (L + SELECT,
+below, "Paint mode") an edit is one 8-pixel tile of the map's tileset put on a quarter of a cell,
+which makes cell pictures the map did not have.
 
 | Keys | |
 | --- | --- |
@@ -634,6 +636,7 @@ cells copied to another place of the same map.
 | B, then B | marks one corner, then the other: that rectangle is the one copied (any size) |
 | A | copies the rectangle to the cursor, its top left there, cut at the map's edge |
 | SELECT | the layer mode, what a paste copies (below) |
+| L + SELECT | to paint mode, and from it back to copy mode |
 | L + B | takes back the last paste of this map, and the one before it, as long as the list ends with one |
 | L + A | sets a checkpoint, as on the World Map |
 | L + R + START | goes back to the last checkpoint, as on the World Map (the list is one, so the World Map's edits made since go too) |
@@ -674,6 +677,69 @@ loads the map with what is left; the rectangle copied and the mode are kept over
 memory the World Map's list has, so the editor and the loader read the sector into a list of
 their own (`syMapEditsRead`, `syMapEditsWrite`).
 
+**Paint mode.** L + SELECT changes between copy mode and paint mode. In paint mode the cursor
+moves by the quarter of a cell, 8 pixels, on one picture layer (`Pnt0` the ground layer, `Pnt1`
+the middle, `Pnt2` the overhead; a layer the map does not show is passed over), and paints with
+the pen: one tile of the tileset, with its flips and its palette row.
+
+| Keys in paint mode | |
+| --- | --- |
+| Pad | moves the cursor a quarter of a cell (8 pixels); held, it repeats |
+| R + Pad | eight quarters a step |
+| A | paints the cursor's quarter with the pen; held while the pad moves, it paints every quarter passed |
+| B | picks the pen up from the map: the tile, flips and palette row of the cursor's quarter |
+| R + B | opens the sheet of the layer's tiles (below) |
+| SELECT | the next layer to paint |
+| L + SELECT | back to copy mode |
+| L + B, L + A, L + R + START, START | as in copy mode: take back the last edit, set a checkpoint, go back to the last one, leave |
+
+| Keys on the sheet | |
+| --- | --- |
+| Pad | moves over the tiles; held, it repeats; the sheet scrolls |
+| L, R | the palette row before, the next (0 to 13, round again) |
+| SELECT | flips left to right |
+| START | flips upside down |
+| A | takes the tile, with that row and those flips, for the pen |
+| B | leaves the pen as it was |
+
+The panel's first line in paint mode: the mode, the entries used of 510, the cursor's cell and
+its quarter (`TL`, `TR`, `BL`, `BR`). The second: the pen and what the map has in that quarter,
+each as tile/palette row and `h`, `v` for its flips. The cursor's quarter is lightened and
+darkened in turn, and every other half second it shows the pen as a paint would leave it (on
+the screen only). The sheet is the 1,024 tiles the layer can show, 32 a row, in the order of
+their numbers, drawn with the pen's palette row and flips on the layer's own background while
+the other layers and the people are hidden; a tile is numbered as the layer counts it (by its
+character base in the map's header), so the same tile of the tileset can have another number on
+another layer, and a map whose ground layer counts from the screen's own tiles (Vault's does)
+shows the game's letters in the first 512, which are not the map's to paint with:
+`save_edits.py` refuses them. Picking a tile up from the map with B is the quick way to the
+right tile and palette row.
+
+A paint is one entry of the list, of mode 6 (`LOCAL_EDIT_PAINT`, a `LOCAL_PAINT`): the first
+halfword as a copy's; the cell's column, its row; a halfword that is the tile as the table of
+cell pictures holds one (bits 0 to 9 the tile's number, bit 10 flipped left to right, bit 11
+upside down, bits 12 to 15 the palette row); a byte with the quarter in bits 0 and 1 (0 top
+left, 1 top right, 2 bottom left, 3 bottom right) and the layer in bits 2 and 3; a zero byte.
+One painted quarter is one entry, so the list's 510 are 510 quarters at most (less the copies,
+the World Map's cells and the checkpoints): send the save and bake the edits in
+(`save_edits.py`), then forget them, before painting more. Painting a quarter again rewrites
+its entry rather than adding one, if that entry was made since the last checkpoint and after the
+map's last copy; painting a quarter with what it already shows does nothing. The version of the
+sector is still 3: a build of before the paints plays the copies and leaves the paints out.
+
+A paint is played in its turn among the copies (`fdLocalEditPaintCell`): the cell's picture is
+read from the map's table of cell pictures in memory, the quarter changed, and the same picture
+looked for in the table; with none it is added after the table's last, and the cell takes its
+number. The table in memory has room for 4,095 pictures whatever the map has (Vault has 865,
+the joined Vale 2,583), and the loader fills the room after a Book 1 map's own with pictures of
+four 0xFFFF tiles in a Free Roam file, which is how the end is found. With no room left the
+paint is left out, and the editor says so (`No room: 4095 cell pictures`). On a joined place the
+paints of a chunk are played again whenever the chunk is copied in from ROM, and find the
+pictures they added the first time, so walking about adds nothing. The pen is kept where the
+4,096th picture would be (`LOCAL_PEN_AT`), which is how it stays through an edit taken back.
+Looking a picture up goes through the whole table, once for each paint as the map is loaded: a
+map with thousands of pictures and hundreds of paints loads slower for it (not measured).
+
 `save_edits.py` lists these edits with the map's folder, and without `--list` plays them on the
 map's tables in `games/book1/src/map/<map>/`, every language's edition, exactly as the game does
 (the whole grid of a map edited both ways has been compared word for word). For a joined place
@@ -681,6 +747,18 @@ map's tables in `games/book1/src/map/<map>/`, every language's edition, exactly 
 `join_maps.py` plays on the joined ground after `seam.tsv`, and joins the place again. A copy
 played twice is not always the same as once: bring a save's local edits in once, build, and
 forget them on the cartridge.
+
+A paint on an ordinary map becomes a row of the map's `metatile_tiles.tsv` (a new one at its end
+unless the table has that picture already) and the cell's number in `grid_picture.tsv`, every
+language's edition. On a joined place the game's tile is a slot of the place's one tileset and a
+row of its one palette, which `join_maps.py` numbers again whenever its maps change; so the join
+writes `tools/gs-maps/joined/<name>/origins.tsv` (for each slot the map and that map's own slot
+it came from, for each palette row the maps' own rows), `save_edits.py` turns a paint through it
+into a map's own slot and row before adding it to `edits.tsv`, and the join turns it back after
+it has numbered the tiles. A paint adds no tile and moves none; one whose tile has left the
+tileset, or sits in a slot its layer cannot show, stops the join with a message naming the row
+of `edits.tsv`. Bring a save in against the place as it was joined for the build the save was
+made with.
 
 **On a joined place** (`b1_vale_west`: Vale whole with Kraden's cottage's ground, 60 by 94
 cells) only a window of 64 by 64 cells is in memory at a time, moved as the view moves

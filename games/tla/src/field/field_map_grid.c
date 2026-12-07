@@ -6,6 +6,7 @@
 // The metatile tiles number.
 #if GS_EXPANDED
 #include "field/seam.h"
+#include "book1/map_edits.h"
 #endif
 #define MAPGRID_METATILE_TILES_ID_MASK 0x00000fff
 // The metatile's attributes.
@@ -200,6 +201,12 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     syWordsClearEntry(map, MAPGRID_FIELD_STATE_SIZE);
     sceneHeader = (MAP_HEADER *)MAPGRID_RESOURCE(sceneResources->header);
     encodedData = (Uint8 *)sceneHeader + sceneHeader->metatileTiles;
+#if GS_EXPANDED
+    // A Free Roam file's Book 1 map: the table's room after the map's own pictures holds none
+    // (book1/map_edits.h, a paint), all but the last picture's, the editor's pen.
+    if (MainRoutineStateWork.book == BOOK_1 && GS_FREE_ROAM)
+        DMA_FILL32(-1, RamMapBlocks, LOCAL_PAINT_PICTURES * 8);
+#endif
     fdTileMapDecodeStagedBuffer(syDecompressTaggedLZ(encodedData, RamMapMetatileBuffer + 1));
     DMA_FILL32(-1, RamMapCollision, MAPGRID_SHAPE_TABLE_BYTES);
     encodedData = (Uint8 *)sceneHeader + sceneHeader->collision;
@@ -1294,6 +1301,40 @@ static void fdMapEditsApply(Uint16 *cells, Uint32 layer, Uint32 column, Uint32 r
 // lie over its own copy; the copy is then made as if from a spare one. A layer that starts where
 // an earlier one does is the same cells, and is copied once. tools/gs-maps/save_edits.py copies
 // the same way.
+// A paint: the cell takes the picture that is its own with one quarter changed, found in the
+// map's table or added after its last.
+void fdLocalEditPaintCell(const LOCAL_EDIT *edit, Uint32 *cell)
+{
+    const LOCAL_PAINT *paint = (const LOCAL_PAINT *)edit;
+    Uint32            *table = (Uint32 *)RamMapBlocks;
+    union
+    {
+        Uint16 tiles[4];
+        Uint32 rows[2];
+    } picture;
+    Uint32 top, bottom;
+    Uint32 i;
+
+    picture.rows[0] = table[(*cell & MAPGRID_METATILE_TILES_ID_MASK) * 2];
+    picture.rows[1] = table[(*cell & MAPGRID_METATILE_TILES_ID_MASK) * 2 + 1];
+    picture.tiles[LOCAL_PAINT_QUARTER(paint->where)] = paint->tile;
+    top                                              = picture.rows[0];
+    bottom                                           = picture.rows[1];
+    for (i = 0; i < LOCAL_PAINT_PICTURES; i++, table += 2)
+    {
+        if ((table[0] & table[1]) == 0xffffffff)
+        {
+            table[0] = top;
+            table[1] = bottom;
+        }
+        if (table[0] == top && table[1] == bottom)
+        {
+            *cell = (*cell & MAPGRID_ATTRIBUTE_MASK) | i;
+            return;
+        }
+    }
+}
+
 void fdLocalEditCopy(const LOCAL_EDIT *edit)
 {
     MAP_STATE *map    = RamHeapSlots->mapGrid;
@@ -1309,6 +1350,15 @@ void fdLocalEditCopy(const LOCAL_EDIT *edit)
     // (A joined place's cells are the place's, and only its window is in the grid: field/seam.h.)
     if (fdSeamEditCopy(edit))
         return;
+    if (mode == LOCAL_EDIT_PAINT)
+    {
+        // (The source's column and row are the cell's; the width's byte says which layer.)
+        layer = LOCAL_PAINT_LAYER(width);
+        if (layer < 3 && map->layers[layer].originX + edit->srcColumn < MAPGRID_SIZE
+            && map->layers[layer].originY + from < MAPGRID_SIZE * MAPGRID_SIZE)
+            fdLocalEditPaintCell(edit, (Uint32 *)map->layers[layer].metatiles + from);
+        return;
+    }
     for (layer = 0; layer < 3; layer++)
     {
         MAP_LAYER *own    = &map->layers[layer];

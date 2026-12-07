@@ -208,6 +208,16 @@ static void fdSeamEditCells(const LOCAL_EDIT *edit, Sint32 column, Sint32 row, c
                 > edit->srcRow * MAPGRID_SIZE + edit->srcColumn;
     Sint32 layer, i, j;
 
+    if (mode == LOCAL_EDIT_PAINT)
+    {
+        // A paint (its cell in the source's place, its layer in the width's): on a cell of clip.
+        layer = LOCAL_PAINT_LAYER(edit->width);
+        if (layer < 3 && (Uint32)(edit->srcColumn - clip[0]) < (Uint32)clip[2]
+            && (Uint32)(edit->srcRow - clip[1]) < (Uint32)clip[3])
+            fdLocalEditPaintCell(edit, (Uint32 *)RamMapMetatileBuffer + SeamQuarters[layer]
+                                           + (edit->srcRow - row) * MAPGRID_SIZE + edit->srcColumn - column);
+        return;
+    }
     for (layer = 0; layer < 3; layer++)
     {
         // A place's cell (c, r) is cells[r * MAPGRID_SIZE + c].

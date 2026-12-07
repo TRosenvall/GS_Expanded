@@ -95,6 +95,17 @@ the map onto other parts of it.
    picture layer (`Lay0` the ground, `Lay1`, `Lay2`). L+B takes the last paste back; L+A sets a
    checkpoint; L+R+Start goes back to the last checkpoint; Start leaves. (The full table is in
    docs/packs.md, "The map editor on a local map".)
+
+   To draw with the small 8-pixel tiles instead, which can make pictures the map does not have
+   yet: hold L and press Select inside the editor. That is paint mode (hold L and press Select
+   again for copy mode). The cursor now moves by the quarter of a cell. Put it on a tile you
+   want and press B to pick that tile up; move and press A to paint it (hold A while moving to
+   paint a line). Select changes the layer painted: `Pnt0` the ground, `Pnt1`, `Pnt2`. To choose
+   any tile of the tileset, hold R and press B: a sheet of the layer's tiles opens. On it the
+   pad moves, L and R change the palette row (the colours), Select and Start flip the tile, A
+   takes it and B closes the sheet without taking one. L+B, L+A, L+R+Start and Start work as in
+   copy mode. Each painted quarter takes one of the cartridge's 510 edits, so send the save and
+   build (steps 3 and 4) before the count on the panel's first line gets near 510.
 2. The edits are on the cartridge as soon as you leave the editor, and show in the place.
 3. Get the emulator's save file (.sav) onto the Mac, then:
 
@@ -103,7 +114,9 @@ the map onto other parts of it.
 
    Run the second one once only for a save: a copy written twice can come out differently.
    For Vale's joined ground the edits go to `tools/gs-maps/joined/b1_vale_west/edits.tsv` and
-   the place is joined again by itself.
+   the place is joined again by itself. If the tool refuses a paint (a tile that is not the
+   map's, such as the letters the sheet shows on some maps' ground layer), nothing is written:
+   take that paint back in the game, or paint over it, and send the save again.
 4. Build a playtest (below). Then, in the game, forget the cartridge's edits (L+R+Start until
    it asks "Forget ALL edits?"): the ROM has them now, and left on the cartridge they would be
    copied a second time on top.
