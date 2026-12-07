@@ -1032,3 +1032,18 @@ the messed up trees around vale?"
 So: the map west of Vale goes back to how playtests 144 to 151 had it (the road and its clear
 corridor, with the cut-off trees still there), for the user to mend by pasting; and the editor
 gets checkpoints.
+
+The user, 7 December, as written: "Very good, this is super helpful, I think next is the 32x32
+map sizes now with continuous map generation?" and "I was also thinking about interiors. Since
+you can load into memory 16 different maps roughly speaking. Would a calculation to the nearest
+interior map be expensive? Then we just always are checking whose closest and we load that map
+and some of the surrounding if needed?"
+
+Claude's answer on interiors (not decided): the calculation is cheap, a few doors to compare each
+time the party moves a cell. The cost is the loading itself (unpacking the map, and the inside's
+pictures and colours if they are not already in memory), which can be spread over several frames
+while the party is still walking up to the door. With nine of the sixteen 32-cell places taken by
+the outdoors, seven are spare, so the nearest one to three insides could be kept ready. To watch
+for: two doors equally near swapping back and forth (keep the loaded one until another is
+clearly nearer), and the pictures' budget. A survey of the engine and of Vale's maps is running;
+the insides are part of it.
