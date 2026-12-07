@@ -544,6 +544,13 @@ solved.
 - **The map west of Vale tidied:** the forest scraps left by clearing the ship's corridor are
   gone, forest edges redrawn and lone trees kept whole (`free_roam_world.tsv`, 69 cells).
 
+**Editing the map by hand.** `tools/gs-maps/world_tiled.py export` writes the World Map as a
+Free Roam file has it (three tiles by three round Vale unless told otherwise) to
+`out/tiled/free_roam_world.tmx` for Tiled (mapeditor.org); after painting and saving there,
+`tools/gs-maps/world_tiled.py import` rewrites `free_roam_world.tsv` from it and runs
+`free_roam_world.py`. Two layers of small tiles, each with its own sheet of 256; see the tool's
+own notes. The road west of Vale must stay clear of forest for the flying ship.
+
 **Quality of Life: a place to wake.** Book 1's eighteen restart rules (`Book1SceneRestartRules`)
 apply to an ordinary Book 1 file with the Quality of Life pack on, as they do to a Free Roam file
 (`fdSetRestartPoint`, `field_engine_encounter.c`). Without them a Book 1 file has no restart place

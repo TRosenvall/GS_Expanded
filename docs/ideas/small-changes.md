@@ -963,3 +963,12 @@ bandit sort of welcome. Hm… How big is tiled?"
 Done in playtest 153. The guards' lines are Claude's wording, for the user to change: "Hmph.
 Visitors. Go on in, then. Just keep your hands to yourselves." and "Welcome to Lunpa Fortress.
 Watch your purse in there... Heh. Only joking. Mostly." Tiled is a download of about 37 MB.
+
+The user, 6 and 7 December, as written: "It's not downloaded, but yeah, we can work with tiled."
+and "… I don't know if this is possible… but could we make a map editor that saves maps I can
+pass back to you?"
+
+Built, 7 December: `tools/gs-maps/world_tiled.py` (export to Tiled, import back), for the World
+Map in a Free Roam file; Tiled installed on the user's Mac (99 MB). The saved file is the thing
+passed back: it lies in the project's out/tiled folder, and the import reads it. Not built: the
+same for the places' own maps (Vale and the rest), and anything for editing on the phone.
