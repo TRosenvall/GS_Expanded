@@ -742,13 +742,19 @@ static void scFreeRoamSetBook2Flags(void)
 }
 
 // A Free Roam file knows every summons the stone tablets teach, and no tablet stands anywhere
-// (fdFreeRoamTakeFinds): a summons is known by its tablet's flag, which is its own number.
+// (fdFreeRoamTakeFinds). The tablet's flag, which is its summons' number, only marks the tablet as
+// read; what makes a summons known and listed is its bit of the party's summon mask
+// (gmSummonLearn, as a tablet's cue calls it). Until playtest 162 only the flags were set, and the
+// party knew none of the thirteen: a file of then learns them as it is loaded.
 static void scFreeRoamTeachSummons(void)
 {
     Sint32 summon;
 
     for (summon = SUMMON_ZAGAN; summon <= SUMMON_IRIS; summon++)
+    {
         GS_FLAG_SET_AS_NUMBERED(FLAG_SUMMON_TABLET(summon));
+        gmSummonLearn(summon);
+    }
 }
 
 // A Free Roam file with no restart point (a new one, which starts in Vale's plaza by no entrance,
@@ -818,6 +824,9 @@ static void scPackFreeRoamStart(void)
     MainRoutineStateWork.z     = toFIXED(FREE_ROAM_Z);
     MainRoutineStateWork.layer = 0;
     fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
+    // A kept place resumes the music kept as the Pause menu last opened (gmMainRoutineRun); a new
+    // file's is 0, silence, which the plaza had until its first door. None is kept: the plaza's own.
+    MainRoutineStateWork.returnMusic = -1;
     // The ship is The Lost Age's own, on The Lost Age's World Map: it sails and flies from the
     // start, and lies moored west of Vale.
     scFreeRoamSetShipFlags();

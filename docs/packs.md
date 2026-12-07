@@ -427,7 +427,16 @@ makes the roll with the file's book set to Book 1 (rules, zone, rate, formation,
 and puts it back; the ground is The Lost Age's cell's, the snow told by Book 1's region. The
 formation is marked `FREE_ROAM_BOOK1_BATTLE` (0x4000), and `syFreeRoamFollowScene` makes the book
 Book 1 as the battle loads, so the enemies are Book 1's rows; the World Map loaded after it sets
-the book back. The party's classes and Djinn are the file's and do not change.
+the book back. The battle's tune is one of Book 1's own songs (`Book1SongMap`, most often
+`MUS_BATTLE`, 766), which `sySoundPlay` finds only while the book is Book 1, and it is first
+asked for on the map, as the screen closes: `fdStartEncounterTransition`
+(`script_commands_exit_animations.c`) plays it with the book set to Book 1 for that call. (Until
+playtest 162 it did not: The Lost Age's song table has an empty row at that number, so nothing
+started, the World Map's tune played on through the battle, and the battle did not start the
+song either, its number being the one already current.) The tunes otherwise are The Lost Age's
+own rules: on foot `MUS_JOURNEY_TO_SAVE_THE_WORLD` everywhere, since `FLAG_REUNION` is set
+(`SceneMusicRules`), and in a battle of The Lost Age's lands `MUS_BATTLE_THE_BROKEN_SEAL`
+while Isaac is in the front row without Felix (`fdEncounterSelectBattleMusic`). The party's classes and Djinn are the file's and do not change.
 
 **Defeat.** The Broken Seal's restart rules were not in this engine: a Book 1 scene set no
 restart point, and a defeat with none led to scene 0, the title. In a Free Roam file
@@ -539,8 +548,12 @@ solved.
 - **No Psynergy Stones and no tablets; every summons known.** `FREE_ROAM_KEEPS_SPOT` keeps
   nothing now, so `fdFreeRoamTakeFinds` sets the stones' and the tablets' flags too and no actor
   is made for them; a Book 1 stone's cue is passed over like a chest's. A tablet's flag is its
-  summons' number, and `scFreeRoamTeachSummons` (`clear.c`) sets all thirteen at the start and
-  on Continue.
+  summons' number, but the flag only marks the tablet as read: a summons is known, and listed
+  in battle, by its bit of the party's summon mask (`gmSummonLearn`, bits 16 to 28;
+  `gmSummonListLearned`). `scFreeRoamTeachSummons` (`clear.c`) sets the thirteen flags and
+  learns the thirteen summons at the start and on Continue (until playtest 162 it set the flags
+  alone, and the party knew none of them). The sixteen of both books are earned by the Djinn
+  held, as ever, and the list is the same whichever book the battle is of.
 - **The map west of Vale tidied:** the forest scraps left by clearing the ship's corridor are
   gone, forest edges redrawn and lone trees kept whole (`free_roam_world.tsv`, 69 cells).
 

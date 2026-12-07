@@ -32,6 +32,10 @@ Sint32 fdActorGetScreenPos(Sint32 actorId, Sint32 *pos)
 #define ENCOUNTER_FADE_TICKS  16
 #define ENCOUNTER_FADE_STEP   2
 
+#if GS_EXPANDED
+#    include "book1/free_roam.h" // FREE_ROAM_BOOK1_BATTLE
+#endif
+
 // Starts the transition into a random battle: plays the scene's battle music and the encounter
 // sounds, closes the screen and flashes the backdrop white, fading it to black.
 void fdStartEncounterTransition(Sint32 unused)
@@ -41,7 +45,24 @@ void fdStartEncounterTransition(Sint32 unused)
     Sint32       level;
 
     state = RamHeapSlots->fieldState;
-    sySoundPlayStub(MainRoutineStateWork.battleMusic);
+#if GS_EXPANDED
+    // A Free Roam file's battle of Book 1's, met on The Lost Age's World Map
+    // (fdFreeRoamRollBook1): its tune is a song of Book 1's (Book1SongMap, sySoundPlay), which is
+    // found only while the file's book is Book 1, and the book is still The Lost Age's here. The
+    // Lost Age's song table has an empty row at such a number: nothing started, the World Map's
+    // tune played on through the battle, and the battle did not start the song either, the number
+    // being the one already "playing".
+    if (unused & FREE_ROAM_BOOK1_BATTLE)
+    {
+        Uint8 book                = MainRoutineStateWork.book;
+
+        MainRoutineStateWork.book = BOOK_1;
+        sySoundPlayStub(MainRoutineStateWork.battleMusic);
+        MainRoutineStateWork.book = book;
+    }
+    else
+#endif
+        sySoundPlayStub(MainRoutineStateWork.battleMusic);
     sySoundPlayStub(SE_STOP_EXIT_SE);
     sySoundPlayStub(SE_BEAST_CRY);
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)

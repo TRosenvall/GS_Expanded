@@ -6,6 +6,17 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 163 (2026-12-07)
+
+- Fixed, Free Roam: a Book 1 battle on the World Map plays Book 1's battle theme; the World Map
+  tune no longer carries on through it (`fdStartEncounterTransition`).
+- Fixed, Free Roam: a new file has Vale's music in the plaza from the start instead of silence.
+- Fixed, Free Roam: the thirteen tablet summons are known, at the start and when an earlier file
+  is loaded (`scFreeRoamTeachSummons` now calls `gmSummonLearn`); all 29 are listed in battle
+  in either book.
+- Open: the Djinn menu scrolling through Isaac's list before moving right (the user, playtest
+  162) was not reproduced.
+
 ## Playtest 162 (2026-12-07)
 
 - **The local map editor has a paint mode** (L+SELECT inside the editor): the cursor moves by
