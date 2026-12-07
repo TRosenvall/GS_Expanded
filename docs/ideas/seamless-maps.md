@@ -57,3 +57,16 @@ GBA's limits plainly. This is Claude's plan from a survey of the engine and of V
 - Whether the cave mouth stays a place of its own (its own name, music and battles) once joined.
 - Whether a script may reach across a seam (a person called from the next place), or keeps to
   its own place for now.
+
+## Agreed with the user, 7 December
+
+The user, as written: "Once we get the first two done, I think as we're working on chunk
+streaming, we can expanded the editor to local maps and I can help with the expanded vale by
+building it out by hand, yeah? That should kill the guess work you'd have to make"
+
+So: steps 1 and 2 first (the joining tool, then the trial of Vale's top part with Kraden's
+cottage's ground, its seam drafted by Claude only as far as the trial needs). Then, alongside
+step 3, the editor in the game is widened to a place's own map, and the user builds the enlarged
+Vale by hand in it. That editor will need more room on the cartridge than the 510 cells of the
+World Map's (a place's cell has three layers and more to it): the user's idea of giving up two
+of the three files for the room (small-changes.md, 7 December) comes in with it.
