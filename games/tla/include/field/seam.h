@@ -7,20 +7,41 @@
 // book1/tables.c). The two places stay two scenes: each keeps its own pixels, counted from its own
 // ground's corner, and as the leader crosses from one's ground to the other's the scene in charge
 // is changed without loading the map again (field/field_seam.c).
+//
+// The place may be larger than the grid holds. Its cells are in ROM whole, a word a cell as the grid
+// holds one and a byte for its shape, a layer's rows one after another and the three layers one
+// under another (the tool's place_*.tsv tables, packed by ags-graphics). The grid's three layer
+// quarters hold a window of two by two chunks of SEAM_CHUNK cells onto it, and as the view nears
+// the window's edge the window moves a chunk: the two chunks kept are moved within the quarters,
+// the two new ones copied from ROM, and the layers' starts moved by as much the other way, so a
+// scene's own pixels stay what they were and nothing that is placed by them moves. A chunk is 512
+// pixels, twice the screen map's 256, so the picture on the screen stays as it is. The grid's
+// fourth quarter holds the stashes (the cells a scene copies doors from) and is never moved.
 
 #include "types.h"
 
-// A rectangle of a scene's own grid and where its cells are in the joined grid. A cell's picture
-// and a cell's ground (behavior, attribute, shape) of a raised map are in different rows.
+#define SEAM_CHUNK        32 // a chunk's side, in cells
+#define SEAM_WINDOW       64 // the window's, and a layer quarter's
+#define SEAM_LAYER_STASH  3  // SEAM_RECT.layer of a stash
+// MAP_STATE.seamEdits: not looked for yet (a map just loaded has 0), none, some.
+#define SEAM_EDITS_UNKNOWN 0
+#define SEAM_EDITS_NONE    1
+#define SEAM_EDITS_SOME    2
+
+// A rectangle of a scene's own grid and where its cells are in the place. A cell's picture and a
+// cell's ground (behavior, attribute, shape) of a raised map are in different rows.
 typedef struct SEAM_RECT
 {
-    Uint8 x, y, width, height; // in the scene's own grid; width 0 ends the list
-    Uint8 joinedX;
-    Uint8 pictureY;
-    Uint8 groundY;
+    Uint8  x, y, width, height; // in the scene's own grid; width 0 ends the list
+    Uint8  layer;               // the layer the cells are of; SEAM_LAYER_STASH: joinedX and the rows
+                                // are the grid's own, in its fourth quarter
+    Sint16 joinedX;             // in the place's cells
+    Sint16 pictureY;
+    Sint16 groundY;
 } SEAM_RECT;
 
-// One of the places of a joined map.
+// One of the places of a joined map. The last is the local maps' editor's (book1/map_edits.h): the
+// whole place, its first cell the place's, with no rectangles and no camera boxes.
 typedef struct SEAM_PLACE
 {
     Sint32           scene;
@@ -34,17 +55,30 @@ typedef struct SEAM_PLACE
 // The place in charge of a rectangle of the joined ground, in cells.
 typedef struct SEAM_CHARGE
 {
-    Uint8 place, column, row, width, height;
+    Sint16 place, column, row, width, height;
 } SEAM_CHARGE;
+
+// What a chunk has of its own (the tool's chunks.tsv). Only the place in charge is read so far.
+typedef struct SEAM_CHUNK_ROW
+{
+    Sint16 place;      // the place in charge of the whole chunk; -1: by the rectangles
+    Sint16 area;       // the area's name; -1: the scene's own
+    Sint16 music;      // -1: the scene's own
+    Sint16 encounters; // the encounter table; -1: the scene's own
+} SEAM_CHUNK_ROW;
 
 typedef struct SEAM_MAP
 {
-    Sint32             map;
-    Uint8              width, height; // the joined ground, in cells
-    Uint8              placeCount;
-    Uint8              chargeCount;
-    const SEAM_PLACE  *places;
-    const SEAM_CHARGE *charge;
+    Sint32                map;
+    Sint16                width, height;      // the joined ground, in cells
+    Uint8                 chunksX, chunksY;   // the place, in chunks: its cells in ROM are as many
+    Uint8                 placeCount;
+    Uint8                 chargeCount;
+    const SEAM_PLACE     *places;
+    const SEAM_CHARGE    *charge;
+    const Uint32         *cells;              // chunksX * SEAM_CHUNK a row, three layers
+    const Uint8          *shapes;
+    const SEAM_CHUNK_ROW *chunks;             // by row, then column
 } SEAM_MAP;
 
 extern const SEAM_MAP SeamMaps[];
@@ -53,10 +87,6 @@ extern const Uint8    SeamMapCount;
 // How far, in pixels, the leader must be inside another place's rectangle before that place takes
 // charge: walking back and forth on the line does not hand the scene over each step.
 #define SEAM_MARGIN     8
-// A map whose south rows were left out of the joined ground (Vale's way to the plaza): the joined
-// map is used north of this many rows from its south edge, and the place's own map south of it,
-// loaded with a fade at the same spot. Two rows further north going back.
-#define SEAM_SOUTH_ROWS 6
 
 // The place in charge now, when a joined map is loaded; NULL otherwise.
 const SEAM_PLACE *fdSeamCurrent(void);
@@ -65,8 +95,14 @@ void              fdSeamChooseMap(void);
 // After it is loaded, and again after the entrance is applied: the scene's view of the grid.
 void              fdSeamMapLoaded(void);
 void              fdSeamSetCamera(void);
-// Each tick the player walks: hands the scene over, or loads the other map. Returns 1 when it did.
+// Each tick the player walks: hands the scene over. Returns 1 when it did.
 Sint32            fdSeamUpdate(void);
+// Each tick, before the layers are scrolled: moves the window when the view nears its edge.
+void              fdSeamWindowUpdate(void);
+// One of the cartridge's copies (book1/map_edits.h) made in the window of a joined place, as far
+// as the window holds its cells. Returns 0, having done nothing, on any other map.
+struct LOCAL_EDIT;
+Sint32            fdSeamEditCopy(const struct LOCAL_EDIT *edit);
 // The cells from a layer past the third's start to the scene's own first cell (0 on any other map).
 Sint32            fdSeamWholeGridOffset(void);
 // 1 when the cell at the scene's pixel (x, z) is another place's ground.

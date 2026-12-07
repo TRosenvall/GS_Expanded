@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Joins two or more of Book 1's local maps into one map resource (docs/ideas/seamless-maps.md).
+"""Joins two or more of Book 1's local maps into one place (docs/ideas/seamless-maps.md).
 
   tools/gs-maps/join_maps.py NAME            # NAME is a folder of tools/gs-maps/joined/
   tools/gs-maps/join_maps.py b1_vale_west
@@ -14,6 +14,13 @@ What it reads, all plain tables (tools/gs-maps/joined/NAME/):
                they are; a later map's are fitted round them.
   charge.tsv   which scene is in charge of which rectangle of the joined ground (column, row,
                width, height in cells): where the leader stands decides whose code runs.
+  chunks.tsv   what each chunk of 32 by 32 cells has of its own: the chunk's column and row (in
+               chunks), then the scene in charge of the whole chunk, its area's name, its music
+               and its encounter table. An empty field is the default: the scene by charge.tsv's
+               rectangles, and the scene's own name, music and encounters. The last three are
+               written into the engine's table as they stand (a number or a name the engine's
+               code knows) and are not read by it yet. Written with every chunk and nothing set
+               when it is not there.
   stashes.tsv  the rectangles of a map's own grid, outside its picture, that its scene copies
                from (door pictures, a bridge's): map, column, row, width, height, and the layer
                (0 the ground, 1 or 2 the upper ones) the cells are shown on.
@@ -24,16 +31,20 @@ What it reads, all plain tables (tools/gs-maps/joined/NAME/):
                made in the game's own editor and added here by save_edits.py: the source's
                column and row, the destination's, the width and height, all in joined cells, and
                the mode (all, pictures, ground, layer0, layer1, layer2). They are played in
-               order after the seam's cells, each layer's cells counted from its quarter.
+               order after the seam's cells, on each layer.
 
 and the maps' own sources (games/book1/src/map/<map>/, games/book1/src/graphics/tileset/<map>/).
 
 What it writes, all generated (do not edit; run the tool again):
 
-  games/book1/src/map/NAME/                  the joined map's tables, as any map's
+  games/book1/src/map/NAME/                  the place's map resource, as any map's (its grid
+                                             holds only the stashes; see "The place"), and the
+                                             place's cells: place_picture.tsv, place_behavior.tsv,
+                                             place_attribute.tsv, place_actor.tsv, place_shape.tsv
   games/book1/src/graphics/tileset/NAME/     its one tileset: palette.png, tiles_a..d.png
-  games/tla/src/book1/seam_NAME.inc          what the engine needs: each scene's offset, its view
-                                             of the grid, the camera's boxes (field_seam.c)
+  games/tla/src/book1/seam_NAME.inc          what the engine needs: each scene's offset and
+                                             rectangles, the camera's boxes, the chunks
+                                             (field/seam.h, field_seam.c)
   tools/gs-maps/joined/NAME/joined.png       the joined ground, drawn from what was written
   tools/gs-maps/joined/NAME/seam_before_after.png   the seam before and after seam.tsv
   tools/gs-maps/joined/NAME/report.txt       the counts against the limits, and the seam's cells
@@ -41,11 +52,24 @@ What it writes, all generated (do not edit; run the tool again):
                                              whether the two sides continue there (the pictures'
                                              facing edges, and the ground's level and walls)
 
-The joined grid. The engine's grid is 128 by 128 cells and holds a map's three layers side by
-side, so a layer's window is 64 by 64: the joined ground is at most that. The layers lie in three
-quarters of the grid (ground at 0,0; middle at 0,64; overhead at 64,0) and the fourth (64,64)
-holds the stashes. A map's rows that do not fit are left out. Cells no map covers are blank walls,
-and the camera is kept off them (the engine's camera boxes).
+The place. The joined ground is as large as its maps make it, kept in whole chunks of 32 by 32
+cells (two by two at least). Its cells are five plain tables, a number a cell, a row of the table
+a row of the place and the three layers one under another (the ground's rows, the middle's, the
+overhead's): the picture (a number into the one table of map pictures), the behavior (255 a
+wall), the attribute, the shape (a number into the one table of shapes) and what the cell gives
+an actor (the layer plus four times the priority). Nothing in them depends on the GBA: no
+window, no packing, no chunk order. For the Game Pak the build packs the first four into a word
+a cell as the engine's grid holds one (place.cells, ags-graphics' form "cells") and the shapes
+into a byte a cell (place_shape.plane), neither compressed: a chunk is copied straight into the
+grid, 32 cells of a row at a time.
+
+The window. The engine's grid is 128 by 128 cells and holds a map's three layers side by side,
+so a layer has a quarter of it, 64 by 64 cells: two by two chunks. The three quarters (ground at
+0,0; middle at 0,64; overhead at 64,0) are a window onto the place that the engine moves a chunk
+at a time (field_seam.c); the fourth (64,64) holds the stashes, which are not of the place and
+stay where they are. The map resource's own grid is therefore the stashes alone, with the three
+quarters blank. Cells no map covers are blank walls, and the camera is kept off them (the
+engine's camera boxes).
 
 Heights. A map draws ground of height h (in steps of 8 pixels) h steps north of where it is
 walked on: a cell's picture and a cell's ground (behavior, attribute, shape, the layer and
@@ -53,16 +77,20 @@ priority it gives an actor) are of two different spots. Each map counts heights 
 its own (Vale's west passes are at 20 and 16, the same passes in Kraden's map at 4 and 0), so
 where two maps meet, one is raised: `raise` is added to every height of its shapes, and its
 ground is laid raise / 2 rows south of its pictures. The pictures then meet and the levels too.
-A scene's own pixels are counted from its ground's corner.
+A scene's own pixels are counted from its ground's corner. The window has to hold the view and
+the ground under the leader at once, which it does for ground up to 40 steps high; the report
+says how high the place's ground goes.
 
-One tileset. The tiles both maps draw are gathered, the same picture kept once (flips counted the
+One tileset. The tiles the maps draw are gathered, the same picture kept once (flips counted the
 same), and numbered again: the ground layer sees slots 0 to 1,023 and the upper layers 512 to
 1,535, so a tile only the ground uses goes low, one only the upper layers use goes high, and one
 both use goes in the middle. Animated tiles (the destinations of the first map's animation
 script) keep their runs together and are never merged with a still tile. One palette of 14 rows:
 the first map's rows are kept, and each row of a later map is matched to the row that already has
 its colours, a missing colour taking a place no tile uses; its tiles' pixels are renumbered to
-suit. One table of map pictures (4,095 at most) and one of shapes (256).
+suit (a row that finds no room stops the tool: Vale's plaza's does). One table of map pictures
+(4,095 at most) and one of shapes (256) for the whole place; the report gives each count, and
+the bytes the place's cells take in ROM.
 """
 import sys
 from collections import OrderedDict
@@ -74,6 +102,11 @@ ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / "games/book1/src"
 SIZE = 128  # the grid
 QUARTER = 64  # a layer's window
+CHUNK = 32  # a chunk of the place, in cells: the window is two by two of them
+# Ground is walked on half its height in rows south of where it is drawn, and the window (64 rows,
+# moved by 32) has to hold both the view and the leader's ground: up to this height it does
+# (field_seam.c, fdSeamWindowWanted).
+WINDOW_HIGHEST = 40
 LAYER_AT = ((0, 0), (0, QUARTER), (QUARTER, 0))  # each layer's quarter, column and row
 STASH_AT = (QUARTER, QUARTER)
 ZONE = 512  # tiles in a char block
@@ -249,9 +282,11 @@ class Joiner:
             self.places.append((self.maps[map_name], scene, int(column), int(row), int(row) + int(raised) // 2))
         self.charge = [(r[0], *[int(v) for v in r[1:5]]) for r in table(self.inputs / "charge.tsv")]
         self.first = self.places[0][0]
-        self.grid = [[Cell() for _ in range(SIZE)] for _ in range(SIZE)]
-        self.rects = {m.name: [] for m in self.maps.values()}  # own x, y, w, h -> joined x, y
-        self.covered = [[False] * QUARTER for _ in range(QUARTER)]
+        # The place's three layers, each as wide and high as the place (whole chunks), and a
+        # fourth sheet of the grid's quarter for the stashes: made by lay_out.
+        self.sheets = []
+        self.rects = {m.name: [] for m in self.maps.values()}  # own x, y, w, h -> layer, joined x, y
+        self.covered = []
         self.edited = set()  # the joined cells whose pictures edits.tsv changed
 
     def say(self, text=""):
@@ -260,33 +295,45 @@ class Joiner:
 
     # Laying the maps and the stashes out.
 
+    def all_cells(self):
+        """Every cell there is: the sheet (0 to 2 a layer of the place, 3 the stashes), row, column."""
+        for sheet, rows in enumerate(self.sheets):
+            for y, row in enumerate(rows):
+                for x, cell in enumerate(row):
+                    yield sheet, y, x, cell
+
     def lay_out(self):
         self.width = self.height = 0
         for m, scene, column, row, ground in self.places:
-            # The map's rows whose pictures and whose ground both fit.
-            top = max(0, -row)
-            bottom = min(m.height, QUARTER - ground)
-            if column < 0 or column + m.width > QUARTER or bottom <= top:
-                sys.exit(f"{m.name} does not fit the joined ground")
+            if column < 0 or row < 0:
+                sys.exit(f"{m.name}: a map's column and row in the joined ground are 0 or more")
             self.width = max(self.width, column + m.width)
-            self.height = max(self.height, ground + bottom)
+            self.height = max(self.height, ground + m.height)
+        # The place in whole chunks, two by two at least (the window).
+        self.chunks_x = max(2, -(-self.width // CHUNK))
+        self.chunks_y = max(2, -(-self.height // CHUNK))
+        self.wide, self.high = self.chunks_x * CHUNK, self.chunks_y * CHUNK
+        self.sheets = [[[Cell() for _ in range(self.wide)] for _ in range(self.high)] for _ in range(3)]
+        self.sheets.append([[Cell() for _ in range(QUARTER)] for _ in range(QUARTER)])
+        self.covered = [[False] * self.wide for _ in range(self.high)]
+        for m, scene, column, row, ground in self.places:
             for layer in range(3):
                 ox, oy = m.layers[layer]
-                jx, jy = LAYER_AT[layer]
-                for y in range(top, bottom):
+                for y in range(m.height):
                     for x in range(m.width):
-                        self.grid[jy + row + y][jx + column + x].draw(m, ox + x, oy + y, layer)
-                        self.grid[jy + ground + y][jx + column + x].stand(m, ox + x, oy + y, self.raised[m.name])
+                        self.sheets[layer][row + y][column + x].draw(m, ox + x, oy + y, layer)
+                        self.sheets[layer][ground + y][column + x].stand(m, ox + x, oy + y, self.raised[m.name])
                         self.covered[row + y][column + x] = True
-                self.rects[m.name].append(
-                    (ox, oy + top, m.width, bottom - top, jx + column, jy + row + top, jy + ground + top)
-                )
+                self.rects[m.name].append((ox, oy, m.width, m.height, layer, column, row, ground))
             self.say(
-                f"{m.name}: {m.width} by {m.height} cells at column {column}; its rows {top} to {bottom - 1} "
-                f"are drawn from row {row + top} and walked on from row {ground + top}"
+                f"{m.name}: {m.width} by {m.height} cells at column {column}, drawn from row {row} and "
+                f"walked on from row {ground}"
                 + (f" (raised {self.raised[m.name]} steps)" if self.raised[m.name] else "")
-                + ("" if bottom == m.height else f"; rows {bottom} to {m.height - 1} are left out")
             )
+        self.say(
+            f"The place: {self.width} by {self.height} cells, kept as {self.chunks_x} by {self.chunks_y} "
+            f"chunks of {CHUNK} ({self.wide} by {self.high})."
+        )
         # The stashes, on shelves in the fourth quarter.
         shelf_x = shelf_y = shelf_height = 0
         for map_name, x, y, w, h, layer in table(self.inputs / "stashes.tsv"):
@@ -299,15 +346,14 @@ class Joiner:
             jx, jy = STASH_AT[0] + shelf_x, STASH_AT[1] + shelf_y
             for dy in range(h):
                 for dx in range(w):
-                    self.grid[jy + dy][jx + dx] = Cell(m, x + dx, y + dy, layer)
-            self.rects[map_name].append((x, y, w, h, jx, jy, jy))
+                    self.sheets[3][shelf_y + dy][shelf_x + dx] = Cell(m, x + dx, y + dy, layer)
+            self.rects[map_name].append((x, y, w, h, 3, jx, jy, jy))
             self.say(f"{map_name}: stash {w} by {h} at its ({x}, {y}), layer {layer}, kept at ({jx}, {jy})")
             shelf_x += w
             shelf_height = max(shelf_height, h)
 
     def joined_cell(self, column, row, layer):
-        jx, jy = LAYER_AT[layer]
-        return self.grid[jy + row][jx + column]
+        return self.sheets[layer][row][column]
 
     def redraw_seam(self):
         self.say()
@@ -344,18 +390,18 @@ class Joiner:
             mode = row[6]
             if mode not in EDIT_MODES:
                 sys.exit(f"edits.tsv: unknown mode {mode}")
-            for layer, (jx, jy) in enumerate(LAYER_AT):
+            for layer in range(3):
                 pictures = mode in ("all", "pictures", f"layer{layer}")
                 ground = mode in ("all", "ground")
-                if not (pictures or ground) or jx + max(sx, dx) + w > SIZE or jy + max(sy, dy) + h > SIZE:
+                if not (pictures or ground) or max(sx, dx) + w > self.wide or max(sy, dy) + h > self.high:
                     continue
                 taken = [
-                    [(c.picture, c.behavior, c.attribute, c.shape, c.actor) for c in line[jx + sx:jx + sx + w]]
-                    for line in self.grid[jy + sy:jy + sy + h]
+                    [(c.picture, c.behavior, c.attribute, c.shape, c.actor) for c in line[sx:sx + w]]
+                    for line in self.sheets[layer][sy:sy + h]
                 ]
                 for y in range(h):
                     for x in range(w):
-                        cell = self.grid[jy + dy + y][jx + dx + x]
+                        cell = self.sheets[layer][dy + y][dx + x]
                         if pictures:
                             cell.picture = taken[y][x][0]
                             self.edited.add((dx + x, dy + y))
@@ -378,10 +424,8 @@ class Joiner:
 
     def fit_palette(self):
         used = {}  # (map, row) -> the colour numbers its tiles show
-        for row in self.grid:
-            for cell in row:
-                if not cell.picture:
-                    continue
+        for _, _, _, cell in self.all_cells():
+            if cell.picture:
                 for m, slot, flip, pal in self.quarters(cell):
                     if slot is None:
                         continue
@@ -459,15 +503,13 @@ class Joiner:
         self.tile_of = {}  # (map, slot, row mapping id) -> (tile id, flip that turns the stored picture into it)
         blank = self.tile_id_for(bytes(64))
         self.blank = blank
-        for y in range(SIZE):
-            for x in range(SIZE):
-                cell = self.grid[y][x]
-                if not cell.picture:
-                    continue
-                kind = 0 if cell.picture[3] == 0 else 1
-                for m, slot, flip, pal in self.quarters(cell):
-                    tile, _ = self.tile_for(m, slot, pal)
-                    self.tile_uses[tile][1].add(kind)
+        for _, _, _, cell in self.all_cells():
+            if not cell.picture:
+                continue
+            kind = 0 if cell.picture[3] == 0 else 1
+            for m, slot, flip, pal in self.quarters(cell):
+                tile, _ = self.tile_for(m, slot, pal)
+                self.tile_uses[tile][1].add(kind)
         self.tile_uses[blank][1].update((0, 1))
         # Every animated slot of a run keeps its place in the run, shown or not.
         runs = []
@@ -563,47 +605,70 @@ class Joiner:
     # The map pictures, the shapes and the grid.
 
     def number_cells(self):
+        """Numbers the map pictures and the shapes. The grid the map resource holds (the window
+        blank, the stashes in its fourth quarter) is numbered first, in its own order, since its
+        packing gives a picture its number where it first stands; the place's cells follow."""
         self.metatiles = OrderedDict()
         self.shapes = OrderedDict()
-        self.out_picture = [[0] * SIZE for _ in range(SIZE)]
-        self.out_first = [[False] * SIZE for _ in range(SIZE)]
-        self.out_shape = [[0] * SIZE for _ in range(SIZE)]
-        empty = tuple((0, 0, 0) for _ in range(4))
         flat = (0, 0, 0, 0)
-        for y in range(SIZE):
-            for x in range(SIZE):
-                cell = self.grid[y][x]
-                if cell.picture:
-                    ground = cell.picture[3] == 0
-                    entry = []
-                    for m, slot, flip, pal in self.quarters(cell):
-                        tile, extra = self.tile_for(m, slot, pal)
-                        new = self.slot_of[tile]
-                        if tile == self.blank:
-                            entry.append((new if ground else new - ZONE, 0, 0))
-                        else:
-                            entry.append(
-                                (new if ground else new - ZONE, flip ^ extra, self.recolour[(m.name, pal)][0])
-                            )
-                    entry = tuple(entry)
+        blank = self.slot_of[self.blank]
+
+        def entry_of(cell, ground):
+            if not cell.picture:
+                # A blank cell: the blank tile as the layer that shows it sees it.
+                return tuple((blank if ground else blank - ZONE, 0, 0) for _ in range(4))
+            ground = cell.picture[3] == 0
+            entry = []
+            for m, slot, flip, pal in self.quarters(cell):
+                tile, extra = self.tile_for(m, slot, pal)
+                new = self.slot_of[tile]
+                if tile == self.blank:
+                    entry.append((new if ground else new - ZONE, 0, 0))
                 else:
-                    # A blank cell: the blank tile as whichever layer shows this quarter sees it.
-                    ground = x < QUARTER and y < QUARTER
-                    blank = self.slot_of[self.blank]
-                    entry = tuple((blank if ground else blank - ZONE, 0, 0) for _ in range(4))
-                if entry not in self.metatiles:
-                    self.metatiles[entry] = len(self.metatiles)
-                    self.out_first[y][x] = True
-                self.out_picture[y][x] = self.metatiles[entry]
-                shape = cell.shape or flat
-                if shape not in self.shapes:
-                    self.shapes[shape] = len(self.shapes)
-                self.out_shape[y][x] = self.shapes[shape]
+                    entry.append((new if ground else new - ZONE, flip ^ extra, self.recolour[(m.name, pal)][0]))
+            return tuple(entry)
+
+        def number(cell, ground):
+            entry = entry_of(cell, ground)
+            first = entry not in self.metatiles
+            if first:
+                self.metatiles[entry] = len(self.metatiles)
+            shape = cell.shape or flat
+            if shape not in self.shapes:
+                self.shapes[shape] = len(self.shapes)
+            return self.metatiles[entry], first, self.shapes[shape]
+
+        # The resident grid: three blank quarters and the stashes.
+        nothing = Cell()
+        self.resident = [[nothing] * SIZE for _ in range(SIZE)]
+        for y in range(QUARTER):
+            for x in range(QUARTER):
+                self.resident[STASH_AT[1] + y][STASH_AT[0] + x] = self.sheets[3][y][x]
+        self.resident_out = [
+            [number(self.resident[y][x], x < QUARTER and y < QUARTER) for x in range(SIZE)] for y in range(SIZE)
+        ]
+        # The place.
+        self.out_picture = [[[0] * self.wide for _ in range(self.high)] for _ in range(3)]
+        self.out_shape = [[[0] * self.wide for _ in range(self.high)] for _ in range(3)]
+        self.highest = 0
+        for layer in range(3):
+            for y in range(self.high):
+                for x in range(self.wide):
+                    cell = self.sheets[layer][y][x]
+                    self.out_picture[layer][y][x], _, self.out_shape[layer][y][x] = number(cell, layer == 0)
+                    if cell.shape and cell.behavior != WALL:
+                        # (A height over 127 is below the level, counted down from 256.)
+                        self.highest = max(self.highest, *[h for h in cell.shape[1:] if h < 128])
         if len(self.metatiles) > 4095:
             sys.exit(f"{len(self.metatiles)} map pictures: over 4,095")
         if len(self.shapes) > 256:
             sys.exit(f"{len(self.shapes)} shapes: over 256")
         self.say(f"Map pictures: {len(self.metatiles)} of 4,095. Shapes: {len(self.shapes)} of 256.")
+        self.say(
+            f"The highest ground that is not a wall: {self.highest} steps of 8 pixels; the window keeps the "
+            f"view and the leader's ground in it up to {WINDOW_HIGHEST} steps"
+            + ("." if self.highest <= WINDOW_HIGHEST else ": HIGHER GROUND MAY BE WALKED ON OUTSIDE THE WINDOW.")
+        )
 
     # Writing.
 
@@ -616,24 +681,42 @@ class Joiner:
         def put(path, head, rows):
             Path(path).write_text(head + "\n" + "".join("\t".join(str(v) for v in row) + "\n" for row in rows))
 
+        # The map resource's own grid: the window's three quarters blank (the engine fills them
+        # from the place's cells), the stashes in the fourth.
         columns = "\t".join(str(i) for i in range(SIZE))
         put(
             folder / "grid_picture.tsv",
             columns,
-            [[4095 if self.out_first[y][x] else self.out_picture[y][x] for x in range(SIZE)] for y in range(SIZE)],
+            [[4095 if first else picture for picture, first, _ in row] for row in self.resident_out],
         )
-        put(folder / "grid_behavior.tsv", columns, [[c.behavior for c in row] for row in self.grid])
-        put(folder / "grid_shape.tsv", columns, [[c.attribute for c in row] for row in self.grid])
-        put(folder / "shape_grid.tsv", columns, self.out_shape)
-        put(
-            folder / "grid_actors.tsv",
-            "column\trow\tlayer\tpriority",
-            [
-                (x, y, *self.grid[y][x].actor)
-                for y in range(SIZE)
-                for x in range(SIZE)
-                if self.grid[y][x].actor != (0, 0)
-            ],
+        put(folder / "grid_behavior.tsv", columns, [[c.behavior for c in row] for row in self.resident])
+        put(folder / "grid_shape.tsv", columns, [[c.attribute for c in row] for row in self.resident])
+        put(folder / "shape_grid.tsv", columns, [[shape for _, _, shape in row] for row in self.resident_out])
+        actors = [
+            (x, y, *self.resident[y][x].actor)
+            for y in range(SIZE)
+            for x in range(SIZE)
+            if self.resident[y][x].actor != (0, 0)
+        ]
+        if actors:
+            put(folder / "grid_actors.tsv", "column\trow\tlayer\tpriority", actors)
+        elif (folder / "grid_actors.tsv").exists():
+            # A grid with none has no table (the packer takes an empty one for a mistake).
+            (ROOT / "to_delete").mkdir(exist_ok=True)
+            (folder / "grid_actors.tsv").rename(ROOT / "to_delete" / f"{self.name}_grid_actors.tsv")
+        # The place's cells: a row of the table a row of the place, the three layers one under
+        # another (the ground's rows, then the middle's, then the overhead's).
+        columns = "\t".join(str(i) for i in range(self.wide))
+        stacked = [row for layer in self.sheets[:3] for row in layer]
+        put(folder / "place_picture.tsv", columns, [row for layer in self.out_picture for row in layer])
+        put(folder / "place_behavior.tsv", columns, [[c.behavior for c in row] for row in stacked])
+        put(folder / "place_attribute.tsv", columns, [[c.attribute for c in row] for row in stacked])
+        put(folder / "place_actor.tsv", columns, [[c.actor[0] + 4 * c.actor[1] for c in row] for row in stacked])
+        put(folder / "place_shape.tsv", columns, [row for layer in self.out_shape for row in layer])
+        self.store_bytes = 3 * self.wide * self.high * 5
+        self.say(
+            f"The place's cells for ROM: {self.chunks_x * self.chunks_y} chunks, {self.store_bytes:,} bytes "
+            f"not packed ({3 * CHUNK * CHUNK * 5:,} a chunk: a word a cell and a byte for its shape, three layers)."
         )
         put(folder / "shapes.tsv", "shape\theight0\theight1\theight2", list(self.shapes))
         names = ("top_left", "top_right", "bottom_left", "bottom_right")
@@ -649,7 +732,8 @@ class Joiner:
         put(
             folder / "header.tsv",
             "left\ttop\tright\tbottom\tpriority0\tpriority1\tpriority2\tchars0\tchars1\tchars2\tpad0\tpad1\tedition",
-            [[0, 0, self.width * 2, self.height * 2, *first.priority, 1, 2, 2, 0, 0]],
+            # (The camera's bounds here are bytes; the engine takes the place's from its own table.)
+            [[0, 0, min(self.width * 2, 255), min(self.height * 2, 255), *first.priority, 1, 2, 2, 0, 0]],
         )
         put(
             folder / "layers.tsv",
@@ -707,6 +791,9 @@ class Joiner:
                 ["tiles_b", "tiles_b.4bpp.mtf", "", "", ""],
                 ["tiles_c", "tiles_c.4bpp.mtf", "", "", ""],
                 ["tiles_d", "tiles_d.4bpp.mtf", "", "4", ""],
+                # The place's cells and their shapes, read a chunk at a time (field_seam.c).
+                ["place_cells", f"../../../map/{self.name}/place.cells", "", "4", ""],
+                ["place_shape", f"../../../map/{self.name}/place_shape.plane", "", "4", ""],
             ],
         )
         self.write_engine_table()
@@ -743,24 +830,52 @@ class Joiner:
                 open_boxes.setdefault(run, y)
         return sorted(boxes)
 
+    def read_chunks(self):
+        """chunks.tsv: what each chunk of the place has of its own; written with every chunk's row
+        and nothing set when it is not there."""
+        path = self.inputs / "chunks.tsv"
+        head = "column\trow\tscene\tarea\tmusic\tencounters"
+        rows = {}
+        if path.exists():
+            for row in table(path):
+                row = row + [""] * (6 - len(row))
+                rows[(int(row[0]), int(row[1]))] = [v.strip() for v in row[2:6]]
+        out = []
+        for cy in range(self.chunks_y):
+            for cx in range(self.chunks_x):
+                out.append((cx, cy, *rows.pop((cx, cy), ["", "", "", ""])))
+        if rows:
+            sys.exit(f"chunks.tsv: no chunk {sorted(rows)[0]} in a place of {self.chunks_x} by {self.chunks_y}")
+        if not path.exists():
+            path.write_text(
+                head + "\n"
+                "# What a chunk of 32 by 32 cells has of its own (join_maps.py); an empty field is the\n"
+                "# default: the scene by charge.tsv, the scene's own area name, music and encounters.\n"
+                + "".join("\t".join(str(v) for v in row).rstrip("\t") + "\n" for row in out)
+            )
+        return out
+
     def write_engine_table(self):
         boxes = self.camera_boxes()
         camel = "".join(part.capitalize() for part in self.name.split("_"))
         lines = [
             f"// Written by tools/gs-maps/join_maps.py from tools/gs-maps/joined/{self.name}: do not edit.",
-            f"// The joined map {self.name}: each scene's place in it and its view of the grid (field/seam.h).",
+            f"// The joined place {self.name}: each scene's place in it, its cells in ROM and its chunks",
+            "// (field/seam.h).",
             "",
         ]
         lines.append(f"extern char MapIndex{camel};")
+        lines.append(f"extern const Uint32 Tileset{camel}PlaceCells[];")
+        lines.append(f"extern const Uint8 Tileset{camel}PlaceShape[];")
         for m, scene, column, picture_row, row in self.places:
             lines.append(f"extern char SceneIdB1{scene};")
             lines.append("extern char MapIndex" + "".join(part.capitalize() for part in m.name.split("_")) + ";")
             lines.append(f"static const SEAM_RECT Seam{camel}{scene}Rects[] = {{")
-            lines.append("    // the scene's own grid: column, row, width, height; then the joined grid's column, and its")
-            lines.append("    // row for a cell's picture and for a cell's ground")
+            lines.append("    // the scene's own grid: column, row, width, height; the layer (3: a stash, kept in the")
+            lines.append("    // grid as it is); then the place's column, and its row for a cell's picture and its ground")
             for rect in self.rects[m.name]:
                 lines.append("    {" + ", ".join(str(v) for v in rect) + "},")
-            lines.append("    {0, 0, 0, 0, 0, 0, 0},")
+            lines.append("    {0, 0, 0, 0, 0, 0, 0, 0},")
             lines.append("};")
             lines.append(f"static const Sint16 Seam{camel}{scene}CameraBoxes[] = {{")
             lines.append("    // what the camera may not show, in the scene's own pixels: left, top, right, bottom")
@@ -770,15 +885,23 @@ class Joiner:
                 )
             lines.append("    -1,")
             lines.append("};")
+        lines.append("extern char SceneIdLocalMapEditor;")
+        lines.append(f"static const SEAM_RECT Seam{camel}EditorRects[] = {{{{0, 0, 0, 0, 0, 0, 0, 0}}}};")
+        lines.append(f"static const Sint16 Seam{camel}EditorCameraBoxes[] = {{-1}};")
         lines.append(f"static const SEAM_PLACE Seam{camel}Places[] = {{")
         lines.append("    // scene, its own map, its ground's corner (column, row) and size in the joined ground, rects, boxes")
         for m, scene, column, picture_row, row in self.places:
             own = "".join(part.capitalize() for part in m.name.split("_"))
             lines.append(
                 f"    {{(Sint32)&SceneIdB1{scene}, (Sint32)&MapIndex{own}, {column}, {row}, "
-                f"{m.width}, {min(m.height, QUARTER - row)}, "
+                f"{m.width}, {m.height}, "
                 f"Seam{camel}{scene}Rects, Seam{camel}{scene}CameraBoxes}},"
             )
+        lines.append("    // the local maps' editor: the whole place")
+        lines.append(
+            f"    {{(Sint32)&SceneIdLocalMapEditor, (Sint32)&MapIndex{camel}, 0, 0, {self.width}, {self.height}, "
+            f"Seam{camel}EditorRects, Seam{camel}EditorCameraBoxes}},"
+        )
         lines.append("};")
         lines.append(f"static const SEAM_CHARGE Seam{camel}Charge[] = {{")
         lines.append("    // the place in charge of a rectangle of the joined ground: place, column, row, width, height")
@@ -786,10 +909,22 @@ class Joiner:
         for scene, column, row, width, height in self.charge:
             lines.append(f"    {{{scenes.index(scene)}, {column}, {row}, {width}, {height}}},")
         lines.append("};")
+        lines.append(f"static const SEAM_CHUNK_ROW Seam{camel}Chunks[] = {{")
+        lines.append("    // a chunk's own, by row and then column: the place in charge (-1: by the rectangles), the")
+        lines.append("    // area's name, the music and the encounter table (-1: the scene's own)")
+        for cx, cy, scene, area, music, encounters in self.read_chunks():
+            if scene and scene not in scenes:
+                sys.exit(f"chunks.tsv: {scene} is not one of the place's scenes")
+            lines.append(
+                f"    {{{scenes.index(scene) if scene else -1}, {area or -1}, {music or -1}, {encounters or -1}}},"
+                f" // {cx}, {cy}"
+            )
+        lines.append("};")
         lines.append(
             f"#define SEAM_{self.name.upper()} "
-            f"{{(Sint32)&MapIndex{camel}, {self.width}, {self.height}, {len(self.places)}, {len(self.charge)}, "
-            f"Seam{camel}Places, Seam{camel}Charge}}"
+            f"{{(Sint32)&MapIndex{camel}, {self.width}, {self.height}, {self.chunks_x}, {self.chunks_y}, "
+            f"{len(self.places) + 1}, {len(self.charge)}, Seam{camel}Places, Seam{camel}Charge, "
+            f"Tileset{camel}PlaceCells, Tileset{camel}PlaceShape, Seam{camel}Chunks}}"
         )
         (ROOT / f"games/tla/src/book1/seam_{self.name}.inc").write_text("\n".join(lines) + "\n")
 
@@ -809,10 +944,9 @@ class Joiner:
         pixels = image.load()
         entries = list(self.metatiles)
         for layer in layers:
-            jx, jy = LAYER_AT[layer]
             for y in range(self.height):
                 for x in range(self.width):
-                    entry = entries[self.out_picture[jy + y][jx + x]]
+                    entry = entries[self.out_picture[layer][y][x]]
                     for q, (tile, flip, pal) in enumerate(entry):
                         picture = flipped(self.out_tiles[tile if layer == 0 else tile + ZONE], flip)
                         for p, colour in enumerate(picture):
@@ -827,7 +961,7 @@ class Joiner:
         for m, scene, column, row, ground in self.places:
             for layer in range(3):
                 ox, oy = m.layers[layer]
-                for y in range(max(0, -row), min(m.height, QUARTER - ground)):
+                for y in range(m.height):
                     for x in range(m.width):
                         for q, (tile, flip, pal) in enumerate(m.metatiles[m.picture[oy + y][ox + x]]):
                             slot = m.slot(layer, tile)
@@ -872,6 +1006,8 @@ class Joiner:
         for border in borders:
             left, right = max(0, border - 8), min(self.width, border + 8)
             rows = [y for y in range(self.height) if all(self.covered[y][x] for x in (border - 1, border))]
+            if not rows:  # a map's edge with no map west of it
+                continue
             top, bottom = rows[0], rows[-1] + 1
             box = (left * 16, top * 16, right * 16, bottom * 16)
             scale = 2
@@ -908,7 +1044,7 @@ class Joiner:
                 b = [sum(pixels[border * 16 + i, y * 16 + j][k] for i in range(4) for j in range(16)) / 64 for k in range(3)]
                 apart = int(sum(abs(p - q) for p, q in zip(a, b)))
                 picture = "continues" if apart <= 60 else "breaks (colours %d apart)" % apart
-                west, east = self.grid[y][border - 1], self.grid[y][border]
+                west, east = self.sheets[0][y][border - 1], self.sheets[0][y][border]
                 same = level(west) == level(east) or (
                     "level" in level(west) and "level" in level(east) and abs(west.shape[1] - east.shape[1]) <= 1
                 )

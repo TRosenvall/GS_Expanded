@@ -12,6 +12,7 @@ Strings linesOf(const Buffer *input);
 Buffer  table(const Buffer *input);
 Buffer  plane(const Buffer *input);
 Buffer  grid(const char *pictures);
+Buffer  cells(const char *pictures);
 Buffer  scene(const char *points);
 Buffer  tilemap(const char *input, size_t *width);
 Buffer  collision(const Buffer *input);

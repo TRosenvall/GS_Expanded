@@ -6,6 +6,22 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 161 (2026-12-07)
+
+- **Free Roam: all of Vale is one place with Kraden's cottage's ground.** The fade partway down
+  Vale is gone; you can walk from Kraden's cottage to the bottom of Vale and back without a load.
+- Under it, a first chunk-streaming basis: the place is kept as chunks of 32 by 32 cells in ROM
+  (92 KB, not packed) and a window of two chunks by two moves through the map grid as the party
+  walks. Free Roam only; ordinary files and the other packs load their maps as before.
+- `join_maps.py` joins a place of any size and writes its cells as plain tables; a new
+  `chunks.tsv` for a place (the scene in charge, and columns for area name, music and encounters
+  that the game does not read yet).
+- The local map editor covers the whole joined place. For now a paste shows at once only within
+  about 30 cells of its source; `save_edits.py` is right at any distance.
+- Not in yet: Vale's plaza (its colours do not fit Vale's palette with the tool as it is), so
+  Vale to the plaza keeps its fade.
+- Tools: `ags-graphics` form `cells`; `gs-shot` step `cycles:ADDR:N`.
+
 ## Playtest 160 (2026-12-07)
 
 - Fixed, Free Roam: the status page read 0 for each element's Djinn. The pack had given each

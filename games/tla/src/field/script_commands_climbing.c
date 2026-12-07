@@ -223,9 +223,13 @@ again:
 #if GS_EXPANDED
 // Whether two metatiles of the map's first rows, index and index + step, have the same behavior as
 // The Broken Seal counts it: a Book 1 map keeps some of its behaviors as attribute bits.
+Sint32 fdSeamWholeGridOffset(void); // field/seam.h
+
 Sint32 fdBook1SameBehavior(Sint32 index, Sint32 step)
 {
-    const MAP_METATILE *metatile = (const MAP_METATILE *)RamMapMetatileBuffer + index;
+    // (On a joined place the scene's own first cell is not the grid's: field/seam.h.)
+    const MAP_METATILE *metatile =
+        (const MAP_METATILE *)RamMapMetatileBuffer + fdSeamWholeGridOffset() + index;
     const MAP_METATILE *other    = metatile + step;
     Sint32              bits     = MAP_METATILE_SECOND_ZONE | MAP_METATILE_HAZARD | MAP_METATILE_LEDGE
                 | MAP_METATILE_CLIMBABLE | MAP_METATILE_JUMP;

@@ -42,6 +42,7 @@ static bool dataForm(const char *form)
 {
     return !strncmp(form, "delta", 5) || !strcmp(form, "table") || !strcmp(form, "plane")
         || !strcmp(form, "grid") || !strcmp(form, "scene") || !strcmp(form, "parts")
+        || !strcmp(form, "cells")
         || !strcmp(form, "tilemap") || !strcmp(form, "collision") || !strcmp(form, "icons4")
         || !strcmp(form, "blocks") || !strcmp(form, "script");
 }
@@ -210,6 +211,8 @@ Buffer buildResource(const char *input, const char *form, const char *codec, uns
         raw = grid(input);
     else if (!strcmp(form, "scene"))
         raw = scene(input);
+    else if (!strcmp(form, "cells"))
+        raw = cells(input);
     else if (!strcmp(form, "tilemap"))
         raw = tilemap(input, NULL);
     else if (!strcmp(form, "bitmaps"))

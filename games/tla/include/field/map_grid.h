@@ -220,7 +220,13 @@ typedef struct MAP_STATE
     Sint8              animationActive;
     // The sprites' base priority; the scrolling camera draws one above it.
     Sint8              basePriority;
+#if GS_EXPANDED
+    // A joined place (field/seam.h): whether the cartridge holds edits of it (SEAM_EDITS_...).
+    Uint8              seamEdits;
+    Uint8              unusedAfterBasePriority[1];
+#else
     Uint8              unusedAfterBasePriority[2];
+#endif
     // Each layer's BG priority, written into its BGCNT; zero hides the layer.
     Uint8              enabled[3];
     // The last BLDCNT the blend script wrote; with mode 1 in bits 7..6 its values go to BLDALPHA,

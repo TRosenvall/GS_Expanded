@@ -239,7 +239,12 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
         if (layer <= 2)
             tile = map->layers[layer].metatiles;
         else
+#if GS_EXPANDED
+            // (A joined place: the scene's own first cell is not the grid's, field/seam.h.)
+            tile = (MAP_METATILE *)RamMapMetatileBuffer + fdSeamWholeGridOffset();
+#else
             tile = (MAP_METATILE *)RamMapMetatileBuffer;
+#endif
         tile       = &tile[x / toFIXED(MAPGRID_METATILE_PIXELS)
                      + z / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE];
         event      = tile->collisionCode;

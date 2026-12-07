@@ -160,8 +160,10 @@ static void edShowMarks(Sint32 dark)
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     MAP_LAYER *layer = &map->layers[0];
     Uint8     *clip  = MainRoutineStateWork.editorClip;
-    Sint32     left  = FIXEDtoINT(layer->x) - layer->originX * CELL;
-    Sint32     top   = FIXEDtoINT(layer->y) - layer->originY / MAPGRID_SIZE * CELL;
+    // (A joined place's window starts where the layer's start says, which may be before the grid's
+    // first cell: field/seam.h.)
+    Sint32     left  = FIXEDtoINT(layer->x) - (Sint16)layer->originX * CELL;
+    Sint32     top   = FIXEDtoINT(layer->y) - (Sint16)layer->originY / MAPGRID_SIZE * CELL;
     Sint32     x     = CursorX;
     Sint32     z     = CursorZ;
     Sint32     width = 1;
@@ -210,7 +212,7 @@ static void edDrawPanel(void)
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     MAP_LAYER *layer = &map->layers[0];
     Sint32     cell  = CursorZ * MAPGRID_SIZE + CursorX;
-    Sint32     row   = (layer->originY / MAPGRID_SIZE + CursorZ) * CELL - FIXEDtoINT(layer->y) < DISPLAY_HEIGHT / 2
+    Sint32     row   = ((Sint16)layer->originY / MAPGRID_SIZE + CursorZ) * CELL - FIXEDtoINT(layer->y) < DISPLAY_HEIGHT / 2
                            ? PANEL_BOTTOM
                            : 0;
     char      *out   = Line;

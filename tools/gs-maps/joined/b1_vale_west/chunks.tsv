@@ -1,0 +1,9 @@
+column	row	scene	area	music	encounters
+# What a chunk of 32 by 32 cells has of its own (join_maps.py); an empty field is the
+# default: the scene by charge.tsv, the scene's own area name, music and encounters.
+0	0
+1	0
+0	1
+1	1
+0	2
+1	2

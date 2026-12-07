@@ -2,6 +2,9 @@
 // field's tint. Part of script_commands.c.
 
 #include "field/field_effect.h"
+#if GS_EXPANDED
+#include "field/seam.h"
+#endif
 
 // If the scene's sprite is active, stops its update callback (fdPsynergyDrawCanvasSprite) and frees
 // its VRAM cache entry.
@@ -38,7 +41,11 @@ MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer)
         if (layer <= MAPGRID_LAYER_OVERHEAD)
             metatiles = map->layers[layer].metatiles;
         else
+#if GS_EXPANDED
+            metatiles = (MAP_METATILE *)RamMapMetatileBuffer + fdSeamWholeGridOffset();
+#else
             metatiles = (MAP_METATILE *)RamMapMetatileBuffer;
+#endif
         metatiles = &metatiles[x / toFIXED(MAPGRID_METATILE_PIXELS)
                                + (z / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE];
     }

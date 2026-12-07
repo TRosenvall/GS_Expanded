@@ -145,7 +145,7 @@ TABLE_FORMS   := blocks delta0 delta1 delta2 icons4 parts plane script table
 CODECS        := lz plz mtf d7 hlz
 FORMS         := $(PICTURE_FORMS) $(TABLE_FORMS)
 ASSET_SUFFIXES := $(FORMS) $(foreach form,$(FORMS),$(addprefix $(form).,$(CODECS))) \
-                  $(addprefix bitmaps.,$(CODECS)) bin grid.lz scene.lz tilemap.lz collision.lz sprites spriteblocks
+                  $(addprefix bitmaps.,$(CODECS)) bin grid.lz cells scene.lz tilemap.lz collision.lz sprites spriteblocks
 
 # Every file an encoder reads is a prerequisite: a compressed asset's packer
 # patch (NAME_patch.tsv, W3) where it has one, and whatever else a recipe
@@ -159,6 +159,9 @@ $(foreach form,$(PICTURE_FORMS),$(foreach codec,$(CODECS),$(eval %.$(form).$(cod
 # A map's grid is three tables, one number a square: picture, behavior, shape.
 %/map.grid.lz: %/grid_picture.tsv %/grid_behavior.tsv %/grid_shape.tsv $$(wildcard $$*/grid_picture_patch.tsv $$*/grid_actors.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
 $(foreach lang,$(LANGS),$(eval %/map_$(lang).grid.lz: %/grid_picture_$(lang).tsv %/grid_behavior_$(lang).tsv %/grid_shape_$(lang).tsv $$$$(wildcard $$$$*/grid_picture_$(lang)_patch.tsv $$$$*/grid_actors_$(lang).tsv) $$(AGSGFX) ; $$(AGSGFX) $$< $$@))
+# A joined place's cells are four tables, one number a cell: picture, actor, behavior, attribute
+# (tools/gs-maps/join_maps.py).
+%/place.cells: %/place_picture.tsv %/place_actor.tsv %/place_behavior.tsv %/place_attribute.tsv $(AGSGFX) ; $(AGSGFX) $< $@
 # A map's scene is three tables: its points, entrances and bounds.
 %/scene.scene.lz: %/points.tsv %/entrances.tsv %/bounds.tsv $(AGSGFX) ; $(AGSGFX) $< $@
 %/scene_ja.scene.lz: %/points_ja.tsv %/entrances_ja.tsv %/bounds_ja.tsv $(AGSGFX) ; $(AGSGFX) $< $@

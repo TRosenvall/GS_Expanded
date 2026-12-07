@@ -110,6 +110,13 @@ the map onto other parts of it.
 
 ## Joined places (the seamless trial)
 
+In a Free Roam file Vale and Kraden's cottage's ground are one place, all of Vale's 94 rows, with
+no fade anywhere in it; only the part round the party is in memory, and it moves as you walk. The
+editor in the game works there as on any map, with one thing to know for now: copy and paste
+within about 30 cells of each other. A paste further off than that is kept on the cartridge but
+may not show in the game; `save_edits.py` (above) writes it into the place correctly whatever
+the distance.
+
 Where two places are joined into one ground, `tools/gs-maps/joined/NAME/places.tsv` says which
 map sits where. To move one of them by a cell:
 
@@ -120,6 +127,10 @@ a playtest. If the pictures meet but one side stands a step higher than the othe
 map's `raise` in places.tsv by hand (2 for each row) and run
 `python3 tools/gs-maps/join_maps.py b1_vale_west`. The tool's `borders.tsv` in the same folder
 lists the border rows where the two sides do not continue.
+
+A chunk of 32 by 32 cells can be given to one scene whole, and has columns for an area name, a
+tune and an encounter table of its own, in `tools/gs-maps/joined/NAME/chunks.tsv` (the game does
+not read the last three yet). `charge.tsv` still says by rectangles whose code runs where.
 
 ## Building a playtest yourself
 

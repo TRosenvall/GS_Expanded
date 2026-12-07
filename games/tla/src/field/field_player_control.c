@@ -3,6 +3,9 @@
 // keys pressed this tick, SGL's PerDigital names.
 
 #include "edition.h"
+#if GS_EXPANDED
+#include "field/seam.h"
+#endif
 #include "scene/ground_effects.h"
 
 // What a shortcut key's assignment requests, bits 15..14 (fdRequestShortcut), as The Broken Seal's.
@@ -746,7 +749,11 @@ record_step:
         if (actor->layer <= MAPGRID_LAYER_OVERHEAD)
             metatiles = ((MAP_STATE *)map)->layers[actor->layer].metatiles;
         else
+#if GS_EXPANDED
+            metatiles = (MAP_METATILE *)MapGridMetatileBuffer + fdSeamWholeGridOffset();
+#else
             metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
+#endif
         metatiles += actor->x.fixed / toFIXED(16) + (actor->z.fixed / toFIXED(16)) * MAPGRID_SIZE;
         attribute  = metatiles->attributeB;
         oldFlags   = sprite->flags;

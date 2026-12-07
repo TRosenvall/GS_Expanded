@@ -13,6 +13,7 @@ __pycache__/
 
 # Assets the Makefile builds beside their sources (A1)
 /games/**/*.lz
+/games/**/*.cells
 /games/**/*.plz
 /games/**/*.mtf
 /games/**/*.d7

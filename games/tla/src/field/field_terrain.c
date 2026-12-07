@@ -458,7 +458,11 @@ FIXED fdMapGridGetTerrainHeightAbove(FIXED px, FIXED pz, Sint32 layer, FIXED bas
     if (layer <= 2)
         shapes = map->layers[layer].terrainIds;
     else
+#if GS_EXPANDED
+        shapes = MapShapeGrid + fdSeamWholeGridOffset();
+#else
         shapes = MapShapeGrid;
+#endif
     code = RamMapCollision
          + shapes[x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7)] * 4;
     return fdMapGridGetShapeHeight(code, x, z) - base;

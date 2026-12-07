@@ -1,5 +1,6 @@
-b1_vale: 30 by 94 cells at column 30; its rows 0 to 63 are drawn from row 0 and walked on from row 0; rows 64 to 93 are left out
-b1_vale_kradens_cottage: 30 by 35 cells at column 0; its rows 0 to 34 are drawn from row 13 and walked on from row 21 (raised 16 steps)
+b1_vale: 30 by 94 cells at column 30, drawn from row 0 and walked on from row 0
+b1_vale_kradens_cottage: 30 by 35 cells at column 0, drawn from row 13 and walked on from row 21 (raised 16 steps)
+The place: 60 by 94 cells, kept as 2 by 3 chunks of 32 (64 by 96).
 b1_vale: stash 8 by 4 at its (0, 96), layer 1, kept at (64, 64)
 b1_vale: stash 10 by 3 at its (0, 101), layer 2, kept at (72, 64)
 b1_vale_kradens_cottage: stash 6 by 3 at its (0, 35), layer 1, kept at (82, 64)
@@ -21,9 +22,11 @@ The seam's cells (seam.tsv), by joined column, row and layer:
 
 The palette (14 rows of 16):
   b1_vale_kradens_cottage row 9 -> row 9; colours renumbered 1->2
-  colours shown: 174 of 210
+  colours shown: 177 of 210
 
-Tiles: 1120 of 1536 slots (376 only the ground shows, 707 only the upper layers, 29 both, 61 animated); the ground layer sees 608 of its 1,024 slots, the upper layers 739 of theirs
-Map pictures: 2104 of 4,095. Shapes: 89 of 256.
+Tiles: 1200 of 1536 slots (388 only the ground shows, 771 only the upper layers, 36 both, 61 animated); the ground layer sees 688 of its 1,024 slots, the upper layers 808 of theirs
+Map pictures: 2583 of 4,095. Shapes: 116 of 256.
+The highest ground that is not a wall: 40 steps of 8 pixels; the window keeps the view and the leader's ground in it up to 40 steps.
+The place's cells for ROM: 6 chunks, 92,160 bytes not packed (15,360 a chunk: a word a cell and a byte for its shape, three layers).
 Checked: every cell outside seam.tsv is drawn exactly as its own map draws it.
-Borders: 64 rows along the borders; the pictures break at 45, the ground at 51 (borders.tsv lists each).
+Borders: 94 rows along the borders; the pictures break at 75, the ground at 80 (borders.tsv lists each).

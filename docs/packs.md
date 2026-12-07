@@ -663,9 +663,9 @@ the width and the height, a byte each. It says what was copied where, not what t
 so a rectangle of any size costs one entry. `fdLocalEditsApply`
 ([field_map_grid.c](../games/tla/src/field/field_map_grid.c)) plays the loaded map's entries in
 order as the field engine loads a map, in a Free Roam file on a Book 1 map only: after the grid
-is decoded, before a joined map's scene takes its own view of it and before any of the scene's
-own code, so what a scene copies into its map as it starts lands on top, and a copy may take
-cells an earlier one changed. A rectangle may lie over its own copy. The edits go by the map,
+is decoded and before any of the scene's own code, so what a scene copies into its map as it
+starts lands on top, and a copy may take cells an earlier one changed (a joined place's are
+played on its window instead, below). A rectangle may lie over its own copy. The edits go by the map,
 not the scene: two scenes of one map both show them (and two rows of `MapsWork` that share a
 layout, such as Vale and Vale in the eruption, are two maps here). Taking a paste back, or going
 back to a checkpoint, drops entries, writes the cartridge and opens the editor again, which
@@ -681,6 +681,26 @@ map's tables in `games/book1/src/map/<map>/`, every language's edition, exactly 
 `join_maps.py` plays on the joined ground after `seam.tsv`, and joins the place again. A copy
 played twice is not always the same as once: bring a save's local edits in once, build, and
 forget them on the cartridge.
+
+**On a joined place** (`b1_vale_west`: Vale whole with Kraden's cottage's ground, 60 by 94
+cells) only a window of 64 by 64 cells is in memory at a time, moved as the view moves
+([seamless-maps.md](ideas/seamless-maps.md), "Built: step 3"). The editor is a place of the
+joined map like its scenes, so its cursor goes over the whole place and the window follows it. An
+entry's cells are the place's own (bytes, so up to 255; this place needs 96). What that changes
+for now:
+
+- A paste shows only as far as both its source and its destination are in the window at that
+  moment. Copy and paste within about 30 cells of each other and all of it shows.
+- The entry is kept whole on the cartridge all the same. As the party walks and chunks come in,
+  the place's entries are played again on the chunks just loaded (`fdSeamEditsApply`,
+  [field_seam.c](../games/tla/src/field/field_seam.c)), each cell copied only from a cell the
+  window holds then. So three cases come out differently from a map loaded whole: a cell whose
+  source is outside the window is left as the ROM has it; a source that a later entry (or a
+  door a scene opened) has since changed gives what it holds now, not what it held when the
+  paste was made; and a destination in a chunk that stayed loaded while its source came in
+  later is not played again until the place is next loaded there.
+- `save_edits.py` has none of these limits: it plays the entries on the whole place's tables.
+  Bake a save's edits in before trusting a long-distance copy.
 
 What it does not do: it cannot change what a scene's code copies in or the people and objects,
 it shows no walls at a glance (the panel's second line reads the cursor's cell), and with the Quality

@@ -4,3 +4,5 @@ tiles_a	tiles_a.4bpp.mtf
 tiles_b	tiles_b.4bpp.mtf			
 tiles_c	tiles_c.4bpp.mtf			
 tiles_d	tiles_d.4bpp.mtf		4	
+place_cells	../../../map/b1_vale_west/place.cells		4	
+place_shape	../../../map/b1_vale_west/place_shape.plane		4	

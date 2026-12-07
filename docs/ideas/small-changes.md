@@ -1063,3 +1063,46 @@ make needless.
 
 The user: "Under free roam, can you make everyone level 60 and can you make it so the pack is
 mutually exclusive with the Skip book 1 prologue and Skip book 2 prologue"
+
+## Map editor: pick a tile and paint (2026-12-07, not started)
+
+The user: "It would also be nice to have a way to select a tile from the current tile set and
+paint directly instead of just copy and paste."
+
+(Claude's, not decided.) Two sizes of this:
+
+- A picker of the map's own cell pictures (a town has a couple of thousand; shown as a scrolling
+  sheet, as Tiled's is), painted one cell or a filled rectangle at a time on the chosen layer.
+  An edit is one 8-byte entry (map, cell, size, layer, picture number), so it fits the present
+  list; walls and heights are still set by copying ground or by a small ground brush (wall /
+  open / same as a cell pointed at).
+- Painting with the 8-pixel tiles themselves, making cell pictures the map does not have. The
+  picture table then has to grow from the cartridge's edits, and the Mac tool has to add them
+  to the map's table; more work, and wanted for new chunks.
+
+To be built after the chunk streaming basis is in, since both touch the editor and the build.
+
+The user, asked whether the 8-pixel version was meant from the start (2026-12-07): "Yes please,
+I think we’ll probably put a sprite editor in next where we can paint the sprites and tiles
+themselves by selecting colors and then drawing them on an enlarged image and seeing the actual
+size off to the side after."
+
+So: the editor paints with the 8-pixel tiles (the second size above), not only with the map's
+existing cell pictures. After it, a pixel editor in the game for sprites and tiles: colours
+picked, drawn on an enlarged picture, the actual size shown beside it. Not started.
+(Claude's, not decided: new pixels need room on the cartridge, 32 bytes a tile, so the "squash
+saves" room comes in with the pixel editor; a palette's colours would be edited there too.)
+
+## Room for the pixel editor's data (2026-12-07, not started)
+
+The user: "What if we do a brief branch, that only I use that allows the pixel editing or we
+save data into some of the free space. Say the last 5 MB of space, can you save pixel and image
+data to them directly and have it still be apart of the .sav?"
+
+(Claude's answer, not decided.) The ROM's free space cannot be written by the game: on a
+cartridge and in an emulator the ROM is read-only, and the .sav is only the cartridge's save
+chip. The room has to come from the save chip: (a) the larger chip the GBA also had, 128 KB in
+place of 64 KB, which doubles the .sav and keeps the three files; (b) the two files given up
+("squash saves"); or both. An editor-only build (a build flag, as GS_PLAYTEST is) can carry
+this so that a release keeps its ordinary saves. And since each round's edits are baked into
+the ROM on the Mac, the chip only has to hold what was drawn since the last bake.

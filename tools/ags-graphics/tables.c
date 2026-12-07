@@ -370,6 +370,63 @@ Buffer grid(const char *pictures)
     return out;
 }
 
+// A joined place's cells (tools/gs-maps/join_maps.py): four tables beside each other with one number
+// a cell, place_picture.tsv, which is the one named, place_behavior.tsv, place_attribute.tsv and
+// place_actor.tsv, each a header line and a row for every row of the place's three layers, one
+// layer under another. The game reads a word a cell, as its map grid holds one: the 12-bit picture,
+// above it the layer and the priority the cell gives an actor (the actor table's number, the layer
+// plus four times the priority), then the behavior's byte and the attribute's.
+Buffer cells(const char *pictures)
+{
+    static const char *const NAMES[] = {"place_picture", "place_actor", "place_behavior",
+                                        "place_attribute"};
+    static const unsigned    LIMITS[] = {4095, 15, 255, 255}, SHIFTS[] = {0, 12, 16, 24};
+    const char              *base     = baseName(pictures);
+    if (strncmp(base, "place_picture", 13))
+        fail("a place's cells are built from its place_picture.tsv");
+    Buffer out     = {0};
+    size_t squares = 0;
+    for (size_t k = 0; k < 4; k++)
+    {
+        char *path =
+            formatString("%.*s%s%s", (int)(base - pictures), pictures, NAMES[k], base + 13);
+        Buffer text = readFile(path);
+
+        free(path);
+        Strings lines = linesOf(&text);
+        if (lines.len < 2)
+            fail("a place's table needs its header and a row");
+        Strings header = split(lines.items[0], '\t');
+        if (!k)
+        {
+            squares = header.len * (lines.len - 1);
+            for (size_t i = 0; i < squares; i++)
+                word(&out, 0);
+        }
+        else if (squares != header.len * (lines.len - 1))
+            fail("a place's tables differ in size");
+        for (size_t y = 1; y < lines.len; y++)
+        {
+            Strings row = split(lines.items[y], '\t');
+            if (row.len != header.len)
+                fail("a place's row is not as wide as its header");
+            for (size_t x = 0; x < row.len; x++)
+            {
+                uint32_t value = (uint32_t)number(trim(row.items[x]), 10, LIMITS[k]) << SHIFTS[k];
+                size_t   at    = ((y - 1) * header.len + x) * 4;
+
+                for (unsigned b = 0; b < 4; b++)
+                    out.data[at + b] |= value >> (8 * b);
+            }
+            freeStrings(&row);
+        }
+        freeStrings(&header);
+        freeStrings(&lines);
+        free(text.data);
+    }
+    return out;
+}
+
 // A background's tile map as the screen shows it: NAME.tsv, a header line numbering its columns and
 // a row for every row of the screen, one tile number for each 8x8 square. Two tables of the same
 // shape may sit beside it: NAME.flip.tsv, where a square is h, v, hv or empty, and

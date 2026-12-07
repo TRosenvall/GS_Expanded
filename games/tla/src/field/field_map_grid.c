@@ -4,6 +4,9 @@
 // A metatile word: its metatile tiles number in the low 12 bits, the rest its attributes.
 
 // The metatile tiles number.
+#if GS_EXPANDED
+#include "field/seam.h"
+#endif
 #define MAPGRID_METATILE_TILES_ID_MASK 0x00000fff
 // The metatile's attributes.
 #define MAPGRID_ATTRIBUTE_MASK         0xfffff000
@@ -545,6 +548,10 @@ void fdMapGridUpdateLayerScroll(void)
     Sint32     baseX, baseY;
     Uint32     layerIndex;
 
+#if GS_EXPANDED
+    // A joined place in a Free Roam file: its window moves before the layers scroll (field/seam.h).
+    fdSeamWindowUpdate();
+#endif
     map    = RamHeapSlots->mapGrid;
     origin = map->origin;
     layer  = map->layers;
@@ -1299,6 +1306,9 @@ void fdLocalEditCopy(const LOCAL_EDIT *edit)
     Sint32     bottom = (edit->srcRow > edit->destRow ? edit->srcRow : edit->destRow) + height;
     Sint32     layer, i, j;
 
+    // (A joined place's cells are the place's, and only its window is in the grid: field/seam.h.)
+    if (fdSeamEditCopy(edit))
+        return;
     for (layer = 0; layer < 3; layer++)
     {
         MAP_LAYER *own    = &map->layers[layer];
@@ -1358,7 +1368,8 @@ void fdLocalEditsApply(void)
     WORLD_EDITS *edits;
     Uint32       i;
 
-    if (MainRoutineStateWork.book != BOOK_1 || !GS_FREE_ROAM)
+    // (A joined place's are laid over its window as its chunks are copied in: field_seam.c.)
+    if (MainRoutineStateWork.book != BOOK_1 || !GS_FREE_ROAM || fdSeamCurrent() != NULL)
         return;
     edits = syHeapAllocate(sizeof(WORLD_EDITS));
     if (edits == NULL)

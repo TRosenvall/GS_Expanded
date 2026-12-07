@@ -43,7 +43,7 @@ def main():
     column, top, lift = int(row[2]), int(row[3]), int(row[4])
     # The map's cells on the joined ground, pictures and ground both (the ground lies raise / 2
     # rows south of the pictures): a hand edit inside them moves with the map. The map's own size
-    # is taken generously (64 by 64, the most a layer holds), cut by the other maps' columns.
+    # is taken generously (64 columns by 128 rows), cut by the other maps' columns.
     others = [int(r[2]) for r in places if r[0] != which]
     left = column
     right = min([c for c in others if c > column] + [left + 64])
@@ -51,7 +51,7 @@ def main():
     moved = 0
     for edit in seam:
         c, r = int(edit[0]), int(edit[1])
-        if left <= c < right and top <= r < top + lift // 2 + 64:
+        if left <= c < right and top <= r < top + lift // 2 + 128:
             edit[0], edit[1] = str(c + dx), str(r + dy)
             moved += 1
     row[2], row[3] = str(column + dx), str(top + dy)

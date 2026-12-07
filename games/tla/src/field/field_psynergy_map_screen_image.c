@@ -1075,6 +1075,8 @@ Sint32 fdMapEditorOpen(void)
     return 1;
 }
 
+#include "field/seam.h"
+
 // Asked by the field engine when SELECT is pressed with L held: in a Free Roam file on one of
 // Book 1's local maps, on foot, the party leaves for the local maps' editor in the same way. The
 // editor's scene takes the map that is loaded (gmMainRoutineRun) and comes back to this scene;
@@ -1084,15 +1086,16 @@ Sint32 fdLocalMapEditorOpen(void)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
     ACTOR              *leader;
-    Sint32              offset;
+    const SEAM_PLACE   *place;
 
     if (!GS_FREE_ROAM || party->book != BOOK_1 || FieldStateWork->mode != ACTOR_SYSTEM_MAP
         || party->ownerOverride != 0 || party->next == SCENE_LOCAL_MAP_EDITOR)
         return 0;
     leader              = fdActorGetById(party->leaderActorId);
-    offset              = fdSeamWholeGridOffset();
-    party->editorColumn = FIXEDtoINT(leader->x.fixed) / MAPGRID_METATILE_PIXELS + (offset & (MAPGRID_SIZE - 1));
-    party->editorRow    = FIXEDtoINT(leader->z.fixed) / MAPGRID_METATILE_PIXELS + offset / MAPGRID_SIZE;
+    // (On a joined place the cursor's cell is the place's: field/seam.h.)
+    place               = fdSeamCurrent();
+    party->editorColumn = FIXEDtoINT(leader->x.fixed) / MAPGRID_METATILE_PIXELS + (place != NULL ? place->column : 0);
+    party->editorRow    = FIXEDtoINT(leader->z.fixed) / MAPGRID_METATILE_PIXELS + (place != NULL ? place->row : 0);
     party->editorScene  = party->next;
     party->editorNote   = 0;
     party->editorClip[2] = 0;

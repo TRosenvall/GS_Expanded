@@ -10,6 +10,9 @@
  *   pc:N          print the program counter on each of N frames
  *   watch:A:N     step N million instructions; print who changes the word at address A
  *   trap:N        step N million instructions; print the branches before a wild jump
+ *   cycles:A:N    step N million instructions until the program is at address A (a
+ *                 function's first instruction), then until it returns; print the cycles
+ *                 the call took (a frame is 280,896) and the frames it ran over
  *   press:KEYS    hold KEYS (A B SELECT START RIGHT LEFT UP DOWN R L, joined
  *                 with +) for 4 frames, then release for 8
  *   hold:KEYS:N   hold KEYS for N frames
@@ -20,6 +23,7 @@
  * it the save is lost when the run ends. */
 #include <mgba/internal/arm/arm.h>
 #include <mgba/core/core.h>
+#include <mgba/core/timing.h>
 #include <mgba/core/config.h>
 #include <mgba/core/log.h>
 #include <png.h>
@@ -156,6 +160,40 @@ int main(int argc, char **argv) {
         }
       }
       if (n == limit) printf("watch: unchanged\n");
+    }
+    else if (!strcmp(kind, "cycles") && second) {
+      /* cycles:ADDRESS:N times one call of the function at ADDRESS. */
+      unsigned long address = strtoul(first, NULL, 16) & ~1ul;
+      unsigned long limit = strtoul(second, NULL, 10) * 1000000ul, n;
+      struct ARMCore *cpu = core->cpu;
+      unsigned back = 0, depth = 0;
+      long long total = 0;
+      int32_t last = 0;
+      unsigned long steps = 0;
+      unsigned frame = 0;
+      for (n = 0; n < limit; n++) {
+        /* Between steps the program counter is one instruction past the one about to run. */
+        unsigned at = ((unsigned)cpu->gprs[15] - (cpu->executionMode == MODE_THUMB ? 2 : 4)) & ~1u;
+        if (!back && at == address) {
+          back = (unsigned)cpu->gprs[14] & ~1u;
+          depth = (unsigned)cpu->gprs[13];
+          last = mTimingCurrentTime(core->timing);
+          frame = core->frameCounter(core);
+        } else if (back && at == back && (unsigned)cpu->gprs[13] >= depth) {
+          printf("cycles %08lx: %lld cycles, %lu instructions, over %u frame(s)\n", address, total, steps,
+                 core->frameCounter(core) - frame + 1);
+          break;
+        }
+        core->step(core);
+        if (back) {
+          /* (The clock is 32 bits and wraps; its steps are small.) */
+          int32_t now = mTimingCurrentTime(core->timing);
+          total += (int32_t)(now - last);
+          last = now;
+          steps++;
+        }
+      }
+      if (n == limit) printf(back ? "cycles: not back\n" : "cycles: not reached\n");
     }
     else if (!strcmp(kind, "trap")) {
       /* trap:N steps up to N million instructions and, when the program counter leaves the

@@ -1,4 +1,4 @@
-# Seamless maps of 32 by 32 cells (a plan, not started)
+# Seamless maps of 32 by 32 cells (steps 1 to 3 built as a basis, in Free Roam)
 
 The user's aim (4 to 7 December 2026, their words are in small-changes.md): every place cut into
 maps of 32 by 32 cells, the ones round the party kept loaded, and walking between them (Vale,
@@ -109,7 +109,8 @@ cliff, a tree cut in half), so the mending has a list to work from.
 - **The hand-over** is `games/tla/src/field/field_seam.c` (`field/seam.h`), for a Free Roam file
   only. Each scene keeps its own pixels; the layers' starts are moved instead.
 - Vale's rows 64 to 93 are not in the joined map: south of row 58 Vale's own map is loaded with a
-  fade at the same spot, and the joined one again north of row 56.
+  fade at the same spot, and the joined one again north of row 56. (Gone with step 3, below: all of
+  Vale is in the place.)
 
 The user, 7 December, on playtest 156, as written: "Hm… we should have a way to bump maps up,
 down, left, or right. Currently the Kraden map is offset down by 1 tile too many."
@@ -117,3 +118,120 @@ down, left, or right. Currently the Kraden map is offset down by 1 tile too many
 Done in playtest 157: Kraden's map is at row 13 (was 14), and `tools/gs-maps/bump_map.py` moves
 a map by cells. With the move the tool counts 45 border rows whose pictures do not continue,
 against 60 before. Both passes were walked again in the emulator.
+
+## Chunk streaming: where it starts (the user, 7 December, after playtest 160)
+
+The user: "Let’s get that setup, we might have some bugs, we’re going to want to not replace the
+current maps for the other packs yet or vanilla, but let’s try to get a basis for chunk streaming
+setup in free roam and then we’ll merge things over into the main game and replace the graphics
+display code outright shortly thereafter. I think we can clear up some space ultimately by doing
+that but we’ll start off smaller, is that good?"
+
+So: chunk streaming is built for Free Roam files only at first; an ordinary file of either book
+and the other packs keep their maps and the game's own map code untouched. Once it holds, it is
+carried into the main game and the map display code replaced outright.
+
+Also asked for (the user, same day: "Am I able to create new map chunks using the in game
+editor?"): after streaming, a "new chunk" action in the editor and copying anywhere within a
+joined place. (Claude's, not decided: copying from an unrelated town would be a Mac tool that
+merges chosen pieces in, with a check against the tile and colour limits.)
+
+## Built: step 3, a basis (7 December, after playtest 160; not yet in a numbered playtest)
+
+For a Free Roam file only, as asked. An ordinary file of either book and the other packs load
+their own maps by the game's own code; the one thing they run of this is a check at the top of
+the layers' scroll that finds no joined place and returns.
+
+**What exists.**
+
+- **A place of any size, in the tool.** `join_maps.py` lays the maps out on a ground as large as
+  they make it, in whole chunks of 32 by 32 cells. The trial is all of Vale (94 rows) with
+  Kraden's cottage's ground: 60 by 94 cells, kept as 2 by 3 chunks. Its cells are five plain
+  tables in `games/book1/src/map/b1_vale_west/` (`place_picture`, `place_behavior`,
+  `place_attribute`, `place_actor`, `place_shape`: a number a cell, a row a row of the place, the
+  three layers one under another), with nothing of the GBA in them. One tileset, palette,
+  picture table and shape table for the whole place, as before.
+- **The cells in ROM.** The build packs the first four tables into a word a cell, as the engine's
+  grid holds one, and the shapes into a byte a cell, neither compressed (ags-graphics' new form
+  `cells`; 15,360 bytes a chunk, 92,160 for this place). Not compressed on purpose: a chunk is
+  copied straight in, and the ROM has the room.
+- **A table of chunks**, `tools/gs-maps/joined/b1_vale_west/chunks.tsv`: for each chunk the scene
+  in charge of it whole (empty: by `charge.tsv`'s rectangles, which work as before), and columns
+  for the area's name, the music and the encounter table. The scene's column is read by the
+  engine; the other three are carried into the engine's table and not read yet.
+- **The window** (`field_seam.c`). The grid's three layer quarters hold two by two chunks of the
+  place. Each tick, before the layers scroll, the engine looks at what must be in memory: the
+  view with a cell round it, and the ground under the point the view follows (which is south of
+  where it is drawn by half its height). When that comes within two cells of the window's far
+  edge, or reaches its near edge, the window moves one chunk: the two chunks kept are copied to
+  the window's other half, the two new ones copied in from ROM, and the three layers' starts
+  moved 32 cells the other way. Nothing else is shifted: a scene's pixels, the party, the
+  people, the camera and its bounds all stay what they were, because the layers' starts are
+  what tie a scene's pixels to the grid (the idea of the hand-over, used again). A chunk is 512
+  pixels, twice the screen map's 256, so the picture on the screen is already right and nothing
+  is drawn again. If the view jumps out of the window (a script's camera), the window that
+  holds it is loaded whole and the screen drawn again.
+- **The stashes** (door pictures a scene copies from) stay in the grid's fourth quarter and are
+  the map resource's own grid now; the three quarters of the resource are blank and the engine
+  fills them.
+- **A scene's map copies** go through the `scSeam…` routines as before; they now find the cells
+  in the window and cut a rectangle down to what the window holds. Five more of the engine's
+  reads of "the whole grid" go through the offset.
+- **The cartridge's edits** of the place are played on the chunks just copied in, and
+  `edits.tsv` is in the place's tables as before. The editor is a place of the joined map, so it
+  goes over the whole place.
+- **Saving and Continue** needed nothing new: the saved position is the scene's own pixels, and
+  the window is chosen from where the party arrives.
+
+**Seen in the emulator** (by the agent that built it):
+
+- From Kraden's cottage's ground east into Vale, south to the bottom of Vale and back north: no
+  fade, pictures right throughout. After a move north and back south the whole grid (cells and
+  shapes) is word for word what a fresh load at the same spot gives.
+- Two spots walked the same way in an ordinary file's Vale and in Free Roam end at the same
+  place with the same picture (the river's motion and a person's step apart).
+- People present after moves, one spoken to. The house in the south (rows 76 to 78) entered and
+  left after the window had moved north and back: the door's pictures land right. Kraden's
+  cottage entered and left after two hand-overs and a window move south and back. Garet's house
+  and the Sanctum do not open in the test file, in an ordinary file either.
+- The river still moves after moves. A save in the south part and Continue: same spot, right
+  surroundings. Arriving from the plaza at the east gate, out to the plaza and back.
+- The editor on the place: a paste at row 81 and one at row 30, both on the cartridge, both in
+  memory again after the window had left them and come back; `save_edits.py` bakes both.
+- A window move takes about 202,000 cycles of the 280,896 in a frame. The scroll went on a
+  pixel a frame through the move sampled: no frame lost there.
+- East and west moves were run on a test layout (the place pushed ten columns east to make it
+  three chunks wide) and then taken out again: the place itself only moves north and south.
+
+**Not seen:** arriving from the World Map (it opens onto the plaza, which is not in the place);
+a script's camera jumping out of the window; Psynergy near a chunk's edge; any sound; real
+hardware.
+
+**Limits and known wrongs.**
+
+- **The plaza is not in.** The tool stops at the palette: the plaza's row 11 finds no row of
+  Vale's with room for its colours. It needs a better fitting of colours (or a row redrawn)
+  before the counts of tiles and pictures can even be taken. Vale to the plaza keeps its fade,
+  and so the World Map still arrives through the plaza's own map.
+- **A move is most of a frame.** With more people on screen than in the tests it may cost a
+  frame. The kept half could be left where it is if the grid were read through a wrap, which is
+  what replacing the display code would bring.
+- **Outside the window there is no ground.** A person standing or walking where the window is
+  not reads whatever memory is there (north of the window in Vale that is the scene's own
+  code, read only). Nobody was seen misplaced, but a person who wanders by the ground could
+  stray. Anything that writes a cell by a scene's own pixels outside the window, other than
+  through the `scSeam…` routines, would write outside the grid: nothing in the two scenes
+  does.
+- **A scene's changes to its map are not kept past a chunk's leaving.** A chunk that comes
+  back is as the ROM has it, plus the cartridge's edits. Vale and Kraden's cottage change
+  nothing at their start, so nothing shows; a scene that opens a way by a flag will have to
+  run that again as chunks come in.
+- **The cartridge's edits across chunks** come out differently in three cases (docs/packs.md,
+  "On a joined place"). Within about 30 cells they are right.
+- **Pictures Psynergy changed** are forgotten when the window moves (the kept chunks still
+  show them until they leave).
+- **Heights.** The window holds the view and the leader's ground together for ground up to 40
+  steps high, which is Vale's highest. Higher ground needs a taller window or shorter chunks.
+- **A chunk's name, music and encounters** are columns only.
+- The window is checked every tick, but the scene's hand-over only while the player walks, as
+  before.
