@@ -6,6 +6,12 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 153 (2026-12-06)
+
+- Lunpa's fortress gate guards greet a Free Roam party with a bandit's gruff welcome.
+- The Quality of Life pack's notes say that a lost battle in Book 1 wakes the party in the last
+  Sanctum's town; the Free Roam pack's notes describe it as it is now.
+
 ## Playtest 152 (2026-12-06)
 
 - **Free Roam: every summons, and no tablets or Psynergy Stones.** A Free Roam file knows the

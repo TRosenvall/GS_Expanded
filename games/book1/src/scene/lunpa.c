@@ -632,6 +632,9 @@ static void scLunpaAskAboutFortressCommotion(void)
     fdScriptEnd();
 }
 
+extern Uint8 MsgGsFreeRoamLunpaLeftGuard[];
+extern Uint8 MsgGsFreeRoamLunpaRightGuard[];
+
 // Talking to the left guard at the Lunpa Fortress Gates under Cloak, he could swear he just heard
 // someone. Uncloaked, he grumbles that Dodonpa is devious; after Donpa's judgment, until the
 // meeting with Bunza, he thinks he has seen the man with the party before, then decides it is
@@ -640,6 +643,14 @@ static void scLunpaTalkToLeftGuard(void)
 {
     Sint32 recognitionMsgBase;
 
+    // A Free Roam file: a bandit's gruff welcome (the user, 6 December 2026).
+    if (GS_FREE_ROAM && MainRoutineStateWork.cloaked == 0)
+    {
+        // "Hmph. Visitors. Go on in, then. Just keep your hands to yourselves."
+        fdScriptSetMessageId((Sint32)MsgGsFreeRoamLunpaLeftGuard);
+        fdScriptShowMessage(ACTOR_LEFT_GUARD, 0);
+        return;
+    }
     if (MainRoutineStateWork.cloaked != 0)
     {
         // "Huh? I could swear I just heard someone!"
@@ -670,6 +681,13 @@ static void scLunpaTalkToLeftGuard(void)
 // after Donpa's judgment he wonders how the warriors from Kalay got in.
 static void scLunpaTalkToRightGuard(void)
 {
+    if (GS_FREE_ROAM && MainRoutineStateWork.cloaked == 0)
+    {
+        // "Welcome to Lunpa Fortress. Watch your purse in there... Heh. Only joking. Mostly."
+        fdScriptSetMessageId((Sint32)MsgGsFreeRoamLunpaRightGuard);
+        fdScriptShowMessage(ACTOR_RIGHT_GUARD, 0);
+        return;
+    }
     if (MainRoutineStateWork.cloaked != 0)
     {
         // "You're crazy! Still, this place is kind of creepy. I never did like it here!"

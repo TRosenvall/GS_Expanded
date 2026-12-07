@@ -955,3 +955,11 @@ to put a map and its tiles out as a Tiled file and one to read the saved file ba
 project's own lists; the tile pictures stay on the user's machine, out of the repo. Or an editor
 page of our own, which takes longer. Asked of the user: whether Tiled may be installed, and which
 maps first (the World Map round Vale, or Vale itself).
+
+The user, 6 December, as written: "We can keep the are around prox as it is. we can update the
+QoL description, and the fortress guards lines can be generically updated to a kind of gruff
+bandit sort of welcome. Hm… How big is tiled?"
+
+Done in playtest 153. The guards' lines are Claude's wording, for the user to change: "Hmph.
+Visitors. Go on in, then. Just keep your hands to yourselves." and "Welcome to Lunpa Fortress.
+Watch your purse in there... Heh. Only joking. Mostly." Tiled is a download of about 37 MB.
