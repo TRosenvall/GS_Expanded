@@ -972,3 +972,19 @@ Built, 7 December: `tools/gs-maps/world_tiled.py` (export to Tiled, import back)
 Map in a Free Roam file; Tiled installed on the user's Mac (99 MB). The saved file is the thing
 passed back: it lies in the project's out/tiled folder, and the import reads it. Not built: the
 same for the places' own maps (Vale and the rest), and anything for editing on the phone.
+
+### A map editor inside the game (7 December, not started)
+
+The user, as written: "And what I mean is, can we make a way for me to edit maps, then save the
+game. And then I send you the save and you read it and use the save to build the map into the
+game?"
+
+Claude's answer (not decided): yes. An editing screen in the game (under Debug or as a pack):
+the map seen from straight above, a cursor, the layer's tiles to pick from, A to place, and the
+edits kept in the save; a tool on the Mac reads them out of the save file the user sends and
+writes them into the project's lists, as the Tiled import does. Room for the edits: a save has
+an unused part of 12 KB (the fourth of its five places, read by nothing) and an unused sector of
+4 KB, enough for well over a thousand changed cells, to be proven before it is relied on. The
+edits could also be shown at once in the game, so a change is seen where it will be. Slower to
+paint large areas with than Tiled, since it is worked with the buttons; good for touching up
+what is seen while playing. The World Map first; a place's own map (bigger sets of tiles) after.
