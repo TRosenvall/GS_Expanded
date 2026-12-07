@@ -544,4 +544,7 @@
 	stub scMapEditsSave, syMapEditsSave
 	stub scMapEditsInstall, fdMapEditsInstall
 	stub scMapEditsFirstMetatile, fdMapEditsFirstMetatile
+	stub scMapEditsRead, syMapEditsRead
+	stub scMapEditsWrite, syMapEditsWrite
+	stub scLocalEditPaste, fdLocalEditPaste
 .endif

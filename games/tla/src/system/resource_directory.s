@@ -2094,6 +2094,7 @@ ResourceDirectoryTable:
 	.include "games/book1/src/sprite_resources.inc"
 @ The map editor's overlay (book1/map_edits.h).
 	overlay MapEditor
+	overlay LocalMapEditor
 	.endif
 
 @ When the edition was built: year, month, day, hour, minute and second, two

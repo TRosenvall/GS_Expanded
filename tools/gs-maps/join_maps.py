@@ -20,6 +20,11 @@ What it reads, all plain tables (tools/gs-maps/joined/NAME/):
   seam.tsv     the cells redrawn where the maps meet, by hand: the joined column and row, the
                layer, what to do (copy, picture, ground, behavior, attribute) and its source (a
                map's own column, row and layer; or a number).
+  edits.tsv    (may be absent) rectangles of the joined ground copied to another place of it,
+               made in the game's own editor and added here by save_edits.py: the source's
+               column and row, the destination's, the width and height, all in joined cells, and
+               the mode (all, pictures, ground, layer0, layer1, layer2). They are played in
+               order after the seam's cells, each layer's cells counted from its quarter.
 
 and the maps' own sources (games/book1/src/map/<map>/, games/book1/src/graphics/tileset/<map>/).
 
@@ -73,6 +78,7 @@ LAYER_AT = ((0, 0), (0, QUARTER), (QUARTER, 0))  # each layer's quarter, column 
 STASH_AT = (QUARTER, QUARTER)
 ZONE = 512  # tiles in a char block
 WALL = 255
+EDIT_MODES = ("all", "pictures", "ground", "layer0", "layer1", "layer2")  # as the game numbers them
 
 
 def table(path):
@@ -246,6 +252,7 @@ class Joiner:
         self.grid = [[Cell() for _ in range(SIZE)] for _ in range(SIZE)]
         self.rects = {m.name: [] for m in self.maps.values()}  # own x, y, w, h -> joined x, y
         self.covered = [[False] * QUARTER for _ in range(QUARTER)]
+        self.edited = set()  # the joined cells whose pictures edits.tsv changed
 
     def say(self, text=""):
         print(text)
@@ -323,6 +330,38 @@ class Joiner:
             if what not in ("copy", "picture", "ground"):
                 sys.exit(f"seam.tsv: unknown change {what}")
             self.say(f"  ({column}, {row}) layer {layer}: {what} of {source[0]} ({sx}, {sy}) layer {sl}")
+
+    def replay_edits(self):
+        """The copies made in the game (edits.tsv), as the engine makes them (fdLocalEditCopy)."""
+        path = self.inputs / "edits.tsv"
+        rows = table(path) if path.exists() else []
+        if not rows:
+            return
+        self.say()
+        self.say("The edits made in the game (edits.tsv):")
+        for row in rows:
+            sx, sy, dx, dy, w, h = [int(v) for v in row[:6]]
+            mode = row[6]
+            if mode not in EDIT_MODES:
+                sys.exit(f"edits.tsv: unknown mode {mode}")
+            for layer, (jx, jy) in enumerate(LAYER_AT):
+                pictures = mode in ("all", "pictures", f"layer{layer}")
+                ground = mode in ("all", "ground")
+                if not (pictures or ground) or jx + max(sx, dx) + w > SIZE or jy + max(sy, dy) + h > SIZE:
+                    continue
+                taken = [
+                    [(c.picture, c.behavior, c.attribute, c.shape, c.actor) for c in line[jx + sx:jx + sx + w]]
+                    for line in self.grid[jy + sy:jy + sy + h]
+                ]
+                for y in range(h):
+                    for x in range(w):
+                        cell = self.grid[jy + dy + y][jx + dx + x]
+                        if pictures:
+                            cell.picture = taken[y][x][0]
+                            self.edited.add((dx + x, dy + y))
+                        if ground:
+                            cell.behavior, cell.attribute, cell.shape, cell.actor = taken[y][x][1:]
+            self.say(f"  {w} by {h} from ({sx}, {sy}) to ({dx}, {dy}): {mode}")
 
     # The palette.
 
@@ -804,6 +843,7 @@ class Joiner:
     def check(self, before, after):
         """Every cell the seam list did not touch is drawn as its own map draws it."""
         touched = {(int(r[0]), int(r[1])) for r in table(self.inputs / "seam.tsv") if r[3] in ("copy", "picture")}
+        touched |= self.edited
         wrong = 0
         a, b = before.load(), after.load()
         for y in range(self.height):
@@ -814,7 +854,11 @@ class Joiner:
                     wrong += 1
         if wrong:
             sys.exit(f"{wrong} cells are not drawn as their own maps draw them")
-        self.say(f"Checked: every cell outside seam.tsv is drawn exactly as its own map draws it.")
+        self.say(
+            "Checked: every cell outside seam.tsv"
+            + (" and edits.tsv" if self.edited else "")
+            + " is drawn exactly as its own map draws it."
+        )
 
     def pictures(self):
         before = self.draw_sources()
@@ -881,6 +925,7 @@ class Joiner:
     def run(self):
         self.lay_out()
         self.redraw_seam()
+        self.replay_edits()
         self.fit_palette()
         self.number_tiles()
         self.number_cells()

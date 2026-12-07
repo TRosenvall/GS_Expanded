@@ -195,4 +195,6 @@ BOOK1_OVERLAY(games/book1/src/scene/debug_level)
 BOOK1_OVERLAY(games/book1/src/scene/debug_test)
 #elif defined(OVERLAY_MapEditor)
 BOOK1_OVERLAY(games/tla/src/book1/scene/map_editor)
+#elif defined(OVERLAY_LocalMapEditor)
+BOOK1_OVERLAY(games/tla/src/book1/scene/local_map_editor)
 #endif

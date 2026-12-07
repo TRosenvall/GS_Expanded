@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BOOK1_MAP_EDITS_H
 #define ALCHEMY_BOOK1_MAP_EDITS_H
 
-// The World Map's edits made in the game (docs/packs.md, "The map editor"). In a Free Roam file
+// The maps' edits made in the game (docs/packs.md, "The map editor"): the World Map's, and Book
+// 1's local maps' (below, "The local maps"). In a Free Roam file
 // the World Map's scene opens an editor (hold L, press SELECT; games/tla/src/book1/scene/
 // map_editor.c) in which patches of the map are copied and pasted. What it changes is kept on the
 // cartridge, in the one flash sector the saves never use, and laid over the map as its tiles are
@@ -11,14 +12,15 @@
 // The sector, 4,096 bytes at offset 0xF000 of a save file, all little-endian:
 //
 //   0x00  4  the magic, "GSME"
-//   0x04  2  the version, 2 (1 is read too: the same without checkpoints)
+//   0x04  2  the version, 3 (1 and 2 are read too: 2 is the same without the local maps' copies,
+//            1 also without checkpoints)
 //   0x06  2  the count of entries, 0 to 510
 //   0x08  4  the checksum: the sum of the bytes of the count's edits (8 bytes each), plus the
 //            count
 //   0x0C  4  zero
 //   0x10  8 each: the edits, 510 at most
 //
-// An edit is one cell of one layer as it should be: a cell is 32 pixels of the world, two by two
+// A World Map edit is one cell of one layer as it should be: a cell is 32 pixels of the world, two by two
 // small tiles (the editor works by the small tile and writes the whole cell it changes).
 //
 //   0  2  the cell's column, 0 to 511, on The Lost Age's map (The Broken Seal's column + 128)
@@ -35,13 +37,35 @@
 // the checkpoint brings the older one back. A checkpoint takes one of the 510 entries.
 //
 // A sector that is erased (all 0xFF) or fails any of the checks holds no edits.
+//
+// The local maps. In a Free Roam file any of Book 1's local maps opens an editor of its own (hold
+// L, press SELECT; games/tla/src/book1/scene/local_map_editor.c) in which a rectangle of the
+// map's cells is copied to another place of the same map. Its edits share the list, each one
+// entry that says what was copied where, not what the cells hold:
+//
+//   0  2  bit 15 set, which no World Map edit's column has (and the whole never 0xFFFF, a
+//         checkpoint); bits 12 to 14 the layer mode, 0 to 5 (LOCAL_EDIT_ALL and on); bits 0 to 11
+//         the map, its row of MapsWork (map/resources.s; Book 1's follow The Lost Age's, in the
+//         order of games/book1/src/map_rows.inc)
+//   2  1  the source's column, in cells of 16 pixels   3  1  the source's row
+//   4  1  the destination's column                     5  1  the destination's row
+//   6  1  the width in cells                           7  1  the height
+//
+// A column and a row are counted in each layer from that layer's own start in the map's grid of
+// 128 by 128 cells (the map's header; a joined map's are its own, not those of the scenes that
+// share it). The modes: all (every layer's picture, and the ground: a cell's behavior, its
+// attribute, the layer and priority it gives an actor, and its shape), the pictures of the three
+// layers, the ground alone, and the picture of one layer (0 the ground's, 1, 2). The entries are
+// played in order on the map as it is loaded (fdLocalEditsApply), before the scene's own code
+// runs, so a copy may take cells an earlier one changed. tools/gs-maps/save_edits.py plays them
+// on the map's tables.
 
 #include "types.h"
 
 #define MAP_EDITS_SECTOR    15
 #define MAP_EDITS_MAGIC     0x454d5347 // "GSME"
-#define MAP_EDITS_VERSION   2
-#define MAP_EDITS_VERSION_1 1 // no checkpoints; read, and written back as version 2
+#define MAP_EDITS_VERSION   3
+#define MAP_EDITS_VERSION_1 1 // 1 (no checkpoints) and 2 (no local maps) are read, and written back as 3
 #define MAP_EDITS_CHECKPOINT 0xffff // an entry's column
 #define MAP_EDITS_MAX       510
 #define MAP_EDITS_LAYER_BIT 0x8000
@@ -52,6 +76,35 @@ typedef struct WORLD_EDIT
     Uint16 row; // and MAP_EDITS_LAYER_BIT
     Uint8  tiles[4];
 } WORLD_EDIT;
+
+// A local map's edit, in a WORLD_EDIT's place.
+typedef struct LOCAL_EDIT
+{
+    Uint16 map; // MAP_EDITS_LOCAL, the mode and the map
+    Uint8  srcColumn;
+    Uint8  srcRow;
+    Uint8  destColumn;
+    Uint8  destRow;
+    Uint8  width;
+    Uint8  height;
+} LOCAL_EDIT;
+
+#define MAP_EDITS_LOCAL            0x8000
+#define MAP_EDITS_LOCAL_MAP_MASK   0x0fff
+#define MAP_EDITS_LOCAL_MODE(map)  (((map) >> 12) & 7)
+#define MAP_EDITS_IS_LOCAL(map)    (((map) & MAP_EDITS_LOCAL) && (map) != MAP_EDITS_CHECKPOINT)
+#define MAP_EDITS_LOCAL_ENTRY(mode, map) (MAP_EDITS_LOCAL | (mode) << 12 | (map))
+
+enum
+{
+    LOCAL_EDIT_ALL,
+    LOCAL_EDIT_PICTURES,
+    LOCAL_EDIT_GROUND,
+    LOCAL_EDIT_LAYER_0,
+    LOCAL_EDIT_LAYER_1,
+    LOCAL_EDIT_LAYER_2,
+    LOCAL_EDIT_MODES
+};
 
 typedef struct WORLD_EDITS
 {
@@ -79,6 +132,23 @@ void   syMapEditsLoad(void);
 // Sets the checksum and writes FreeRoamMapEdits to the sector. Returns 0 when it is written and
 // reads back the same.
 Sint32 syMapEditsSave(void);
+
+// The same for a list of the caller's: the local maps' editor and their loader keep their own,
+// the World Map's being under a local map's cell pictures.
+void   syMapEditsRead(WORLD_EDITS *edits);
+Sint32 syMapEditsWrite(WORLD_EDITS *edits);
+
+// One local edit made on the loaded map's grid; the same with the view drawn again; and the
+// cartridge's edits of the loaded map, all made in order (field_map_grid.c).
+void fdLocalEditCopy(const LOCAL_EDIT *edit);
+void fdLocalEditPaste(const LOCAL_EDIT *edit);
+void fdLocalEditsApply(void);
+// The local maps' editor's scene, after the World Map's editor's; it has no map of its own.
+extern char SceneIdLocalMapEditor;
+#define SCENE_LOCAL_MAP_EDITOR ((Sint32)&SceneIdLocalMapEditor)
+// Asked by the field engine when SELECT is pressed with L held: in a Free Roam file on one of
+// Book 1's local maps, leaves for that editor and returns 1.
+Sint32 fdLocalMapEditorOpen(void);
 
 // The editor's scene, after Book 1's in the scene table.
 extern char SceneIdMapEditor;

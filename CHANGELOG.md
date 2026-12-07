@@ -6,6 +6,20 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 158 (2026-12-07)
+
+- **The map editor now works in Book 1's towns, caves and rooms.** In a Free Roam file, on foot,
+  hold L and press SELECT. A rectangle of the map's cells is copied to another place of the same
+  map (B, B then A); SELECT chooses all, pictures, ground, or one picture layer; L+B takes pastes
+  back, L+A sets a checkpoint, L+R+START goes back to it, START leaves. The edits show at once,
+  with their walls and heights, and stay on the cartridge.
+- Local map edits share the World Map editor's list of 510 on the cartridge (flash sector 15,
+  now version 3; versions 1 and 2 still read). Each is one entry saying what was copied where.
+- `tools/gs-maps/save_edits.py` lists the local maps' edits and writes them into the maps'
+  tables, or into a joined place's new `edits.tsv`, which `join_maps.py` plays after the seam.
+- Docs: `docs/packs.md` ("The map editor on a local map") and
+  [docs/editing-maps-by-hand.md](docs/editing-maps-by-hand.md).
+
 ## Playtest 157 (2026-12-07)
 
 - The seamless trial: Kraden's cottage's ground sits one row higher against Vale, where the

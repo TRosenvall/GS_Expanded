@@ -471,46 +471,43 @@ void syBupSetProgressCallback(void (*progress)(Sint32 step))
 #include "book1/map_edits.h"
 
 // The sum the sector's header keeps: the bytes of its edits, plus their count.
-static Uint32 syMapEditsChecksum(void)
+static Uint32 syMapEditsChecksum(const WORLD_EDITS *edits)
 {
-    const Uint8 *bytes = (const Uint8 *)FreeRoamMapEdits.edits;
-    Uint32       sum   = FreeRoamMapEdits.count;
+    const Uint8 *bytes = (const Uint8 *)edits->edits;
+    Uint32       sum   = edits->count;
     Uint32       i;
 
-    for (i = 0; i < FreeRoamMapEdits.count * sizeof(WORLD_EDIT); i++)
+    for (i = 0; i < edits->count * sizeof(WORLD_EDIT); i++)
         sum += bytes[i];
     return sum;
 }
 
-// Reads the World Map's edits from the cartridge (flash sector MAP_EDITS_SECTOR, which the saves
-// never use) into FreeRoamMapEdits. A sector that is erased or fails its checks leaves an empty
+// Reads the maps' edits from the cartridge (flash sector MAP_EDITS_SECTOR, which the saves never
+// use) into a list of the caller's. A sector that is erased or fails its checks leaves an empty
 // list. Reading needs no command to the chip, so neither the chip's kind nor the timer is asked.
-void syMapEditsLoad(void)
+void syMapEditsRead(WORLD_EDITS *edits)
 {
-    WORLD_EDITS *edits = &FreeRoamMapEdits;
-
     ReadFlash(MAP_EDITS_SECTOR, 0, (Uint8 *)edits, sizeof(*edits));
-    if (edits->magic != MAP_EDITS_MAGIC
-        || (edits->version != MAP_EDITS_VERSION && edits->version != MAP_EDITS_VERSION_1)
-        || edits->count > MAP_EDITS_MAX || edits->checksum != syMapEditsChecksum())
+    if (edits->magic != MAP_EDITS_MAGIC || (Uint32)(edits->version - MAP_EDITS_VERSION_1) > 2
+        || edits->count > MAP_EDITS_MAX || edits->checksum != syMapEditsChecksum(edits))
     {
         DMA_FILL32(0, edits, sizeof(*edits));
         edits->magic = MAP_EDITS_MAGIC;
     }
-    // A version 1 list is a version 2 list without checkpoints: it is written back as version 2.
+    // An older list is a version 3 list without what came later (checkpoints, the local maps'
+    // copies): it is written back as version 3.
     edits->version = MAP_EDITS_VERSION;
 }
 
-// Writes FreeRoamMapEdits to that sector and reads it back, as syBupWriteSector does a save's: the
-// SDK's flash library is given the save's timer for the write and the chip is identified first.
+// Writes a list to that sector and reads it back, as syBupWriteSector does a save's: the SDK's
+// flash library is given the save's timer for the write and the chip is identified first.
 // Returns 0 when the sector holds the edits.
-Sint32 syMapEditsSave(void)
+Sint32 syMapEditsWrite(WORLD_EDITS *edits)
 {
-    WORLD_EDITS *edits = &FreeRoamMapEdits;
-    Uint32     index;
-    Sint32     failed;
+    Uint32 index;
+    Sint32 failed;
 
-    edits->checksum = syMapEditsChecksum();
+    edits->checksum = syMapEditsChecksum(edits);
     SetFlashTimerIntr(BUP_FLASH_TIMER, &IrqHandlers[IRQ_TIMER0 + BUP_FLASH_TIMER]);
     for (index = 0; index < BUP_FLASH_IDENTIFY_ATTEMPTS; index++)
     {
@@ -524,6 +521,17 @@ Sint32 syMapEditsSave(void)
               || VerifyFlashSector(MAP_EDITS_SECTOR, (Uint8 *)edits) != 0;
     syIntFunction(IRQ_TIMER0 + BUP_FLASH_TIMER, 0, NULL);
     return failed;
+}
+
+// The World Map's own list (FreeRoamMapEdits).
+void syMapEditsLoad(void)
+{
+    syMapEditsRead(&FreeRoamMapEdits);
+}
+
+Sint32 syMapEditsSave(void)
+{
+    return syMapEditsWrite(&FreeRoamMapEdits);
 }
 #endif
 

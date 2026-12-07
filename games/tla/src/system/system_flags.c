@@ -237,6 +237,7 @@ void syGameFlagSetNibble(Sint32 flag, Sint32 value)
 #include "scene_ids.h"
 #include "book1/scene_ids.h"
 #include "book1/free_roam.h"
+#include "book1/map_edits.h"
 
 // Book 1's rows of the scene table (field/scenes.s); the engines' and filler rows among them, 507
 // to 511, are no scenes.
@@ -272,7 +273,7 @@ void syFreeRoamFollowScene(void)
         state->book      = BOOK_1;
     }
     if ((next >= ENGINE_SUPER_LUCKY_DICE && next <= ENGINE_BATTLE) || next == SCENE_TITLE
-        || next == SCENE_CLEAR)
+        || next == SCENE_CLEAR || next == SCENE_LOCAL_MAP_EDITOR)
         return;
     if (next == SCENE_B1_WORLD_MAP
         && (Uint32)(state->entrance - BOOK1_CROSSBONE_ENTRANCE_FIRST)

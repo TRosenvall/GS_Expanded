@@ -1416,7 +1416,14 @@ typedef struct MAIN_ROUTINE_STATE
     // The ship's facing on the world map.
     Sint32 shipFacing;
     // No code names it.
+#if GS_EXPANDED
+    // The local maps' editor (book1/map_edits.h): the layer mode it was left in, and what to say
+    // as it opens again after taking an edit back.
+    Uint8  editorMode;
+    Uint8  editorNote;
+#else
     Uint8  unusedAfterShipFacing[2];
+#endif
     // AnyFileCleared as the new game began (gmMainRoutineStateInitDefaults): 1 when a file on the
     // cartridge had been cleared. Nothing reads it back.
     Uint8  clearedFileAtStart;
@@ -1492,10 +1499,23 @@ typedef struct MAIN_ROUTINE_STATE
     // The Link Lobby's records (LINK_TALLY): the wins, losses, best streak and current streak of
     // its monster battles, then the same four of its battles against another player.
     Uint16 linkTallies[8];
+#if GS_EXPANDED
+    // The local maps' editor: the scene it goes back to, and its cursor's cell of the map.
+    Sint16 editorScene;
+    Uint8  editorColumn;
+    Uint8  editorRow;
+#else
     Uint8  unusedAfterTallies[4];
+#endif
     // gmBuildStampGetTime's value at a new game.
     Uint32 startStamp;
+#if GS_EXPANDED
+    // The local maps' editor: the rectangle copied, its column, row, width and height (width 0
+    // with none).
+    Uint8  editorClip[4];
+#else
     Uint8  unusedAfterStartStamp[4];
+#endif
 } MAIN_ROUTINE_STATE;
 
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, coins) == 16);

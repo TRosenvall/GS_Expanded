@@ -1281,6 +1281,100 @@ static void fdMapEditsApply(Uint16 *cells, Uint32 layer, Uint32 column, Uint32 r
     }
 }
 
+// The local maps' edits (book1/map_edits.h). One is a rectangle of the map's cells copied to
+// another place of the same map, in every layer its mode names: a cell's column and row are
+// counted from each layer's own start in the grid, as the map's header gives it. A rectangle may
+// lie over its own copy; the copy is then made as if from a spare one. A layer that starts where
+// an earlier one does is the same cells, and is copied once. tools/gs-maps/save_edits.py copies
+// the same way.
+void fdLocalEditCopy(const LOCAL_EDIT *edit)
+{
+    MAP_STATE *map    = RamHeapSlots->mapGrid;
+    Uint32     mode   = MAP_EDITS_LOCAL_MODE(edit->map);
+    Sint32     from   = edit->srcRow * MAPGRID_SIZE + edit->srcColumn;
+    Sint32     to     = edit->destRow * MAPGRID_SIZE + edit->destColumn;
+    Sint32     width  = edit->width;
+    Sint32     height = edit->height;
+    Sint32     right  = (edit->srcColumn > edit->destColumn ? edit->srcColumn : edit->destColumn) + width;
+    Sint32     bottom = (edit->srcRow > edit->destRow ? edit->srcRow : edit->destRow) + height;
+    Sint32     layer, i, j;
+
+    for (layer = 0; layer < 3; layer++)
+    {
+        MAP_LAYER *own    = &map->layers[layer];
+        Uint32    *cells  = (Uint32 *)own->metatiles;
+        Uint8     *shapes = own->terrainIds;
+        Uint32     mask   = MAPGRID_METATILE_TILES_ID_MASK;
+
+        if (mode >= LOCAL_EDIT_LAYER_0)
+        {
+            if (layer != (Sint32)(mode - LOCAL_EDIT_LAYER_0))
+                continue;
+        }
+        else
+        {
+            if ((layer > 0 && own->metatiles == map->layers[0].metatiles)
+                || (layer > 1 && own->metatiles == map->layers[1].metatiles))
+                continue;
+            if (mode == LOCAL_EDIT_ALL)
+                mask = 0xffffffff;
+            else if (mode == LOCAL_EDIT_GROUND)
+                mask = MAPGRID_ATTRIBUTE_MASK;
+        }
+        // Both rectangles lie inside the grid, or the layer is left as it is.
+        if (own->originX + right > MAPGRID_SIZE || own->originY / MAPGRID_SIZE + bottom > MAPGRID_SIZE)
+            continue;
+        for (i = 0; i < height; i++)
+        {
+            for (j = 0; j < width; j++)
+            {
+                // From the far corner when the copy lies after its source, which may be under it.
+                Sint32 cell = to > from ? (height - 1 - i) * MAPGRID_SIZE + (width - 1 - j)
+                                        : i * MAPGRID_SIZE + j;
+
+                cells[to + cell] = (cells[to + cell] & ~mask) | (cells[from + cell] & mask);
+                if (mask & MAPGRID_ATTRIBUTE_MASK)
+                    shapes[to + cell] = shapes[from + cell];
+            }
+        }
+    }
+}
+
+// The editor's paste: the copy, and the view drawn again where it is.
+void fdLocalEditPaste(const LOCAL_EDIT *edit)
+{
+    MAP_STATE *map = RamHeapSlots->mapGrid;
+
+    fdLocalEditCopy(edit);
+    fdMapGridSetCameraCenter(map->view[0] + FIELD_VIEW_FOCUS_X, map->view[1] + FIELD_VIEW_FOCUS_Y);
+}
+
+// Lays the cartridge's edits of the map just loaded over its grid, in the order they were made:
+// in a Free Roam file on one of Book 1's maps, before the scene has its own view of a joined map
+// (fdSeamMapLoaded) and before anything of the scene's runs, so that what a scene copies into its
+// map as it starts (a door, a bridge) lands on top.
+void fdLocalEditsApply(void)
+{
+    WORLD_EDITS *edits;
+    Uint32       i;
+
+    if (MainRoutineStateWork.book != BOOK_1 || !GS_FREE_ROAM)
+        return;
+    edits = syHeapAllocate(sizeof(WORLD_EDITS));
+    if (edits == NULL)
+        return;
+    syMapEditsRead(edits);
+    for (i = 0; i < edits->count; i++)
+    {
+        const LOCAL_EDIT *edit = (const LOCAL_EDIT *)&edits->edits[i];
+
+        if (MAP_EDITS_IS_LOCAL(edit->map)
+            && (edit->map & MAP_EDITS_LOCAL_MAP_MASK) == (Uint32)MainRoutineStateWork.mapId)
+            fdLocalEditCopy(edit);
+    }
+    syHeapRelease(edits);
+}
+
 static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
 #include "../book1/world_places.inc"
     { 0, 0, 0 } // the end

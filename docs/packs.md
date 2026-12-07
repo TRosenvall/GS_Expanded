@@ -593,8 +593,9 @@ reset; going back to one cuts the list there. Since the last checkpoint a cell o
 one edit, which pasting over it rewrites at no cost; an edit from before the last checkpoint is
 left alone and the paste adds another after it, which is what lets the checkpoint bring the
 older one back. So a checkpoint costs one entry, and one more for each older cell pasted over
-after it. The sector is version 2; a version 1 sector (playtest 154's, no checkpoints) is read
-as it is and written back as version 2. At 510 the list is full: a paste stops where it is,
+after it. The sector is version 3; a version 1 sector (playtest 154's, no checkpoints) or a
+version 2 one (no local maps, below) is read as it is and written back as version 3. At 510 the
+list is full: a paste stops where it is,
 says so, and can be taken back; a checkpoint is refused.
 
 While such a file is on the map the list is in memory (`FreeRoamMapEdits`, 4 KB the World Map
@@ -612,6 +613,78 @@ the save holds, the later of two for a cell, and says how many checkpoints lie a
 editor has the sector erased and holds none. Once the edits are built into the game the same
 edits still on the cartridge draw what the map now has, and do no harm; forget them in the
 editor to have the room back.
+
+**The map editor on a local map.** In a Free Roam file every one of Book 1's towns, caves and
+rooms has the editor too: on foot, with the leader in hand, holding L and pressing SELECT opens
+it on the map the party stands in, at the leader's cell; START leaves it, back to the same scene
+and place, the map loaded again with the edits. It is a second scene
+([local_map_editor.c](../games/tla/src/book1/scene/local_map_editor.c), the row `LocalMapEditor`
+after `MapEditor`), with no map of its own: it keeps the one the scene before it had loaded
+(`gmMainRoutineRun`) and the book that scene was of. The map is loaded afresh with its edits and
+without the scene's own changes (a door a scene copies in is shown shut), nobody is on it, and
+it is seen flat: the camera is kept at height 0, so every cell of the grid is drawn at its own
+place, where on raised ground the scene shows it some rows further north. Nothing here is
+copied to a clipboard and no new picture can be made: an edit is a rectangle of the map's own
+cells copied to another place of the same map.
+
+| Keys | |
+| --- | --- |
+| Pad | moves the cursor a cell (16 pixels); held, it repeats |
+| R + Pad | eight cells a step |
+| B, then B | marks one corner, then the other: that rectangle is the one copied (any size) |
+| A | copies the rectangle to the cursor, its top left there, cut at the map's edge |
+| SELECT | the layer mode, what a paste copies (below) |
+| L + B | takes back the last paste of this map, and the one before it, as long as the list ends with one |
+| L + A | sets a checkpoint, as on the World Map |
+| L + R + START | goes back to the last checkpoint, as on the World Map (the list is one, so the World Map's edits made since go too) |
+| START | writes the edits to the cartridge and leaves |
+
+| Mode | A paste copies |
+| --- | --- |
+| `All` | the pictures of the three layers and the ground |
+| `Pict` | the pictures of the three layers |
+| `Grnd` | the ground: the cell's behavior (255 is a wall), its attribute, its shape (height and slope), and the layer and priority it gives someone standing there |
+| `Lay0` `Lay1` `Lay2` | the picture of one layer: the ground layer, the middle, the overhead |
+
+The cells a paste would write are shown lighter and darker in turn, and so is the rectangle
+copied (the screen's two windows and the brightness effect; the map's own blending is off while
+the editor is open). The panel moves to the half of the screen the cursor is not in. Its first
+line: the mode, the entries used of 510, the copied rectangle's size, the cursor's cell (the
+map's own column and row; on a joined map the joined ground's). The second: the ground of that
+cell on the ground layer, its behavior (255 is marked `wall`), its attribute after `a` and its shape after `s`. The third:
+what was just done, or the keys in turn. A cell is counted in each layer from that
+layer's own start in the map's grid of 128 by 128, so one cursor names the same spot of all
+three layers.
+
+Such an edit is one entry of the same list of 510, 8 bytes: the first halfword has bit 15 set
+(no World Map edit's column has, and it is never 0xFFFF), the mode in bits 12 to 14 and the
+map's row of `MapsWork` in the low twelve; then the source's column and row, the destination's,
+the width and the height, a byte each. It says what was copied where, not what the cells hold,
+so a rectangle of any size costs one entry. `fdLocalEditsApply`
+([field_map_grid.c](../games/tla/src/field/field_map_grid.c)) plays the loaded map's entries in
+order as the field engine loads a map, in a Free Roam file on a Book 1 map only: after the grid
+is decoded, before a joined map's scene takes its own view of it and before any of the scene's
+own code, so what a scene copies into its map as it starts lands on top, and a copy may take
+cells an earlier one changed. A rectangle may lie over its own copy. The edits go by the map,
+not the scene: two scenes of one map both show them (and two rows of `MapsWork` that share a
+layout, such as Vale and Vale in the eruption, are two maps here). Taking a paste back, or going
+back to a checkpoint, drops entries, writes the cartridge and opens the editor again, which
+loads the map with what is left; the rectangle copied and the mode are kept over that (in
+`MainRoutineStateWork`, with the scene to go back to). The local maps' cell pictures take the
+memory the World Map's list has, so the editor and the loader read the sector into a list of
+their own (`syMapEditsRead`, `syMapEditsWrite`).
+
+`save_edits.py` lists these edits with the map's folder, and without `--list` plays them on the
+map's tables in `games/book1/src/map/<map>/`, every language's edition, exactly as the game does
+(the whole grid of a map edited both ways has been compared word for word). For a joined place
+(`b1_vale_west`) it adds the rectangles to `tools/gs-maps/joined/<name>/edits.tsv` instead, which
+`join_maps.py` plays on the joined ground after `seam.tsv`, and joins the place again. A copy
+played twice is not always the same as once: bring a save's local edits in once, build, and
+forget them on the cartridge.
+
+What it does not do: it cannot change what a scene's code copies in or the people and objects,
+it shows no walls at a glance (the panel's second line reads the cursor's cell), and with the Quality
+of Life pack on, L also turns the party's order before SELECT is pressed.
 
 **Quality of Life: a place to wake.** Book 1's eighteen restart rules (`Book1SceneRestartRules`)
 apply to an ordinary Book 1 file with the Quality of Life pack on, as they do to a Free Roam file

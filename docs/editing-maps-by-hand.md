@@ -83,6 +83,31 @@ To throw away edits you have imported but not kept (see "Keeping the work"):
 `git checkout games/book1/src/map` and, for Vale, run the import's join again with
 `python3 tools/gs-maps/join_maps.py b1_vale_west`.
 
+### In the game
+
+A town, cave or room can also be edited in the game, as the World Map can, by copying parts of
+the map onto other parts of it.
+
+1. In a Free Roam file, on foot in the place: hold L, press Select. The editor opens at the
+   leader's cell, with the map seen flat. Mark a rectangle with B at one corner and B at the
+   other, move, and paste it with A. Select changes what a paste copies: `All` (pictures and
+   how the ground is walked), `Pict` (pictures only), `Grnd` (how it is walked only), or one
+   picture layer (`Lay0` the ground, `Lay1`, `Lay2`). L+B takes the last paste back; L+A sets a
+   checkpoint; L+R+Start goes back to the last checkpoint; Start leaves. (The full table is in
+   docs/packs.md, "The map editor on a local map".)
+2. The edits are on the cartridge as soon as you leave the editor, and show in the place.
+3. Get the emulator's save file (.sav) onto the Mac, then:
+
+       python3 tools/gs-maps/save_edits.py --list path/to/file.sav    # only shows what it holds
+       python3 tools/gs-maps/save_edits.py path/to/file.sav           # writes them into the maps
+
+   Run the second one once only for a save: a copy written twice can come out differently.
+   For Vale's joined ground the edits go to `tools/gs-maps/joined/b1_vale_west/edits.tsv` and
+   the place is joined again by itself.
+4. Build a playtest (below). Then, in the game, forget the cartridge's edits (L+R+Start until
+   it asks "Forget ALL edits?"): the ROM has them now, and left on the cartridge they would be
+   copied a second time on top.
+
 ## Joined places (the seamless trial)
 
 Where two places are joined into one ground, `tools/gs-maps/joined/NAME/places.tsv` says which

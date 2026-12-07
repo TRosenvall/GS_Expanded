@@ -353,4 +353,7 @@ ScenesWork:
 @ The map editor of a Free Roam file (book1/map_edits.h): The Lost Age's World Map, with the
 @ editor's own code. A row after Book 1's is a Book 2 scene (syFreeRoamFollowScene).
 	scene MapEditor, MapEditor, AREA_WORLD_MAP, SCENE_TYPE_OTHER, World, 0
+@ The local maps' editor: it keeps the map of the scene it was opened in (gmMainRoutineRun), so
+@ the map named here is never loaded.
+	scene LocalMapEditor, LocalMapEditor, AREA_WORLD_MAP, SCENE_TYPE_OTHER, EmptyMap, 0
 	.endif

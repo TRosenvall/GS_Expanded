@@ -391,3 +391,8 @@ OverlayB1MenuTest:
 	.global OverlayMapEditor
 OverlayMapEditor:
 	.incbin "overlays/MapEditor.lz"
+@ The local maps' editor's (games/tla/src/book1/scene/local_map_editor.c), added by hand.
+	.balign 4
+	.global OverlayLocalMapEditor
+OverlayLocalMapEditor:
+	.incbin "overlays/LocalMapEditor.lz"

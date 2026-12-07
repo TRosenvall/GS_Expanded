@@ -1074,6 +1074,34 @@ Sint32 fdMapEditorOpen(void)
     FieldStateWork->exit      = EXIT_KEEP_DESTINATION;
     return 1;
 }
+
+// Asked by the field engine when SELECT is pressed with L held: in a Free Roam file on one of
+// Book 1's local maps, on foot, the party leaves for the local maps' editor in the same way. The
+// editor's scene takes the map that is loaded (gmMainRoutineRun) and comes back to this scene;
+// its cursor starts at the leader's cell, counted in the map's own cells (a joined map's, not
+// the scene's).
+Sint32 fdLocalMapEditorOpen(void)
+{
+    MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
+    ACTOR              *leader;
+    Sint32              offset;
+
+    if (!GS_FREE_ROAM || party->book != BOOK_1 || FieldStateWork->mode != ACTOR_SYSTEM_MAP
+        || party->ownerOverride != 0 || party->next == SCENE_LOCAL_MAP_EDITOR)
+        return 0;
+    leader              = fdActorGetById(party->leaderActorId);
+    offset              = fdSeamWholeGridOffset();
+    party->editorColumn = FIXEDtoINT(leader->x.fixed) / MAPGRID_METATILE_PIXELS + (offset & (MAPGRID_SIZE - 1));
+    party->editorRow    = FIXEDtoINT(leader->z.fixed) / MAPGRID_METATILE_PIXELS + offset / MAPGRID_SIZE;
+    party->editorScene  = party->next;
+    party->editorNote   = 0;
+    party->editorClip[2] = 0;
+    fdActorTableSnapshot();
+    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    party->next          = SCENE_LOCAL_MAP_EDITOR;
+    FieldStateWork->exit = EXIT_KEEP_DESTINATION;
+    return 1;
+}
 #endif
 
 // On the world map, zooms the view out to eight thirteenths while L is held, then back, six ticks

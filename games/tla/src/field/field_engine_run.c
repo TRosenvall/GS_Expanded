@@ -38,6 +38,7 @@ Bool fdLeaderStepOffTightrope(void);
 // script's destination.
 #if GS_EXPANDED
 #include "field/seam.h"
+#include "book1/map_edits.h"
 // The Quality of Life pack's L and R on a local map.
 //
 // R is the front party member's field Psynergy: a tap casts the one that member used last; held, R
@@ -747,6 +748,8 @@ Sint32 fdEngineRun(void)
         // view of it (field/seam.h).
         fdSeamChooseMap();
         fdMapGridLoadMapStub(MainRoutineStateWork.mapId);
+        // And the map's edits made in the game are laid over it (book1/map_edits.h).
+        fdLocalEditsApply();
         fdSeamMapLoaded();
 #else
         fdMapGridLoadMapStub(MainRoutineStateWork.mapId);
@@ -1164,6 +1167,14 @@ Sint32 fdEngineRun(void)
                 }
                 state->aButton = 0;
             }
+#if GS_EXPANDED
+            // A Free Roam file on one of Book 1's local maps: SELECT with L held opens the map
+            // editor instead of the menu (book1/map_edits.h).
+            else if (state->fieldMenu != 0 && (PerWork.data & KEY_L) && fdLocalMapEditorOpen())
+            {
+                state->fieldMenu = 0;
+            }
+#endif
             else if (state->fieldMenu != 0)
             {
                 // The field menu (B + Select in debug mode opens the flag editor).

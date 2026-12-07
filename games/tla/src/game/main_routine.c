@@ -18,6 +18,7 @@
 #include "window/stubs.h"
 #if GS_EXPANDED
 #include "book1/free_roam.h"
+#include "book1/map_edits.h"
 #endif
 
 // The ROM's caller here is compiled against this form, which takes the entrance where the
@@ -335,7 +336,12 @@ void gmMainRoutineRun(Sint32 start)
         {
             gmPlayMusic();
         }
-        MainRoutineStateWork.mapId = record->mapIndex;
+#if GS_EXPANDED
+        // The local maps' editor has no map of its own: it keeps the one the scene it was opened
+        // in had loaded (book1/map_edits.h).
+        if (MainRoutineStateWork.next != SCENE_LOCAL_MAP_EDITOR)
+#endif
+            MainRoutineStateWork.mapId = record->mapIndex;
         gmLoadOverlay(0);
         entrance = fdEngineRun(entrance);
         gmTakeExit(entrance);
