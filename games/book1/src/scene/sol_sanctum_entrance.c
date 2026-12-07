@@ -741,7 +741,14 @@ static void scSolSanctumEntranceApplyEntryState(void)
         fdMapGridCopyMetatileAttributes(5, 6, 1, 1, 8, 6);
         fdMapGridCopyMetatileAttributes(0, 1, 3, 1, 6, 5);
     }
-    if (gmFlagGet(FLAG_VALE_PARTY_LEFT) != 0)
+    // The Free Roam pack: every way is open, so the man stands aside on the sand east of the head
+    // of the path, and the path is not walled. (The game has no such place for him: before the
+    // party leaves Vale he is off the map.)
+    if (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+    {
+        fdActorSetPos(ACTOR_WARNING_MAN, 152, 172);
+    }
+    else if (gmFlagGet(FLAG_VALE_PARTY_LEFT) != 0)
     {
         // The man stands in the path, and the three metatiles across it beside him, (6, 14) to
         // (8, 14), become wall, so that no one gets past him up to the door.

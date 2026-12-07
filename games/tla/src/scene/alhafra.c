@@ -675,6 +675,16 @@ Sint32 scInit(void)
             fdActorSetSpritePriority(ACTOR_BOY_HUNTING_FOR_COINS, 3);
             fdActorSetSpritePriority(ACTOR_HUNGRY_BOYS_FATHER, 3);
             fdActorSetSpritePriority(ACTOR_MANOR_GUARD, 3);
+#if GS_EXPANDED
+            // A Free Roam file: every way is open, so the manor's two soldiers stand either side
+            // of its door, where they stand once Briggs is caught
+            // (AlhafraActorPlacementsOnceBriggsIsCaught), not in the doorway.
+            if (GS_FREE_ROAM)
+            {
+                fdActorSetPos(ACTOR_MANOR_GUARD, 344, 312);
+                fdActorSetPos(ACTOR_SECOND_MANOR_GUARD, 296, 312);
+            }
+#endif
         }
     }
     else if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))

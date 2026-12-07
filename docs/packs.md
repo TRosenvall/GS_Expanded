@@ -344,8 +344,8 @@ part in `games/tla/src/book1/scene/shared/free_roam_world_map.c`:
   (`FreeRoamCellDoors`); Book 1's other coded cells are cleared, since The Lost Age's map still
   has The Broken Seal's numbers on most of them and would take them for its own Djinn's grounds
   and exits. The ship passes over them.
-- The Lost Age's own places and cues are as in Book 2, in the state a Book 2 file begins in.
-  Echo's lesson does not play in such a file.
+- The Lost Age's own places and cues are as in Book 2, in the state the finished-story list
+  below leaves them. Echo's lesson does not play in such a file.
 
 The overlay of The Lost Age's World Map must end before 0x02010000 like Book 1's; the link now
 fails if any overlay of the expanded build passes it. About 2,100 bytes are left in this one.
@@ -391,8 +391,10 @@ also has an examine cue on its metatile: `fdFreeRoamChestCue` is true of it, and
 menu as on bare ground. Psynergy Stones, summon tablets and what is in jars, barrels, boxes,
 ponds and the ground are as before. Four of The Lost Age's scenes that reach for a chest's actor
 without asking whether it is there now ask (Champa, the Madra Catacombs' bookshelf, the Lemurian
-ship's hold, Jupiter Lighthouse's upper hall). What only a chest gave is not given by anything
-yet (the Ruin Key, the Aquarius Stone, the Small Jewels, the Mystic Draught, the Empty Bottle).
+ship's hold, Jupiter Lighthouse's upper hall). What only a chest gave is not given by
+anything: each such door is opened by its own flag in the two lists below (the Ruin Key's red door
+in the Madra Catacombs, the Aquarius Stone's pool and door in Aqua Rock, Sol Sanctum's Small Jewel
+statues, Babi's Mystic Draught, Tret's Hermes' Water), so no key item is handed out at the start.
 
 **Flags by book.** A Free Roam file is to play both books' places, and the two games use the same
 flag numbers for different things: from 0x800 up, at 0x180 to 0x1ff and in the shops' rows. In
@@ -410,7 +412,8 @@ Everything that reads or sets a flag goes through those functions, so Book 1's s
 flag lists are unchanged. Code that reaches into `GameFlagBytes` itself must mind this, and so
 must code that names a flag of the other book than the scene's: `GS_FLAG_SET_AS_NUMBERED` and
 `FREE_ROAM_BOOK1_STORY_FLAG` (free_roam.h) are for that. 0xaa6 (`FLAG_FREE_ROAM_FLAGS_BY_BOOK`)
-marks a file kept so and 0xaa7 a file of both books; 0xaa8 to 0xabf are still free.
+marks a file kept so and 0xaa7 a file of both books, 0xaa8 one that has its Djinn and 0xaa9 one that has The Lost Age's
+finished-story flags; 0xaaa to 0xabf are still free.
 
 **The flag list.** `free_roam_flags.tsv` has every named story flag of Book 1 (0x800 to 0x9ff)
 with whether the start sets it, its kind and the reason, read out of the scenes' code;
@@ -421,15 +424,64 @@ a branch not taken), CLEAR-PUZZLE (a dungeon puzzle left to solve), CLEAR-OPTION
 things left to do, Crossbone Isle among them), DECIDED (chosen against the plain reading; the
 reason says why).
 
-**What is done by code and not by flags.** Nothing in The Broken Seal gates the top of Venus
+**The Lost Age's list.** `free_roam_book2_flags.tsv` is the same for Book 2: every flag from 0x800
+to 0xebf that The Lost Age's code or data uses (611 rows, the computed ranges one row a number)
+and three treasure flags above that range, with the same columns and kinds; the same tool writes
+the set ones to `free_roam_book2_flags.inc`. `scFreeRoamSetBook2Flags` (`clear.c`) sets them by
+The Lost Age's own numbers (`GS_FLAG_SET_AS_NUMBERED`: the file's book is Book 1 at the start,
+when the flag functions would take them for Book 1's), once a file: at the pack's start, and as a
+file of an earlier playtest is loaded, after its Book 1 flags have been moved. 0xaa9
+(`FLAG_FREE_ROAM_BOOK2_FINISHED`) marks a file that has had them. The same function sets
+`FLAG_REUNION` (the flag alone, not the reunion's function), teaches what the four tablets teach
+(Reveal to Sheba, Sand to Felix, Parch to Piers, Blaze to Jenna; the tablets' flags are set so
+that their scenes do not play), and clears Book 1's 0x879 in an older file.
+
+What the list leaves each of The Lost Age's places as:
+
+- Every story scene has played and every story boss is beaten (Chestbeaters, King Scorpion,
+  Briggs, Aqua Hydra, the Serpent, Avimander, Poseidon, Moapa, Karst and Agatio, the Flame
+  Dragons). Optional bosses and finds are left (Valukar, the Sentinel, the Star Magician,
+  Dullahan, the Mad Plants).
+- Gates the story opens are in their opened state: Madra's gate and drawbridge guards, the
+  Kibombo Mountains' watchers gone and the village by day, the Gabomba Statue's mouth and
+  passages, the Alhafran Cave's inner part, Gaia Rock's entrance faces, Aqua Rock's moai and
+  drained pool, the Sea of Time calm, Lemuria's guards aside, Shaman Village's gate and doors,
+  Loho's wall and the Northern Reaches' ice broken, Jupiter Lighthouse's main gates and its red
+  and blue doors, the Anemos Inner Sanctum's door, the thawed Mars Lighthouse with its four
+  flames lit and the way to its aerie open.
+- Hand puzzles (pillars, weeds, dug spots, the inner rooms of the Rocks and lighthouses) are left
+  to solve: the party has every Psynergy. Air's Rock is wholly left so.
+- Alhafra is as after Briggs has sailed (only that state opens the cave's inner part and leaves
+  no scene waiting on the pier): the town's boat is gone. Champa is fed. Prox is as before its
+  beacon (`FLAG_MARS_BEACON_LIT` left clear: set, Prox cannot be saved in and its clan bars the
+  road north, and the farewell that leads to the credits opens).
+- The Trident waits over Obaba's forge (the three prongs count as taken); the Magma Ball and the
+  Sea God's Tear are left where they lie; the islets' trade is done by its flags.
+- The data-transfer flags (0x800 to 0x826) are all clear: nothing was transferred. Set,
+  `FLAG_TRANSFERRED_WON_COLOSSO` would have gladiators ambush a party with Isaac in it.
+
+**What is done by code and not by flags.** In The Lost Age's scenes (each a test of
+`GS_FREE_ROAM` under `GS_EXPANDED`): the step before Mars Lighthouse's beacon does nothing
+(`mars_lighthouse_aerie.c`), so no voice speaks and the Doom Dragon's battle and the ending do not
+start; Jupiter Lighthouse's top is quiet by its flags alone. Lemuria's House of the Senate, which
+the story locks for good, is not locked (`lemuria.c`). Alhafra's two manor soldiers stand either
+side of the door, where they stand once Briggs is caught, not in it (`alhafra.c`). Landing at
+Lemuria's quays leaves Isaac the leader (`lemuria_entrance.c`). `fdActorLookup` gives the leader's
+actor for `ACTOR_FELIX` when Felix has none, since The Lost Age's scripts name the leader so. In
+Book 1's: Kalay Tunnel's fence beside the guard is drawn open as the guard leaves it for Hammet
+(`kalay.c`; the flag alone only turns the guard), and the man below Sol Sanctum stands aside
+(`sol_sanctum_entrance.c`; the game has no such place for him). Nothing in The Broken Seal gates the top of Venus
 Lighthouse, so with the pack on its scene does not play, Saturos, Menardi, Sheba and Felix are
 stood out of sight and the step before the beacon does nothing (`venus_lighthouse_aerie.c`).
 Mercury's top is quiet by its own two flags.
 
 **Decided on the way** (also in the list): the flag for the party's return from Venus Lighthouse
 is left clear, since set it walls Lalivero's north gate and turns the party back at the south
-one, and it is what opens the wharf and the ending; no Black Orb is given. Sol Sanctum stays
-shut, as the story leaves it. Vale and Vault are in their state after Kalay. No ship crosses the
+one, and it is what opens the wharf and the ending; no Black Orb is given. Sol Sanctum's
+door is unlocked (0x879 left clear) and its rooms are open, still rumbling as after the eruption
+(0x814 stays set: clear, the star room's scenes are armed); the portal to the star room stays
+shut. Lunpa's south gate and fortress guards, Lalivero's wharf and the Tolbi-bound ship have no
+opened state of their own and are as they were. Vale and Vault are in their state after Kalay. No ship crosses the
 Karagol (Colosso is over); the cave under Gondowan is the way round and its two puzzles are
 solved.
 

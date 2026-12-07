@@ -109,6 +109,11 @@ void scLemuriaEntranceLandAtHarbor(Sint32 exit)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     party->leaderActorId = ACTOR_FELIX;
+#if GS_EXPANDED
+    // A Free Roam file: Isaac leads.
+    if (GS_FREE_ROAM)
+        party->leaderActorId = ACTOR_ISAAC;
+#endif
     scFieldScriptSetExitRequest(exit);
 }
 
@@ -127,6 +132,11 @@ void scLemuriaEntranceLandAtSouthQuay(Sint32 exit)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     party->leaderActorId = ACTOR_FELIX;
+#if GS_EXPANDED
+    // A Free Roam file: Isaac leads.
+    if (GS_FREE_ROAM)
+        party->leaderActorId = ACTOR_ISAAC;
+#endif
     scFieldScriptSetExitRequest(exit);
 }
 
@@ -208,6 +218,11 @@ Sint32 scInit(void)
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         MainRoutineStateWork.leaderActorId = ACTOR_FELIX;
+#if GS_EXPANDED
+        // A Free Roam file: Isaac leads.
+        if (GS_FREE_ROAM)
+            MainRoutineStateWork.leaderActorId = ACTOR_ISAAC;
+#endif
         FieldStateWork->transition         = effect;
     }
     if (MainRoutineStateWork.entrance == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH

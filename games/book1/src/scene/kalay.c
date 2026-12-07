@@ -1302,6 +1302,14 @@ static void scKalayPrepareTunnelEntrance(void)
     if (gmFlagGet(FLAG_KALAY_TUNNEL_OPEN) != 0)
     {
         fdActorGet(ACTOR_TUNNEL_GUARD)->facing = FACING_EAST;
+        // The Free Roam pack: the passage beside the guard stands open, as he leaves it when he
+        // lets Hammet through (scKalayHammetReturnsToPalace). The game itself draws it shut again
+        // on every later arrival.
+        if (MainRoutineStateWork.packs[0] & GS_PACK_FREE_ROAM)
+        {
+            fdMapGridCopyMetatilesTo(71, 60, 76, 11, 2, 1);
+            fdMapGridCopyMetatileAttributes(71, 60, 2, 1, 16, 11);
+        }
     }
     if (MainRoutineStateWork.entrance == KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_SOUTH)
     {

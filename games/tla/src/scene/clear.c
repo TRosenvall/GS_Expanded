@@ -666,6 +666,39 @@ static const Uint16 FreeRoamFlags[] = {
 #include "../book1/free_roam_flags.inc"
 };
 
+// The story flags of a finished Book 2, by The Lost Age's own numbers: each of its places in its
+// settled state after its own story, every gate, guard and door the story opens opened
+// (tools/gs-packs/free_roam_book2_flags.tsv has the reason for each flag, set or left).
+#define FLAG_FREE_ROAM_BOOK2_FINISHED 0xaa9
+static const Uint16 FreeRoamBook2Flags[] = {
+#include "../book1/free_roam_book2_flags.inc"
+    FLAG_FREE_ROAM_BOOK2_FINISHED
+};
+
+// Sets them, once a file (FLAG_FREE_ROAM_BOOK2_FINISHED marks a file that has had them): at the
+// pack's start, and as a file of an earlier playtest is loaded. By their numbers as written, since
+// the file's book may be Book 1 here, when the flag functions would take them for Book 1's.
+static void scFreeRoamSetBook2Flags(void)
+{
+    Uint32 i;
+
+    if (GS_FLAG_GET_AS_NUMBERED(FLAG_FREE_ROAM_BOOK2_FINISHED))
+        return;
+    for (i = 0; i < ARRAY_COUNT(FreeRoamBook2Flags); i++)
+        GS_FLAG_SET_AS_NUMBERED(FreeRoamBook2Flags[i]);
+    // The two parties are one: the flag alone (after-reunion music, the save's mark), not
+    // gmPartyAddIsaacsParty, which would add members and share the Djinn out again.
+    GS_FLAG_SET_AS_NUMBERED(FLAG_REUNION);
+    // What the four tablets teach, whose flags the list sets so that their scenes do not play.
+    gmUnitLearnPsynergy(SHEBA, ABILITY_REVEAL);
+    gmUnitLearnPsynergy(FELIX, ABILITY_SAND);
+    gmUnitLearnPsynergy(PIERS, ABILITY_PARCH);
+    gmUnitLearnPsynergy(JENNA, ABILITY_BLAZE);
+    // Book 1's list as it changed with this one: Sol Sanctum's door is no longer
+    // locked (FLAG_VALE_RETURNED_FROM_MT_ALEPH, 0x879, left clear). A new file never had it.
+    GameFlagBytes[FREE_ROAM_BOOK1_STORY_FLAG(0x879) >> 3] &= ~(1 << (FREE_ROAM_BOOK1_STORY_FLAG(0x879) & 7));
+}
+
 // Every item of both games that gives Psynergy while equipped (the item table's ITEM_TYPE_PSYNERGY
 // rows), in the table's order. They are handed round the eight in turn.
 static const Uint16 FreeRoamPsynergyItems[] = {
@@ -711,6 +744,7 @@ static void scPackFreeRoamStart(void)
         gmUnitGet(i)->pp = gmUnitGet(i)->ppMax;
     }
     scFreeRoamGiveDjinn();
+    scFreeRoamSetBook2Flags();
     // The party's place is given, so the plaza's arrival scripts do not play (as for a test's
     // start, below).
     MainRoutineStateWork.x     = toFIXED(FREE_ROAM_X);
@@ -1288,10 +1322,18 @@ top:
                 {
                     Sint32 i;
 
-                    for (i = 0; i < 12; i++)
+                    for (i = 0; i < BOOK1_TEST_FLAG_COUNT; i++)
                     {
-                        if (Book1TestFlags[i] != 0)
-                            syGameFlagSet(Book1TestFlags[i]);
+                        Uint32 flag = Book1TestFlags[i];
+
+                        if (flag == 0)
+                            continue;
+                        if (!(flag & BOOK1_TEST_FLAG_AS_NUMBERED))
+                            syGameFlagSet(flag);
+                        else if (flag & BOOK1_TEST_FLAG_CLEAR)
+                            GameFlagBytes[(flag & 0xfff) >> 3] &= ~(1 << (flag & 7));
+                        else
+                            GS_FLAG_SET_AS_NUMBERED(flag & 0xfff);
                     }
                 }
                 // The entrance's top bit leaves random battles on.
@@ -1384,6 +1426,9 @@ top:
             scFreeRoamGiveDjinn();
         if (scFreeRoamMoveFlags())
             fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
+        // After the move above, which takes what an early file has at 0x800 to 0x9ff for Book 1's.
+        if (GS_FREE_ROAM)
+            scFreeRoamSetBook2Flags();
 #endif
         {
             MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;

@@ -455,6 +455,13 @@ ACTOR *fdActorLookup(Uint32 actorId)
     if (actorId > FIELD_ACTOR_COUNT - 1)
         return NULL;
 #endif
+#if GS_EXPANDED
+    // A Free Roam file: Isaac leads all eight, so no actor is Felix's, and The Lost Age's scenes
+    // that name the leader as ACTOR_FELIX mean whoever leads.
+    if (actorId == ACTOR_FELIX && state->actors[ACTOR_FELIX] == NULL && GS_FREE_ROAM
+        && MainRoutineStateWork.book == BOOK_2)
+        return state->actors[MainRoutineStateWork.leaderActorId & 7];
+#endif
     return state->actors[actorId];
 }
 

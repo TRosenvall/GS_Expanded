@@ -265,6 +265,10 @@ void scLemuriaEnterDoor(Sint32 exit)
     const MAP_EDIT *door     = &LemuriaUnclesDoor;
     Sint32          straight = 0;
 
+#if GS_EXPANDED
+    // A Free Roam file: the House of the Senate is not locked once King Hydros is met.
+    if (!GS_FREE_ROAM)
+#endif
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_WEST_C && fdScriptGetFlag(FLAG_MET_KING_HYDROS))
     {
         scFieldScriptSetMessageId((Sint32)&MsgLemuriaDoorIsLockedItSounds);

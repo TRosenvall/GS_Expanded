@@ -167,7 +167,13 @@ extern char SceneIdB1SolSanctumLunaSolRooms;
 // The scene, its entrance, two flags to set, and a place in pixels (x, z; 0, 0 for the entrance's)
 // to stand at instead, kept as a party returning from battle keeps its place.
 extern const volatile Uint16 Book1TestStart[6];
-extern const volatile Uint16 Book1TestFlags[12];
+// More flags for the test start, after the pack's own start. A flag with BOOK1_TEST_FLAG_AS_NUMBERED
+// is one of The Lost Age's, by its own number (a plain one is Book 1's, kept where a Free Roam file
+// keeps it); with BOOK1_TEST_FLAG_CLEAR as well it is cleared, not set.
+#define BOOK1_TEST_FLAG_COUNT       64
+#define BOOK1_TEST_FLAG_AS_NUMBERED 0x8000
+#define BOOK1_TEST_FLAG_CLEAR       0x4000
+extern const volatile Uint16 Book1TestFlags[BOOK1_TEST_FLAG_COUNT];
 
 /// Where a new Book 1 game starts. Define B1_DEBUG_START_SCENE (and
 /// B1_DEBUG_START_ENTRANCE) before this header to start somewhere else while

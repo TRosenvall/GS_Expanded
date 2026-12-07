@@ -545,6 +545,13 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     Uint16             *textColor;
     ACTOR              *actor;
 
+#if GS_EXPANDED
+    // The Free Roam pack: the story is over, so no voice speaks at the beacon and the Doom Dragon's
+    // battle does not start. The scene's actors stay where MarsLighthouseAeriePlacements keeps them
+    // unseen.
+    if (GS_FREE_ROAM)
+        return;
+#endif
     actor     = fdActorGet(MainRoutineStateWork.leaderActorId);
     textColor = (Uint16 *)&CENTERED_TEXT_COLOR;
     fdScriptStart();

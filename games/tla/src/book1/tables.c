@@ -145,8 +145,9 @@ typedef Uint16 DJINNI_BATTLE[2]; // a zone, then a slot
 // A test start, unset in the build (book1/scene_ids.h).
 #include "book1/scene_ids.h"
 const volatile Uint16 Book1TestStart[6] = {BOOK1_TEST_START_NONE, 0, 0, 0, 0, 0};
-// More story flags for a test start to set (0 for none).
-const volatile Uint16 Book1TestFlags[12] = {0};
+// More story flags for a test start to set (0 for none; BOOK1_TEST_FLAG_AS_NUMBERED and
+// BOOK1_TEST_FLAG_CLEAR, book1/scene_ids.h).
+const volatile Uint16 Book1TestFlags[BOOK1_TEST_FLAG_COUNT] = {0};
 
 // The Free Roam pack: Book 1's places as The Lost Age's World Map answers them
 // (book1/free_roam.h, tools/gs-packs/free_roam_places.py).
