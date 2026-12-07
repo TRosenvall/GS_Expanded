@@ -915,3 +915,18 @@ a test in the scene if the flag cannot be split); Lunpa's south gate is to be op
 game never opens it, so its opened look has to be made; Alhafra stays as after Briggs sails; Air's
 Rock and the lighthouses' inner rooms stay unsolved; Lalivero's wharf and Sol Sanctum's inner
 portal stay shut. The 32-cell map size stands unless the user says otherwise.
+
+The user, 6 December, as written: "We'll drop it to 32x32. Think that'll make it so interiors
+won't need loading as well? That might be too much to ask."
+
+Decided: maps are 32 by 32 cells. On interiors (Claude's, not decided; nothing measured yet): the
+grid holds sixteen maps of 32 and the nine in view use nine, so up to seven more can be held at
+once, which is room for the insides of the houses on the map the party stands on. Going through
+a door would then be a move within the grid, with no map to load. What decides it is not the
+grid but the pictures: a scene has about 1,500 tiles and 14 palettes, and a house's inside (floor
+boards, furniture) would have to share them with the town outside, or be swapped in during the
+door's short fade. And a house's people and events are another scene's code today, the same thing
+the seamless trial has to solve for the neighbouring maps. So: likely for small one-room houses,
+unlikely for palaces, inns with floors and dungeons, which keep a loading step (stairs may load,
+as the user said at the start). To be measured in the trial on Kraden's cottage, inside as well
+as out.
