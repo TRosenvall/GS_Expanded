@@ -386,3 +386,8 @@ OverlayB1IncreaseItemAndLevel:
 OverlayB1MenuTest:
 	.incbin "overlays/B1MenuTest.lz"
 	.balign 4
+@ The map editor's (games/tla/src/book1/scene/map_editor.c), added by hand.
+	.balign 4
+	.global OverlayMapEditor
+OverlayMapEditor:
+	.incbin "overlays/MapEditor.lz"

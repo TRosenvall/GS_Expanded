@@ -551,6 +551,59 @@ Free Roam file has it (three tiles by three round Vale unless told otherwise) to
 `free_roam_world.py`. Two layers of small tiles, each with its own sheet of 256; see the tool's
 own notes. The road west of Vale must stay clear of forest for the flying ship.
 
+**The map editor (in the game).** In a Free Roam file, on The Lost Age's World Map and on foot,
+holding L (the view zooms out) and pressing SELECT opens an editor at the party's place; START
+leaves it, back to where the party stood. It is a scene of its own
+([map_editor.c](../games/tla/src/book1/scene/map_editor.c), the row `MapEditor` after Book 1's in
+the scene table, so a Book 2 scene): the same map seen from steeper, nobody on it (the towns'
+pictures are the World Map scene's and are not shown), a flashing cursor one small tile in size
+that the view follows, and a panel of two lines at the top. The party goes there and back as it
+does for a battle (`fdMapEditorOpen`: its actors kept, `FLAG_KEEP_PARTY_POSITION`). It does not
+open aboard the ship, in a script, or in any other kind of file.
+
+| Keys | |
+| --- | --- |
+| Pad | moves the cursor a small tile (16 pixels of the world); held, it repeats |
+| R + Pad | eight small tiles a step |
+| B, then B | marks one corner, then the other, and copies that patch (both layers), 32 by 32 small tiles at most; twice on one spot copies one small tile |
+| A | pastes the clipboard with its top left at the cursor |
+| SELECT | what a paste writes: both layers, the ground only, the upper only |
+| L + B | takes back the last paste |
+| L + R + START | forgets every edit, on the cartridge too (asks first: A yes, B no) |
+| START | writes the edits to the cartridge and leaves |
+
+The panel's first line: what a paste writes, the edits used of 510, the clipboard's size, the
+cursor's small tile (column, row; the world is 1,024 each way). The second: what was just done,
+or the keys in turn.
+
+The edits are the cartridge's, not a file's: they are kept in flash sector 15 (offset 0xF000 of
+a 64 KB save file), the one sector of sixteen the saves never use, and are there whichever file
+is loaded and whether or not the game is saved. Only a Free Roam file on The Lost Age's map
+reads the sector (`syMapEditsLoad`, as the map's view is set up) and only the editor writes it
+(`syMapEditsSave`, [system_bup.c](../games/tla/src/system/system_bup.c)); erasing the save files
+from the title leaves it. The layout is in
+[map_edits.h](../games/tla/include/book1/map_edits.h): the magic `GSME`, a version, a count, a
+checksum, then an edit of 8 bytes for each changed cell of a layer (The Lost Age's cell column
+and row, the layer in the row's top bit, the cell's four small tiles). The editor works by the
+small tile and writes the whole cell it changes; a cell of a layer has one edit, so pasting over
+a paste costs nothing more, and a paste that changes nothing costs nothing. At 510 the list is
+full: the paste stops where it is, says so, and can be taken back.
+
+While such a file is on the map the list is in memory (`FreeRoamMapEdits`, 4 KB the World Map
+leaves unused), and `fdWorldMapWriteLayerMetatileTile` lays it over each tile as it is loaded,
+after the pack's own cells. Edit number *i* is shown through a metatile of its own, the *i*-th
+after the last one `free_roam_world.py` adds (`fdMapEditsInstall`), so nothing is searched. The
+metatile buffer has room for 1,191 after those today; if the pack's own list ever leaves fewer
+than 510, the edits past the room are kept but not shown. What may be walked on follows from
+the small tiles, as for every cell.
+
+`tools/gs-maps/save_edits.py SAVE.sav` reads the sector out of a save file, checks it, writes
+each edit into `free_roam_world.tsv` (a cell that ends as The Lost Age's own map has it is
+dropped) and runs `free_roam_world.py`; `--list` only prints the edits. A save of before the
+editor has the sector erased and holds none. Once the edits are built into the game the same
+edits still on the cartridge draw what the map now has, and do no harm; forget them in the
+editor to have the room back.
+
 **Quality of Life: a place to wake.** Book 1's eighteen restart rules (`Book1SceneRestartRules`)
 apply to an ordinary Book 1 file with the Quality of Life pack on, as they do to a Free Roam file
 (`fdSetRestartPoint`, `field_engine_encounter.c`). Without them a Book 1 file has no restart place

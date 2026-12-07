@@ -1160,6 +1160,7 @@ void fdMapLoadMetatilesAndShapes(void)
 #if GS_EXPANDED
 #include "book1/world.h"
 #include "book1/free_roam.h"
+#include "book1/map_edits.h"
 // A cell of The Broken Seal's World Map that carries a place code (tools/gs-packs/world_places.py).
 typedef struct BOOK1_WORLD_PLACE
 {
@@ -1213,6 +1214,59 @@ void fdBook1WorldAddSnowViewMetatiles(void)
     for (i = 0; i < sizeof(FreeRoamWorldAdded); i++)
         RamMapMetatileBuffer[FREE_ROAM_WORLD_FIRST_ADDED * 4 + i] =
             ((const Uint8 *)FreeRoamWorldAdded)[i];
+    fdMapEditsInstall();
+}
+
+// The map's edits made in the game (book1/map_edits.h). Each has a metatile of its own after the
+// last of those above, as many as the metatile buffer still has room for: it ends at the decode
+// buffer, 12,288 metatiles in, and an edit past its end is not shown.
+#define MAP_EDITS_FIRST_METATILE (FREE_ROAM_WORLD_FIRST_ADDED + ARRAY_COUNT(FreeRoamWorldAdded))
+#define MAP_EDITS_METATILE_ROOM  ((0x0201c000 - 0x02010000) / 4 - MAP_EDITS_FIRST_METATILE)
+
+Sint32 fdMapEditsFirstMetatile(void)
+{
+    return MAP_EDITS_FIRST_METATILE;
+}
+
+// How many of the edits are shown: none but in a Free Roam file on The Lost Age's World Map.
+static Uint32 fdMapEditsShown(void)
+{
+    Uint32 count;
+
+    if (!FREE_ROAM_ON_BOOK2_WORLD)
+        return 0;
+    count = FreeRoamMapEdits.count;
+    if (count > MAP_EDITS_METATILE_ROOM)
+        count = MAP_EDITS_METATILE_ROOM;
+    return count;
+}
+
+// Writes each edit's four small tiles into its metatile, in the metatile buffer just filled.
+void fdMapEditsInstall(void)
+{
+    Uint32 count = fdMapEditsShown();
+    Uint32 i;
+
+    for (i = 0; i < count; i++)
+        *(Uint32 *)(RamMapMetatileBuffer + (MAP_EDITS_FIRST_METATILE + i) * 4) =
+            *(const Uint32 *)FreeRoamMapEdits.edits[i].tiles;
+}
+
+// Lays the edits of one tile of one layer over its cells, just decoded: each edited cell takes
+// its edit's metatile and keeps the rest of its word. The tile is The Lost Age's own column and
+// row.
+static void fdMapEditsApply(Uint16 *cells, Uint32 layer, Uint32 column, Uint32 row)
+{
+    const WORLD_EDIT *edit  = FreeRoamMapEdits.edits;
+    Uint32          count = fdMapEditsShown();
+    Uint32          i;
+
+    row |= layer << 11;
+    for (i = 0; i < count; i++, edit++)
+    {
+        if ((Uint32)(edit->column >> 4) == column && (Uint32)(edit->row >> 4) == row)
+            cells[((edit->row & 15) * 16 + (edit->column & 15)) * 2] = MAP_EDITS_FIRST_METATILE + i;
+    }
 }
 
 static const BOOK1_WORLD_PLACE Book1WorldPlaces[] = {
@@ -1376,6 +1430,11 @@ fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, 
                             * (sizeof(WORLD_MAP_METATILE) / 2)] = cell[3];
         }
     }
+    // The edits made in the game, over everything else. The lists above go by Book 1's tiles; the
+    // edits by The Lost Age's.
+    if (FREE_ROAM_ON_BOOK2_WORLD)
+        fdMapEditsApply(decodedTile, layer, (worldTileX + BOOK1_WORLD_SHIFT_TILES) & 31,
+                        (worldTileY + BOOK1_WORLD_SHIFT_TILES) & 31);
     // The bridge south of Vault is one cell of the upper layer. The quake breaks it as Hammet's
     // caravan leaves, and The Broken Seal shows a tile with the broken bridge there until the
     // Lamakan Desert's Manticore is beaten; The Lost Age's map has only the whole one. Under the

@@ -158,6 +158,10 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     REG_BLDY = 0;
 #if GS_EXPANDED
     syDecompressTaggedLZ(syResourceGetTableEntry(BOOK_WORLD_METATILES), MapGridMetatileBuffer);
+    // A Free Roam file on The Lost Age's map: the map's edits made in the game are read from the
+    // cartridge (book1/map_edits.h). No other file reads them.
+    if (FREE_ROAM_ON_BOOK2_WORLD)
+        syMapEditsLoad();
     fdBook1WorldAddSnowViewMetatiles();
 #else
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),

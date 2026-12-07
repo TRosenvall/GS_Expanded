@@ -1058,6 +1058,24 @@ done:
 // The World Map's places, ended by a zero flag.
 extern const WORLD_MAP_PLACE WorldMapPlaces[];
 
+#if GS_EXPANDED
+#include "book1/map_edits.h"
+// The World Map's zoom asks this when SELECT is pressed while L holds the view zoomed out: in a
+// Free Roam file on The Lost Age's World Map, on foot, the party leaves for the map editor's
+// scene as it would for a battle, its actors kept, and comes back where it stood.
+Sint32 fdMapEditorOpen(void)
+{
+    if (!FREE_ROAM_ON_BOOK2_WORLD || MainRoutineStateWork.next != SCENE_WORLD_MAP
+        || MainRoutineStateWork.ownerOverride != 0)
+        return 0;
+    fdActorTableSnapshot();
+    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    MainRoutineStateWork.next = SCENE_MAP_EDITOR;
+    FieldStateWork->exit      = EXIT_KEEP_DESTINATION;
+    return 1;
+}
+#endif
+
 // On the world map, zooms the view out to eight thirteenths while L is held, then back, six ticks
 // each way (FIELD_RAISED_CUE_WORLD_MAP_ZOOM).
 void                         fdWorldMapZoomOutWhileLHeld(void)
@@ -1068,8 +1086,19 @@ void                         fdWorldMapZoomOutWhileLHeld(void)
     {
         fdLeaderStopMoving();
         fdWorldMapStartZoom(toFIXED(8) / 13, 6);
+#if GS_EXPANDED
+        // A Free Roam file: SELECT while the view is held zoomed out opens the map editor
+        // (book1/map_edits.h).
+        while (PerWork.data & KEY_L)
+        {
+            if ((PerWork.push & KEY_SELECT) && fdMapEditorOpen())
+                return;
+            sySynch(1);
+        }
+#else
         while (PerWork.data & KEY_L)
             sySynch(1);
+#endif
         party = &MainRoutineStateWork;
 
         // DEAD: both arms alike; the ROM keeps the test and both calls.

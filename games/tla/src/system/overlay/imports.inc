@@ -533,4 +533,8 @@
 	stub fdEffectStartFadeOverlay
 @ Lamakan Desert: its shimmer ends.
 	stub fdLineScrollStop
+@ The map editor (book1/map_edits.h).
+	stub scMapEditsSave, syMapEditsSave
+	stub scMapEditsInstall, fdMapEditsInstall
+	stub scMapEditsFirstMetatile, fdMapEditsFirstMetatile
 .endif

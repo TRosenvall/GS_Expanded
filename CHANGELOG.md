@@ -6,6 +6,16 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 154 (2026-12-07)
+
+- **A map editor in the game, for the World Map in a Free Roam file.** On foot on the map, hold
+  L and press Select. A cursor moves by the small tile (R: eight at a time); B twice marks and
+  copies a rectangle, A pastes it, Select chooses both layers, the ground or the upper, L+B
+  undoes the last paste, Start leaves. The edits are kept on the cartridge (not in a file) and
+  drawn on the map at once; up to 510 cells. L+R+Start, then A, forgets them all.
+- The save file can be sent in: `tools/gs-maps/save_edits.py` reads the edits out of it into the
+  project's map list, so the next build has them for everyone.
+
 ## Playtest 153 (2026-12-06)
 
 - Lunpa's fortress gate guards greet a Free Roam party with a bandit's gruff welcome.

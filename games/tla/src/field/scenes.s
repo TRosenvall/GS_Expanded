@@ -350,4 +350,7 @@ ScenesWork:
 @ Book 1's scenes: The Broken Seal's, after The Lost Age's own.
 	.ifdef GS_EXPANDED
 	.include "games/book1/src/scenes.inc"
+@ The map editor of a Free Roam file (book1/map_edits.h): The Lost Age's World Map, with the
+@ editor's own code. A row after Book 1's is a Book 2 scene (syFreeRoamFollowScene).
+	scene MapEditor, MapEditor, AREA_WORLD_MAP, SCENE_TYPE_OTHER, World, 0
 	.endif

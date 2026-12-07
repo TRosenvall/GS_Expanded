@@ -467,6 +467,64 @@ void syBupSetProgressCallback(void (*progress)(Sint32 step))
     state->sectorTotal = BUP_SECTORS_PER_PART;
 }
 
+#if GS_EXPANDED
+#include "book1/map_edits.h"
+
+// The sum the sector's header keeps: the bytes of its edits, plus their count.
+static Uint32 syMapEditsChecksum(void)
+{
+    const Uint8 *bytes = (const Uint8 *)FreeRoamMapEdits.edits;
+    Uint32       sum   = FreeRoamMapEdits.count;
+    Uint32       i;
+
+    for (i = 0; i < FreeRoamMapEdits.count * sizeof(WORLD_EDIT); i++)
+        sum += bytes[i];
+    return sum;
+}
+
+// Reads the World Map's edits from the cartridge (flash sector MAP_EDITS_SECTOR, which the saves
+// never use) into FreeRoamMapEdits. A sector that is erased or fails its checks leaves an empty
+// list. Reading needs no command to the chip, so neither the chip's kind nor the timer is asked.
+void syMapEditsLoad(void)
+{
+    WORLD_EDITS *edits = &FreeRoamMapEdits;
+
+    ReadFlash(MAP_EDITS_SECTOR, 0, (Uint8 *)edits, sizeof(*edits));
+    if (edits->magic != MAP_EDITS_MAGIC || edits->version != MAP_EDITS_VERSION
+        || edits->count > MAP_EDITS_MAX || edits->checksum != syMapEditsChecksum())
+    {
+        DMA_FILL32(0, edits, sizeof(*edits));
+        edits->magic   = MAP_EDITS_MAGIC;
+        edits->version = MAP_EDITS_VERSION;
+    }
+}
+
+// Writes FreeRoamMapEdits to that sector and reads it back, as syBupWriteSector does a save's: the
+// SDK's flash library is given the save's timer for the write and the chip is identified first.
+// Returns 0 when the sector holds the edits.
+Sint32 syMapEditsSave(void)
+{
+    WORLD_EDITS *edits = &FreeRoamMapEdits;
+    Uint32     index;
+    Sint32     failed;
+
+    edits->checksum = syMapEditsChecksum();
+    SetFlashTimerIntr(BUP_FLASH_TIMER, &IrqHandlers[IRQ_TIMER0 + BUP_FLASH_TIMER]);
+    for (index = 0; index < BUP_FLASH_IDENTIFY_ATTEMPTS; index++)
+    {
+        if ((Uint16)IdentifyFlash() == 0)
+            break;
+        sySynch(1);
+    }
+    failed = 1;
+    if (index < BUP_FLASH_IDENTIFY_ATTEMPTS)
+        failed = ProgramFlashSectorWork(MAP_EDITS_SECTOR, (Uint8 *)edits) != 0
+              || VerifyFlashSector(MAP_EDITS_SECTOR, (Uint8 *)edits) != 0;
+    syIntFunction(IRQ_TIMER0 + BUP_FLASH_TIMER, 0, NULL);
+    return failed;
+}
+#endif
+
 #undef WAIT_DMA
 #undef BUP_START_DMA
 #undef BUP_HEADER_BYTES

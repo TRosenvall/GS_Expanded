@@ -2092,6 +2092,8 @@ ResourceDirectoryTable:
 	.include "games/book1/src/overlay_rows.inc"
 	.include "games/book1/src/world_resources.inc"
 	.include "games/book1/src/sprite_resources.inc"
+@ The map editor's overlay (book1/map_edits.h).
+	overlay MapEditor
 	.endif
 
 @ When the edition was built: year, month, day, hour, minute and second, two

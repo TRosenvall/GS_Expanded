@@ -113,7 +113,10 @@
 @ The expanded build keeps the shape grid inside BgTileBuffer instead (below):
 @ Book 1's maps have up to 4,096 metatiles, twice what fits before this address.
 	.ifdef GS_EXPANDED
-	.space 10240
+@ The World Map uses none of it: a Free Roam file keeps the map's edits made in the game
+@ here while it is on the World Map (book1/map_edits.h).
+	ram FreeRoamMapEdits, 4096
+	.space 6144
 	.else
 	ram MapShapeGrid, 10240
 	.endif

@@ -1016,3 +1016,8 @@ Claude's answers (not decided):
   code a mistake costs most in, so: after the first editor is proven, and when the room is in
   fact short (a town's maps will need it; World Map touch-ups sent a bit at a time will not,
   since each sending can be built in and forgotten on the cartridge).
+
+The map editor in the game is built (playtest 154), for the World Map in a Free Roam file; see
+docs/packs.md, "The map editor (in the game)". Departures from what Claude first told the user:
+an edit is a whole cell and 510 fit (not about a thousand small tiles); the view is steeper, not
+from straight above; the entry is hold L, then Select.
