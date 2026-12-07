@@ -179,7 +179,8 @@ static void scFreeRoamGiveDjinn(void)
         return;
     for (element = 0; element < 4; element++)
     {
-        for (djinni = 0; djinni < DJINN_PER_ELEMENT; djinni++)
+        // The eighteen, not the element's two spare numbers after them.
+        for (djinni = 0; djinni < DJINNI_SPARE_FIRST; djinni++)
         {
             Sint32 flag = FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinni);
 
@@ -199,6 +200,43 @@ static void scFreeRoamGiveDjinn(void)
         gmUnitGet(element)->pp = gmUnitGet(element)->ppMax;
     }
     syGameFlagSet(FLAG_FREE_ROAM_ALL_DJINN);
+}
+
+// Until playtest 160 the pack gave each element's two spare numbers too ("Earth18", "Earth19"),
+// so each Adept held ten of an element and the status page's one digit read 0. They are taken
+// back from a file that has them.
+static void scFreeRoamTakeSpareDjinn(void)
+{
+    Sint32 unitId, element, djinni;
+
+    for (unitId = ISAAC; unitId <= PIERS; unitId++)
+    {
+        UNIT *unit    = gmUnitGet(unitId);
+        Bool  changed = FALSE;
+
+        for (element = 0; element < 4; element++)
+        {
+            for (djinni = DJINNI_SPARE_FIRST; djinni < DJINN_PER_ELEMENT; djinni++)
+            {
+                if ((unit->djinnHeld[element] & (1 << djinni)) == 0)
+                    continue;
+                unit->djinnHeld[element] &= ~(1 << djinni);
+                unit->djinnHeldCounts[element]--;
+                if ((unit->djinnSet[element] & (1 << djinni)) != 0)
+                {
+                    unit->djinnSet[element] &= ~(1 << djinni);
+                    unit->djinnSetCounts[element]--;
+                }
+                syGameFlagClear(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinni));
+                changed = TRUE;
+            }
+        }
+        if (changed)
+        {
+            gmUnitUpdateClass(unitId);
+            gmUnitCalculate(unitId);
+        }
+    }
 }
 
 // The Playtest pack turned off on a started file: its relics are taken from all eight characters,
@@ -1451,7 +1489,7 @@ top:
 #if GS_EXPANDED
         // An earlier playtest's Free Roam file saved on Book 1's World Map arrives afresh.
         if (GS_FREE_ROAM)
-            scFreeRoamGiveDjinn();
+            scFreeRoamGiveDjinn(), scFreeRoamTakeSpareDjinn();
         if (scFreeRoamMoveFlags())
             fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
         // After the move above, which takes what an early file has at 0x800 to 0x9ff for Book 1's.

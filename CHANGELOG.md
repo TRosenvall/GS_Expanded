@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 160 (2026-12-07)
+
+- Fixed, Free Roam: the status page read 0 for each element's Djinn. The pack had given each
+  element twenty numbers, its two unused spares among them, so each Adept held ten and the
+  page's one digit showed 0. A new file gets the eighteen, nine to each Adept; a file from
+  before has the spares taken back as it is continued.
+
 ## Playtest 159 (2026-12-07)
 
 - Free Roam: all eight start at level 60 (it was 30); a Free Roam file from before is brought
