@@ -739,7 +739,8 @@ static void fdBook1ExamineFind(CUE *event, Sint32 kind)
             }
         }
     }
-    if (!fdGameFlagIsConditionActive(condition))
+    // A Free Roam file finds nothing (fdFreeRoamTakeFinds): the spot answers as one emptied.
+    if (!fdGameFlagIsConditionActive(condition) || GS_FREE_ROAM)
     {
         // Already taken: the result line for the check message.
         mnFieldMessageShowStub(kind + (Sint32)&MsgTileResult, FIELD_MESSAGE_ZOOM);

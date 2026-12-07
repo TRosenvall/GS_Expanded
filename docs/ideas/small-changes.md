@@ -930,3 +930,7 @@ the seamless trial has to solve for the neighbouring maps. So: likely for small 
 unlikely for palaces, inns with floors and dungeons, which keep a loading step (stairs may load,
 as the user said at the start). To be measured in the trial on Kraden's cottage, inside as well
 as out.
+
+Done in playtest 151: no finds, Book 1's battles in Book 1's lands, and the checks (docs/packs.md).
+For the user: an ordinary Book 1 file has no place to wake after a lost battle either (it goes to
+the title); the fix was kept to Free Roam, and can be given to every Book 1 file.

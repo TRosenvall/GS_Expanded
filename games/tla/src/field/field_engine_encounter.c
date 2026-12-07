@@ -10,6 +10,7 @@
 // main routine calls it at every scene entry; fdMapScreenShow offers the marked places.
 #if GS_EXPANDED
 #include "book1/battle.h"
+#include "book1/free_roam.h"
 #endif
 
 void fdWorldMapMarkPlaceVisited(Sint32 id, Sint32 variant)
@@ -276,8 +277,92 @@ Sint32 fdEncounterRollMapStep(Uint32 terrain, FIXED steps)
 
 // Rolls a random battle on the World Map, taking the zone from the metatile at pos. Returns the
 // formation to fight, or 0 for no battle.
+#if GS_EXPANDED
+#include "book1/free_roam.h"
+// A Free Roam file on The Lost Age's World Map: Book 1's encounter region (as
+// Book1WorldMapEncounterRules numbers it) for the cell under pos, or 0. The cell is Book 1's own
+// for the spot, BOOK1_WORLD_SHIFT_TILES tiles back west and north: Book 1's map has a region only
+// on the land its own World Map has battles on, so the sea, and the land of that square that only
+// The Lost Age walks, give 0.
+static Sint32 fdFreeRoamBook1Region(const WORLD_POS *pos)
+{
+    Uint32       column = (pos->x >> 21) - BOOK1_WORLD_SHIFT_TILES * 16;
+    Uint32       row    = (pos->y >> 21) - BOOK1_WORLD_SHIFT_TILES * 16;
+    const Uint8 *run;
+
+    if (column > 255 || row > 255)
+        return 0;
+    for (run = FreeRoamRegionRuns[FreeRoamRegionRows[row]];; run += 2)
+    {
+        if (column < (Uint32)((run[0] - 1) & 0xff) + 1)
+            return run[1];
+    }
+}
+
+// Rolls a random battle of Book 1's for such a cell, as a Book 1 file does at the same spot of
+// its World Map: Book 1's rules, zones, rates, formations, tune and backdrop, all read with the
+// file's book set to Book 1 for the roll. The ground is The Lost Age's cell's, with the snow told
+// by Book 1's region and not by The Lost Age's number for the cell (which is not always one of
+// its snowfield's there, nor always not). The formation is marked FREE_ROAM_BOOK1_BATTLE, so
+// that the battle is run as Book 1's.
+static Sint32 fdFreeRoamRollBook1(Sint32 region, void *pos, FIXED steps)
+{
+    const WORLD_MAP_ENCOUNTER_RULE *rule;
+    Sint32                          unused;
+    Sint32                          environment = fdWorldMapGetBattleEnvironmentStub(pos, &unused);
+    Sint32                          zone        = 0;
+    Sint32                          formation;
+
+    if (region == FREE_ROAM_REGION_SNOWFIELD)
+    {
+        if (environment == BATTLE_ENVIRONMENT_FOREST
+            || environment == BATTLE_ENVIRONMENT_BLIZZARD_FOREST)
+            environment = BATTLE_ENVIRONMENT_SNOW_FOREST;
+        else if (environment == BATTLE_ENVIRONMENT_GRASSLAND
+                 || environment == BATTLE_ENVIRONMENT_DESERT
+                 || environment == BATTLE_ENVIRONMENT_BEACH
+                 || environment == BATTLE_ENVIRONMENT_SHALLOWS
+                 || environment == BATTLE_ENVIRONMENT_BLIZZARD)
+            environment = BATTLE_ENVIRONMENT_SNOWFIELD;
+    }
+    else if (environment == BATTLE_ENVIRONMENT_SNOWFIELD
+             || environment == BATTLE_ENVIRONMENT_BLIZZARD)
+        environment = BATTLE_ENVIRONMENT_GRASSLAND;
+    else if (environment == BATTLE_ENVIRONMENT_SNOW_FOREST
+             || environment == BATTLE_ENVIRONMENT_BLIZZARD_FOREST)
+        environment = BATTLE_ENVIRONMENT_FOREST;
+    for (rule = Book1WorldMapEncounterRules; rule->region != -1; rule++)
+    {
+        if (rule->region == region
+            && (rule->environment == -1 || rule->environment == environment))
+        {
+            zone = rule->zone;
+            break;
+        }
+    }
+    MainRoutineStateWork.book = BOOK_1;
+    fdBattleBackgroundSelectForEnvironment(environment);
+    formation                 = fdEncounterCountStepsAndSelectFormation(zone, steps);
+    MainRoutineStateWork.book = BOOK_2;
+    if (formation != 0)
+        formation |= FREE_ROAM_BOOK1_BATTLE;
+    return formation;
+}
+#endif
+
 Sint32 fdEncounterRollWorldMap(Sint32 pos, FIXED steps)
 {
+#if GS_EXPANDED
+    // A Free Roam party on foot in Book 1's lands meets Book 1's battles; aboard the ship, and
+    // everywhere else, The Lost Age's.
+    if (FREE_ROAM_ON_BOOK2_WORLD && MainRoutineStateWork.movementMode <= LEADER_MOVEMENT_WORLD_MAP)
+    {
+        Sint32 region = fdFreeRoamBook1Region((const WORLD_POS *)pos);
+
+        if (region != 0)
+            return fdFreeRoamRollBook1(region, (void *)pos, steps);
+    }
+#endif
     return fdEncounterCountStepsAndSelectFormation(
         fdEncounterResolveWorldMapZoneAndBackdrop((void *)pos), steps);
 }
@@ -415,6 +500,24 @@ void fdSetRestartPoint(void)
     sceneId  = party->next;
     entrance = party->entrance;
 
+#if GS_EXPANDED
+    // A Free Roam file in one of Book 1's places: The Broken Seal's rules (book1/free_roam.h).
+    if (GS_FREE_ROAM && party->book == BOOK_1)
+    {
+        const BOOK1_RESTART_RULE *book1;
+
+        for (book1 = Book1SceneRestartRules; book1->scene != -1; book1++)
+        {
+            if (book1->scene == sceneId && (book1->entrance == -1 || book1->entrance == entrance))
+            {
+                party->restartScene    = book1->restartScene;
+                party->restartEntrance = book1->restartEntrance;
+                break;
+            }
+        }
+        return;
+    }
+#endif
     for (rule = SceneReturnRules; rule[0] != -1; rule += 8)
     {
         if (rule[0] == sceneId && (rule[1] == -1 || rule[1] == entrance))

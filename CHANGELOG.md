@@ -6,6 +6,19 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 151 (2026-12-06)
+
+- **Free Roam: nothing to find.** Jars, barrels, boxes, graves, ovens, beds, ponds and the ground
+  give nothing in either book; looking still answers ("...but didn't find anything."). Scoop
+  turns nothing up. Psynergy Stones and the summons' tablets stay.
+- **Free Roam: Book 1's battles in Book 1's lands.** On the World Map, where Book 1's own map
+  has battles, the party meets Book 1's (Vermin and Bats by Vale, Maulers by Imil), on Book 1's
+  backdrops and at Book 1's strength; elsewhere, and aboard the ship, The Lost Age's.
+- **Free Roam: losing a battle.** A lost battle wakes the party in the last Sanctum's town
+  (Vale's at first), not at the title. Book 1's restart places were missing from this engine.
+- Checked, no change needed: The Lost Age's towns are left as they are entered; the ship lands
+  after a flight; Teleport and Retreat work (Teleport offers The Lost Age's places only).
+
 ## Playtest 150 (2026-12-06)
 
 - **Free Roam: The Lost Age's places are as their stories leave them, and the gates are open.**

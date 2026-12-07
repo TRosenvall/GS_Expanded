@@ -331,7 +331,13 @@ void   fdPsynergyScoop(void)
 
                 if (scene->aimAhead != 0)
                 {
+#if GS_EXPANDED
+                    // A Free Roam file finds nothing, in the ground either
+                    // (fdFreeRoamTakeFinds).
+                    if (syRandom() < SCOOP_FIND_CHANCE && !GS_FREE_ROAM)
+#else
                     if (syRandom() < SCOOP_FIND_CHANCE)
+#endif
                         state->mode = SCOOP_FINDS;
                     else if (*lit == 0)
                         state->mode = SCOOP_EARTH;

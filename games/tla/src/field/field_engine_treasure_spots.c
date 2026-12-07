@@ -127,6 +127,39 @@ Bool fdFreeRoamChestCue(const struct CUE_VIEW *cue)
         && (cue->result & FIND_FUNCTION_BITS) == 0
         && (cue->result & FIND_TYPE_MASK) != BOOK1_FIND_PSYNERGY_STONE;
 }
+
+// Nor has a Free Roam file anything to find in a jar, a barrel, a box, a pond, a grave or on or
+// in the ground (the user, 6 December: "no items in jars, barrels or on the ground. Though
+// examine text can remain"). The Lost Age's such finds are rows of SceneItems, each with the flag
+// set as it is taken: this sets the flag of every such row of every scene, by its own number
+// whatever the book, so that each of The Lost Age's scenes is from its first frame as it is once
+// its finds are taken (no actor, no icon, no sparkle under Reveal, the jar's "found nothing"
+// line), a state every scene already has. fdEngineRun calls it before the scene's cues and
+// placements are asked for. Chests and Mimics have no actor (above) and keep their flags;
+// Psynergy Stones and the summons' tablets are as ever. Book 1's finds are examine cues:
+// fdBook1ExamineFind and fdBook1SpawnRevealMarkers pass them over.
+#include "book1/free_roam.h"
+#define FREE_ROAM_KEEPS_SPOT(type)                                                                 \
+    ((type) == CONTAINER_PSYNERGY_STONE || (type) == CONTAINER_STONE_TABLET)
+void fdFreeRoamTakeFinds(void)
+{
+    const Sint16 *row = SceneItems;
+
+    if (!GS_FREE_ROAM)
+        return;
+    while (row[0] != 0)
+    {
+        if (row[0] & SCENE_ITEMS_HEADER)
+        {
+            row += 2;
+            continue;
+        }
+        if (!FREE_ROAM_KEEPS_SPOT(row[0]) && row[0] != CONTAINER_CHEST && row[0] != CONTAINER_MIMIC
+            && row[2] != -1)
+            GS_FLAG_SET_AS_NUMBERED(row[2]);
+        row += 4;
+    }
+}
 #endif
 
 Sint16 *fdSceneItemGetRows(void)
@@ -240,8 +273,10 @@ void fdPlaceTreasureSpots(void)
                     fdActorReleaseById(placed);
                 }
             }
-            // No chest in a Free Roam file (fdFreeRoamChestCue), the scene's own let go above.
-            if (GS_FREE_ROAM && kind == SPRITE_CHEST)
+            // No chest in a Free Roam file (fdFreeRoamChestCue), the scene's own let go above,
+            // and no find of any other kind (fdFreeRoamTakeFinds has set their flags; this is
+            // for a row without one).
+            if (GS_FREE_ROAM && !FREE_ROAM_KEEPS_SPOT(type))
                 actor = NULL;
             else
 #endif

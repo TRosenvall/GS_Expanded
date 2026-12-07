@@ -87,6 +87,35 @@ extern const Uint8              FreeRoamEntranceCount;
 // FLAG_FREE_ROAM_FLAGS_BY_BOOK.
 #define FLAG_FREE_ROAM_BOTH_BOOKS 0xaa7
 
+// Book 1's encounter regions by the cell of its own World Map, 256 cells a side
+// (tools/gs-packs/free_roam_regions.py): FreeRoamRegionRows[row] is where the row's runs start in
+// FreeRoamRegionRuns, and a run is the column it ends before (256 as 0) and its region as
+// Book1WorldMapEncounterRules numbers it (0 for none). On The Lost Age's World Map a Free Roam
+// party on foot meets Book 1's battles on the cells that have one (fdEncounterRollWorldMap).
+extern const Uint16 FreeRoamRegionRows[257];
+extern const Uint8  FreeRoamRegionRuns[][2];
+#define FREE_ROAM_REGION_SNOWFIELD 7
+// Set in the formation such a battle is asked for by (FIELD_STATE.encounter, then the main
+// routine's entrance): the battle is Book 1's, and syFreeRoamFollowScene makes the file's book
+// Book 1 as the battle loads. The scene loaded after it sets the book again.
+#define FREE_ROAM_BOOK1_BATTLE 0x4000
+
+// Where a defeat sends the party from Book 1's places: The Broken Seal's own restart rules
+// (its field/return_rules.s), which this engine did not have: a Book 1 scene never set the restart
+// point, and a defeat with none led to scene 0, the title. fdSetRestartPoint reads them in a Free
+// Roam file while the scene is Book 1's; scene -1 ends them, entrance -1 is any.
+typedef struct BOOK1_RESTART_RULE
+{
+    Sint32 scene;
+    Sint32 entrance;
+    Sint32 restartScene;
+    Sint32 restartEntrance;
+} BOOK1_RESTART_RULE;
+extern const BOOK1_RESTART_RULE Book1SceneRestartRules[];
+// Vale's Sanctum by The Broken Seal's rule for Vale: a Free Roam file's restart point from its
+// start, which is in Vale's plaza by no entrance.
+#define FREE_ROAM_RESTART_ENTRANCE 2
+
 // As each scene loads in a Free Roam file: the file's book becomes the scene's, and Book 1's way
 // out to its World Map leads to The Lost Age's (system_flags.c; gmMainRoutineRun calls it).
 void syFreeRoamFollowScene(void);

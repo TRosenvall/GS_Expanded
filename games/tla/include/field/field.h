@@ -361,6 +361,9 @@ Sint32  fdSceneItemFindPos(Sint32 value, Sint32 *out);
 #if GS_EXPANDED
 // Whether cue is a chest's in a Book 1 scene of a Free Roam file, which has no chests.
 Bool fdFreeRoamChestCue(const struct CUE_VIEW *cue);
+// In a Free Roam file, which has no finds either: sets the flag of every find of The Lost Age's
+// that is not a chest, a Psynergy Stone or a tablet (field_engine_treasure_spots.c).
+void fdFreeRoamTakeFinds(void);
 #endif
 void    fdPlaceTreasureSpots(void);
 void    fdTreasureSpotLaunchMimic(Uint32 objectId);

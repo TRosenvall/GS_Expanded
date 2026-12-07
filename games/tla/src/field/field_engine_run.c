@@ -753,6 +753,9 @@ Sint32 fdEngineRun(void)
     mnWindowSystemInitFieldStub();
     fdActorSystemInitStub(mode);
     fdClearRequests();
+#if GS_EXPANDED
+    fdFreeRoamTakeFinds();
+#endif
     state->cues = (const void *)SCENE_ENTRIES->cues();
     fdApplyEntrance();
     fdActorResetForLeader((Sint32)SCENE_ENTRIES->placements());

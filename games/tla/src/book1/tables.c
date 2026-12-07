@@ -185,5 +185,32 @@ const FREE_ROAM_ENTRANCE FreeRoamEntrances[] = {
 #undef X
 };
 const Uint8 FreeRoamEntranceCount = ARRAY_COUNT(FreeRoamEntrances);
+
+// The Broken Seal's restart rules (games/tbs/src/field/return_rules.s), row for row.
+#define BOOK1_RESTART_RULES(X)                                                                     \
+    X(ValePrologue, 15, CottageRoomsB, 16) X(Vale, 16, Sanctum, 2) X(Vault, 1, Sanctum, 12)        \
+    X(Vault, 3, Sanctum, 12) X(Bilibin, -1, Sanctum, 35) X(Kolima, -1, Kolima, 12)                 \
+    X(Imil, -1, IceRooms, 7) X(FuchinTempleGrounds, -1, FuchinTempleGrounds, 5)                    \
+    X(Xian, -1, Sanctum, 32) X(Altin, -1, Sanctum, 29) X(LamaTemple, -1, LamaTemple, 5)            \
+    X(VaultRevisit, -1, Sanctum, 11) X(Kalay, -1, KalaySanctum, 2) X(Lunpa, 3, RockRooms, 11)      \
+    X(Tolbi, -1, StuccoRoomsB, 30) X(Suhalla, -1, TimberRoomsA, 6)                                 \
+    X(Lalivero, -1, TimberRoomsB, 12) X(BattleArena, -1, BattleArena, 1)
+#define X(scene, entrance, restart, restartEntrance)                                               \
+    extern char SceneIdB1##scene;                                                                  \
+    extern char SceneIdB1##restart;
+BOOK1_RESTART_RULES(X)
+#undef X
+const BOOK1_RESTART_RULE Book1SceneRestartRules[] = {
+#define X(scene, entrance, restart, restartEntrance)                                               \
+    { (Sint32)&SceneIdB1##scene, entrance, (Sint32)&SceneIdB1##restart, restartEntrance },
+    BOOK1_RESTART_RULES(X)
+#undef X
+    { -1, -1, -1, -1 }
+};
+
+// Book 1's encounter regions by the cell (tools/gs-packs/free_roam_regions.py).
+#include "free_roam_regions.inc"
+const Uint16 FreeRoamRegionRows[257] = { FREE_ROAM_REGION_ROWS };
+const Uint8  FreeRoamRegionRuns[][2] = { FREE_ROAM_REGION_RUNS };
 STATIC_ASSERT(ARRAY_COUNT(FreeRoamAreas) - 1 <= FREE_ROAM_AREA_SLOTS);
 STATIC_ASSERT(FREE_ROAM_ENTRANCE_FIRST + ARRAY_COUNT(FreeRoamEntrances) <= 256);

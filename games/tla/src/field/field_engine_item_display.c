@@ -365,6 +365,9 @@ static void fdBook1SpawnRevealMarkers(void)
             continue;
         if (fdFreeRoamChestCue(cue))
             continue;
+        // Nor is there anything in a jar or a box in such a file (fdFreeRoamTakeFinds).
+        if (GS_FREE_ROAM && (find == FIND_ITEM(0) || find == FIND_COINS(0)))
+            continue;
         if (fdSceneItemFindPos(subject, pos))
             continue;
         distance = leaderColumn - FIELD_METATILE(pos[0]);

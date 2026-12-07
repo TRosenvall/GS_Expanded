@@ -264,6 +264,13 @@ void syFreeRoamFollowScene(void)
 
     if (!(state->packs[0] & GS_PACK_FREE_ROAM))
         return;
+    // A battle met on Book 1's land of The Lost Age's World Map is Book 1's
+    // (fdEncounterRollWorldMap): its enemies, formations and rewards are read by the book.
+    if (next == ENGINE_BATTLE && (state->entrance & FREE_ROAM_BOOK1_BATTLE))
+    {
+        state->entrance &= ~FREE_ROAM_BOOK1_BATTLE;
+        state->book      = BOOK_1;
+    }
     if ((next >= ENGINE_SUPER_LUCKY_DICE && next <= ENGINE_BATTLE) || next == SCENE_TITLE
         || next == SCENE_CLEAR)
         return;

@@ -699,6 +699,19 @@ static void scFreeRoamSetBook2Flags(void)
     GameFlagBytes[FREE_ROAM_BOOK1_STORY_FLAG(0x879) >> 3] &= ~(1 << (FREE_ROAM_BOOK1_STORY_FLAG(0x879) & 7));
 }
 
+// A Free Roam file with no restart point (a new one, which starts in Vale's plaza by no entrance,
+// or one saved before it had any) takes Vale's Sanctum: without one a defeat led to scene 0, the
+// title. After that the places entered set it (fdSetRestartPoint).
+static void scFreeRoamSetRestartPoint(void)
+{
+    extern char SceneIdB1Sanctum;
+
+    if (MainRoutineStateWork.restartScene != 0)
+        return;
+    MainRoutineStateWork.restartScene    = (Sint32)&SceneIdB1Sanctum;
+    MainRoutineStateWork.restartEntrance = FREE_ROAM_RESTART_ENTRANCE;
+}
+
 // Every item of both games that gives Psynergy while equipped (the item table's ITEM_TYPE_PSYNERGY
 // rows), in the table's order. They are handed round the eight in turn.
 static const Uint16 FreeRoamPsynergyItems[] = {
@@ -745,6 +758,7 @@ static void scPackFreeRoamStart(void)
     }
     scFreeRoamGiveDjinn();
     scFreeRoamSetBook2Flags();
+    scFreeRoamSetRestartPoint();
     // The party's place is given, so the plaza's arrival scripts do not play (as for a test's
     // start, below).
     MainRoutineStateWork.x     = toFIXED(FREE_ROAM_X);
@@ -1428,7 +1442,10 @@ top:
             fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
         // After the move above, which takes what an early file has at 0x800 to 0x9ff for Book 1's.
         if (GS_FREE_ROAM)
+        {
             scFreeRoamSetBook2Flags();
+            scFreeRoamSetRestartPoint();
+        }
 #endif
         {
             MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;

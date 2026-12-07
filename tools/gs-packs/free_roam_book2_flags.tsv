@@ -584,7 +584,7 @@ number	name	set	kind	reason
 0xe04	FLAG_TREASURE_0xe04	no	CLEAR-OPTIONAL	A chest's taken flag (scene_items.s); chests are not made in a Free Roam file, so it is moot
 0xe05	FLAG_TREASURE_0xe05	no	CLEAR-OPTIONAL	A chest's taken flag (scene_items.s); chests are not made in a Free Roam file, so it is moot
 0xe06	FLAG_TREASURE_0xe06	no	CLEAR-OPTIONAL	A chest's taken flag (scene_items.s); chests are not made in a Free Roam file, so it is moot
-0xe41	FLAG_CLOUD_BRAND_FOUND	no	CLEAR-OPTIONAL	The Cloud Brand buried behind the Serpent's tail, a ground find (not a chest) left to dig out under Sand (gaia_rock_inside.c:4209-4211; scene_items.s:319)
+0xe41	FLAG_CLOUD_BRAND_FOUND	no	CLEAR-OPTIONAL	The Cloud Brand buried behind the Serpent's tail, a ground find (not a chest) left to dig out under Sand (gaia_rock_inside.c:4209-4211; scene_items.s:319); not set by this list, but set as each scene loads by fdFreeRoamTakeFinds: a Free Roam file has no finds (docs/packs.md)
 0xe50	FLAG_TRIAL_ROAD_STAGE_ITEM_FIRST	no	CLEAR-OPTIONAL	One of the Trial Road's stage chests, cleared as each race starts (game_snapshot.c:132; scene_items.s:506-515); no race starts once Moapa is beaten, and chests are not made
 0xe51	FLAG_TRIAL_ROAD_STAGE_ITEM_FIRST+1	no	CLEAR-OPTIONAL	One of the Trial Road's stage chests, cleared as each race starts (game_snapshot.c:132; scene_items.s:506-515); no race starts once Moapa is beaten, and chests are not made
 0xe52	FLAG_TRIAL_ROAD_STAGE_ITEM_FIRST+2	no	CLEAR-OPTIONAL	One of the Trial Road's stage chests, cleared as each race starts (game_snapshot.c:132; scene_items.s:506-515); no race starts once Moapa is beaten, and chests are not made
@@ -596,11 +596,11 @@ number	name	set	kind	reason
 0xe58	FLAG_TRIAL_ROAD_STAGE_ITEM_FIRST+8	no	CLEAR-OPTIONAL	One of the Trial Road's stage chests, cleared as each race starts (game_snapshot.c:132; scene_items.s:506-515); no race starts once Moapa is beaten, and chests are not made
 0xe59	FLAG_TRIAL_ROAD_STAGE_ITEM_FIRST+9	no	CLEAR-OPTIONAL	One of the Trial Road's stage chests, cleared as each race starts (game_snapshot.c:132; scene_items.s:506-515); no race starts once Moapa is beaten, and chests are not made
 0xe5a	FLAG_TREASURE_0xe5a	no	CLEAR-OPTIONAL	A chest's taken flag (scene_items.s); chests are not made in a Free Roam file, so it is moot
-0xe5b	FLAG_POND_FIND_0xe5b	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find
-0xe5c	FLAG_POND_FIND_0xe5c	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find
-0xe5d	FLAG_POND_FIND_0xe5d	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find
-0xe5e	FLAG_POND_FIND_0xe5e	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find
-0xe5f	FLAG_POND_FIND_0xe5f	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find
+0xe5b	FLAG_POND_FIND_0xe5b	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find; not set by this list, but set as each scene loads by fdFreeRoamTakeFinds: a Free Roam file has no finds (docs/packs.md)
+0xe5c	FLAG_POND_FIND_0xe5c	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find; not set by this list, but set as each scene loads by fdFreeRoamTakeFinds: a Free Roam file has no finds (docs/packs.md)
+0xe5d	FLAG_POND_FIND_0xe5d	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find; not set by this list, but set as each scene loads by fdFreeRoamTakeFinds: a Free Roam file has no finds (docs/packs.md)
+0xe5e	FLAG_POND_FIND_0xe5e	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find; not set by this list, but set as each scene loads by fdFreeRoamTakeFinds: a Free Roam file has no finds (docs/packs.md)
+0xe5f	FLAG_POND_FIND_0xe5f	no	CLEAR-OPTIONAL	A rusty weapon fished from a pond (scene_items.s:533-537), left to find; not set by this list, but set as each scene loads by fdFreeRoamTakeFinds: a Free Roam file has no finds (docs/packs.md)
 0xe70	FLAG_MIMIC_0xe70	no	CLEAR-OPTIONAL	A Mimic's beaten flag (scene_items.s); Mimics are not made in a Free Roam file, so it is moot
 0xe71	FLAG_MIMIC_0xe71	no	CLEAR-OPTIONAL	A Mimic's beaten flag (scene_items.s); Mimics are not made in a Free Roam file, so it is moot
 0xe72	FLAG_MIMIC_0xe72	no	CLEAR-OPTIONAL	A Mimic's beaten flag (scene_items.s); Mimics are not made in a Free Roam file, so it is moot

@@ -388,13 +388,52 @@ treasure by its place among them (`FIELD_TREASURE_ACTOR + n`). Nothing of a ches
 book's map art, so that is all there is to see, and the spot can be walked over. A Book 1 chest
 also has an examine cue on its metatile: `fdFreeRoamChestCue` is true of it, and the search
 (`fdActorGetCueMetatileAheadOfCurrent`) and Reveal's markers pass it over, so A there opens the
-menu as on bare ground. Psynergy Stones, summon tablets and what is in jars, barrels, boxes,
-ponds and the ground are as before. Four of The Lost Age's scenes that reach for a chest's actor
+menu as on bare ground. Psynergy Stones and summon tablets are as before. Four of The Lost Age's scenes that reach for a chest's actor
 without asking whether it is there now ask (Champa, the Madra Catacombs' bookshelf, the Lemurian
 ship's hold, Jupiter Lighthouse's upper hall). What only a chest gave is not given by
 anything: each such door is opened by its own flag in the two lists below (the Ruin Key's red door
 in the Madra Catacombs, the Aquarius Stone's pool and door in Aqua Rock, Sol Sanctum's Small Jewel
 statues, Babi's Mystic Draught, Tret's Hermes' Water), so no key item is handed out at the start.
+
+**No finds.** Nor is anything found in a jar, a barrel, a wooden box, an oven, a bed, a grave,
+a pillar, a pond or on or in the ground, in either book (the user, 6 December: "no items in jars,
+barrels or on the ground. Though examine text can remain"). The Lost Age's such finds are rows of
+`SceneItems` (33 jars, 24 barrels, 14 boxes, a grave, 44 on or in the ground, 5 ponds), each with
+the flag set as it is taken: `fdFreeRoamTakeFinds`
+([field_engine_treasure_spots.c](../games/tla/src/field/field_engine_treasure_spots.c)) sets the
+flag of every such row of every scene by its own number, as each scene loads and before its cues
+and placements are asked for, so each of The Lost Age's scenes is as it is once its finds are
+taken, a state every scene already has: no actor, no icon on the ground, no sparkle under Reveal,
+and the jar's own "but didn't find anything". `fdPlaceTreasureSpots` also makes no actor for such
+a row. The story's own among them (the three prongs, the Red and Blue Keys, the Dancing Idol, the
+Tomegathericon, both Mythril Silvers, the Golem Cores, the Dark Matter, the Cloud Brand, the
+ponds' rusty weapons) are therefore not to be had; the doors and trades they opened are opened by
+the flag list below. Book 1's finds are examine cues (25 jars, 31 barrels, 5 boxes, 3 ovens, 2
+beds, 2 graves, a pillar, Tolbi's jar and the Turtle Boots' ground): `fdBook1ExamineFind` answers
+each as emptied and Reveal's markers pass them over; their flags are left alone. Scoop turns
+nothing up on bare ground either (`field_psynergy_scoop.c`). What a scene's own script hands over
+is the scene's affair and is as before.
+
+**Book 1's battles on the map.** On The Lost Age's World Map a Free Roam party on foot meets Book
+1's battles where Book 1's own World Map has them. The rule is by the cell (32 pixels): the cell
+of Book 1's map for the spot (8 tiles back west and north) has one of Book 1's eight encounter
+regions (`FreeRoamRegionRows` and `FreeRoamRegionRuns`, `tables.c`, written by
+`tools/gs-packs/free_roam_regions.py` from `games/book1/src/world/blocks.tsv`: 6,290 cells).
+There Book 1's rules decide wholly, no battle included; on every other cell (the sea, The Lost
+Age's own lands, and the land of that square only The Lost Age walks, such as the coast west of
+Vale where the ship lies), and aboard the ship, The Lost Age's rules stand, and flying has none.
+`fdEncounterRollWorldMap` ([field_engine_encounter.c](../games/tla/src/field/field_engine_encounter.c))
+makes the roll with the file's book set to Book 1 (rules, zone, rate, formation, tune, backdrop)
+and puts it back; the ground is The Lost Age's cell's, the snow told by Book 1's region. The
+formation is marked `FREE_ROAM_BOOK1_BATTLE` (0x4000), and `syFreeRoamFollowScene` makes the book
+Book 1 as the battle loads, so the enemies are Book 1's rows; the World Map loaded after it sets
+the book back. The party's classes and Djinn are the file's and do not change.
+
+**Defeat.** The Broken Seal's restart rules were not in this engine: a Book 1 scene set no
+restart point, and a defeat with none led to scene 0, the title. In a Free Roam file
+`fdSetRestartPoint` reads them for Book 1's scenes (`Book1SceneRestartRules`, `tables.c`), and the
+file starts with Vale's Sanctum as its restart point (`scFreeRoamSetRestartPoint`, `clear.c`; a
+file loaded with none takes it too). A plain Book 1 file is as it was, with none.
 
 **Flags by book.** A Free Roam file is to play both books' places, and the two games use the same
 flag numbers for different things: from 0x800 up, at 0x180 to 0x1ff and in the shops' rows. In
@@ -456,7 +495,8 @@ What the list leaves each of The Lost Age's places as:
   beacon (`FLAG_MARS_BEACON_LIT` left clear: set, Prox cannot be saved in and its clan bars the
   road north, and the farewell that leads to the credits opens).
 - The Trident waits over Obaba's forge (the three prongs count as taken); the Magma Ball and the
-  Sea God's Tear are left where they lie; the islets' trade is done by its flags.
+  Sea God's Tear are left where they lie (neither is a row of `SceneItems`); the islets' trade is
+  done by its flags.
 - The data-transfer flags (0x800 to 0x826) are all clear: nothing was transferred. Set,
   `FLAG_TRANSFERRED_WON_COLOSSO` would have gladiators ambush a party with Isaac in it.
 
