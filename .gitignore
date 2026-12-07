@@ -47,3 +47,6 @@ __pycache__/
 
 # The patcher is its own repository (GitLab), kept here beside the game.
 /patcher/
+
+# Pictures the map-joining tool draws of the joined ground (game art: not kept)
+/tools/gs-maps/joined/*/*.png
