@@ -1161,3 +1161,10 @@ three sectors (12 KB); three files and two spare places, a save being written to
 before the old copy is let go. One file needs two places, so consolidating frees three places,
 36 KB. The editors have 64 KB (second bank) and 4 KB now; with it about 104 KB, half as much
 again, not three times. Editor build only.
+
+The user, on playtest 170's "8 chunks tall remains the limit" (2026-12-08): "The size limit needs
+to be fixed at some point, we shouldn’t be restricted to 8 or fewer chunks vertically". To be
+done: the layer's start in the grid no longer kept as rows times 128 in 16 bits (or the window
+re-based so that the number stays small), and the places' cells linked where the ROM has room.
+(Claude's, not decided: best done with the planned replacement of the map display code, since
+both go through the same ninety places.)
