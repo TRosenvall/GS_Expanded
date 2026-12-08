@@ -9,6 +9,8 @@
 #include "types.h"
 #include "static_assert.h"
 #include "system.h"
+// (GS_BIGSAVE's default, for MAPGRID_FIELD_STATE_SIZE.)
+#include "sdk/bigsave.h"
 
 // The map's running blend script, which sets the blend registers over time (fdBlendScriptRun, each
 // tick from fdBlendScriptStart).
@@ -258,7 +260,12 @@ static inline MAP_LAYER *fdMapGridGetLayer(Sint32 layer)
 }
 
 // The bytes of MAP_STATE a field map uses: up to its third layer, the last the field scrolls.
+#if GS_BIGSAVE
+// (The editor build: and a joined place's run-time chunks, SEAM_GROWN, field/seam.h.)
+#define MAPGRID_FIELD_STATE_SIZE       (offsetof(MAP_STATE, layers[3]) + 40)
+#else
 #define MAPGRID_FIELD_STATE_SIZE       offsetof(MAP_STATE, layers[3])
+#endif
 
 // MAP_STATE.groundEffects' kind of wading, its bits 3..2; none where nothing wades.
 #define GROUND_EFFECTS_WADING_MASK     (3 << 2)

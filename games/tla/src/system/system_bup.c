@@ -635,10 +635,20 @@ static Sint32 syMapStoreHeader(MAP_STORE_HEADER *header)
     for (copy = 0; copy < MAP_STORE_HEADER_COPIES; copy++)
     {
         syMapStoreGet(MAP_STORE_HEADER_SECTOR + copy, 0, header, sizeof(*header));
-        if (header->magic == MAP_STORE_MAGIC && header->version == MAP_STORE_VERSION
-            && header->count <= MAP_STORE_MAX
+        if (header->magic != MAP_STORE_MAGIC || header->count > MAP_STORE_MAX)
+            continue;
+        if (header->version == MAP_STORE_VERSION
             && header->checksum == syMapStoreSum(header, sizeof(*header) - 4))
             return 1;
+        // A version 1 header: the same without the run-time chunks, its checksum where they begin.
+        if (header->version == 1
+            && ((const Uint32 *)header)[MAP_STORE_VERSION_1_WORDS]
+                   == syMapStoreSum(header, MAP_STORE_VERSION_1_WORDS * 4))
+        {
+            DMA_FILL32(0, header->grown, sizeof(header->grown));
+            header->version = MAP_STORE_VERSION;
+            return 1;
+        }
     }
     DMA_FILL32(0, header, sizeof(*header));
     header->magic   = MAP_STORE_MAGIC;
@@ -747,15 +757,42 @@ Sint32 syMapStoreSector(Uint32 sector, Uint32 map, const Uint32 *chunks, WORLD_E
     return syMapStoreLoad(&header, sector, out);
 }
 
-// The sum of the joined places' layouts, as the header keeps it.
-static Uint32 syMapStoreLayout(void)
+// Whether a record of run-time chunks is in use.
+static Uint32 syMapStoreGrownAny(const MAP_STORE_GROWN *grown)
+{
+    return grown->sides[0] | grown->sides[1] | grown->sides[2] | grown->sides[3];
+}
+
+// The sum of the joined places' layouts, as the header keeps it: the ROM's, and 256 for each row
+// of run-time chunks on a place's north and 1 for each column on its west (the header's records).
+static Uint32 syMapStoreLayout(const MAP_STORE_HEADER *header)
 {
     Uint32 layout = 0;
     Uint32 m;
 
     for (m = 0; m < SeamMapCount; m++)
         layout += SeamMaps[m].layout;
+    for (m = 0; m < MAP_STORE_GROWN_PLACES; m++)
+        layout += header->grown[m].sides[SEAM_SIDE_NORTH] * 256 + header->grown[m].sides[SEAM_SIDE_WEST];
     return layout;
+}
+
+void syMapStoreGrown(Uint32 map, Uint8 *sides)
+{
+    MAP_STORE_HEADER header;
+    Uint32           i, side;
+
+    syMapStoreHeader(&header);
+    for (side = 0; side < 4; side++)
+        sides[side] = 0;
+    for (i = 0; i < MAP_STORE_GROWN_PLACES; i++)
+    {
+        if (header.grown[i].map == map && syMapStoreGrownAny(&header.grown[i]))
+        {
+            for (side = 0; side < 4; side++)
+                sides[side] = header.grown[i].sides[side];
+        }
+    }
 }
 
 // Gives the SDK's flash library the save's timer and asks the chip what it is, with bank 1
@@ -802,7 +839,7 @@ static Sint32 syMapStorePutHeader(MAP_STORE_HEADER *header, void *sector, Uint32
     Uint32 i;
 
     header->marks   &= (1 << syMapStoreSectors(header->count)) - 1;
-    header->layout   = syMapStoreLayout();
+    header->layout   = syMapStoreLayout(header);
     header->checksum = syMapStoreSum(header, sizeof(*header) - 4);
     DMA_FILL32(0, sector, BUP_SECTOR_SIZE);
     for (i = 0; i < sizeof(*header) / 4; i++)
@@ -988,6 +1025,165 @@ static Sint32 syMapStoreMove(LOCAL_EDIT *edit, Sint32 columns, Sint32 rows)
     return 1;
 }
 
+// Moves the store's local entries from the layout its header has to the one in force (the ROM's
+// and the header's run-time chunks), or leaves out those that cannot be moved, sector by sector,
+// and writes the store again. `read` and `second` are 4,096 bytes each. Returns 0 when written.
+static Sint32 syMapStoreRelayout(MAP_STORE_HEADER *header, WORLD_EDIT *read, WORLD_EDIT *second)
+{
+    Uint32 layout  = syMapStoreLayout(header);
+    Sint32 columns = ((Sint32)(layout & 255) - (Sint32)(header->layout & 255)) * SEAM_CHUNK;
+    Sint32 rows    = ((Sint32)(layout >> 8) - (Sint32)(header->layout >> 8)) * SEAM_CHUNK;
+    Uint32 sectors = syMapStoreSectors(header->count);
+    Uint32 i, s, to;
+
+    // The entries kept go to the store's start in the order they were: a sector is written
+    // when it is full, by then read or behind the one being read.
+    for (s = 0, to = 0; s < sectors; s++)
+    {
+        Uint32 used = syMapStoreLoad(header, s, read);
+
+        for (i = 0; i < used; i++)
+        {
+            if (!syMapStoreMove((LOCAL_EDIT *)&read[i], columns, rows))
+                continue;
+            second[to % MAP_STORE_PER_SECTOR] = read[i];
+            to++;
+            if (to % MAP_STORE_PER_SECTOR == 0)
+            {
+                syMapStoreSummary(header, to / MAP_STORE_PER_SECTOR - 1, second, MAP_STORE_PER_SECTOR);
+                syMapStorePut(MAP_STORE_FIRST_SECTOR + to / MAP_STORE_PER_SECTOR - 1, second);
+            }
+        }
+    }
+    if (to % MAP_STORE_PER_SECTOR != 0)
+    {
+        syMapStoreSummary(header, to / MAP_STORE_PER_SECTOR, second, to % MAP_STORE_PER_SECTOR);
+        syMapStorePut(MAP_STORE_FIRST_SECTOR + to / MAP_STORE_PER_SECTOR, second);
+    }
+    header->count = to;
+    return syMapStorePutHeader(header, read, MAP_STORE_HEADER_COPIES);
+}
+
+// Whether a local entry reads from or writes to the 32 cells from `low` on, rows for a north or
+// south side and columns for a west or east one.
+static Sint32 syMapStoreTouches(const LOCAL_EDIT *edit, Uint32 side, Sint32 low)
+{
+    Uint32 mode   = MAP_EDITS_LOCAL_MODE(edit->map);
+    Sint32 shift  = mode == LOCAL_EDIT_STAMP; // (a stamp counts in quarter cells)
+    Sint32 length = side < SEAM_SIDE_WEST ? edit->height : edit->width;
+    Sint32 from   = side < SEAM_SIDE_WEST ? edit->srcRow : edit->srcColumn;
+    Sint32 to     = side < SEAM_SIDE_WEST ? edit->destRow : edit->destColumn;
+
+    if (mode == LOCAL_EDIT_STAMP)
+        length = side < SEAM_SIDE_WEST ? LOCAL_STAMP_HEIGHT(edit->width) : LOCAL_STAMP_WIDTH(edit->width);
+    if (mode == LOCAL_EDIT_PAINT)
+    {
+        length = 1;
+        to     = from;
+    }
+    if (length == 0)
+        length = 1;
+    return ((from >> shift) < low + SEAM_CHUNK && ((from + length - 1) >> shift) >= low)
+        || ((to >> shift) < low + SEAM_CHUNK && ((to + length - 1) >> shift) >= low);
+}
+
+Sint32 syMapStoreGrow(Uint32 map, Uint32 side, Sint32 change)
+{
+    MAP_STORE_HEADER header;
+    MAP_STORE_GROWN *record = NULL;
+    MAP_STORE_GROWN *spare  = NULL;
+    const SEAM_MAP  *seam   = NULL;
+    WORLD_EDIT      *buffer;
+    Sint32           result  = MAP_GROW_DONE;
+    Sint32           columns = 0;
+    Sint32           rows    = 0;
+    Uint32           m, s, i, total;
+
+    for (m = 0; m < SeamMapCount; m++)
+    {
+        if ((Uint32)SeamMaps[m].map == map)
+            seam = &SeamMaps[m];
+    }
+    if (seam == NULL)
+        return MAP_GROW_NOT_JOINED;
+    if (!syMapStoreHeader(&header))
+        return MAP_GROW_FAILED;
+    for (i = 0; i < MAP_STORE_GROWN_PLACES; i++)
+    {
+        if (!syMapStoreGrownAny(&header.grown[i]))
+        {
+            if (spare == NULL)
+                spare = &header.grown[i];
+        }
+        else if (header.grown[i].map == map)
+            record = &header.grown[i];
+    }
+    if (record == NULL)
+    {
+        if (change < 0)
+            return MAP_GROW_NONE;
+        if (spare == NULL)
+            return MAP_GROW_LIMIT;
+        // A new record: for this ROM's place.
+        record          = spare;
+        record->map     = map;
+        record->layout  = seam->layout;
+        record->chunksX = seam->chunksX;
+        record->chunksY = seam->chunksY;
+        record->zero    = 0;
+    }
+    if (change < 0 && record->sides[side] == 0)
+        return MAP_GROW_NONE;
+    total = side < SEAM_SIDE_WEST
+                ? seam->chunksY + record->sides[SEAM_SIDE_NORTH] + record->sides[SEAM_SIDE_SOUTH]
+                : seam->chunksX + record->sides[SEAM_SIDE_WEST] + record->sides[SEAM_SIDE_EAST];
+    // (The layout word cannot say which of several places moved: syMapStoreMove.)
+    if (change > 0
+        && (total >= MAP_STORE_CHUNKS_MAX || (!(side & 1) && SeamMapCount != 1)))
+        return MAP_GROW_LIMIT;
+    if (side == SEAM_SIDE_NORTH)
+        rows = change * SEAM_CHUNK;
+    if (side == SEAM_SIDE_WEST)
+        columns = change * SEAM_CHUNK;
+    buffer = syHeapAllocate(2 * BUP_SECTOR_SIZE);
+    if (buffer == NULL)
+        return MAP_GROW_FAILED;
+    // Every entry of the place: none may be moved out of reach, and none may touch what is taken.
+    for (s = 0; s < syMapStoreSectors(header.count) && result == MAP_GROW_DONE; s++)
+    {
+        Uint32 used = syMapStoreLoad(&header, s, buffer);
+
+        for (i = 0; i < used; i++)
+        {
+            LOCAL_EDIT edit = *(const LOCAL_EDIT *)&buffer[i];
+
+            if (!MAP_EDITS_IS_LOCAL(edit.map) || (edit.map & MAP_EDITS_LOCAL_MAP_MASK) != map)
+                continue;
+            if (change < 0)
+            {
+                if (syMapStoreTouches(&edit, side, (side & 1) ? (total - 1) * SEAM_CHUNK : 0))
+                    result = MAP_GROW_USED;
+            }
+            else if ((columns | rows) != 0 && !syMapStoreMove(&edit, columns, rows))
+                result = MAP_GROW_REACH;
+        }
+    }
+    if (result == MAP_GROW_DONE)
+    {
+        record->sides[side] += change;
+        result               = MAP_GROW_FAILED;
+        if (syMapStoreOpen()
+            && ((columns | rows) != 0
+                    ? syMapStoreRelayout(&header, buffer, buffer + MAP_STORE_PER_SECTOR)
+                    : syMapStorePutHeader(&header, buffer, MAP_STORE_HEADER_COPIES))
+                   == 0)
+            result = MAP_GROW_DONE;
+        syMapStoreClose();
+    }
+    syHeapRelease(buffer);
+    return result;
+}
+
 // As the game starts. Nothing is done unless the chip, asked with bank 1 chosen, says it is a
 // 128 KB one.
 // - A bank 1 without the store has it made: an empty header first, with bank 0's sector of the
@@ -996,6 +1192,8 @@ static Sint32 syMapStoreMove(LOCAL_EDIT *edit, Sint32 columns, Sint32 rows)
 //   0's sector 15, if it holds one, is carried over: its World Map edits to the World Map's
 //   sector, its local maps' to the first data sector, a checkpoint to each list that has edits
 //   since its last. Sector 15 is left as it is.
+// - A record of run-time chunks (book1/map_edits.h) that was made on another ROM's place, one
+//   with another layout number or other chunks, is dropped: the ROM has those chunks itself now.
 // - A store made under another layout of the joined places (field/seam.h) has its local entries
 //   moved or left out, sector by sector, and is written again.
 void syBigSaveBoot(void)
@@ -1004,8 +1202,7 @@ void syBigSaveBoot(void)
     WORLD_EDITS     *first  = &FreeRoamMapEdits;
     WORLD_EDIT      *second = (WORLD_EDIT *)((Uint8 *)first + BUP_SECTOR_SIZE);
     MAP_STORE_HEADER header;
-    Uint32           layout = syMapStoreLayout();
-    Uint32           i, s, to;
+    Uint32           i, to;
 
     if (!syMapStoreOpen())
     {
@@ -1014,41 +1211,31 @@ void syBigSaveBoot(void)
     }
     if (syMapStoreHeader(&header))
     {
-        if (header.layout != layout)
+        Uint32 dropped = 0;
+        Uint32 m;
+
+        for (i = 0; i < MAP_STORE_GROWN_PLACES; i++)
         {
-            Sint32      columns = ((Sint32)(layout & 255) - (Sint32)(header.layout & 255)) * SEAM_CHUNK;
-            Sint32      rows    = ((Sint32)(layout >> 8) - (Sint32)(header.layout >> 8)) * SEAM_CHUNK;
-            WORLD_EDIT *read    = (WORLD_EDIT *)first;
-            Uint32      sectors = syMapStoreSectors(header.count);
+            MAP_STORE_GROWN *grown = &header.grown[i];
 
-            // The entries kept go to the store's start in the order they were: a sector is written
-            // when it is full, by then read or behind the one being read.
-            for (s = 0, to = 0; s < sectors; s++)
+            if (!syMapStoreGrownAny(grown))
+                continue;
+            for (m = 0; m < SeamMapCount; m++)
             {
-                Uint32 used = syMapStoreLoad(&header, s, read);
-
-                for (i = 0; i < used; i++)
-                {
-                    if (!syMapStoreMove((LOCAL_EDIT *)&read[i], columns, rows))
-                        continue;
-                    second[to % MAP_STORE_PER_SECTOR] = read[i];
-                    to++;
-                    if (to % MAP_STORE_PER_SECTOR == 0)
-                    {
-                        syMapStoreSummary(&header, to / MAP_STORE_PER_SECTOR - 1, second,
-                                          MAP_STORE_PER_SECTOR);
-                        syMapStorePut(MAP_STORE_FIRST_SECTOR + to / MAP_STORE_PER_SECTOR - 1, second);
-                    }
-                }
+                if ((Uint32)SeamMaps[m].map == grown->map && SeamMaps[m].layout == grown->layout
+                    && SeamMaps[m].chunksX == grown->chunksX && SeamMaps[m].chunksY == grown->chunksY)
+                    break;
             }
-            if (to % MAP_STORE_PER_SECTOR != 0)
+            if (m >= SeamMapCount)
             {
-                syMapStoreSummary(&header, to / MAP_STORE_PER_SECTOR, second, to % MAP_STORE_PER_SECTOR);
-                syMapStorePut(MAP_STORE_FIRST_SECTOR + to / MAP_STORE_PER_SECTOR, second);
+                grown->sides[0] = grown->sides[1] = grown->sides[2] = grown->sides[3] = 0;
+                dropped         = 1;
             }
-            header.count = to;
-            syMapStorePutHeader(&header, first, MAP_STORE_HEADER_COPIES);
         }
+        if (header.layout != syMapStoreLayout(&header))
+            syMapStoreRelayout(&header, (WORLD_EDIT *)first, second);
+        else if (dropped)
+            syMapStorePutHeader(&header, first, MAP_STORE_HEADER_COPIES);
     }
     else
     {

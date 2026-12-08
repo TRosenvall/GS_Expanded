@@ -212,6 +212,63 @@ Things to know:
 - To take chunks away again, give a negative count (`grow_place.py b1_vale_west north -1`);
   what was built on them goes with them.
 
+### Adding chunks from inside the game (the editor build)
+
+In the editor build (the ROM named `...-bigsave-trimmed.gba`, [bigsave-test.md](bigsave-test.md))
+a joined place can be given chunks without the Mac, from the local maps' editor:
+
+1. In Vale (not the plaza, which is a map of its own) open the editor: hold L, press SELECT.
+   Stay in the copy modes (the first line of the panel says `All`, `Pict`, `Grnd`, ...; L+SELECT
+   switches between copying and painting).
+2. Move the cursor to the place's outermost row or column on the side you want to grow: hold R
+   and the pad to go fast, until the cursor stops.
+3. Hold **L and R together**, then press the pad **outward** (Up on the top row, Down on the
+   bottom row, Left on the leftmost column, Right on the rightmost). The panel asks, for
+   example, `North: A add, SELECT remove`.
+4. **A** adds one row (or column) of empty chunks all along that side. The editor says `Adding
+   chunks...`, opens again and says `Chunks added`; the cursor is on the same spot of the map
+   (its row number is 32 higher after growing north, its column after growing west). **B**
+   does nothing. **SELECT** takes the outermost row or column back, if it was added this way
+   and nothing was built on it or copied from it.
+5. The new chunks are blank walls. Copy ground onto them as on any chunk (mode `All` carries
+   the pictures and the ground). In the editor build the source of a copy can be anywhere in
+   the place, any distance away, as long as it is ground the map had from the start; a copy of
+   something you built yourself still has to be within about 30 cells of it.
+6. START leaves the editor. Walk onto what you laid; save and continue as anywhere.
+
+The refusals, as the panel says them:
+
+| The panel | What it means |
+|---|---|
+| `Only a joined place grows` | The map is not a joined place (a town's room, a cave, the plaza). |
+| `No more: 8 chunks at most` | The place would be more than 8 chunks (256 cells) that way. Vale's is 2 wide and 4 tall in the ROM today, so 6 more columns and 4 more rows in all. |
+| `No: edits would leave reach` | Growing north or west moves every edit of the place 32 cells, and one of them would land past what an edit can say: cell 255 for a copy or a paint, cell 127 for a stamp. Vale's place is 128 rows tall already, so a stamp anywhere on its bottom chunk row (rows 96 to 127) stops it growing north; grow south or east instead, or bake first (below) and the stamps are in the ROM. |
+| `No added chunks on that side` | SELECT, but that side has none added from the game (chunks the ROM has are taken away on the Mac, `grow_place.py ... -1`). |
+| `Not empty: edits touch them` | SELECT, but an edit writes to that row or column, or copies from it. Undo those first (L+B, or back to a checkpoint). |
+| `The save could not be written` | The chip is not a 128 KB one, or the write failed. Nothing changed. |
+
+Stamps reach only cells 0 to 127 each way, as before (`Stamps: cells 0-127 only`); copies and
+single paints reach all 256.
+
+**Keeping them (baking).** Chunks added in the game are only numbers in the save file, with
+the edits you made on them. To put them in the sources:
+
+    python3 tools/gs-maps/save_edits.py --list path/to/your.sav     (to look first)
+    python3 tools/gs-maps/save_edits.py path/to/your.sav
+    python3 tools/gs-book1/cut_playtest.py --same --bigsave
+
+The first line of what it prints names the chunks (`run-time chunks: 1 on the north, ...`). It
+grows the place by them exactly as `grow_place.py` would, then brings the edits in, then joins
+the place. The new ROM has the chunks itself; when it starts on the same save it sees that its
+place is no longer the one the counts were added to, clears them, and leaves your edits where
+they are, so nothing is there twice. Do this **before** growing the same place by hand with
+`grow_place.py`: if the sources have been grown some other way since the save's ROM was built,
+`save_edits.py` says so and writes nothing, and a ROM built anyway drops the save's counts (the
+edits on its north and west chunks then show on whatever cells have those numbers, and those
+on chunks that no longer exist are not shown).
+
+The ordinary build has none of this: its editor has no such key and its saves hold no counts.
+
 A chunk of 32 by 32 cells can be given to one scene whole, and has columns for an area name, a
 tune and an encounter table of its own, in `tools/gs-maps/joined/NAME/chunks.tsv` (the game does
 not read the last three yet). `charge.tsv` still says by rectangles whose code runs where.

@@ -934,6 +934,9 @@ class Joiner:
         self.resident_out = [
             [number(self.resident[y][x], x < QUARTER and y < QUARTER) for x in range(SIZE)] for y in range(SIZE)
         ]
+        # A blank cell's picture and shape, on the ground layer and on an upper one: what the
+        # editor build makes a run-time chunk of (field/seam.h, SeamBlanks).
+        self.blank_cells = [number(nothing, True), number(nothing, False)]
         # The place.
         self.out_picture = [[[0] * self.wide for _ in range(self.high)] for _ in range(3)]
         self.out_shape = [[[0] * self.wide for _ in range(self.high)] for _ in range(3)]
@@ -1234,6 +1237,15 @@ class Joiner:
             f"{len(self.places) + 1}, {len(self.charge)}, {layout_number(self.grow)}, "
             f"Seam{camel}Places, Seam{camel}Charge, "
             f"Tileset{camel}PlaceCells, Tileset{camel}PlaceShape, Seam{camel}Chunks}}"
+        )
+        # A blank cell of each layer as the grid holds one (the picture, a wall, no attribute,
+        # nothing for an actor) and the blank shape: a run-time chunk's cells (the editor build).
+        ground, upper = self.blank_cells
+        if ground[2] != upper[2]:
+            sys.exit("the blank cell's shape differs by layer")
+        lines.append(
+            f"#define SEAM_{self.name.upper()}_BLANK "
+            f"{{0x{WALL << 16 | ground[0]:08x}, 0x{WALL << 16 | upper[0]:08x}, 0x{WALL << 16 | upper[0]:08x}, {ground[2]}}}"
         )
         (ROOT / f"games/tla/src/book1/seam_{self.name}.inc").write_text("\n".join(lines) + "\n")
 

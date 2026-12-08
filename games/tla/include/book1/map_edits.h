@@ -122,10 +122,11 @@
 //                  all, entry i at byte (i % 512) * 8 of sector 3 + i / 512: the local maps'
 //                  copies, paints and stamps and that editor's checkpoints
 //
-// The header, 228 bytes at the sector's start, the rest zeros:
+// The header, 276 bytes at the sector's start, the rest zeros:
 //
 //   0x00  4      the magic, "GSEB"
-//   0x04  2      the version, 1
+//   0x04  2      the version, 2 (1 is read too: 228 bytes, without the run-time chunks' table,
+//                its checksum at 0xE0 the sum of the 56 words before it)
 //   0x06  2      the count of the local list's entries, 0 to 6,656
 //   0x08  4      the layout of the joined places the list was made under (as sector 15's)
 //   0x0C  2      bit s set: data sector s (sector 3 + s) has a checkpoint among its counted entries
@@ -139,7 +140,16 @@
 //                that a counted local entry writes to (a paint's cell, a copy's or a stamp's
 //                destination). A joined place's loader, which lays the edits over the chunks it
 //                has just copied in, reads only the sectors with one of those chunks' bits.
-//   0xE0  4      the checksum: the sum of the 56 words before it
+//   0xE0  12 x4  the run-time chunks (below) of four joined places at most, a record each:
+//                  0  2  the place's map, its row of MapsWork (as an entry's bits 0 to 11)
+//                  2  4  how many rows or columns of chunks were added in the game on the
+//                        north, the south, the west and the east, a byte each; all 0: the
+//                        record is free
+//                  6  2  the place's layout number in the ROM the counts were made on top of
+//                        (SEAM_MAP.layout)
+//                  8  2  that ROM's chunksX and chunksY, a byte each
+//                 10  2  zero
+//   0x110 4      the checksum: the sum of the 68 words before it
 //
 // A sum is of 32-bit words, little-endian, not of bytes as sector 15's.
 //
@@ -161,6 +171,25 @@
 // (MAP_STORE_BASE); when its 510 are taken it writes them and starts again from the last 254.
 // A paint looks for its quarter's own entry among those. The loaders read one sector at a time
 // into 4,096 bytes of the heap (syMapStoreSector).
+//
+// Run-time chunks. In the editor build a joined place can be given rows and columns of empty
+// chunks from inside the local maps' editor (L+R held, the pad pushed outward on the place's
+// outermost row or column: local_map_editor.c, edGrow), on top of those its ROM has (the tool's
+// grow.tsv). A chunk so added has no cells stored anywhere: it is blank wall as it comes into the
+// window (fdSeamChunksIn), and what is built on it is the list's ordinary entries. Only the
+// counts are kept, in the header's records above. The entries count in the place's cells with
+// the run-time chunks in it, and the header's layout word is the ROM's layouts plus 256 for
+// each run-time row on the north and 1 for each column on the west: adding on the north or the
+// west moves the store's entries of the place 32 cells, as a place grown in the ROM does
+// (syMapStoreRelayout), and is refused when an entry would be moved past what its bytes can
+// say (cell 255; a stamp's quarter cell 255, which is cell 127).
+//
+// A record holds for the ROM it was made on. As the game starts, a record whose place's ROM
+// layout number or chunks are no longer the record's is dropped: the place was joined again
+// with those chunks in it (tools/gs-maps/save_edits.py grows the sources by the counts as it
+// brings a save's edits in, so the next build's ROM has the chunks and its layout number is
+// the one the entries were made under), or was grown or shrunk some other way. The layout word
+// then says whether the entries are where the new ROM has the cells, and they are moved if not.
 //
 // As the game starts (syBigSaveBoot) a second bank without the store has it made, and a valid
 // list in sector 15 (an ordinary build's) is copied into it, once: the World Map's edits to
@@ -310,7 +339,11 @@ typedef struct WORLD_EDITS
 #if GS_BIGSAVE
 // The editor build's store, in the chip's second bank (above).
 #define MAP_STORE_MAGIC          0x42455347 // "GSEB"
-#define MAP_STORE_VERSION        1
+#define MAP_STORE_VERSION        2
+#define MAP_STORE_VERSION_1_WORDS 56 // a version 1 header's words before its checksum
+#define MAP_STORE_GROWN_PLACES   4
+// The most chunks a place has each way with its run-time ones: an entry's column and row are bytes.
+#define MAP_STORE_CHUNKS_MAX     8
 #define MAP_STORE_HEADER_SECTOR  0
 #define MAP_STORE_HEADER_COPIES  2
 #define MAP_STORE_WORLD_SECTOR   2
@@ -323,6 +356,24 @@ typedef struct WORLD_EDITS
 // In that editor's list: how many entries the store has before the list's first.
 #define MAP_STORE_BASE(list)     ((list)->checksum)
 
+// The sides of a joined place, as the run-time chunks' counts are kept.
+enum
+{
+    SEAM_SIDE_NORTH,
+    SEAM_SIDE_SOUTH,
+    SEAM_SIDE_WEST,
+    SEAM_SIDE_EAST
+};
+
+typedef struct MAP_STORE_GROWN
+{
+    Uint16 map;
+    Uint8  sides[4]; // by SEAM_SIDE_...
+    Uint16 layout;   // the ROM's the counts were made on
+    Uint8  chunksX, chunksY;
+    Uint16 zero;
+} MAP_STORE_GROWN;
+
 typedef struct MAP_STORE_HEADER
 {
     Uint32 magic;
@@ -334,8 +385,27 @@ typedef struct MAP_STORE_HEADER
     Uint32 sums[MAP_STORE_SECTORS];
     Uint32 maps[MAP_STORE_SECTORS];
     Uint32 chunks[MAP_STORE_SECTORS][2];
+    MAP_STORE_GROWN grown[MAP_STORE_GROWN_PLACES];
     Uint32 checksum;
 } MAP_STORE_HEADER;
+
+// The run-time chunks of the joined place `map`, by SEAM_SIDE_..., into four bytes (zeros with
+// none, or no store).
+void   syMapStoreGrown(Uint32 map, Uint8 *sides);
+// Adds (change 1) or takes back (-1) a row or a column of run-time chunks on a side of the
+// joined place `map`, moves the store's entries when the place's cells move, and writes the
+// header. Returns one of:
+enum
+{
+    MAP_GROW_DONE,
+    MAP_GROW_NOT_JOINED, // the map is no joined place
+    MAP_GROW_LIMIT,      // the place would be over MAP_STORE_CHUNKS_MAX chunks that way
+    MAP_GROW_REACH,      // an entry would be moved past what it can address
+    MAP_GROW_NONE,       // take back: no run-time chunks on that side
+    MAP_GROW_USED,       // take back: an entry touches them
+    MAP_GROW_FAILED      // no store, no memory, or the write failed
+};
+Sint32 syMapStoreGrow(Uint32 map, Uint32 side, Sint32 change);
 
 // The entries of data sector `sector` into `out` (4,096 bytes), for a loader of the local map
 // `map`: their count; 0 for a sector without that map's bit, or one that fails its sum;

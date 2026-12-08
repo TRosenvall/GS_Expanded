@@ -21,7 +21,7 @@ pack. The field is part of the saved state, so the packs travel with the save fi
 | 4 | `GS_PACK_QUALITY_OF_LIFE` | Quality of Life |
 | 5 | `GS_PACK_RELOADED` | Golden Sun: Reloaded (see below) |
 | 6 | `GS_PACK_STAR` | Fallen & Risen Star (a row and its credit only, so far) |
-| 7 | `GS_PACK_FREE_ROAM` | Free Roam (see below) |
+| 7 | `GS_PACK_FREE_ROAM` | none: Free Roam is chosen where a new game asks its book (see below) |
 
 Code tests a pack with `MainRoutineStateWork.packs[0] & GS_PACK_...`. A pack with bit 8 or above
 is in `packs[1]`; no pack is there yet, and every test written so far reads `packs[0]` only.
@@ -36,7 +36,7 @@ is in `packs[1]`; no pack is there yet, and every test written so far reads `pac
 | `name` | The row's text. A `static const Uint8` array, not a string written in place (a string in place goes to a section the ROM's layout has no room for). |
 | `needs` | Bits of the packs this one requires. |
 | `conflicts` | Bits of the packs this one cannot be on with. One side naming the other is enough. |
-| `flags` | `GS_PACK_ADDABLE`, `GS_PACK_REMOVABLE`, both, or neither. |
+| `flags` | `GS_PACK_ADDABLE`, `GS_PACK_REMOVABLE`, both, or neither; and `GS_PACK_HIDDEN` for a pack that is not a row of the menu (Free Roam). |
 
 The table ends with a `NULL` name; `mnPacksCount()` counts up to it.
 
@@ -63,13 +63,22 @@ A pack that must be chosen at the start and then stay for the whole file, such a
 an ordinary row with `flags` of `0`. Two packs that must not be combined each name the other in
 `conflicts`.
 
+A **hidden** pack (`GS_PACK_HIDDEN`, Free Roam alone) is never changed by the menu, started file
+or not: a change that would turn one on or off, as a side effect too, is refused. So in a Free
+Roam file Reloaded, Fallen & Risen Star and the two Prologue Skips (which conflict with it) cannot
+be turned on, and Book 2 Map in Book 1 (which it needs) cannot be turned off; Playtest and Quality
+of Life are chosen as in any file.
+
 ## The menu (`mnPacksMenuRun(packs, started)`)
 
-It shows a row a pack: **yellow** when on, **red** when off and in conflict with a pack that is
+It shows a row for each pack that is not `GS_PACK_HIDDEN` (seven today; the rows are the packs in
+`shown[]`, so the list has no gap): **yellow** when on, **red** when off and in conflict with a pack that is
 on, **white** otherwise. Under the rows a window of two lines shows by turns, every three seconds,
 what can still be done with the pack the cursor is on (`MsgGsPackBoth`, `MsgGsPackAddable`,
 `MsgGsPackRemovable`, `MsgGsPackFixed`) with the keys, and where its notes are: `MsgGsPacksSeeExtras`
-("For more, see Extras:") with the pack's name under it.
+("For more, see Extras:") with the pack's name under it. A hidden pack that is on counts for the
+colours: in a Free Roam file the four packs it conflicts with are red, Book 2 Map in Book 1 is
+yellow, and on any row A would refuse there the first line is `MsgGsPackFixed`.
 
 - **A** turns the pack under the cursor on or off by the rules; a refused change plays the cancel
   sound.
@@ -80,7 +89,7 @@ what can still be done with the pack the cursor is on (`MsgGsPackBoth`, `MsgGsPa
 
 ### Limits to know before adding a row
 
-- **Rows shown.** With five packs or fewer every row is shown (`GS_PACK_MAX`). With more, four
+- **Rows shown.** With five rows or fewer every row is shown (`GS_PACK_MAX`). With more, four
   are shown at a time (`GS_PACK_SCROLL`) and the list scrolls. While there are rows past the last
   one shown the cursor stops on the row before it, and on the second row while there are rows
   before the first, so a row still to come is always in sight (`LIST_FOLLOW_CURSOR`, which the
@@ -99,11 +108,19 @@ All in [clear.c](../games/tla/src/scene/clear.c), the File Screen:
 
 | From | Call | What happens to the result |
 |---|---|---|
-| **New Game**, after the book is chosen | `mnPacksMenuRun(0, 0)` | Stored in the new file. B goes back to the File Screen. |
+| **New Game**, after the book is chosen | `mnPacksMenuRun(0, 0)`; after Free Roam is chosen `mnPacksMenuRun(GS_PACK_FREE_ROAM \| GS_PACK_WORLD, 0)` | Stored in the new file. B goes back to the File Screen. |
 | **Packs** icon, after a saved file is chosen | `mnPacksMenuRun(packs, 1)` | If changed: stored, the Playtest pack's outfit applied (turned on) or taken back (turned off, `gmPackPlaytestTakeBack`: the relics from all eight, one Hermes' Water or Empty Bottle in Book 1 if the party holds one more than the story has given, and the stats worked out again), and the file written back at once. |
 | **Debug**, after the book is chosen | `mnPacksMenuRun(0, 0)` | Stored in the test file; B keeps none. |
 
 The Packs icon says so when the build has no packs, and when no file is saved.
+
+**The book question.** New Game asks `mnBookMenuChoose(BOOK_MENU_FOR_NEW_FILE)`: three rows,
+"Book 1: The Broken Seal", "Book 2: The Lost Age" and "Free Roam" (`MsgGsMenuFreeRoam`, in all
+six languages' files, English in each as the packs' other texts are). Free Roam returns
+`BOOK_MENU_FREE_ROAM`, and the file is then a Book 1 file with bits 7 and 3 set, which is what
+choosing the Free Roam row of the Packs menu made it before playtest 169. Debug's and Battle's
+book questions (`BOOK_MENU_FOR_NEW_GAME`, `BOOK_MENU_FOR_BATTLE`) keep two rows: a Debug file's
+packs menu has no Free Roam row either, so a Debug file cannot be a Free Roam one.
 
 ## Packs and the hand-off from Book 1 to Book 2
 
@@ -119,7 +136,8 @@ chosen after it.
 
 Extras (`mnExtrasMenuChoose` in [screens_save.c](../games/tla/src/window/screens_save.c)) lists
 four fixed rows (The Broken Seal's credits, The Lost Age's prologue, its credits, and the build's
-own page) and then **a row for each pack, by the pack's name**. It shows five rows at a time and
+own page) and then **a row for each pack, by the pack's name** (hidden packs too: Free Roam's row
+and its notes, `MsgGsPackNotesFreeRoam`, are here). It shows five rows at a time and
 scrolls as the cursor passes the first or last, going round from the last row to the first.
 
 Choosing a pack's row shows that pack's notes: message `MsgGsPackNotes` plus the pack's number,
@@ -295,13 +313,21 @@ one overlay only can live in that overlay (`gmReloadedBook2Begin` does).
 
 ## The Free Roam pack
 
-A new Book 1 file with it starts after the story (`scPackFreeRoamStart` in
+Free Roam is chosen as a book is, not in the Packs menu (playtest 169): New Game, then "Free
+Roam", the third row of the book question; the Packs menu that follows offers Playtest and
+Quality of Life. Inside, it is still pack bit 7 on a Book 1 file with the World pack (bit 3), so
+every `GS_FREE_ROAM` test, the saves made before and the File Screen's "FR" badge are as they
+were. The keys for a new Free Roam file from power on, as the test helpers press them:
+`wait:300 mash:START:600 wait:120 press:A wait:60 press:DOWN wait:15 press:DOWN wait:15 press:A
+wait:60 press:START wait:20 press:A wait:100 press:START wait:20 press:A wait:1000`.
+
+A new file with it starts after the story (`scPackFreeRoamStart` in
 [clear.c](../games/tla/src/scene/clear.c)): Vale's plaza, all eight at level 60 (30 until playtest 159; an older file is brought up as it is continued) with what each
 starts with, the seventeen items that give Psynergy handed round and equipped, Ivan's Reveal, and
 the story flags of [free_roam_flags.tsv](../tools/gs-packs/free_roam_flags.tsv). It needs the
-World pack and conflicts with both rebalance packs and both Prologue Skips (each of those names it too, so that turning
-one on turns it off); its flags are 0, so it is chosen as the file starts and stays, and the
-World pack then stays with it. In a Book 2 file it does nothing yet.
+World pack, which the choice brings, and conflicts with both rebalance packs and both Prologue
+Skips; it is `GS_PACK_HIDDEN`, so the menu neither turns it on or off nor lets those four on or
+the World pack off in its file.
 
 **A file of both books (playtest 147).** A Free Roam file's `book` is the book of the scene that
 is running. `syFreeRoamFollowScene` ([system_flags.c](../games/tla/src/system/system_flags.c)),
@@ -653,6 +679,11 @@ two lists and left where it is. `save_edits.py` reads either kind of save file a
 it read. In the editor build a paint or stamp also takes its cell picture differently (below,
 "A paint", the last paragraph).
 
+**Chunks added in the editor (the editor build).** On a joined place the editor build's local
+editor adds a row or a column of empty chunks: in a copy mode, L and R held and the pad pushed
+outward from the place's outermost row or column, then A (SELECT takes one back, B cancels).
+See [editing-maps-by-hand.md](editing-maps-by-hand.md), "Adding chunks from inside the game".
+
 **The map editor on a local map.** In a Free Roam file every one of Book 1's towns, caves and
 rooms has the editor too: on foot, with the leader in hand, holding L and pressing SELECT opens
 it on the map the party stands in, at the leader's cell; START leaves it, back to the same scene
@@ -911,4 +942,5 @@ and a lost battle goes to the title.
 The scratch test runner takes `PACK=` with the rows to turn on, counted from 0 and in rising
 order: `PACK=4` for Quality of Life, `PACK=3,4` for two. It presses Down that many times and A in
 the menu a new game shows, so it follows the menu's row order, not the bit values (the two are the
-same today).
+same today for the seven rows). `PACK=3,7` (or any list with 7) still means a Free Roam file: the
+runner then chooses Free Roam at the book question and leaves 3 and 7 out of the rows it presses.

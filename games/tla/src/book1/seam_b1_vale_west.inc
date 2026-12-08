@@ -69,3 +69,4 @@ static const SEAM_CHUNK_ROW SeamB1ValeWestChunks[] = {
     {-1, -1, -1, -1}, // 1, 3
 };
 #define SEAM_B1_VALE_WEST {(Sint32)&MapIndexB1ValeWest, 60, 126, 2, 4, 3, 3, 256, SeamB1ValeWestPlaces, SeamB1ValeWestCharge, TilesetB1ValeWestPlaceCells, TilesetB1ValeWestPlaceShape, SeamB1ValeWestChunks}
+#define SEAM_B1_VALE_WEST_BLANK {0x00ff0000, 0x00ff0001, 0x00ff0001, 0}

@@ -1141,7 +1141,9 @@ static const Uint8 FileListBook2Badge[] = "B2";
 static const Uint8 FileListFreeRoamBadge[] = "FR";
 // The menus' rows are messages of the expanded build's own (tools/gs-book1/merge_text.py), so each
 // language has its own. The book menu's two rows.
-static const Uint8 *const BookMenuRows[]    = { MsgGsMenuBook1, MsgGsMenuBook2 };
+// A new game's has a third, Free Roam, the file of both books (BOOK_MENU_FOR_NEW_FILE).
+extern Uint8 MsgGsMenuFreeRoam[];
+static const Uint8 *const BookMenuRows[]    = { MsgGsMenuBook1, MsgGsMenuBook2, MsgGsMenuFreeRoam };
 // Extras' first rows: Book 1's staff credits, The Lost Age's story crawl and then its staff
 // credits, and the build's own page. A row for each pack follows them (mnExtrasMenuChoose).
 #define EXTRAS_FIXED_ROWS 4
@@ -1236,9 +1238,9 @@ Sint32 mnBookMenuChoose(Sint32 mode)
     }
     else
     {
-        row = mnBookMenuChooseRow(BookMenuRows, 2, 0);
+        row = mnBookMenuChooseRow(BookMenuRows, mode == BOOK_MENU_FOR_NEW_FILE ? 3 : 2, 0);
         if (row != -1)
-            row = row == 0 ? BOOK_1 : BOOK_2;
+            row = row == 0 ? BOOK_1 : row == 1 ? BOOK_2 : BOOK_MENU_FREE_ROAM;
     }
     mnFileListStopPulse();
     sySynch(1);
@@ -1252,6 +1254,9 @@ Sint32 mnBookMenuChoose(Sint32 mode)
 // GS_PACK_ADDABLE and off only if it is GS_PACK_REMOVABLE.
 #define GS_PACK_REMOVABLE 1
 #define GS_PACK_ADDABLE   2
+// Not a row of the packs menu: the file is made with it or without (Free Roam, chosen in place of
+// a book). The menu changes no such pack, nor anything that would turn one off.
+#define GS_PACK_HIDDEN    4
 #define GS_PACK_MAX       5 // rows the menu shows when it has no more packs than that
 #define GS_PACK_SCROLL    4 // rows it shows, scrolling, when it has more
 
@@ -1304,13 +1309,15 @@ static const GS_PACK GsPacks[] = {
     // Like Reloaded it is chosen as the file starts and stays; the two rework the same tables,
     // so a file has one or the other.
     { PackStarName, 0, GS_PACK_RELOADED | GS_PACK_FREE_ROAM, 0 },
-    // Free Roam: a new Book 1 file starts in Vale's plaza after the story, with all eight
-    // characters, every Psynergy item and each place in its settled state (scPackFreeRoamStart,
-    // clear.c). It needs The Lost Age's World Map, which is to be opened up for it, and is not
-    // for the rebalance packs, which were made for the story as it is. It makes the file what it
-    // is, so it is chosen as the file starts and stays.
+    // Free Roam: a new file starts in Vale's plaza after the story, with all eight characters,
+    // every Psynergy item and each place in its settled state (scPackFreeRoamStart, clear.c). It
+    // is chosen where a new game asks its book, not in the packs menu (GS_PACK_HIDDEN), and
+    // brings The Lost Age's World Map with it; it is not for the rebalance packs, which were made
+    // for the story as it is, and makes the prologues' skips moot. It stays for the file. Its
+    // row in Extras, with its notes, is kept.
     { PackFreeRoamName, GS_PACK_WORLD,
-      GS_PACK_RELOADED | GS_PACK_STAR | GS_PACK_PROLOGUE_SKIP | GS_PACK_BOOK2_PROLOGUE_SKIP, 0 },
+      GS_PACK_RELOADED | GS_PACK_STAR | GS_PACK_PROLOGUE_SKIP | GS_PACK_BOOK2_PROLOGUE_SKIP,
+      GS_PACK_HIDDEN },
     { NULL, 0, 0, 0 } // the end
 };
 
@@ -1497,6 +1504,12 @@ static Sint32 mnPacksToggle(Sint32 packs, Sint32 pack, Sint32 started)
         if (!((next >> pack) & 1))
             return -1;
     }
+    // A pack that is not a row of the menu is neither turned on nor off by one that is.
+    for (i = 0; i < count; i++)
+    {
+        if ((GsPacks[i].flags & GS_PACK_HIDDEN) && (((packs ^ next) >> i) & 1))
+            return -1;
+    }
     if (started)
     {
         for (i = 0; i < count; i++)
@@ -1518,15 +1531,19 @@ static Sint32 mnPacksToggle(Sint32 packs, Sint32 pack, Sint32 started)
 // pack the cursor is on. A turns that pack on or off by the rules; Start accepts and returns the
 // set; B returns -1. With more packs than GS_PACK_MAX the rows scroll as the cursor passes the
 // first or last shown (and from the last pack round to the first), so no more names are on the
-// screen at once than it has letters for.
+// screen at once than it has letters for. A GS_PACK_HIDDEN pack has no row: the rows are the
+// packs in `shown`. A pack that cannot be turned on beside a hidden one that is on shows red, as
+// any other in conflict; one a hidden pack needs stays yellow and A refuses it.
 #define PACKS_HINT_TICKS 180
 
 Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
 {
-    Sint32  total    = mnPacksCount();
-    Sint32  count    = total;
-    Sint32  selected = 0; // the pack the cursor is on
-    Sint32  top      = 0; // the pack on the first row
+    Sint32  all      = mnPacksCount();
+    Sint32  total    = 0;
+    Sint32  count;
+    Sint32  selected = 0; // the row the cursor is on
+    Sint32  top      = 0; // the first row shown
+    Uint8   shown[16];    // each row's pack
     Sint32  dirty    = 1;
     Sint32  ticks     = 0;
     Sint32  hint      = 0;
@@ -1539,6 +1556,12 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
     WINDOW *window;
     WINDOW *note;
 
+    for (row = 0; row < all; row++)
+    {
+        if (!(GsPacks[row].flags & GS_PACK_HIDDEN))
+            shown[total++] = row;
+    }
+    count = total;
     // With all five rows shown, a sixth pack's name ran the screen out of letters (it holds about
     // 110 with the notes; a trial with seven cut a name short), so a longer list
     // shows four at a time. Any four names in a row should stay under about 66 letters together.
@@ -1568,18 +1591,19 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
             {
                 Sint32 color = TEXT_COLOR_WHITE;
 
-                if ((packs >> (top + row)) & 1)
+                if ((packs >> shown[top + row]) & 1)
                     color = TEXT_COLOR_YELLOW;
                 else
                 {
-                    for (other = 0; other < total; other++)
+                    for (other = 0; other < all; other++)
                     {
-                        if (((packs >> other) & 1) && mnPacksConflict(top + row, other))
+                        if (((packs >> other) & 1) && mnPacksConflict(shown[top + row], other))
                             color = TEXT_COLOR_RED;
                     }
                 }
                 mnTextSetColor(color);
-                mnTextDrawString((Uint8 *)GsPacks[top + row].name, (Sint32)window, 12, row * 16);
+                mnTextDrawString((Uint8 *)GsPacks[shown[top + row]].name, (Sint32)window, 12,
+                                 row * 16);
             }
             mnTextSetColor(TEXT_COLOR_WHITE);
             sySynch(1);
@@ -1592,13 +1616,16 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
             mnFileListFillHighlight(window, 0, (selected - top) * 2, 24, 1);
         }
         // The note is drawn again only when its words change.
-        switch (GsPacks[selected].flags & (GS_PACK_REMOVABLE | GS_PACK_ADDABLE))
+        switch (GsPacks[shown[selected]].flags & (GS_PACK_REMOVABLE | GS_PACK_ADDABLE))
         {
             case GS_PACK_REMOVABLE | GS_PACK_ADDABLE: msg = (Sint32)MsgGsPackBoth; break;
             case GS_PACK_REMOVABLE                  : msg = (Sint32)MsgGsPackRemovable; break;
             case GS_PACK_ADDABLE                    : msg = (Sint32)MsgGsPackAddable; break;
             default                                 : msg = (Sint32)MsgGsPackFixed; break;
         }
+        // A Free Roam file's map and the packs it cannot have are settled with it.
+        if ((packs & GS_PACK_FREE_ROAM) && mnPacksToggle(packs, shown[selected], started) == -1)
+            msg = (Sint32)MsgGsPackFixed;
         if (msg != notedMsg || hint != notedHint || (hint != 0 && selected != notedPack))
         {
             notedMsg  = msg;
@@ -1614,7 +1641,7 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
             {
                 // By turns the two lines say where the pack's notes are: Extras, under its name.
                 mnTextDrawMessage((Sint32)MsgGsPacksSeeExtras, (Sint32)note, 0, 0);
-                mnTextDrawString((Uint8 *)GsPacks[selected].name, (Sint32)note, 0, 16);
+                mnTextDrawString((Uint8 *)GsPacks[shown[selected]].name, (Sint32)note, 0, 16);
             }
         }
         sySynch(1);
@@ -1646,7 +1673,7 @@ Sint32 mnPacksMenuRun(Sint32 packs, Sint32 started)
         }
         if (PerWork.push & KEY_A)
         {
-            Sint32 next = mnPacksToggle(packs, selected, started);
+            Sint32 next = mnPacksToggle(packs, shown[selected], started);
 
             if (next == -1)
                 sySoundPlayStub(SE_MENU_CANCEL);

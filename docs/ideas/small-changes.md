@@ -1118,3 +1118,13 @@ rectangle of 8-pixel tiles on the paint layer; letting go takes it as the pen; A
 rectangle with its corner at the cursor. Kept on the cartridge as one entry a stamp (mode 7:
 source and destination in quarter cells, width and height up to 16, the layer), not one a tile,
 so a stamp costs one of the 510.
+
+## Free Roam chosen as a book, not a pack (2026-12-07)
+
+The user: "Excellent, let’s get the new chunk button in and then the pixel editor. Let’s also move
+free roam out of the packs and put it in the books. So New Game -> The Broken Seal or The Lost
+Age or Free Roam"
+
+So: New Game asks The Broken Seal, The Lost Age or Free Roam; Free Roam leaves the Packs list.
+(Claude's, not decided: inside, a Free Roam file stays what it is, the pack's bit and the World
+pack's set by the choice; the packs that do not go with it are not offered for such a file.)

@@ -1179,15 +1179,23 @@ top:
         gmMainRoutineStateInitDefaults();
         mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
 #if GS_EXPANDED
-        // The expanded build asks the book first.
-        result = mnBookMenuChoose(BOOK_MENU_FOR_NEW_GAME);
+        // The expanded build asks the book first: The Broken Seal, The Lost Age or Free Roam,
+        // which is a Book 1 file with the Free Roam pack and the map it needs (scPackFreeRoamStart).
+        result = mnBookMenuChoose(BOOK_MENU_FOR_NEW_FILE);
         if (result == -1)
             goto top;
-        MainRoutineStateWork.book = result;
+        i = 0;
+        if (result == BOOK_MENU_FREE_ROAM)
+        {
+            result = BOOK_1;
+            i      = GS_PACK_FREE_ROAM | GS_PACK_WORLD;
+        }
+        MainRoutineStateWork.book     = result;
+        MainRoutineStateWork.packs[0] = i;
         // The file's packs are chosen before it starts, when there are any.
         if (mnPacksCount() != 0)
         {
-            Sint32 packs = mnPacksMenuRun(0, 0);
+            Sint32 packs = mnPacksMenuRun(i, 0);
 
             if (packs == -1)
                 goto top;

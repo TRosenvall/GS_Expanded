@@ -89,7 +89,22 @@ A joined place that was grown north or west (grow_place.py) has its cells moved.
 word at 0x0C is the layout a save's edits were made under, and edits of the place made before it
 was grown are moved by as many chunks with a message, as the game itself moves them; with more
 than one joined place, where the word cannot say which one moved, they are left out.
+
+Run-time chunks. In the editor build a joined place can be given rows and columns of empty chunks
+from inside the game's editor (map_edits.h, "Run-time chunks"). The store's header (version 2)
+keeps how many on each side of which place, and the layout number and the chunks of the ROM's
+place they were added to; --list prints them. Bringing the edits in first grows the place's
+sources by those counts, exactly as `grow_place.py NAME SIDE COUNT` would for each side (grow.tsv
+and every table that counts in the place's cells), so that the sources are laid out as the
+entries were made; then the entries are added as ever, and the place is joined again. The next
+build's ROM has the chunks itself: its layout number is the one in the store's header, and its
+place is no longer the one the counts were made on, so the game drops the counts as it starts
+and leaves the entries where they are. Running this again on the same save, before or after that
+build, finds the sources grown already and grows nothing. If the sources are laid out neither as
+the save's ROM was nor as that ROM grown by the counts (the place was grown on the Mac in
+between), nothing is written: bake a save's run-time chunks before growing the place by hand.
 """
+import re
 import struct
 import subprocess
 import sys
@@ -123,7 +138,11 @@ STORE_WORLD = 2  # its sectors: the header and its copy, the World Map's list, t
 STORE_FIRST = 3
 STORE_SECTORS = 13
 STORE_PER_SECTOR = 512
-STORE_HEADER = 228
+STORE_HEADER = {1: 228, 2: 276}  # a header's bytes by its version, the checksum its last word
+STORE_GROWN = 0xE0  # version 2: four records of run-time chunks, 12 bytes each
+# The run-time chunks the store's header has (version 2): (map row, north, south, west, east, the
+# ROM's layout number they were added to, that ROM's chunksX, chunksY) for each record in use.
+GROWN = []
 
 
 def words(data):
@@ -153,13 +172,19 @@ def read_store(data):
     if len(data) < 2 * BANK:
         return None
     for copy in (0, 1):
-        header = data[BANK + copy * SECTOR_SIZE:][:STORE_HEADER]
-        magic, version, count, layout, marks = struct.unpack_from("<4sHHIH", header, 0)
-        if (magic == STORE_MAGIC and version == 1 and count <= STORE_SECTORS * STORE_PER_SECTOR
-                and words(header[:-4]) == struct.unpack_from("<I", header, STORE_HEADER - 4)[0]):
+        magic, version, count, layout, marks = struct.unpack_from("<4sHHIH", data, BANK + copy * SECTOR_SIZE)
+        header = data[BANK + copy * SECTOR_SIZE:][:STORE_HEADER.get(version, 0)]
+        if (magic == STORE_MAGIC and header and count <= STORE_SECTORS * STORE_PER_SECTOR
+                and words(header[:-4]) == struct.unpack_from("<I", header, len(header) - 4)[0]):
             break
     else:
         return None
+    del GROWN[:]
+    if version >= 2:
+        for i in range(4):
+            record = struct.unpack_from("<H4BHBB", header, STORE_GROWN + 12 * i)
+            if any(record[1:5]):
+                GROWN.append(record)
     sums = struct.unpack_from("<%dI" % STORE_SECTORS, header, 16)
     world = data[BANK + STORE_WORLD * SECTOR_SIZE:][:SECTOR_SIZE]
     body = b""
@@ -459,15 +484,62 @@ def joined_layout():
                for places in (ROOT / "tools/gs-maps/joined").glob("*/places.tsv"))
 
 
+def seam_chunks(name):
+    """A joined place's chunks each way as it was last joined (the engine's table)."""
+    inc = (ROOT / ("games/tla/src/book1/seam_%s.inc" % name)).read_text()
+    found = re.search(r"#define SEAM_%s \{[^,]*, \d+, \d+, (\d+), (\d+)," % name.upper(), inc)
+    if not found:
+        raise SystemExit("seam_%s.inc has no SEAM_%s: join the place first" % (name, name.upper()))
+    return int(found.group(1)), int(found.group(2))
+
+
+def runtime_chunks(only_list):
+    """The run-time chunks of the save's store (GROWN): prints them and, unless only listing,
+    grows the sources of each place by them (grow_place.py), without joining. Returns what is
+    still to be added to the sources' layout number to get the one the entries were made under
+    (0 once the sources are grown) and the places grown."""
+    import grow_place
+    folders = map_folders()
+    pending, grown = 0, []
+    for map_row, north, south, west, east, layout, chunks_x, chunks_y in GROWN:
+        counts = dict(zip(grow_place.SIDES, (north, south, west, east)))
+        name = folders.get(map_row)
+        said = ", ".join("%d on the %s" % (counts[s], s) for s in grow_place.SIDES if counts[s])
+        if name is None or not (ROOT / "tools/gs-maps/joined" / name / "places.tsv").exists():
+            raise SystemExit("the save has run-time chunks for map row %d, which is no joined place" % map_row)
+        print("%s (map row %d)  run-time chunks: %s, added in the game to a ROM whose place had layout "
+              "number %d and %d by %d chunks" % (name, map_row, said, layout, chunks_x, chunks_y))
+        now = layout_number(read_grow(ROOT / "tools/gs-maps/joined" / name))
+        have = seam_chunks(name)
+        if (now, have) == (layout + north * 256 + west, (chunks_x + west + east, chunks_y + north + south)):
+            print("%s: the sources have those chunks already: nothing to grow" % name)
+            continue
+        if (now, have) != (layout, (chunks_x, chunks_y)):
+            raise SystemExit(
+                "%s: the sources are laid out as %d with %d by %d chunks: neither as the save's ROM had the "
+                "place nor as that grown by the save's counts. Nothing was written. (Bake a save's "
+                "run-time chunks before growing the place with grow_place.py.)" % (name, now, *have))
+        if only_list:
+            print("%s: bringing the edits in will grow the sources by them first" % name)
+            pending += north * 256 + west
+            continue
+        for side in grow_place.SIDES:
+            if counts[side]:
+                grow_place.grow(name, side, counts[side], join=False)
+        grown.append(name)
+    return pending, grown
+
+
 def local_maps(copies, only_list):
     """Prints the local maps' copies and, unless only listing, plays them on the sources."""
     folders = map_folders()
+    pending, grown = runtime_chunks(only_list)
     joined = [c for c in copies if (ROOT / "tools/gs-maps/joined" / str(folders.get(c[0]))).is_dir()]
-    if joined and LAYOUT != joined_layout():
+    if joined and LAYOUT != joined_layout() + pending:
         # Made under another layout of the joined places: with one joined place the layout says by
         # how many chunks its cells have moved since, and the edits are moved, as the game moves
         # them (syMapEditsRead); otherwise they are left out, as the game leaves them out.
-        now = joined_layout()
+        now = joined_layout() + pending
         dx, dy = ((now & 255) - (LAYOUT & 255)) * 32, ((now >> 8) - (LAYOUT >> 8)) * 32
         places = list((ROOT / "tools/gs-maps/joined").glob("*/places.tsv"))
 
@@ -510,7 +582,7 @@ def local_maps(copies, only_list):
     if only_list:
         return
     joined_root = ROOT / "tools/gs-maps/joined"
-    join = []
+    join = list(grown)  # (a place just grown is joined again whether or not it takes edits)
     # Every paint is looked over before anything is written.
     for name, own in by_map.items():
         paints = [copy for copy in own if copy[1] == "paint"]
@@ -555,11 +627,11 @@ def main():
     if len(arguments) != 1:
         raise SystemExit(__doc__)
     edits, checkpoints, copies = read(arguments[0])
-    if not edits and not copies:
+    if not edits and not copies and not GROWN:
         print("no edits in", arguments[0])
         return
     print("%d checkpoint%s in the save" % (checkpoints, "" if checkpoints == 1 else "s"))
-    if copies:
+    if copies or GROWN:
         local_maps(copies, only_list)
     if not edits:
         return

@@ -294,6 +294,111 @@ answered: the ground is not the scene's own), no name, music or encounters of it
 in mode `All` from raised ground carries the pictures and the ground of the same cells, which
 on ground 28 steps high are 14 rows apart; a tall rectangle carries both.
 
+## Built: run-time chunks, added in the game's editor (7 December, the editor build only)
+
+The user: "I'll be able to add new chunks in the in game editor?" Built for the editor build
+(`GS_BIGSAVE`, [bigsave-test.md](../bigsave-test.md)); the ordinary build's ROM is byte for byte
+what it is without it.
+
+**The idea.** A chunk added in the game needs no stored cells: it starts as blank wall, and what
+is built on it is ordinary edit entries. So the save keeps only four counts for a joined place,
+how many rows or columns of chunks were added on the north, south, west and east on top of the
+ROM's, in the store's header (`GSEB` version 2, `MAP_STORE_GROWN`, room for four places;
+[map_edits.h](../../games/tla/include/book1/map_edits.h) has the bytes). The user's steps and
+keys are in [editing-maps-by-hand.md](../editing-maps-by-hand.md).
+
+**The engine.** The ROM's tables stay as they are, and so does everything counted by them: each
+scene's corner, its rectangles, the rectangles of charge, a scene's own pixels and so a saved
+position (seen: a file saved on a run-time chunk continues on the same pixel, before and after
+the chunks are baked). The run-time chunks lie *outside* the ROM's cells: at negative columns
+and rows on the west and north, past the ROM's last on the east and south. What changes
+(`field/seam.h`, "Run-time chunks"; all under `GS_BIGSAVE`):
+
+- `SEAM_GROWN`, 40 bytes kept with the loaded map's state in the place of the fourth layer,
+  which a field map never had (`MAPGRID_FIELD_STATE_SIZE` is 40 bytes larger in the editor
+  build, on the EWRAM heap): the place's first cell (`left`, `top`, 0 or negative), where its
+  ground and its chunks end, and a copy of the editor's place with its corner there. Set by
+  `fdSeamGrownLoad` (field_map_grid.c) from the store's header each time a joined place is
+  loaded (`fdSeamMapLoaded`), which is also when the editor opens.
+- The window's limits and the camera's bounds are taken from it (`SEAM_STEP_X/Y`,
+  `fdSeamSetCamera`); the editor's place is the RAM copy (`fdSeamCurrentOf`).
+- A chunk outside the ROM's is made as it comes into the window (`fdSeamChunksIn`): the blank
+  picture of each layer, behavior 255, attribute 0, nothing for an actor, the flat shape. Those
+  are the tool's own blank cell, which `join_maps.py` now writes beside the table as
+  `SEAM_<NAME>_BLANK` (for Vale's place 0x00FF0000 on the ground layer and 0x00FF0001 on the two
+  upper ones, shape 0). The cartridge's entries are then laid over it as over any chunk.
+- The entries count in the place's cells *with* the run-time chunks: the ROM's column plus 32
+  for each column of chunks on the west, and the rows alike. The loader takes `left` and `top`
+  off the window's corner before it plays them; the editor's cursor counts the same way.
+- The layout number in force is the ROM's plus 256 for each run-time row on the north and 1 for
+  each column on the west (`syMapStoreLayout`), so adding on the north or west moves the store's
+  entries by the mechanism a ROM grown on the Mac already uses (`syMapStoreRelayout`).
+- No scene is handed over on a run-time chunk (`fdSeamUpdate` already left cells outside the
+  ROM's alone): the scene the leader walked in with stays in charge, which is the nearest ROM
+  chunk's unless he walks along the place's edge past another scene's chunk. No camera box
+  covers a run-time chunk.
+- A copy's source cell that the window does not hold is read from the ROM (`fdSeamRomCell`)
+  where the ordinary build leaves the cell out. Without this nothing could be built on a chunk
+  more than a window away from real ground, and a file continued on such a chunk found it
+  blank. A cell read this way is the ROM's own, without what other edits made of it, so a copy
+  of a copy is right only while its source is in the window with it.
+- When the view leaves the window but the window one chunk on would hold it (the editor's
+  cursor goes eight cells a step), the window is moved, not set anew, so the chunks kept keep
+  the editor's pastes that are not on the cartridge yet.
+
+**Adding and taking back** is `syMapStoreGrow(map, side, change)` (system_bup.c), called by the
+editor's `edGrow`: at most 8 chunks each way; north and west only while there is one joined
+place (the layout word cannot say which of several moved); refused when an entry of the place
+would be moved past what its bytes can say (cell 255, or quarter cell 255 for a stamp, which is
+cell 127). Taking back is refused when an entry reads from or writes to the row or column.
+
+**Baking, and not counting twice.** A record of counts also holds the layout number and the
+chunks of the ROM place it was added to. `save_edits.py` on a 128 KB save reads the records,
+grows the sources by them first (the same code as `grow_place.py`), then brings the entries in;
+the next build's ROM has the chunks, and its layout number is exactly the one in the store's
+header. As the game starts (`syBigSaveBoot`) a record whose place no longer has the record's
+layout number and chunks is dropped; the header's layout then equals the ROM's and the entries
+stay where they are. Seen: after the bake the same save continues on the same pixel with the
+same picture, the place is 3 by 5 chunks (not 4 by 6), the counts are zero and the eleven
+entries unchanged. Running `save_edits.py` on the save again grows nothing ("the sources have
+those chunks already").
+
+**Seen in the emulator** (by the agent that built it, on the editor build): a row added north
+and a column east of Vale's place from the editor; an edit made before is on the same cells of
+the map after (its entry moved 32 rows; and 32 columns after a column added west); ground pasted
+into the north row and the east column from Vale's own ground, 56 rows away; a walk along the
+north row from column 30 to 83 and back, with the window moving east and then west on a place
+three chunks wide, the grid and the shapes compared word for word with a fresh load at each end
+(16,384 words and 16,384 bytes, none differing); a save on a north chunk and one on an east
+chunk, reset, Continue: same pixel, same picture; Vale and Kraden's ground walked with both
+hand-overs, frame for frame what an ungrown file shows, after growing north and east and after
+growing west; the refusals (8 chunks, an entry out of reach, a stamp out of reach, nothing to
+take back, not empty); a version 1 header read and written back as version 2.
+
+**Not seen:** Psynergy, people or a battle on a run-time chunk; more than one row added on a
+side and then walked; taking back a north or west row that had entries elsewhere on the place
+(the entries' move back by 32 is the same code as the move forward); a real cartridge.
+
+**Limits and known wrongs.**
+
+- A stamp reaches cells 0 to 127 only, and Vale's place is 128 rows already: a stamp on its
+  bottom chunk row stops it growing north until the stamps are baked.
+- A copy of a copy whose source is outside the window when its chunk comes in copies the ROM's
+  cells, not the built ones. Build from the map's own ground, or keep such copies near.
+- Growing north or west writes the store's data sectors and then its header. Power lost between
+  the two leaves the old header with moved sectors, which fail their sums and are left out (as
+  when a ROM grown on the Mac first moves a store).
+- If the sources are grown by hand before a save's run-time chunks are baked, the next ROM
+  drops the counts and the edits on them are stranded; `save_edits.py` refuses that save.
+- **A hang found on the way, fixed in the editor build only.** Since the place was grown north
+  in the ROM, the editor's place starts 32 rows above Vale's, and opening the editor with the
+  leader in the lower part of Vale (seen at Vale's pixel 200, 600) made the first scroll ask for
+  the old view and the cursor's ground at once, 46 rows; `fdSeamWindowFit` then steps the window
+  back and forth without end. The editor build limits the followed point's ground to 28 rows
+  past the view, as the leader's already was (`fdSeamWindowUpdate`). The ordinary build was to
+  stay byte for byte, so it still hangs there (not at Vale's 200, 150): taking that `#if
+  GS_BIGSAVE` away is the whole fix.
+
 **The camera where a box ends.** Reported on playtest 162: the camera jumping back to the
 middle with tile artifacts where blank ground beside the party gives way to a map. Measured:
 where a camera box stops applying, or the nearer of its edges changes, the point the camera

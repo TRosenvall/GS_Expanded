@@ -6,6 +6,20 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 169 (2026-12-07)
+
+- **Free Roam is chosen where a new game asks its book:** New Game, then The Broken Seal, The
+  Lost Age or Free Roam. It is no longer a row of the Packs menu; a Free Roam file's Packs menu
+  offers Playtest and Quality of Life, and old Free Roam saves are unchanged.
+- **Editor build: chunks can be added to a joined place from inside the local map editor** (L+R
+  and the pad pushed outward at the place's edge; A adds, SELECT takes an empty one back).
+  `save_edits.py` bakes them into the sources, and the next ROM clears the save's counts.
+- Editor build: a copy on a joined place can take its source from anywhere in the place (cells
+  outside the window are read from the ROM); pastes not yet saved survive the cursor crossing a
+  chunk.
+- Fixed: opening the local editor in the lower part of Vale hung the game (since playtest 164,
+  when the place was grown north).
+
 ## Playtest 168 (2026-12-07)
 
 - Fixed, Book 2, Trial Road (reported by Neo): the chests by each stage's door offer Use again,

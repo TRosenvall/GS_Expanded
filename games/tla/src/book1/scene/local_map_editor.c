@@ -63,7 +63,9 @@ enum
     NOTE_NONE,
     NOTE_UNDONE,
     NOTE_FORGOTTEN,
-    NOTE_BACK
+    NOTE_BACK,
+    NOTE_GROWN,
+    NOTE_SHRUNK
 };
 
 Sint32      CursorX;
@@ -91,6 +93,7 @@ Sint32      CheckLast;
 Sint32      CheckCount;
 Sint32 scMapStoreCheckpoint(Sint32 *count);
 void   scLocalPicturesShared(void);
+Sint32 scMapStoreGrow(Uint32 map, Uint32 side, Sint32 change);
 static Sint32 edRoom(void);
 #define TOTAL     (MAP_STORE_BASE(&List) + List.count)
 #define LIST_FULL (!edRoom())
@@ -162,15 +165,27 @@ static const char *const Quarters[4]       = {"TL", "TR", "BL", "BR"};
 
 // The keys, shown in turn while there is no notice: the copies', then paint mode's. A line of the
 // panel holds 28 characters.
-static const char *const Help[8] = {
+#if GS_BIGSAVE
+// (The editor build has a fifth line each: the copies' is the run-time chunks', edGrow.)
+#define HELP_LINES 5
+#else
+#define HELP_LINES 4
+#endif
+static const char *const Help[HELP_LINES * 2] = {
     "B,B copy  A paste  L+B undo",
     "SEL mode  R fast  START end",
     "L+A checkpoint  L+SEL paint",
     "L+R+START back to checkpoint",
+#if GS_BIGSAVE
+    "L+R+pad at an edge: chunks",
+#endif
     "A paint B pick up R+B sheet",
     "Hold B, move: copy a stamp",
     "SEL layer L+SEL copy R fast",
     "L+B undo L+A check START end",
+#if GS_BIGSAVE
+    "L+SEL copy mode: add chunks",
+#endif
 };
 
 // A tile as the panel says it: its number, its palette row, and h and v for its flips.
@@ -440,7 +455,7 @@ static void edDrawPanel(void)
     }
     *out = 0;
     mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Panel, 0, 16);
-    mnTextDrawStringInWindow((Uint8 *)(Notice != 0 ? Notice : Help[HelpShown + (PAINTING ? 4 : 0)]),
+    mnTextDrawStringInWindow((Uint8 *)(Notice != 0 ? Notice : Help[HelpShown + (PAINTING ? HELP_LINES : 0)]),
                              (Sint32)Panel, 0, 32);
 }
 
@@ -945,6 +960,90 @@ static Sint32 edForget(void)
     return 1;
 }
 
+#if GS_BIGSAVE
+// Run-time chunks (book1/map_edits.h; the editor build, a joined place): asked with L and R held
+// as the pad is pushed outward from the place's outermost row or column on `side`. A adds a row
+// or a column of empty chunks all along that side, SELECT takes the outermost one back if it was
+// added here and no edit reads from it or writes to it, B does neither. The list is written
+// first, since the store's entries are moved when the place's cells move (a row on the north, a
+// column on the west), and the cursor, the rectangle copied and the stamp taken move with them.
+// Returns 1 when it leaves, to open again on the place as it now is.
+static Sint32 edGrow(Sint32 side)
+{
+    static const char *const sides[4]    = {"North", "South", "West", "East"};
+    static const char *const refusals[7] = {
+        0,
+        "Only a joined place grows",
+        "No more: 8 chunks at most",
+        "No: edits would leave reach",
+        "No added chunks on that side",
+        "Not empty: edits touch them",
+        "The save could not be written",
+    };
+    Uint8 *clip = MainRoutineStateWork.editorClip;
+    char  *out  = NoticeLine;
+    Uint32 push;
+    Sint32 change, result, moved, stamp;
+
+    out    = edPutString(out, sides[side]);
+    out    = edPutString(out, ": A add, SELECT remove");
+    *out   = 0;
+    Notice = NoticeLine;
+    edDrawPanel();
+    do
+    {
+        sySynch(1);
+        push = PerWork.push;
+    } while (!(push & (KEY_A | KEY_B | KEY_SELECT)));
+    Notice = 0;
+    if (push & KEY_B)
+        return 0;
+    change = (push & KEY_A) ? 1 : -1;
+    edSave();
+    Notice = change > 0 ? "Adding chunks..." : "Removing chunks...";
+    edDrawPanel();
+    sySynch(2);
+    result = scMapStoreGrow(MainRoutineStateWork.mapId, side, change);
+    // (The store may have been written again: the list is read as the editor opens.)
+    scMapEditsRead(&List);
+    if (result != MAP_GROW_DONE)
+    {
+        Notice = refusals[result];
+        return 0;
+    }
+    moved = change * 32;
+    if (side == SEAM_SIDE_NORTH || side == SEAM_SIDE_WEST)
+    {
+        Sint32 x = side == SEAM_SIDE_WEST ? moved : 0;
+        Sint32 z = side == SEAM_SIDE_NORTH ? moved : 0;
+
+        CursorX += x;
+        CursorZ += z;
+        if (CursorX < 0)
+            CursorX = 0;
+        if (CursorZ < 0)
+            CursorZ = 0;
+        if (clip[2] != 0)
+        {
+            if ((Uint32)(clip[0] + x) > 255 || (Uint32)(clip[1] + z) > 255)
+                clip[2] = 0;
+            clip[0] += x;
+            clip[1] += z;
+        }
+        stamp = Pen->stampColumn + x * 2;
+        if ((Uint32)stamp > 255)
+            Pen->quarter &= ~LOCAL_PEN_STAMP;
+        Pen->stampColumn = stamp;
+        stamp            = Pen->stampRow + z * 2;
+        if ((Uint32)stamp > 255)
+            Pen->quarter &= ~LOCAL_PEN_STAMP;
+        Pen->stampRow = stamp;
+    }
+    MainRoutineStateWork.editorNote = change > 0 ? NOTE_GROWN : NOTE_SHRUNK;
+    return 1;
+}
+#endif
+
 Sint32 scInit(void)
 {
     MAIN_ROUTINE_STATE *party  = &MainRoutineStateWork;
@@ -966,6 +1065,10 @@ Sint32 scInit(void)
     Notice    = party->editorNote == NOTE_UNDONE      ? "Undone"
                 : party->editorNote == NOTE_FORGOTTEN ? "All edits forgotten"
                 : party->editorNote == NOTE_BACK      ? "Back at the checkpoint"
+#if GS_BIGSAVE
+                : party->editorNote == NOTE_GROWN     ? "Chunks added"
+                : party->editorNote == NOTE_SHRUNK    ? "Chunks removed"
+#endif
                                                       : 0;
     if (party->editorMode >= MODE_COUNT)
         party->editorMode = LOCAL_EDIT_ALL;
@@ -1015,7 +1118,11 @@ Sint32 scInit(void)
         tick++;
         if ((tick & 127) == 0 && Notice == 0)
         {
+#if GS_BIGSAVE
+            HelpShown = (HelpShown + 1) % HELP_LINES;
+#else
             HelpShown = (HelpShown + 1) & 3;
+#endif
             edDrawPanel();
         }
         keys = PerWork.data;
@@ -1115,6 +1222,29 @@ Sint32 scInit(void)
             held++;
         else
             held = 0;
+#if GS_BIGSAVE
+        // L and R held, the copies' mode, the pad pushed outward from the place's edge: chunks.
+        if (held == 1 && !PAINTING && (keys & (KEY_L | KEY_R)) == (KEY_L | KEY_R))
+        {
+            Sint32 side = (keys & KEY_UP) && CursorZ == MinZ      ? SEAM_SIDE_NORTH
+                          : (keys & KEY_DOWN) && CursorZ == MaxZ  ? SEAM_SIDE_SOUTH
+                          : (keys & KEY_LEFT) && CursorX == MinX  ? SEAM_SIDE_WEST
+                          : (keys & KEY_RIGHT) && CursorX == MaxX ? SEAM_SIDE_EAST
+                                                                  : -1;
+
+            if (side >= 0)
+            {
+                if (edGrow(side))
+                {
+                    again = 1;
+                    break;
+                }
+                AnchorX = -1;
+                edDrawPanel();
+                continue;
+            }
+        }
+#endif
         if (held == 1 || (held > 20 && (held & 1)))
         {
             step = (keys & KEY_R) ? FAST_STEP : 1;

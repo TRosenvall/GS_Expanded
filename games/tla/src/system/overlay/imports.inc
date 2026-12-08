@@ -551,4 +551,5 @@
 	stub scBigSaveLine, syBigSaveLine
 	stub scMapStoreCheckpoint, syMapStoreCheckpoint
 	stub scLocalPicturesShared, fdLocalPicturesShared
+	stub scMapStoreGrow, syMapStoreGrow
 .endif

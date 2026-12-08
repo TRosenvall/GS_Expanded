@@ -1096,6 +1096,14 @@ Sint32 fdLocalMapEditorOpen(void)
     place               = fdSeamCurrent();
     party->editorColumn = FIXEDtoINT(leader->x.fixed) / MAPGRID_METATILE_PIXELS + (place != NULL ? place->column : 0);
     party->editorRow    = FIXEDtoINT(leader->z.fixed) / MAPGRID_METATILE_PIXELS + (place != NULL ? place->row : 0);
+#if GS_BIGSAVE
+    // (And the editor's cells are the place's with its run-time chunks: field/seam.h.)
+    if (place != NULL)
+    {
+        party->editorColumn -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left;
+        party->editorRow    -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->top;
+    }
+#endif
     party->editorScene  = party->next;
     party->editorNote   = 0;
     party->editorClip[2] = 0;

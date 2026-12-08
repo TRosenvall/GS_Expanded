@@ -308,6 +308,9 @@ Sint32 mnBookMenuChoose(Sint32 mode);
 #define BOOK_MENU_FOR_BATTLE   1
 #define BOOK_MENU_FOR_CREDITS  2
 #define BOOK_MENU_FOR_CODE     3 // 0 to show the file's code, 1 to enter one
+// A new game's question: the two books and Free Roam, for which it returns BOOK_MENU_FREE_ROAM.
+#define BOOK_MENU_FOR_NEW_FILE 4
+#define BOOK_MENU_FREE_ROAM    16
 void mnCodeViewRun(const Uint8 *text, Sint32 count);
 // mnBookMenuChoose's results past the books: the credits to show, Book 1's first.
 #define BOOK_MENU_CREDITS          2

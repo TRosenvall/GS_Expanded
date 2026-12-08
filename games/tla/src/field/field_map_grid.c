@@ -1366,6 +1366,99 @@ void fdLocalPicturesShared(void)
         LOCAL_PICTURES_AT->fresh = LOCAL_PICTURES_AT->next;
 }
 
+// A joined place's run-time chunks (field/seam.h, "Run-time chunks"). They are here, not with the
+// rest of field_seam.c, for the room: the field engine's code has little left.
+STATIC_ASSERT(sizeof(SEAM_GROWN) == 40);
+STATIC_ASSERT(MAPGRID_FIELD_STATE_SIZE == offsetof(MAP_STATE, layers[3]) + sizeof(SEAM_GROWN));
+
+void fdSeamGrownLoad(const SEAM_MAP *seam)
+{
+    SEAM_GROWN *grown = SEAM_GROWN_OF(RamHeapSlots->mapGrid);
+    Uint8       sides[4];
+
+    syMapStoreGrown(seam->map, sides);
+    grown->left      = -sides[SEAM_SIDE_WEST] * SEAM_CHUNK;
+    grown->top       = -sides[SEAM_SIDE_NORTH] * SEAM_CHUNK;
+    grown->endColumn = (seam->chunksX + sides[SEAM_SIDE_EAST]) * SEAM_CHUNK;
+    grown->endRow    = (seam->chunksY + sides[SEAM_SIDE_SOUTH]) * SEAM_CHUNK;
+    grown->right     = sides[SEAM_SIDE_EAST] != 0 ? grown->endColumn : seam->width;
+    grown->bottom    = sides[SEAM_SIDE_SOUTH] != 0 ? grown->endRow : seam->height;
+    // The editor's place, a joined map's last: the whole place.
+    grown->editor        = seam->places[seam->placeCount - 1];
+    grown->editor.column = grown->left;
+    grown->editor.row    = grown->top;
+    grown->editor.width  = grown->right - grown->left;
+    grown->editor.height = grown->bottom - grown->top;
+    grown->index         = seam - SeamMaps;
+    grown->magic         = SEAM_GROWN_MAGIC;
+}
+
+Uint32 fdSeamRomCell(Sint32 layer, Sint32 column, Sint32 row, Uint8 *shape)
+{
+    const SEAM_GROWN *grown = SEAM_GROWN_OF(RamHeapSlots->mapGrid);
+    const SEAM_MAP   *seam  = &SeamMaps[grown->index];
+    const Uint32     *blank = SeamBlanks[grown->index];
+    Sint32            stride, index;
+
+    column += grown->left;
+    row    += grown->top;
+    stride  = seam->chunksX * SEAM_CHUNK;
+    if ((Uint32)column >= (Uint32)stride || (Uint32)row >= (Uint32)(seam->chunksY * SEAM_CHUNK))
+    {
+        *shape = blank[3];
+        return blank[layer];
+    }
+    index  = (layer * seam->chunksY * SEAM_CHUNK + row) * stride + column;
+    *shape = seam->shapes[index];
+    return seam->cells[index];
+}
+
+void fdSeamChunksIn(const SEAM_MAP *seam, Sint32 column, Sint32 row, Sint32 to, Sint32 width, Sint32 height)
+{
+    // Each layer's quarter of the grid (field_seam.c, SeamQuarters).
+    static const Uint16 quarters[3] = {0, SEAM_WINDOW * MAPGRID_SIZE, SEAM_WINDOW};
+    const Uint32       *blank       = SeamBlanks[seam - SeamMaps];
+    Sint32              stride      = seam->chunksX * SEAM_CHUNK;
+    Sint32              sheet       = stride * seam->chunksY * SEAM_CHUNK;
+    Sint32              c, r, layer, i, j;
+
+    for (r = 0; r < height; r += SEAM_CHUNK)
+    {
+        for (c = 0; c < width; c += SEAM_CHUNK)
+        {
+            Sint32 from = (row + r) * stride + column + c;
+            Sint32 inRom = (Uint32)(column + c) < (Uint32)stride
+                        && (Uint32)(row + r) < (Uint32)(seam->chunksY * SEAM_CHUNK);
+
+            for (layer = 0; layer < 3; layer++)
+            {
+                Uint32 *dest       = (Uint32 *)RamMapMetatileBuffer + quarters[layer] + to + r * MAPGRID_SIZE + c;
+                Uint8  *destShapes = MapShapeGrid + quarters[layer] + to + r * MAPGRID_SIZE + c;
+
+                for (i = 0; i < SEAM_CHUNK; i++)
+                {
+                    if (inRom)
+                    {
+                        syWordsCopy(dest, seam->cells + layer * sheet + from + i * stride,
+                                    SEAM_CHUNK * sizeof(Uint32));
+                        syWordsCopy(destShapes, seam->shapes + layer * sheet + from + i * stride, SEAM_CHUNK);
+                    }
+                    else
+                    {
+                        for (j = 0; j < SEAM_CHUNK; j++)
+                        {
+                            dest[j]       = blank[layer];
+                            destShapes[j] = blank[3];
+                        }
+                    }
+                    dest       += MAPGRID_SIZE;
+                    destShapes += MAPGRID_SIZE;
+                }
+            }
+        }
+    }
+}
+
 // As a map is loaded: counts its own pictures and writes the notes, if the table has their room.
 static void fdLocalPicturesStart(void)
 {

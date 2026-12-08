@@ -108,6 +108,15 @@ store of 4,000 entries:
 Before the notes on the picture table the two Vale rows were 117 million and 485 million cycles
 (7 and 29 seconds), and Vault's 300 paints 19 million.
 
+## Chunks added in the game
+
+Only the editor build has it: in the local maps' editor a joined place can be given rows and
+columns of empty chunks (L and R held, the pad pushed outward at the place's edge). The steps
+are in [editing-maps-by-hand.md](editing-maps-by-hand.md), how it works in
+[ideas/seamless-maps.md](ideas/seamless-maps.md), the header's bytes (version 2, 276 bytes; a
+version 1 header is read and written back as 2) in
+[map_edits.h](../games/tla/include/book1/map_edits.h).
+
 ## Limits
 
 - A 128 KB chip is needed: on an emulator that gives the editor build a 64 KB chip the saves

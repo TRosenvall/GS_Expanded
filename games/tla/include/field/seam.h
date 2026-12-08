@@ -23,6 +23,8 @@
 // west of its ground's corner.
 
 #include "types.h"
+// (GS_BIGSAVE's default; and what is built with the switch depends on this header.)
+#include "sdk/bigsave.h"
 
 #define SEAM_CHUNK        32 // a chunk's side, in cells
 #define SEAM_WINDOW       64 // the window's, and a layer quarter's
@@ -91,6 +93,59 @@ typedef struct SEAM_MAP
 
 extern const SEAM_MAP SeamMaps[];
 extern const Uint8    SeamMapCount;
+
+#if GS_BIGSAVE
+// Run-time chunks (the editor build; book1/map_edits.h, "Run-time chunks"). A place may have rows
+// and columns of empty chunks added in the game's editor beyond those its ROM has. The ROM's
+// tables stay as they are and so does everything counted by them: a place's corner, its
+// rectangles, the rectangles of charge, a scene's own pixels and so a saved position. The
+// run-time chunks lie outside the ROM's cells, at negative columns and rows on the west and the
+// north and past its last on the east and the south, and what is here says how far the place
+// now reaches. It is kept with the map's state, in the bytes of the fourth layer's place, which
+// a field map does not have (MAPGRID_FIELD_STATE_SIZE gives them room), cleared as a map is
+// loaded and set by fdSeamMapLoaded (fdSeamGrownLoad) from the store's header.
+//
+// - A chunk outside the ROM's is made as it comes into the window: every cell SeamBlanks' word
+//   of its layer (the blank picture, a wall, no attribute, nothing for an actor) and its shape
+//   (flat), as the tool writes the cells no map covers; the cartridge's entries are then laid
+//   over it as over any chunk.
+// - The cartridge's entries count in the place's cells with the run-time chunks in it: the ROM's
+//   column plus 32 for each column of chunks on the west, and the rows alike (left and top
+//   below are taken from the ROM's to get them).
+// - A copy's source cell that the window does not hold is read from the ROM (fdSeamRomCell), where
+//   the ordinary build leaves the cell out: what is built in a run-time chunk is copied from
+//   ground that may be chunks away. Such a cell is the ROM's own, without what other edits made
+//   of it: a copy of a copy is right only while its source is in the window with it.
+// - The editor's place is the whole of it: `editor` below, the ROM's with its corner at (left,
+//   top), which fdSeamCurrent gives in the ROM's place.
+// - No scene is handed over in a run-time chunk: the scene the leader came in with stays in
+//   charge, which is the nearest ROM chunk's unless he walked along the place's edge. No camera
+//   box covers one.
+typedef struct SEAM_GROWN
+{
+    Uint16     magic;             // SEAM_GROWN_MAGIC once set for the map loaded
+    Sint16     left, top;         // the place's first cell, in the ROM's cells: 0 or less
+    Sint16     right, bottom;     // the ground's end (SEAM_MAP.width and height, or the chunks' end
+                                  // on a side with run-time chunks)
+    Sint16     endColumn, endRow; // the chunks' end
+    Uint16     index;             // the joined map's place in SeamMaps
+    SEAM_PLACE editor;
+} SEAM_GROWN;
+
+#define SEAM_GROWN_MAGIC   0x5347
+#define SEAM_GROWN_OF(map) ((SEAM_GROWN *)&((MAP_STATE *)(map))->layers[3])
+// A layer's blank cell and (the fourth) the blank shape, by joined map as SeamMaps.
+extern const Uint32 SeamBlanks[][4];
+// (field_map_grid.c) Sets the loaded map's SEAM_GROWN for the joined place.
+void fdSeamGrownLoad(const SEAM_MAP *seam);
+// Copies width by height cells, whole chunks, from the place's cell (column, row), a chunk's
+// corner in the ROM's cells, to the window's cell `to` (cells from a quarter's first), every
+// layer: from ROM, or blank for a chunk the ROM has not.
+void fdSeamChunksIn(const SEAM_MAP *seam, Sint32 column, Sint32 row, Sint32 to, Sint32 width, Sint32 height);
+// A layer's cell as the ROM has it, and its shape, at the loaded place's (column, row) counted
+// with the run-time chunks, as an entry counts: blank in a run-time chunk.
+Uint32 fdSeamRomCell(Sint32 layer, Sint32 column, Sint32 row, Uint8 *shape);
+#endif
 
 // How far, in pixels, the leader must be inside another place's rectangle before that place takes
 // charge: walking back and forth on the line does not hand the scene over each step.

@@ -220,3 +220,7 @@ STATIC_ASSERT(FREE_ROAM_ENTRANCE_FIRST + ARRAY_COUNT(FreeRoamEntrances) <= 256);
 #include "seam_b1_vale_west.inc"
 const SEAM_MAP SeamMaps[]   = {SEAM_B1_VALE_WEST};
 const Uint8    SeamMapCount = sizeof(SeamMaps) / sizeof(SeamMaps[0]);
+#if GS_BIGSAVE
+// A run-time chunk's cells, by joined map as SeamMaps (field/seam.h, "Run-time chunks").
+const Uint32 SeamBlanks[][4] = {SEAM_B1_VALE_WEST_BLANK};
+#endif

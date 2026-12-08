@@ -79,8 +79,13 @@ def move(path, columns, dx, dy, scale=1):
 def main():
     if len(sys.argv) < 3 or sys.argv[2] not in SIDES:
         raise SystemExit(__doc__)
-    name, side = sys.argv[1:3]
-    chunks = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+    grow(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1)
+
+
+def grow(name, side, chunks, join=True):
+    """Adds `chunks` chunks on a side of the joined place `name` (takes them, if negative), moves
+    its tables to suit and, unless told not to, joins it again. save_edits.py calls this for the
+    chunks a save's place was given in the game's editor (the editor build's run-time chunks)."""
     folder = ROOT / "tools/gs-maps/joined" / name
     if not (folder / "places.tsv").exists():
         raise SystemExit("%s is not a joined place (no tools/gs-maps/joined/%s/places.tsv)" % (name, name))
@@ -127,6 +132,8 @@ def main():
                                "# (grow_place.py changes this and moves the place's other tables to suit)."]
           + [[s, str(grow[s])] for s in SIDES])
     print("%s: now %s" % (name, ", ".join("%d on the %s" % (grow[s], s) for s in SIDES)))
+    if not join:
+        return
     subprocess.run([sys.executable, str(ROOT / "tools/gs-maps/join_maps.py"), name], check=True)
     print("Joined again. Build a playtest: tools/gs-book1/cut_playtest.py")
 

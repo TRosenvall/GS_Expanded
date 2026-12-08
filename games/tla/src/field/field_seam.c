@@ -47,8 +47,48 @@ static const SEAM_PLACE *fdSeamCurrentOf(const SEAM_MAP **found)
     place = fdSeamFindScene(MainRoutineStateWork.next, found);
     if (place == NULL || (*found)->map != MainRoutineStateWork.mapId)
         return NULL;
+#if GS_BIGSAVE
+    // The editor's place with the run-time chunks in it, once the map loaded has it set.
+    if (place->scene == SCENE_LOCAL_MAP_EDITOR && RamHeapSlots->mapGrid != NULL
+        && SEAM_GROWN_OF(RamHeapSlots->mapGrid)->magic == SEAM_GROWN_MAGIC)
+        return &SEAM_GROWN_OF(RamHeapSlots->mapGrid)->editor;
+#endif
     return place;
 }
+
+// The place's ends for the window and the view, in its cells: the ROM's, or in the editor build
+// those with the run-time chunks (SEAM_GROWN).
+#if GS_BIGSAVE
+#define SEAM_LEFT(seam, map)   (SEAM_GROWN_OF(map)->left)
+#define SEAM_TOP(seam, map)    (SEAM_GROWN_OF(map)->top)
+#define SEAM_RIGHT(seam, map)  (SEAM_GROWN_OF(map)->right)
+#define SEAM_BOTTOM(seam, map) (SEAM_GROWN_OF(map)->bottom)
+// The window's step along the columns or the rows, the place's first chunk not at cell 0.
+#define SEAM_STEP_X(seam, low, high, corner)                                                       \
+    fdSeamWindowStep((low) - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left,                           \
+                     (high) - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left,                          \
+                     (corner) - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left,                        \
+                     (SEAM_GROWN_OF(RamHeapSlots->mapGrid)->endColumn                              \
+                      - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left) / SEAM_CHUNK)
+#define SEAM_STEP_Y(seam, low, high, corner)                                                       \
+    fdSeamWindowStep((low) - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->top,                            \
+                     (high) - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->top,                           \
+                     (corner) - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->top,                         \
+                     (SEAM_GROWN_OF(RamHeapSlots->mapGrid)->endRow                                 \
+                      - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->top) / SEAM_CHUNK)
+// Chunks into the window from the place's cell (column, row).
+#define SEAM_CHUNKS_IN(seam, column, row, to, width, height)                                       \
+    fdSeamChunksIn(seam, column, row, to, width, height)
+#else
+#define SEAM_LEFT(seam, map)   0
+#define SEAM_TOP(seam, map)    0
+#define SEAM_RIGHT(seam, map)  ((seam)->width)
+#define SEAM_BOTTOM(seam, map) ((seam)->height)
+#define SEAM_STEP_X(seam, low, high, corner) fdSeamWindowStep(low, high, corner, (seam)->chunksX)
+#define SEAM_STEP_Y(seam, low, high, corner) fdSeamWindowStep(low, high, corner, (seam)->chunksY)
+#define SEAM_CHUNKS_IN(seam, column, row, to, width, height)                                       \
+    fdSeamCopyCells(seam, (row) * seam->chunksX * SEAM_CHUNK + column, to, width, height)
+#endif
 
 const SEAM_PLACE *fdSeamCurrent(void)
 {
@@ -163,11 +203,13 @@ static void fdSeamCopyCells(const SEAM_MAP *seam, Sint32 from, Sint32 to, Sint32
     Sint32 stride = MAPGRID_SIZE;
     Sint32 sheet  = 0;
 
+#if !GS_BIGSAVE
     if (seam != NULL)
     {
         stride = seam->chunksX * SEAM_CHUNK;
         sheet  = stride * seam->chunksY * SEAM_CHUNK;
     }
+#endif
     for (layer = 0; layer < 3; layer++)
     {
         Uint32       *dest       = (Uint32 *)RamMapMetatileBuffer + SeamQuarters[layer] + to;
@@ -175,12 +217,14 @@ static void fdSeamCopyCells(const SEAM_MAP *seam, Sint32 from, Sint32 to, Sint32
         const Uint32 *cells;
         const Uint8  *shapes;
 
+#if !GS_BIGSAVE
         if (seam != NULL)
         {
             cells  = seam->cells + layer * sheet + from;
             shapes = seam->shapes + layer * sheet + from;
         }
         else
+#endif
         {
             cells  = (Uint32 *)RamMapMetatileBuffer + SeamQuarters[layer] + from;
             shapes = MapShapeGrid + SeamQuarters[layer] + from;
@@ -262,6 +306,28 @@ static void fdSeamEditCells(const LOCAL_EDIT *edit, Sint32 column, Sint32 row, c
                 Sint32 from = (edit->srcRow + dy) * MAPGRID_SIZE + edit->srcColumn + dx;
                 Sint32 to   = (edit->destRow + dy) * MAPGRID_SIZE + edit->destColumn + dx;
 
+#if GS_BIGSAVE
+                // The editor build: a source cell the window does not hold is taken as the ROM
+                // has it (blank in a run-time chunk), so a copy of the map's own ground is the
+                // same however far its source and whichever way the window came.
+                Uint32 word;
+                Uint8  shape;
+
+                if ((Uint32)(edit->destColumn + dx - clip[0]) >= (Uint32)clip[2]
+                    || (Uint32)(edit->destRow + dy - clip[1]) >= (Uint32)clip[3])
+                    continue;
+                if ((Uint32)(edit->srcColumn + dx - column) >= SEAM_WINDOW
+                    || (Uint32)(edit->srcRow + dy - row) >= SEAM_WINDOW)
+                    word = fdSeamRomCell(layer, edit->srcColumn + dx, edit->srcRow + dy, &shape);
+                else
+                {
+                    word  = cells[from];
+                    shape = shapes[from];
+                }
+                cells[to] = (cells[to] & ~mask) | (word & mask);
+                if (mask & SEAM_GROUND_MASK)
+                    shapes[to] = shape;
+#else
                 if ((Uint32)(edit->destColumn + dx - clip[0]) >= (Uint32)clip[2]
                     || (Uint32)(edit->destRow + dy - clip[1]) >= (Uint32)clip[3]
                     || (Uint32)(edit->srcColumn + dx - column) >= SEAM_WINDOW
@@ -270,6 +336,7 @@ static void fdSeamEditCells(const LOCAL_EDIT *edit, Sint32 column, Sint32 row, c
                 cells[to] = (cells[to] & ~mask) | (cells[from] & mask);
                 if (mask & SEAM_GROUND_MASK)
                     shapes[to] = shapes[from];
+#endif
             }
         }
     }
@@ -283,6 +350,11 @@ Sint32 fdSeamEditCopy(const struct LOCAL_EDIT *edit)
     if (place == NULL)
         return 0;
     fdSeamWindowCorner(place, &clip[0], &clip[1]);
+#if GS_BIGSAVE
+    // (The entries' cells are the place's with its run-time chunks.)
+    clip[0] -= SEAM_LEFT(seam, RamHeapSlots->mapGrid);
+    clip[1] -= SEAM_TOP(seam, RamHeapSlots->mapGrid);
+#endif
     clip[2] = clip[3] = SEAM_WINDOW;
     fdSeamEditCells(edit, clip[0], clip[1], clip);
     return 1;
@@ -301,6 +373,13 @@ static void fdSeamEditsApply(const SEAM_MAP *seam, Sint32 column, Sint32 row, Si
 
     if (map->seamEdits == SEAM_EDITS_NONE)
         return;
+#if GS_BIGSAVE
+    // (The entries' cells are the place's with its run-time chunks.)
+    column -= SEAM_LEFT(seam, map);
+    clipX  -= SEAM_LEFT(seam, map);
+    row    -= SEAM_TOP(seam, map);
+    clipY  -= SEAM_TOP(seam, map);
+#endif
     edits = syHeapAllocate(sizeof(WORLD_EDITS));
     if (edits == NULL)
         return;
@@ -376,8 +455,7 @@ static void fdSeamWindowSet(const SEAM_MAP *seam, const SEAM_PLACE *place, Sint3
         Sint32 c = (i & 1) * SEAM_CHUNK;
         Sint32 r = (i >> 1) * SEAM_CHUNK;
 
-        fdSeamCopyCells(seam, (row + r) * seam->chunksX * SEAM_CHUNK + column + c,
-                        r * MAPGRID_SIZE + c, SEAM_CHUNK, SEAM_CHUNK);
+        SEAM_CHUNKS_IN(seam, column + c, row + r, r * MAPGRID_SIZE + c, SEAM_CHUNK, SEAM_CHUNK);
     }
     fdSeamEditsApply(seam, column, row, column, row, SEAM_WINDOW, SEAM_WINDOW);
 }
@@ -415,8 +493,7 @@ static void fdSeamWindowMove(const SEAM_MAP *seam, const SEAM_PLACE *place, Sint
     column += columns * SEAM_CHUNK;
     row    += rows * SEAM_CHUNK;
     fdSeamShiftLayers(-columns * SEAM_CHUNK, -rows * SEAM_CHUNK, 1);
-    fdSeamCopyCells(seam, (row + farRow) * seam->chunksX * SEAM_CHUNK + column + far,
-                    farRow * MAPGRID_SIZE + far, width, height);
+    SEAM_CHUNKS_IN(seam, column + far, row + farRow, farRow * MAPGRID_SIZE + far, width, height);
     fdSeamEditsApply(seam, column, row, column + far, row + farRow, width, height);
 }
 
@@ -438,9 +515,9 @@ static void fdSeamWindowFit(const SEAM_MAP *seam, const Sint32 *span, Sint32 *co
 {
     Sint32 step;
 
-    while ((step = fdSeamWindowStep(span[0], span[1], *column, seam->chunksX)) != 0)
+    while ((step = SEAM_STEP_X(seam, span[0], span[1], *column)) != 0)
         *column += step * SEAM_CHUNK;
-    while ((step = fdSeamWindowStep(span[2], span[3], *row, seam->chunksY)) != 0)
+    while ((step = SEAM_STEP_Y(seam, span[2], span[3], *row)) != 0)
         *row += step * SEAM_CHUNK;
 }
 
@@ -465,6 +542,11 @@ void fdSeamWindowUpdate(void)
     {
         Sint32 ground = (FIXEDtoINT(map->origin[2]) >> 4) + place->row + 1;
 
+        // (No further than the window can hold with the view, as the leader's below: the editor's
+        // camera cuts to its cursor a tick before the view does, which may be chunks away, and a
+        // span of more than 28 rows sends fdSeamWindowFit back and forth without end.)
+        if (ground > span[2] + 28)
+            ground = span[2] + 28;
         if (ground > span[3])
             span[3] = ground;
     }
@@ -484,8 +566,8 @@ void fdSeamWindowUpdate(void)
         }
     }
     fdSeamWindowCorner(place, &column, &row);
-    columns = fdSeamWindowStep(span[0], span[1], column, seam->chunksX);
-    rows    = fdSeamWindowStep(span[2], span[3], row, seam->chunksY);
+    columns = SEAM_STEP_X(seam, span[0], span[1], column);
+    rows    = SEAM_STEP_Y(seam, span[2], span[3], row);
     if (columns == 0 && rows == 0)
         return;
     if (span[0] >= column && span[1] < column + SEAM_WINDOW && span[2] >= row
@@ -498,6 +580,27 @@ void fdSeamWindowUpdate(void)
         fdSeamWindowMove(seam, place, columns, rows);
         return;
     }
+#if GS_BIGSAVE
+    // The view has left the window but the window one chunk on holds it (the editor's cursor goes
+    // eight cells a step): the window is moved as above and the screen drawn again. The chunks
+    // kept keep what they hold, which a window set anew would not: the editor's pastes that are
+    // not on the cartridge yet, and copies of what other edits made.
+    {
+        Sint32 toColumn, toRow;
+
+        if (rows != 0)
+            columns = 0;
+        toColumn = column + columns * SEAM_CHUNK;
+        toRow    = row + rows * SEAM_CHUNK;
+        if (span[0] >= toColumn && span[1] < toColumn + SEAM_WINDOW && span[2] >= toRow
+            && span[3] < toRow + SEAM_WINDOW)
+        {
+            fdSeamWindowMove(seam, place, columns, rows);
+            fdMapGridSetCameraCenter(map->view[0] + SEAM_VIEW_FOCUS_X, map->view[1] + SEAM_VIEW_FOCUS_Y);
+            return;
+        }
+    }
+#endif
     // The view has jumped out of the window (a script's camera): the window that holds it, and the
     // screen drawn again.
     fdSeamWindowFit(seam, span, &column, &row);
@@ -513,10 +616,15 @@ void fdSeamSetCamera(void)
 
     if (place == NULL)
         return;
+#if GS_BIGSAVE
+    map->minX        = toFIXED((SEAM_LEFT(seam, map) - place->column) * MAPGRID_METATILE_PIXELS);
+    map->minZ        = toFIXED((SEAM_TOP(seam, map) - place->row) * MAPGRID_METATILE_PIXELS);
+#else
     map->minX        = toFIXED(-place->column * MAPGRID_METATILE_PIXELS);
     map->minZ        = toFIXED(-place->row * MAPGRID_METATILE_PIXELS);
-    map->maxX        = toFIXED((seam->width - place->column) * MAPGRID_METATILE_PIXELS);
-    map->maxZ        = toFIXED((seam->height - place->row) * MAPGRID_METATILE_PIXELS);
+#endif
+    map->maxX        = toFIXED((SEAM_RIGHT(seam, map) - place->column) * MAPGRID_METATILE_PIXELS);
+    map->maxZ        = toFIXED((SEAM_BOTTOM(seam, map) - place->row) * MAPGRID_METATILE_PIXELS);
     map->cameraBoxes = place->cameraBoxes;
 }
 
@@ -533,6 +641,11 @@ void fdSeamMapLoaded(void)
 
     if (place == NULL)
         return;
+#if GS_BIGSAVE
+    // The run-time chunks, and with them the editor's place.
+    fdSeamGrownLoad(seam);
+    place = fdSeamCurrentOf(&seam);
+#endif
     // The window round where the party arrives: its ground, and the view, which is north of it by
     // half the ground's height at most. The first scroll corrects it if the view is elsewhere.
     fdSeamArrival(&x, &z);
