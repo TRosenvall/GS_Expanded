@@ -471,6 +471,16 @@ void syBupSetProgressCallback(void (*progress)(Sint32 step))
 #include "book1/map_edits.h"
 #include "field/seam.h"
 
+#if GS_BIGSAVE
+// The editor build (docs/bigsave-test.md) keeps the edits in the chip's second bank, further
+// down. The two functions here are then sector 15's own, used once to carry an ordinary build's
+// list over.
+void   syMapEditsReadSector15(WORLD_EDITS *edits);
+Sint32 syMapEditsWriteSector15(WORLD_EDITS *edits);
+#define syMapEditsRead  syMapEditsReadSector15
+#define syMapEditsWrite syMapEditsWriteSector15
+#endif
+
 // The sum the sector's header keeps: the bytes of its edits, plus their count.
 static Uint32 syMapEditsChecksum(const WORLD_EDITS *edits)
 {
@@ -581,24 +591,15 @@ Sint32 syMapEditsWrite(WORLD_EDITS *edits)
     return failed;
 }
 
-#include "sdk/bigsave.h"
 #if GS_BIGSAVE
+#undef syMapEditsRead
+#undef syMapEditsWrite
 #include "sdk/flash_data.h"
-// The test of the larger save chip (docs/bigsave-test.md). The ROM declares the 128 KB flash chip
-// (flashtab.c), whose two banks of 64 KB are chosen by a command; everything the game keeps stays
-// in bank 0, which is chosen again after each look at bank 1. Each time the game starts, sector 0
-// of bank 1 is read: a sector that holds the test's pattern has its count raised and is written
-// again, any other is written with the count 1.
-#define BIG_SAVE_MAGIC  0x53424753 // "GSBS"
-#define BIG_SAVE_SECTOR 0
-#define BIG_SAVE_BYTES  4096
-
-typedef struct BIG_SAVE_HEADER
-{
-    Uint32 magic;
-    Uint32 count; // how many starts have found or made the pattern
-    Uint32 check; // the count's bits turned over
-} BIG_SAVE_HEADER;
+// The editor build's store (book1/map_edits.h, "The editor build"; docs/bigsave-test.md). The ROM
+// declares the 128 KB flash chip (flashtab.c), whose two banks of 64 KB are chosen by a command.
+// The saves stay in bank 0, which is chosen again after each look at bank 1; bank 1 holds the
+// maps' edits: a header and its copy, the World Map's list in a sector of its own, and the local
+// maps' list over thirteen sectors.
 
 static void syBigSaveBank(Uint32 bank)
 {
@@ -606,31 +607,163 @@ static void syBigSaveBank(Uint32 bank)
     FLASH_WRITE(0, bank);
 }
 
-// The count in bank 1's test sector, or 0 when the pattern is not there.
-static Uint32 syBigSaveCount(void)
+// Reads from a sector of bank 1.
+static void syMapStoreGet(Uint32 sector, Uint32 offset, void *dest, Uint32 size)
 {
-    BIG_SAVE_HEADER header;
-
     syBigSaveBank(1);
-    ReadFlash(BIG_SAVE_SECTOR, 0, (Uint8 *)&header, sizeof(header));
+    ReadFlash(sector, offset, (Uint8 *)dest, size);
     syBigSaveBank(0);
-    if (header.magic != BIG_SAVE_MAGIC || header.check != ~header.count)
-        return 0;
-    return header.count;
 }
 
-// As the game starts: raises the count, or starts it. Nothing is written unless the chip, asked
-// with bank 1 chosen, says it is a 128 KB one (mGBA gives the game's code a 64 KB chip and makes
-// it the larger one at that command). Bank 0's sector of the same number is read first and, if
-// the write turned out to land on it (a chip with one bank after all), written back.
-void syBigSaveBoot(void)
+// The sum of `size` bytes' 32-bit words.
+static Uint32 syMapStoreSum(const void *from, Uint32 size)
 {
-    // (Two sectors' room that nothing uses before a map is loaded: the World Map's edits' place.)
-    Uint8           *sector = (Uint8 *)&FreeRoamMapEdits;
-    Uint8           *backup = sector + BIG_SAVE_BYTES;
-    BIG_SAVE_HEADER *header = (BIG_SAVE_HEADER *)sector;
-    Uint32           count  = syBigSaveCount();
-    Uint32           i;
+    const Uint32 *words = from;
+    Uint32        sum   = 0;
+
+    for (size /= 4; size != 0; size--)
+        sum += *words++;
+    return sum;
+}
+
+// The header: the first copy that passes its checks. Returns 0, with an empty header, when
+// neither does (bank 1 is not the store's: never written, or no second bank).
+static Sint32 syMapStoreHeader(MAP_STORE_HEADER *header)
+{
+    Uint32 copy;
+
+    for (copy = 0; copy < MAP_STORE_HEADER_COPIES; copy++)
+    {
+        syMapStoreGet(MAP_STORE_HEADER_SECTOR + copy, 0, header, sizeof(*header));
+        if (header->magic == MAP_STORE_MAGIC && header->version == MAP_STORE_VERSION
+            && header->count <= MAP_STORE_MAX
+            && header->checksum == syMapStoreSum(header, sizeof(*header) - 4))
+            return 1;
+    }
+    DMA_FILL32(0, header, sizeof(*header));
+    header->magic   = MAP_STORE_MAGIC;
+    header->version = MAP_STORE_VERSION;
+    return 0;
+}
+
+// How many of the store's data sectors a count of entries takes.
+static Uint32 syMapStoreSectors(Uint32 count)
+{
+    return (count + MAP_STORE_PER_SECTOR - 1) / MAP_STORE_PER_SECTOR;
+}
+
+// How many of data sector `sector`'s entries are in use.
+static Uint32 syMapStoreUsed(const MAP_STORE_HEADER *header, Uint32 sector)
+{
+    Uint32 first = sector * MAP_STORE_PER_SECTOR;
+
+    if (header->count <= first)
+        return 0;
+    return header->count - first > MAP_STORE_PER_SECTOR ? MAP_STORE_PER_SECTOR : header->count - first;
+}
+
+// Sets what the header says of a data sector from its first `used` entries: their sum, the
+// maps they are for, the chunks they write to, whether a checkpoint is among them.
+static void syMapStoreSummary(MAP_STORE_HEADER *header, Uint32 sector, const WORLD_EDIT *entries,
+                              Uint32 used)
+{
+    Uint32 maps = 0;
+    Uint32 i;
+
+    header->marks            &= ~(1 << sector);
+    header->chunks[sector][0] = 0;
+    header->chunks[sector][1] = 0;
+    for (i = 0; i < used; i++)
+    {
+        const LOCAL_EDIT *edit = (const LOCAL_EDIT *)&entries[i];
+        Uint32            map  = edit->map;
+        Uint32            mode = MAP_EDITS_LOCAL_MODE(map);
+        // The cells written to: a paint's one, a stamp's in quarter cells, a copy's.
+        Uint32            left = edit->srcColumn, top = edit->srcRow, right = left, bottom = top;
+        Uint32            c, r;
+
+        if (map == MAP_EDITS_CHECKPOINT)
+        {
+            header->marks |= 1 << sector;
+            continue;
+        }
+        if (!(map & MAP_EDITS_LOCAL))
+            continue;
+        maps |= 1 << (map & 31);
+        if (mode == LOCAL_EDIT_STAMP)
+        {
+            left   = edit->destColumn >> 1;
+            top    = edit->destRow >> 1;
+            right  = (edit->destColumn + LOCAL_STAMP_WIDTH(edit->width) - 1) >> 1;
+            bottom = (edit->destRow + LOCAL_STAMP_HEIGHT(edit->width) - 1) >> 1;
+        }
+        else if (mode != LOCAL_EDIT_PAINT)
+        {
+            left   = edit->destColumn;
+            top    = edit->destRow;
+            right  = left + edit->width - (edit->width != 0);
+            bottom = top + edit->height - (edit->height != 0);
+        }
+        for (r = top >> 5; r <= bottom >> 5 && r < 8; r++)
+        {
+            for (c = left >> 5; c <= right >> 5 && c < 8; c++)
+                header->chunks[sector][r >> 2] |= 1 << ((r & 3) * 8 + c);
+        }
+    }
+    header->maps[sector] = maps;
+    header->sums[sector] = syMapStoreSum(entries, used * sizeof(WORLD_EDIT));
+}
+
+// Reads a data sector whole. Returns how many of its entries are in use, 0 when it fails its sum.
+static Uint32 syMapStoreLoad(const MAP_STORE_HEADER *header, Uint32 sector, WORLD_EDIT *out)
+{
+    Uint32 used = syMapStoreUsed(header, sector);
+
+    if (used == 0)
+        return 0;
+    syMapStoreGet(MAP_STORE_FIRST_SECTOR + sector, 0, out, used * sizeof(WORLD_EDIT));
+    if (header->sums[sector] != syMapStoreSum(out, used * sizeof(WORLD_EDIT)))
+        return 0;
+    return used;
+}
+
+// For the loaders (fdLocalEditsApply, fdSeamEditsApply): the entries of data sector `sector` into
+// `out`, 4,096 bytes. Returns their count; 0 for a sector that has none for the local map `map`
+// by the header (it is not read then) or fails its sum; MAP_STORE_ELSEWHERE for one with the
+// map's bit and none of the bits of `chunks` (not read either; NULL for any chunk);
+// MAP_STORE_END past the list's end.
+Sint32 syMapStoreSector(Uint32 sector, Uint32 map, const Uint32 *chunks, WORLD_EDIT *out)
+{
+    MAP_STORE_HEADER header;
+
+    syMapStoreHeader(&header);
+    if (sector >= syMapStoreSectors(header.count))
+        return MAP_STORE_END;
+    if (!(header.maps[sector] & (1 << (map & 31))))
+        return 0;
+    if (chunks != NULL
+        && !((header.chunks[sector][0] & chunks[0]) | (header.chunks[sector][1] & chunks[1])))
+        return MAP_STORE_ELSEWHERE;
+    return syMapStoreLoad(&header, sector, out);
+}
+
+// The sum of the joined places' layouts, as the header keeps it.
+static Uint32 syMapStoreLayout(void)
+{
+    Uint32 layout = 0;
+    Uint32 m;
+
+    for (m = 0; m < SeamMapCount; m++)
+        layout += SeamMaps[m].layout;
+    return layout;
+}
+
+// Gives the SDK's flash library the save's timer and asks the chip what it is, with bank 1
+// chosen (mGBA gives the game's code a 64 KB chip and makes it the larger one at that command).
+// Returns 1 for a 128 KB chip. syMapStoreClose after it either way.
+static Sint32 syMapStoreOpen(void)
+{
+    Uint32 i;
 
     SetFlashTimerIntr(BUP_FLASH_TIMER, &IrqHandlers[IRQ_TIMER0 + BUP_FLASH_TIMER]);
     syBigSaveBank(1);
@@ -640,60 +773,387 @@ void syBigSaveBoot(void)
             break;
     }
     syBigSaveBank(0);
-    if (i < BUP_FLASH_IDENTIFY_ATTEMPTS && FlashWork->romSize == FLASH_SIZE_128K)
-    {
-        ReadFlash(BIG_SAVE_SECTOR, 0, backup, BIG_SAVE_BYTES);
-        for (i = 0; i < BIG_SAVE_BYTES; i++)
-            sector[i] = i ^ (i >> 8) ^ 0x5a;
-        header->magic = BIG_SAVE_MAGIC;
-        header->count = count + 1;
-        header->check = ~header->count;
-        syBigSaveBank(1);
-        if (ProgramFlashSectorWork(BIG_SAVE_SECTOR, sector) == 0)
-            VerifyFlashSector(BIG_SAVE_SECTOR, sector);
-        syBigSaveBank(0);
-        if (VerifyFlashSector(BIG_SAVE_SECTOR, backup) != 0)
-            ProgramFlashSectorWork(BIG_SAVE_SECTOR, backup);
-    }
+    return i < BUP_FLASH_IDENTIFY_ATTEMPTS && FlashWork->romSize == FLASH_SIZE_128K;
+}
+
+static void syMapStoreClose(void)
+{
     syIntFunction(IRQ_TIMER0 + BUP_FLASH_TIMER, 0, NULL);
 }
 
-// The test's line for the screen, from what bank 1 holds now: "Big save: new" when this start
-// wrote the pattern for the first time, "OK" and the count when a start found it there, "none"
-// when it is not there (no second bank, or a write that did not hold); then the chip's id, read
-// with bank 1 chosen.
+// Writes 4,096 bytes to a sector of bank 1, unless it holds them already. Returns 0 when it does
+// in the end.
+static Sint32 syMapStorePut(Uint32 sector, void *from)
+{
+    Sint32 failed = 0;
+
+    syBigSaveBank(1);
+    if (VerifyFlashSector(sector, (Uint8 *)from) != 0)
+        failed = ProgramFlashSectorWork(sector, (Uint8 *)from) != 0
+              || VerifyFlashSector(sector, (Uint8 *)from) != 0;
+    syBigSaveBank(0);
+    return failed;
+}
+
+// Writes the header, then (with `copies` 2) its copy, through 4,096 bytes of the caller's: a write
+// cut short leaves one of the two whole.
+static Sint32 syMapStorePutHeader(MAP_STORE_HEADER *header, void *sector, Uint32 copies)
+{
+    Uint32 i;
+
+    header->marks   &= (1 << syMapStoreSectors(header->count)) - 1;
+    header->layout   = syMapStoreLayout();
+    header->checksum = syMapStoreSum(header, sizeof(*header) - 4);
+    DMA_FILL32(0, sector, BUP_SECTOR_SIZE);
+    for (i = 0; i < sizeof(*header) / 4; i++)
+        ((Uint32 *)sector)[i] = ((const Uint32 *)header)[i];
+    return syMapStorePut(MAP_STORE_HEADER_SECTOR, sector) != 0
+        || (copies > 1 && syMapStorePut(MAP_STORE_HEADER_SECTOR + 1, sector) != 0);
+}
+
+// The local maps' editor's list: the store's last entries, MAP_STORE_KEEP at most, so that the
+// list has room for as many new ones again. `checksum` takes the count of the entries before
+// them (MAP_STORE_BASE).
+void syMapEditsRead(WORLD_EDITS *edits)
+{
+    MAP_STORE_HEADER header;
+    Uint32           base, i;
+
+    syMapStoreHeader(&header);
+    base            = header.count > MAP_STORE_KEEP ? header.count - MAP_STORE_KEEP : 0;
+    edits->magic    = MAP_EDITS_MAGIC;
+    edits->version  = MAP_EDITS_VERSION;
+    edits->count    = header.count - base;
+    edits->checksum = base;
+    edits->layout   = header.layout;
+    for (i = base; i < header.count;)
+    {
+        Uint32 sector = i / MAP_STORE_PER_SECTOR;
+        Uint32 end    = (sector + 1) * MAP_STORE_PER_SECTOR;
+
+        if (end > header.count)
+            end = header.count;
+        syMapStoreGet(MAP_STORE_FIRST_SECTOR + sector, i % MAP_STORE_PER_SECTOR * sizeof(WORLD_EDIT),
+                      &edits->edits[i - base], (end - i) * sizeof(WORLD_EDIT));
+        i = end;
+    }
+}
+
+// Writes that list back: the store then ends with its entries, whatever it held after the
+// entries before them. Only the data sectors the list lies in are written (each read, changed and
+// written if it then differs), and after them the header and its copy; the entries past the new
+// end stay on the chip, uncounted. Returns 0 when the store holds the list.
+Sint32 syMapEditsWrite(WORLD_EDITS *edits)
+{
+    MAP_STORE_HEADER header;
+    Uint32           base   = edits->checksum;
+    Uint32           total  = base + edits->count;
+    Sint32           failed = 1;
+    WORLD_EDIT      *sector;
+    Uint32           s, i;
+
+    // (A store that the start of the game did not make is not written: syBigSaveBoot.)
+    if (!syMapStoreHeader(&header) || total > MAP_STORE_MAX || edits->count > MAP_EDITS_MAX)
+        return 1;
+    sector = syHeapAllocate(BUP_SECTOR_SIZE);
+    if (sector == NULL)
+        return 1;
+    if (syMapStoreOpen())
+    {
+        failed       = 0;
+        header.count = total;
+        if (total != 0)
+        {
+            s = base / MAP_STORE_PER_SECTOR;
+            if (s > (total - 1) / MAP_STORE_PER_SECTOR)
+                s = (total - 1) / MAP_STORE_PER_SECTOR;
+            for (; s < syMapStoreSectors(total) && !failed; s++)
+            {
+                Uint32 used = syMapStoreUsed(&header, s);
+
+                syMapStoreGet(MAP_STORE_FIRST_SECTOR + s, 0, sector, BUP_SECTOR_SIZE);
+                for (i = 0; i < used; i++)
+                {
+                    if (s * MAP_STORE_PER_SECTOR + i >= base)
+                        sector[i] = edits->edits[s * MAP_STORE_PER_SECTOR + i - base];
+                }
+                syMapStoreSummary(&header, s, sector, used);
+                failed = syMapStorePut(MAP_STORE_FIRST_SECTOR + s, sector);
+            }
+        }
+        if (!failed)
+            failed = syMapStorePutHeader(&header, sector, MAP_STORE_HEADER_COPIES);
+    }
+    syMapStoreClose();
+    syHeapRelease(sector);
+    return failed;
+}
+
+// The entry of the store's last checkpoint, or -1 with none; *count takes how many there are.
+// Only the sectors the header marks are read.
+Sint32 syMapStoreCheckpoint(Sint32 *count)
+{
+    MAP_STORE_HEADER header;
+    WORLD_EDIT      *sector;
+    Sint32           last = -1;
+    Uint32           s, i, used;
+
+    *count = 0;
+    syMapStoreHeader(&header);
+    sector = syHeapAllocate(BUP_SECTOR_SIZE);
+    if (sector == NULL)
+        return -1;
+    for (s = 0; s < syMapStoreSectors(header.count); s++)
+    {
+        if (!(header.marks & (1 << s)))
+            continue;
+        used = syMapStoreLoad(&header, s, sector);
+        for (i = 0; i < used; i++)
+        {
+            if (sector[i].column == MAP_EDITS_CHECKPOINT)
+            {
+                last = s * MAP_STORE_PER_SECTOR + i;
+                (*count)++;
+            }
+        }
+    }
+    syHeapRelease(sector);
+    return last;
+}
+
+// The World Map's own list (FreeRoamMapEdits): the store's sector of that, in sector 15's form.
+void syMapEditsLoad(void)
+{
+    WORLD_EDITS *edits = &FreeRoamMapEdits;
+
+    syMapStoreGet(MAP_STORE_WORLD_SECTOR, 0, edits, sizeof(*edits));
+    if (edits->magic != MAP_EDITS_MAGIC || edits->version != MAP_EDITS_VERSION
+        || edits->count > MAP_EDITS_MAX || edits->checksum != syMapEditsChecksum(edits))
+    {
+        DMA_FILL32(0, edits, sizeof(*edits));
+        edits->magic   = MAP_EDITS_MAGIC;
+        edits->version = MAP_EDITS_VERSION;
+    }
+}
+
+Sint32 syMapEditsSave(void)
+{
+    WORLD_EDITS     *edits = &FreeRoamMapEdits;
+    MAP_STORE_HEADER header;
+    Sint32           failed = 1;
+
+    if (!syMapStoreHeader(&header))
+        return 1;
+    edits->checksum = syMapEditsChecksum(edits);
+    if (syMapStoreOpen())
+        failed = syMapStorePut(MAP_STORE_WORLD_SECTOR, edits);
+    syMapStoreClose();
+    return failed;
+}
+
+// Moves one local entry of a joined place by as many cells as the place has grown (as
+// syMapEditsReadSector15 does a whole list). Returns 0 for an entry that is to be left out.
+static Sint32 syMapStoreMove(LOCAL_EDIT *edit, Sint32 columns, Sint32 rows)
+{
+    Uint32 m;
+    Sint32 scale, column, row;
+
+    if (!MAP_EDITS_IS_LOCAL(edit->map))
+        return 1;
+    for (m = 0; m < SeamMapCount; m++)
+    {
+        if ((edit->map & MAP_EDITS_LOCAL_MAP_MASK) == (Uint32)SeamMaps[m].map)
+            break;
+    }
+    if (m >= SeamMapCount)
+        return 1;
+    // (A stamp counts in quarter cells.)
+    scale  = MAP_EDITS_LOCAL_MODE(edit->map) == LOCAL_EDIT_STAMP ? 2 : 1;
+    column = edit->srcColumn + columns * scale;
+    row    = edit->srcRow + rows * scale;
+    if (SeamMapCount != 1 || (Uint32)column > 255 || (Uint32)row > 255)
+        return 0;
+    edit->srcColumn = column;
+    edit->srcRow    = row;
+    // (A paint has its tile where a copy has its destination.)
+    if (MAP_EDITS_LOCAL_MODE(edit->map) != LOCAL_EDIT_PAINT)
+    {
+        column = edit->destColumn + columns * scale;
+        row    = edit->destRow + rows * scale;
+        if ((Uint32)column > 255 || (Uint32)row > 255)
+            return 0;
+        edit->destColumn = column;
+        edit->destRow    = row;
+    }
+    return 1;
+}
+
+// As the game starts. Nothing is done unless the chip, asked with bank 1 chosen, says it is a
+// 128 KB one.
+// - A bank 1 without the store has it made: an empty header first, with bank 0's sector of the
+//   same number read before and, if the write turned out to land on it (a chip with one bank
+//   after all), written back, the store then left unmade. Then an ordinary build's list in bank
+//   0's sector 15, if it holds one, is carried over: its World Map edits to the World Map's
+//   sector, its local maps' to the first data sector, a checkpoint to each list that has edits
+//   since its last. Sector 15 is left as it is.
+// - A store made under another layout of the joined places (field/seam.h) has its local entries
+//   moved or left out, sector by sector, and is written again.
+void syBigSaveBoot(void)
+{
+    // (Two sectors' room that nothing uses before a map is loaded: the World Map's edits' place.)
+    WORLD_EDITS     *first  = &FreeRoamMapEdits;
+    WORLD_EDIT      *second = (WORLD_EDIT *)((Uint8 *)first + BUP_SECTOR_SIZE);
+    MAP_STORE_HEADER header;
+    Uint32           layout = syMapStoreLayout();
+    Uint32           i, s, to;
+
+    if (!syMapStoreOpen())
+    {
+        syMapStoreClose();
+        return;
+    }
+    if (syMapStoreHeader(&header))
+    {
+        if (header.layout != layout)
+        {
+            Sint32      columns = ((Sint32)(layout & 255) - (Sint32)(header.layout & 255)) * SEAM_CHUNK;
+            Sint32      rows    = ((Sint32)(layout >> 8) - (Sint32)(header.layout >> 8)) * SEAM_CHUNK;
+            WORLD_EDIT *read    = (WORLD_EDIT *)first;
+            Uint32      sectors = syMapStoreSectors(header.count);
+
+            // The entries kept go to the store's start in the order they were: a sector is written
+            // when it is full, by then read or behind the one being read.
+            for (s = 0, to = 0; s < sectors; s++)
+            {
+                Uint32 used = syMapStoreLoad(&header, s, read);
+
+                for (i = 0; i < used; i++)
+                {
+                    if (!syMapStoreMove((LOCAL_EDIT *)&read[i], columns, rows))
+                        continue;
+                    second[to % MAP_STORE_PER_SECTOR] = read[i];
+                    to++;
+                    if (to % MAP_STORE_PER_SECTOR == 0)
+                    {
+                        syMapStoreSummary(&header, to / MAP_STORE_PER_SECTOR - 1, second,
+                                          MAP_STORE_PER_SECTOR);
+                        syMapStorePut(MAP_STORE_FIRST_SECTOR + to / MAP_STORE_PER_SECTOR - 1, second);
+                    }
+                }
+            }
+            if (to % MAP_STORE_PER_SECTOR != 0)
+            {
+                syMapStoreSummary(&header, to / MAP_STORE_PER_SECTOR, second, to % MAP_STORE_PER_SECTOR);
+                syMapStorePut(MAP_STORE_FIRST_SECTOR + to / MAP_STORE_PER_SECTOR, second);
+            }
+            header.count = to;
+            syMapStorePutHeader(&header, first, MAP_STORE_HEADER_COPIES);
+        }
+    }
+    else
+    {
+        Uint32 world;
+
+        // The guard: an empty header to bank 1's one sector (no copy yet), and bank 0's sector of
+        // that number as it was.
+        ReadFlash(MAP_STORE_HEADER_SECTOR, 0, (Uint8 *)second, BUP_SECTOR_SIZE);
+        if (syMapStorePutHeader(&header, first, 1) != 0
+            || VerifyFlashSector(MAP_STORE_HEADER_SECTOR, (Uint8 *)second) != 0)
+        {
+            if (VerifyFlashSector(MAP_STORE_HEADER_SECTOR, (Uint8 *)second) != 0)
+                ProgramFlashSectorWork(MAP_STORE_HEADER_SECTOR, (Uint8 *)second);
+            syMapStoreClose();
+            return;
+        }
+        // Sector 15's list, if any: its local entries make the first data sector.
+        syMapEditsReadSector15(first);
+        DMA_FILL32(-1, second, BUP_SECTOR_SIZE);
+        for (i = 0, to = 0; i < first->count; i++)
+        {
+            Uint32 map = first->edits[i].column;
+
+            if (map == MAP_EDITS_CHECKPOINT ? to != 0 && second[to - 1].column != MAP_EDITS_CHECKPOINT
+                                            : (map & MAP_EDITS_LOCAL) != 0)
+                second[to++] = first->edits[i];
+        }
+        header.count = to;
+        if (to != 0)
+        {
+            syMapStoreSummary(&header, 0, second, to);
+            syMapStorePut(MAP_STORE_FIRST_SECTOR, second);
+        }
+        // What is left is the World Map's list.
+        for (i = 0, world = 0; i < first->count; i++)
+        {
+            Uint32 map = first->edits[i].column;
+
+            if (map == MAP_EDITS_CHECKPOINT
+                    ? world != 0 && first->edits[world - 1].column != MAP_EDITS_CHECKPOINT
+                    : (map & MAP_EDITS_LOCAL) == 0)
+                first->edits[world++] = first->edits[i];
+        }
+        for (i = world; i < MAP_EDITS_MAX; i++)
+        {
+            first->edits[i].column          = 0;
+            first->edits[i].row             = 0;
+            *(Uint32 *)first->edits[i].tiles = 0;
+        }
+        first->count    = world;
+        first->layout   = 0;
+        first->checksum = syMapEditsChecksum(first);
+        syMapStorePut(MAP_STORE_WORLD_SECTOR, first);
+        syMapStorePutHeader(&header, first, MAP_STORE_HEADER_COPIES);
+    }
+    syMapStoreClose();
+}
+
+// The line for the screen (Extras, "Golden Sun: Expanded"), 28 characters at most: "Editor save
+// 128K: 37 edits" when bank 1 holds the store, the edits those of both lists; else "Editor save:
+// none, chip" and the chip's id, read with bank 1 chosen (1362 or 09C2 is a 128 KB chip, on which
+// the store could not be made; any other is a 64 KB one).
 void syBigSaveLine(char *out)
 {
     static const char digits[] = "0123456789ABCDEF";
-    const char       *text     = "Big save: ";
-    Uint32            count    = syBigSaveCount();
-    Uint32            id, divisor;
+    const char       *text     = "Editor save";
+    MAP_STORE_HEADER  header;
+    Uint32            world[2];
+    Uint32            count, id, divisor;
     Sint32            i;
 
-    syBigSaveBank(1);
-    id = ReadFlashId();
-    syBigSaveBank(0);
     while (*text != 0)
         *out++ = *text++;
-    text = count == 0 ? "none" : count == 1 ? "new" : "OK ";
-    while (*text != 0)
-        *out++ = *text++;
-    if (count > 1)
+    if (syMapStoreHeader(&header))
     {
+        syMapStoreGet(MAP_STORE_WORLD_SECTOR, 0, world, sizeof(world));
+        count = header.count;
+        if (world[0] == MAP_EDITS_MAGIC && world[1] >> 16 <= MAP_EDITS_MAX)
+            count += world[1] >> 16;
+        text = " 128K: ";
+        while (*text != 0)
+            *out++ = *text++;
         for (divisor = 1; count / divisor >= 10; divisor *= 10)
             ;
         for (; divisor != 0; divisor /= 10)
             *out++ = digits[count / divisor % 10];
+        text = " edits";
     }
-    text = " (chip ";
+    else
+    {
+        syBigSaveBank(1);
+        id = ReadFlashId();
+        syBigSaveBank(0);
+        text = ": none, chip ";
+        while (*text != 0)
+            *out++ = *text++;
+        for (i = 12; i >= 0; i -= 4)
+            *out++ = digits[(id >> i) & 15];
+        text = "";
+    }
     while (*text != 0)
         *out++ = *text++;
-    for (i = 12; i >= 0; i -= 4)
-        *out++ = digits[(id >> i) & 15];
-    *out++ = ')';
-    *out   = 0;
+    *out = 0;
 }
-#endif
+#else
 
 // The World Map's own list (FreeRoamMapEdits).
 void syMapEditsLoad(void)
@@ -705,6 +1165,7 @@ Sint32 syMapEditsSave(void)
 {
     return syMapEditsWrite(&FreeRoamMapEdits);
 }
+#endif
 #endif
 
 #undef WAIT_DMA

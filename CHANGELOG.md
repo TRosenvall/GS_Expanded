@@ -6,6 +6,26 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 166 (2026-12-07)
+
+- The larger save chip works on the user's emulator (Delta kept the second bank across closing).
+- **The editor build** (`cut_playtest.py --bigsave`, the file ending `-bigsave-trimmed.gba`)
+  keeps the map editors' edits in the 128 KB chip's second bank: 6,656 entries for the local
+  maps (was 510 shared) and 510 of the World Map's own. The panel says `37/6656`. The ordinary
+  build is unchanged, byte for byte.
+- A save from the ordinary build is carried over the first time the editor build starts on it:
+  sector 15's edits are copied into the new store, and the saved files and sector 15 are left
+  as they were.
+- In the editor build each editor has its own checkpoints, and "forget all" empties only that
+  editor's list.
+- In the editor build, loading a map with thousands of paints no longer goes through the picture
+  table for each one (Vale with 4,000 paints: 0.4 s where it took 29 s). A cell painted again
+  reuses its picture.
+- `save_edits.py` reads a 128 KB save's second bank, or sector 15 of any save, and says which.
+- Extras, "Golden Sun: Expanded", reads `Editor save 128K: N edits` in the editor build.
+- Known: in a joined place the room for cell pictures (about 1,500 in Vale) is now the limit
+  before the entry count is.
+
 ## Playtest 165 (2026-12-07)
 
 - **Paint mode: hold B and move to mark several tiles** (up to 16 by 16 quarters), let go to

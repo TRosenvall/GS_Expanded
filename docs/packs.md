@@ -627,6 +627,32 @@ editor has the sector erased and holds none. Once the edits are built into the g
 edits still on the cartridge draw what the map now has, and do no harm; forget them in the
 editor to have the room back.
 
+**Where the edits are kept, by build.** All of the above is the ordinary build: one list of 510
+entries in sector 15, shared by the World Map's editor and the local maps' (below). The
+**editor build** (`cut_playtest.py --bigsave`, [bigsave-test.md](bigsave-test.md)) declares the
+128 KB save chip and keeps the edits in its second bank instead, the second half of a 128 KB
+save file, in two lists:
+
+| | ordinary build | editor build |
+| --- | --- | --- |
+| World Map's edits | sector 15, with the rest: 510 entries in all | a sector of their own (bank 1, sector 2): 510 |
+| local maps' copies, paints, stamps | the same 510 | bank 1, sectors 3 to 15: 6,656 |
+| checkpoints | one set for both editors | each editor its own |
+| "forget all" | every edit | the list of the editor it is asked in |
+
+The entries are the same 8 bytes. The layout (a header and its copy in sectors 0 and 1, with
+the count, each data sector's sum, and which maps and which chunks of 32 cells each data sector
+has something for) is in [map_edits.h](../games/tla/include/book1/map_edits.h), "The editor
+build". The World Map's code is the ordinary build's, reading and writing its own sector. The
+local maps' editor holds only the list's last entries in memory (254 as it opens, 510 at most;
+at 510 it writes them, says "Saving the edits..." and goes on from the last 254), and the
+loaders read the list a sector at a time, skipping the sectors the header says have nothing for
+the map, or for the chunks being loaded of a joined place. A save from the ordinary build is
+carried over the first time the editor build starts on it: sector 15's list is copied into the
+two lists and left where it is. `save_edits.py` reads either kind of save file and says which
+it read. In the editor build a paint or stamp also takes its cell picture differently (below,
+"A paint", the last paragraph).
+
 **The map editor on a local map.** In a Free Roam file every one of Book 1's towns, caves and
 rooms has the editor too: on foot, with the leader in hand, holding L and pressing SELECT opens
 it on the map the party stands in, at the leader's cell; START leaves it, back to the same scene
@@ -775,7 +801,14 @@ upside down, bits 12 to 15 the palette row); a byte with the quarter in bits 0 a
 left, 1 top right, 2 bottom left, 3 bottom right) and the layer in bits 2 and 3; a zero byte.
 One painted quarter is one entry, so the list's 510 are 510 quarters at most (less the copies,
 the World Map's cells and the checkpoints): send the save and bake the edits in
-(`save_edits.py`), then forget them, before painting more. Painting a quarter again rewrites
+(`save_edits.py`), then forget them, before painting more. (The editor build's list of the
+local maps holds 6,656, and its panel says so: `37/6656`. There the room for cell pictures is
+the nearer limit: a map's table holds 4,094 pictures, its own among them (Vault's 869, Vale's
+joined ground's 2,583), and every painted cell needs one of its own. In that build a cell
+painted again changes the picture it was given rather than taking another, and only the last
+32 pictures made are looked through for one that is the same, so that loading a map with
+thousands of paints does not go through the table for each: `fdLocalPictureSet`,
+`LOCAL_PICTURES` in map_edits.h.) Painting a quarter again rewrites
 its entry rather than adding one, if that entry was made since the last checkpoint and after the
 map's last copy; painting a quarter with what it already shows does nothing. The version of the
 sector is still 3: a build of before the paints plays the copies and leaves the paints out.

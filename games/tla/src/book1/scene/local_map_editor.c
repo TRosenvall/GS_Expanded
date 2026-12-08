@@ -83,6 +83,21 @@ const char *Notice;
 char        Line[64];
 char        NoticeLine[40];
 WORLD_EDITS List;
+#if GS_BIGSAVE
+// The editor build (book1/map_edits.h): List is the store's last entries, TOTAL the store's count
+// with them; the store's last checkpoint and how many it has are kept here, found as the editor
+// opens (scInit) and kept right by edCheckpoint.
+Sint32      CheckLast;
+Sint32      CheckCount;
+Sint32 scMapStoreCheckpoint(Sint32 *count);
+void   scLocalPicturesShared(void);
+static Sint32 edRoom(void);
+#define TOTAL     (MAP_STORE_BASE(&List) + List.count)
+#define LIST_FULL (!edRoom())
+#else
+#define TOTAL     List.count
+#define LIST_FULL (List.count >= MAP_EDITS_MAX)
+#endif
 
 extern SCENE_ENTRANCE SceneEntrances[];
 extern Uint32         SceneExits[];
@@ -190,6 +205,11 @@ static Uint32 edTileHere(void)
 // The entry of the last checkpoint, or -1 with none; *count takes how many there are.
 static Sint32 edLastCheckpoint(Sint32 *count)
 {
+#if GS_BIGSAVE
+    // (The editor build: an entry of the store, not of List.)
+    *count = CheckCount;
+    return CheckLast;
+#else
     Sint32 last = -1;
     Sint32 i;
 
@@ -203,6 +223,7 @@ static Sint32 edLastCheckpoint(Sint32 *count)
         }
     }
     return last;
+#endif
 }
 
 #define STAMP_ON (Pen->quarter & LOCAL_PEN_STAMP)
@@ -357,8 +378,13 @@ static void edDrawPanel(void)
     mnWindowSpriteRedrawSavedRect(Panel);
     out = edPutString(out, Modes[MainRoutineStateWork.editorMode]);
     out = edPutString(out, " ");
+#if GS_BIGSAVE
+    out = edPutNumber(out, TOTAL);
+    out = edPutString(out, "/6656 ");
+#else
     out = edPutNumber(out, List.count);
     out = edPutString(out, "/510 ");
+#endif
     if (!PAINTING)
     {
         out = edPutNumber(out, MainRoutineStateWork.editorClip[2]);
@@ -503,7 +529,7 @@ static void edPaint(void)
                  && (entry->map & MAP_EDITS_LOCAL_MAP_MASK) == (Uint32)MainRoutineStateWork.mapId)
             i = 0;
     }
-    if (i < 0 && List.count >= MAP_EDITS_MAX)
+    if (i < 0 && LIST_FULL)
     {
         Notice = "Full! Send the save, forget";
         return;
@@ -574,7 +600,7 @@ static void edStamp(void)
         Notice = "That is where it was copied";
         return;
     }
-    if (List.count >= MAP_EDITS_MAX)
+    if (LIST_FULL)
     {
         Notice = "Full! Send the save, forget";
         return;
@@ -741,12 +767,12 @@ static void edCheckpoint(void)
     Sint32      count;
     Sint32      last = edLastCheckpoint(&count);
 
-    if (last == List.count - 1)
+    if (last == (Sint32)TOTAL - 1)
     {
         Notice = last < 0 ? "No edits to checkpoint" : "No edits since the last one";
         return;
     }
-    if (List.count >= MAP_EDITS_MAX)
+    if (LIST_FULL)
     {
         Notice = "Full! Send the save, forget";
         return;
@@ -756,6 +782,10 @@ static void edCheckpoint(void)
     entry->row              = MAP_EDITS_CHECKPOINT;
     *(Uint32 *)entry->tiles = 0;
     Dirty                   = 1;
+#if GS_BIGSAVE
+    CheckLast = TOTAL - 1;
+    CheckCount++;
+#endif
     edNoticeCheckpoint("Checkpoint ", count + 1, " set");
 }
 
@@ -792,7 +822,7 @@ static void edPaste(void)
         Notice = "That is where it was copied";
         return;
     }
-    if (List.count >= MAP_EDITS_MAX)
+    if (LIST_FULL)
     {
         Notice = "Full! Send the save, forget";
         return;
@@ -832,6 +862,27 @@ static void edSave(void)
     }
     Dirty = 0;
 }
+
+#if GS_BIGSAVE
+// The editor build: whether the list can take an entry. A List with its 510 taken is written to
+// the store and read again, its last 254 entries, while the store has room.
+static Sint32 edRoom(void)
+{
+    if (TOTAL >= MAP_STORE_MAX)
+        return 0;
+    if (List.count >= MAP_EDITS_MAX)
+    {
+        Notice = "Saving the edits...";
+        edDrawPanel();
+        sySynch(2);
+        if (scMapEditsWrite(&List) != 0)
+            return 0;
+        Dirty = 0;
+        scMapEditsRead(&List);
+    }
+    return 1;
+}
+#endif
 
 // Takes the last paste back, if the list's last entry is one of this map's: the entry is dropped
 // and the editor opens again, on the map loaded with what is left. Returns 1 when it leaves.
@@ -873,7 +924,22 @@ static Sint32 edForget(void)
     Notice = 0;
     if (!(push & KEY_A))
         return 0;
+#if GS_BIGSAVE
+    // (The checkpoint may lie before List's first entry: the store is then cut there.)
+    {
+        Uint32 end = last < 0 ? 0 : last;
+
+        if (end >= MAP_STORE_BASE(&List))
+            List.count = end - MAP_STORE_BASE(&List);
+        else
+        {
+            MAP_STORE_BASE(&List) = end;
+            List.count            = 0;
+        }
+    }
+#else
     List.count                      = last < 0 ? 0 : last;
+#endif
     Dirty                           = 1;
     MainRoutineStateWork.editorNote = last < 0 ? NOTE_FORGOTTEN : NOTE_BACK;
     return 1;
@@ -913,6 +979,11 @@ Sint32 scInit(void)
     QuarterZ  = Pen->quarter >> 1 & 1;
     PreviewAt = 0;
     scMapEditsRead(&List);
+#if GS_BIGSAVE
+    CheckLast = scMapStoreCheckpoint(&CheckCount);
+    // (The pictures the loader made are not changed where they are: the scene has run since.)
+    scLocalPicturesShared();
+#endif
     MinX    = FIXEDtoINT(map->minX) / CELL;
     MinZ    = FIXEDtoINT(map->minZ) / CELL;
     MaxX    = FIXEDtoINT(map->maxX) / CELL - 1;

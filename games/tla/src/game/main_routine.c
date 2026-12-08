@@ -269,7 +269,8 @@ void gmMainRoutineRun(Sint32 start)
     syInitEvent();
     syInitEvent();
 #if GS_EXPANDED && GS_BIGSAVE
-    // The test of the larger save chip, once a start (docs/bigsave-test.md).
+    // The editor build's store of the maps' edits is made, or an ordinary build's edits carried
+    // over, once a start (docs/bigsave-test.md).
     syBigSaveBoot();
 #endif
     for (;;)

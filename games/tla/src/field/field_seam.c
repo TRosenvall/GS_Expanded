@@ -233,6 +233,9 @@ static void fdSeamEditCells(const LOCAL_EDIT *edit, Sint32 column, Sint32 row, c
                                            + (edit->srcRow - row) * MAPGRID_SIZE + edit->srcColumn - column);
         return;
     }
+#if GS_BIGSAVE
+    fdLocalPicturesShared();
+#endif
     for (layer = 0; layer < 3; layer++)
     {
         // A place's cell (c, r) is cells[r * MAPGRID_SIZE + c].
@@ -305,6 +308,43 @@ static void fdSeamEditsApply(const SEAM_MAP *seam, Sint32 column, Sint32 row, Si
     clip[1] = clipY;
     clip[2] = clipWidth;
     clip[3] = clipHeight;
+#if GS_BIGSAVE
+    // The editor build: the store's sectors that have something for this place, one at a time.
+    {
+        Uint32 sector;
+        Sint32 count;
+
+        Uint32 chunks[2];
+        Sint32 c, r;
+
+        // (The chunks the rectangle lies in: a sector with nothing to put in them is not read.)
+        chunks[0] = chunks[1] = 0;
+        for (r = clipY >> 5; r <= (clipY + clipHeight - 1) >> 5; r++)
+        {
+            for (c = clipX >> 5; c <= (clipX + clipWidth - 1) >> 5; c++)
+                chunks[r >> 2 & 1] |= 1 << ((r & 3) * 8 + (c & 7));
+        }
+        fdLocalPicturesShared();
+        for (sector = 0;
+             (count = syMapStoreSector(sector, seam->map, chunks, (WORLD_EDIT *)edits)) != MAP_STORE_END;
+             sector++)
+        {
+            if (count == MAP_STORE_ELSEWHERE)
+                found = 1;
+            for (e = 0; (Sint32)e < count; e++)
+            {
+                const LOCAL_EDIT *edit = (const LOCAL_EDIT *)edits + e;
+
+                if (MAP_EDITS_IS_LOCAL(edit->map)
+                    && (edit->map & MAP_EDITS_LOCAL_MAP_MASK) == (Uint32)seam->map)
+                {
+                    found = 1;
+                    fdSeamEditCells(edit, column, row, clip);
+                }
+            }
+        }
+    }
+#else
     syMapEditsRead(edits);
     for (e = 0; e < edits->count; e++)
     {
@@ -317,6 +357,7 @@ static void fdSeamEditsApply(const SEAM_MAP *seam, Sint32 column, Sint32 row, Si
             fdSeamEditCells(edit, column, row, clip);
         }
     }
+#endif
     syHeapRelease(edits);
     // A place with none is not read for again until the map is next loaded.
     map->seamEdits = found ? SEAM_EDITS_SOME : SEAM_EDITS_NONE;

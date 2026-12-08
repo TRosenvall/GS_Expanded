@@ -1,6 +1,7 @@
-// The test of the larger save chip (docs/bigsave-test.md): 1 builds a ROM that declares the 128 KB
-// flash chip and tries its second bank, 0 the game as it is. It is 0 unless the build is run as
-// `make gs-en GS_BIGSAVE=1` (tools/gs-book1/cut_playtest.py --bigsave).
+// The editor build (docs/bigsave-test.md): 1 builds a ROM that declares the 128 KB flash chip and
+// keeps the map editors' edits in its second bank (book1/map_edits.h, "The editor build"), 0 the
+// game as it is. It is 0 unless the build is run as `make gs-en GS_BIGSAVE=1`
+// (tools/gs-book1/cut_playtest.py --bigsave).
 #ifndef SDK_BIGSAVE_H
 #define SDK_BIGSAVE_H
 #ifndef GS_BIGSAVE

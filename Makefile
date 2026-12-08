@@ -214,7 +214,7 @@ UPPER_it := IT
 DEFINE := $(UPPER_$(GAME))_EDITION_$(UPPER_$(LANG))
 # The expanded build's name for the preprocessors and for the assembler.
 # GS_PLAYTEST=1 on the command line puts the playtest aids in (games/tla/include/book1/playtest.h).
-# GS_BIGSAVE=1 builds the test of the 128 KB save chip (games/common/sdk/bigsave.h).
+# GS_BIGSAVE=1 builds the editor build, for the 128 KB save chip (games/common/sdk/bigsave.h).
 GS_DEFINE := $(if $(GS),-DGS_EXPANDED=1 $(if $(GS_PLAYTEST),-DGS_PLAYTEST=1) $(if $(GS_BIGSAVE),-DGS_BIGSAVE=1))
 GS_DEFSYM := $(if $(GS),--defsym GS_EXPANDED=1)
 

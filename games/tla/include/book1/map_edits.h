@@ -107,8 +107,68 @@
 // destination cell outside is left out; with no room in the table a cell is left as it is. A
 // stamp is never rewritten: each one laid is an entry. A build of before the stamps leaves them
 // out (no layer is the one their mode names), so the version is still 3.
+//
+// The editor build (GS_BIGSAVE, docs/bigsave-test.md). A ROM built with that switch declares the
+// 128 KB flash chip and keeps the edits in the chip's second bank, the second 64 KB of the save
+// file (offset 0x10000), sixteen sectors of 4,096 bytes; sector 15 above is left as it is. The
+// entries are the same 8 bytes, in two lists:
+//
+//   sector 0       the header (below)
+//   sector 1       the header's copy, written after it
+//   sector 2       the World Map's list, in sector 15's form: "GSME", version 3, a count of 510
+//                  at most, the checksum, a layout of 0, the entries: World Map edits and that
+//                  editor's checkpoints, none of the local maps'
+//   sectors 3-15   the local maps' list: 512 entries a sector with nothing else in it, 6,656 in
+//                  all, entry i at byte (i % 512) * 8 of sector 3 + i / 512: the local maps'
+//                  copies, paints and stamps and that editor's checkpoints
+//
+// The header, 228 bytes at the sector's start, the rest zeros:
+//
+//   0x00  4      the magic, "GSEB"
+//   0x04  2      the version, 1
+//   0x06  2      the count of the local list's entries, 0 to 6,656
+//   0x08  4      the layout of the joined places the list was made under (as sector 15's)
+//   0x0C  2      bit s set: data sector s (sector 3 + s) has a checkpoint among its counted entries
+//   0x0E  2      zero
+//   0x10  4 x13  each data sector's sum: the sum of the words of its counted entries
+//   0x44  4 x13  each data sector's maps: bit (map & 31) set for the map (bits 0 to 11 of the
+//                first halfword) of each of its counted local entries. A loader reads only the
+//                sectors with its map's bit.
+//   0x78  8 x13  each data sector's chunks, 64 bits (two words, the low first): bit
+//                (row / 32 & 7) * 8 + (column / 32 & 7) set for every chunk of 32 by 32 cells
+//                that a counted local entry writes to (a paint's cell, a copy's or a stamp's
+//                destination). A joined place's loader, which lays the edits over the chunks it
+//                has just copied in, reads only the sectors with one of those chunks' bits.
+//   0xE0  4      the checksum: the sum of the 56 words before it
+//
+// A sum is of 32-bit words, little-endian, not of bytes as sector 15's.
+//
+// A header that fails a check is passed over for its copy; with neither there is no store. A
+// data sector whose counted entries do not add up to its sum is left out by the loaders. What a
+// data sector holds past the count is not looked at (going back to a checkpoint only lowers the
+// count). Each editor has its own checkpoints: the World Map's sets and goes back to those of
+// the World Map's list, a local map's to those of the local list, and "forget all" empties the
+// editor's own list alone.
+//
+// Writing (syMapEditsWrite): the data sectors that changed, then the header, then its copy, each
+// only if the chip does not hold the same bytes already. Cut short after the data and before
+// the header, the old header counts the old entries: right when entries were only added (the
+// old ones' bytes, and so their sum, are as they were), and the last sector is left out by its
+// sum when an old entry was rewritten. Cut short in a header, the other copy is whole.
+//
+// The local maps' editor holds the list's last entries only, in a WORLD_EDITS: as it opens the
+// last 254 (MAP_STORE_KEEP), its `checksum` then the count of the entries before them
+// (MAP_STORE_BASE); when its 510 are taken it writes them and starts again from the last 254.
+// A paint looks for its quarter's own entry among those. The loaders read one sector at a time
+// into 4,096 bytes of the heap (syMapStoreSector).
+//
+// As the game starts (syBigSaveBoot) a second bank without the store has it made, and a valid
+// list in sector 15 (an ordinary build's) is copied into it, once: the World Map's edits to
+// sector 2, the local maps' to sector 3, a checkpoint to each list that has edits since its last.
+// A store made under another layout of the joined places is moved then too.
 
 #include "types.h"
+#include "sdk/bigsave.h"
 
 #define MAP_EDITS_SECTOR    15
 #define MAP_EDITS_MAGIC     0x454d5347 // "GSME"
@@ -168,7 +228,14 @@ typedef struct LOCAL_STAMP
 #define LOCAL_PAINT_LAYER(where)   (((where) >> 2) & 3)
 // A map's cell pictures in memory: 4,095 at most, four halfwords each; a picture of four of these
 // is none, the table's end.
+#if GS_BIGSAVE
+// (The editor build keeps the last of them for its notes, LOCAL_PICTURES.)
+#define LOCAL_PAINT_PICTURES       4094
+#define LOCAL_PEN_PICTURE          4095
+#else
 #define LOCAL_PAINT_PICTURES       4095
+#define LOCAL_PEN_PICTURE          LOCAL_PAINT_PICTURES
+#endif
 #define LOCAL_PAINT_NO_TILE        0xffff
 // The editor's pen, kept where the 4,096th picture would be, which no map has: it stays through
 // the map being loaded again (an edit taken back).
@@ -186,7 +253,30 @@ typedef struct LOCAL_PEN
 #define LOCAL_PEN_STAMP            0x80
 
 #define LOCAL_PEN_MAGIC            0x4e50
-#define LOCAL_PEN_AT               ((LOCAL_PEN *)(0x02020000 + LOCAL_PAINT_PICTURES * 8))
+#define LOCAL_PEN_AT               ((LOCAL_PEN *)(0x02020000 + LOCAL_PEN_PICTURE * 8))
+
+#if GS_BIGSAVE
+// The editor build's notes on the table of cell pictures, where picture 4,094 would be, written
+// as a map is loaded (fdLocalEditsApply). With them a paint or a stamp does not go through the
+// whole table for each cell (fdLocalPictureSet): a new picture goes after `next`; a picture
+// from `fresh` on was made for one cell and is that cell's alone, so painting the cell again
+// changes it where it is and takes no other; only the last LOCAL_PICTURES_LOOK made are looked
+// through for one that is the same. `fresh` is moved up to `next` whenever cells are copied (a
+// copy's entry) and as a loader or the editor begins, and past a picture a second cell takes.
+// A map whose own pictures leave no room for the notes has none (LOCAL_PICTURES_KNOWN is 0) and
+// takes no paint.
+typedef struct LOCAL_PICTURES
+{
+    Uint16 own;   // the map's own pictures
+    Uint16 next;  // the table's first free picture
+    Uint16 fresh; // from here to next: each one cell's alone
+    Uint16 unused;
+} LOCAL_PICTURES;
+
+#define LOCAL_PICTURES_AT          ((LOCAL_PICTURES *)(0x02020000 + LOCAL_PAINT_PICTURES * 8))
+#define LOCAL_PICTURES_LOOK        32
+#define LOCAL_PICTURES_KNOWN(map)  (((MAP_STATE *)(map))->unusedAfterBasePriority[0])
+#endif
 
 #define MAP_EDITS_LOCAL            0x8000
 #define MAP_EDITS_LOCAL_MAP_MASK   0x0fff
@@ -217,6 +307,49 @@ typedef struct WORLD_EDITS
     WORLD_EDIT edits[MAP_EDITS_MAX];
 } WORLD_EDITS;
 
+#if GS_BIGSAVE
+// The editor build's store, in the chip's second bank (above).
+#define MAP_STORE_MAGIC          0x42455347 // "GSEB"
+#define MAP_STORE_VERSION        1
+#define MAP_STORE_HEADER_SECTOR  0
+#define MAP_STORE_HEADER_COPIES  2
+#define MAP_STORE_WORLD_SECTOR   2
+#define MAP_STORE_FIRST_SECTOR   3
+#define MAP_STORE_SECTORS        13
+#define MAP_STORE_PER_SECTOR     512
+#define MAP_STORE_MAX            (MAP_STORE_SECTORS * MAP_STORE_PER_SECTOR)
+// How many of the store's last entries the local maps' editor opens with.
+#define MAP_STORE_KEEP           254
+// In that editor's list: how many entries the store has before the list's first.
+#define MAP_STORE_BASE(list)     ((list)->checksum)
+
+typedef struct MAP_STORE_HEADER
+{
+    Uint32 magic;
+    Uint16 version;
+    Uint16 count;
+    Uint32 layout;
+    Uint16 marks;
+    Uint16 zero;
+    Uint32 sums[MAP_STORE_SECTORS];
+    Uint32 maps[MAP_STORE_SECTORS];
+    Uint32 chunks[MAP_STORE_SECTORS][2];
+    Uint32 checksum;
+} MAP_STORE_HEADER;
+
+// The entries of data sector `sector` into `out` (4,096 bytes), for a loader of the local map
+// `map`: their count; 0 for a sector without that map's bit, or one that fails its sum;
+// MAP_STORE_ELSEWHERE for one with the map's bit and none of the bits of `chunks` (two words as
+// the header's; NULL for any chunk); MAP_STORE_END past the list's end.
+#define MAP_STORE_END       (-1)
+#define MAP_STORE_ELSEWHERE (-2)
+Sint32 syMapStoreSector(Uint32 sector, Uint32 map, const Uint32 *chunks, WORLD_EDIT *out);
+// (field_map_grid.c) Every cell picture made so far may be more than one cell's from here on.
+void   fdLocalPicturesShared(void);
+// The entry of the local list's last checkpoint, or -1; *count takes how many it has.
+Sint32 syMapStoreCheckpoint(Sint32 *count);
+#endif
+
 // The edits in memory while a Free Roam file is on the World Map or in the editor: read from the
 // cartridge as the map's view is set up (syMapEditsLoad), changed by the editor, written back as
 // the editor is left (syMapEditsSave). It lies in the 10 KB after the World Map's cells in view
@@ -235,7 +368,8 @@ void   syMapEditsLoad(void);
 Sint32 syMapEditsSave(void);
 
 // The same for a list of the caller's: the local maps' editor and their loader keep their own,
-// the World Map's being under a local map's cell pictures.
+// the World Map's being under a local map's cell pictures. (The editor build: the local list's
+// last entries, read and written back; the loaders use syMapStoreSector.)
 void   syMapEditsRead(WORLD_EDITS *edits);
 Sint32 syMapEditsWrite(WORLD_EDITS *edits);
 

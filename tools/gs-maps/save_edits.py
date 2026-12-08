@@ -78,6 +78,13 @@ cells an earlier one changed): bring a save's local edits in once, build, then f
 cartridge before making more. Rows already at the end of a joined place's edits.tsv are not added
 a second time.
 
+The editor build (docs/bigsave-test.md) keeps the edits in the second bank of a 128 KB save
+instead: a header at 0x10000 and its copy, the World Map's list in a sector of sector 15's form at
+0x12000, the local maps' list from 0x13000 on, 512 entries a sector, 6,656 at most (map_edits.h,
+"The editor build"). A 128 KB file whose second bank has a header that passes its checks is read
+from there, the World Map's entries first, and sector 15 is not looked at; any other file is read
+from sector 15. A line says which was read.
+
 A joined place that was grown north or west (grow_place.py) has its cells moved. The sector's
 word at 0x0C is the layout a save's edits were made under, and edits of the place made before it
 was grown are moved by as many chunks with a message, as the game itself moves them; with more
@@ -110,6 +117,70 @@ MAX = 510
 SHIFT_CELLS = world_tiled.SHIFT * 16  # The Broken Seal's cell is The Lost Age's less this
 
 
+BANK = 0x10000  # a 128 KB save's second bank starts here: the editor build's store
+STORE_MAGIC = b"GSEB"
+STORE_WORLD = 2  # its sectors: the header and its copy, the World Map's list, the local maps'
+STORE_FIRST = 3
+STORE_SECTORS = 13
+STORE_PER_SECTOR = 512
+STORE_HEADER = 228
+
+
+def words(data):
+    """The sum of the bytes' 32-bit words, as the store's sums are."""
+    return sum(struct.unpack("<%dI" % (len(data) // 4), data)) & 0xffffffff
+
+
+def read_sector(sector, name, where):
+    """The entries' bytes and the layout word of a sector in sector 15's form."""
+    magic, version, count, checksum = struct.unpack_from("<4sHHI", sector, 0)
+    if magic != MAGIC:
+        raise SystemExit("%s is neither erased nor the editor's (no GSME at %s)" % (name, where))
+    if version not in VERSIONS:
+        raise SystemExit("the edits are of version %d; this reads versions 1 to 3" % version)
+    if count > MAX:
+        raise SystemExit("%s claims %d edits; it holds %d at most" % (name, count, MAX))
+    body = sector[16:16 + 8 * count]
+    if (sum(body) + count) & 0xffffffff != checksum:
+        raise SystemExit("the edits' checksum is wrong: %s is damaged or half written" % name)
+    return body, struct.unpack_from("<I", sector, 12)[0]
+
+
+def read_store(data):
+    """The editor build's store in a 128 KB save's second bank (map_edits.h, "The editor build"):
+    the bytes of its entries, the World Map's list and then the local maps', and the layout word.
+    None when the file has no second bank or the bank has no header that passes its checks."""
+    if len(data) < 2 * BANK:
+        return None
+    for copy in (0, 1):
+        header = data[BANK + copy * SECTOR_SIZE:][:STORE_HEADER]
+        magic, version, count, layout, marks = struct.unpack_from("<4sHHIH", header, 0)
+        if (magic == STORE_MAGIC and version == 1 and count <= STORE_SECTORS * STORE_PER_SECTOR
+                and words(header[:-4]) == struct.unpack_from("<I", header, STORE_HEADER - 4)[0]):
+            break
+    else:
+        return None
+    sums = struct.unpack_from("<%dI" % STORE_SECTORS, header, 16)
+    world = data[BANK + STORE_WORLD * SECTOR_SIZE:][:SECTOR_SIZE]
+    body = b""
+    if world[:4] == MAGIC:
+        body = read_sector(world, "the store's World Map sector", "0x12000")[0]
+    world_count = len(body) // 8
+    left_out = 0
+    for sector in range((count + STORE_PER_SECTOR - 1) // STORE_PER_SECTOR):
+        used = min(STORE_PER_SECTOR, count - sector * STORE_PER_SECTOR)
+        part = data[BANK + (STORE_FIRST + sector) * SECTOR_SIZE:][:8 * used]
+        if words(part) != sums[sector]:
+            print("data sector %d (entries %d to %d) fails its sum: left out, as the game leaves it"
+                  % (sector, sector * STORE_PER_SECTOR, sector * STORE_PER_SECTOR + used - 1))
+            left_out += used
+            continue
+        body += part
+    print("read the editor build's store in the second bank%s: %d World Map entries, %d of the local maps'"
+          % (" (its header's copy)" if copy else "", world_count, count - left_out))
+    return body, layout
+
+
 def read(path):
     """The save's edits: the World Map's, {(layer, column, row): tiles} by The Lost Age's cells,
     the last word on a cell winning; how many checkpoints lie among them; and the local maps'
@@ -121,21 +192,19 @@ def read(path):
     data = Path(path).read_bytes()
     if len(data) < (SECTOR + 1) * SECTOR_SIZE:
         raise SystemExit("%s is %d bytes: not a 64 KB flash save" % (path, len(data)))
-    sector = data[SECTOR * SECTOR_SIZE:(SECTOR + 1) * SECTOR_SIZE]
-    if all(byte == 0xff for byte in sector):
-        return {}, 0, []
-    magic, version, count, checksum = struct.unpack_from("<4sHHI", sector, 0)
-    if magic != MAGIC:
-        raise SystemExit("sector 15 is neither erased nor the editor's (no GSME at 0xF000)")
-    if version not in VERSIONS:
-        raise SystemExit("the edits are of version %d; this reads versions 1 to 3" % version)
-    if count > MAX:
-        raise SystemExit("the sector claims %d edits; it holds %d at most" % (count, MAX))
     global LAYOUT
-    LAYOUT = struct.unpack_from("<I", sector, 12)[0]
-    body = sector[16:16 + 8 * count]
-    if (sum(body) + count) & 0xffffffff != checksum:
-        raise SystemExit("the edits' checksum is wrong: the sector is damaged or half written")
+    store = read_store(data)
+    if store is not None:
+        body, LAYOUT = store
+        count = len(body) // 8
+    else:
+        if len(data) >= 2 * BANK:
+            print("the second bank holds no store of the editor build: reading sector 15")
+        sector = data[SECTOR * SECTOR_SIZE:(SECTOR + 1) * SECTOR_SIZE]
+        if all(byte == 0xff for byte in sector):
+            return {}, 0, []
+        body, LAYOUT = read_sector(sector, "sector 15", "0xF000")
+        count = len(body) // 8
     edits = {}
     checkpoints = 0
     copies = []

@@ -3,7 +3,27 @@
 Everything here runs on the Mac from the project's folder in Terminal. Nothing needs Claude.
 (`python3` and the build tools are already set up on this machine.)
 
-## The World Map (Free Roam)
+## Which ROM to edit in
+
+Either. The ordinary playtest (`gs-en-playtest-N-trimmed.gba`) keeps 510 edits in all, the
+World Map's and the local maps' together. The **editor build**
+(`gs-en-playtest-N-bigsave-trimmed.gba`, made by `python3 tools/gs-book1/cut_playtest.py --same
+--bigsave`) keeps 510 for the World Map and 6,656 for the local maps, in the second half of a
+128 KB save file; use it when painting. Everything below works the same in both, and
+`save_edits.py` reads the save file of either (it says which kind it read).
+
+To carry a save over from the ordinary build to the editor build:
+
+1. In Delta, add the editor build as a game of its own and give it the ordinary game's save
+   (export the .sav from the one, import it into the other), or on the Mac just use the same
+   .sav file with the other ROM.
+2. Start it once. The saved files are as they were, and the edits the ordinary build had made
+   are copied into the editor build's lists (Title, Extras, Golden Sun: Expanded shows
+   `Editor save 128K: N edits`).
+3. Keep editing in the editor build from then on. Going back to the ordinary build with that
+   save works for the saved files, but the ordinary build only sees the edits it had made
+   itself, not those made since in the editor build.
+
 
 There are two ways to change it. Both end in the same list of changed cells,
 `tools/gs-packs/free_roam_world.tsv`, which the build reads.
@@ -108,8 +128,9 @@ the map onto other parts of it.
    any tile of the tileset, hold R and press B: a sheet of the layer's tiles opens. On it the
    pad moves, L and R change the palette row (the colours), Select and Start flip the tile, A
    takes it and B closes the sheet without taking one. L+B, L+A, L+R+Start and Start work as in
-   copy mode. Each painted quarter takes one of the cartridge's 510 edits, so send the save and
-   build (steps 3 and 4) before the count on the panel's first line gets near 510.
+   copy mode. Each painted quarter takes one of the cartridge's edits (510 in the ordinary
+   build, 6,656 in the editor build: the panel's first line says, `37/6656`), so send the save
+   and build (steps 3 and 4) before the count gets near the limit.
 2. The edits are on the cartridge as soon as you leave the editor, and show in the place.
 3. Get the emulator's save file (.sav) onto the Mac, then:
 

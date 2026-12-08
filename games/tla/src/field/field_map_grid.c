@@ -1308,6 +1308,90 @@ static void fdMapEditsApply(Uint16 *cells, Uint32 layer, Uint32 column, Uint32 r
 // lie over its own copy; the copy is then made as if from a spare one. A layer that starts where
 // an earlier one does is the same cells, and is copied once. tools/gs-maps/save_edits.py copies
 // the same way.
+#if GS_BIGSAVE
+// The editor build (book1/map_edits.h, LOCAL_PICTURES): a cell takes a picture without the whole
+// table being gone through. A cell whose picture was made for it since the loader or the editor
+// last began has that picture changed where it is; any other takes one of the last few pictures
+// made, if one is the same, or a new one after the table's last. With no room, or on a map whose
+// table has no room for the notes, the cell is left.
+static void fdLocalPictureSet(Uint32 *cell, Uint32 top, Uint32 bottom)
+{
+    LOCAL_PICTURES *notes = LOCAL_PICTURES_AT;
+    Uint32         *table = (Uint32 *)RamMapBlocks;
+    Uint32          index = *cell & MAPGRID_METATILE_TILES_ID_MASK;
+    Uint32          i;
+
+    if (!LOCAL_PICTURES_KNOWN(RamHeapSlots->mapGrid) || (top & bottom) == 0xffffffff
+        || (table[index * 2] == top && table[index * 2 + 1] == bottom))
+        return;
+    if (index >= notes->fresh && index < notes->next)
+    {
+        table[index * 2]     = top;
+        table[index * 2 + 1] = bottom;
+        return;
+    }
+    {
+        const Uint32 *look = table + notes->next * 2;
+        const Uint32 *end  = table + notes->own * 2;
+
+        if (notes->next - notes->own > LOCAL_PICTURES_LOOK)
+            end = look - LOCAL_PICTURES_LOOK * 2;
+        while (look != end)
+        {
+            look -= 2;
+            if (look[0] == top && look[1] == bottom)
+            {
+                i = (look - table) / 2;
+                // (Two cells' now: it is changed where it is no more.)
+                if (notes->fresh <= i)
+                    notes->fresh = i + 1;
+                *cell = (*cell & MAPGRID_ATTRIBUTE_MASK) | i;
+                return;
+            }
+        }
+    }
+    if (notes->next >= LOCAL_PAINT_PICTURES)
+        return;
+    i                = notes->next++;
+    table[i * 2]     = top;
+    table[i * 2 + 1] = bottom;
+    *cell            = (*cell & MAPGRID_ATTRIBUTE_MASK) | i;
+}
+
+// Every picture made so far may be more than one cell's from here on: called before cells are
+// copied, and as the loader or the editor begins.
+void fdLocalPicturesShared(void)
+{
+    if (LOCAL_PICTURES_KNOWN(RamHeapSlots->mapGrid))
+        LOCAL_PICTURES_AT->fresh = LOCAL_PICTURES_AT->next;
+}
+
+// As a map is loaded: counts its own pictures and writes the notes, if the table has their room.
+static void fdLocalPicturesStart(void)
+{
+    MAP_STATE    *map   = RamHeapSlots->mapGrid;
+    const Uint32 *table = (const Uint32 *)RamMapBlocks;
+    Uint32        count;
+
+    for (count = 0; count < LOCAL_PAINT_PICTURES; count++, table += 2)
+    {
+        if ((table[0] & table[1]) == 0xffffffff)
+            break;
+    }
+    // (The notes lie where picture LOCAL_PAINT_PICTURES would: a table that full keeps it.)
+    LOCAL_PICTURES_KNOWN(map) = 0;
+    table                     = (const Uint32 *)RamMapBlocks + LOCAL_PAINT_PICTURES * 2;
+    if (count < LOCAL_PAINT_PICTURES || (table[0] & table[1]) == 0xffffffff)
+    {
+        LOCAL_PICTURES_AT->own    = count;
+        LOCAL_PICTURES_AT->next   = count;
+        LOCAL_PICTURES_AT->fresh  = count;
+        LOCAL_PICTURES_AT->unused = 0;
+        LOCAL_PICTURES_KNOWN(map) = 1;
+    }
+}
+#endif
+
 // A paint: the cell takes the picture that is its own with one quarter changed, found in the
 // map's table or added after its last.
 void fdLocalEditPaintCell(const LOCAL_EDIT *edit, Uint32 *cell)
@@ -1327,6 +1411,9 @@ void fdLocalEditPaintCell(const LOCAL_EDIT *edit, Uint32 *cell)
     picture.tiles[LOCAL_PAINT_QUARTER(paint->where)] = paint->tile;
     top                                              = picture.rows[0];
     bottom                                           = picture.rows[1];
+#if GS_BIGSAVE
+    fdLocalPictureSet(cell, top, bottom);
+#else
     for (i = 0; i < LOCAL_PAINT_PICTURES; i++, table += 2)
     {
         if ((table[0] & table[1]) == 0xffffffff)
@@ -1340,6 +1427,7 @@ void fdLocalEditPaintCell(const LOCAL_EDIT *edit, Uint32 *cell)
             return;
         }
     }
+#endif
 }
 
 // A stamp (book1/map_edits.h): the tiles of a rectangle of quarter cells of one layer, laid on
@@ -1403,6 +1491,9 @@ void fdLocalEditStampCells(const LOCAL_EDIT *edit, Uint32 *cells, const Sint32 *
                     && taken[row * LOCAL_STAMP_SIDE + column] != LOCAL_PAINT_NO_TILE)
                     picture.tiles[q] = taken[row * LOCAL_STAMP_SIDE + column];
             }
+#if GS_BIGSAVE
+            fdLocalPictureSet(cell, picture.rows[0], picture.rows[1]);
+#else
             // The picture in the table, or added after its last (with no room, the cell is left).
             for (i = 0; i < LOCAL_PAINT_PICTURES; i++, table += 2)
             {
@@ -1417,6 +1508,7 @@ void fdLocalEditStampCells(const LOCAL_EDIT *edit, Uint32 *cells, const Sint32 *
                     break;
                 }
             }
+#endif
         }
     }
     syHeapRelease(taken);
@@ -1466,6 +1558,9 @@ void fdLocalEditCopy(const LOCAL_EDIT *edit)
             fdLocalEditPaintCell(edit, (Uint32 *)map->layers[layer].metatiles + from);
         return;
     }
+#if GS_BIGSAVE
+    fdLocalPicturesShared();
+#endif
     for (layer = 0; layer < 3; layer++)
     {
         MAP_LAYER *own    = &map->layers[layer];
@@ -1525,12 +1620,42 @@ void fdLocalEditsApply(void)
     WORLD_EDITS *edits;
     Uint32       i;
 
+#if GS_BIGSAVE
+    if (MainRoutineStateWork.book != BOOK_1 || !GS_FREE_ROAM)
+        return;
+    fdLocalPicturesStart();
+    if (fdSeamCurrent() != NULL)
+        return;
+#else
     // (A joined place's are laid over its window as its chunks are copied in: field_seam.c.)
     if (MainRoutineStateWork.book != BOOK_1 || !GS_FREE_ROAM || fdSeamCurrent() != NULL)
         return;
+#endif
     edits = syHeapAllocate(sizeof(WORLD_EDITS));
     if (edits == NULL)
         return;
+#if GS_BIGSAVE
+    // The editor build: the store's sectors that have something for this map, one at a time.
+    {
+        Uint32 sector;
+        Sint32 count;
+
+        for (sector = 0;
+             (count = syMapStoreSector(sector, MainRoutineStateWork.mapId, NULL, (WORLD_EDIT *)edits))
+             != MAP_STORE_END;
+             sector++)
+        {
+            for (i = 0; (Sint32)i < count; i++)
+            {
+                const LOCAL_EDIT *edit = (const LOCAL_EDIT *)edits + i;
+
+                if (MAP_EDITS_IS_LOCAL(edit->map)
+                    && (edit->map & MAP_EDITS_LOCAL_MAP_MASK) == (Uint32)MainRoutineStateWork.mapId)
+                    fdLocalEditCopy(edit);
+            }
+        }
+    }
+#else
     syMapEditsRead(edits);
     for (i = 0; i < edits->count; i++)
     {
@@ -1540,6 +1665,7 @@ void fdLocalEditsApply(void)
             && (edit->map & MAP_EDITS_LOCAL_MAP_MASK) == (Uint32)MainRoutineStateWork.mapId)
             fdLocalEditCopy(edit);
     }
+#endif
     syHeapRelease(edits);
 }
 

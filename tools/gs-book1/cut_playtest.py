@@ -5,7 +5,7 @@
   tools/gs-book1/cut_playtest.py 160        that number
   tools/gs-book1/cut_playtest.py --same     build again under the number it has
   tools/gs-book1/cut_playtest.py --same --bigsave
-                                            also the test of the 128 KB save chip
+                                            also the editor build, for the 128 KB save chip
                                             (docs/bigsave-test.md): built first, in the same place,
                                             and kept as out/gs-en/gs-en-playtest-N-bigsave-trimmed.gba
                                             (its symbols as out/gs-en/gs-en-bigsave.elf); the
@@ -49,7 +49,7 @@ def main():
     run("Free Roam flag lists", [py, "tools/gs-packs/free_roam_flags.py"])
     run("packs' text", [py, "tools/gs-packs/reloaded_text.py"], stdout=subprocess.DEVNULL)
     if bigsave:
-        # The test of the 128 KB save chip is built first, in the same place, and kept under its
+        # The editor build (the 128 KB save chip) is built first, in the same place, and kept under its
         # own name with its symbols; the ordinary build that follows is the one left in out/gs-en.
         build(["GS_BIGSAVE=1"])
         trimmed("out/gs-en/gs-en-playtest-%d-bigsave-trimmed.gba" % number)

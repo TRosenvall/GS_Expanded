@@ -1098,7 +1098,7 @@ top:
         if (result == BOOK_MENU_CREDITS_EXPANDED)
         {
 #if GS_BIGSAVE
-            // The test of the larger save chip (docs/bigsave-test.md): its line, until A.
+            // The editor build (docs/bigsave-test.md): its line on the edits' store, until A.
             {
                 extern void scBigSaveLine(char *out);
                 char        line[40];
