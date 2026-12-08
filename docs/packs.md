@@ -662,11 +662,17 @@ save file, in two lists:
 | | ordinary build | editor build |
 | --- | --- | --- |
 | World Map's edits | sector 15, with the rest: 510 entries in all | a sector of their own (bank 1, sector 2): 510 |
-| local maps' copies, paints, stamps | the same 510 | bank 1, sectors 3 to 15: 6,656 |
+| local maps' copies, paints, stamps | the same 510 | bank 1, sectors 3 to 15: 4,433 |
 | checkpoints | one set for both editors | each editor its own |
 | "forget all" | every edit | the list of the editor it is asked in |
 
-The entries are the same 8 bytes. The layout (a header and its copy in sectors 0 and 1, with
+The World Map's entries are the same 8 bytes. The local maps' are 12 bytes since 8 December
+(the store's version 3): the same three kinds with their columns and rows in halfwords, so
+that a joined place's size is not what an entry can say (it was 256 cells, and 128 for a
+stamp). A store of version 1 or 2 is widened where it lies as the game starts, sector by
+sector from the last, and an ordinary build's list is widened as it is carried over; the
+ordinary build's own list in sector 15 keeps the 8-byte entries. What still limits a place is
+listed in [seamless-maps.md](ideas/seamless-maps.md), "What still limits a place". The layout (a header and its copy in sectors 0 and 1, with
 the count, each data sector's sum, and which maps and which chunks of 32 cells each data sector
 has something for) is in [map_edits.h](../games/tla/include/book1/map_edits.h), "The editor
 build". The World Map's code is the ordinary build's, reading and writing its own sector. The
@@ -812,8 +818,10 @@ found in the table or added (a stamp of 16 by 16 touches 81 cells at most, and t
 refuses one the table may not have room for). It is never rewritten, and it stops the search
 for a quarter's own paint as a copy does. A byte counts quarters to 255, which is cell 127: every
 ordinary map, and all of the joined Vale (64 by 128 cells); a joined place grown past 128 cells
-could be stamped only in its first 128 each way (`Stamps: cells 0-127 only`), and a stamp on the
-cartridge that growing the place would push past that is left out as the list is read.
+can be stamped only in its first 128 each way in the ordinary build (`Stamps: cells 0-127
+only`), and a stamp on the cartridge that growing the place would push past that is left out
+as the list is read. The editor build's entries count quarters in halfwords and have no such
+limit.
 `save_edits.py` plays a stamp on an ordinary map's `metatile_tiles.tsv` and `grid_picture.tsv`
 as it plays a paint; for a joined place it adds a row of `edits.tsv` with a copy's six fields
 in quarter cells and the mode `stamp0`, `stamp1` or `stamp2`, which `join_maps.py` plays in its
@@ -833,13 +841,24 @@ left, 1 top right, 2 bottom left, 3 bottom right) and the layer in bits 2 and 3;
 One painted quarter is one entry, so the list's 510 are 510 quarters at most (less the copies,
 the World Map's cells and the checkpoints): send the save and bake the edits in
 (`save_edits.py`), then forget them, before painting more. (The editor build's list of the
-local maps holds 6,656, and its panel says so: `37/6656`. There the room for cell pictures is
+local maps holds 4,433, and its panel says so: `37/4433`. There the room for cell pictures is
 the nearer limit: a map's table holds 4,094 pictures, its own among them (Vault's 869, Vale's
 joined ground's 2,583), and every painted cell needs one of its own. In that build a cell
 painted again changes the picture it was given rather than taking another, and only the last
 32 pictures made are looked through for one that is the same, so that loading a map with
 thousands of paints does not go through the table for each: `fdLocalPictureSet`,
-`LOCAL_PICTURES` in map_edits.h.) Painting a quarter again rewrites
+`LOCAL_PICTURES` in map_edits.h. On a joined place the pictures made for cells that have left
+the window are dropped as chunks come in, `fdLocalPicturesCollect`: before 8 December they
+stayed, each chunk that came in again took new ones, and with many paints the table was full
+after a few crossings, after which no paint or stamp took, in the scene or in the editor.)
+
+A paint or a stamp made under another layer's picture says so (`Done, but under layer 2
+here`). A tree may be drawn on either upper layer, and where two maps of a joined place meet,
+on layer 1 on one side and layer 2 on the other (west of Vale's river, Kraden's trees against
+Vale's, about place column 30, rows 74 to 79: the same canopy alternates between the two layers
+cell by cell). A tile painted on the ground there shows nothing, and one painted on one upper
+layer changes only the cells whose canopy is on that layer: paint the layer the notice names.
+Painting a quarter again rewrites
 its entry rather than adding one, if that entry was made since the last checkpoint and after the
 map's last copy; painting a quarter with what it already shows does nothing. The version of the
 sector is still 3: a build of before the paints plays the copies and leaves the paints out.
@@ -918,6 +937,30 @@ not look at the word.
 What it does not do: it cannot change what a scene's code copies in or the people and objects,
 it shows no walls at a glance (the panel's second line reads the cursor's cell), and with the Quality
 of Life pack on, L also turns the party's order before SELECT is pressed.
+
+**Free Roam: a slope west of Vale's river.** In the joined place `b1_vale_west` only (its
+`seam.tsv`; `b1_vale` itself is as it was, so the ordinary game's Vale is too), the lawn west
+of the river (height 16) and the strip beside the river north of the west bridge's post
+(height 12) are joined by a slope two cells long and two rows wide: place cells (34, 85) and
+(34, 86) fall from 16 to 14 and (35, 85) and (35, 86) from 14 to 12, shape kind 1 (a slope
+across a cell, west height to east height), which Vale's own map uses a few rows north and
+south of there. Before, the two levels did not meet anywhere along that edge: the party was
+stopped (nothing there hops). `seam.tsv` took a new change for it, `shape` (join_maps.py).
+
+**Quality of Life: L and R on local maps.** (`fdQolRotateParty`, `fdQolChoosePsynergy`,
+`fdQolWheelRun` in `games/tla/src/field/field_engine_run.c`.) A tap of L turns the party's order
+by one: the whole order, every member the party has (up to eight), so the second member leads,
+the fifth joins the four who fight (the first four of the order, as Status's rearranging has
+it) and the old leader goes to the back; eight taps come round again. L held for a third of a
+second (`QOL_WHEEL_HOLD_TICKS`, 20) shows the party standing in a ring round the leader, all of
+them; Left and Right turn it and letting go turns the order to the one in front, by as many
+places as the ring was turned. A ring let go within 12 ticks of showing with nothing turned
+(`QOL_WHEEL_TAP_TICKS`) is a tap that was slow, and turns the order by one. A party of six or
+more stands in a wider ring (`QOL_WHEEL_RADIUS_WIDE`). R is the same for the front member's
+field Psynergy (a tap casts the one that member used last). In a Free Roam file on a Book 1
+map, SELECT pressed while L is held, before the ring shows or with it open, leaves the order
+as it was and opens the map editor (the editor's "hold L, press SELECT"). The World Map has no
+ring: L zooms the view out there as always, and SELECT in the zoom opens its editor.
 
 **Quality of Life: a place to wake.** Book 1's eighteen restart rules (`Book1SceneRestartRules`)
 apply to an ordinary Book 1 file with the Quality of Life pack on, as they do to a Free Roam file

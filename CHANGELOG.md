@@ -6,6 +6,31 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 170 (2026-12-08)
+
+- Quality of Life: L shows and turns the whole party, up to eight. A tap moves everyone up one
+  place; the ring shows all members (wider for six or more) and turns the order to the one
+  picked.
+- Quality of Life: a quick tap of L or R is reliably a tap. The ring opens after a third of a
+  second, and letting go just as it opens still counts as a tap.
+- Quality of Life: in a Free Roam file, SELECT while L is held opens the map editor, before the
+  ring shows or with it open.
+- Free Roam: west of Vale's river, the lawn and the strip beside the river north of the west
+  bridge post are joined by a short slope; before, that edge stopped the party. The ordinary
+  game's Vale is unchanged. `seam.tsv` takes a `shape` change.
+- Fixed, map editor (editor build): paints and stamps no longer stop taking after the party
+  crosses a joined place a few times; cell pictures left behind by chunks leaving the window are
+  now dropped.
+- Map editor: a paint or stamp made under another layer's picture says so (`Done, but under
+  layer 2 here`). Trees on the Vale and Kraden's border sit on different upper layers on each
+  side.
+- Map editor (editor build): edits count columns and rows to 65,535 (12-byte entries, store
+  version 3, 4,433 entries). An older store is widened as the game starts. A joined place can
+  be grown to 63 chunks across; 8 chunks tall remains the limit, and the ROM has room for 7
+  more baked chunks today.
+- `save_edits.py` reads store versions 1 to 3 and sector 15. `join_maps.py` allows places up to
+  63 chunks across.
+
 ## Playtest 169 (2026-12-07)
 
 - **Free Roam is chosen where a new game asks its book:** New Game, then The Broken Seal, The

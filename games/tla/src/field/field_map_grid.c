@@ -1366,6 +1366,61 @@ void fdLocalPicturesShared(void)
         LOCAL_PICTURES_AT->fresh = LOCAL_PICTURES_AT->next;
 }
 
+// (book1/map_edits.h.) The pictures made that a cell of the grid still has are moved down to
+// follow the map's own, in the order they were made, and the cells that have them renumbered;
+// the rest of the table is made empty again.
+void fdLocalPicturesCollect(void)
+{
+    LOCAL_PICTURES *notes = LOCAL_PICTURES_AT;
+    Uint32         *table = (Uint32 *)RamMapBlocks;
+    Uint32         *cells = (Uint32 *)RamMapMetatileBuffer;
+    Uint32          own, made, i, next;
+    Uint16         *moved;
+
+    if (!LOCAL_PICTURES_KNOWN(RamHeapSlots->mapGrid))
+        return;
+    own  = notes->own;
+    made = notes->next - own;
+    if (made == 0)
+        return;
+    moved = syHeapAllocate(made * sizeof(Uint16));
+    if (moved == NULL)
+        return;
+    for (i = 0; i < made; i++)
+        moved[i] = 0;
+    for (i = 0; i < MAPGRID_SIZE * MAPGRID_SIZE; i++)
+    {
+        Uint32 picture = (cells[i] & MAPGRID_METATILE_TILES_ID_MASK) - own;
+
+        if (picture < made)
+            moved[picture] = 1;
+    }
+    for (i = 0, next = own; i < made; i++)
+    {
+        if (moved[i] != 0)
+        {
+            table[next * 2]     = table[(own + i) * 2];
+            table[next * 2 + 1] = table[(own + i) * 2 + 1];
+            moved[i]            = next++;
+        }
+    }
+    if (next != notes->next)
+    {
+        for (i = 0; i < MAPGRID_SIZE * MAPGRID_SIZE; i++)
+        {
+            Uint32 picture = (cells[i] & MAPGRID_METATILE_TILES_ID_MASK) - own;
+
+            if (picture < made)
+                cells[i] = (cells[i] & MAPGRID_ATTRIBUTE_MASK) | moved[picture];
+        }
+        for (i = next; i < notes->next; i++)
+            table[i * 2] = table[i * 2 + 1] = 0xffffffff;
+        notes->next = next;
+    }
+    notes->fresh = next;
+    syHeapRelease(moved);
+}
+
 // A joined place's run-time chunks (field/seam.h, "Run-time chunks"). They are here, not with the
 // rest of field_seam.c, for the room: the field engine's code has little left.
 STATIC_ASSERT(sizeof(SEAM_GROWN) == 40);
@@ -1734,7 +1789,7 @@ void fdLocalEditsApply(void)
         Sint32 count;
 
         for (sector = 0;
-             (count = syMapStoreSector(sector, MainRoutineStateWork.mapId, NULL, (WORLD_EDIT *)edits))
+             (count = syMapStoreSector(sector, MainRoutineStateWork.mapId, NULL, (LOCAL_EDIT *)edits))
              != MAP_STORE_END;
              sector++)
         {

@@ -111,23 +111,37 @@
 // The editor build (GS_BIGSAVE, docs/bigsave-test.md). A ROM built with that switch declares the
 // 128 KB flash chip and keeps the edits in the chip's second bank, the second 64 KB of the save
 // file (offset 0x10000), sixteen sectors of 4,096 bytes; sector 15 above is left as it is. The
-// entries are the same 8 bytes, in two lists:
+// World Map's entries are the same 8 bytes; the local maps' are 12 (the store's version 3, from
+// 8 December), so that a joined place's size is not what an entry can say:
+//
+//   0   2  the first halfword as above: bit 15, the mode, the map; 0xFFFF a checkpoint
+//   2   2  a copy's source column     4  2  its source row
+//   6   2  its destination's column   8  2  its destination's row
+//   10  1  its width                  11 1  its height (255 cells at most each)
+//
+// A paint has its cell's column at 2 and row at 4, its tile's halfword at 6, zero at 8, the
+// quarter and the layer at 10 (as the 8-byte paint's byte 6) and zero at 11. A stamp has its
+// source and destination as a copy's, in quarter cells, its size's byte at 10 and its layer at
+// 11. A checkpoint's other ten bytes are zero. (LOCAL_EDIT, LOCAL_PAINT, LOCAL_STAMP below; the
+// 8-byte form is LOCAL_EDIT_NARROW.) Two lists:
 //
 //   sector 0       the header (below)
 //   sector 1       the header's copy, written after it
 //   sector 2       the World Map's list, in sector 15's form: "GSME", version 3, a count of 510
 //                  at most, the checksum, a layout of 0, the entries: World Map edits and that
 //                  editor's checkpoints, none of the local maps'
-//   sectors 3-15   the local maps' list: 512 entries a sector with nothing else in it, 6,656 in
-//                  all, entry i at byte (i % 512) * 8 of sector 3 + i / 512: the local maps'
-//                  copies, paints and stamps and that editor's checkpoints
+//   sectors 3-15   the local maps' list: 341 entries a sector (the sector's last 4 bytes
+//                  unused), 4,433 in all, entry i at byte (i % 341) * 12 of sector 3 + i / 341:
+//                  the local maps' copies, paints and stamps and that editor's checkpoints.
+//                  (Versions 1 and 2: 512 entries of 8 bytes a sector, 6,656 in all.)
 //
-// The header, 276 bytes at the sector's start, the rest zeros:
+// The header, 288 bytes at the sector's start, the rest zeros:
 //
 //   0x00  4      the magic, "GSEB"
-//   0x04  2      the version, 2 (1 is read too: 228 bytes, without the run-time chunks' table,
-//                its checksum at 0xE0 the sum of the 56 words before it)
-//   0x06  2      the count of the local list's entries, 0 to 6,656
+//   0x04  2      the version, 3. (1: 228 bytes, without the run-time chunks' table, its
+//                checksum at 0xE0 the sum of the 56 words before it. 2: 276 bytes, its checksum
+//                at 0x110. Either has 8-byte entries and is widened as the game starts.)
+//   0x06  2      the count of the local list's entries, 0 to 4,433
 //   0x08  4      the layout of the joined places the list was made under (as sector 15's)
 //   0x0C  2      bit s set: data sector s (sector 3 + s) has a checkpoint among its counted entries
 //   0x0E  2      zero
@@ -139,7 +153,9 @@
 //                (row / 32 & 7) * 8 + (column / 32 & 7) set for every chunk of 32 by 32 cells
 //                that a counted local entry writes to (a paint's cell, a copy's or a stamp's
 //                destination). A joined place's loader, which lays the edits over the chunks it
-//                has just copied in, reads only the sectors with one of those chunks' bits.
+//                has just copied in, reads only the sectors with one of those chunks' bits. In
+//                a place of more than 8 chunks a way two chunks share a bit: a sector may then
+//                be read for nothing, and none that is needed is passed over.
 //   0xE0  12 x4  the run-time chunks (below) of four joined places at most, a record each:
 //                  0  2  the place's map, its row of MapsWork (as an entry's bits 0 to 11)
 //                  2  4  how many rows or columns of chunks were added in the game on the
@@ -149,7 +165,12 @@
 //                        (SEAM_MAP.layout)
 //                  8  2  that ROM's chunksX and chunksY, a byte each
 //                 10  2  zero
-//   0x110 4      the checksum: the sum of the 68 words before it
+//   0x110 2      `pending`: 0, or while an older store is being widened (below) the data
+//                sectors not yet written in the 12-byte form
+//   0x112 2      `oldBad`: while pending, bit s set when the old form's data sector s failed
+//                its sum
+//   0x114 4 x2   `oldSums`: while pending, the old form's sums of its data sectors 0 and 1
+//   0x11C 4      the checksum: the sum of the 71 words before it
 //
 // A sum is of 32-bit words, little-endian, not of bytes as sector 15's.
 //
@@ -181,8 +202,10 @@
 // the run-time chunks in it, and the header's layout word is the ROM's layouts plus 256 for
 // each run-time row on the north and 1 for each column on the west: adding on the north or the
 // west moves the store's entries of the place 32 cells, as a place grown in the ROM does
-// (syMapStoreRelayout), and is refused when an entry would be moved past what its bytes can
-// say (cell 255; a stamp's quarter cell 255, which is cell 127).
+// (syMapStoreRelayout), and is refused when an entry would be moved past what its halfwords can
+// say (cell 65,535), which no place reaches. A place is at most 8 chunks high and 63 across
+// with its run-time chunks (MAP_STORE_CHUNKS_HIGH, _WIDE; docs/ideas/seamless-maps.md, "What
+// still limits a place").
 //
 // A record holds for the ROM it was made on. As the game starts, a record whose place's ROM
 // layout number or chunks are no longer the record's is dropped: the place was joined again
@@ -195,6 +218,21 @@
 // list in sector 15 (an ordinary build's) is copied into it, once: the World Map's edits to
 // sector 2, the local maps' to sector 3, a checkpoint to each list that has edits since its last.
 // A store made under another layout of the joined places is moved then too.
+//
+// Widening (syMapStoreWiden, as the game starts). A store of version 1 or 2 is carried over
+// where it lies: the 12-byte form's sector s holds entries the 8-byte form had in its sectors
+// s * 2 / 3 to s, so the sectors are written from the last to the first, each made from old
+// sectors not yet written over. First the header is written as it will be (version 3, the new
+// sectors' sums, maps and chunks) with `pending` set; a store with `pending` is no store to the
+// loaders and the editor, and the next start goes on: a pending sector that already has its
+// new sum is done, another is made again from the old entries, which lie in sectors before it
+// for every sector but the first two. Those two are made from their own old bytes among
+// others, so a cut of power while one of them is being programmed (flash sectors 4 and 3, the
+// last two writes) loses the old entries that sector held and that were not yet carried over
+// (entries 512 to 681, or 0 to 340): the old sum kept in the header shows it, and they become
+// entries that do nothing (a copy of no cells on map 0xFFF), the rest keeping their numbers.
+// A store of more than 4,433 entries keeps its first 4,433. An old sector that failed its sum
+// before (which the loaders left out) is carried over as entries that do nothing.
 
 #include "types.h"
 #include "sdk/bigsave.h"
@@ -214,6 +252,62 @@ typedef struct WORLD_EDIT
     Uint8  tiles[4];
 } WORLD_EDIT;
 
+// A local map's edit as sector 15 holds one (and as the editor build's store held one before its
+// version 3), in a WORLD_EDIT's place: columns and rows are bytes. The ordinary build's
+// LOCAL_EDIT is this; the editor build's is wider (below) and is made from this as an ordinary
+// build's list or an older store is carried over (syLocalEditWiden).
+typedef struct LOCAL_EDIT_NARROW
+{
+    Uint16 map;
+    Uint8  srcColumn;
+    Uint8  srcRow;
+    Uint8  destColumn;
+    Uint8  destRow;
+    Uint8  width;
+    Uint8  height;
+} LOCAL_EDIT_NARROW;
+
+#if GS_BIGSAVE
+// The editor build's entries, 12 bytes: columns and rows are halfwords, so a joined place's size
+// is not what an entry can say (book1/map_edits.h, "The editor build"). The three kinds share the
+// first ten bytes' layout, a paint's tile where a copy has its destination's column, and a
+// paint's `where` and a stamp's `size` where a copy has its width, as in the narrow form.
+#define LOCAL_COORDINATE_MAX 0xffff
+typedef struct LOCAL_EDIT
+{
+    Uint16 map; // MAP_EDITS_LOCAL, the mode and the map; MAP_EDITS_CHECKPOINT: a checkpoint, the rest zero
+    Uint16 srcColumn;
+    Uint16 srcRow;
+    Uint16 destColumn;
+    Uint16 destRow;
+    Uint8  width;
+    Uint8  height;
+} LOCAL_EDIT;
+
+typedef struct LOCAL_PAINT
+{
+    Uint16 map;
+    Uint16 column;
+    Uint16 row;
+    Uint16 tile;
+    Uint16 zero;
+    Uint8  where;
+    Uint8  zero2;
+} LOCAL_PAINT;
+
+// (Columns and rows in quarter cells.)
+typedef struct LOCAL_STAMP
+{
+    Uint16 map;
+    Uint16 srcColumn;
+    Uint16 srcRow;
+    Uint16 destColumn;
+    Uint16 destRow;
+    Uint8  size;
+    Uint8  layer;
+} LOCAL_STAMP;
+#else
+#define LOCAL_COORDINATE_MAX 255
 // A local map's edit, in a WORLD_EDIT's place.
 typedef struct LOCAL_EDIT
 {
@@ -248,6 +342,7 @@ typedef struct LOCAL_STAMP
     Uint8  size;  // the width less 1, and the height less 1 times 16
     Uint8  layer; // 0 to 2
 } LOCAL_STAMP;
+#endif
 
 #define LOCAL_STAMP_WIDTH(size)    (((size) & 15) + 1)
 #define LOCAL_STAMP_HEIGHT(size)   (((size) >> 4) + 1)
@@ -274,10 +369,32 @@ typedef struct LOCAL_PEN
     Uint16 tile;    // as LOCAL_PAINT.tile
     Uint8  quarter; // bits 0 and 1 the cursor's quarter of its cell; LOCAL_PEN_STAMP: the pen is
                     // the stamp below, not the tile
-    Uint8  stampColumn; // the stamp's source, in quarter cells
-    Uint8  stampRow;
+    Uint8  stampColumn; // the stamp's source, in quarter cells (the editor build: the low byte,
+    Uint8  stampRow;    // the rest in LOCAL_EDITOR_WIDE)
     Uint8  stampSize;   // as LOCAL_STAMP.size
 } LOCAL_PEN;
+
+// What the editor keeps between its openings in bytes (its cursor's cell and the corner of the
+// rectangle copied, in MainRoutineStateWork; the stamp's source, in the pen): the editor build
+// keeps a high byte for each in MainRoutineStateWork.editorHigh, by EDITOR_HIGH_....
+enum
+{
+    EDITOR_HIGH_COLUMN,
+    EDITOR_HIGH_ROW,
+    EDITOR_HIGH_CLIP_COLUMN,
+    EDITOR_HIGH_CLIP_ROW,
+    EDITOR_HIGH_STAMP_COLUMN,
+    EDITOR_HIGH_STAMP_ROW,
+    EDITOR_HIGH_COUNT
+};
+#if GS_BIGSAVE
+#define EDITOR_WIDE(low, which) ((Sint32)((low) | MainRoutineStateWork.editorHigh[which] << 8))
+#define EDITOR_WIDE_SET(low, which, value) \
+    ((low) = (value), MainRoutineStateWork.editorHigh[which] = (Uint32)(value) >> 8)
+#else
+#define EDITOR_WIDE(low, which)            ((Sint32)(low))
+#define EDITOR_WIDE_SET(low, which, value) ((low) = (value))
+#endif
 
 #define LOCAL_PEN_STAMP            0x80
 
@@ -337,19 +454,40 @@ typedef struct WORLD_EDITS
 } WORLD_EDITS;
 
 #if GS_BIGSAVE
+// The local maps' editor's list in the editor build: a WORLD_EDITS with the wider entries.
+typedef struct LOCAL_EDITS
+{
+    Uint32     magic;
+    Uint16     version;
+    Uint16     count;
+    Uint32     checksum;
+    Uint32     layout;
+    LOCAL_EDIT edits[MAP_EDITS_MAX];
+} LOCAL_EDITS;
+#else
+typedef WORLD_EDITS LOCAL_EDITS;
+#endif
+
+#if GS_BIGSAVE
 // The editor build's store, in the chip's second bank (above).
 #define MAP_STORE_MAGIC          0x42455347 // "GSEB"
-#define MAP_STORE_VERSION        2
+#define MAP_STORE_VERSION        3
 #define MAP_STORE_VERSION_1_WORDS 56 // a version 1 header's words before its checksum
+#define MAP_STORE_VERSION_2_WORDS 68 // a version 2 header's
+#define MAP_STORE_OLD_PER_SECTOR 512 // a version 1 or 2 store's entries of 8 bytes a sector
 #define MAP_STORE_GROWN_PLACES   4
-// The most chunks a place has each way with its run-time ones: an entry's column and row are bytes.
-#define MAP_STORE_CHUNKS_MAX     8
+// The most chunks a place has with its run-time ones, across and down (docs/ideas/
+// seamless-maps.md, "What still limits a place"): across, a scene's pixels are 16.16 numbers and its tables' halfwords, 2,047
+// cells either way from its corner; down, a layer's start in the grid is kept in 16 bits as rows
+// times 128 (MAP_LAYER.originY), 255 rows either way.
+#define MAP_STORE_CHUNKS_WIDE    63
+#define MAP_STORE_CHUNKS_HIGH    8
 #define MAP_STORE_HEADER_SECTOR  0
 #define MAP_STORE_HEADER_COPIES  2
 #define MAP_STORE_WORLD_SECTOR   2
 #define MAP_STORE_FIRST_SECTOR   3
 #define MAP_STORE_SECTORS        13
-#define MAP_STORE_PER_SECTOR     512
+#define MAP_STORE_PER_SECTOR     341 // of 12 bytes: 4,092 bytes, the sector's last 4 unused
 #define MAP_STORE_MAX            (MAP_STORE_SECTORS * MAP_STORE_PER_SECTOR)
 // How many of the store's last entries the local maps' editor opens with.
 #define MAP_STORE_KEEP           254
@@ -386,6 +524,9 @@ typedef struct MAP_STORE_HEADER
     Uint32 maps[MAP_STORE_SECTORS];
     Uint32 chunks[MAP_STORE_SECTORS][2];
     MAP_STORE_GROWN grown[MAP_STORE_GROWN_PLACES];
+    Uint16 pending; // data sectors not yet written in the 12-byte form (syMapStoreWiden); else 0
+    Uint16 oldBad;  // while pending: bit s set, the old form's data sector s failed its sum
+    Uint32 oldSums[2]; // while pending: the old form's sums of its first two data sectors
     Uint32 checksum;
 } MAP_STORE_HEADER;
 
@@ -399,7 +540,7 @@ enum
 {
     MAP_GROW_DONE,
     MAP_GROW_NOT_JOINED, // the map is no joined place
-    MAP_GROW_LIMIT,      // the place would be over MAP_STORE_CHUNKS_MAX chunks that way
+    MAP_GROW_LIMIT,      // the place would be over MAP_STORE_CHUNKS_WIDE or _HIGH chunks that way
     MAP_GROW_REACH,      // an entry would be moved past what it can address
     MAP_GROW_NONE,       // take back: no run-time chunks on that side
     MAP_GROW_USED,       // take back: an entry touches them
@@ -413,9 +554,18 @@ Sint32 syMapStoreGrow(Uint32 map, Uint32 side, Sint32 change);
 // the header's; NULL for any chunk); MAP_STORE_END past the list's end.
 #define MAP_STORE_END       (-1)
 #define MAP_STORE_ELSEWHERE (-2)
-Sint32 syMapStoreSector(Uint32 sector, Uint32 map, const Uint32 *chunks, WORLD_EDIT *out);
+Sint32 syMapStoreSector(Uint32 sector, Uint32 map, const Uint32 *chunks, LOCAL_EDIT *out);
 // (field_map_grid.c) Every cell picture made so far may be more than one cell's from here on.
 void   fdLocalPicturesShared(void);
+// (field_map_grid.c) Drops the cell pictures made by paints and stamps that no cell of the grid
+// has any more and closes the table up, the cells renumbered: called as a joined place's chunks
+// come into the window, before their edits are played. A chunk that comes in again has its
+// paints and stamps played again on the ROM's cells, each cell taking a new picture while the
+// one it had when the chunk left stayed in the table: without this the table filled after a
+// few crossings of a place with many paints (seen 8 December: 3,000 paints on Vale's west
+// side, full after the window's third move) and no paint or stamp took any more, in the scene
+// or in the editor, until the map was loaded again.
+void   fdLocalPicturesCollect(void);
 // The entry of the local list's last checkpoint, or -1; *count takes how many it has.
 Sint32 syMapStoreCheckpoint(Sint32 *count);
 #endif
@@ -440,8 +590,8 @@ Sint32 syMapEditsSave(void);
 // The same for a list of the caller's: the local maps' editor and their loader keep their own,
 // the World Map's being under a local map's cell pictures. (The editor build: the local list's
 // last entries, read and written back; the loaders use syMapStoreSector.)
-void   syMapEditsRead(WORLD_EDITS *edits);
-Sint32 syMapEditsWrite(WORLD_EDITS *edits);
+void   syMapEditsRead(LOCAL_EDITS *edits);
+Sint32 syMapEditsWrite(LOCAL_EDITS *edits);
 
 // One local edit made on the loaded map's grid; the same with the view drawn again; and the
 // cartridge's edits of the loaded map, all made in order (field_map_grid.c).

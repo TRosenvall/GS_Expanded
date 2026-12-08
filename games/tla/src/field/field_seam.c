@@ -248,8 +248,9 @@ static void fdSeamEditCells(const LOCAL_EDIT *edit, Sint32 column, Sint32 row, c
 {
     Uint32 mode = MAP_EDITS_LOCAL_MODE(edit->map);
     // From the far corner when the copy lies after its source, which may be under it.
-    Sint32 back = edit->destRow * MAPGRID_SIZE + edit->destColumn
-                > edit->srcRow * MAPGRID_SIZE + edit->srcColumn;
+    // (By row, then by column: a place may be wider than the grid.)
+    Sint32 back = edit->destRow > edit->srcRow
+               || (edit->destRow == edit->srcRow && edit->destColumn > edit->srcColumn);
     Sint32 layer, i, j;
 
     if (mode == LOCAL_EDIT_STAMP)
@@ -403,9 +404,10 @@ static void fdSeamEditsApply(const SEAM_MAP *seam, Sint32 column, Sint32 row, Si
             for (c = clipX >> 5; c <= (clipX + clipWidth - 1) >> 5; c++)
                 chunks[r >> 2 & 1] |= 1 << ((r & 3) * 8 + (c & 7));
         }
-        fdLocalPicturesShared();
+        // (The pictures of the cells that left the window make room first.)
+        fdLocalPicturesCollect();
         for (sector = 0;
-             (count = syMapStoreSector(sector, seam->map, chunks, (WORLD_EDIT *)edits)) != MAP_STORE_END;
+             (count = syMapStoreSector(sector, seam->map, chunks, (LOCAL_EDIT *)edits)) != MAP_STORE_END;
              sector++)
         {
             if (count == MAP_STORE_ELSEWHERE)

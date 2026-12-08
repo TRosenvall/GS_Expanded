@@ -25,8 +25,11 @@ What it reads, all plain tables (tools/gs-maps/joined/NAME/):
                from (door pictures, a bridge's): map, column, row, width, height, and the layer
                (0 the ground, 1 or 2 the upper ones) the cells are shown on.
   seam.tsv     the cells redrawn where the maps meet, by hand: the joined column and row, the
-               layer, what to do (copy, picture, ground, behavior, attribute) and its source (a
-               map's own column, row and layer; or a number).
+               layer, what to do (copy, picture, ground, behavior, attribute, shape) and its
+               source (a map's own column, row and layer; or a number; for `shape` the ground's
+               shape itself, as a row of a map's shapes.tsv: the kind and three heights, in the
+               place's heights. Kind 0 is flat at the first height, kind 1 a slope from the
+               first height on the cell's west edge to the second on its east).
   grow.tsv     (may be absent) how many empty chunks the place has beyond its maps on each side:
                a row `north 1` (south, west, east alike). Written by grow_place.py, which also
                moves everything above when the place grows north or west; see "Growing" below.
@@ -97,8 +100,11 @@ are blank walls like any cell no map covers, with two differences: the camera ma
 are left out of the camera's boxes), and a chunk that is grown whole is given to the scene of the
 nearest map unless chunks.tsv names one, so that scene's people and code keep running while the
 party is on it. The scene's own pixels are still counted from its own ground's corner, so they are
-negative north or west of it. A row or a column of the place is a byte in the editor's entries:
-a place is 8 chunks (256 cells) each way at most. The engine's table carries a layout number
+negative north or west of it. A place is 8 chunks (256 cells) high at most and 63 chunks (2,016
+cells) across (docs/ideas/seamless-maps.md, "What still limits a place": the engine's layer start
+in 16 bits, and a scene's pixels). The ordinary build's editor keeps a column or a row in a byte
+and writes no edit past cell 255 of a wider place; the editor build's entries are halfwords. Each
+chunk in ROM is 15,360 bytes. The engine's table carries a layout number
 (256 for each chunk on the north plus 1 for each on the west, 0 for a place not grown that way):
 edits kept on a cartridge count in the place's cells, so they belong to one layout, and the game
 moves those made under another by as many chunks (system_bup.c, syMapEditsRead), as save_edits.py
@@ -406,8 +412,16 @@ class Joiner:
         self.chunks_x = max(2, -(-self.width // CHUNK)) + grow["east"]
         self.chunks_y = max(2, -(-self.height // CHUNK)) + grow["south"]
         self.wide, self.high = self.chunks_x * CHUNK, self.chunks_y * CHUNK
-        if self.wide > 256 or self.high > 256:
-            sys.exit(f"the place is {self.wide} by {self.high} cells: over 256, which the editor's entries count to")
+        # (docs/ideas/seamless-maps.md, "What still limits a place".)
+        if self.high > 8 * CHUNK:
+            sys.exit(f"the place is {self.high} cells (rows) high: over 256, 8 chunks. The engine keeps a layer's "
+                     f"start in the grid as rows times 128 in 16 bits (MAP_LAYER.originY)")
+        if self.wide > 63 * CHUNK:
+            sys.exit(f"the place is {self.wide} cells across: over 2,016, 63 chunks. A scene's pixels reach "
+                     f"2,047 cells from its corner")
+        if self.wide > 256:
+            self.say(f"The place is {self.wide} cells across: the ordinary build's editor writes no entry past "
+                     f"cell 255 (its entries' columns are bytes; the editor build's are halfwords).")
         if grow["east"]:
             self.width = self.wide
         if grow["south"]:
@@ -481,6 +495,15 @@ class Joiner:
                 was = getattr(cell, what)
                 setattr(cell, what, int(source[0]))
                 self.say(f"  ({column}, {row}) layer {layer}: {what} {was} -> {source[0]}")
+                continue
+            if what == "shape":
+                # The ground's shape given outright: its kind and three heights (shapes.tsv's
+                # columns), in the place's own heights, no `raise` added.
+                was = cell.shape
+                cell.shape = tuple(int(v) for v in source[:4])
+                if len(cell.shape) != 4:
+                    sys.exit(f"seam.tsv: ({column}, {row}): a shape is a kind and three heights")
+                self.say(f"  ({column}, {row}) layer {layer}: shape {was} -> {cell.shape}")
                 continue
             m = self.maps[source[0]]
             sx, sy, sl = int(source[1]), int(source[2]), int(source[3])

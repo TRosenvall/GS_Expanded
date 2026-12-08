@@ -1128,3 +1128,36 @@ Age or Free Roam"
 So: New Game asks The Broken Seal, The Lost Age or Free Roam; Free Roam leaves the Packs list.
 (Claude's, not decided: inside, a Free Roam file stays what it is, the pack's bit and the World
 pack's set by the choice; the packs that do not go with it are not offered for such a file.)
+
+## Quality of Life: L shows and turns all eight (2026-12-07)
+
+The user: "With QoL mode on, L displays the party. This should display all 8 characters and rotate
+through all of them instead of just the lead four. That will need to be fixed."
+
+## No fixed size for a place (2026-12-07)
+
+The user, on the editor's "8 chunks each way": "I can only grow to 8x8 chunks per area? That
+seems… arbitrary? Like I get the bit significance of it, but why is that limiter on? I was
+thinking breaking chunks into 32x32 areas would remove limiters like that. In the long term, I
+tend to have us build a dungeon generator. Certainly 8x8 is large, but why limit it?"
+
+(Claude's.) The limit is not the streaming's: it comes from the edits' entries, which keep a
+cell's column and row in a byte each (and a stamp's in quarter cells). To be lifted by widening
+the entries' coordinates. Limits that remain by nature: a scene's own positions reach about 2,000
+cells from its corner (the engine's fixed-point pixels), and a place has one tileset (1,536
+tiles), one palette (14 rows) and 4,095 cell pictures however many chunks it has; a generator or
+a very large place will want those per group of chunks.
+
+## Extras: the editor save made clear, and "consolidate the save files into one" (2026-12-08, not started)
+
+The user: "On top of the bigger save files, we should update the extras to make the option more
+clear, as well as add a consolidate save files into one. With a note that it will delete all
+saved data. Afterwards all saved files should be merged into a single save file we can work
+with. That will triple the amount of space we can work with on top of the larger save files
+into the emu."
+
+(Claude's, not decided.) The numbers: the first bank's fifteen save sectors are five places of
+three sectors (12 KB); three files and two spare places, a save being written to a spare place
+before the old copy is let go. One file needs two places, so consolidating frees three places,
+36 KB. The editors have 64 KB (second bank) and 4 KB now; with it about 104 KB, half as much
+again, not three times. Editor build only.

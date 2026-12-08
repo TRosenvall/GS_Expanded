@@ -27,8 +27,8 @@
 #include "window/window.h"
 #include "book1/map_edits.h"
 
-void   scMapEditsRead(WORLD_EDITS *edits);
-Sint32 scMapEditsWrite(WORLD_EDITS *edits);
+void   scMapEditsRead(LOCAL_EDITS *edits);
+Sint32 scMapEditsWrite(LOCAL_EDITS *edits);
 void   scLocalEditPaste(const LOCAL_EDIT *edit);
 
 #define CELL            MAPGRID_METATILE_PIXELS
@@ -56,6 +56,12 @@ void   scLocalEditPaste(const LOCAL_EDIT *edit);
 #define SHEET_COLUMNS   29
 #define SHEET_ROWS      12
 #define Pen             LOCAL_PEN_AT
+// The corner of the rectangle copied and the stamp's source (in quarter cells), whole: the editor
+// build keeps their high bytes apart (book1/map_edits.h, EDITOR_WIDE).
+#define CLIP_X          EDITOR_WIDE(MainRoutineStateWork.editorClip[0], EDITOR_HIGH_CLIP_COLUMN)
+#define CLIP_Z          EDITOR_WIDE(MainRoutineStateWork.editorClip[1], EDITOR_HIGH_CLIP_ROW)
+#define STAMP_X         EDITOR_WIDE(Pen->stampColumn, EDITOR_HIGH_STAMP_COLUMN)
+#define STAMP_Z         EDITOR_WIDE(Pen->stampRow, EDITOR_HIGH_STAMP_ROW)
 
 // What the editor says as it opens again (MainRoutineStateWork.editorNote).
 enum
@@ -84,7 +90,7 @@ WINDOW     *Panel;
 const char *Notice;
 char        Line[64];
 char        NoticeLine[40];
-WORLD_EDITS List;
+LOCAL_EDITS List;
 #if GS_BIGSAVE
 // The editor build (book1/map_edits.h): List is the store's last entries, TOTAL the store's count
 // with them; the store's last checkpoint and how many it has are kept here, found as the editor
@@ -217,6 +223,27 @@ static Uint32 edTileHere(void)
     return ((Uint16 *)RamMapBlocks)[(word & 0xfff) * 4 + QuarterZ * 2 + QuarterX];
 }
 
+// Paint mode: what to say of a paint or a stamp just made, `done`, or that it lies under another
+// layer's picture where the cursor is. A tree may be drawn on either upper layer, and where two
+// maps of a joined place meet, on one layer on one side and the other on the other: a tile
+// painted on the ground there, or on the layer the tree is not on, changes nothing that shows.
+static const char *edDoneNotice(const char *done)
+{
+    static const char *const under[2] = {"Done, but under layer 1 here", "Done, but under layer 2 here"};
+    MAP_STATE *map = RamHeapSlots->mapGrid;
+    Sint32     layer;
+
+    for (layer = 2; layer > (Sint32)PAINT_LAYER; layer--)
+    {
+        Uint32 word = ((Uint32 *)map->layers[layer].metatiles)[CursorZ * MAPGRID_SIZE + CursorX];
+
+        if (map->layers[layer].metatiles != map->layers[PAINT_LAYER].metatiles
+            && (((Uint16 *)RamMapBlocks)[(word & 0xfff) * 4 + QuarterZ * 2 + QuarterX] & TILE_NUMBER) != 0)
+            return under[layer - 1];
+    }
+    return done;
+}
+
 // The entry of the last checkpoint, or -1 with none; *count takes how many there are.
 static Sint32 edLastCheckpoint(Sint32 *count)
 {
@@ -231,7 +258,7 @@ static Sint32 edLastCheckpoint(Sint32 *count)
     *count = 0;
     for (i = 0; i < List.count; i++)
     {
-        if (List.edits[i].column == MAP_EDITS_CHECKPOINT)
+        if (((const LOCAL_EDIT *)&List.edits[i])->map == MAP_EDITS_CHECKPOINT)
         {
             last = i;
             (*count)++;
@@ -335,8 +362,8 @@ static void edShowMarks(Sint32 dark)
             height  = LOCAL_STAMP_HEIGHT(Pen->stampSize);
             rect[2] = rect[0] + width > MaxX * 2 + 2 ? MaxX * 2 + 2 - rect[0] : width;
             rect[3] = rect[1] + height > MaxZ * 2 + 2 ? MaxZ * 2 + 2 - rect[1] : height;
-            REG_WIN1H = edSpan(Pen->stampColumn * 8 - left, (Pen->stampColumn + width) * 8 - left, DISPLAY_WIDTH);
-            REG_WIN1V = edSpan(Pen->stampRow * 8 - top, (Pen->stampRow + height) * 8 - top, DISPLAY_HEIGHT);
+            REG_WIN1H = edSpan(STAMP_X * 8 - left, (STAMP_X + width) * 8 - left, DISPLAY_WIDTH);
+            REG_WIN1V = edSpan(STAMP_Z * 8 - top, (STAMP_Z + height) * 8 - top, DISPLAY_HEIGHT);
         }
         edMark(rect[0] * 8 - left, rect[1] * 8 - top, rect[2] * 8, rect[3] * 8, dark);
         return;
@@ -359,8 +386,8 @@ static void edShowMarks(Sint32 dark)
         if (z + height > MaxZ + 1)
             height = MaxZ + 1 - z;
     }
-    REG_WIN1H = edSpan(clip[0] * CELL - left, (clip[0] + clip[2]) * CELL - left, DISPLAY_WIDTH);
-    REG_WIN1V = edSpan(clip[1] * CELL - top, (clip[1] + clip[3]) * CELL - top, DISPLAY_HEIGHT);
+    REG_WIN1H = edSpan(CLIP_X * CELL - left, (CLIP_X + clip[2]) * CELL - left, DISPLAY_WIDTH);
+    REG_WIN1V = edSpan(CLIP_Z * CELL - top, (CLIP_Z + clip[3]) * CELL - top, DISPLAY_HEIGHT);
     edMark(x * CELL - left, z * CELL - top, width * CELL, height * CELL, dark);
 }
 
@@ -395,7 +422,7 @@ static void edDrawPanel(void)
     out = edPutString(out, " ");
 #if GS_BIGSAVE
     out = edPutNumber(out, TOTAL);
-    out = edPutString(out, "/6656 ");
+    out = edPutString(out, "/4433 ");
 #else
     out = edPutNumber(out, List.count);
     out = edPutString(out, "/510 ");
@@ -530,6 +557,14 @@ static void edPaint(void)
 
     if (edTileHere() == Pen->tile)
         return;
+#if !GS_BIGSAVE
+    // (The ordinary build's entries count columns and rows in bytes.)
+    if (CursorX > LOCAL_COORDINATE_MAX || CursorZ > LOCAL_COORDINATE_MAX)
+    {
+        Notice = "Past cell 255: editor build";
+        return;
+    }
+#endif
     for (i = List.count - 1; i >= 0; i--)
     {
         entry = (LOCAL_PAINT *)&List.edits[i];
@@ -555,6 +590,9 @@ static void edPaint(void)
     paint.tile   = Pen->tile;
     paint.where  = where;
     paint.zero   = 0;
+#if GS_BIGSAVE
+    paint.zero2  = 0;
+#endif
     scLocalEditPaste((const LOCAL_EDIT *)&paint);
     if (edTileHere() != Pen->tile)
     {
@@ -566,7 +604,7 @@ static void edPaint(void)
         i = List.count++;
     *(LOCAL_PAINT *)&List.edits[i] = paint;
     Dirty                          = 1;
-    Notice                         = 0;
+    Notice                         = edDoneNotice(0);
 }
 
 // Paint mode, B let go: the rectangle marked becomes the pen, a stamp; one quarter is that
@@ -584,15 +622,16 @@ static void edSelected(void)
         Notice        = "Picked up";
         return;
     }
-    // (An entry counts quarters in a byte: the first 128 cells each way, which is every map and
-    // all but a joined place grown past that.)
-    if (rect[0] + rect[2] > 256 || rect[1] + rect[3] > 256)
+    // (The ordinary build's entry counts quarters in a byte: the first 128 cells each way, which
+    // is every map and all but a joined place larger than that. The editor build's counts them
+    // in a halfword.)
+    if (rect[0] + rect[2] > LOCAL_COORDINATE_MAX + 1 || rect[1] + rect[3] > LOCAL_COORDINATE_MAX + 1)
     {
         Notice = "Stamps: cells 0-127 only";
         return;
     }
-    Pen->stampColumn = rect[0];
-    Pen->stampRow    = rect[1];
+    EDITOR_WIDE_SET(Pen->stampColumn, EDITOR_HIGH_STAMP_COLUMN, rect[0]);
+    EDITOR_WIDE_SET(Pen->stampRow, EDITOR_HIGH_STAMP_ROW, rect[1]);
     Pen->stampSize   = (rect[2] - 1) | (rect[3] - 1) << 4;
     Pen->quarter    |= LOCAL_PEN_STAMP;
     Notice           = cut ? "Stamp taken: 16x16 at most" : "Stamp taken: A lays it";
@@ -610,7 +649,7 @@ static void edStamp(void)
     LOCAL_STAMP *entry;
     Sint32       room;
 
-    if (x == Pen->stampColumn && z == Pen->stampRow)
+    if (x == STAMP_X && z == STAMP_Z)
     {
         Notice = "That is where it was copied";
         return;
@@ -624,8 +663,9 @@ static void edStamp(void)
         width = MaxX * 2 + 2 - x;
     if (z + height > MaxZ * 2 + 2)
         height = MaxZ * 2 + 2 - z;
-    if (x + width > 256 || z + height > 256)
+    if (x + width > LOCAL_COORDINATE_MAX + 1 || z + height > LOCAL_COORDINATE_MAX + 1)
     {
+        // (The ordinary build's entries count a stamp's quarter cells in bytes.)
         Notice = "Stamps: cells 0-127 only";
         return;
     }
@@ -642,15 +682,15 @@ static void edStamp(void)
     }
     entry             = (LOCAL_STAMP *)&List.edits[List.count++];
     entry->map        = MAP_EDITS_LOCAL_ENTRY(LOCAL_EDIT_STAMP, MainRoutineStateWork.mapId);
-    entry->srcColumn  = Pen->stampColumn;
-    entry->srcRow     = Pen->stampRow;
+    entry->srcColumn  = STAMP_X;
+    entry->srcRow     = STAMP_Z;
     entry->destColumn = x;
     entry->destRow    = z;
     entry->size       = (width - 1) | (height - 1) << 4;
     entry->layer      = PAINT_LAYER;
     scLocalEditPaste((const LOCAL_EDIT *)entry);
     Dirty  = 1;
-    Notice = "Stamped";
+    Notice = edDoneNotice("Stamped");
 }
 
 // The sheet: the 1,024 tiles the painted layer can show, drawn on that layer's own screen map
@@ -778,7 +818,6 @@ static void edNoticeCheckpoint(const char *before, Sint32 number, const char *af
 // Sets a checkpoint: an entry that marks the list as it stands, for edForget to go back to.
 static void edCheckpoint(void)
 {
-    WORLD_EDIT *entry;
     Sint32      count;
     Sint32      last = edLastCheckpoint(&count);
 
@@ -792,10 +831,21 @@ static void edCheckpoint(void)
         Notice = "Full! Send the save, forget";
         return;
     }
-    entry                   = &List.edits[List.count++];
-    entry->column           = MAP_EDITS_CHECKPOINT;
-    entry->row              = MAP_EDITS_CHECKPOINT;
-    *(Uint32 *)entry->tiles = 0;
+#if GS_BIGSAVE
+    {
+        static const LOCAL_EDIT mark = {MAP_EDITS_CHECKPOINT, 0, 0, 0, 0, 0, 0};
+
+        List.edits[List.count++] = mark;
+    }
+#else
+    {
+        WORLD_EDIT *entry = &List.edits[List.count++];
+
+        entry->column           = MAP_EDITS_CHECKPOINT;
+        entry->row              = MAP_EDITS_CHECKPOINT;
+        *(Uint32 *)entry->tiles = 0;
+    }
+#endif
     Dirty                   = 1;
 #if GS_BIGSAVE
     CheckLast = TOTAL - 1;
@@ -810,10 +860,22 @@ static void edCopy(void)
 {
     Uint8 *clip = MainRoutineStateWork.editorClip;
 
-    clip[0] = AnchorX < CursorX ? AnchorX : CursorX;
-    clip[1] = AnchorZ < CursorZ ? AnchorZ : CursorZ;
-    clip[2] = CursorX + AnchorX - 2 * clip[0] + 1;
-    clip[3] = CursorZ + AnchorZ - 2 * clip[1] + 1;
+    Sint32 x    = AnchorX < CursorX ? AnchorX : CursorX;
+    Sint32 z    = AnchorZ < CursorZ ? AnchorZ : CursorZ;
+
+    AnchorX += CursorX - 2 * x + 1; // the width
+    AnchorZ += CursorZ - 2 * z + 1;
+    // (An entry's width and height are bytes; and the ordinary build's columns and rows.)
+    if (AnchorX > 255 || AnchorZ > 255 || x > LOCAL_COORDINATE_MAX || z > LOCAL_COORDINATE_MAX)
+    {
+        AnchorX = -1;
+        Notice  = "Copies: 255 cells at most";
+        return;
+    }
+    EDITOR_WIDE_SET(clip[0], EDITOR_HIGH_CLIP_COLUMN, x);
+    EDITOR_WIDE_SET(clip[1], EDITOR_HIGH_CLIP_ROW, z);
+    clip[2] = AnchorX;
+    clip[3] = AnchorZ;
     AnchorX = -1;
     Notice  = "Copied";
 }
@@ -832,7 +894,7 @@ static void edPaste(void)
         Notice = "Nothing copied yet";
         return;
     }
-    if (CursorX == clip[0] && CursorZ == clip[1])
+    if (CursorX == CLIP_X && CursorZ == CLIP_Z)
     {
         Notice = "That is where it was copied";
         return;
@@ -846,10 +908,18 @@ static void edPaste(void)
         width = MaxX + 1 - CursorX;
     if (CursorZ + height > MaxZ + 1)
         height = MaxZ + 1 - CursorZ;
+#if !GS_BIGSAVE
+    // (The ordinary build's entries count columns and rows in bytes.)
+    if (CursorX > LOCAL_COORDINATE_MAX || CursorZ > LOCAL_COORDINATE_MAX)
+    {
+        Notice = "Past cell 255: editor build";
+        return;
+    }
+#endif
     entry             = (LOCAL_EDIT *)&List.edits[List.count++];
     entry->map        = MAP_EDITS_LOCAL_ENTRY(MainRoutineStateWork.editorMode, MainRoutineStateWork.mapId);
-    entry->srcColumn  = clip[0];
-    entry->srcRow     = clip[1];
+    entry->srcColumn  = CLIP_X;
+    entry->srcRow     = CLIP_Z;
     entry->destColumn = CursorX;
     entry->destRow    = CursorZ;
     entry->width      = width;
@@ -974,7 +1044,7 @@ static Sint32 edGrow(Sint32 side)
     static const char *const refusals[7] = {
         0,
         "Only a joined place grows",
-        "No more: 8 chunks at most",
+        "No more: 63 across, 8 down",
         "No: edits would leave reach",
         "No added chunks on that side",
         "Not empty: edits touch them",
@@ -1025,19 +1095,22 @@ static Sint32 edGrow(Sint32 side)
             CursorZ = 0;
         if (clip[2] != 0)
         {
-            if ((Uint32)(clip[0] + x) > 255 || (Uint32)(clip[1] + z) > 255)
+            Sint32 column = CLIP_X + x;
+            Sint32 row    = CLIP_Z + z;
+
+            if ((Uint32)column > LOCAL_COORDINATE_MAX || (Uint32)row > LOCAL_COORDINATE_MAX)
                 clip[2] = 0;
-            clip[0] += x;
-            clip[1] += z;
+            EDITOR_WIDE_SET(clip[0], EDITOR_HIGH_CLIP_COLUMN, column);
+            EDITOR_WIDE_SET(clip[1], EDITOR_HIGH_CLIP_ROW, row);
         }
-        stamp = Pen->stampColumn + x * 2;
-        if ((Uint32)stamp > 255)
+        stamp = STAMP_X + x * 2;
+        if ((Uint32)stamp > LOCAL_COORDINATE_MAX)
             Pen->quarter &= ~LOCAL_PEN_STAMP;
-        Pen->stampColumn = stamp;
-        stamp            = Pen->stampRow + z * 2;
-        if ((Uint32)stamp > 255)
+        EDITOR_WIDE_SET(Pen->stampColumn, EDITOR_HIGH_STAMP_COLUMN, stamp);
+        stamp = STAMP_Z + z * 2;
+        if ((Uint32)stamp > LOCAL_COORDINATE_MAX)
             Pen->quarter &= ~LOCAL_PEN_STAMP;
-        Pen->stampRow = stamp;
+        EDITOR_WIDE_SET(Pen->stampRow, EDITOR_HIGH_STAMP_ROW, stamp);
     }
     MainRoutineStateWork.editorNote = change > 0 ? NOTE_GROWN : NOTE_SHRUNK;
     return 1;
@@ -1091,8 +1164,8 @@ Sint32 scInit(void)
     MinZ    = FIXEDtoINT(map->minZ) / CELL;
     MaxX    = FIXEDtoINT(map->maxX) / CELL - 1;
     MaxZ    = FIXEDtoINT(map->maxZ) / CELL - 1;
-    CursorX = party->editorColumn;
-    CursorZ = party->editorRow;
+    CursorX = EDITOR_WIDE(party->editorColumn, EDITOR_HIGH_COLUMN);
+    CursorZ = EDITOR_WIDE(party->editorRow, EDITOR_HIGH_ROW);
     if (state->camera != 0)
         state->camera->y.fixed = 0;
     edMove(0, 0);
@@ -1278,8 +1351,8 @@ Sint32 scInit(void)
     if (again)
     {
         // The same scene again, where the cursor is: the map is loaded with the list as it now is.
-        party->editorColumn = CursorX;
-        party->editorRow    = CursorZ;
+        EDITOR_WIDE_SET(party->editorColumn, EDITOR_HIGH_COLUMN, CursorX);
+        EDITOR_WIDE_SET(party->editorRow, EDITOR_HIGH_ROW, CursorZ);
         fdScriptSetDestination(SCENE_LOCAL_MAP_EDITOR, party->entrance);
     }
     else

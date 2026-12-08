@@ -8,7 +8,7 @@ Everything here runs on the Mac from the project's folder in Terminal. Nothing n
 Either. The ordinary playtest (`gs-en-playtest-N-trimmed.gba`) keeps 510 edits in all, the
 World Map's and the local maps' together. The **editor build**
 (`gs-en-playtest-N-bigsave-trimmed.gba`, made by `python3 tools/gs-book1/cut_playtest.py --same
---bigsave`) keeps 510 for the World Map and 6,656 for the local maps, in the second half of a
+--bigsave`) keeps 510 for the World Map and 4,433 for the local maps, in the second half of a
 128 KB save file; use it when painting. Everything below works the same in both, and
 `save_edits.py` reads the save file of either (it says which kind it read).
 
@@ -129,7 +129,7 @@ the map onto other parts of it.
    pad moves, L and R change the palette row (the colours), Select and Start flip the tile, A
    takes it and B closes the sheet without taking one. L+B, L+A, L+R+Start and Start work as in
    copy mode. Each painted quarter takes one of the cartridge's edits (510 in the ordinary
-   build, 6,656 in the editor build: the panel's first line says, `37/6656`), so send the save
+   build, 4,433 in the editor build: the panel's first line says, `37/4433`), so send the save
    and build (steps 3 and 4) before the count gets near the limit.
 2. The edits are on the cartridge as soon as you leave the editor, and show in the place.
 3. Get the emulator's save file (.sav) onto the Mac, then:
@@ -208,7 +208,9 @@ Things to know:
   it, by the game when it reads them and by `save_edits.py` (it says so), so nothing lands a
   chunk off. Bringing them in first (step 1) is still the tidy order. Growing south or east
   moves nothing.
-- A place is 8 chunks each way at most.
+- A place is 8 chunks (256 cells) high at most and 63 chunks across; the ROM has room for 7
+  more chunks today (docs/ideas/seamless-maps.md, "What still limits a place"). The ordinary
+  build's editor makes no edit past cell 255 of a place wider than 256 cells.
 - To take chunks away again, give a negative count (`grow_place.py b1_vale_west north -1`);
   what was built on them goes with them.
 
@@ -241,14 +243,15 @@ The refusals, as the panel says them:
 | The panel | What it means |
 |---|---|
 | `Only a joined place grows` | The map is not a joined place (a town's room, a cave, the plaza). |
-| `No more: 8 chunks at most` | The place would be more than 8 chunks (256 cells) that way. Vale's is 2 wide and 4 tall in the ROM today, so 6 more columns and 4 more rows in all. |
-| `No: edits would leave reach` | Growing north or west moves every edit of the place 32 cells, and one of them would land past what an edit can say: cell 255 for a copy or a paint, cell 127 for a stamp. Vale's place is 128 rows tall already, so a stamp anywhere on its bottom chunk row (rows 96 to 127) stops it growing north; grow south or east instead, or bake first (below) and the stamps are in the ROM. |
+| `No more: 63 across, 8 down` | The place would be more than 63 chunks wide or 8 chunks (256 cells) tall. Vale's is 2 wide and 4 tall in the ROM today, so 61 more columns and 4 more rows in all. Chunks added in the game cost no ROM; baking them in does (7 chunks' room today). |
+| `No: edits would leave reach` | Growing north or west moves every edit of the place 32 cells, and one of them would land past what an edit can say. Since 8 December an edit counts to cell 65,535, so this is not met any more. |
 | `No added chunks on that side` | SELECT, but that side has none added from the game (chunks the ROM has are taken away on the Mac, `grow_place.py ... -1`). |
 | `Not empty: edits touch them` | SELECT, but an edit writes to that row or column, or copies from it. Undo those first (L+B, or back to a checkpoint). |
 | `The save could not be written` | The chip is not a 128 KB one, or the write failed. Nothing changed. |
 
-Stamps reach only cells 0 to 127 each way, as before (`Stamps: cells 0-127 only`); copies and
-single paints reach all 256.
+Copies, paints and stamps reach every cell of the place, however wide (the editor build's
+edits count columns and rows to 65,535). A rectangle copied is 255 cells a side at most
+(`Copies: 255 cells at most`).
 
 **Keeping them (baking).** Chunks added in the game are only numbers in the save file, with
 the edits you made on them. To put them in the sources:

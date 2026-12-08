@@ -51,12 +51,19 @@ Bool fdLeaderStepOffTightrope(void);
 // fdCheckConfiguredKeys asks for either with a number no Psynergy has (FD_QOL_WHEEL_REQUEST,
 // FD_QOL_PARTY_REQUEST) in place of a Psynergy, and fdEngineRun answers it.
 extern Uint8 MsgAbilityName[];
-// Ticks a button is held before its wheel shows.
-#    define QOL_WHEEL_HOLD_TICKS 12
+// Ticks a button is held before its wheel shows: a third of a second, which a tap on a touch
+// screen's button (often 8 to 15 ticks) stays under.
+#    define QOL_WHEEL_HOLD_TICKS 20
+// A wheel let go within this many ticks of showing, nothing on it having been turned, is a tap
+// all the same.
+#    define QOL_WHEEL_TAP_TICKS  12
 // The most a wheel shows.
 #    define QOL_WHEEL_MAX        12
 // The ring's radius, and how far above the leader's feet its centre is, in pixels.
 #    define QOL_WHEEL_RADIUS     30
+#    define QOL_WHEEL_RADIUS_WIDE 42
+// The party's wheel was left for the map editor.
+#    define QOL_WHEEL_EDITOR     (-2)
 #    define QOL_WHEEL_RISE       22
 // How far the party ring's members are raised and set south to be drawn in front of the map.
 #    define QOL_WHEEL_LIFT       120
@@ -401,7 +408,11 @@ static void fdQolRingDraw(
 // Runs a wheel of `count` things while `keys` is held, starting on `chosen`. `party` is 1 for the
 // wheel of the party's members (drawn as the characters themselves, standing in a ring round the
 // leader) and 0 for a wheel of Psynergy (`list`'s abilities, drawn as their icons). Returns the
-// one chosen, or -1 when the button was let go before the wheel showed (a tap).
+// one chosen, or -1 when the button was let go before the wheel showed or just after, nothing
+// turned (a tap). The party's wheel
+// returns QOL_WHEEL_EDITOR when SELECT is pressed while its button is held, shown yet or not, in
+// a Free Roam file on a Book 1 map: the caller opens the map editor (hold L, press SELECT), which
+// the wheel would otherwise keep from ever seeing the SELECT.
 static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint32 count, Sint32 chosen)
 {
     ACTOR  *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
@@ -420,6 +431,12 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
     Sint32  named  = -1;
     // The ring's turn, in 16.16 places round it: it eases towards `chosen`.
     FIXED   turn   = toFIXED(chosen);
+    // The ring's radius: wider for a party of more than five, whose members would stand on one
+    // another's feet in the smaller ring (the band's quarter is 64 pixels, so 54 at most).
+    Sint32  radius = party != 0 && count > 5 ? QOL_WHEEL_RADIUS_WIDE : QOL_WHEEL_RADIUS;
+    Sint32  editor = 0;
+    Sint32  turned = 0; // a direction was pressed
+    Sint32  open   = 0; // ticks the wheel has shown
     Sint32  i;
 
     if (count > QOL_WHEEL_MAX)
@@ -427,6 +444,12 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
     fdLeaderStopMoving();
     while (PerWork.data & keys)
     {
+        if (party != 0 && (PerWork.push & MainRoutineStateWork.selectKeys) && GS_FREE_ROAM
+            && MainRoutineStateWork.book == BOOK_1)
+        {
+            editor = 1;
+            break;
+        }
         if (held < QOL_WHEEL_HOLD_TICKS)
         {
             held++;
@@ -474,15 +497,15 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
                 at.z = leader->z.fixed;
                 fdCameraWorldToScreen(&at);
                 box = mnWindowCreateStub(
-                    8, at.z / toFIXED(1) + 26 > 16 * 8 ? 1 : 16, 14, 3, WINDOW_FLAG_INSTANT);
+                    8, at.z / toFIXED(1) + radius * 2 / 3 + 6 > 16 * 8 ? 1 : 16, 14, 3, WINDOW_FLAG_INSTANT);
             }
             // The ring itself, a band of white drawn a fifth see-through: under the icons, or on
             // the ground under the party, flattened as the view is.
             if (party != 0)
-                ringTile = fdQolRingBuild(QOL_WHEEL_RADIUS + 9,
-                                          (QOL_WHEEL_RADIUS + 9) * 2 / 3,
-                                          QOL_WHEEL_RADIUS - 9,
-                                          (QOL_WHEEL_RADIUS - 9) * 2 / 3,
+                ringTile = fdQolRingBuild(radius + 9,
+                                          (radius + 9) * 2 / 3,
+                                          radius - 9,
+                                          (radius - 9) * 2 / 3,
                                           &ringSlot);
             else
                 ringTile = fdQolRingBuild(QOL_WHEEL_RADIUS + 10,
@@ -507,6 +530,9 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
                 leader->spriteStorageKind = ACTOR_SPRITE_NONE;
             }
         }
+        open++;
+        if (PerWork.repeat & (KEY_LEFT | KEY_UP | KEY_RIGHT | KEY_DOWN))
+            turned = 1;
         if (PerWork.repeat & (KEY_LEFT | KEY_UP))
         {
             chosen = chosen == 0 ? count - 1 : chosen - 1;
@@ -569,8 +595,8 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
             // the rest evenly round from it.
             Sint32 angle = (Sint32)(((toFIXED(i) - turn) / count) * TRIG_TURN / toFIXED(1))
                          - TRIG_TURN / 4;
-            Sint32 dx    = QOL_WHEEL_RADIUS * syCos(angle) / toFIXED(1);
-            Sint32 dy    = QOL_WHEEL_RADIUS * sySin(angle) / toFIXED(1);
+            Sint32 dx    = radius * syCos(angle) / toFIXED(1);
+            Sint32 dy    = radius * sySin(angle) / toFIXED(1);
 
             if (party != 0)
             {
@@ -612,7 +638,7 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
         sySynch(1);
     }
     if (shown == 0)
-        return -1;
+        return editor != 0 ? QOL_WHEEL_EDITOR : -1;
     for (i = 0; i < count; i++)
     {
         if (party != 0)
@@ -635,6 +661,11 @@ static Sint32 fdQolWheelRun(Sint32 keys, Sint32 party, const Uint16 *list, Sint3
         leader->spriteStorageKind = leaderShown;
     mnWindowCloseStub(box, 2);
     sySynch(1);
+    if (editor != 0)
+        return QOL_WHEEL_EDITOR;
+    // Let go as soon as it showed: a tap that was a little slow.
+    if (turned == 0 && open < QOL_WHEEL_TAP_TICKS)
+        return -1;
     return chosen;
 }
 
@@ -645,12 +676,21 @@ void fdQolRotateParty(void)
     Sint32 first;
     Sint32 i;
 
-    // The four who fight; with more in the party the rest keep their places.
-    if (count > 4)
-        count = 4;
+    // Everyone the party has, up to all eight: the order turns as a whole, so those behind the
+    // four who fight come forward in turn (the fighting four are the first four of the order,
+    // as Status's rearranging has it).
+    if (count > 8)
+        count = 8;
     if (count < 2)
         return;
     chosen = fdQolWheelRun(MainRoutineStateWork.firstShortcutKeys, 1, NULL, count, 0);
+    // SELECT with L held: the map editor, the order as it was (the ring's members are gone by
+    // now, so the editor's picture of the actors has none of them).
+    if (chosen == QOL_WHEEL_EDITOR)
+    {
+        fdLocalMapEditorOpen();
+        return;
+    }
     // A tap turns the order by one.
     if (chosen == -1)
         chosen = 1;

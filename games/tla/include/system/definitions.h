@@ -1482,8 +1482,15 @@ typedef struct MAIN_ROUTINE_STATE
     // The Broken Seal's coins, kept from the data transfer (gmDataTransferApply) until Isaac's
     // party joins and gmPartyAddIsaacsParty adds them.
     Sint32 transferredCoins;
+#if GS_BIGSAVE
+    // The editor build: the high bytes of the local maps' editor's cursor, rectangle copied and
+    // stamp (book1/map_edits.h, EDITOR_WIDE).
+    Uint8  editorHigh[6];
+    Uint8  unusedAfterTransferredCoins[38];
+#else
     // No code names it.
     Uint8  unusedAfterTransferredCoins[44];
+#endif
     // The item left at the forge (mnForgeSetItem).
     Uint16 forgeItem;
     // Teleport's destination: SCENE_WORLD_MAP once a place is chosen on the map screen

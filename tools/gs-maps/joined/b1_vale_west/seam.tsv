@@ -12,3 +12,7 @@ column	row	layer	change	source	source_column	source_row	source_layer
 30	72	0	behavior	0
 30	81	0	behavior	0
 30	82	0	behavior	0
+34	85	0	shape	1	16	14	0
+35	85	0	shape	1	14	12	0
+34	86	0	shape	1	16	14	0
+35	86	0	shape	1	14	12	0

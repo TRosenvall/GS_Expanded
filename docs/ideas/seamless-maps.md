@@ -288,8 +288,25 @@ as north and south and was last run on the temporary layout of step 3; a house d
 after growing; a chunk given to another scene by `chunks.tsv`; taking chunks away with a
 negative count; Psynergy, people or a battle on a grown chunk.
 
-**Limits.** A place is 8 chunks each way at most (a byte counts its cells in the editor's
-entries). A grown chunk has no people, no cues of its own (a cue's behavior pasted there is not
+**What still limits a place** (8 December; each with its cause). The editor's entries are
+no longer one of them: the editor build's are 12 bytes with columns and rows in halfwords
+(65,535 cells; a stamp's quarter cells, 32,767 cells), `map_edits.h`, "The editor build".
+
+| Limit | Number | Cause |
+| --- | --- | --- |
+| Rows (north to south) | **8 chunks, 256 cells**: what the editor and `join_maps.py` enforce | `MAP_LAYER.originY` is 16 bits and holds a layer's start in the grid as rows times 128. The window's code (`fdSeamWindowCorner`, `fdSeamShiftLayers`), the editor (`edShowMarks`) and the engine's own grid code read it; as a signed number it reaches 255 rows either way between a scene's corner and the window's, which a place of 8 chunks never passes and one of 9 can. Lifting it means keeping the window's corner somewhere wider and going through every reader of `originY` (about 90 places in the field code). |
+| Columns (west to east) | **63 chunks, 2,016 cells**: what the editor (`MAP_STORE_CHUNKS_WIDE`) and `join_maps.py` enforce | A scene's pixels are 16.16 numbers and its tables' (entrances, people, camera boxes) signed halfwords: 2,047 cells either way from the scene's corner. Nothing narrower was found for columns (`originX` holds columns, 32,767 either way). Tried in the emulator to 10 chunks, 320 cells: pasted, painted and stamped past cell 255, the window moved there, saved and continued. Not tried wider. |
+| Run-time chunks a side | 255 | `MAP_STORE_GROWN.sides` are bytes, as are `SEAM_MAP.chunksX` and `chunksY` (the ROM's chunks). Beyond the two limits above, so not reached. |
+| Layout number | 255 chunks north, 255 west | 256 for each chunk on the north and 1 for each on the west, a byte each (`SEAM_MAP.layout`, the store's layout word, the record's `layout`). Not reached either. |
+| The store's chunk filter | none | Each data sector's 64 bits are by a chunk's row and column in eights (`& 7`): a place of more than 8 chunks a way shares bits, which can cost a loader one sector read for nothing and never keeps it from a sector it needs. |
+| A copy's rectangle | 255 by 255 cells | An entry's width and height are bytes (`Copies: 255 cells at most`). A stamp is 16 by 16 quarter cells. |
+| The store | 4,433 local entries | 13 sectors of 341 entries of 12 bytes (it was 6,656 of 8). |
+| The ordinary build's editor | cell 255 (a stamp: cell 127) | Its list in sector 15 keeps the 8-byte entries, columns and rows in bytes. On a place wider than 256 cells it refuses a paste or a paint past that (`Past cell 255: editor build`); `join_maps.py` says so when it joins such a place. Run-time chunks are the editor build's only. |
+| Chunks in ROM | **7 more today** | A chunk is 15,360 bytes not packed (a word a cell and a byte for its shape, three layers). Book 1's maps, World Map and voices are linked between 0x08300000 and the resource directory at 0x08680000 (`RESOURCE_DIRECTORY_START`, `games/tla/ld_script.ld`), and 121,128 bytes of that are free: the link fails past it (`cannot move location counter backwards`; seen with Vale's place at 10 by 4 chunks, 614,400 bytes). The ROM itself has 10.9 MB free after its last byte (21.6 MB used of 32); a place of 16 by 8 chunks would be 1.97 MB, and 16 by 16, if rows were not the limit, 3.93 MB: both fit the ROM but not that region, so the places' cells (`place.cells`, `place_shape.plane`) would have to be linked after the resources first. Run-time chunks cost no ROM at all: they are blank and what is built on them is entries. |
+| Cell pictures | 4,094 a place (the ordinary build 4,095) | The table's index is 12 bits of a cell's word. Every painted or stamped cell needs one of its own; Vale's place has 2,583 of its own. |
+| Loading | about 2 frames more than before | With 4,000 entries in the store: Vault (300 of them its own) 9 frames before and 11 now, Vale (1,500) 13 and 15, measured from a test start in each. An entry is half as long again and the same entries take 12 sectors where they took 8. |
+
+**Limits of a grown chunk.** A place is 8 chunks high and 63 across at most (above). A grown chunk has no people, no cues of its own (a cue's behavior pasted there is not
 answered: the ground is not the scene's own), no name, music or encounters of its own. A paste
 in mode `All` from raised ground carries the pictures and the ground of the same cells, which
 on ground 28 steps high are 14 rows apart; a tall rectangle carries both.
@@ -347,10 +364,10 @@ and rows on the west and north, past the ROM's last on the east and south. What 
   the editor's pastes that are not on the cartridge yet.
 
 **Adding and taking back** is `syMapStoreGrow(map, side, change)` (system_bup.c), called by the
-editor's `edGrow`: at most 8 chunks each way; north and west only while there is one joined
-place (the layout word cannot say which of several moved); refused when an entry of the place
-would be moved past what its bytes can say (cell 255, or quarter cell 255 for a stamp, which is
-cell 127). Taking back is refused when an entry reads from or writes to the row or column.
+editor's `edGrow`: at most 8 chunks high and 63 across ("What still limits a place", above);
+north and west only while there is one joined place (the layout word cannot say which of several
+moved); refused when an entry of the place would be moved past what its halfwords can say
+(cell 65,535, which no place reaches). Taking back is refused when an entry reads from or writes to the row or column.
 
 **Baking, and not counting twice.** A record of counts also holds the layout number and the
 chunks of the ROM place it was added to. `save_edits.py` on a 128 KB save reads the records,
@@ -372,7 +389,7 @@ three chunks wide, the grid and the shapes compared word for word with a fresh l
 (16,384 words and 16,384 bytes, none differing); a save on a north chunk and one on an east
 chunk, reset, Continue: same pixel, same picture; Vale and Kraden's ground walked with both
 hand-overs, frame for frame what an ungrown file shows, after growing north and east and after
-growing west; the refusals (8 chunks, an entry out of reach, a stamp out of reach, nothing to
+growing west; the refusals (8 chunks then; 63 across and 8 down now; an entry out of reach, a stamp out of reach, nothing to
 take back, not empty); a version 1 header read and written back as version 2.
 
 **Not seen:** Psynergy, people or a battle on a run-time chunk; more than one row added on a

@@ -20,6 +20,10 @@ The seam's cells (seam.tsv), by joined column, row and layer:
   (30, 72) layer 0: behavior 3 -> 0
   (30, 81) layer 0: behavior 4 -> 0
   (30, 82) layer 0: behavior 4 -> 0
+  (34, 85) layer 0: shape (0, 16, 0, 0) -> (1, 16, 14, 0)
+  (35, 85) layer 0: shape (0, 12, 0, 0) -> (1, 14, 12, 0)
+  (34, 86) layer 0: shape (0, 16, 0, 0) -> (1, 16, 14, 0)
+  (35, 86) layer 0: shape (0, 12, 0, 0) -> (1, 14, 12, 0)
 
 The palette (14 rows of 16):
   b1_vale_kradens_cottage row 9 -> row 9; colours renumbered 1->2

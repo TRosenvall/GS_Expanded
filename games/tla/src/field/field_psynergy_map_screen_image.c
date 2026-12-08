@@ -1094,16 +1094,21 @@ Sint32 fdLocalMapEditorOpen(void)
     leader              = fdActorGetById(party->leaderActorId);
     // (On a joined place the cursor's cell is the place's: field/seam.h.)
     place               = fdSeamCurrent();
-    party->editorColumn = FIXEDtoINT(leader->x.fixed) / MAPGRID_METATILE_PIXELS + (place != NULL ? place->column : 0);
-    party->editorRow    = FIXEDtoINT(leader->z.fixed) / MAPGRID_METATILE_PIXELS + (place != NULL ? place->row : 0);
-#if GS_BIGSAVE
-    // (And the editor's cells are the place's with its run-time chunks: field/seam.h.)
-    if (place != NULL)
     {
-        party->editorColumn -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left;
-        party->editorRow    -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->top;
-    }
+        Sint32 column = FIXEDtoINT(leader->x.fixed) / MAPGRID_METATILE_PIXELS + (place != NULL ? place->column : 0);
+        Sint32 row    = FIXEDtoINT(leader->z.fixed) / MAPGRID_METATILE_PIXELS + (place != NULL ? place->row : 0);
+
+#if GS_BIGSAVE
+        // (And the editor's cells are the place's with its run-time chunks: field/seam.h.)
+        if (place != NULL)
+        {
+            column -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left;
+            row    -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->top;
+        }
 #endif
+        EDITOR_WIDE_SET(party->editorColumn, EDITOR_HIGH_COLUMN, column);
+        EDITOR_WIDE_SET(party->editorRow, EDITOR_HIGH_ROW, row);
+    }
     party->editorScene  = party->next;
     party->editorNote   = 0;
     party->editorClip[2] = 0;

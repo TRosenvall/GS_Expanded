@@ -5,7 +5,9 @@ editors' edits, 510 of them, which painting fills quickly. The Game Boy Advance 
 128 KB flash chip, two banks of 64 KB chosen by a command, and an emulator gives a game that
 chip when it thinks the game was made for it. The **editor build** is the game built to ask for
 that chip: its saves stay where they are, in the first bank, and the editors' edits go to the
-second, with room for 510 of the World Map's and 6,656 of the local maps'. The ordinary build
+second, with room for 510 of the World Map's and 4,433 of the local maps' (6,656 before 8
+December, when an entry was 8 bytes: one is 12 now, its columns and rows halfwords, and a
+store of the older form is widened where it lies as the game starts). The ordinary build
 is unchanged, byte for byte.
 
 This began as a test (playtest 165) of whether an emulator gives our ROM the larger chip and
@@ -48,7 +50,7 @@ What the switch changes:
   | 0 | 0x10000 | the header: `GSEB`, version 1, the local list's count, the joined places' layout, and for each data sector its sum, the maps it has entries for and the chunks they write to |
   | 1 | 0x11000 | the header's copy, written after it |
   | 2 | 0x12000 | the World Map's list, in sector 15's form (`GSME`, 510 entries at most) |
-  | 3 to 15 | 0x13000 | the local maps' list: 512 entries of 8 bytes a sector, 6,656 in all |
+  | 3 to 15 | 0x13000 | the local maps' list: 341 entries of 12 bytes a sector, 4,433 in all (version 3; before it 512 of 8 bytes, 6,656) |
 
   Sector 15 of bank 0, the ordinary build's list, is never written by the editor build.
 - **As the game starts** (`syBigSaveBoot`): a chip that says it is a 128 KB one and has no

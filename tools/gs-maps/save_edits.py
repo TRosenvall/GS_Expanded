@@ -80,8 +80,12 @@ a second time.
 
 The editor build (docs/bigsave-test.md) keeps the edits in the second bank of a 128 KB save
 instead: a header at 0x10000 and its copy, the World Map's list in a sector of sector 15's form at
-0x12000, the local maps' list from 0x13000 on, 512 entries a sector, 6,656 at most (map_edits.h,
-"The editor build"). A 128 KB file whose second bank has a header that passes its checks is read
+0x12000, the local maps' list from 0x13000 on (map_edits.h, "The editor build"). A store of
+version 3 (from 8 December) has entries of 12 bytes, 341 a sector and 4,433 at most, whose
+columns and rows are halfwords: a joined place may be more than 256 cells across. A store of
+version 1 or 2 has sector 15's entries of 8 bytes, 512 a sector; the game widens one as it
+starts, and this reads either. (A version 3 store whose header says the widening was cut short
+is not read: start the game once on the save, which finishes it.) A 128 KB file whose second bank has a header that passes its checks is read
 from there, the World Map's entries first, and sector 15 is not looked at; any other file is read
 from sector 15. A line says which was read.
 
@@ -91,7 +95,7 @@ was grown are moved by as many chunks with a message, as the game itself moves t
 than one joined place, where the word cannot say which one moved, they are left out.
 
 Run-time chunks. In the editor build a joined place can be given rows and columns of empty chunks
-from inside the game's editor (map_edits.h, "Run-time chunks"). The store's header (version 2)
+from inside the game's editor (map_edits.h, "Run-time chunks"). The store's header (version 2 on)
 keeps how many on each side of which place, and the layout number and the chunks of the ROM's
 place they were added to; --list prints them. Bringing the edits in first grows the place's
 sources by those counts, exactly as `grow_place.py NAME SIDE COUNT` would for each side (grow.tsv
@@ -137,8 +141,11 @@ STORE_MAGIC = b"GSEB"
 STORE_WORLD = 2  # its sectors: the header and its copy, the World Map's list, the local maps'
 STORE_FIRST = 3
 STORE_SECTORS = 13
-STORE_PER_SECTOR = 512
-STORE_HEADER = {1: 228, 2: 276}  # a header's bytes by its version, the checksum its last word
+STORE_PER_SECTOR = {1: 512, 2: 512, 3: 341}  # entries a data sector, by the store's version
+STORE_ENTRY = {1: 8, 2: 8, 3: 12}  # and an entry's bytes
+STORE_HEADER = {1: 228, 2: 276, 3: 288}  # a header's bytes by its version, the checksum its last word
+STORE_PENDING = 0x110  # version 3: data sectors still to widen (the game was cut short doing it)
+COORDINATE_MAX = 255  # the most an entry's column or row can say: 65,535 in a version 3 store
 STORE_GROWN = 0xE0  # version 2: four records of run-time chunks, 12 bytes each
 # The run-time chunks the store's header has (version 2): (map row, north, south, west, east, the
 # ROM's layout number they were added to, that ROM's chunksX, chunksY) for each record in use.
@@ -167,14 +174,15 @@ def read_sector(sector, name, where):
 
 def read_store(data):
     """The editor build's store in a 128 KB save's second bank (map_edits.h, "The editor build"):
-    the bytes of its entries, the World Map's list and then the local maps', and the layout word.
-    None when the file has no second bank or the bank has no header that passes its checks."""
+    the bytes of its entries of 8 bytes (the World Map's list, and then the local maps' of a
+    store before version 3), the layout word, and the bytes of a version 3 store's local entries
+    of 12 bytes. None when the file has no second bank or the bank has no header that passes its checks."""
     if len(data) < 2 * BANK:
         return None
     for copy in (0, 1):
         magic, version, count, layout, marks = struct.unpack_from("<4sHHIH", data, BANK + copy * SECTOR_SIZE)
         header = data[BANK + copy * SECTOR_SIZE:][:STORE_HEADER.get(version, 0)]
-        if (magic == STORE_MAGIC and header and count <= STORE_SECTORS * STORE_PER_SECTOR
+        if (magic == STORE_MAGIC and header and count <= STORE_SECTORS * STORE_PER_SECTOR[version]
                 and words(header[:-4]) == struct.unpack_from("<I", header, len(header) - 4)[0]):
             break
     else:
@@ -185,25 +193,33 @@ def read_store(data):
             record = struct.unpack_from("<H4BHBB", header, STORE_GROWN + 12 * i)
             if any(record[1:5]):
                 GROWN.append(record)
+    if version >= 3 and struct.unpack_from("<H", header, STORE_PENDING)[0]:
+        raise SystemExit("the store's entries are half widened (the game was cut short as it carried an older\n"
+                         "store over): start the game once on this save, which finishes it, and send it again")
     sums = struct.unpack_from("<%dI" % STORE_SECTORS, header, 16)
+    per, size = STORE_PER_SECTOR[version], STORE_ENTRY[version]
+    wide = b""
     world = data[BANK + STORE_WORLD * SECTOR_SIZE:][:SECTOR_SIZE]
     body = b""
     if world[:4] == MAGIC:
         body = read_sector(world, "the store's World Map sector", "0x12000")[0]
     world_count = len(body) // 8
     left_out = 0
-    for sector in range((count + STORE_PER_SECTOR - 1) // STORE_PER_SECTOR):
-        used = min(STORE_PER_SECTOR, count - sector * STORE_PER_SECTOR)
-        part = data[BANK + (STORE_FIRST + sector) * SECTOR_SIZE:][:8 * used]
+    for sector in range((count + per - 1) // per):
+        used = min(per, count - sector * per)
+        part = data[BANK + (STORE_FIRST + sector) * SECTOR_SIZE:][:size * used]
         if words(part) != sums[sector]:
             print("data sector %d (entries %d to %d) fails its sum: left out, as the game leaves it"
-                  % (sector, sector * STORE_PER_SECTOR, sector * STORE_PER_SECTOR + used - 1))
+                  % (sector, sector * per, sector * per + used - 1))
             left_out += used
             continue
-        body += part
-    print("read the editor build's store in the second bank%s: %d World Map entries, %d of the local maps'"
-          % (" (its header's copy)" if copy else "", world_count, count - left_out))
-    return body, layout
+        if size == 8:
+            body += part
+        else:
+            wide += part
+    print("read the editor build's store (version %d) in the second bank%s: %d World Map entries, %d of the local maps'"
+          % (version, " (its header's copy)" if copy else "", world_count, count - left_out))
+    return body, layout, wide
 
 
 def read(path):
@@ -217,11 +233,14 @@ def read(path):
     data = Path(path).read_bytes()
     if len(data) < (SECTOR + 1) * SECTOR_SIZE:
         raise SystemExit("%s is %d bytes: not a 64 KB flash save" % (path, len(data)))
-    global LAYOUT
+    global LAYOUT, COORDINATE_MAX
     store = read_store(data)
+    wide = b""
     if store is not None:
-        body, LAYOUT = store
+        body, LAYOUT, wide = store
         count = len(body) // 8
+        if wide:
+            COORDINATE_MAX = 65535
     else:
         if len(data) >= 2 * BANK:
             print("the second bank holds no store of the editor build: reading sector 15")
@@ -251,6 +270,23 @@ def read(path):
                 copies.append((column & 0xfff, EDIT_MODES[mode], row & 255, row >> 8, a, b, c, d))
         else:
             edits[row >> 15, column & 511, row & 511] = (a, b, c, d)
+    # A version 3 store's local entries: the same in 12 bytes, columns and rows halfwords, a
+    # paint's tile where a copy has its destination's column.
+    for i in range(len(wide) // 12):
+        column, sx, sy, dx, dy, c, d = struct.unpack_from("<H4H2B", wide, 12 * i)
+        mode = (column >> 12) & 7
+        if column == CHECKPOINT:
+            checkpoints += 1
+        elif not column & LOCAL:
+            raise SystemExit("local entry %d is no local map's edit (%04x)" % (i, column))
+        elif mode == PAINT:
+            copies.append((column & 0xfff, "paint", sx, sy, (c >> 2) & 3, c & 3, dx & 1023, (dx >> 10) & 3, dx >> 12))
+        elif mode == STAMP:
+            copies.append((column & 0xfff, "stamp", sx, sy, dx, dy, (c & 15) + 1, (c >> 4) + 1, d & 3))
+        elif mode >= len(EDIT_MODES):
+            raise SystemExit("local entry %d has a layer mode this does not know (%d)" % (i, mode))
+        else:
+            copies.append((column & 0xfff, EDIT_MODES[mode], sx, sy, dx, dy, c, d))
     return edits, checkpoints, copies
 
 
@@ -549,7 +585,7 @@ def local_maps(copies, only_list):
             c = list(c)
             for x, y in cells:
                 c[x], c[y] = c[x] + dx * twice, c[y] + dy * twice
-                if not (0 <= c[x] <= 255 and 0 <= c[y] <= 255):
+                if not (0 <= c[x] <= COORDINATE_MAX and 0 <= c[y] <= COORDINATE_MAX):
                     return None
             return tuple(c)
 
