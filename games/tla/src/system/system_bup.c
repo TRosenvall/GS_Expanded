@@ -1336,7 +1336,8 @@ static Uint32 syMapSpriteAt(const Uint8 *sector, Uint32 offset)
     return offset + MAP_SPRITE_SIZE(head->length);
 }
 
-MAP_SPRITE_ENTRY *syMapSpriteFindRow(Uint32 sprite, Uint32 picture)
+// The index's entry for a sprite's picture, or with `script` for its animation's script record.
+static MAP_SPRITE_ENTRY *syMapSpriteFindKind(Uint32 sprite, Uint32 picture, Sint32 script)
 {
     MAP_SPRITE_INDEX *index = MAP_SPRITE_INDEX_AT;
     Uint32            i;
@@ -1345,10 +1346,60 @@ MAP_SPRITE_ENTRY *syMapSpriteFindRow(Uint32 sprite, Uint32 picture)
         return NULL;
     for (i = 0; i < index->count; i++)
     {
-        if (index->entries[i].sprite == sprite && index->entries[i].picture == picture)
+        if (index->entries[i].sprite == sprite && index->entries[i].picture == picture
+            && ((index->entries[i].place & MAP_SPRITE_SCRIPT) == MAP_SPRITE_SCRIPT) == (script != 0))
             return &index->entries[i];
     }
     return NULL;
+}
+
+MAP_SPRITE_ENTRY *syMapSpriteFindRow(Uint32 sprite, Uint32 picture)
+{
+    return syMapSpriteFindKind(sprite, picture, 0);
+}
+
+MAP_SPRITE_ENTRY *syMapSpriteFindScript(Uint32 sprite, Uint32 animation)
+{
+    return syMapSpriteFindKind(sprite, animation, 1);
+}
+
+Uint32 syMapAnimHash(const Uint8 *script)
+{
+    Uint32 hash = 0x47534153;
+    Uint32 i;
+
+    for (i = 0; i < 128; i += 2)
+    {
+        hash = (hash << 5 | hash >> 27) ^ (script[i] | script[i + 1] << 8);
+        if (script[i] == 239 || script[i] == 241 || script[i] == 253 || script[i] == 254)
+            break; // (ANIMCMD_END, _HOLD, _JUMP, _PLAY: the script's last command)
+    }
+    return (hash ^ hash >> 16) & 0xffff;
+}
+
+Uint8 *syMapAnimScript(Uint32 sprite, Uint32 animation)
+{
+    MAP_ANIMS *anims = MAP_ANIMS_AT;
+    Uint32     i;
+
+    if (MAP_SPRITE_INDEX_AT->magic != MAP_SPRITE_INDEX_MAGIC || anims->count > MAP_ANIM_MAX)
+        return NULL;
+    for (i = 0; i < anims->count; i++)
+    {
+        if (anims->anims[i].sprite == sprite && anims->anims[i].number == animation)
+            return anims->anims[i].script;
+    }
+    return NULL;
+}
+
+Sint32 syMapAnimPicture(const Uint8 *script, Uint32 picture)
+{
+    MAP_ANIMS *anims = MAP_ANIMS_AT;
+    Uint32     at    = script - (const Uint8 *)anims->anims;
+
+    if (at >= sizeof(anims->anims))
+        return 0;
+    return picture >= anims->anims[at / sizeof(MAP_ANIM)].base;
 }
 
 MAP_SPRITE_ENTRY *syMapSpriteFind(void **pictures, Uint32 picture)
@@ -1361,6 +1412,7 @@ MAP_SPRITE_ENTRY *syMapSpriteFind(void **pictures, Uint32 picture)
     for (i = 0; i < index->count; i++)
     {
         if (index->entries[i].picture == picture
+            && (index->entries[i].place & MAP_SPRITE_SCRIPT) != MAP_SPRITE_SCRIPT
             && SpriteAnimationMetadata[index->entries[i].sprite].pictures == pictures)
             return &index->entries[i];
     }
@@ -1373,8 +1425,9 @@ static void syMapSpritesIndexFrom(const MAP_STORE_HEADER *header, Uint8 *sector)
     MAP_SPRITE_INDEX *index = MAP_SPRITE_INDEX_AT;
     Uint32            bit, offset, next;
 
-    index->magic = MAP_SPRITE_INDEX_MAGIC;
-    index->count = 0;
+    index->magic        = MAP_SPRITE_INDEX_MAGIC;
+    index->count        = 0;
+    MAP_ANIMS_AT->count = 0;
     for (bit = 0; bit < 31; bit++)
     {
         if (!(header->sprites >> bit & 1))
@@ -1386,13 +1439,38 @@ static void syMapSpritesIndexFrom(const MAP_STORE_HEADER *header, Uint8 *sector)
             MAP_SPRITE_ENTRY *entry;
 
             if (head->sprite >= BOOK1_SPRITE_BANK_ROWS || index->count >= MAP_SPRITE_INDEX_MAX
-                || syMapSpriteFindRow(head->sprite, head->picture) != NULL)
+                || syMapSpriteFindKind(head->sprite, head->picture, head->zero == MAP_SPRITE_KIND_SCRIPT) != NULL)
                 continue;
             entry          = &index->entries[index->count++];
             entry->sprite  = head->sprite;
             entry->picture = head->picture;
             entry->place   = MAP_SPRITE_BIT_PLACE(bit);
             entry->offset  = offset;
+            if (head->zero == MAP_SPRITE_KIND_SCRIPT)
+            {
+                // An added animation's script: played while the ROM's own script of that number
+                // is still the one it was made over.
+                const ANIMATION_METADATA *metadata = &SpriteAnimationMetadata[head->sprite];
+                MAP_ANIMS                *anims    = MAP_ANIMS_AT;
+
+                entry->place |= MAP_SPRITE_SCRIPT;
+                if (anims->count < MAP_ANIM_MAX && head->length <= MAP_ANIM_SCRIPT && head->length >= 2
+                    && head->picture < metadata->animationCount && metadata->animation != NULL
+                    && metadata->animation[head->picture] != NULL
+                    && syMapAnimHash(metadata->animation[head->picture]) == head->rom)
+                {
+                    MAP_ANIM *anim = &anims->anims[anims->count++];
+                    Uint32    i;
+
+                    anim->sprite = head->sprite;
+                    anim->number = head->picture;
+                    anim->base   = head->width;
+                    for (i = 0; i < MAP_ANIM_SCRIPT; i++)
+                        anim->script[i] = i < head->length ? ((const Uint8 *)(head + 1))[i] : 0;
+                }
+            }
+            else if (head->zero != MAP_SPRITE_KIND_REDRAW)
+                entry->place |= MAP_SPRITE_ADDED | MAP_SPRITE_VERIFIED;
         }
     }
 }
@@ -1421,7 +1499,8 @@ Sint32 syMapSpriteRead(const MAP_SPRITE_ENTRY *entry, MAP_SPRITE *head, Uint8 *d
         return 0;
     syMapPlaceGet(place, entry->offset + sizeof(*head), data, head->length);
     // (A frame ends with the byte that ends a picture, or the decoder would run on.)
-    if (head->check != syMapSpriteCheck(head, data) || data[head->length - 1] != 0)
+    if (head->check != syMapSpriteCheck(head, data)
+        || (head->zero != MAP_SPRITE_KIND_SCRIPT && data[head->length - 1] != 0))
         return 0;
     return head->length;
 }
@@ -1495,8 +1574,7 @@ static void syMapSpriteAppend(Uint8 *sector, Uint32 offset, const MAP_SPRITE *fr
     Uint8      *bytes = (Uint8 *)(head + 1);
     Uint32      i;
 
-    *head      = *from;
-    head->zero = 0;
+    *head = *from;
     for (i = 0; i < from->length; i++)
         bytes[i] = data[i];
     head->check = syMapSpriteCheck(head, bytes);
@@ -1505,7 +1583,8 @@ static void syMapSpriteAppend(Uint8 *sector, Uint32 offset, const MAP_SPRITE *fr
 Sint32 syMapSpritePut(const MAP_SPRITE *from, const Uint8 *data, Sint32 remove)
 {
     MAP_STORE_HEADER  header;
-    MAP_SPRITE_ENTRY *entry  = syMapSpriteFindRow(from->sprite, from->picture);
+    MAP_SPRITE_ENTRY *entry  = syMapSpriteFindKind(from->sprite, from->picture,
+                                                   from->zero == MAP_SPRITE_KIND_SCRIPT);
     Uint32            size   = MAP_SPRITE_SIZE(from->length);
     Sint32            oldBit = -1;
     Sint32            newBit = -1;
@@ -2081,6 +2160,7 @@ void syBigSaveBoot(void)
     // (No redrawn frame until the store is read.)
     MAP_SPRITE_INDEX_AT->magic = MAP_SPRITE_INDEX_MAGIC;
     MAP_SPRITE_INDEX_AT->count = 0;
+    MAP_ANIMS_AT->count        = 0;
     if (!syMapStoreOpen())
     {
         syMapStoreClose();

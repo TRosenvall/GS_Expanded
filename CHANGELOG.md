@@ -6,6 +6,22 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 174 (2026-12-08)
+
+- **Editor build, sprite editor: an animation a character lacks can be added.** On one of the six
+  other party sheets, on an animation above 4 that is a stand-in (`?` or `=N`), START offers
+  `Give This Its Own Frames`: Isaac's or Felix's is taken as the pattern, with its steps,
+  timings and facings, and every frame is made anew from the leader's with its colours matched to
+  the character, to be drawn over. It then reads `Push (added)`. `Remove Its Own Frames` takes
+  it away again. Push is 15 frames, the six climbing animations 16 together.
+- Editor build: an added animation plays in the field, and with the Quality of Life pack the
+  front member makes that pose as himself where the leader used to show as Isaac or Felix.
+- Editor build: added frames and scripts are kept in the same store (still version 5; playtests
+  172 and 173's sprite editor would delete them). Up to 255 kept frames (was 170) and eight added
+  animations at a time. `tools/gs-maps/save_sprites.py` writes an added animation into the
+  sheet, its scripts and the Quality of Life pack's list of poses.
+- Editor build, sprite editor: the pad answers a press as it is made.
+
 ## Playtest 173 (2026-12-08)
 
 - Editor build, sprite editor: the browser names the animation (`an 2/40 Walk`). The names are

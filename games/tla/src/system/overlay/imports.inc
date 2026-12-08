@@ -564,4 +564,7 @@
 	stub scSpriteDecompressLZ, fdDecompressLZ
 	stub scBupConsolidate, syBupConsolidate
 	stub scBupIsConsolidated, syBupIsConsolidated
+	stub scMapAnimScript, syMapAnimScript
+	stub scMapAnimHash, syMapAnimHash
+	stub scMapSpriteFindScript, syMapSpriteFindScript
 .endif

@@ -276,7 +276,8 @@
 // 700 (3,092 at most); a frame of more than 4,084 bytes is refused by the editor.
 //
 // As the game starts, the head of every record is read into an index in memory, 6 bytes a
-// frame, 170 frames at most (MAP_SPRITE_INDEX: the first 1,024 bytes of the EWRAM heap, which
+// frame, 255 frames at most (MAP_SPRITE_INDEX: the first 2,048 bytes of the EWRAM heap, with the
+// added animations' scripts after it, which
 // the editor build's heap starts after). The field, about to draw a layer's picture
 // (fdSpriteComposePicture), looks its pictures and picture number up there: nothing is read
 // from the chip for a picture that was not redrawn. For one that was, the record is read (its
@@ -286,6 +287,25 @@
 // marked dead in the index and the ROM's picture drawn, from then on; the sprite editor takes
 // dead and stale records off the cartridge as it opens. The record's frame is drawn through the
 // layer's colour mode as the ROM's would be.
+//
+// Added animations (the sprite editor's "Give This Its Own Frames"; docs/editing-maps-by-hand.md).
+// A party sheet that fills an animation number with another pose's script can be given a script
+// of its own for it, made from a leader's: the same commands and timings, its pictures new
+// ones numbered after the sheet's last. Two more kinds of record keep it, told by the head's
+// byte 5 (MAP_SPRITE_KIND_...), which a redrawn picture's has zero: the script (255: `picture`
+// is the animation's number, byte 3 the first new picture's number, `rom` a number made of the
+// ROM's own script of that number, the bytes the script, 56 at most), and each new picture (the
+// animation's number plus 1; packed as any frame, `rom` zero). The store's version is still 5:
+// the header is the same, and a build of before them takes neither for what it is not (a
+// script's record fails as a frame; the sprite editor of playtests 172 and 173 takes the new
+// pictures and scripts off the cartridge as it opens, seeing no ROM picture under them).
+// As the game starts the scripts are copied into memory after the index, eight at most
+// (MAP_ANIMS), but not one whose ROM script is no longer the one it was made over (the sheet has
+// the animation itself now: tools/gs-maps/save_sprites.py wrote it in). The field asks for a
+// sprite's script there before it takes the ROM's (fdSpriteStartAnimation,
+// fdSpriteAnimationStart), and a layer running such a script draws its new pictures from their
+// records and nothing at all for one that has no record: the ROM's list of pictures is never
+// read past its end (fdSpriteComposePicture).
 //
 // One save file (syBupConsolidate; Extras, "Consolidate saves into one"; docs/bigsave-test.md).
 // The game's saves are parts of three sectors in five places of the first bank's sectors 0 to
@@ -664,11 +684,21 @@ typedef struct MAP_SPRITE
     Uint8  picture; // which of its pictures
     Uint8  width;   // the sprite's size when the frame was drawn
     Uint8  height;
-    Uint8  zero;
+    Uint8  zero;    // the record's kind: MAP_SPRITE_KIND_... (below)
     Uint16 length;  // the bytes of the frame after this head, 1 to MAP_SPRITE_DATA_MAX
     Uint16 check;   // syMapSpriteCheck: of the other fields and the frame's bytes
     Uint16 rom;     // syMapSpriteHash of the ROM's own picture, decoded, when the frame was drawn
 } MAP_SPRITE;
+
+// MAP_SPRITE.zero, a record's kind (above, "Added animations"):
+// 0, a redrawn picture of the sheet's own;
+#define MAP_SPRITE_KIND_REDRAW 0
+// 1 to 254, a picture the sheet does not have, of the added animation of that number less 1;
+#define MAP_SPRITE_KIND_ADDED(animation) ((animation) + 1)
+// 255, an added animation's script: `picture` is the animation's number, `width` the first
+// picture number it added (the sheet's count of pictures when it was made), `rom` the number
+// made of the ROM's own script of that number (syMapAnimHash), the frame's bytes the script.
+#define MAP_SPRITE_KIND_SCRIPT 255
 
 #define MAP_SPRITE_DATA_MAX  (4096 - 12)
 #define MAP_SPRITE_SIZE(length) (sizeof(MAP_SPRITE) + (((length) + 3) & ~3))
@@ -681,7 +711,7 @@ typedef struct MAP_SPRITE_ENTRY
 {
     Uint16 sprite;
     Uint8  picture;
-    Uint8  place;  // bits 0 to 4 the place; MAP_SPRITE_VERIFIED, MAP_SPRITE_DEAD
+    Uint8  place;  // bits 0 to 4 the place; MAP_SPRITE_ADDED, MAP_SPRITE_VERIFIED, MAP_SPRITE_DEAD
     Uint16 offset; // of the record's head in its sector
 } MAP_SPRITE_ENTRY;
 
@@ -692,8 +722,12 @@ typedef struct MAP_SPRITE_ENTRY
 // or it is another now (the frame was baked into the sources, or the sheet changed): the frame is
 // not shown, and the sprite editor takes it off the cartridge when it next opens.
 #define MAP_SPRITE_DEAD      0x80
-#define MAP_SPRITE_INDEX_MAX 170
-#define MAP_SPRITE_INDEX_BYTES 1024
+// A picture the sheet does not have (an added animation's): there is no ROM picture to compare.
+#define MAP_SPRITE_ADDED     0x20
+// All three: the entry is an added animation's script record, `picture` its animation's number.
+#define MAP_SPRITE_SCRIPT    0xe0
+#define MAP_SPRITE_INDEX_MAX 255
+#define MAP_SPRITE_INDEX_BYTES 2048
 #define MAP_SPRITE_INDEX_MAGIC 0x5846
 
 typedef struct MAP_SPRITE_INDEX
@@ -706,6 +740,35 @@ typedef struct MAP_SPRITE_INDEX
 extern Uint8 EwramHeap[];
 #define MAP_SPRITE_INDEX_AT ((MAP_SPRITE_INDEX *)EwramHeap)
 
+// The added animations, in memory after the index: a sprite's animation number given a script
+// of its own, which the field plays in place of the ROM's (fdSpriteStartAnimation). The script
+// is the game's, two bytes a command, and its pictures from `base` on are the store's records.
+#define MAP_ANIM_MAX     8
+#define MAP_ANIM_SCRIPT  56 // a script's bytes at most: 28 commands
+typedef struct MAP_ANIM
+{
+    Uint16 sprite;
+    Uint8  number;
+    Uint8  base;
+    Uint8  script[MAP_ANIM_SCRIPT];
+} MAP_ANIM;
+
+typedef struct MAP_ANIMS
+{
+    Uint32   count;
+    MAP_ANIM anims[MAP_ANIM_MAX];
+} MAP_ANIMS;
+
+#define MAP_ANIMS_AT ((MAP_ANIMS *)(EwramHeap + 1536))
+
+// The added script of a sprite's animation, or NULL.
+Uint8 *syMapAnimScript(Uint32 sprite, Uint32 animation);
+// Whether `picture`, asked for by a layer running `script`, is one an added animation added (a
+// picture the sheet does not have, which must never be looked for in the ROM's list).
+Sint32 syMapAnimPicture(const Uint8 *script, Uint32 picture);
+// A number made of a ROM script's commands up to the one that ends it.
+Uint32 syMapAnimHash(const Uint8 *script);
+
 // A number made of `size` bytes of pixels (a multiple of 4), 16 bits.
 Uint32 syMapSpriteHash(const Uint8 *pixels, Uint32 size);
 // The index's entry for a picture of the sprite whose pictures are `pictures` (a row's
@@ -713,12 +776,15 @@ Uint32 syMapSpriteHash(const Uint8 *pixels, Uint32 size);
 MAP_SPRITE_ENTRY *syMapSpriteFind(void **pictures, Uint32 picture);
 // The same by the owner's row.
 MAP_SPRITE_ENTRY *syMapSpriteFindRow(Uint32 sprite, Uint32 picture);
+// The same for an added animation's script record.
+MAP_SPRITE_ENTRY *syMapSpriteFindScript(Uint32 sprite, Uint32 animation);
 // Reads an entry's record: its head, and its frame into `data` (room for MAP_SPRITE_DATA_MAX
 // bytes and 4 more). Returns the frame's length, or 0 when the record is not there or fails its
 // check.
 Sint32 syMapSpriteRead(const MAP_SPRITE_ENTRY *entry, MAP_SPRITE *head, Uint8 *data);
 // Puts a frame in the store in place of the one for its sprite and picture, or with `remove`
-// takes that one out; `head` needs its sprite, picture, width, height, length and rom. Returns
+// takes that one out; `head` needs its sprite, picture, width, height, zero (the kind: a script's
+// record is apart from a picture's of the same number), length and rom. Returns
 // 0 when the store holds it, 1 when a write failed (or there is no store), 2 with no room.
 Sint32 syMapSpritePut(const MAP_SPRITE *head, const Uint8 *data, Sint32 remove);
 // room[0]: the frames kept; room[1]: the sectors they are in; room[2]: the sectors they could

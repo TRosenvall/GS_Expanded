@@ -371,7 +371,7 @@ SE is SW, NE is NW). Most townspeople have three facings, shown as `Front`, `Sid
 | A | draw this frame (below) |
 | B | take the frame shown as a source |
 | Select | load the taken frame into the frame shown (asks how; below) |
-| Start | a menu: `Back to the Sprites`, `Forget This Redraw` (the frame is the game's own again), `Leave the Editor`. The panel's last line then says how much is kept, as `Kept 12/170, sectors 2+11` |
+| Start | a menu: `Back to the Sprites`, `Forget This Redraw` (the frame is the game's own again), `Leave the Editor`, and on some animations `Give This Its Own Frames` or `Remove Its Own Frames` (below). The panel's last line then says how much is kept, as `Kept 12/255, sectors 2+11` |
 
 Going to another sprite keeps the animation's and the frame's number where the other sprite
 has them, so Isaac's and Garet's frames of the same pose are a Left or Right apart.
@@ -419,6 +419,42 @@ If the two sprites are not the same size, the taken frame is put with its middle
 frame's middle and what sticks out is cut off; the panel says so (`Centred: 64x64 cut to
 32x32`).
 
+### Giving a character an animation it lacks
+
+Isaac and Felix have every pose; the other six of the party lack some (pushing, most of the
+climbing, looking around, tumbling in water, crossing a rope) and fill those numbers with
+another pose, which the editor shows as `Push?` or `=10 Climb?`. Such an animation can be given
+frames of its own:
+
+1. Go to the character and the animation, for example Garet, `an 8/30 Push?`.
+2. Start, then the fourth row, **Give This Its Own Frames** (the row is only there on an
+   animation that can take it: one of the six, a number above 4 that a leader has and that is
+   not already the sheet's own).
+3. `Pattern: Isaac's` or `Pattern: Felix's`: whose animation to copy the steps, timings and
+   facings from. The pattern's first frame is shown, with how many frames will be made (Push is
+   15: three steps in five facings). `Make the Frames` goes on.
+4. It makes the frames one by one (`Making frame 4/15`; about a second each). Each starts as
+   the leader's frame with its colours changed to the nearest ones the character's own sheet
+   uses, so it is the leader's shape in the character's colours: a starting point to draw over.
+5. The animation now reads `an 8/30 Push (added)` and its frames are gone through and drawn
+   like any others (A to draw, B and Select to take and load a frame, and so on).
+
+In the game, on that save, the character plays the new animation wherever the game asks for
+that number. With the Quality of Life pack the front member used to be shown as Isaac or
+Felix for a pose his sheet lacked; for an added pose he is now shown as himself.
+
+To take it back: on the animation, Start, **Remove Its Own Frames**. All its frames are
+deleted and the old stand-in is back.
+
+How much it takes: Push is 15 frames (about 5 KB), the six climbing animations together 16,
+Tumble 15, Look Around 25 or 30 (it is made of standing frames, each made anew), Swing 5 or 6,
+Cross Rope 3 or 5. The save keeps 255 frames and eight added animations at a time; build them
+in (below) to make room for more.
+
+Limits: only the six party members other than Isaac and Felix, and only from a leader's
+pattern; a pattern of more than 28 steps does not fit (none of the leaders' is longer than
+17); a sheet can have 238 pictures in all with its new ones.
+
 ### Seeing it in the game, and how much fits
 
 Load a file: the sprite shows your frames wherever the game shows those pictures. They stay in
@@ -429,7 +465,8 @@ Extras, **Editor Save: What It Holds** shows `Frames 12, sectors 2, free 11`. A 
 person takes about 350 bytes, so about 11 fit in a sector of 4,096 bytes; a 64 by 64 frame
 takes about 700 (some up to 3,000). The frames share the second bank's thirteen sectors with
 the map edits and drawn tiles: with nothing else kept about 140 people's frames fit, with six
-sectors of edits and one of tiles about 65. The game keeps 170 frames at most at a time.
+sectors of edits and one of tiles about 65. The game keeps 255 frames at most at a time (170
+until playtest 173).
 Consolidating the saves (below) gives the frames nine sectors more, about 100 people's frames,
 which they use first.
 
@@ -442,7 +479,10 @@ Get the save file onto the Mac, then:
     python3 tools/gs-maps/save_sprites.py path/to/file.sav           # writes them into the sprites' sheets
 
 It writes each frame into its sprite's sheet, `games/book1/src/graphics/sprite/NAME.png` (a
-strip of pictures one under another). Then build a playtest (below): the ordinary ROM has your
+strip of pictures one under another). An added animation is written whole: its pictures at the
+end of the sheet, its steps into `NAME.tsv` and `NAME.animations.tsv` beside it, and, for the
+Quality of Life pack, the pose into `games/tla/src/field/qol_baked_poses.inc`; nothing has to
+be edited by hand. Then build a playtest (below): the ordinary ROM has your
 frames. You do not have to forget them in the game: the game notices that the ROM's picture is
 now a different one than the frame was drawn over, stops using the kept frame, and the sprite
 editor takes it out of the save the next time it is opened.

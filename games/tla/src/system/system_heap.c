@@ -14,9 +14,10 @@ void syHeapInit(void)
     RamHeapSlots->nextIwram = IwramHeap;
     RamHeapSlots->nextEwram = EwramHeap;
 #if GS_EXPANDED && GS_BIGSAVE
-    // The editor build keeps the redrawn sprite frames' index in the heap's first 1,024 bytes
-    // (book1/map_edits.h, MAP_SPRITE_INDEX), which are never given out.
-    RamHeapSlots->nextEwram = EwramHeap + 1024;
+    // The editor build keeps the redrawn sprite frames' index and the added animations' scripts
+    // in the heap's first 2,048 bytes (book1/map_edits.h, MAP_SPRITE_INDEX, MAP_ANIMS), which
+    // are never given out.
+    RamHeapSlots->nextEwram = EwramHeap + 2048;
 #endif
 }
 

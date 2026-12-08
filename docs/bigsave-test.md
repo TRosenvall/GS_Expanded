@@ -182,11 +182,23 @@ byte a pixel with runs of clear pixels in one byte. The layout is in
   | no edits, no tiles | 13 | about 143 | about 73 |
   | 2,000 edits (6 sectors), 102 tiles (1) | 6 | about 66 | about 33 |
   | the same, saves consolidated | 6 + 9 | about 165 | about 84 |
-  | no edits, no tiles, saves consolidated | 13 + 9 | 170 (the index's limit; the sectors would hold about 240) | about 124 |
+  | no edits, no tiles, saves consolidated | 13 + 9 | about 240 (the index's limit is 255) | about 124 |
 
-  The game keeps an index of the frames in memory, 170 at most (`No room: frame not kept`
-  past that).
-- **In the game.** The index (6 bytes a frame, in the first 1,024 bytes of the EWRAM heap,
+  The game keeps an index of the frames in memory, 255 at most (170 until playtest 173; `No
+  room: frame not kept` past that).
+- **Added animations** (the sprite editor's "Give This Its Own Frames"; map_edits.h, "Added
+  animations"). Two more kinds of record in the same sectors, told by a byte of the head that a
+  redrawn frame has zero: an animation's script (56 bytes at most) and each of its new
+  pictures, numbered after the sheet's last. The store's version is still 5. As the game
+  starts the scripts are copied into memory after the index, eight at most; the field takes a
+  sprite's script from there before the ROM's, and draws the new pictures from their records
+  (a new picture with no record is drawn as nothing; the ROM's list is never read past its
+  end). A script whose ROM animation is no longer the stand-in it was made over is not played,
+  and the sprite editor takes it and its pictures off the chip as it opens: that is how a
+  built-in animation leaves the store. Playtests 172 and 173 do not know these records: their
+  game ignores them, and their sprite editor deletes them as it opens.
+- **In the game.** The index (6 bytes a frame, in the first 2,048 bytes of the EWRAM heap with
+  the added animations' scripts,
   which the editor build's heap starts after) is made as the game starts. The field looks a
   picture up in it before drawing (`fdSpriteComposePicture`); only for a redrawn picture is
   the chip read, some 350 bytes. The first use of a record since the start also unpacks the

@@ -70,6 +70,9 @@ Sint32            scMapSpritePut(const MAP_SPRITE *head, const Uint8 *data, Sint
 void              scMapSpriteRoom(Uint32 *room);
 Uint32            scMapSpriteHash(const Uint8 *pixels, Uint32 size);
 Uint8            *scSpriteDecompressLZ(const Uint8 *src, Uint8 *dest);
+Uint8            *scMapAnimScript(Uint32 sprite, Uint32 animation);
+Uint32            scMapAnimHash(const Uint8 *script);
+MAP_SPRITE_ENTRY *scMapSpriteFindScript(Uint32 sprite, Uint32 animation);
 
 // The most pixels a frame has here (64 by 64), the colours a pixel can be (the sprites' basic
 // palettes: 0 is clear), and how a picture is packed (field_sprite_draw.c): a byte a pixel, a
@@ -128,6 +131,9 @@ static Sint32      Sprite, Owner, Animation, Frame;
 static Sint32      FramesListed;
 static Sint32      Picture;
 static Sint32      Redrawn; // the frame shown is the store's record
+// The picture shown is one an added animation added (the sheet has none of that number): the
+// record's kind, MAP_SPRITE_KIND_ADDED(its animation), or 0.
+static Sint32      Added;
 static Sint32      Width, Height;
 static Sint32      Zoom, OriginX, OriginY; // the enlarged view: screen pixels a pixel, its first column and row
 static Uint8       Frames[256];            // the animation's pictures, in the order L and R go through
@@ -297,6 +303,55 @@ static const Uint8 FacingTwo[2][2]   = {{0, 9}, {1, 11}};
 static const Uint8 FacingEight[8][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 7}, {7, 8}};
 static const Uint8 FacingOne[1][2]   = {{0, 0}};
 
+// How many pictures a step has by its facing table's kind, and the facings in the editor's
+// order.
+static Sint32 edFacings(Uint32 kind, const Uint8 (**facings)[2])
+{
+    if (kind == ANIM_FACING_FIVE_PICTURES)
+    {
+        *facings = FacingFive;
+        return 5;
+    }
+    if (kind == ANIM_FACING_THREE_PICTURES)
+    {
+        *facings = FacingThree;
+        return 3;
+    }
+    if (kind == ANIM_FACING_EIGHT_PICTURES)
+    {
+        *facings = FacingEight;
+        return 8;
+    }
+    if (kind == ANIM_FACING_FRONT_BACK || kind == ANIM_FACING_TWO_PART || kind == ANIM_FACING_FRONT_BACK_SWAPPED)
+    {
+        *facings = FacingTwo;
+        return 2;
+    }
+    *facings = FacingOne;
+    return 1;
+}
+
+// The script the game plays for an animation of the sprite shown: the one the editor gave it,
+// or the ROM's.
+static const Uint8 *edScript(Sint32 animation)
+{
+    const ANIMATION_METADATA *metadata = edMetadata(Sprite);
+    const Uint8              *added    = scMapAnimScript(Sprite, animation);
+
+    if (added != NULL)
+        return added;
+    return metadata->animation != NULL ? metadata->animation[animation] : NULL;
+}
+
+// Whether the sprite shown has a picture of that number: in the ROM's list, or after it as a
+// record of an added animation.
+static Sint32 edPictureThere(Sint32 picture)
+{
+    if (picture < SpritePictureCounts[Sprite])
+        return edMetadata(Sprite)->pictures[picture] != NULL;
+    return scMapSpriteFindRow(Owner, picture) != NULL;
+}
+
 // The pictures of the sprite's animation `Animation` into Frames, a facing at a time: for each
 // facing in turn, each step of the script, each picture once. The animation after the sprite's
 // last is all the pictures of its list.
@@ -314,8 +369,7 @@ static void edListFrames(void)
     FramesListed = 0;
     for (i = 0; i < 32; i++)
         seen[i] = 0;
-    if (Animation >= metadata->animationCount || metadata->animation == NULL
-        || (script = metadata->animation[Animation]) == NULL)
+    if (Animation >= metadata->animationCount || (script = edScript(Animation)) == NULL)
     {
         for (i = 0; i < count; i++)
         {
@@ -349,21 +403,11 @@ static void edListFrames(void)
             const Uint8 (*facings)[2];
             Sint32       most, picture;
 
-            kind = steps[i][1];
-            if (kind == ANIM_FACING_FIVE_PICTURES)
-                facings = FacingFive, most = 5;
-            else if (kind == ANIM_FACING_THREE_PICTURES)
-                facings = FacingThree, most = 3;
-            else if (kind == ANIM_FACING_EIGHT_PICTURES)
-                facings = FacingEight, most = 8;
-            else if (kind == ANIM_FACING_FRONT_BACK || kind == ANIM_FACING_TWO_PART || kind == ANIM_FACING_FRONT_BACK_SWAPPED)
-                facings = FacingTwo, most = 2;
-            else
-                facings = FacingOne, most = 1;
+            most = edFacings(steps[i][1], &facings);
             if (place >= most)
                 continue;
             picture = steps[i][0] + facings[place][0];
-            if (picture >= count || metadata->pictures[picture] == NULL || (seen[picture >> 3] >> (picture & 7) & 1))
+            if (picture >= 239 || !edPictureThere(picture) || (seen[picture >> 3] >> (picture & 7) & 1))
                 continue;
             seen[picture >> 3]        |= 1 << (picture & 7);
             FrameFacing[FramesListed]  = facings[place][1];
@@ -397,6 +441,9 @@ static Sint32 edAnimationNamed(Sint32 animation, const char **name)
         || SpriteAnimTables[table].names[animation][0] == 0)
         return 0;
     *name = SpriteAnimTables[table].names[animation];
+    // (An animation the editor gave the sheet is the leader's pose.)
+    if (scMapAnimScript(Sprite, animation) != NULL)
+        return 2;
     if (set >= SPRITE_ANIM_OWN || animation <= 4)
         return 2;
     if (set == SPRITE_ANIM_PERSON)
@@ -449,6 +496,8 @@ static char *edPutAnimationName(char *out)
         if (sure == 1)
             *out++ = '?';
     }
+    if (scMapAnimScript(Sprite, Animation) != NULL)
+        out = edPutString(out, " (added)");
     return out;
 }
 
@@ -539,10 +588,17 @@ static void edLoadFrame(void)
     edRomFrame(Sprite, Picture, Rom);
     for (i = 0; i < (Uint32)(Width * Height); i++)
         Work[i] = Rom[i];
+    Added = 0;
     entry = scMapSpriteFindRow(Owner, Picture);
     if (entry != NULL && scMapSpriteRead(entry, &head, Packed) != 0)
     {
-        if (head.rom != scMapSpriteHash(Rom, Width * Height) || head.width != Width || head.height != Height)
+        if (head.zero != MAP_SPRITE_KIND_REDRAW)
+        {
+            // An added animation's picture: there is no ROM picture under it.
+            edUnpack(Packed, Work, Width * Height);
+            Added = head.zero;
+        }
+        else if (head.rom != scMapSpriteHash(Rom, Width * Height) || head.width != Width || head.height != Height)
         {
             scMapSpritePut(&head, Packed, 1);
             Notice = "Stale redraw dropped";
@@ -755,9 +811,12 @@ static void edKeep(void)
     head.picture = Picture;
     head.width   = Width;
     head.height  = Height;
-    head.zero    = 0;
+    // (An added animation's picture is kept whatever it holds, a clear one too.)
+    if (Added)
+        same = 0;
+    head.zero    = Added;
     head.check   = 0;
-    head.rom     = scMapSpriteHash(Rom, size);
+    head.rom     = Added ? 0 : scMapSpriteHash(Rom, size);
     head.length  = same ? 0 : edPack(Work, size);
     if (!same && head.length == 0)
     {
@@ -770,7 +829,7 @@ static void edKeep(void)
     result = scMapSpritePut(&head, Packed, same);
     if (result == PUT_KEPT)
     {
-        Redrawn = !same;
+        Redrawn = !same && !Added;
         Notice  = same ? "ROM's own frame: no redraw" : "Frame kept";
     }
     else
@@ -791,61 +850,69 @@ static void edRoomLine(char *out)
     *out   = 0;
 }
 
-// Loads the frame taken into the frame shown, its middle on the frame's middle, what does not
-// fit left out; with `match`, each colour the sprite's pictures do not use becomes the nearest
-// one they do. The result is kept as the frame's record.
-static void edLoadTaken(Sint32 match)
+// A table from every colour to the colour drawn for it on the sprite shown: itself, or with
+// `match`, for a colour none of the sprite's own pictures uses, the nearest one they do use.
+// (Work is spoilt.)
+static void edColourMap(Uint8 *map, Sint32 match)
 {
-    Uint8  map[COLOURS];
     Uint8  used[COLOURS];
-    Sint32 offsetX = (Width - TakenWidth) / 2;
-    Sint32 offsetY = (Height - TakenHeight) / 2;
-    Sint32 x, y, i, j;
+    Sint32 i, j;
 
     for (i = 0; i < COLOURS; i++)
     {
         map[i]  = i;
         used[i] = 0;
     }
-    if (match)
+    if (!match)
+        return;
+    mnWindowSpriteRedrawSavedRect(Panel);
+    mnTextDrawStringInWindow((Uint8 *)"Matching the colours...", (Sint32)Panel, 0, 16);
+    sySynch(2);
+    for (i = 0; i < SpritePictureCounts[Sprite]; i++)
     {
-        // The colours of every picture of the sprite's list (the ROM's own).
-        mnWindowSpriteRedrawSavedRect(Panel);
-        mnTextDrawStringInWindow((Uint8 *)"Matching the colours...", (Sint32)Panel, 0, 16);
-        sySynch(2);
-        for (i = 0; i < SpritePictureCounts[Sprite]; i++)
+        if (!edRomFrame(Sprite, i, Work))
+            continue;
+        for (j = 0; j < Width * Height; j++)
         {
-            if (!edRomFrame(Sprite, i, Work))
-                continue;
-            for (j = 0; j < Width * Height; j++)
-            {
-                if (Work[j] < COLOURS)
-                    used[Work[j]] = 1;
-            }
+            if (Work[j] < COLOURS)
+                used[Work[j]] = 1;
         }
-        for (i = 1; i < COLOURS; i++)
+    }
+    for (i = 1; i < COLOURS; i++)
+    {
+        Uint32 colour = OBJ_PLTT[i];
+        Uint32 best   = 0x7fffffff;
+
+        if (used[i])
+            continue;
+        for (j = 1; j < COLOURS; j++)
         {
-            Uint32 colour = OBJ_PLTT[i];
-            Uint32 best   = 0x7fffffff;
+            Uint32 other = OBJ_PLTT[j];
+            Sint32 red   = (Sint32)(colour & 31) - (Sint32)(other & 31);
+            Sint32 green = (Sint32)(colour >> 5 & 31) - (Sint32)(other >> 5 & 31);
+            Sint32 blue  = (Sint32)(colour >> 10 & 31) - (Sint32)(other >> 10 & 31);
+            Uint32 far   = red * red + green * green + blue * blue;
 
-            if (used[i])
-                continue;
-            for (j = 1; j < COLOURS; j++)
+            if (used[j] && far < best)
             {
-                Uint32 other = OBJ_PLTT[j];
-                Sint32 red   = (Sint32)(colour & 31) - (Sint32)(other & 31);
-                Sint32 green = (Sint32)(colour >> 5 & 31) - (Sint32)(other >> 5 & 31);
-                Sint32 blue  = (Sint32)(colour >> 10 & 31) - (Sint32)(other >> 10 & 31);
-                Uint32 far   = red * red + green * green + blue * blue;
-
-                if (used[j] && far < best)
-                {
-                    best   = far;
-                    map[i] = j;
-                }
+                best   = far;
+                map[i] = j;
             }
         }
     }
+}
+
+// Loads the frame taken into the frame shown, its middle on the frame's middle, what does not
+// fit left out; with `match`, each colour the sprite's pictures do not use becomes the nearest
+// one they do. The result is kept as the frame's record.
+static void edLoadTaken(Sint32 match)
+{
+    Uint8  map[COLOURS];
+    Sint32 offsetX = (Width - TakenWidth) / 2;
+    Sint32 offsetY = (Height - TakenHeight) / 2;
+    Sint32 x, y;
+
+    edColourMap(map, match);
     for (y = 0; y < Height; y++)
     {
         for (x = 0; x < Width; x++)
@@ -1105,25 +1172,46 @@ static void edDraw(void)
 
 // Takes off the cartridge every record made over a picture the ROM no longer has (a frame that
 // is in the ROM now).
+static void edProgress(const char *text, Sint32 done, Sint32 of);
+
 static void edSweep(void)
 {
     MAP_SPRITE_INDEX *index = MAP_SPRITE_INDEX_AT;
     MAP_SPRITE        head;
     Uint32            i;
+    Sint32            taken = 0;
 
     for (i = 0; index->magic == MAP_SPRITE_INDEX_MAGIC && i < index->count;)
     {
         MAP_SPRITE_ENTRY *entry = &index->entries[i];
         Sint32            row   = entry->sprite;
 
-        if (scMapSpriteRead(entry, &head, Packed) != 0 && row < SPRITE_EDITOR_ROWS && edShown(row)
-            && head.width == edMetadata(row)->width && head.height == edMetadata(row)->height
-            && edRomFrame(row, head.picture, Rom)
-            && scMapSpriteHash(Rom, head.width * head.height) == head.rom)
+        Sint32            read  = scMapSpriteRead(entry, &head, Packed) != 0 && row < SPRITE_EDITOR_ROWS;
+        Sint32            keep;
+
+        if ((entry->place & MAP_SPRITE_SCRIPT) == MAP_SPRITE_SCRIPT)
+        {
+            // An added animation's script: kept while the game plays it (not once the sheet has
+            // the animation itself).
+            keep      = scMapAnimScript(row, entry->picture) != NULL;
+            head.zero = MAP_SPRITE_KIND_SCRIPT;
+        }
+        else if (read && head.zero != MAP_SPRITE_KIND_REDRAW)
+            // Its pictures: with their script, and while the sheet has no picture of that number.
+            keep = scMapAnimScript(row, head.zero - 1) != NULL && head.picture >= SpritePictureCounts[row];
+        else
+        {
+            keep = read && edShown(row) && head.width == edMetadata(row)->width
+                && head.height == edMetadata(row)->height && edRomFrame(row, head.picture, Rom)
+                && scMapSpriteHash(Rom, head.width * head.height) == head.rom;
+            head.zero = MAP_SPRITE_KIND_REDRAW;
+        }
+        if (keep)
         {
             i++;
             continue;
         }
+        edProgress("Taking out an old record: ", ++taken, 0);
         head.sprite  = entry->sprite;
         head.picture = entry->picture;
         // (The index is made again without it; a record that cannot be taken out is passed.)
@@ -1132,11 +1220,242 @@ static void edSweep(void)
     }
 }
 
+// Where a script's pictures end: one past the highest picture number from `base` on that its
+// steps and their facings use (`base` with none).
+static Sint32 edScriptEnd(const Uint8 *script, Uint32 kind, Sint32 base)
+{
+    const Uint8 (*facings)[2];
+    Sint32       i;
+
+    for (i = 0; i < 64; i++)
+    {
+        Uint32 command = script[i * 2];
+
+        if (command == ANIMCMD_END || command == ANIMCMD_HOLD || command == ANIMCMD_JUMP || command == ANIMCMD_PLAY)
+            break;
+        if (command == ANIMCMD_SET_KIND)
+            kind = script[i * 2 + 1];
+        if (command < ANIMCMD_END && (Sint32)command + edFacings(kind, &facings) > base)
+            base = command + edFacings(kind, &facings);
+    }
+    return base;
+}
+
+// A script's bytes, its last command's counted.
+static Sint32 edScriptLength(const Uint8 *script)
+{
+    Sint32 i;
+
+    for (i = 0; i < 64; i++)
+    {
+        Uint32 command = script[i * 2];
+
+        if (command == ANIMCMD_END || command == ANIMCMD_HOLD || command == ANIMCMD_JUMP || command == ANIMCMD_PLAY)
+            break;
+    }
+    return (i + 1) * 2;
+}
+
+// Whether the animation shown can be given frames of its own: a party sheet other than a
+// leader's, a number the sheet fills with another pose (not surely its own), which a leader has.
+static Sint32 edCanAdd(void)
+{
+    const char *name;
+
+    return Sprite < 8 && Sprite != 0 && Sprite != SPRITE_ANIM_LEADER_ROW
+        && Animation < edMetadata(Sprite)->animationCount && Animation > 4
+        && (Animation < edMetadata(0)->animationCount || Animation < edMetadata(SPRITE_ANIM_LEADER_ROW)->animationCount)
+        && scMapAnimScript(Sprite, Animation) == NULL && edAnimationNamed(Animation, &name) != 2;
+}
+
+static void edProgress(const char *text, Sint32 done, Sint32 of)
+{
+    char *out = edPutString(StatusLine, text);
+
+    out = edPutNumber(out, done);
+    if (of != 0)
+    {
+        *out++ = '/';
+        out    = edPutNumber(out, of);
+    }
+    *out = 0;
+    mnWindowSpriteRedrawSavedRect(Panel);
+    mnTextDrawStringInWindow((Uint8 *)StatusLine, (Sint32)Panel, 0, 16);
+    sySynch(1);
+}
+
+// Takes the animation's own frames and script off the cartridge again: the sheet's stand-in is
+// back. `script` is a copy of the added script.
+static void edRemoveAdded(const Uint8 *script)
+{
+    const Uint8 (*facings)[2];
+    MAP_SPRITE   head;
+    Uint32       kind = edMetadata(Sprite)->drawKind;
+    Sint32       base = SpritePictureCounts[Sprite];
+    Sint32       i, f;
+
+    head.sprite = Owner;
+    head.length = 0;
+    for (i = 0; i < MAP_ANIM_SCRIPT / 2; i++)
+    {
+        Uint32 command = script[i * 2];
+
+        if (command == ANIMCMD_END || command == ANIMCMD_HOLD || command == ANIMCMD_JUMP || command == ANIMCMD_PLAY)
+            break;
+        if (command == ANIMCMD_SET_KIND)
+            kind = script[i * 2 + 1];
+        if (command >= ANIMCMD_END || (Sint32)command < base)
+            continue;
+        for (f = edFacings(kind, &facings) - 1; f >= 0; f--)
+        {
+            head.picture = command + f;
+            head.zero    = MAP_SPRITE_KIND_ADDED(Animation);
+            edProgress("Taking out a frame ", command + f - base + 1, 0);
+            scMapSpritePut(&head, Packed, 1);
+        }
+    }
+    head.picture = Animation;
+    head.zero    = MAP_SPRITE_KIND_SCRIPT;
+    scMapSpritePut(&head, Packed, 1);
+}
+
+static const char *const PatternRows[] = {"Pattern: Isaac's", "Pattern: Felix's", "Cancel"};
+static const char *const MakeRows[]    = {"Make the Frames", "Cancel"};
+
+// "Give This Its Own Frames": the animation shown gets a script of its own made from a
+// leader's (the same commands and timings, its pictures new ones numbered after the sheet's
+// last), and each new picture starts as the leader's with its colours matched to this sheet's.
+static void edAddAnimation(void)
+{
+    const ANIMATION_METADATA *metadata = edMetadata(Sprite);
+    const Uint8 (*facings)[2];
+    Uint8         script[MAP_ANIM_SCRIPT];
+    Uint8         from[MAP_ANIM_SCRIPT / 2], to[MAP_ANIM_SCRIPT / 2], many[MAP_ANIM_SCRIPT / 2];
+    Uint8         map[COLOURS];
+    MAP_SPRITE    head;
+    const Uint8  *pattern;
+    Uint32        kind;
+    Sint32        leader, length, mapped, next, base, frames, done, i, j, f, a;
+    Uint32        size = Width * Height;
+
+    leader = edMenu(PatternRows, 3);
+    if (leader != 0 && leader != 1)
+        return;
+    leader = leader == 0 ? 0 : SPRITE_ANIM_LEADER_ROW;
+    if (Animation >= edMetadata(leader)->animationCount || (pattern = edMetadata(leader)->animation[Animation]) == NULL)
+    {
+        Notice = "That sheet has no such number";
+        return;
+    }
+    length = edScriptLength(pattern);
+    if (length > MAP_ANIM_SCRIPT || MAP_ANIMS_AT->count >= MAP_ANIM_MAX
+        || edMetadata(leader)->width != Width || edMetadata(leader)->height != Height)
+    {
+        Notice = MAP_ANIMS_AT->count >= MAP_ANIM_MAX ? "Eight are added: bake first" : "The pattern is too long";
+        return;
+    }
+    // The new script: the pattern's, each picture it shows given a number after the sheet's last
+    // and after those of the animations added before.
+    base = SpritePictureCounts[Sprite];
+    next = base;
+    for (a = 0; a < metadata->animationCount; a++)
+    {
+        if (scMapAnimScript(Sprite, a) != NULL)
+            next = edScriptEnd(scMapAnimScript(Sprite, a), metadata->drawKind, next);
+    }
+    kind   = edMetadata(leader)->drawKind;
+    mapped = 0;
+    frames = 0;
+    for (i = 0; i < length; i += 2)
+    {
+        Uint32 command = pattern[i];
+
+        script[i]     = command;
+        script[i + 1] = pattern[i + 1];
+        if (command == ANIMCMD_SET_KIND)
+            kind = pattern[i + 1];
+        if (command >= ANIMCMD_END)
+            continue;
+        for (j = 0; j < mapped && from[j] != command; j++)
+            ;
+        if (j == mapped)
+        {
+            from[j]  = command;
+            to[j]    = next;
+            many[j]  = edFacings(kind, &facings);
+            next    += many[j];
+            frames  += many[j];
+            mapped++;
+        }
+        script[i] = to[j];
+    }
+    for (; i < MAP_ANIM_SCRIPT; i++)
+        script[i] = 0;
+    if (next > ANIMCMD_END || MAP_SPRITE_INDEX_AT->count + frames + 1 > MAP_SPRITE_INDEX_MAX)
+    {
+        Notice = next > ANIMCMD_END ? "No picture numbers left" : "No room: too many frames kept";
+        return;
+    }
+    // The pattern's first frame, to look at before anything is made.
+    edRomFrame(leader, from[0] + (many[0] == 5 ? 3 : 0), Work);
+    edShowFrame();
+    edProgress("The pattern. Frames: ", frames, 0);
+    if (edMenu(MakeRows, 2) != 0)
+    {
+        edLoadFrame();
+        return;
+    }
+    edColourMap(map, 1);
+    head.sprite = Owner;
+    head.width  = Width;
+    head.height = Height;
+    head.check  = 0;
+    head.rom    = 0;
+    head.zero   = MAP_SPRITE_KIND_ADDED(Animation);
+    done        = 0;
+    for (j = 0; j < mapped; j++)
+    {
+        for (f = 0; f < many[j]; f++)
+        {
+            edRomFrame(leader, from[j] + f, Rom);
+            for (i = 0; i < (Sint32)size; i++)
+                Work[i] = Rom[i] < COLOURS ? map[Rom[i]] : 1;
+            head.picture = to[j] + f;
+            head.length  = edPack(Work, size);
+            edProgress("Making frame ", ++done, frames);
+            if (head.length == 0 || scMapSpritePut(&head, Packed, 0) != PUT_KEPT)
+                goto failed;
+        }
+    }
+    head.picture = Animation;
+    head.width   = base;
+    head.height  = 0;
+    head.zero    = MAP_SPRITE_KIND_SCRIPT;
+    head.rom     = scMapAnimHash(metadata->animation[Animation]);
+    head.length  = length;
+    if (scMapSpritePut(&head, script, 0) != PUT_KEPT)
+        goto failed;
+    Frame = 0;
+    edListFrames();
+    edLoadFrame();
+    Notice = "Added: redraw its frames";
+    return;
+failed:
+    // (What was made is taken out again.)
+    edRemoveAdded(script);
+    edListFrames();
+    edLoadFrame();
+    Notice = "No room: nothing was added";
+}
+
 static const Uint16 MarkTile[16] = {
     0, 0x0f00, 0x000f, 0, 0, 0x0f0f, 0x0f0f, 0, 0x0f00, 0x0f0f, 0x0f0f, 0x000f, 0x0f0f, 0x0f0f, 0x0f0f, 0x0f0f,
 };
 static const char *const LoadRows[] = {"Load: Match Colours", "Load: As It Is", "Cancel"};
-static const char *const MainRows[] = {"Back to the Sprites", "Forget This Redraw", "Leave the Editor"};
+static const char *const MainRows[] = {"Back to the Sprites", "Forget This Redraw", "Leave the Editor",
+                                       "Give This Its Own Frames"};
+static const char *const MainRowsAdded[] = {"Back to the Sprites", "Forget This Redraw", "Leave the Editor",
+                                            "Remove Its Own Frames"};
 
 static const char *const Help[5] = {
     "Left,right sprite  Up,down",
@@ -1223,8 +1542,8 @@ Sint32 scInit(void)
                 held++;
             else
                 held = 0;
-        } while (!(push & (KEY_A | KEY_B | KEY_SELECT | KEY_START)) && lift == 0
-                 && !(held == 1 || (held > 20 && (held & 3) == 0)) && (tick & 127) != 0);
+        } while (!(push & (KEY_A | KEY_B | KEY_SELECT | KEY_START | KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN))
+                 && lift == 0 && !(held == 1 || (held > 20 && (held & 3) == 0)) && (tick & 127) != 0);
 
         if (push & (KEY_A | KEY_B | KEY_SELECT | KEY_START) || lift != 0 || held != 0)
             Notice = 0;
@@ -1234,12 +1553,35 @@ Sint32 scInit(void)
 
             edRoomLine(NoticeLine);
             edDrawPanel(0, NoticeLine);
-            row = edMenu(MainRows, 3);
+            {
+                const Uint8 *added = Animation < edMetadata(Sprite)->animationCount
+                                         ? scMapAnimScript(Sprite, Animation) : NULL;
+
+                row = edMenu(added != NULL ? MainRowsAdded : MainRows, added != NULL || edCanAdd() ? 4 : 3);
+                if (row == 3 && added == NULL)
+                    edAddAnimation();
+                else if (row == 3)
+                {
+                    // (A copy: the game's table is made again as each record goes.)
+                    Uint8  script[MAP_ANIM_SCRIPT];
+                    Sint32 j;
+
+                    for (j = 0; j < MAP_ANIM_SCRIPT; j++)
+                        script[j] = added[j];
+                    edRemoveAdded(script);
+                    Frame = 0;
+                    edListFrames();
+                    edLoadFrame();
+                    Notice = "Removed: the stand-in is back";
+                }
+            }
             if (row == 2)
                 break;
             if (row == 1)
             {
-                if (!Redrawn)
+                if (Added)
+                    Notice = "An added frame: remove the lot";
+                else if (!Redrawn)
                     Notice = "This frame is the ROM's own";
                 else
                 {
@@ -1295,7 +1637,7 @@ Sint32 scInit(void)
                 Frame = (Frame + FramesListed - 1) % FramesListed;
             edLoadFrame();
         }
-        else if (held == 1 || (held > 20 && (held & 3) == 0))
+        else if ((push & (KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN)) || held == 1 || (held > 20 && (held & 3) == 0))
         {
             if (keys & KEY_LEFT)
                 edStepSprite((keys & KEY_R) ? -10 : -1);

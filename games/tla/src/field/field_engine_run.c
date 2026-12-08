@@ -206,14 +206,34 @@ void fdQolScriptEnds(void)
 // its ANIM_LEADER_BATHE) and crossing a rope. The other six's sheets fill the ones they lack with
 // another pose's pictures (sprite/<name>.animations.tsv gives two animations the same script), so
 // Mia went up a ladder standing side-on. Which of them each member has, a bit an animation:
+// (The poses a sheet was given since, in the sprite editor, and that tools/gs-maps/
+// save_sprites.py built into it, are in qol_baked_poses.inc, which that tool writes.)
+#include "qol_baked_poses.inc"
 static const Uint32 QolLeaderPoses[PIERS + 1] = {
     [ISAAC] = ~0u,
     [GARET] = 1 << ANIM_LEADER_CLIMB | 1 << ANIM_LEADER_CLIMB_OVER_TOP | 1 << ANIM_LEADER_CLING
-              | 1 << ANIM_LEADER_CLIMB_DOWN_FROM_TOP | 1 << ANIM_LEADER_CLIMB_EAST,
+              | 1 << ANIM_LEADER_CLIMB_DOWN_FROM_TOP | 1 << ANIM_LEADER_CLIMB_EAST | QOL_BAKED_POSES_GARET,
+    [IVAN]  = QOL_BAKED_POSES_IVAN,
+    [MIA]   = QOL_BAKED_POSES_MIA,
     [FELIX] = ~0u,
     [JENNA] = 1 << ANIM_LEADER_CLIMB | 1 << ANIM_LEADER_CLIMB_OVER_TOP | 1 << ANIM_LEADER_CLING
-              | 1 << ANIM_LEADER_CLIMB_DOWN_FROM_TOP,
+              | 1 << ANIM_LEADER_CLIMB_DOWN_FROM_TOP | QOL_BAKED_POSES_JENNA,
+    [SHEBA] = QOL_BAKED_POSES_SHEBA,
+    [PIERS] = QOL_BAKED_POSES_PIERS,
 };
+
+// Whether a front member's sheet has a leader's pose: by the table, or in the editor build
+// because the sprite editor gave it the animation (book1/map_edits.h, "Added animations").
+static Sint32 fdQolHasPose(Sint32 front, Sint32 animation)
+{
+    if (QolLeaderPoses[front] >> animation & 1)
+        return 1;
+#if GS_BIGSAVE
+    if (MAP_ANIMS_AT->count != 0 && syMapAnimScript(fdPartyGetCharacterSprite(front), animation) != NULL)
+        return 1;
+#endif
+    return 0;
+}
 
 // Called as any sprite starts an animation. When it is the leader's, shown as a front member whose
 // sheet lacks the pose, he is shown as himself for it, and stays so until he next stands, walks
@@ -257,7 +277,7 @@ void fdQolLeaderAnimation(SPR *sprite, Sint32 animation)
         return;
     if (pose)
     {
-        if (front > PIERS || front == leaderId || (QolLeaderPoses[front] >> animation & 1)
+        if (front > PIERS || front == leaderId || fdQolHasPose(front, animation)
             || fdActorGetSpriteId(leader) != fdPartyGetCharacterSprite(front))
             return;
         fdQolAtWork = 1;
@@ -290,7 +310,8 @@ Sint32 fdQolLeaderIdle(SPR *sprite, Sint32 animation)
     if (animation != ANIM_LEADER_LOOK_AROUND || FieldStateWork == NULL
         || !(MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE))
         return animation;
-    if (leaderId > PIERS || front > PIERS || front == ISAAC || front == FELIX)
+    if (leaderId > PIERS || front > PIERS || front == ISAAC || front == FELIX
+        || fdQolHasPose(front, ANIM_LEADER_LOOK_AROUND))
         return animation;
     leader = fdActorLookup(leaderId);
     if (leader == NULL || leader->sprite != sprite

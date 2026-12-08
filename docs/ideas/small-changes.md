@@ -1185,3 +1185,23 @@ edited from there.
 (Claude's, not decided: a frame is far bigger than a tile, about half a kilobyte and more, so
 the save's room counts here and the consolidating of the save files comes in with it; where the
 two sprites differ in size or colours the copy has to say what it does.)
+
+## Sprite editor: adding animations a sheet lacks (the user, 8 December, after playtest 173; built the same day: docs/editing-maps-by-hand.md, "Giving a character an animation it lacks")
+
+The user's words:
+
+> One of the things I’d like in addition are the option to add additional animations. Like if
+> look at Isaac and Felix, they have a comprehensive set of animations, some of which are missing
+> from other characters. It would be nice to have a way to do something like adding a push
+> animation to Garet, or climbing to Mia, etc.
+
+(Claude's, not decided.) How it could work: on an animation the sheet fills with another pose
+(the ones shown with `?` or `=N`), a menu row "Give This Its Own Frames" takes a leader's
+animation as the pattern (Isaac's or Felix's: the same number of steps, timings and facings) and
+makes new frames for it, each started from the leader's frame with its colours matched to the
+character, to be redrawn one by one. The new frames and the animation's new script are kept in
+the editor save and shown in the field; the baking tool adds the pictures to the sheet and the
+script to its table. Once baked, the Quality of Life pack's list of poses a front member lacks
+(`QolLeaderPoses`) drops that pose, so the leader no longer turns into Isaac or Felix for it.
+Room: a pose is many frames (Push is 6 steps in 5 facings, 30 frames, about 10 KB), so the
+editor save holds four or five new poses at a time before they are baked.

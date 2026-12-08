@@ -292,6 +292,10 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
 #if GS_BIGSAVE
             if (MAP_SPRITE_INDEX_AT->count != 0 && fdSpriteDrawRedrawn(layer, pixels, decodePicture))
                 continue;
+            // A picture an added animation added has no place in the ROM's list: with no record
+            // (or a bad one) nothing is drawn for it.
+            if (MAP_ANIMS_AT->count != 0 && syMapAnimPicture(layer->script, layer->picture))
+                continue;
 #endif
             if (layer->mode == SPRITE_PICTURE_TAGGED_LZ)
             {

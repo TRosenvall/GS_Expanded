@@ -22,6 +22,13 @@ enum
     BASIC_SPRITE_COLORS          = 14 * 16
 };
 
+#if GS_EXPANDED
+#include "sdk/bigsave.h"
+#endif
+#if GS_BIGSAVE
+#include "book1/map_edits.h"
+#endif
+
 // Loads the pictures of animation id number into picture cache slot's buffer: the resource listed
 // for it in SpritePictureCacheSources, decoded, its picture offsets turned into pointers, and for
 // variant 1-5 its pixel colours (those up to 223, the basic sprite palettes 0 to 13) remapped
@@ -310,6 +317,13 @@ void fdSpriteAnimationStart(SPR_ANIMATION *spriteAnimation, Sint32 animation)
         if (animation < metadata->animationCount)
         {
             scriptAddr              = (Sint32)spriteAnimation->scripts[animation];
+#if GS_BIGSAVE
+            // The editor build: an animation the sprite editor gave this sheet (book1/map_edits.h,
+            // "Added animations").
+            if (MAP_ANIMS_AT->count != 0
+                && syMapAnimScript(spriteAnimation->animationId & ACTOR_CREATE_SPRITE_MASK, animation) != NULL)
+                scriptAddr = (Sint32)syMapAnimScript(spriteAnimation->animationId & ACTOR_CREATE_SPRITE_MASK, animation);
+#endif
             spriteAnimation->kind   = metadata->drawKind;
             spriteAnimation->script = (Uint8 *)scriptAddr;
             spriteAnimation->step   = SPRITE_ANIMATION_NORMAL_STEP;
@@ -355,6 +369,12 @@ Sint32 fdSpriteStartAnimation(SPR *sprite, Sint32 animation)
                 if (animation < metadata->animationCount)
                 {
                     selectedAnimation       = (Sint32)spriteAnimation->scripts[animation];
+#if GS_BIGSAVE
+                    if (MAP_ANIMS_AT->count != 0
+                        && syMapAnimScript(spriteAnimation->animationId & ACTOR_CREATE_SPRITE_MASK, animation) != NULL)
+                        selectedAnimation = (Sint32)syMapAnimScript(
+                            spriteAnimation->animationId & ACTOR_CREATE_SPRITE_MASK, animation);
+#endif
                     spriteAnimation->kind   = metadata->drawKind;
                     spriteAnimation->script = (Uint8 *)selectedAnimation;
                     spriteAnimation->step   = SPRITE_ANIMATION_NORMAL_STEP;
