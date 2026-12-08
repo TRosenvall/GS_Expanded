@@ -6,6 +6,13 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 168 (2026-12-07)
+
+- Fixed, Book 2, Trial Road (reported by Neo): the chests by each stage's door offer Use again,
+  so items can be placed and the doors open. The Item and Psynergy menus no longer overwrite
+  the stage's ground shapes while open (the same fault as Colosso's races in playtest 45: the
+  heap growing into the map's shape grid).
+
 ## Playtest 167 (2026-12-07)
 
 - Fixed, Book 2 (reported by Neo): the Spirit Gloves (Shaman Village's chest) no longer carry

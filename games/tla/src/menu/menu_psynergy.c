@@ -25,8 +25,12 @@ Sint32 mnPsynergyMenuRun(void)
     Sint32 member;
     Sint32 result;
 
+#if GS_EXPANDED && PSYNERGY_MENU_EXTRA_TEXT_TILES
+    // Taken before the menu's state (see MENU_SAVED_TILES_ALLOCATE).
+    savedTiles = MENU_SAVED_TILES_ALLOCATE();
+#endif
     menu = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
-#if PSYNERGY_MENU_EXTRA_TEXT_TILES
+#if PSYNERGY_MENU_EXTRA_TEXT_TILES && !GS_EXPANDED
     savedTiles = syHeapAllocateEWRAM(MENU_SAVED_TILE_BYTES);
 #endif
     RamHeapSlots->actorSystem->suspended = 1;

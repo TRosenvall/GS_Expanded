@@ -64,6 +64,18 @@
 // script's item picker (in the German, Spanish, French and Italian editions) keep aside and fill
 // with a pattern while they are open.
 #define MENU_SAVED_TILE_BYTES 8192
+#if GS_EXPANDED
+// Where those bytes are kept. The EWRAM heap runs on through the place the expanded build keeps a
+// field map's shape grid (RamMapShapeGrid, 0x0203C000), and on Trial Road, whose recorded race
+// takes 14 KB of the heap, these 8 KB reached it: opening the Item menu left the stage's first
+// rows with tile pixels for ground shapes, the chest by the door stood at another height than the
+// leader, and Use never offered to put an item in it. A block that would reach the grid is taken
+// from IWRAM when it fits there (syHeapAllocate), which syHeapRelease gives back the same way.
+#    define MENU_SAVED_TILES_ALLOCATE()                                                            \
+        ((Uint32)RamHeapSlots->nextEwram + MENU_SAVED_TILE_BYTES > (Uint32)RamMapShapeGrid         \
+             ? syHeapAllocate(MENU_SAVED_TILE_BYTES)                                               \
+             : syHeapAllocateEWRAM(MENU_SAVED_TILE_BYTES))
+#endif
 
 // The Djinn change mnDjinnMenuDrawStatPreview previews, with the Djinn in the state's sides
 // removePairSlot and addPairSlot.

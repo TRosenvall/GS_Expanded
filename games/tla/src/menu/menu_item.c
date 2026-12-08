@@ -91,10 +91,16 @@ Sint32 mnItemMenuRun(void)
     Sint32 size;
 #endif
 
+#if GS_EXPANDED && ITEM_MENU_EXTRA_TEXT_TILES
+    // Taken before the menu's state: from IWRAM it must lie below it, to be given back after it.
+    backup = MENU_SAVED_TILES_ALLOCATE();
+#endif
     menu = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
 #if ITEM_MENU_EXTRA_TEXT_TILES
     size   = MENU_SAVED_TILE_BYTES;
+#if !GS_EXPANDED
     backup = syHeapAllocateEWRAM(size);
+#endif
 #endif
     RamHeapSlots->actorSystem->suspended = 1;
     mnWindowDrawBorderStub(0, 0, 30, 20);
