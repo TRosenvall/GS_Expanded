@@ -699,8 +699,9 @@ the pen: one tile of the tileset, with its flips and its palette row.
 | --- | --- |
 | Pad | moves the cursor a quarter of a cell (8 pixels); held, it repeats |
 | R + Pad | eight quarters a step |
-| A | paints the cursor's quarter with the pen; held while the pad moves, it paints every quarter passed |
-| B | picks the pen up from the map: the tile, flips and palette row of the cursor's quarter |
+| A | paints the cursor's quarter with the pen; held while the pad moves, it paints every quarter passed. With a stamp for the pen: lays the stamp, its top left at the cursor (once a press; holding A while moving lays no more) |
+| B, tapped | picks the pen up from the map: the tile, flips and palette row of the cursor's quarter (as B is let go) |
+| B, held while the pad moves | marks the quarters from where B went down to the cursor; as B is let go they become the pen, a stamp (below) |
 | R + B | opens the sheet of the layer's tiles (below) |
 | SELECT | the next layer to paint |
 | L + SELECT | back to copy mode |
@@ -727,6 +728,45 @@ another layer, and a map whose ground layer counts from the screen's own tiles (
 shows the game's letters in the first 512, which are not the map's to paint with:
 `save_edits.py` refuses them. Picking a tile up from the map with B is the quick way to the
 right tile and palette row.
+
+**The stamp.** Hold B and move the cursor: the quarters between where B went down and the cursor
+are marked (lightened and darkened, as copy mode's rectangle is) and the panel's second line
+says `Select` and their size. Let B go and they are the pen: the line says `Stamp 4x3`, the
+quarters it was taken from stay marked, and the quarters it would land on, top left at the
+cursor, are marked too (cut at the map's edge). A lays it there on the layer being painted
+(`Stamped`); SELECT changes the layer and the same rectangle is then copied on that layer, so
+a thing drawn on two layers takes a press on each. R still gives eight quarters a step while B
+is held. A stamp is 16 quarters (8 cells) a side at most: the marked rectangle stops growing
+there, and the panel says `Stamp taken: 16x16 at most`. A tap of B, or a rectangle of one
+quarter, picks one tile up as before and ends the stamp, as does taking a tile on the sheet.
+Holding A while the cursor moves does not lay the stamp again: each one laid is an entry, and
+a stamp dragged a quarter at a time would use the list up and be no pattern anyone wants.
+Laying it where it was taken from is refused (`That is where it was copied`).
+
+A stamp is one entry however large, of mode 7 (`LOCAL_EDIT_STAMP`, a `LOCAL_STAMP`), and like a
+copy it says what was copied where, not what the tiles are: the first halfword as a copy's; the
+source's column and row and the destination's, four bytes, in quarter cells (a cell's column
+times 2, plus 1 for its right half); a byte with the width less 1 in bits 0 to 3 and the height
+less 1 in bits 4 to 7; a byte with the layer in bits 0 and 1. It is played in its turn
+(`fdLocalEditStampCells`, field_map_grid.c): the source's tiles are read as the layer has them at
+that moment, all before any is written, so a stamp may lie over its own source; then each cell
+the destination touches takes, once, the picture that is its own with those quarters changed,
+found in the table or added (a stamp of 16 by 16 touches 81 cells at most, and the editor
+refuses one the table may not have room for). It is never rewritten, and it stops the search
+for a quarter's own paint as a copy does. A byte counts quarters to 255, which is cell 127: every
+ordinary map, and all of the joined Vale (64 by 128 cells); a joined place grown past 128 cells
+could be stamped only in its first 128 each way (`Stamps: cells 0-127 only`), and a stamp on the
+cartridge that growing the place would push past that is left out as the list is read.
+`save_edits.py` plays a stamp on an ordinary map's `metatile_tiles.tsv` and `grid_picture.tsv`
+as it plays a paint; for a joined place it adds a row of `edits.tsv` with a copy's six fields
+in quarter cells and the mode `stamp0`, `stamp1` or `stamp2`, which `join_maps.py` plays in its
+turn and turns into tiles after its numbering (a quarter taken from a painted quarter carries
+that paint; one taken from a picture carries the picture's quarter; no limit of 255 there), and
+which `grow_place.py` moves by twice a copy's columns and rows. On a joined place in the game
+the limits are the copies': a chunk that comes in is stamped only where the stamp lands in it,
+and only from source quarters the window of two by two chunks holds then (a quarter whose
+source is outside is left as the ROM has it), read as the window has them, which for a source
+in a chunk that stayed is after its own edits. Baked in by the join there are no such limits.
 
 A paint is one entry of the list, of mode 6 (`LOCAL_EDIT_PAINT`, a `LOCAL_PAINT`): the first
 halfword as a copy's; the cell's column, its row; a halfword that is the tile as the table of

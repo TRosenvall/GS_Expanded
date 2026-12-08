@@ -208,6 +208,21 @@ static void fdSeamEditCells(const LOCAL_EDIT *edit, Sint32 column, Sint32 row, c
                 > edit->srcRow * MAPGRID_SIZE + edit->srcColumn;
     Sint32 layer, i, j;
 
+    if (mode == LOCAL_EDIT_STAMP)
+    {
+        // A stamp, in quarter cells: read from the window, written in clip.
+        Sint32 window[4];
+
+        layer = ((const LOCAL_STAMP *)edit)->layer;
+        if (layer >= 3)
+            return;
+        window[0] = column;
+        window[1] = row;
+        window[2] = window[3] = SEAM_WINDOW;
+        fdLocalEditStampCells(edit, (Uint32 *)RamMapMetatileBuffer + SeamQuarters[layer]
+                                        - (row * MAPGRID_SIZE + column), window, clip);
+        return;
+    }
     if (mode == LOCAL_EDIT_PAINT)
     {
         // A paint (its cell in the source's place, its layer in the width's): on a cell of clip.

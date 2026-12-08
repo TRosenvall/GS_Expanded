@@ -100,7 +100,11 @@ the map onto other parts of it.
    yet: hold L and press Select inside the editor. That is paint mode (hold L and press Select
    again for copy mode). The cursor now moves by the quarter of a cell. Put it on a tile you
    want and press B to pick that tile up; move and press A to paint it (hold A while moving to
-   paint a line). Select changes the layer painted: `Pnt0` the ground, `Pnt1`, `Pnt2`. To choose
+   paint a line). To copy several tiles at once, hold B, move the cursor over them (they are
+   marked as you go, 16 quarters a side at most) and let go: the panel says `Stamp` and the
+   size. Move somewhere else, where a second marked patch shows where it will land, and press A:
+   the whole patch is copied there, and takes one edit of the 510 whatever its size. Press A
+   again elsewhere for another copy; tap B on a tile to go back to painting single tiles. Select changes the layer painted: `Pnt0` the ground, `Pnt1`, `Pnt2`. To choose
    any tile of the tileset, hold R and press B: a sheet of the layer's tiles opens. On it the
    pad moves, L and R change the palette row (the colours), Select and Start flip the tile, A
    takes it and B closes the sheet without taking one. L+B, L+A, L+R+Start and Start work as in

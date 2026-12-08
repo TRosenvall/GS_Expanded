@@ -6,6 +6,18 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 165 (2026-12-07)
+
+- **Paint mode: hold B and move to mark several tiles** (up to 16 by 16 quarters), let go to
+  take them as a stamp, press A elsewhere to copy the whole patch onto the layer being painted.
+  One edit a stamp; a tap of B still picks up one tile. `save_edits.py`, `join_maps.py` and
+  `grow_place.py` know the new entry (mode 7; `stamp0` to `stamp2` rows in a joined place's
+  `edits.tsv`).
+- A test build for the larger save chip: `cut_playtest.py --bigsave` also cuts
+  `gs-en-playtest-N-bigsave-trimmed.gba`, which declares the 128 KB flash chip, keeps
+  everything in bank 0, and shows `Big save: new / OK n / none` under Extras, "Golden Sun:
+  Expanded" ([docs/bigsave-test.md](docs/bigsave-test.md)). The ordinary ROM is unchanged by it.
+
 ## Playtest 164 (2026-12-07)
 
 - Joined places: the camera returns to the party at 2 pixels a tick, not 4, where a blank

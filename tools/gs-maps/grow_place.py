@@ -13,7 +13,8 @@ playtest after it (tools/gs-book1/cut_playtest.py).
 Growing south or east changes nothing that is there. Growing north or west moves the whole place
 that many chunks down or right, so everything that counts in the place's cells is moved with it:
 the maps' columns and rows in places.tsv, the rectangles of charge.tsv, the cells of seam.tsv,
-both ends of every copy and every paint's cell in edits.tsv, and the chunks of chunks.tsv.
+both ends of every copy and of every stamp (which count in quarter cells, so by twice as much) and
+every paint's cell in edits.tsv, and the chunks of chunks.tsv.
 
 BAKE THE CARTRIDGE'S EDITS FIRST when growing north or west. Edits made in the game and still on
 the cartridge (in the save file) count in the place's cells as they were. Run
@@ -51,7 +52,8 @@ def write(path, lines):
 
 def move(path, columns, dx, dy, scale=1):
     """Adds dx and dy to the pairs of fields `columns` (a column's and a row's index) of every row
-    of the table; a row whose last field is `paint` has one pair, its first two. Returns the rows
+    of the table; a row whose last field is `paint` has one pair, its first two, and one whose last
+    is `stamp0` to `stamp2` counts in quarter cells and is moved by twice as much. Returns the rows
     moved, or stops if a cell would be before the place's first."""
     if not path.exists():
         return 0
@@ -61,8 +63,9 @@ def move(path, columns, dx, dy, scale=1):
         if isinstance(line, str):
             continue
         pairs = [(0, 1)] if line[-1] == "paint" else columns
+        twice = 2 if line[-1].startswith("stamp") else 1
         for cx, cy in pairs:
-            x, y = int(line[cx]) + dx // scale, int(line[cy]) + dy // scale
+            x, y = int(line[cx]) + dx * twice // scale, int(line[cy]) + dy * twice // scale
             if (x < 0 or y < 0) and scale != 1 and not any(line[2:]):
                 pass  # a chunk with nothing set, taken away (main drops its row)
             elif x < 0 or y < 0:

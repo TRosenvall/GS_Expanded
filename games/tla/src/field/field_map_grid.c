@@ -1342,6 +1342,101 @@ void fdLocalEditPaintCell(const LOCAL_EDIT *edit, Uint32 *cell)
     }
 }
 
+// A stamp (book1/map_edits.h): the tiles of a rectangle of quarter cells of one layer, laid on
+// another place of the layer. `cells` is the layer's cell (0, 0); sources are read from the cells
+// of the rectangle window, all before any is written, and only cells of the rectangle clip are
+// written, each taking once the picture that is its own with the stamp's quarters changed.
+void fdLocalEditStampCells(const LOCAL_EDIT *edit, Uint32 *cells, const Sint32 *window, const Sint32 *clip)
+{
+    const LOCAL_STAMP *stamp  = (const LOCAL_STAMP *)edit;
+    Sint32             width  = LOCAL_STAMP_WIDTH(stamp->size);
+    Sint32             height = LOCAL_STAMP_HEIGHT(stamp->size);
+    Sint32             x, z, q;
+    Uint16            *taken;
+
+    // Nothing of it in clip: no work.
+    if (((stamp->destColumn + width - 1) >> 1) < clip[0] || (stamp->destColumn >> 1) >= clip[0] + clip[2]
+        || ((stamp->destRow + height - 1) >> 1) < clip[1] || (stamp->destRow >> 1) >= clip[1] + clip[3])
+        return;
+    taken = syHeapAllocate(LOCAL_STAMP_SIDE * LOCAL_STAMP_SIDE * sizeof(Uint16));
+    if (taken == NULL)
+        return;
+    for (z = 0; z < height; z++)
+    {
+        for (x = 0; x < width; x++)
+        {
+            Sint32 column = stamp->srcColumn + x;
+            Sint32 row    = stamp->srcRow + z;
+            Uint32 tile   = LOCAL_PAINT_NO_TILE;
+
+            if ((Uint32)((column >> 1) - window[0]) < (Uint32)window[2]
+                && (Uint32)((row >> 1) - window[1]) < (Uint32)window[3])
+                tile = ((const Uint16 *)RamMapBlocks)[(cells[(row >> 1) * MAPGRID_SIZE + (column >> 1)]
+                                                      & MAPGRID_METATILE_TILES_ID_MASK) * 4
+                                                     + (row & 1) * 2 + (column & 1)];
+            taken[z * LOCAL_STAMP_SIDE + x] = tile;
+        }
+    }
+    for (z = stamp->destRow >> 1; z <= (stamp->destRow + height - 1) >> 1; z++)
+    {
+        for (x = stamp->destColumn >> 1; x <= (stamp->destColumn + width - 1) >> 1; x++)
+        {
+            Uint32 *cell  = cells + z * MAPGRID_SIZE + x;
+            Uint32 *table = (Uint32 *)RamMapBlocks;
+            union
+            {
+                Uint16 tiles[4];
+                Uint32 rows[2];
+            } picture;
+            Uint32 i;
+
+            if ((Uint32)(x - clip[0]) >= (Uint32)clip[2] || (Uint32)(z - clip[1]) >= (Uint32)clip[3])
+                continue;
+            picture.rows[0] = table[(*cell & MAPGRID_METATILE_TILES_ID_MASK) * 2];
+            picture.rows[1] = table[(*cell & MAPGRID_METATILE_TILES_ID_MASK) * 2 + 1];
+            for (q = 0; q < 4; q++)
+            {
+                Uint32 column = x * 2 + (q & 1) - stamp->destColumn;
+                Uint32 row    = z * 2 + (q >> 1) - stamp->destRow;
+
+                if (column < (Uint32)width && row < (Uint32)height
+                    && taken[row * LOCAL_STAMP_SIDE + column] != LOCAL_PAINT_NO_TILE)
+                    picture.tiles[q] = taken[row * LOCAL_STAMP_SIDE + column];
+            }
+            // The picture in the table, or added after its last (with no room, the cell is left).
+            for (i = 0; i < LOCAL_PAINT_PICTURES; i++, table += 2)
+            {
+                if ((table[0] & table[1]) == 0xffffffff)
+                {
+                    table[0] = picture.rows[0];
+                    table[1] = picture.rows[1];
+                }
+                if (table[0] == picture.rows[0] && table[1] == picture.rows[1])
+                {
+                    *cell = (*cell & MAPGRID_ATTRIBUTE_MASK) | i;
+                    break;
+                }
+            }
+        }
+    }
+    syHeapRelease(taken);
+}
+
+// A stamp on an ordinary map: the layer's cells from its own start in the grid, to the grid's edge.
+void fdLocalEditStamp(const LOCAL_EDIT *edit)
+{
+    MAP_STATE *map   = RamHeapSlots->mapGrid;
+    Uint32     layer = ((const LOCAL_STAMP *)edit)->layer;
+    Sint32     window[4];
+
+    if (layer >= 3)
+        return;
+    window[0] = window[1] = 0;
+    window[2] = MAPGRID_SIZE - map->layers[layer].originX;
+    window[3] = MAPGRID_SIZE - map->layers[layer].originY / MAPGRID_SIZE;
+    fdLocalEditStampCells(edit, (Uint32 *)map->layers[layer].metatiles, window, window);
+}
+
 void fdLocalEditCopy(const LOCAL_EDIT *edit)
 {
     MAP_STATE *map    = RamHeapSlots->mapGrid;
@@ -1357,6 +1452,11 @@ void fdLocalEditCopy(const LOCAL_EDIT *edit)
     // (A joined place's cells are the place's, and only its window is in the grid: field/seam.h.)
     if (fdSeamEditCopy(edit))
         return;
+    if (mode == LOCAL_EDIT_STAMP)
+    {
+        fdLocalEditStamp(edit);
+        return;
+    }
     if (mode == LOCAL_EDIT_PAINT)
     {
         // (The source's column and row are the cell's; the width's byte says which layer.)

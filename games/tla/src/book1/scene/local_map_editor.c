@@ -12,6 +12,10 @@
 // its flips and its palette row) on a quarter of a cell of one picture layer, an entry a quarter
 // (a LOCAL_PAINT). The pen is picked up from the map or chosen on the sheet of the layer's tiles
 // (edPicker), which is drawn on the layer's own background in place of the map.
+// B held while the cursor moves marks a rectangle of quarters instead, which becomes the pen as
+// B is let go (a stamp, 16 by 16 quarters at most): A then lays the rectangle's tiles, as the
+// layer painted has them at that moment, with their top left at the cursor, one entry a stamp
+// (a LOCAL_STAMP).
 
 #include "game/game.h"
 #include "field/field.h"
@@ -68,6 +72,7 @@ Sint32      MinX, MinZ, MaxX, MaxZ; // the map's cells, the last ones included
 Sint32      AnchorX;                // -1: no corner marked
 Sint32      AnchorZ;
 Sint32      QuarterX, QuarterZ; // paint mode: the cursor's quarter of its cell, 0 or 1 each
+Sint32      SelX, SelZ;         // paint mode: where B went down, in quarters; SelX -1 when it is up
 Uint16     *PreviewAt;          // the screen tile that shows the pen for now, or 0
 Uint16      PreviewWas;
 Sint32      Dirty;
@@ -148,9 +153,9 @@ static const char *const Help[8] = {
     "L+A checkpoint  L+SEL paint",
     "L+R+START back to checkpoint",
     "A paint B pick up R+B sheet",
-    "SEL layer  L+SEL copy mode",
-    "L+B undo  L+A checkpoint",
-    "R fast  START end",
+    "Hold B, move: copy a stamp",
+    "SEL layer L+SEL copy R fast",
+    "L+B undo L+A check START end",
 };
 
 // A tile as the panel says it: its number, its palette row, and h and v for its flips.
@@ -200,6 +205,40 @@ static Sint32 edLastCheckpoint(Sint32 *count)
     return last;
 }
 
+#define STAMP_ON (Pen->quarter & LOCAL_PEN_STAMP)
+
+// Paint mode, B held: the rectangle of quarters from where B went down to the cursor (a column, a
+// row, a width and a height), 16 a side at most from where B went down. Returns 1 if it was cut.
+static Sint32 edSelection(Sint32 *rect)
+{
+    Sint32 to[2];
+    Sint32 cut = 0;
+    Sint32 i;
+
+    to[0]   = CursorX * 2 + QuarterX;
+    to[1]   = CursorZ * 2 + QuarterZ;
+    rect[0] = SelX;
+    rect[1] = SelZ;
+    for (i = 0; i < 2; i++)
+    {
+        Sint32 from = rect[i];
+
+        if (to[i] > from + LOCAL_STAMP_SIDE - 1)
+        {
+            to[i] = from + LOCAL_STAMP_SIDE - 1;
+            cut   = 1;
+        }
+        if (to[i] < from - (LOCAL_STAMP_SIDE - 1))
+        {
+            to[i] = from - (LOCAL_STAMP_SIDE - 1);
+            cut   = 1;
+        }
+        rect[i]     = to[i] < from ? to[i] : from;
+        rect[i + 2] = to[i] + from - 2 * rect[i] + 1;
+    }
+    return cut;
+}
+
 // One window register's two edges of a span of the screen, cut to it.
 static Uint32 edSpan(Sint32 from, Sint32 to, Sint32 screen)
 {
@@ -244,8 +283,26 @@ static void edShowMarks(Sint32 dark)
 
     if (PAINTING)
     {
+        Sint32 rect[4];
+
+        // The quarters marked while B is held; or where the stamp would land, and the quarters it
+        // is taken from; or the cursor's one quarter.
         REG_WIN1H = 0;
-        edMark(x * CELL + QuarterX * 8 - left, z * CELL + QuarterZ * 8 - top, 8, 8, dark);
+        rect[0]   = x * 2 + QuarterX;
+        rect[1]   = z * 2 + QuarterZ;
+        rect[2] = rect[3] = 1;
+        if (SelX >= 0)
+            edSelection(rect);
+        else if (STAMP_ON)
+        {
+            width   = LOCAL_STAMP_WIDTH(Pen->stampSize);
+            height  = LOCAL_STAMP_HEIGHT(Pen->stampSize);
+            rect[2] = rect[0] + width > MaxX * 2 + 2 ? MaxX * 2 + 2 - rect[0] : width;
+            rect[3] = rect[1] + height > MaxZ * 2 + 2 ? MaxZ * 2 + 2 - rect[1] : height;
+            REG_WIN1H = edSpan(Pen->stampColumn * 8 - left, (Pen->stampColumn + width) * 8 - left, DISPLAY_WIDTH);
+            REG_WIN1V = edSpan(Pen->stampRow * 8 - top, (Pen->stampRow + height) * 8 - top, DISPLAY_HEIGHT);
+        }
+        edMark(rect[0] * 8 - left, rect[1] * 8 - top, rect[2] * 8, rect[3] * 8, dark);
         return;
     }
     if (AnchorX >= 0)
@@ -322,8 +379,25 @@ static void edDrawPanel(void)
     if (PAINTING)
     {
         // The pen, and what the map has in the cursor's quarter.
-        out = edPutString(Line, "Pen ");
-        out = edPutTile(out, Pen->tile);
+        // (Or the size, in quarters, of the rectangle being marked or of the stamp.)
+        if (SelX >= 0 || STAMP_ON)
+        {
+            Sint32 rect[4];
+
+            rect[2] = LOCAL_STAMP_WIDTH(Pen->stampSize);
+            rect[3] = LOCAL_STAMP_HEIGHT(Pen->stampSize);
+            if (SelX >= 0)
+                edSelection(rect);
+            out = edPutString(Line, SelX >= 0 ? "Select " : "Stamp ");
+            out = edPutNumber(out, rect[2]);
+            out = edPutString(out, "x");
+            out = edPutNumber(out, rect[3]);
+        }
+        else
+        {
+            out = edPutString(Line, "Pen ");
+            out = edPutTile(out, Pen->tile);
+        }
         out = edPutString(out, "  map ");
         out = edPutTile(out, edTileHere());
     }
@@ -454,6 +528,90 @@ static void edPaint(void)
     Notice                         = 0;
 }
 
+// Paint mode, B let go: the rectangle marked becomes the pen, a stamp; one quarter is that
+// quarter's tile picked up, as a tap of B always was.
+static void edSelected(void)
+{
+    Sint32 rect[4];
+    Sint32 cut = edSelection(rect);
+
+    SelX = -1;
+    if (rect[2] == 1 && rect[3] == 1)
+    {
+        Pen->tile     = edTileHere();
+        Pen->quarter &= ~LOCAL_PEN_STAMP;
+        Notice        = "Picked up";
+        return;
+    }
+    // (An entry counts quarters in a byte: the first 128 cells each way, which is every map and
+    // all but a joined place grown past that.)
+    if (rect[0] + rect[2] > 256 || rect[1] + rect[3] > 256)
+    {
+        Notice = "Stamps: cells 0-127 only";
+        return;
+    }
+    Pen->stampColumn = rect[0];
+    Pen->stampRow    = rect[1];
+    Pen->stampSize   = (rect[2] - 1) | (rect[3] - 1) << 4;
+    Pen->quarter    |= LOCAL_PEN_STAMP;
+    Notice           = cut ? "Stamp taken: 16x16 at most" : "Stamp taken: A lays it";
+}
+
+// Lays the stamp with its top left at the cursor's quarter, cut at the map's edge: the tiles are
+// copied on the layer painted and the list takes an entry.
+static void edStamp(void)
+{
+    Sint32       x      = CursorX * 2 + QuarterX;
+    Sint32       z      = CursorZ * 2 + QuarterZ;
+    Sint32       width  = LOCAL_STAMP_WIDTH(Pen->stampSize);
+    Sint32       height = LOCAL_STAMP_HEIGHT(Pen->stampSize);
+    Uint32      *table  = (Uint32 *)RamMapBlocks;
+    LOCAL_STAMP *entry;
+    Sint32       room;
+
+    if (x == Pen->stampColumn && z == Pen->stampRow)
+    {
+        Notice = "That is where it was copied";
+        return;
+    }
+    if (List.count >= MAP_EDITS_MAX)
+    {
+        Notice = "Full! Send the save, forget";
+        return;
+    }
+    if (x + width > MaxX * 2 + 2)
+        width = MaxX * 2 + 2 - x;
+    if (z + height > MaxZ * 2 + 2)
+        height = MaxZ * 2 + 2 - z;
+    if (x + width > 256 || z + height > 256)
+    {
+        Notice = "Stamps: cells 0-127 only";
+        return;
+    }
+    // Each cell it touches may need a new picture in the map's table.
+    for (room = LOCAL_PAINT_PICTURES; room > 0; room--, table += 2)
+    {
+        if ((table[0] & table[1]) == 0xffffffff)
+            break;
+    }
+    if (room < ((width + 2) >> 1) * ((height + 2) >> 1))
+    {
+        Notice = "No room: 4095 cell pictures";
+        return;
+    }
+    entry             = (LOCAL_STAMP *)&List.edits[List.count++];
+    entry->map        = MAP_EDITS_LOCAL_ENTRY(LOCAL_EDIT_STAMP, MainRoutineStateWork.mapId);
+    entry->srcColumn  = Pen->stampColumn;
+    entry->srcRow     = Pen->stampRow;
+    entry->destColumn = x;
+    entry->destRow    = z;
+    entry->size       = (width - 1) | (height - 1) << 4;
+    entry->layer      = PAINT_LAYER;
+    scLocalEditPaste((const LOCAL_EDIT *)entry);
+    Dirty  = 1;
+    Notice = "Stamped";
+}
+
 // The sheet: the 1,024 tiles the painted layer can show, drawn on that layer's own screen map
 // with the pen's palette row and flips, the other layers hidden. The pad moves over it (the sheet
 // scrolls under the panel's 12 free rows), L and R change the palette row, SELECT and START flip,
@@ -535,7 +693,8 @@ static void edPicker(void)
 
         if (push & KEY_A)
         {
-            Pen->tile = pen;
+            Pen->tile     = pen;
+            Pen->quarter &= ~LOCAL_PEN_STAMP;
             break;
         }
         if (push & KEY_B)
@@ -734,6 +893,7 @@ Sint32 scInit(void)
     leader->scaleX = 0;
     fdActorSetSpriteFlags(leader, 0);
     AnchorX   = -1;
+    SelX      = -1;
     Dirty     = 0;
     HelpShown = 0;
     Panel     = 0;
@@ -778,7 +938,7 @@ Sint32 scInit(void)
 
         edShowMarks((tick >> 4) & 1);
         // Paint mode: the pen is shown in the cursor's quarter every other half second.
-        edPreview(PAINTING && ((tick >> 5) & 1));
+        edPreview(PAINTING && SelX < 0 && !STAMP_ON && ((tick >> 5) & 1));
         sySynch(1);
         edPreview(0);
         tick++;
@@ -820,6 +980,7 @@ Sint32 scInit(void)
             }
             party->editorMode = mode;
             AnchorX           = -1;
+            SelX              = -1;
             Notice            = 0;
             edMove(0, 0);
         }
@@ -839,8 +1000,10 @@ Sint32 scInit(void)
                     edPicker();
                 else
                 {
-                    Pen->tile = edTileHere();
-                    Notice    = "Picked up";
+                    // B is down: the tile is picked up, or the rectangle taken, as it is let go.
+                    SelX   = CursorX * 2 + QuarterX;
+                    SelZ   = CursorZ * 2 + QuarterZ;
+                    Notice = 0;
                 }
             }
             else if (AnchorX < 0)
@@ -859,10 +1022,19 @@ Sint32 scInit(void)
         {
             if (keys & KEY_L)
                 edCheckpoint();
-            else if (PAINTING)
-                edPaint();
-            else
+            else if (!PAINTING)
                 edPaste();
+            else if (SelX >= 0)
+                ; // (B is held: nothing is painted)
+            else if (STAMP_ON)
+                edStamp();
+            else
+                edPaint();
+            edDrawPanel();
+        }
+        if (SelX >= 0 && !(keys & KEY_B))
+        {
+            edSelected();
             edDrawPanel();
         }
 
@@ -886,15 +1058,16 @@ Sint32 scInit(void)
             if (Notice != 0 && AnchorX < 0)
                 Notice = 0;
             edMove(dx, dz);
-            // Paint mode: with A held the cursor paints as it goes.
-            if (PAINTING && (keys & (KEY_A | KEY_L)) == KEY_A)
+            // Paint mode: with A held the cursor paints as it goes (one tile; a stamp is laid
+            // only as A goes down, an entry each).
+            if (PAINTING && (keys & (KEY_A | KEY_L)) == KEY_A && SelX < 0 && !STAMP_ON)
             {
                 edPaint();
                 edDrawPanel();
             }
         }
     }
-    Pen->quarter = QuarterX + QuarterZ * 2;
+    Pen->quarter = (Pen->quarter & LOCAL_PEN_STAMP) | (QuarterX + QuarterZ * 2);
 
     edSave();
     REG_DISPCNT &= ~(DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);

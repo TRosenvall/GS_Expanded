@@ -19,6 +19,8 @@
 #if GS_EXPANDED
 #include "book1/free_roam.h"
 #include "book1/map_edits.h"
+#include "sdk/bigsave.h"
+void syBigSaveBoot(void);
 #endif
 
 // The ROM's caller here is compiled against this form, which takes the entrance where the
@@ -266,6 +268,10 @@ void gmMainRoutineRun(Sint32 start)
     syVRAMCacheReset();
     syInitEvent();
     syInitEvent();
+#if GS_EXPANDED && GS_BIGSAVE
+    // The test of the larger save chip, once a start (docs/bigsave-test.md).
+    syBigSaveBoot();
+#endif
     for (;;)
     {
         // FLAG_SKIP_SCENE_CHANGE_SOUND skips SE_STOP_ACTION_SE (The Broken Seal's

@@ -84,6 +84,29 @@
 // checkpoint, and after the map's last copy, a quarter has one paint at most, which painting it
 // again rewrites. A build of before the paints plays the copies and leaves the paints out (no
 // layer is the one their mode names), so the version is still 3.
+//
+// A stamp. In paint mode a rectangle of quarter cells can be taken as the pen (B held while the
+// cursor moves) and laid elsewhere on the layer painted. Such an entry has mode 7
+// (LOCAL_EDIT_STAMP), and like a copy it says what was copied where, not what the tiles are:
+//
+//   0  2  as a copy's, the mode 7
+//   2  1  the source's column, in quarter cells of 8 pixels (a cell's column times 2, plus 1 for
+//         its right half): 0 to 255, which covers a layer's 128 cells and a joined place's
+//   3  1  the source's row, in quarter cells
+//   4  1  the destination's column, in quarter cells   5  1  the destination's row
+//   6  1  bits 0 to 3 the width less 1, bits 4 to 7 the height less 1, in quarter cells: 16 by
+//         16 at most
+//   7  1  bits 0 and 1 the layer (0 the ground's, 1, 2); the rest zero
+//
+// It is played in its turn (fdLocalEditStampCells): the tiles of the source's quarters on that
+// layer (each the picture table's halfword: number, flips, palette row) are read as they then
+// are, all of them before any is written, so a stamp may lie over its own source; then every
+// cell the destination touches takes the picture that is its own with those quarters changed,
+// found in the map's table or added after its last, once a cell. A source quarter outside the
+// grid (in a joined place, outside the window) leaves its destination quarter as it is, and a
+// destination cell outside is left out; with no room in the table a cell is left as it is. A
+// stamp is never rewritten: each one laid is an entry. A build of before the stamps leaves them
+// out (no layer is the one their mode names), so the version is still 3.
 
 #include "types.h"
 
@@ -125,6 +148,22 @@ typedef struct LOCAL_PAINT
     Uint8  zero;
 } LOCAL_PAINT;
 
+// A stamp, in a LOCAL_EDIT's place: columns and rows in quarter cells.
+typedef struct LOCAL_STAMP
+{
+    Uint16 map; // MAP_EDITS_LOCAL, LOCAL_EDIT_STAMP and the map
+    Uint8  srcColumn;
+    Uint8  srcRow;
+    Uint8  destColumn;
+    Uint8  destRow;
+    Uint8  size;  // the width less 1, and the height less 1 times 16
+    Uint8  layer; // 0 to 2
+} LOCAL_STAMP;
+
+#define LOCAL_STAMP_WIDTH(size)    (((size) & 15) + 1)
+#define LOCAL_STAMP_HEIGHT(size)   (((size) >> 4) + 1)
+#define LOCAL_STAMP_SIDE           16
+
 #define LOCAL_PAINT_QUARTER(where) ((where) & 3)
 #define LOCAL_PAINT_LAYER(where)   (((where) >> 2) & 3)
 // A map's cell pictures in memory: 4,095 at most, four halfwords each; a picture of four of these
@@ -137,9 +176,14 @@ typedef struct LOCAL_PEN
 {
     Uint16 magic;
     Uint16 tile;    // as LOCAL_PAINT.tile
-    Uint8  quarter; // the cursor's quarter of its cell
-    Uint8  unused[3];
+    Uint8  quarter; // bits 0 and 1 the cursor's quarter of its cell; LOCAL_PEN_STAMP: the pen is
+                    // the stamp below, not the tile
+    Uint8  stampColumn; // the stamp's source, in quarter cells
+    Uint8  stampRow;
+    Uint8  stampSize;   // as LOCAL_STAMP.size
 } LOCAL_PEN;
+
+#define LOCAL_PEN_STAMP            0x80
 
 #define LOCAL_PEN_MAGIC            0x4e50
 #define LOCAL_PEN_AT               ((LOCAL_PEN *)(0x02020000 + LOCAL_PAINT_PICTURES * 8))
@@ -159,7 +203,8 @@ enum
     LOCAL_EDIT_LAYER_1,
     LOCAL_EDIT_LAYER_2,
     LOCAL_EDIT_MODES, // the copies' modes
-    LOCAL_EDIT_PAINT = LOCAL_EDIT_MODES
+    LOCAL_EDIT_PAINT = LOCAL_EDIT_MODES,
+    LOCAL_EDIT_STAMP
 };
 
 typedef struct WORLD_EDITS
@@ -201,6 +246,12 @@ void fdLocalEditPaste(const LOCAL_EDIT *edit);
 void fdLocalEditsApply(void);
 // A paint (a LOCAL_PAINT) made on the cell whose word is given.
 void fdLocalEditPaintCell(const LOCAL_EDIT *edit, Uint32 *cell);
+// A stamp (a LOCAL_STAMP) made on a layer whose cell (0, 0) is at `cells`: sources are read from
+// the cells of the rectangle window, and only cells of the rectangle clip are written (each a
+// column, a row, a width and a height, in cells). field_map_grid.c.
+void fdLocalEditStampCells(const LOCAL_EDIT *edit, Uint32 *cells, const Sint32 *window, const Sint32 *clip);
+// The same on an ordinary map's grid.
+void fdLocalEditStamp(const LOCAL_EDIT *edit);
 // The local maps' editor's scene, after the World Map's editor's; it has no map of its own.
 extern char SceneIdLocalMapEditor;
 #define SCENE_LOCAL_MAP_EDITOR ((Sint32)&SceneIdLocalMapEditor)

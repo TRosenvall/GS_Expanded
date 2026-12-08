@@ -525,8 +525,10 @@ void syMapEditsRead(WORLD_EDITS *edits)
                     }
                     if (m < SeamMapCount)
                     {
-                        Sint32 column = edit->srcColumn + columns;
-                        Sint32 row    = edit->srcRow + rows;
+                        // (A stamp counts in quarter cells.)
+                        Sint32 scale  = MAP_EDITS_LOCAL_MODE(edit->map) == LOCAL_EDIT_STAMP ? 2 : 1;
+                        Sint32 column = edit->srcColumn + columns * scale;
+                        Sint32 row    = edit->srcRow + rows * scale;
 
                         if (SeamMapCount != 1 || (Uint32)column > 255 || (Uint32)row > 255)
                             continue;
@@ -535,8 +537,8 @@ void syMapEditsRead(WORLD_EDITS *edits)
                         // (A paint has its tile where a copy has its destination.)
                         if (MAP_EDITS_LOCAL_MODE(edit->map) != LOCAL_EDIT_PAINT)
                         {
-                            column = edit->destColumn + columns;
-                            row    = edit->destRow + rows;
+                            column = edit->destColumn + columns * scale;
+                            row    = edit->destRow + rows * scale;
                             if ((Uint32)column > 255 || (Uint32)row > 255)
                                 continue;
                             edit->destColumn = column;
@@ -578,6 +580,120 @@ Sint32 syMapEditsWrite(WORLD_EDITS *edits)
     syIntFunction(IRQ_TIMER0 + BUP_FLASH_TIMER, 0, NULL);
     return failed;
 }
+
+#include "sdk/bigsave.h"
+#if GS_BIGSAVE
+#include "sdk/flash_data.h"
+// The test of the larger save chip (docs/bigsave-test.md). The ROM declares the 128 KB flash chip
+// (flashtab.c), whose two banks of 64 KB are chosen by a command; everything the game keeps stays
+// in bank 0, which is chosen again after each look at bank 1. Each time the game starts, sector 0
+// of bank 1 is read: a sector that holds the test's pattern has its count raised and is written
+// again, any other is written with the count 1.
+#define BIG_SAVE_MAGIC  0x53424753 // "GSBS"
+#define BIG_SAVE_SECTOR 0
+#define BIG_SAVE_BYTES  4096
+
+typedef struct BIG_SAVE_HEADER
+{
+    Uint32 magic;
+    Uint32 count; // how many starts have found or made the pattern
+    Uint32 check; // the count's bits turned over
+} BIG_SAVE_HEADER;
+
+static void syBigSaveBank(Uint32 bank)
+{
+    FLASH_SEND_COMMAND(FLASH_COMMAND_BANK);
+    FLASH_WRITE(0, bank);
+}
+
+// The count in bank 1's test sector, or 0 when the pattern is not there.
+static Uint32 syBigSaveCount(void)
+{
+    BIG_SAVE_HEADER header;
+
+    syBigSaveBank(1);
+    ReadFlash(BIG_SAVE_SECTOR, 0, (Uint8 *)&header, sizeof(header));
+    syBigSaveBank(0);
+    if (header.magic != BIG_SAVE_MAGIC || header.check != ~header.count)
+        return 0;
+    return header.count;
+}
+
+// As the game starts: raises the count, or starts it. Nothing is written unless the chip, asked
+// with bank 1 chosen, says it is a 128 KB one (mGBA gives the game's code a 64 KB chip and makes
+// it the larger one at that command). Bank 0's sector of the same number is read first and, if
+// the write turned out to land on it (a chip with one bank after all), written back.
+void syBigSaveBoot(void)
+{
+    // (Two sectors' room that nothing uses before a map is loaded: the World Map's edits' place.)
+    Uint8           *sector = (Uint8 *)&FreeRoamMapEdits;
+    Uint8           *backup = sector + BIG_SAVE_BYTES;
+    BIG_SAVE_HEADER *header = (BIG_SAVE_HEADER *)sector;
+    Uint32           count  = syBigSaveCount();
+    Uint32           i;
+
+    SetFlashTimerIntr(BUP_FLASH_TIMER, &IrqHandlers[IRQ_TIMER0 + BUP_FLASH_TIMER]);
+    syBigSaveBank(1);
+    for (i = 0; i < BUP_FLASH_IDENTIFY_ATTEMPTS; i++)
+    {
+        if ((Uint16)IdentifyFlash() == 0)
+            break;
+    }
+    syBigSaveBank(0);
+    if (i < BUP_FLASH_IDENTIFY_ATTEMPTS && FlashWork->romSize == FLASH_SIZE_128K)
+    {
+        ReadFlash(BIG_SAVE_SECTOR, 0, backup, BIG_SAVE_BYTES);
+        for (i = 0; i < BIG_SAVE_BYTES; i++)
+            sector[i] = i ^ (i >> 8) ^ 0x5a;
+        header->magic = BIG_SAVE_MAGIC;
+        header->count = count + 1;
+        header->check = ~header->count;
+        syBigSaveBank(1);
+        if (ProgramFlashSectorWork(BIG_SAVE_SECTOR, sector) == 0)
+            VerifyFlashSector(BIG_SAVE_SECTOR, sector);
+        syBigSaveBank(0);
+        if (VerifyFlashSector(BIG_SAVE_SECTOR, backup) != 0)
+            ProgramFlashSectorWork(BIG_SAVE_SECTOR, backup);
+    }
+    syIntFunction(IRQ_TIMER0 + BUP_FLASH_TIMER, 0, NULL);
+}
+
+// The test's line for the screen, from what bank 1 holds now: "Big save: new" when this start
+// wrote the pattern for the first time, "OK" and the count when a start found it there, "none"
+// when it is not there (no second bank, or a write that did not hold); then the chip's id, read
+// with bank 1 chosen.
+void syBigSaveLine(char *out)
+{
+    static const char digits[] = "0123456789ABCDEF";
+    const char       *text     = "Big save: ";
+    Uint32            count    = syBigSaveCount();
+    Uint32            id, divisor;
+    Sint32            i;
+
+    syBigSaveBank(1);
+    id = ReadFlashId();
+    syBigSaveBank(0);
+    while (*text != 0)
+        *out++ = *text++;
+    text = count == 0 ? "none" : count == 1 ? "new" : "OK ";
+    while (*text != 0)
+        *out++ = *text++;
+    if (count > 1)
+    {
+        for (divisor = 1; count / divisor >= 10; divisor *= 10)
+            ;
+        for (; divisor != 0; divisor /= 10)
+            *out++ = digits[count / divisor % 10];
+    }
+    text = " (chip ";
+    while (*text != 0)
+        *out++ = *text++;
+    for (i = 12; i >= 0; i -= 4)
+        *out++ = digits[(id >> i) & 15];
+    *out++ = ')';
+    *out   = 0;
+}
+#endif
 
 // The World Map's own list (FreeRoamMapEdits).
 void syMapEditsLoad(void)

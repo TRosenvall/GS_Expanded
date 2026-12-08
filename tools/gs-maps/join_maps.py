@@ -35,7 +35,9 @@ What it reads, all plain tables (tools/gs-maps/joined/NAME/):
                column and row, the destination's, the width and height, all in joined cells, and
                the mode (all, pictures, ground, layer0, layer1, layer2). They are played in
                order after the seam's cells, on each layer. A row whose mode is `paint` is one
-               8-pixel tile painted on a quarter of a cell (see "Paints" below).
+               8-pixel tile painted on a quarter of a cell (see "Paints" below), and one whose
+               mode is `stamp0`, `stamp1` or `stamp2` a rectangle of quarter cells of that layer
+               copied to another place of it (see "Stamps" below).
 
 and the maps' own sources (games/book1/src/map/<map>/, games/book1/src/graphics/tileset/<map>/).
 
@@ -136,6 +138,19 @@ a cell's paints with it), but it is turned back into a slot and a row only after
 the palette are numbered, and it adds no tile: the numbering is the same with or without it. A
 paint whose tile is no longer in the tileset, or is in a slot its layer cannot show, stops the
 tool with a message that names its row of edits.tsv.
+
+Stamps. The editor's paint mode can also copy a rectangle of quarter cells (8 pixels each) of
+one layer to another place of that layer. Such a row has a copy's fields,
+
+  source_column  source_row  column  row  width  height  stamp<layer>
+
+but counted in quarter cells of the joined ground (a cell's column times 2, plus 1 for its right
+half), the width and the height 16 at most. It is played in its turn among the copies and the
+paints: every quarter of the destination takes what the source's quarter then shows (a paint on
+it, or the quarter of its cell's picture), all the source read before any is written. Like a
+paint it is turned into a tile and a palette row only after the numbering, and adds no tile: a
+stamp whose source's tile has since left the tileset stops the tool with a message that names
+its row. grow_place.py moves its two corners by twice as many columns and rows as a copy's.
 """
 import sys
 from collections import OrderedDict
@@ -156,6 +171,7 @@ LAYER_AT = ((0, 0), (0, QUARTER), (QUARTER, 0))  # each layer's quarter, column 
 STASH_AT = (QUARTER, QUARTER)
 ZONE = 512  # tiles in a char block
 WALL = 255
+STAMPED = "<stamp>"  # a cell's paint that is a quarter another cell showed: (STAMPED, picture, quarter, row)
 EDIT_MODES = ("all", "pictures", "ground", "layer0", "layer1", "layer2")  # as the game numbers them
 
 
@@ -490,6 +506,9 @@ class Joiner:
             if mode == "paint":
                 self.replay_paint(number, row)
                 continue
+            if mode.startswith("stamp"):
+                self.replay_stamp(number, row)
+                continue
             sx, sy, dx, dy, w, h = [int(v) for v in row[:6]]
             if mode not in EDIT_MODES:
                 sys.exit(f"edits.tsv: unknown mode {mode}")
@@ -531,6 +550,61 @@ class Joiner:
         cell.paints = {**(cell.paints or {}), quarter: paint}
         self.edited.add((column, line))
         self.say(f"  ({column}, {line}) layer {layer} quarter {quarter}: tile {row[4]}, palette {row[5]}")
+
+    def replay_stamp(self, number, row):
+        """A stamp of edits.tsv (its row `number`), in quarter cells: each quarter of the
+        destination takes what the source's shows now, a paint or a quarter of a picture, kept on
+        its cell as a paint is until the tiles are numbered."""
+        try:
+            sx, sy, dx, dy, w, h = [int(v) for v in row[:6]]
+            layer = int(row[6][5:])
+        except ValueError:
+            sys.exit(f"edits.tsv row {number}: not a stamp as save_edits.py writes one")
+        if not (0 <= layer < 3 and 1 <= w <= 16 and 1 <= h <= 16 and min(sx, sy, dx, dy) >= 0):
+            sys.exit(f"edits.tsv row {number}: no such layer, quarter or size")
+        sheet = self.sheets[layer]
+        taken = {}
+        for y in range(h):
+            for x in range(w):
+                cx, cy = (sx + x) >> 1, (sy + y) >> 1
+                if cx < self.wide and cy < self.high:
+                    quarter = ((sy + y) & 1) * 2 + ((sx + x) & 1)
+                    cell = sheet[cy][cx]
+                    taken[x, y] = (cell.paints or {}).get(quarter) or (STAMPED, cell.picture, quarter, number)
+        for cy in range(dy >> 1, ((dy + h - 1) >> 1) + 1):
+            for cx in range(dx >> 1, ((dx + w - 1) >> 1) + 1):
+                if cx >= self.wide or cy >= self.high:
+                    continue
+                got = {}
+                for quarter in range(4):
+                    key = (cx * 2 + (quarter & 1) - dx, cy * 2 + (quarter >> 1) - dy)
+                    if key in taken:
+                        got[quarter] = taken[key]
+                if got:
+                    cell = sheet[cy][cx]
+                    cell.paints = {**(cell.paints or {}), **got}
+                    self.edited.add((cx, cy))
+        self.say(f"  {w} by {h} quarters from ({sx}, {sy}) to ({dx}, {dy}): stamp on layer {layer}")
+
+    def stamp_known(self, paint):
+        """Stops unless the quarter a stamp took is still a tile of the numbered tileset."""
+        _, picture, quarter, number = paint
+        if not picture:
+            return
+        bare = Cell()
+        bare.picture = picture
+        m, slot, _, pal = self.quarters(bare)[quarter]
+        if slot is None:
+            return
+        if slot in m.animated:
+            key = (m.name, slot, "animated")
+        elif (m.name, pal) in self.recolour:
+            mapping = self.recolour[(m.name, pal)][1]
+            key = (m.name, slot, tuple(sorted(mapping.items())) if mapping else None)
+        else:
+            key = None
+        if key not in self.tile_of or self.tile_of[key][0] not in self.slot_of:
+            sys.exit(f"edits.tsv row {number}: the stamp's source ({m.name} slot {slot}) is no longer a tile of the tileset")
 
     def paint_entry(self, paint, ground):
         """A paint as a quarter of a map picture: the tile's number as the layer counts it, its
@@ -818,6 +892,13 @@ class Joiner:
                 bare.picture = cell.picture
                 entry = list(entry_of(bare, ground))
                 for quarter, paint in cell.paints.items():
+                    if paint[0] == STAMPED:
+                        # A stamp's quarter: that quarter of the picture it was taken from.
+                        self.stamp_known(paint)
+                        bare = Cell()
+                        bare.picture = paint[1]
+                        entry[quarter] = entry_of(bare, ground)[paint[2]]
+                        continue
                     entry[quarter] = self.paint_entry(paint, ground)
                 return tuple(entry)
             if not cell.picture:

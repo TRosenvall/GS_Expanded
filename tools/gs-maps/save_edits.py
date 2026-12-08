@@ -64,6 +64,15 @@ the copies:
                     that it still names the same tile when the place is numbered again. Run this
                     against the place as it was joined for the build the save was made with.
 
+A stamp. In paint mode a rectangle of quarter cells (8 pixels each; B held while the cursor
+moves) can be laid elsewhere on the same layer: an entry of mode 7 with the source's column and
+row and the destination's in quarter cells (a cell's column times 2, plus 1 for its right half),
+the width and height in quarters (16 at most) and the layer. It says what was copied where, as a
+copy does, and is played in its turn: every cell the destination touches takes the picture that
+is its own with those quarters changed to what the source's quarters then show.
+  an ordinary map   on metatile_tiles.tsv and grid_picture.tsv, as a paint is;
+  a joined place    a row of edits.tsv with a copy's fields in quarter cells and the mode
+                    stamp0, stamp1 or stamp2 (join_maps.py, "Stamps").
 Unlike the World Map's cells, a copy played twice is not always the same as once (a copy from
 cells an earlier one changed): bring a save's local edits in once, build, then forget them on the
 cartridge before making more. Rows already at the end of a joined place's edits.tsv are not added
@@ -92,6 +101,7 @@ LOCAL = 0x8000  # in an entry's first halfword: a local map's copy
 SIZE = 128  # a local map's grid
 CHECKPOINT = 0xffff
 PAINT = 6  # a local edit's mode: a paint
+STAMP = 7  # and a stamp: quarter cells copied on one layer
 PICTURES = 4095  # a map's cell pictures at most
 ZONE = 512  # tiles in a char block
 FLIPS = ("", "h", "v", "hv")
@@ -105,7 +115,8 @@ def read(path):
     the last word on a cell winning; how many checkpoints lie among them; and the local maps'
     edits in order: a copy is (map row, mode, source column, row, destination column, row, width,
     height), a paint (map row, "paint", column, row, layer, quarter, tile number, flip, palette
-    row), the flip 1 for left to right plus 2 for upside down.
+    row), the flip 1 for left to right plus 2 for upside down; a stamp (map row, "stamp", source
+    column, row, destination column, row, width, height, layer), in quarter cells.
     """
     data = Path(path).read_bytes()
     if len(data) < (SECTOR + 1) * SECTOR_SIZE:
@@ -138,6 +149,8 @@ def read(path):
                 tile = a | b << 8
                 copies.append((column & 0xfff, "paint", row & 255, row >> 8, (c >> 2) & 3, c & 3,
                                tile & 1023, (tile >> 10) & 3, tile >> 12))
+            elif mode == STAMP:
+                copies.append((column & 0xfff, "stamp", row & 255, row >> 8, a, b, (c & 15) + 1, (c >> 4) + 1, d & 3))
             elif mode >= len(EDIT_MODES):
                 raise SystemExit("entry %d has a layer mode this does not know (%d)" % (i, mode))
             else:
@@ -202,6 +215,40 @@ def map_bases(name):
     return [int(v) for v in table(BOOK / "map" / name / "header.tsv")[0][7:10]]
 
 
+def same_picture(a, b):
+    """Whether two rows of the picture table are one picture (an empty palette is 0)."""
+    return all((a[i], a[i + 1], a[i + 2] or "0") == (b[i], b[i + 1], b[i + 2] or "0") for i in range(0, 12, 3))
+def stamp_picture(name, pictures, grid, layers, stamp):
+    """Plays one stamp on a map's picture grid, as the game does (fdLocalEditStampCells): the
+    source's quarters are read first, then each cell the destination touches takes the row of the
+    picture table that is its own with those quarters changed, added if it is not there."""
+    sx, sy, dx, dy, w, h, layer = stamp[2:]
+    ox, oy = layers[layer]
+    taken = {}
+    for y in range(h):
+        for x in range(w):
+            cx, cy = (sx + x) >> 1, (sy + y) >> 1
+            if ox + cx < SIZE and oy + cy < SIZE:
+                quarter = ((sy + y) & 1) * 2 + ((sx + x) & 1)
+                taken[x, y] = pictures[grid[oy + cy][ox + cx]][quarter * 3:quarter * 3 + 3]
+    for cy in range(dy >> 1, ((dy + h - 1) >> 1) + 1):
+        for cx in range(dx >> 1, ((dx + w - 1) >> 1) + 1):
+            if ox + cx >= SIZE or oy + cy >= SIZE:
+                continue
+            picture = list(pictures[grid[oy + cy][ox + cx]])
+            for quarter in range(4):
+                key = (cx * 2 + (quarter & 1) - dx, cy * 2 + (quarter >> 1) - dy)
+                if key in taken:
+                    picture[quarter * 3:quarter * 3 + 3] = taken[key]
+            for number, other in enumerate(pictures):
+                if same_picture(picture, other):
+                    break
+            else:
+                number = len(pictures)
+                if number >= PICTURES:
+                    raise SystemExit("%s: no room for a new cell picture (%d at most)" % (name, PICTURES))
+                pictures.append(picture)
+            grid[oy + cy][ox + cx] = number
 def paint_picture(name, pictures, bases, grid, layers, paint):
     """Plays one paint on a map's picture grid, as the game does (fdLocalEditPaintCell): the
     cell takes the row of the picture table (pictures, each [tile, flip, palette] * 4 as the
@@ -249,7 +296,10 @@ def play_on_tables(name, copies):
                 grid[y][x] = value
 
             for copy in copies:
-                if copy[1] != "paint":
+                if copy[1] == "stamp":
+                    if pictures:
+                        stamp_picture(name, picture_rows, grid, layers, copy)
+                elif copy[1] != "paint":
                     copy_plane(lambda x, y: grid[y][x], put, layers, copy, pictures)
                 elif pictures:
                     paint_picture(name, picture_rows, bases, grid, layers, copy)
@@ -276,7 +326,7 @@ def play_on_tables(name, copies):
                 cells[x, y] = value
 
         for copy in copies:
-            if copy[1] != "paint":
+            if copy[1] not in ("paint", "stamp"):
                 copy_plane(lambda x, y: cells.get((x, y)), put_actor, layers, copy, False)
         if cells != was:
             rows = ["\t".join([str(x), str(y), *rest]) for (x, y), rest in sorted(cells.items(), key=lambda c: (c[0][1], c[0][0]))]
@@ -315,6 +365,9 @@ def add_to_joined(name, copies):
     lines = path.read_text().rstrip("\n").split("\n") if path.exists() else [head]
     rows = []
     for copy in copies:
+        if copy[1] == "stamp":
+            rows.append("\t".join([*map(str, copy[2:8]), "stamp%d" % copy[8]]))
+            continue
         if copy[1] != "paint":
             rows.append("\t".join([*map(str, copy[2:]), copy[1]]))
             continue
@@ -351,9 +404,10 @@ def local_maps(copies, only_list):
 
         def moved(c):
             cells = [(2, 3)] if c[1] == "paint" else [(2, 3), (4, 5)]
+            twice = 2 if c[1] == "stamp" else 1  # (a stamp counts in quarter cells)
             c = list(c)
             for x, y in cells:
-                c[x], c[y] = c[x] + dx, c[y] + dy
+                c[x], c[y] = c[x] + dx * twice, c[y] + dy * twice
                 if not (0 <= c[x] <= 255 and 0 <= c[y] <= 255):
                     return None
             return tuple(c)
@@ -375,6 +429,10 @@ def local_maps(copies, only_list):
             print("%s (map row %d)  paint  column %d row %d  layer %d  %s  tile %d%s  palette row %d"
                   % (name, copy[0], copy[2], copy[3], copy[4], QUARTERS[copy[5]], copy[6],
                      " flipped " + FLIPS[copy[7]] if copy[7] else "", copy[8]))
+            continue
+        if copy[1] == "stamp":
+            print("%s (map row %d)  stamp  %d by %d quarters from quarter column %d row %d to column %d row %d  layer %d"
+                  % (name, copy[0], copy[6], copy[7], copy[2], copy[3], copy[4], copy[5], copy[8]))
             continue
         print("%s (map row %d)  %d by %d cells from column %d row %d to column %d row %d  %s"
               % (name, copy[0], copy[6], copy[7], copy[2], copy[3], copy[4], copy[5], copy[1]))

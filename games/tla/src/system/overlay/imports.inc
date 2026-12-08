@@ -547,4 +547,6 @@
 	stub scMapEditsRead, syMapEditsRead
 	stub scMapEditsWrite, syMapEditsWrite
 	stub scLocalEditPaste, fdLocalEditPaste
+@ The test of the larger save chip (sdk/bigsave.h): only a build with GS_BIGSAVE calls it.
+	stub scBigSaveLine, syBigSaveLine
 .endif
