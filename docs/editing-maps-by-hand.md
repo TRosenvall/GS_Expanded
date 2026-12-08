@@ -19,7 +19,8 @@ To carry a save over from the ordinary build to the editor build:
    .sav file with the other ROM.
 2. Start it once. The saved files are as they were, and the edits the ordinary build had made
    are copied into the editor build's lists (Title, Extras, Golden Sun: Expanded shows
-   `Editor save 128K: N edits`).
+   `Editor save: 128 KB chip`, then how many edits and drawn tiles it holds and the room left
+   for each).
 3. Keep editing in the editor build from then on. Going back to the ordinary build with that
    save works for the saved files, but the ordinary build only sees the edits it had made
    itself, not those made since in the editor build.
@@ -129,7 +130,7 @@ the map onto other parts of it.
    pad moves, L and R change the palette row (the colours), Select and Start flip the tile, A
    takes it and B closes the sheet without taking one. L+B, L+A, L+R+Start and Start work as in
    copy mode. Each painted quarter takes one of the cartridge's edits (510 in the ordinary
-   build, 4,433 in the editor build: the panel's first line says, `37/4433`), so send the save
+   build, 4,433 in the editor build, less 341 for each started 102 drawn tiles: the panel's first line says, `37/4433`), so send the save
    and build (steps 3 and 4) before the count gets near the limit.
 2. The edits are on the cartridge as soon as you leave the editor, and show in the place.
 3. Get the emulator's save file (.sav) onto the Mac, then:
@@ -142,9 +143,51 @@ the map onto other parts of it.
    the place is joined again by itself. If the tool refuses a paint (a tile that is not the
    map's, such as the letters the sheet shows on some maps' ground layer), nothing is written:
    take that paint back in the game, or paint over it, and send the save again.
+   Tiles drawn in the pixel editor (below) are in the same save and are written by the same
+   command: an ordinary map's into its tileset's `tiles_a.png`, `tiles_b.png` or `tiles_c.png`
+   under `games/book1/src/graphics/tileset/`, Vale's joined ground's into
+   `tools/gs-maps/joined/b1_vale_west/tiles.tsv`. `--list` prints each drawn tile as eight
+   rows of digits.
 4. Build a playtest (below). Then, in the game, forget the cartridge's edits (L+R+Start until
    it asks "Forget ALL edits?"): the ROM has them now, and left on the cartridge they would be
    copied a second time on top.
+
+### Drawing the tiles themselves (the editor build)
+
+The editor build can also change the 8-pixel tiles a map is drawn with, pixel by pixel.
+
+1. Open the editor (hold L, press Select), go to paint mode (hold L, press Select again), put
+   the cursor on a tile you want to change and press B to pick it up.
+2. Hold R and press B: the sheet opens on that tile. The first line ends with `used` (the map
+   shows this tile somewhere), `free` (it shows it nowhere) or `anim` (the water and other
+   moving tiles, which cannot be drawn).
+3. Hold L and press A: the pixel editor. The tile is shown large, its 16 colours in a row
+   under it with an arrow under the one you draw with, and to the right the tile at its real
+   size, alone and nine together. The first square of the row, with a dot, is "clear": what is
+   behind the tile shows through.
+   - Pad: move over the pixels. A: draw (hold it and move to draw a line).
+   - B: take the colour under the cursor. L, R: the colour before, the next.
+   - Select: look at the tile with the next palette row (the tile does not change, only the
+     colours it is shown with; pictures can use the same tile with different rows).
+   - Hold L, press B: the tile as it was when you opened it. Hold L, press Select: the tile as
+     the game came with it.
+   - Start: done. The panel says `Tile kept`.
+4. The tile changes everywhere the map uses it, at once, and on every map drawn with the
+   same sheet of tiles (the three rooms of Vault's cave, for one). In Vale's joined ground it
+   changes the joined ground only.
+5. To make a new tile and leave the old one alone: on the sheet put the cursor on the tile to
+   start from, hold R and press A (`Source`); hold R and press Select to jump to the next free
+   tile; hold R and press A again (`Copied to the free slot`); hold L and press A and draw it;
+   Start; then A takes it for the pen, and you paint it onto the map as any tile.
+6. Title, Extras, Golden Sun: Expanded shows how many tiles are drawn and how many more fit.
+   Tiles and edits share the cartridge's room: with 2,000 edits there is room for 714 tiles.
+7. Send the save and run `save_edits.py` as for the other edits (step 3 above), and build.
+   You do not have to forget the drawn tiles afterwards: the first time a map is loaded on the
+   new build, the game sees that the build has the tile and takes it off the cartridge by
+   itself. (Do still forget the edits, as before.)
+
+Limits: a tile has the 16 colours of one palette row, the first of them clear; colours
+themselves cannot be changed yet, nor the people and objects (the sprites).
 
 ## Joined places (the seamless trial)
 

@@ -552,4 +552,7 @@
 	stub scMapStoreCheckpoint, syMapStoreCheckpoint
 	stub scLocalPicturesShared, fdLocalPicturesShared
 	stub scMapStoreGrow, syMapStoreGrow
+	stub scMapStoreRoom, syMapStoreRoom
+	stub scMapTileRom, fdMapTileRom
+	stub scMapTileStore, fdMapTileStore
 .endif

@@ -6,6 +6,27 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 171 (2026-12-08)
+
+- **Editor build: a pixel editor for map tiles.** On the paint mode's tile sheet, hold L and
+  press A: the tile is shown large with its 16 colours; the pad moves, A draws, B takes a
+  colour, L/R change colour, SELECT changes the palette row it is viewed with, L+B undoes,
+  L+SELECT brings back the game's own tile, START keeps it. The change shows everywhere the tile
+  is used, on every map drawn with the same sheet.
+- Editor build: the tile sheet says whether a tile is `used`, `free` or `anim`; R+A copies a tile
+  into another slot, R+SELECT jumps to the next free slot, so new tiles can be made without
+  changing ones in use. Animated tiles cannot be drawn.
+- Editor build: drawn tiles are kept on the cartridge beside the edits (store version 4; older
+  stores are carried over). Tiles and edits share the room: 1,326 tiles with no edits, 714 with
+  2,000 edits.
+- Editor build: Extras, "Golden Sun: Expanded", shows `Editor save: 128 KB chip`, the edits and
+  tiles held, and the room left for each.
+- Tools: `save_edits.py` lists drawn tiles and writes them into the tilesets' PNGs, or for Vale's
+  joined ground into `tiles.tsv` (with custom tiles for new art, which paints can name);
+  `join_maps.py` lays them over the place's tileset. Once a build has a tile, the game takes it
+  off the cartridge by itself.
+- The ordinary build is unchanged but for its number.
+
 ## Playtest 170 (2026-12-08)
 
 - Quality of Life: L shows and turns the whole party, up to eight. A tap moves everyone up one

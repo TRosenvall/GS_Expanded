@@ -100,7 +100,26 @@ Sint32      CheckCount;
 Sint32 scMapStoreCheckpoint(Sint32 *count);
 void   scLocalPicturesShared(void);
 Sint32 scMapStoreGrow(Uint32 map, Uint32 side, Sint32 change);
+Sint32 scMapTileRom(Uint32 tile, Uint32 *out);
+Sint32 scMapTileStore(Uint32 tile, const Uint32 *pixels);
+void   scMapStoreRoom(Uint32 *room);
 static Sint32 edRoom(void);
+// The store's room (syMapStoreRoom): the list's limit beside the tiles drawn, the tiles drawn and
+// their limit. Found as the editor opens and after a tile is kept.
+Uint32 StoreRoom[3];
+// The pixel editor (edPixels) and what the sheet says of a tile. A tile is counted from char
+// block 1's first, 0 to 1,535, as a drawn tile's record has it; a bit each: a picture of the
+// map's table shows it; the map's tileset animation writes to it.
+#define SHEET_TILES   (MAP_TILE_SHEETS * MAP_TILE_SHEET_SLOTS)
+#define PIXEL_SCRATCH 18 // 16 colours' tiles, the mark under the colour chosen, an empty tile
+#define TILE_BIT(bits, tile) ((bits)[(tile) >> 3] >> ((tile) & 7) & 1)
+Uint8  TileUsed[SHEET_TILES / 8];
+Uint8  TileAnimated[SHEET_TILES / 8];
+Uint32 PixelSaved[PIXEL_SCRATCH * 8];
+Uint32 PixelWork[8];
+Uint32 PixelOpened[8];
+Uint32 KeysLast;
+Uint32 KeysChord;
 #define TOTAL     (MAP_STORE_BASE(&List) + List.count)
 #define LIST_FULL (!edRoom())
 #else
@@ -421,8 +440,10 @@ static void edDrawPanel(void)
     out = edPutString(out, Modes[MainRoutineStateWork.editorMode]);
     out = edPutString(out, " ");
 #if GS_BIGSAVE
-    out = edPutNumber(out, TOTAL);
-    out = edPutString(out, "/4433 ");
+    out    = edPutNumber(out, TOTAL);
+    *out++ = '/';
+    out    = edPutNumber(out, StoreRoom[0]);
+    *out++ = ' ';
 #else
     out = edPutNumber(out, List.count);
     out = edPutString(out, "/510 ");
@@ -693,10 +714,327 @@ static void edStamp(void)
     Notice = edDoneNotice("Stamped");
 }
 
+#if GS_BIGSAVE
+// The editor build's sheet and pixel editor read L and R as they are let go, so that they can
+// also be held for another button: the ones let go this tick, or none if A, B, SELECT or START
+// went down while one was held.
+static Uint32 edLift(Uint32 keys, Uint32 push)
+{
+    Uint32 lift = KeysLast & ~keys & (KEY_L | KEY_R);
+
+    KeysLast = keys;
+    if ((push & (KEY_A | KEY_B | KEY_SELECT | KEY_START)) && (keys & (KEY_L | KEY_R)))
+        KeysChord = 1;
+    if (KeysChord)
+        lift = 0;
+    if (!(keys & (KEY_L | KEY_R)))
+        KeysChord = 0;
+    return lift;
+}
+
+// The char block a layer's tile 0 is in.
+static Sint32 edCharBase(Sint32 layer)
+{
+    Uint32 control = layer == 0 ? REG_BG3CNT : layer == 1 ? REG_BG2CNT : REG_BG1CNT;
+
+    return (control >> 2) & 3;
+}
+
+// The painted layer's tile `slot` (of its 1,024) counted from char block 1's first, or -1 for one
+// outside the map's three sheets.
+static Sint32 edSheetTile(Uint32 slot)
+{
+    Sint32 tile = (edCharBase(PAINT_LAYER) - 1) * MAP_TILE_SHEET_SLOTS + (Sint32)(slot & TILE_NUMBER);
+
+    return tile < 0 || tile >= SHEET_TILES ? -1 : tile;
+}
+
+static Uint32 *edTilePixels(Sint32 tile)
+{
+    return (Uint32 *)((Uint8 *)BG_CHAR_BLOCK(1) + tile * 32);
+}
+
+// Finds which tiles the map's pictures show (the table in RAM, with the pictures paints have
+// added; a picture's tile is counted in every char block a shown layer starts at) and which the
+// tileset animations write to (each animation's script from its start to the stream's end).
+static void edTileSurvey(void)
+{
+    MAP_STATE    *map      = RamHeapSlots->mapGrid;
+    const Uint16 *pictures = (const Uint16 *)RamMapBlocks;
+    Uint32        bases    = 0;
+    Uint32        i, base;
+
+    for (i = 0; i < sizeof(TileUsed); i++)
+        TileUsed[i] = TileAnimated[i] = 0;
+    for (i = 0; i < 3; i++)
+    {
+        if (map->enabled[i] != 0)
+            bases |= 1 << edCharBase(i);
+    }
+    for (i = 0; i < LOCAL_PAINT_PICTURES * 4; i++)
+    {
+        Uint32 tile = pictures[i];
+
+        if (tile == 0xffff)
+            continue;
+        tile &= TILE_NUMBER;
+        // (A layer may start in the screen's own tiles, char block 0: its second 512 are sheet A.)
+        for (base = 0; base <= 3; base++)
+        {
+            Uint32 at = (base - 1) * MAP_TILE_SHEET_SLOTS + tile;
+
+            if ((bases & (1 << base)) && at < SHEET_TILES)
+                TileUsed[at >> 3] |= 1 << (at & 7);
+        }
+    }
+    for (i = 0; i < sizeof(map->animation) / sizeof(map->animation[0]); i++)
+    {
+        const Uint16 *script = map->animation[i].start;
+        Sint32        guard;
+
+        if (script == NULL)
+            continue;
+        for (guard = 0; guard < 512 && *script != 0xffff; guard++)
+        {
+            if (*script >= 0xfd00)
+                script++; // a jump, or the next animation's marker
+            else
+            {
+                Uint32 at;
+
+                for (at = script[2]; at < (Uint32)script[2] + script[1] && at < SHEET_TILES; at++)
+                    TileAnimated[at >> 3] |= 1 << (at & 7);
+                script += 4;
+            }
+        }
+    }
+}
+
+// The pixel editor: the sheet's tile `pen` (its slot and the palette row it is seen with) drawn
+// eight times its size on the painted layer's screen map, a pixel a tile of one colour; under it
+// the row's 16 colours with a mark under the one chosen; beside it the tile itself, alone and
+// three by three. The tiles of one colour, the mark and an empty tile are made in 18 slots of the
+// layer's tiles for the while (not the tile's own, nor any the animations write) and put back
+// after. The pad moves over the pixels, A (held, too) sets the pixel to the colour chosen, B
+// chooses the pixel's colour, L and R the colour before and after, SELECT the next palette row
+// to see it with, L+B the tile as it was when opened, L+SELECT the ROM's own, START leaves.
+// Every change is written to VRAM as it is made, so the tile itself shows it, here and on the map;
+// as the editor is left a changed tile goes to the store (fdMapTileStore). Colour 0 is clear: its
+// tile has a dot of the row's lightest colour in its middle. Returns what to say, or 0.
+static const char *edPixels(Uint32 pen)
+{
+    MAP_LAYER  *layer   = edLayer();
+    Uint16     *screen  = (Uint16 *)BG_SCREEN_BLOCK(5 + PAINT_LAYER);
+    Uint32      slot    = pen & TILE_NUMBER;
+    Sint32      tile    = edSheetTile(slot);
+    Uint32      row     = pen >> TILE_ROW_SHIFT;
+    Sint32      first   = tile - (Sint32)slot; // the layer's tile 0
+    const char *note    = 0;
+    Sint32      x       = 0;
+    Sint32      z       = 0;
+    Uint32      colour  = 1;
+    Sint32      held    = 0;
+    Sint32      tick    = 0;
+    Sint32      changed = 0;
+    Uint32     *pixels, *scratch;
+    Sint32      at, i;
+
+    if (tile < 0)
+        return "Not a tile of the sheets";
+    if (TILE_BIT(TileAnimated, tile))
+        return "Animated tile: not drawn";
+    // (A layer that starts in the screen's own tiles, or ends in the sprites', has part of its
+    // 1,024 outside the sheets.)
+    for (at = TILE_NUMBER + 1 - PIXEL_SCRATCH; at >= 0; at--)
+    {
+        for (i = 0; i < PIXEL_SCRATCH; i++)
+        {
+            if (at + i == (Sint32)slot || first + at + i < 0 || first + at + i >= SHEET_TILES
+                || TILE_BIT(TileAnimated, first + at + i))
+                break;
+        }
+        if (i == PIXEL_SCRATCH)
+            break;
+    }
+    if (at < 0)
+        return "No room to show it";
+    pixels  = edTilePixels(tile);
+    scratch = edTilePixels(first + at);
+    for (i = 0; i < PIXEL_SCRATCH * 8; i++)
+        PixelSaved[i] = scratch[i];
+    for (i = 0; i < 8; i++)
+        PixelWork[i] = PixelOpened[i] = pixels[i];
+    for (;;)
+    {
+        Sint32        baseX   = (FIXEDtoINT(layer->x) + 7) >> 3;
+        Sint32        baseZ   = ((FIXEDtoINT(layer->y) + 7) >> 3) + (PanelRow == 0 ? PANEL_TILE_ROWS : 0);
+        const Uint16 *colours = (const Uint16 *)BG_PLTT + row * 16;
+        Uint32        light   = 1;
+        Uint32        most    = 0;
+        Uint32        keys, push, lift;
+        Sint32        j;
+        char         *out;
+
+        // The row's lightest colour, for the dot of the clear tile and the mark.
+        for (i = 1; i < 16; i++)
+        {
+            Uint32 sum = (colours[i] & 31) + (colours[i] >> 5 & 31) + (colours[i] >> 10 & 31);
+
+            if (sum > most)
+            {
+                most  = sum;
+                light = i;
+            }
+        }
+        for (i = 0; i < PIXEL_SCRATCH * 8; i++)
+            scratch[i] = i < 16 * 8 ? (i >> 3) * 0x11111111 : 0;
+        scratch[3] = scratch[4] = light * 0x00011000;
+        scratch[16 * 8 + 0]     = light * 0x00011000;
+        scratch[16 * 8 + 1]     = light * 0x00111100;
+        scratch[16 * 8 + 2]     = light * 0x01111110;
+        scratch[16 * 8 + 3]     = light * 0x11111111;
+#define AT(column, line) screen[((baseZ + (line)) & 31) * 32 + ((baseX + (column)) & 31)]
+        for (i = 0; i < 32 * 32; i++)
+            screen[i] = at + 17;
+        for (i = 0; i < 8; i++)
+        {
+            for (j = 0; j < 8; j++)
+                AT(1 + j, 1 + i) = row << TILE_ROW_SHIFT | (at + (PixelWork[i] >> (j * 4) & 15));
+        }
+        for (i = 0; i < 16; i++)
+            AT(1 + i, 10) = row << TILE_ROW_SHIFT | (at + i);
+        AT(1 + colour, 11) = row << TILE_ROW_SHIFT | (at + 16);
+        AT(12, 2)          = row << TILE_ROW_SHIFT | slot;
+        for (i = 0; i < 9; i++)
+            AT(15 + i % 3, 1 + i / 3) = row << TILE_ROW_SHIFT | slot;
+        mnWindowSpriteRedrawSavedRect(Panel);
+        out    = edPutString(Line, "Tile ");
+        out    = edPutNumber(out, slot);
+        *out++ = '/';
+        out    = edPutNumber(out, row);
+        out    = edPutString(out, "  ");
+        out    = edPutNumber(out, x);
+        *out++ = ',';
+        out    = edPutNumber(out, z);
+        if (colour == 0)
+            out = edPutString(out, "  clear");
+        else
+        {
+            out = edPutString(out, "  colour ");
+            out = edPutNumber(out, colour);
+        }
+        *out = 0;
+        mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Panel, 0, 0);
+        mnTextDrawStringInWindow((Uint8 *)"A draw B pick up L,R colour", (Sint32)Panel, 0, 16);
+        mnTextDrawStringInWindow((Uint8 *)(note != 0             ? note
+                                           : ((tick >> 7) & 1) ? "L+B undo  L+SEL ROM's tile"
+                                                                : "SEL palette row  START done"),
+                                 (Sint32)Panel, 0, 32);
+        do
+        {
+            REG_WIN1H = 0;
+            edMark((baseX + 1 + x) * 8 - FIXEDtoINT(layer->x), (baseZ + 1 + z) * 8 - FIXEDtoINT(layer->y), 8, 8,
+                   (tick >> 4) & 1);
+            sySynch(1);
+            tick++;
+            keys = PerWork.data;
+            push = PerWork.push;
+            lift = edLift(keys, push);
+            if (keys & (KEY_LEFT | KEY_RIGHT | KEY_UP | KEY_DOWN))
+                held++;
+            else
+                held = 0;
+        } while (!(push & (KEY_A | KEY_B | KEY_SELECT | KEY_START)) && lift == 0
+                 && !(held == 1 || (held > 20 && (held & 3) == 0)) && (tick & 127) != 0);
+#undef AT
+
+        if (push & KEY_START)
+            break;
+        if (push & (KEY_A | KEY_B | KEY_SELECT))
+            note = 0;
+        if (push & KEY_SELECT)
+        {
+            if (!(keys & KEY_L))
+                row = (row + 1) % TILE_ROWS;
+            else if (scMapTileRom(tile, PixelWork))
+                note = "The ROM's own tile";
+        }
+        if (push & KEY_B)
+        {
+            if (keys & KEY_L)
+            {
+                for (i = 0; i < 8; i++)
+                    PixelWork[i] = PixelOpened[i];
+                note = "As it was";
+            }
+            else
+                colour = PixelWork[z] >> (x * 4) & 15;
+        }
+        if (lift & KEY_R)
+            colour = (colour + 1) & 15;
+        if (lift & KEY_L)
+            colour = (colour + 15) & 15;
+        if (held == 1 || (held > 20 && (held & 3) == 0))
+        {
+            if ((keys & KEY_LEFT) && x > 0)
+                x--;
+            if ((keys & KEY_RIGHT) && x < 7)
+                x++;
+            if ((keys & KEY_UP) && z > 0)
+                z--;
+            if ((keys & KEY_DOWN) && z < 7)
+                z++;
+        }
+        if ((keys & (KEY_A | KEY_L | KEY_R)) == KEY_A)
+            PixelWork[z] = (PixelWork[z] & ~(15 << (x * 4))) | colour << (x * 4);
+        for (i = 0; i < 8; i++)
+            pixels[i] = PixelWork[i];
+    }
+    for (i = 0; i < PIXEL_SCRATCH * 8; i++)
+        scratch[i] = PixelSaved[i];
+    for (i = 0; i < 8; i++)
+    {
+        if (PixelWork[i] != PixelOpened[i])
+            changed = 1;
+    }
+    note = 0;
+    if (changed)
+    {
+        // (The layer is hidden while the cartridge is written: its screen map still names the
+        // slots the colour squares were in.)
+        Uint16 shown = REG_DISPCNT;
+        Sint32 result;
+
+        REG_DISPCNT = shown & ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
+        mnWindowSpriteRedrawSavedRect(Panel);
+        mnTextDrawStringInWindow((Uint8 *)"Keeping the tile...", (Sint32)Panel, 0, 16);
+        sySynch(2);
+        result      = scMapTileStore(tile, PixelWork);
+        REG_DISPCNT = shown;
+
+        note = "Tile kept";
+        if (result != 0)
+        {
+            // Not kept: the tile as it was, so that what shows is what the store has.
+            for (i = 0; i < 8; i++)
+                pixels[i] = PixelOpened[i];
+            note = result == 2 ? "No room: tile not kept" : "Save failed: tile not kept";
+        }
+        scMapStoreRoom(StoreRoom);
+    }
+    return note;
+}
+#endif
+
 // The sheet: the 1,024 tiles the painted layer can show, drawn on that layer's own screen map
 // with the pen's palette row and flips, the other layers hidden. The pad moves over it (the sheet
 // scrolls under the panel's 12 free rows), L and R change the palette row, SELECT and START flip,
 // A takes the tile for the pen and B leaves the pen as it was.
+// The editor build's sheet says of the tile whether a picture of the map shows it (`used`, `free`)
+// or the animations write it (`anim`), and has more keys: L+A draws the tile (edPixels); R+A names
+// the tile as a source and, on another, copies the source's pixels into that one, which goes to
+// the store as a drawn tile does; R+SELECT moves to the next free tile. So that L and R can be
+// held, they change the palette row as they are let go.
 static void edPicker(void)
 {
     MAP_LAYER *layer  = edLayer();
@@ -708,6 +1046,15 @@ static void edPicker(void)
     Sint32     viewZ  = 0;
     Sint32     held   = 0;
     Sint32     tick   = 0;
+#if GS_BIGSAVE
+    const char *note   = 0;
+    Sint32      source = -1;
+    Uint32      lift;
+
+    edTileSurvey();
+    KeysLast  = PerWork.data;
+    KeysChord = 1;
+#endif
 
     REG_DISPCNT = (shown & ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON))
                 | DISPCNT_BG3_ON >> PAINT_LAYER;
@@ -747,6 +1094,31 @@ static void edPicker(void)
         mnWindowSpriteRedrawSavedRect(Panel);
         out = edPutString(Line, "Tile ");
         out = edPutNumber(out, pen & TILE_NUMBER);
+#if GS_BIGSAVE
+        out = edPutString(out, " pal ");
+        out = edPutNumber(out, pen >> TILE_ROW_SHIFT);
+        if (pen & (TILE_FLIP_H | TILE_FLIP_V))
+            out = edPutString(out, " flip ");
+        if (pen & TILE_FLIP_H)
+            *out++ = 'h';
+        if (pen & TILE_FLIP_V)
+            *out++ = 'v';
+        {
+            Sint32 here = edSheetTile(pen);
+
+            out = edPutString(out, here < 0                         ? "  -"
+                                   : TILE_BIT(TileAnimated, here) ? "  anim"
+                                   : TILE_BIT(TileUsed, here)     ? "  used"
+                                                                  : "  free");
+        }
+        *out = 0;
+        mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Panel, 0, 0);
+        mnTextDrawStringInWindow((Uint8 *)"L,R palette  SEL,START flip", (Sint32)Panel, 0, 16);
+        mnTextDrawStringInWindow((Uint8 *)(note != 0             ? note
+                                           : ((tick >> 7) & 1) ? "R+A copy  R+SEL next free"
+                                                                : "A take B cancel L+A draw"),
+                                 (Sint32)Panel, 0, 32);
+#else
         out = edPutString(out, "  palette ");
         out = edPutNumber(out, pen >> TILE_ROW_SHIFT);
         if (pen & TILE_FLIP_H)
@@ -757,6 +1129,7 @@ static void edPicker(void)
         mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Panel, 0, 0);
         mnTextDrawStringInWindow((Uint8 *)"L,R palette  SEL,START flip", (Sint32)Panel, 0, 16);
         mnTextDrawStringInWindow((Uint8 *)"A take  B cancel", (Sint32)Panel, 0, 32);
+#endif
         do
         {
             REG_WIN1H = 0;
@@ -770,7 +1143,79 @@ static void edPicker(void)
                 held++;
             else
                 held = 0;
+#if GS_BIGSAVE
+            lift = edLift(keys, push);
+        } while ((push & ~(KEY_L | KEY_R)) == 0 && lift == 0 && !(held > 20 && (held & 3) == 0)
+                 && (tick & 127) != 0);
+
+        if (push & (KEY_A | KEY_B | KEY_SELECT | KEY_START))
+            note = 0;
+        if ((push & KEY_A) && (keys & KEY_L))
+        {
+            note  = edPixels(pen);
+            drawn = 0xffffffff;
+            continue;
+        }
+        if ((push & KEY_A) && (keys & KEY_R))
+        {
+            Sint32 here = edSheetTile(pen);
+
+            if (here < 0)
+                note = "Not a tile of the sheets";
+            else if (source < 0 || source == here)
+            {
+                source = source == here ? -1 : here;
+                note   = source < 0 ? "No source now" : "Source: R+A on a slot to fill";
+            }
+            else if (TILE_BIT(TileAnimated, here))
+                note = "Animated tile: not drawn";
+            else
+            {
+                Uint32 *to = edTilePixels(here);
+                Uint32  was[8];
+                Sint32  i, result;
+
+                for (i = 0; i < 8; i++)
+                {
+                    was[i]       = to[i];
+                    PixelWork[i] = to[i] = edTilePixels(source)[i];
+                }
+                result = scMapTileStore(here, PixelWork);
+                note   = TILE_BIT(TileUsed, here) ? "Copied over a tile in use" : "Copied to the free slot";
+                if (result != 0)
+                {
+                    for (i = 0; i < 8; i++)
+                        to[i] = was[i];
+                    note = result == 2 ? "No room: tile not kept" : "Save failed: tile not kept";
+                }
+                scMapStoreRoom(StoreRoom);
+                source = -1;
+            }
+            continue;
+        }
+        if ((push & KEY_SELECT) && (keys & KEY_R))
+        {
+            Uint32 i;
+
+            note = "No free tile";
+            for (i = 1; i < TILE_NUMBER + 1; i++)
+            {
+                Sint32 other = edSheetTile(pen + i);
+
+                if (other >= 0 && !TILE_BIT(TileUsed, other) && !TILE_BIT(TileAnimated, other))
+                {
+                    pen  = (pen & ~TILE_NUMBER) | ((pen + i) & TILE_NUMBER);
+                    note = 0;
+                    break;
+                }
+            }
+            continue;
+        }
+        // (L and R: as they are let go.)
+        push = (push & ~(KEY_L | KEY_R)) | lift;
+#else
         } while (push == 0 && !(held > 20 && (held & 3) == 0));
+#endif
 
         if (push & KEY_A)
         {
@@ -953,7 +1398,7 @@ static void edSave(void)
 // the store and read again, its last 254 entries, while the store has room.
 static Sint32 edRoom(void)
 {
-    if (TOTAL >= MAP_STORE_MAX)
+    if (TOTAL >= StoreRoom[0])
         return 0;
     if (List.count >= MAP_EDITS_MAX)
     {
@@ -1157,6 +1602,7 @@ Sint32 scInit(void)
     scMapEditsRead(&List);
 #if GS_BIGSAVE
     CheckLast = scMapStoreCheckpoint(&CheckCount);
+    scMapStoreRoom(StoreRoom);
     // (The pictures the loader made are not changed where they are: the scene has run since.)
     scLocalPicturesShared();
 #endif

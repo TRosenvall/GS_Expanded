@@ -28,6 +28,9 @@
 #if GS_EXPANDED
 #include "book1/scene_ids.h"
 #include "sdk/bigsave.h"
+#if GS_BIGSAVE
+#include "book1/map_edits.h" // the Extras lines on the editor build's store
+#endif
 #if GS_EXPANDED
 // What Reloaded changes as a Book 2 file begins, once the file's packs are known (the defaults
 // below are set before they are): 500 coins where the game gives 200, and Piers knowing Frost
@@ -1130,15 +1133,17 @@ top:
         if (result == BOOK_MENU_CREDITS_EXPANDED)
         {
 #if GS_BIGSAVE
-            // The editor build (docs/bigsave-test.md): its line on the edits' store, until A.
+            // The editor build (docs/bigsave-test.md): its lines on the edits' store, until A.
             {
                 extern void scBigSaveLine(char *out);
-                char        line[40];
-                void       *window = mnWindowCreate(0, 7, 30, 6, WINDOW_FLAG_INSTANT);
+                char        lines[MAP_STORE_LINES * MAP_STORE_LINE];
+                void       *window = mnWindowCreate(0, 4, 30, 12, WINDOW_FLAG_INSTANT);
+                Sint32      i;
 
-                scBigSaveLine(line);
-                mnTextDrawStringInWindow((Uint8 *)line, (Sint32)window, 0, 4);
-                mnTextDrawStringInWindow((Uint8 *)"Press A", (Sint32)window, 0, 20);
+                scBigSaveLine(lines);
+                for (i = 0; i < MAP_STORE_LINES; i++)
+                    mnTextDrawStringInWindow((Uint8 *)&lines[i * MAP_STORE_LINE], (Sint32)window, 0, i * 16);
+                mnTextDrawStringInWindow((Uint8 *)"Press A", (Sint32)window, 0, MAP_STORE_LINES * 16);
                 do
                     sySynch(1);
                 while (!(PerWork.push & KEY_A));

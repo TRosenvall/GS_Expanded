@@ -130,23 +130,33 @@
 //   sector 2       the World Map's list, in sector 15's form: "GSME", version 3, a count of 510
 //                  at most, the checksum, a layout of 0, the entries: World Map edits and that
 //                  editor's checkpoints, none of the local maps'
-//   sectors 3-15   the local maps' list: 341 entries a sector (the sector's last 4 bytes
-//                  unused), 4,433 in all, entry i at byte (i % 341) * 12 of sector 3 + i / 341:
+//   sectors 3-15   the local maps' list, from sector 3 up: 341 entries a sector (the sector's
+//                  last 4 bytes unused), entry i at byte (i % 341) * 12 of sector 3 + i / 341:
 //                  the local maps' copies, paints and stamps and that editor's checkpoints.
 //                  (Versions 1 and 2: 512 entries of 8 bytes a sector, 6,656 in all.)
+//                  And the drawn tiles (below), from sector 15 down, 102 records of 40 bytes a
+//                  sector. A sector is the entries' or the tiles': the list's are the first
+//                  (count + 340) / 341, the tiles' the last `tileSectors` of the header, and
+//                  neither kind takes a sector while the two together would be more than 13.
+//                  With no tile drawn the list has all 13, 4,433 entries; each sector of tiles
+//                  takes 341 entries' room for 102 tiles (2,000 entries, 6 sectors, leave 7 for
+//                  714 tiles; 13 sectors of tiles hold 1,326).
 //
 // The header, 288 bytes at the sector's start, the rest zeros:
 //
 //   0x00  4      the magic, "GSEB"
-//   0x04  2      the version, 3. (1: 228 bytes, without the run-time chunks' table, its
+//   0x04  2      the version, 4 (3: the same without drawn tiles, its 0x0E a zero; read as 4, and
+//                written as 4 as the game starts). (1: 228 bytes, without the run-time chunks' table, its
 //                checksum at 0xE0 the sum of the 56 words before it. 2: 276 bytes, its checksum
 //                at 0x110. Either has 8-byte entries and is widened as the game starts.)
 //   0x06  2      the count of the local list's entries, 0 to 4,433
 //   0x08  4      the layout of the joined places the list was made under (as sector 15's)
 //   0x0C  2      bit s set: data sector s (sector 3 + s) has a checkpoint among its counted entries
-//   0x0E  2      zero
+//   0x0E  2      `tileSectors`: how many of the store's last data sectors are the drawn tiles'
 //   0x10  4 x13  each data sector's sum: the sum of the words of its counted entries
-//   0x44  4 x13  each data sector's maps: bit (map & 31) set for the map (bits 0 to 11 of the
+//                (a tiles' sector: 0)
+//   0x44  4 x13  each data sector's maps (a tiles' sector: how many records it holds, from its
+//                start): bit (map & 31) set for the map (bits 0 to 11 of the
 //                first halfword) of each of its counted local entries. A loader reads only the
 //                sectors with its map's bit.
 //   0x78  8 x13  each data sector's chunks, 64 bits (two words, the low first): bit
@@ -193,6 +203,40 @@
 // A paint looks for its quarter's own entry among those. The loaders read one sector at a time
 // into 4,096 bytes of the heap (syMapStoreSector).
 //
+// The drawn tiles (the pixel editor: book1/scene/local_map_editor.c, edPixels; docs/packs.md,
+// "The pixel editor"). A record is one 8 by 8 tile of a map's tileset as the user drew it, 40
+// bytes (MAP_TILE):
+//
+//    0  2  the sheet: bits 0 to 11 a map, its row of MapsWork, and bits 12 to 13 which of that
+//          row's three sheets of 512 tiles (0 to 2: tiles A, B and C, char blocks 1 to 3). The
+//          record is for that sheet's resource: every map whose row names the same resource in
+//          any of its three places shows the tile, and a second record for the same resource
+//          and slot, made on whichever map, replaces the first.
+//    2  2  the slot in the sheet, 0 to 511
+//    4  2  the record's check (syMapTileCheck: of all its other bytes)
+//    6  2  a number made of the ROM's own tile in that slot when the record was made
+//          (syMapTileHash)
+//    8  32 the tile as VRAM holds one: 8 rows of 8 pixels, 4 bits a pixel, a row's left pixel
+//          its lowest bits; never flipped. A pixel is a colour 0 to 15 of whatever palette row
+//          a picture shows the tile with; 0 is clear.
+//
+// Tile sector t (0 the store's last sector) is data sector 12 - t; the header's `maps` of that
+// data sector is the count of its records, which lie from its start with no gaps. A record
+// that fails its check is passed over, so the sectors have no sums: a write cut short before
+// the header leaves the old count, under which the records are the old ones or, for one
+// rewritten in place, the new one. (A cut in the sector's own erase and write loses that
+// sector's records, 102 at most, as it does a list sector's entries.)
+//
+// After a map's sheets are loaded (fdMapGridLoadMap, which a joined place's loading is too),
+// each record for one of the map's three sheets is written over its slot in VRAM
+// (fdMapTilesApply). First the ROM's tile there is looked at: if its number is no longer the
+// record's, the ROM's tile has changed since the tile was drawn, and the record is dropped
+// instead (the sector is written again without it). That is how a tile baked into the sources
+// (tools/gs-maps/save_edits.py) leaves the store: the next build's ROM has the drawn tile in
+// the slot. It also keeps a record from landing on another tile when a joined place's tileset
+// has been numbered afresh. The animation's own tiles (sheet D) are not drawn, and a slot the
+// map's tileset animation writes to is refused by the editor.
+//
 // Run-time chunks. In the editor build a joined place can be given rows and columns of empty
 // chunks from inside the local maps' editor (L+R held, the pad pushed outward on the place's
 // outermost row or column: local_map_editor.c, edGrow), on top of those its ROM has (the tool's
@@ -222,7 +266,7 @@
 // Widening (syMapStoreWiden, as the game starts). A store of version 1 or 2 is carried over
 // where it lies: the 12-byte form's sector s holds entries the 8-byte form had in its sectors
 // s * 2 / 3 to s, so the sectors are written from the last to the first, each made from old
-// sectors not yet written over. First the header is written as it will be (version 3, the new
+// sectors not yet written over. First the header is written as it will be (version 4, the new
 // sectors' sums, maps and chunks) with `pending` set; a store with `pending` is no store to the
 // loaders and the editor, and the next start goes on: a pending sector that already has its
 // new sum is done, another is made again from the old entries, which lie in sectors before it
@@ -471,7 +515,8 @@ typedef WORLD_EDITS LOCAL_EDITS;
 #if GS_BIGSAVE
 // The editor build's store, in the chip's second bank (above).
 #define MAP_STORE_MAGIC          0x42455347 // "GSEB"
-#define MAP_STORE_VERSION        3
+#define MAP_STORE_VERSION        4
+#define MAP_STORE_VERSION_3      3 // the same header, with no drawn tiles
 #define MAP_STORE_VERSION_1_WORDS 56 // a version 1 header's words before its checksum
 #define MAP_STORE_VERSION_2_WORDS 68 // a version 2 header's
 #define MAP_STORE_OLD_PER_SECTOR 512 // a version 1 or 2 store's entries of 8 bytes a sector
@@ -519,7 +564,7 @@ typedef struct MAP_STORE_HEADER
     Uint16 count;
     Uint32 layout;
     Uint16 marks;
-    Uint16 zero;
+    Uint16 tileSectors;
     Uint32 sums[MAP_STORE_SECTORS];
     Uint32 maps[MAP_STORE_SECTORS];
     Uint32 chunks[MAP_STORE_SECTORS][2];
@@ -529,6 +574,52 @@ typedef struct MAP_STORE_HEADER
     Uint32 oldSums[2]; // while pending: the old form's sums of its first two data sectors
     Uint32 checksum;
 } MAP_STORE_HEADER;
+
+// A drawn tile's record (above, "The drawn tiles").
+typedef struct MAP_TILE
+{
+    Uint16 sheet;
+    Uint16 slot;
+    Uint16 check;
+    Uint16 rom;
+    Uint32 pixels[8];
+} MAP_TILE;
+
+#define MAP_TILES_PER_SECTOR 102
+#define MAP_TILE_MAP_MASK    0x0fff
+#define MAP_TILE_SHEET_SHIFT 12
+#define MAP_TILE_SHEET_SLOTS 512
+#define MAP_TILE_NONE        0xffff // a sheet: a record read that failed its check, or one to leave out
+#define MAP_TILE_SHEETS      3
+
+// A tile's number as a record keeps the ROM's (16 bits).
+Uint32 syMapTileHash(const Uint32 *pixels);
+// Tile sector `index`'s records into `out`, 4,096 bytes: their count (a bad one's sheet is
+// MAP_TILE_NONE), or MAP_STORE_END past the tiles' last sector.
+Sint32 syMapTilesSector(Uint32 index, MAP_TILE *out);
+// Writes tile sector `index` from `records`, `count` of them, 4,096 bytes of the caller's that
+// are spoilt: those whose sheet is MAP_TILE_NONE are left out. Returns 0 when the store holds
+// them, 1 when the write failed, 2 when the sector is not the tiles' to take.
+Sint32 syMapTilesWrite(Uint32 index, MAP_TILE *records, Uint32 count);
+// Puts a record in the store, in place of the one for its sheet's resource and slot if there is
+// one; or, with `remove`, takes that one out. Returns as syMapTilesWrite does (2: no room).
+Sint32 syMapTilePut(const MAP_TILE *tile, Sint32 remove);
+// room[0]: how many entries the local list may hold beside the tiles drawn; room[1]: how many
+// tiles are drawn; room[2]: how many may be beside the list's entries.
+void   syMapStoreRoom(Uint32 *room);
+// The loader's: writes the store's tiles for map `index`'s sheets over their slots in VRAM,
+// which holds the ROM's, and drops the records the ROM's tile has changed under.
+void   fdMapTilesApply(Sint32 index);
+// The editor's. `tile` is a tile of the map loaded, counted from char block 1's first (0 to
+// 1,535). The ROM's own pixels of it into `out`, 8 words (0 when the heap has no room to decode
+// the sheet in):
+Sint32 fdMapTileRom(Uint32 tile, Uint32 *out);
+// and `pixels` to the store as that tile's record, or the record taken out when they are the
+// ROM's own. Returns as syMapTilePut does.
+Sint32 fdMapTileStore(Uint32 tile, const Uint32 *pixels);
+// The Extras screen's lines (syBigSaveLine): so many, so many bytes apart.
+#define MAP_STORE_LINES 4
+#define MAP_STORE_LINE  32
 
 // The run-time chunks of the joined place `map`, by SEAM_SIDE_..., into four bytes (zeros with
 // none, or no store).

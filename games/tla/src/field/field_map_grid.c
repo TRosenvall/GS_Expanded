@@ -335,6 +335,11 @@ Sint32 fdMapGridLoadMap(Sint32 index)
             syDecompressMoveToFrontLZ(MAPGRID_RESOURCE(sceneResources->animationTiles),
                                       MapGridAnimationTiles);
             syHeapRelease(graphicsBuf);
+#if GS_EXPANDED && GS_BIGSAVE
+            // The editor build: the tiles drawn in the game over the ROM's (book1/map_edits.h).
+            if (MainRoutineStateWork.book == BOOK_1 && GS_FREE_ROAM)
+                fdMapTilesApply(index);
+#endif
         }
     }
     displayFlags = 0;
@@ -345,6 +350,102 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     sySetEvent(fdMapGridUpdateLayerScroll, EVENT_PASS_TICK + 5);
     return 2;
 }
+
+#if GS_EXPANDED && GS_BIGSAVE
+// The drawn tiles (book1/map_edits.h, "The drawn tiles").
+
+void fdMapTilesApply(Sint32 index)
+{
+    const MAP_RESOURCES *resources = &MapsWork[index];
+    MAP_TILE            *records   = syHeapAllocate(BUP_SECTOR_SIZE);
+    Sint32               sector, count, i;
+    Uint32               sheet;
+
+    if (records == NULL)
+        return;
+    for (sector = 0; (count = syMapTilesSector(sector, records)) != MAP_STORE_END; sector++)
+    {
+        Sint32 dropped = 0;
+
+        for (i = 0; i < count; i++)
+        {
+            MAP_TILE *tile = &records[i];
+            Uint32    resource;
+
+            if (tile->sheet == MAP_TILE_NONE)
+                continue;
+            resource = MapsWork[tile->sheet & MAP_TILE_MAP_MASK].tiles[tile->sheet >> MAP_TILE_SHEET_SHIFT];
+            for (sheet = 0; sheet < MAP_TILE_SHEETS; sheet++)
+            {
+                Uint32 *at = (Uint32 *)(BG_CHAR_BLOCK(1 + sheet) + tile->slot * TILE_SIZE_4BPP);
+                Uint32  word;
+
+                if (resources->tiles[sheet] != resource || tile->sheet == MAP_TILE_NONE)
+                    continue;
+                if (syMapTileHash(at) != tile->rom)
+                {
+                    // The ROM's tile is another now: the drawn one was made over the old.
+                    tile->sheet = MAP_TILE_NONE;
+                    dropped     = 1;
+                    continue;
+                }
+                for (word = 0; word < 8; word++)
+                    at[word] = tile->pixels[word];
+            }
+        }
+        // (The sectors keep their numbers: only the lowest ones, once empty, go back to the
+        // list, and the loop then ends at them.)
+        if (dropped)
+            syMapTilesWrite(sector, records, count);
+    }
+    syHeapRelease(records);
+}
+
+// The map's sheet a tile of char blocks 1 to 3 is in, decoded into the heap; NULL without room.
+static Uint32 *fdMapTileSheet(Uint32 tile)
+{
+    Uint8 *sheet = syHeapAllocate(BG_CHAR_SIZE);
+
+    if (sheet != NULL)
+        syDecompressMoveToFrontLZ(
+            MAPGRID_RESOURCE(MapsWork[MainRoutineStateWork.mapId].tiles[tile / MAP_TILE_SHEET_SLOTS]), sheet);
+    return (Uint32 *)sheet;
+}
+
+Sint32 fdMapTileRom(Uint32 tile, Uint32 *out)
+{
+    Uint32 *sheet = fdMapTileSheet(tile);
+    Uint32  word;
+
+    if (sheet == NULL)
+        return 0;
+    for (word = 0; word < 8; word++)
+        out[word] = sheet[tile % MAP_TILE_SHEET_SLOTS * 8 + word];
+    syHeapRelease(sheet);
+    return 1;
+}
+
+Sint32 fdMapTileStore(Uint32 tile, const Uint32 *pixels)
+{
+    MAP_TILE record;
+    Uint32   word;
+    Sint32   same = 1;
+
+    if (!fdMapTileRom(tile, record.pixels))
+        return 1;
+    record.rom   = syMapTileHash(record.pixels);
+    record.sheet = MainRoutineStateWork.mapId | tile / MAP_TILE_SHEET_SLOTS << MAP_TILE_SHEET_SHIFT;
+    record.slot  = tile % MAP_TILE_SHEET_SLOTS;
+    record.check = 0;
+    for (word = 0; word < 8; word++)
+    {
+        if (record.pixels[word] != pixels[word])
+            same = 0;
+        record.pixels[word] = pixels[word];
+    }
+    return syMapTilePut(&record, same);
+}
+#endif
 
 #if GS_EXPANDED
 // Loads map's own scene block (its points) over the loaded one: a joined map's scenes each read

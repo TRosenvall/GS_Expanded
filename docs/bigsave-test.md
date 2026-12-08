@@ -47,10 +47,10 @@ What the switch changes:
 
   | bank 1's sector | file offset | holds |
   | --- | --- | --- |
-  | 0 | 0x10000 | the header: `GSEB`, version 1, the local list's count, the joined places' layout, and for each data sector its sum, the maps it has entries for and the chunks they write to |
+  | 0 | 0x10000 | the header: `GSEB`, version 4 (1 to 3 are read and carried over as the game starts), the local list's count, how many of the last data sectors hold drawn tiles, the joined places' layout, and for each data sector its sum, the maps it has entries for and the chunks they write to |
   | 1 | 0x11000 | the header's copy, written after it |
   | 2 | 0x12000 | the World Map's list, in sector 15's form (`GSME`, 510 entries at most) |
-  | 3 to 15 | 0x13000 | the local maps' list: 341 entries of 12 bytes a sector, 4,433 in all (version 3; before it 512 of 8 bytes, 6,656) |
+  | 3 to 15 | 0x13000 | the local maps' list, from sector 3 up: 341 entries of 12 bytes a sector, 4,433 with all 13 sectors (version 3 on; before it 512 of 8 bytes, 6,656). And, from sector 15 down, the tiles drawn in the pixel editor (version 4): 102 records of 40 bytes a sector. A sector belongs to one or the other; each takes sectors as it needs them and is refused the one the other has reached |
 
   Sector 15 of bank 0, the ordinary build's list, is never written by the editor build.
 - **As the game starts** (`syBigSaveBoot`): a chip that says it is a 128 KB one and has no
@@ -85,11 +85,14 @@ What the switch changes:
 ## What it shows
 
 Title screen, **Extras**, then the row **Golden Sun: Expanded**: before the credits page a box
-shows one line, until A is pressed.
+shows four lines, until A is pressed.
 
-| The line | What it means |
+| The lines | What they mean |
 | --- | --- |
-| `Editor save 128K: 37 edits` | the second bank holds the store; the number is the World Map's entries and the local maps' together |
+| `Editor save: 128 KB chip` | the second bank holds the store |
+| `Edits 812, room for 3621` | the World Map's entries and the local maps' together; and how many more local edits fit beside the tiles drawn |
+| `Tiles 37, room for 1187` | the tiles drawn in the pixel editor; and how many more fit beside the edits made |
+| `Edits and tiles share room` | the two rooms are the same 13 sectors: each sector of 341 edits is 102 tiles, so one number falls as the other is used |
 | `Editor save: none, chip 1B32` | no store: the emulator gave the game a 64 KB chip (1B32, 1CC2, D4BF, 3D1F), or a 128 KB one (1362, 09C2) whose second bank did not hold. The editors still open, and say `Save failed!` on leaving |
 
 ## Loading times
@@ -118,6 +121,36 @@ are in [editing-maps-by-hand.md](editing-maps-by-hand.md), how it works in
 [ideas/seamless-maps.md](ideas/seamless-maps.md), the header's bytes (version 2, 276 bytes; a
 version 1 header is read and written back as 2) in
 [map_edits.h](../games/tla/include/book1/map_edits.h).
+
+## Drawn tiles
+
+The pixel editor (docs/packs.md, "The pixel editor") keeps each drawn tile as a record of 40
+bytes: the map it was drawn on and which of its three sheets, the slot, a number made of the
+ROM's tile it was drawn over, and the 64 pixels. Maps that share a sheet share the tile. A
+record has its own check, so a write cut short loses at most the sector being written (102
+tiles), and the header is written after the data and then copied, as for the edits.
+
+| With this many edits | this many tiles fit |
+| --- | --- |
+| 0 | 1,326 |
+| 1,000 (3 sectors) | 1,020 |
+| 2,000 (6 sectors) | 714 |
+| 3,000 (9 sectors) | 408 |
+| 4,092 (12 sectors) | 102 |
+
+Seen in the headless emulator on 8 December 2026: with 12 sectors of edits and one of tiles a
+further tile in that sector is kept and an edit is refused (`Full!`); with that sector's 102
+taken, or with 4,433 edits, a tile is refused (`No room: tile not kept`), and the store's sums
+and counts are as they were. A store of version 3 made by playtest 170 becomes version 4 as
+the game starts, its data sectors untouched. Vault loaded with 200 drawn tiles for its sheet
+takes 0.54 million cycles longer (two frames' worth; 0.03 s) than with none; with no tiles the
+load costs under nine thousand cycles more than playtest 170's.
+
+Once a build has the tiles (`save_edits.py`, then a build), a map's first load on that build
+drops their records: that load writes the store, about a second in the emulator.
+
+Going back to playtest 170's editor build with a version 4 store is not safe: it does not know
+the version, takes the bank for one without a store and makes an empty one over it.
 
 ## Limits
 

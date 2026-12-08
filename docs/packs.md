@@ -662,7 +662,8 @@ save file, in two lists:
 | | ordinary build | editor build |
 | --- | --- | --- |
 | World Map's edits | sector 15, with the rest: 510 entries in all | a sector of their own (bank 1, sector 2): 510 |
-| local maps' copies, paints, stamps | the same 510 | bank 1, sectors 3 to 15: 4,433 |
+| local maps' copies, paints, stamps | the same 510 | bank 1, sectors 3 to 15: 4,433, less 341 for each sector of drawn tiles |
+| tiles drawn in the pixel editor | none | bank 1, from sector 15 down: 102 a sector |
 | checkpoints | one set for both editors | each editor its own |
 | "forget all" | every edit | the list of the editor it is asked in |
 
@@ -792,6 +793,98 @@ shows the game's letters in the first 512, which are not the map's to paint with
 `save_edits.py` refuses them. Picking a tile up from the map with B is the quick way to the
 right tile and palette row.
 
+**The pixel editor (the editor build only).** On the sheet the editor build has more keys, and
+its first line ends with what the tile is: `used` (a picture of the map's table shows it,
+counting the pictures paints have added), `free` (none does) or `anim` (the map's tileset
+animation writes it).
+
+| More keys on the editor build's sheet | |
+| --- | --- |
+| L + A | opens the pixel editor on the tile |
+| R + A | first press: this tile is the source; second press, on another tile: the source's pixels are copied into this one (`Copied to the free slot`, or `Copied over a tile in use`). R + A on the source again forgets it |
+| R + SELECT | moves to the next free tile |
+| L, R | change the palette row as they are let go (so that they can be held for the keys above) |
+
+The pixel editor shows the tile eight times its size (a pixel of the tile is 8 by 8 of the
+screen), under it the 16 colours of the palette row with a small arrow under the one chosen,
+and to the right the tile at its real size, once and then three by three to show how it
+repeats. The pixel under the cursor is lightened and darkened in turn. Colour 0 is clear (the
+layers under it show through): its square has a dot in the middle, in the swatches and in the
+enlarged tile.
+
+| Keys in the pixel editor | |
+| --- | --- |
+| Pad | moves over the 8 by 8 pixels; held, it repeats |
+| A | sets the pixel to the chosen colour; held while moving, it draws |
+| B | chooses the colour of the pixel under the cursor |
+| L, R | the colour before, the next (as the button is let go) |
+| SELECT | the next palette row to look at the tile with (0 to 13, round again) |
+| L + B | the tile as it was when the pixel editor opened |
+| L + SELECT | the ROM's own tile |
+| START | leaves; a changed tile is kept (`Tile kept`) |
+
+The panel's first line: the tile and the palette row (`Tile 588/3`), the cursor's pixel
+(`3,5`), and the colour chosen (`colour 7`, or `clear`).
+
+What a drawn tile is, and what it changes:
+
+- A tile is 8 by 8 pixels, each a number 0 to 15: a colour of whichever palette row a picture
+  shows the tile with. The pixel editor changes the numbers only. SELECT changes the row it is
+  looked at with, not the tile; the same tile shown with another row by another picture has the
+  same shapes in that row's colours. No colour can be added to a row or changed yet.
+- A change shows at once everywhere the map uses the tile, flipped where the picture flips it
+  (the tile itself is kept unflipped), in the editor and in the scene. Every map drawn with the
+  same sheet shows it too: Vault's cave rooms and Altin Peak's share sheets, for one. A joined
+  place has one tileset of its own, so a tile drawn in Vale's joined ground changes that place
+  and not the Vale of an ordinary file.
+- To make new art without changing a tile in use: find a free tile (R + SELECT), copy a tile
+  into it to start from (R + A on the source, R + A on the free one), draw it (L + A), take it
+  for the pen (A) and paint with it.
+- A tile the tileset animation writes (`anim`) is not drawn: the animation would write over it
+  (`Animated tile: not drawn`). Nor are the animation's own source tiles (the fourth sheet).
+- On a map whose ground layer counts from the screen's own tiles (Vault's), the letters in the
+  sheet's first 512 are not the map's (`Not a tile of the sheets`).
+- While a tile is being drawn, 18 other slots of the sheet hold the colour squares; they are
+  put back as the pixel editor is left, and the map is not on the screen meanwhile.
+
+Where they are kept: in the editor build's store, 40 bytes a tile (`MAP_TILE`,
+book1/map_edits.h, "The drawn tiles"), written as the pixel editor is left or a copy is made.
+The tiles take whole sectors from the end of the store's 13 data sectors and the local list
+takes them from the start; 102 tiles fit a sector and 341 edits do, so each started sector of
+tiles lowers the edits' limit by 341 (the panel's `37/4433` then says `37/4092`), and a tile
+that would need a sector the list has reached is refused (`No room: tile not kept`), as an edit
+is that would need a sector the tiles have. With 2,000 edits there is room for 714 tiles; with
+none, 1,326. Extras, `Golden Sun: Expanded`, shows both counts and the room left. As a map is
+loaded its sheets' drawn tiles are written over the ROM's (`fdMapTilesApply`, field_map_grid.c).
+A tile drawn back to exactly the ROM's (L + SELECT, then START) leaves the store.
+
+Into the sources: `save_edits.py` writes an ordinary map's drawn tiles into the tileset's
+`tiles_a.png`, `tiles_b.png` or `tiles_c.png`, and a joined place's into its `tiles.tsv`, which
+`join_maps.py` lays over the place's tileset after numbering it: over the tile it was drawn
+over, wherever that tile is numbered now, or, for a tile drawn in a free slot, as a custom tile
+(`custom:N`) that keeps a number of its own and that the save's paints name. Once the build has
+a tile, the game drops its record from the store by itself the first time a map with that sheet
+is loaded: a record remembers what the ROM's tile was when it was drawn (16 bits made of it),
+and one whose ROM tile has changed is dropped rather than drawn. (The same rule keeps a drawn
+tile from landing on the wrong tile when a joined place's tileset has been numbered afresh.)
+
+What palettes and sprites would need next (not built):
+
+- **Palette colours.** A map's palette is 14 rows of 16 colours, loaded with the sheets; a
+  colour is 15 bits. A record of the same store could hold a row (the palette's resource as a
+  sheet's is named, the row, 32 bytes of colours: the tiles' record with another kind), laid
+  over the palette as the tiles are over the sheets; the pixel editor's swatches would open a
+  three-slider screen. To settle first: the map's fades and palette scripts start from the
+  loaded palette and would have to start from the edited one; a joined place's rows are fitted
+  by the join, so a baked colour has to go back to a map's own row through origins.tsv; and
+  rows are shared by many tiles, which the screen should show before a colour is changed.
+- **Sprites.** A person or an object is drawn from sprite sheets of frames of many sizes,
+  compressed, loaded into the sprite tiles as needed, with 16 colours of a sprite palette. The
+  same enlarged view works a frame at a time (a frame is up to 64 by 64: the view must scroll or
+  show 4 pixels to a pixel), but the store needs a record per frame of varying size, the loader
+  a hook where a frame is decoded, and the tool a way back into the sprite sources. The
+  editor would be opened on a person on the map, not from the tile sheet.
+
 **The stamp.** Hold B and move the cursor: the quarters between where B went down and the cursor
 are marked (lightened and darkened, as copy mode's rectangle is) and the panel's second line
 says `Select` and their size. Let B go and they are the pen: the line says `Stamp 4x3`, the
@@ -841,7 +934,7 @@ left, 1 top right, 2 bottom left, 3 bottom right) and the layer in bits 2 and 3;
 One painted quarter is one entry, so the list's 510 are 510 quarters at most (less the copies,
 the World Map's cells and the checkpoints): send the save and bake the edits in
 (`save_edits.py`), then forget them, before painting more. (The editor build's list of the
-local maps holds 4,433, and its panel says so: `37/4433`. There the room for cell pictures is
+local maps holds 4,433 (less 341 for each sector of drawn tiles, below), and its panel says so: `37/4433`. There the room for cell pictures is
 the nearer limit: a map's table holds 4,094 pictures, its own among them (Vault's 869, Vale's
 joined ground's 2,583), and every painted cell needs one of its own. In that build a cell
 painted again changes the picture it was given rather than taking another, and only the last

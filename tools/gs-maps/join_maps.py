@@ -145,6 +145,29 @@ the palette are numbered, and it adds no tile: the numbering is the same with or
 paint whose tile is no longer in the tileset, or is in a slot its layer cannot show, stops the
 tool with a message that names its row of edits.tsv.
 
+Drawn tiles. The editor build's pixel editor draws the tiles themselves (docs/packs.md, "The
+pixel editor"). The tileset is written afresh by every join, so save_edits.py keeps a place's
+drawn tiles in a hand input, tools/gs-maps/joined/NAME/tiles.tsv, which is laid over the tileset
+after it is numbered:
+
+  tile  slot  was  pixels
+
+`pixels` is the tile, 64 digits, a row of 8 pixels after another, each digit a colour 0 to f of
+whatever palette row shows the tile (0 clear). A tile drawn over one of the place's tiles has
+for `tile` that tile's origin as origins.tsv gave it, map:slot:row:flip, `-` for `slot`, and in
+`was` the tileset's tile as it was before any drawing, the same way round as `pixels`: the row
+follows the tile wherever a later join numbers it, and the join stops if the tile found there is
+no longer `was` (the map's own tile was changed, or the place's colours were fitted another
+way). It replaces the tile in the place's tileset only; the map's own sheets are not touched.
+A tile drawn in a slot that held no tile of the place is a custom tile: `tile` is custom:N, a
+number that stays its own, `slot` the slot of the tileset it was drawn in and `was` is `-`. The
+join puts it in that slot if no tile has it, else in a free slot of the same sheet of 512 (a:
+only the ground layer shows it; b: every layer; c: only the upper layers), and stops if the
+sheet is full. origins.tsv lists it as a tile of the map `custom` with its number for the slot,
+and a paint names it as custom:N::flip. A custom tile's colours are the numbers of the place's
+own palette rows, which a join may fit differently when the maps' colours change. With no
+tiles.tsv, or an empty one, everything written is as it was.
+
 Stamps. The editor's paint mode can also copy a rectangle of quarter cells (8 pixels each) of
 one layer to another place of that layer. Such a row has a copy's fields,
 
@@ -629,12 +652,16 @@ class Joiner:
         if key not in self.tile_of or self.tile_of[key][0] not in self.slot_of:
             sys.exit(f"edits.tsv row {number}: the stamp's source ({m.name} slot {slot}) is no longer a tile of the tileset")
 
-    def paint_entry(self, paint, ground):
-        """A paint as a quarter of a map picture: the tile's number as the layer counts it, its
-        flip and its palette row, by the numbering just made."""
-        name, slot, pal, flip, pal_map, pal_row, number = paint
-        where = f"edits.tsv row {number}"
+    def tile_slot(self, name, slot, pal, where):
+        """The slot of the numbered tileset that holds a map's tile (the map, its own slot, the
+        palette row of the map its pixels are numbered for, None for an animated tile), and the
+        flip that turns the tileset's tile into the map's. The map `-` is the blank tile; the map
+        `custom` a tile drawn in the game in a slot no map's tile had (tiles.tsv), by its number."""
         extra = 0
+        if name == "custom":
+            if slot not in self.custom_slot:
+                sys.exit(f"{where}: tiles.tsv has no custom tile {slot}")
+            return self.custom_slot[slot], 0
         if name == "-":
             tile = self.blank
         else:
@@ -660,7 +687,14 @@ class Joiner:
                 extra = next(f for f in range(4) if flipped(self.tile_uses[tile][0], f) == picture)
         if tile not in self.slot_of:
             sys.exit(f"{where}: {name} slot {slot} is no longer a tile of the tileset")
-        new = self.slot_of[tile]
+        return self.slot_of[tile], extra
+
+    def paint_entry(self, paint, ground):
+        """A paint as a quarter of a map picture: the tile's number as the layer counts it, its
+        flip and its palette row, by the numbering just made."""
+        name, slot, pal, flip, pal_map, pal_row, number = paint
+        where = f"edits.tsv row {number}"
+        new, extra = self.tile_slot(name, slot, pal, where)
         if (new >= 2 * ZONE) if ground else (new < ZONE):
             sys.exit(
                 f"{where}: the tile ({name} slot {slot}) is in slot {new} of the tileset, which "
@@ -673,6 +707,57 @@ class Joiner:
         else:
             sys.exit(f"{where}: no tile of {pal_map} is drawn with its palette row {pal_row} any more")
         return (new if ground else new - ZONE, flip ^ extra, line)
+
+    def drawn_tiles(self):
+        """The rows of tiles.tsv (see "Drawn tiles" in this file's head), each with its row's number."""
+        path = self.inputs / "tiles.tsv"
+        rows = []
+        for number, row in enumerate(table(path) if path.exists() else [], 2):
+            if len(row) != 4 or len(row[3]) != 64 or (row[2] != "-" and len(row[2]) != 64):
+                sys.exit(f"tiles.tsv row {number}: not a drawn tile as save_edits.py writes one")
+            rows.append((number, row))
+        return rows
+
+    def custom_tiles(self):
+        """tiles.tsv's custom tiles: (number, the slot it was drawn in, its pixels)."""
+        out = []
+        for number, row in self.drawn_tiles():
+            if row[0].startswith("custom:"):
+                try:
+                    custom, hint = int(row[0].split(":")[1]), int(row[1])
+                    if not 0 <= hint < 3 * ZONE:
+                        raise ValueError
+                except ValueError:
+                    sys.exit(f"tiles.tsv row {number}: a custom tile needs a number and the slot it was drawn in")
+                out.append((custom, hint, bytes(int(c, 16) for c in row[3])))
+        return out
+
+    def lay_drawn_tiles(self):
+        """Lays tiles.tsv's tiles over the numbered tileset's (self.out_tiles)."""
+        for custom, _, pixels in self.custom_tiles():
+            self.out_tiles[self.custom_slot[custom]] = pixels
+        for number, row in self.drawn_tiles():
+            if row[0].startswith("custom:"):
+                continue
+            where = f"tiles.tsv row {number}"
+            try:
+                name, slot, pal, flip = row[0].split(":")
+                slot, pal = int(slot), int(pal) if pal else None
+                flip = sum({"h": 1, "v": 2, "-": 0}[c] for c in flip)
+                was, pixels = (bytes(int(c, 16) for c in v) for v in row[2:4])
+            except (ValueError, KeyError):
+                sys.exit(f"{where}: not a drawn tile as save_edits.py writes one")
+            new, extra = self.tile_slot(name, slot, pal, where)
+            # The tileset's tile was drawn over when it was `was`, turned from the map's by `flip`.
+            if flipped(self.out_tiles[new], extra ^ flip) != was:
+                sys.exit(
+                    f"{where}: the tile it was drawn over ({name} slot {slot}) is no longer what it was (the "
+                    "map's tile or the place's colours have changed): draw it again, or take the row out"
+                )
+            self.out_tiles[new] = flipped(pixels, extra ^ flip)
+        if self.drawn_tiles():
+            self.say(f"Drawn tiles: {len(self.drawn_tiles())} of tiles.tsv laid over the tileset's, "
+                     f"{len(self.custom_slot)} of them custom")
 
     def origins(self):
         """The rows of origins.tsv: where each slot of the tileset and each palette row came from."""
@@ -696,6 +781,8 @@ class Joiner:
                 if pal is None:
                     continue
             tiles[self.slot_of[tile]] = (name, slot, pal, letters[extra])
+        for number, new in self.custom_slot.items():
+            tiles[new] = ("custom", number, "", "-")
         rows = [("tile", new, *origin) for new, origin in sorted(tiles.items())]
         for line in range(14):
             from_maps = sorted(key for key, (new, _) in self.recolour.items() if new == line)
@@ -851,6 +938,18 @@ class Joiner:
             for tile, (picture, uses, _) in self.tile_uses.items():
                 if tile not in self.slot_of and uses == kinds:
                     self.slot_of[tile] = take(zones(kinds), 1)[0]
+        # The custom tiles (tiles.tsv, "Drawn tiles" above): each in the slot it was drawn in if
+        # that is still free, else in a free slot of the same sheet.
+        self.custom_slot = {}
+        for number, hint, _ in self.custom_tiles():
+            zone = hint // ZONE
+            if hint in free[zone]:
+                free[zone].remove(hint)
+                self.custom_slot[number] = hint
+            elif free[zone]:
+                self.custom_slot[number] = free[zone].pop(0)
+            else:
+                sys.exit(f"tiles.tsv: no free slot in sheet {'abc'[zone]} for custom tile {number}")
         count = len(self.slot_of)
         both = sum(1 for t in self.tile_uses.values() if t[1] == {0, 1})
         ground = sum(1 for t in self.tile_uses.values() if t[1] == {0})
@@ -1085,6 +1184,9 @@ class Joiner:
         self.out_tiles = [bytes(64)] * (3 * ZONE)
         for tile, new in self.slot_of.items():
             self.out_tiles[new] = self.tile_uses[tile][0]
+        # (The check against the maps' own drawing is made with the tiles as the maps have them.)
+        self.plain_tiles = list(self.out_tiles)
+        self.lay_drawn_tiles()
         for part, start in zip("abc", range(0, 3 * ZONE, ZONE)):
             self.save_sheet(art / f"tiles_{part}.png", self.out_tiles[start : start + ZONE])
         self.save_sheet(art / "tiles_d.png", first.animation_tiles)
@@ -1283,7 +1385,8 @@ class Joiner:
 
     # Drawing, from what was written, and checking it against the sources.
 
-    def draw(self, layers=(0, 1, 2)):
+    def draw(self, layers=(0, 1, 2), tiles=None):
+        tiles = tiles or self.out_tiles
         image = Image.new("RGB", (self.width * 16, self.height * 16), self.palette[0][0])
         pixels = image.load()
         entries = list(self.metatiles)
@@ -1292,7 +1395,7 @@ class Joiner:
                 for x in range(self.width):
                     entry = entries[self.out_picture[layer][y][x]]
                     for q, (tile, flip, pal) in enumerate(entry):
-                        picture = flipped(self.out_tiles[tile if layer == 0 else tile + ZONE], flip)
+                        picture = flipped(tiles[tile if layer == 0 else tile + ZONE], flip)
                         for p, colour in enumerate(picture):
                             if colour:
                                 pixels[x * 16 + (q % 2) * 8 + p % 8, y * 16 + (q // 2) * 8 + p // 8] = self.palette[pal][colour]
@@ -1341,7 +1444,8 @@ class Joiner:
     def pictures(self):
         before = self.draw_sources()
         after = self.draw()
-        self.check(before, after)
+        # (With drawn tiles, tiles.tsv, the check is of the place as the maps' own tiles draw it.)
+        self.check(before, self.draw(tiles=self.plain_tiles) if self.plain_tiles != self.out_tiles else after)
         after.save(self.inputs / "joined.png")
         # The seam: the columns round each border between two maps, both ways, with the cells marked.
         borders = sorted({place[2] for place in self.places if place[2]})

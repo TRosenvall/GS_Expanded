@@ -470,6 +470,9 @@ void syBupSetProgressCallback(void (*progress)(Sint32 step))
 #if GS_EXPANDED
 #include "book1/map_edits.h"
 #include "field/seam.h"
+#if GS_BIGSAVE
+#include "field/map_grid.h" // MapsWork: a drawn tile's sheet
+#endif
 
 #if GS_BIGSAVE
 // The editor build (docs/bigsave-test.md) keeps the edits in the chip's second bank, further
@@ -641,9 +644,18 @@ static Uint32 syMapStoreHeaderAny(MAP_STORE_HEADER *header)
         syMapStoreGet(MAP_STORE_HEADER_SECTOR + copy, 0, header, sizeof(*header));
         if (header->magic != MAP_STORE_MAGIC)
             continue;
-        if (header->version == MAP_STORE_VERSION && header->count <= MAP_STORE_MAX
-            && header->checksum == syMapStoreSum(header, sizeof(*header) - 4))
+        // (A version 3 header is a version 4 one with no drawn tiles: its `tileSectors` was a
+        // zero. It is written as version 4 the next time, at the start of the game at the latest.)
+        if ((header->version == MAP_STORE_VERSION || header->version == MAP_STORE_VERSION_3)
+            && header->count <= MAP_STORE_MAX
+            && header->checksum == syMapStoreSum(header, sizeof(*header) - 4)
+            && (header->version == MAP_STORE_VERSION_3 ? header->tileSectors == 0
+                    : header->tileSectors + (header->count + MAP_STORE_PER_SECTOR - 1) / MAP_STORE_PER_SECTOR
+                          <= MAP_STORE_SECTORS))
+        {
+            header->version = MAP_STORE_VERSION;
             return MAP_STORE_VERSION;
+        }
         if (header->count > MAP_STORE_SECTORS * MAP_STORE_OLD_PER_SECTOR)
             continue;
         // A version 2 header ends after the run-time chunks, a version 1 header before them.
@@ -919,7 +931,9 @@ Sint32 syMapEditsWrite(LOCAL_EDITS *edits)
     Uint32           s, i;
 
     // (A store that the start of the game did not make is not written: syBigSaveBoot.)
-    if (!syMapStoreHeader(&header) || total > MAP_STORE_MAX || edits->count > MAP_EDITS_MAX)
+    // (The drawn tiles' sectors, from the store's last one down, are not the entries'.)
+    if (!syMapStoreHeader(&header) || total > (MAP_STORE_SECTORS - header.tileSectors) * MAP_STORE_PER_SECTOR
+        || edits->count > MAP_EDITS_MAX)
         return 1;
     sector = syHeapAllocate(BUP_SECTOR_SIZE);
     if (sector == NULL)
@@ -1015,6 +1029,182 @@ Sint32 syMapEditsSave(void)
         failed = syMapStorePut(MAP_STORE_WORLD_SECTOR, edits);
     syMapStoreClose();
     return failed;
+}
+
+// The drawn tiles (book1/map_edits.h, "The drawn tiles").
+
+Uint32 syMapTileHash(const Uint32 *pixels)
+{
+    Uint32 hash = 0x47534554;
+    Uint32 i;
+
+    for (i = 0; i < 8; i++)
+        hash = (hash << 5 | hash >> 27) ^ pixels[i];
+    return (hash ^ hash >> 16) & 0xffff;
+}
+
+// A record's check: of its tile, its sheet, its slot and the ROM's tile's number.
+static Uint32 syMapTileCheck(const MAP_TILE *tile)
+{
+    return (syMapTileHash(tile->pixels) + tile->sheet * 3 + tile->slot * 5 + tile->rom * 7 + 1) & 0xffff;
+}
+
+// The sheet a record is for: a resource, whichever map's row named it.
+static Uint32 syMapTileResource(const MAP_TILE *tile)
+{
+    return MapsWork[tile->sheet & MAP_TILE_MAP_MASK].tiles[tile->sheet >> MAP_TILE_SHEET_SHIFT];
+}
+
+// How many records tile sector `index` (0 the store's last sector, 1 the one before) holds by the
+// header.
+static Uint32 syMapTilesUsed(const MAP_STORE_HEADER *header, Uint32 index)
+{
+    Uint32 used = header->maps[MAP_STORE_SECTORS - 1 - index];
+
+    return index >= header->tileSectors ? 0 : used > MAP_TILES_PER_SECTOR ? MAP_TILES_PER_SECTOR : used;
+}
+
+// Reads a tile sector whole; a record that fails its check has MAP_TILE_NONE for its sheet.
+static Uint32 syMapTilesLoad(const MAP_STORE_HEADER *header, Uint32 index, MAP_TILE *out)
+{
+    Uint32 used = syMapTilesUsed(header, index);
+    Uint32 i;
+
+    syMapStoreGet(MAP_STORE_FIRST_SECTOR + MAP_STORE_SECTORS - 1 - index, 0, out, BUP_SECTOR_SIZE);
+    for (i = 0; i < used; i++)
+    {
+        if (out[i].check != syMapTileCheck(&out[i]) || out[i].slot >= 512
+            || out[i].sheet >> MAP_TILE_SHEET_SHIFT > 2)
+            out[i].sheet = MAP_TILE_NONE;
+    }
+    return used;
+}
+
+Sint32 syMapTilesSector(Uint32 index, MAP_TILE *out)
+{
+    MAP_STORE_HEADER header;
+
+    syMapStoreHeader(&header);
+    if (index >= header.tileSectors)
+        return MAP_STORE_END;
+    return syMapTilesLoad(&header, index, out);
+}
+
+Sint32 syMapTilesWrite(Uint32 index, MAP_TILE *records, Uint32 count)
+{
+    MAP_STORE_HEADER header;
+    Sint32           failed = 1;
+    Uint32           i, kept;
+
+    if (!syMapStoreHeader(&header) || index >= MAP_STORE_SECTORS
+        || index >= MAP_STORE_SECTORS - syMapStoreSectors(header.count))
+        return 2;
+    for (i = 0, kept = 0; i < count; i++)
+    {
+        if (records[i].sheet != MAP_TILE_NONE)
+        {
+            if (kept != i)
+                records[kept] = records[i];
+            records[kept].check = syMapTileCheck(&records[kept]);
+            kept++;
+        }
+    }
+    DMA_FILL32(0, &records[kept], BUP_SECTOR_SIZE - kept * sizeof(MAP_TILE));
+    if (syMapStoreOpen())
+    {
+        failed = syMapStorePut(MAP_STORE_FIRST_SECTOR + MAP_STORE_SECTORS - 1 - index, records);
+        if (!failed)
+        {
+            if (index >= header.tileSectors)
+            {
+                // (The sectors between, if any, are the tiles' too now, with nothing in them.)
+                for (i = header.tileSectors; i < index; i++)
+                    header.maps[MAP_STORE_SECTORS - 1 - i] = 0;
+                header.tileSectors = index + 1;
+            }
+            header.maps[MAP_STORE_SECTORS - 1 - index]      = kept;
+            header.sums[MAP_STORE_SECTORS - 1 - index]      = 0;
+            header.chunks[MAP_STORE_SECTORS - 1 - index][0] = 0;
+            header.chunks[MAP_STORE_SECTORS - 1 - index][1] = 0;
+            // The lowest tile sectors with nothing in them go back to the entries.
+            while (header.tileSectors != 0 && header.maps[MAP_STORE_SECTORS - header.tileSectors] == 0)
+                header.tileSectors--;
+            // (The sector's bytes are the caller's still: the header goes through them last.)
+            failed = syMapStorePutHeader(&header, records, MAP_STORE_HEADER_COPIES);
+        }
+    }
+    syMapStoreClose();
+    return failed;
+}
+
+Sint32 syMapTilePut(const MAP_TILE *tile, Sint32 remove)
+{
+    MAP_STORE_HEADER header;
+    MAP_TILE        *records;
+    Uint32           resource = syMapTileResource(tile);
+    Uint32           limit, index, used, i;
+    Sint32           room   = -1;
+    Sint32           result = 2;
+
+    if (!syMapStoreHeader(&header))
+        return 1;
+    records = syHeapAllocate(BUP_SECTOR_SIZE);
+    if (records == NULL)
+        return 1;
+    limit = MAP_STORE_SECTORS - syMapStoreSectors(header.count);
+    for (index = 0; index < header.tileSectors; index++)
+    {
+        used = syMapTilesLoad(&header, index, records);
+        for (i = 0; i < used; i++)
+        {
+            if (records[i].sheet != MAP_TILE_NONE && records[i].slot == tile->slot
+                && syMapTileResource(&records[i]) == resource)
+                break;
+        }
+        if (i < used)
+        {
+            if (remove)
+                records[i].sheet = MAP_TILE_NONE;
+            else
+                records[i] = *tile;
+            result = syMapTilesWrite(index, records, used);
+            goto done;
+        }
+        if (room < 0 && used < MAP_TILES_PER_SECTOR)
+            room = index;
+    }
+    if (remove)
+        result = 0;
+    else
+    {
+        if (room < 0 && header.tileSectors < limit)
+            room = header.tileSectors;
+        if (room >= 0)
+        {
+            used          = syMapTilesLoad(&header, room, records);
+            records[used] = *tile;
+            result        = syMapTilesWrite(room, records, used + 1);
+        }
+    }
+done:
+    syHeapRelease(records);
+    return result;
+}
+
+void syMapStoreRoom(Uint32 *room)
+{
+    MAP_STORE_HEADER header;
+    Uint32           i;
+
+    syMapStoreHeader(&header);
+    room[0] = (MAP_STORE_SECTORS - header.tileSectors) * MAP_STORE_PER_SECTOR;
+    room[1] = 0;
+    room[2] = 0;
+    for (i = 0; i < MAP_STORE_SECTORS - syMapStoreSectors(header.count); i++)
+    {
+        room[1] += syMapTilesUsed(&header, i);
+        room[2] += MAP_TILES_PER_SECTOR;
+    }
 }
 
 // Moves one local entry of a joined place by as many cells as the place has grown (as
@@ -1423,9 +1613,11 @@ void syBigSaveBoot(void)
                 dropped         = 1;
             }
         }
+        // (The header is written whenever the chip's differs: a version 3 one becomes version 4
+        // here.)
         if (header.layout != syMapStoreLayout(&header))
             syMapStoreRelayout(&header, (LOCAL_EDIT *)first, second);
-        else if (dropped)
+        else
             syMapStorePutHeader(&header, first, MAP_STORE_HEADER_COPIES);
     }
     else
@@ -1496,51 +1688,68 @@ void syBigSaveBoot(void)
     syMapStoreClose();
 }
 
-// The line for the screen (Extras, "Golden Sun: Expanded"), 28 characters at most: "Editor save
-// 128K: 37 edits" when bank 1 holds the store, the edits those of both lists; else "Editor save:
-// none, chip" and the chip's id, read with bank 1 chosen (1362 or 09C2 is a 128 KB chip, on which
-// the store could not be made; any other is a 64 KB one).
+// A number in decimal.
+static char *syBigSaveNumber(char *out, Uint32 value)
+{
+    Uint32 divisor;
+
+    for (divisor = 1; value / divisor >= 10; divisor *= 10)
+        ;
+    for (; divisor != 0; divisor /= 10)
+        *out++ = '0' + value / divisor % 10;
+    return out;
+}
+
+static char *syBigSaveText(char *out, const char *text)
+{
+    while (*text != 0)
+        *out++ = *text++;
+    return out;
+}
+
+// The lines for the screen (Extras, "Golden Sun: Expanded"), 28 characters at most each, at `out`
+// and every MAP_STORE_LINE bytes after it, MAP_STORE_LINES of them. When bank 1 holds the store:
+// "Editor save: 128 KB chip", "Edits 812, room for 3621" (the edits those of both lists; the room
+// the local list's), "Tiles 37, room for 1187" and "Edits and tiles share room". Else "Editor
+// save: none, chip" and the chip's id, read with bank 1 chosen (1362 or 09C2 is a 128 KB chip, on
+// which the store could not be made; any other is a 64 KB one), and three empty lines.
 void syBigSaveLine(char *out)
 {
     static const char digits[] = "0123456789ABCDEF";
-    const char       *text     = "Editor save";
     MAP_STORE_HEADER  header;
     Uint32            world[2];
-    Uint32            count, id, divisor;
+    Uint32            room[3];
+    Uint32            count, id;
     Sint32            i;
+    char             *line = out;
 
-    while (*text != 0)
-        *out++ = *text++;
+    for (i = 0; i < MAP_STORE_LINES; i++)
+        out[i * MAP_STORE_LINE] = 0;
+    line = syBigSaveText(line, "Editor save: ");
     if (syMapStoreHeader(&header))
     {
         syMapStoreGet(MAP_STORE_WORLD_SECTOR, 0, world, sizeof(world));
         count = header.count;
         if (world[0] == MAP_EDITS_MAGIC && world[1] >> 16 <= MAP_EDITS_MAX)
             count += world[1] >> 16;
-        text = " 128K: ";
-        while (*text != 0)
-            *out++ = *text++;
-        for (divisor = 1; count / divisor >= 10; divisor *= 10)
-            ;
-        for (; divisor != 0; divisor /= 10)
-            *out++ = digits[count / divisor % 10];
-        text = " edits";
+        syMapStoreRoom(room);
+        *syBigSaveText(line, "128 KB chip") = 0;
+        line = syBigSaveNumber(syBigSaveText(out + MAP_STORE_LINE, "Edits "), count);
+        *syBigSaveNumber(syBigSaveText(line, ", room for "), room[0] - header.count) = 0;
+        line = syBigSaveNumber(syBigSaveText(out + MAP_STORE_LINE * 2, "Tiles "), room[1]);
+        *syBigSaveNumber(syBigSaveText(line, ", room for "), room[2] - room[1]) = 0;
+        *syBigSaveText(out + MAP_STORE_LINE * 3, "Edits and tiles share room") = 0;
     }
     else
     {
         syBigSaveBank(1);
         id = ReadFlashId();
         syBigSaveBank(0);
-        text = ": none, chip ";
-        while (*text != 0)
-            *out++ = *text++;
+        line = syBigSaveText(line, "none, chip ");
         for (i = 12; i >= 0; i -= 4)
-            *out++ = digits[(id >> i) & 15];
-        text = "";
+            *line++ = digits[(id >> i) & 15];
+        *line = 0;
     }
-    while (*text != 0)
-        *out++ = *text++;
-    *out = 0;
 }
 #else
 

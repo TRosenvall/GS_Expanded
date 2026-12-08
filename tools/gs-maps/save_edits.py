@@ -81,7 +81,7 @@ a second time.
 The editor build (docs/bigsave-test.md) keeps the edits in the second bank of a 128 KB save
 instead: a header at 0x10000 and its copy, the World Map's list in a sector of sector 15's form at
 0x12000, the local maps' list from 0x13000 on (map_edits.h, "The editor build"). A store of
-version 3 (from 8 December) has entries of 12 bytes, 341 a sector and 4,433 at most, whose
+version 3 or 4 (3 from 8 December; 4 adds the drawn tiles) has entries of 12 bytes, 341 a sector and 4,433 at most, whose
 columns and rows are halfwords: a joined place may be more than 256 cells across. A store of
 version 1 or 2 has sector 15's entries of 8 bytes, 512 a sector; the game widens one as it
 starts, and this reads either. (A version 3 store whose header says the widening was cut short
@@ -93,6 +93,25 @@ A joined place that was grown north or west (grow_place.py) has its cells moved.
 word at 0x0C is the layout a save's edits were made under, and edits of the place made before it
 was grown are moved by as many chunks with a message, as the game itself moves them; with more
 than one joined place, where the word cannot say which one moved, they are left out.
+
+Drawn tiles. The editor build's pixel editor draws the 8-pixel tiles themselves (docs/packs.md,
+"The pixel editor"), and a store of version 4 keeps them beside the entries, from its last
+sector down (map_edits.h, "The drawn tiles"): the map the tile was drawn on, which of its three
+sheets of 512, the slot and the 64 pixels. --list prints each with its pixels (a digit a pixel,
+its colour number 1 to f; a dot is clear). Bringing them in writes
+
+  an ordinary map   the pixels, as colour numbers, into tiles_a.png, tiles_b.png or tiles_c.png of
+                    the tileset the map's row of map_rows.inc names
+                    (games/book1/src/graphics/tileset/), so every map drawn with that sheet has
+                    the tile, as in the game; the picture keeps its palette and its 4 bits;
+  a joined place    its tiles.tsv (join_maps.py, "Drawn tiles"): a tile drawn over one of the
+                    place's tiles by that tile's origin, one drawn in a slot that held none as a
+                    custom tile with a number of its own, which the save's paints of that slot
+                    then name. The place is joined again; its maps' own sheets are not changed.
+
+The next build's ROM has the tiles, and the game drops a drawn tile's record by itself the first
+time a map with its sheet is loaded on that ROM (the ROM's tile in the slot is no longer the one
+the record was drawn over). Bringing the same save in twice writes the same tiles again.
 
 Run-time chunks. In the editor build a joined place can be given rows and columns of empty chunks
 from inside the game's editor (map_edits.h, "Run-time chunks"). The store's header (version 2 on)
@@ -116,7 +135,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import world_tiled  # noqa: E402  (its base() and listed(), and the list's place)
-from join_maps import BOOK, EDIT_MODES, ROOT, camel, layout_number, read_grow, table  # noqa: E402
+from join_maps import BOOK, EDIT_MODES, ROOT, art_of, camel, layout_number, read_grow, table  # noqa: E402
 from town_tiled import decode, editions, encode, read_grid, write_grid  # noqa: E402
 
 SECTOR = 15
@@ -141,15 +160,50 @@ STORE_MAGIC = b"GSEB"
 STORE_WORLD = 2  # its sectors: the header and its copy, the World Map's list, the local maps'
 STORE_FIRST = 3
 STORE_SECTORS = 13
-STORE_PER_SECTOR = {1: 512, 2: 512, 3: 341}  # entries a data sector, by the store's version
-STORE_ENTRY = {1: 8, 2: 8, 3: 12}  # and an entry's bytes
-STORE_HEADER = {1: 228, 2: 276, 3: 288}  # a header's bytes by its version, the checksum its last word
+STORE_PER_SECTOR = {1: 512, 2: 512, 3: 341, 4: 341}  # entries a data sector, by the store's version
+STORE_ENTRY = {1: 8, 2: 8, 3: 12, 4: 12}  # and an entry's bytes
+STORE_HEADER = {1: 228, 2: 276, 3: 288, 4: 288}  # a header's bytes by its version, the checksum its last word
 STORE_PENDING = 0x110  # version 3: data sectors still to widen (the game was cut short doing it)
 COORDINATE_MAX = 255  # the most an entry's column or row can say: 65,535 in a version 3 store
 STORE_GROWN = 0xE0  # version 2: four records of run-time chunks, 12 bytes each
 # The run-time chunks the store's header has (version 2): (map row, north, south, west, east, the
 # ROM's layout number they were added to, that ROM's chunksX, chunksY) for each record in use.
 GROWN = []
+# The tiles drawn in the game that the store has (version 4; map_edits.h, "The drawn tiles"):
+# (map row, sheet 0 to 2, slot 0 to 511, the tile's 64 pixels a byte each, row after row).
+TILES = []
+STORE_TILE_SECTORS = 0x0E  # version 4: how many of the last data sectors hold drawn tiles
+STORE_TILE_COUNTS = 0x44  # and each one's count of records, in the data sector's `maps` word
+TILE_RECORD = 40
+
+
+def tile_hash(pixels):
+    """A tile's number as the game makes it (syMapTileHash), from its 8 words."""
+    value = 0x47534554
+    for word in pixels:
+        value = ((value << 5 | value >> 27) ^ word) & 0xffffffff
+    return (value ^ value >> 16) & 0xffff
+
+
+def read_tiles(data, header):
+    """The drawn tiles of a version 4 store into TILES; a record that fails its check is left
+    out, as the game leaves it."""
+    del TILES[:]
+    bad = 0
+    for index in range(struct.unpack_from("<H", header, STORE_TILE_SECTORS)[0]):
+        sector = STORE_SECTORS - 1 - index
+        used = struct.unpack_from("<I", header, STORE_TILE_COUNTS + 4 * sector)[0]
+        for i in range(min(used, SECTOR_SIZE // TILE_RECORD)):
+            sheet, slot, check, rom, *pixels = struct.unpack_from(
+                "<4H8I", data, BANK + (STORE_FIRST + sector) * SECTOR_SIZE + i * TILE_RECORD)
+            if (check != (tile_hash(pixels) + sheet * 3 + slot * 5 + rom * 7 + 1) & 0xffff or slot >= ZONE
+                    or sheet >> 12 > 2):
+                bad += 1
+                continue
+            TILES.append((sheet & 0xfff, sheet >> 12, slot,
+                          bytes(pixels[p >> 3] >> (p & 7) * 4 & 15 for p in range(64))))
+    if bad:
+        print("%d drawn tile record(s) fail their check: left out, as the game leaves them" % bad)
 
 
 def words(data):
@@ -193,6 +247,8 @@ def read_store(data):
             record = struct.unpack_from("<H4BHBB", header, STORE_GROWN + 12 * i)
             if any(record[1:5]):
                 GROWN.append(record)
+    if version >= 4:
+        read_tiles(data, header)
     if version >= 3 and struct.unpack_from("<H", header, STORE_PENDING)[0]:
         raise SystemExit("the store's entries are half widened (the game was cut short as it carried an older\n"
                          "store over): start the game once on this save, which finishes it, and send it again")
@@ -217,8 +273,9 @@ def read_store(data):
             body += part
         else:
             wide += part
-    print("read the editor build's store (version %d) in the second bank%s: %d World Map entries, %d of the local maps'"
-          % (version, " (its header's copy)" if copy else "", world_count, count - left_out))
+    print("read the editor build's store (version %d) in the second bank%s: %d World Map entries, %d of the local maps'%s"
+          % (version, " (its header's copy)" if copy else "", world_count, count - left_out,
+             ", %d drawn tiles" % len(TILES) if version >= 4 else ""))
     return body, layout, wide
 
 
@@ -486,6 +543,128 @@ def joined_paint(name, origins, bases, paint):
                       "%s:%s" % rows[0], "paint"])
 
 
+# A joined place's custom tiles that its origins.tsv does not list yet (drawn since it was joined):
+# rows as origins.tsv's, by the place's name.
+EXTRA_ORIGINS = {}
+
+
+def place_origins(name):
+    """A joined place's origins.tsv, and its custom tiles drawn since."""
+    return [r + [""] * 6 for r in table(ROOT / "tools/gs-maps/joined" / name / "origins.tsv")
+            + EXTRA_ORIGINS.get(name, [])]
+
+
+def digits(pixels):
+    return "".join("%x" % p for p in pixels)
+
+
+def sheet_file(name, sheet):
+    """The picture of an ordinary map's sheet (0 to 2: tiles_a, _b, _c.png of whichever tileset
+    its row of map_rows.inc names), which must be one of Book 1's."""
+    path = art_of(name)["abc"[sheet]]
+    if path is None or BOOK not in path.parents:
+        raise SystemExit("%s: its tiles %s are not a sheet of Book 1's (games/book1/src/graphics/tileset): "
+                         "a tile drawn there cannot be written. Nothing was written" % (name, "ABC"[sheet]))
+    return path
+
+
+def drawn_tiles(folders, only_list):
+    """Prints the store's drawn tiles and plans their writing: {a sheet's picture: {tile: pixels}}
+    for the ordinary maps' and {a joined place: its tiles.tsv's rows} for the joined places'
+    (join_maps.py, "Drawn tiles"). Nothing is written here."""
+    joined_root = ROOT / "tools/gs-maps/joined"
+    pictures, tables = {}, {}
+    for row, sheet, slot, pixels in TILES:
+        name = folders.get(row)
+        if name is None:
+            raise SystemExit("a drawn tile names map row %d, which is no map of Book 1's" % row)
+        print("%s (map row %d)  drawn tile  sheet %s slot %d (tile %d of the three sheets)"
+              % (name, row, "abc"[sheet], slot, sheet * ZONE + slot))
+        for y in range(8):
+            print("    " + "".join("%x" % p if p else "." for p in pixels[y * 8:y * 8 + 8]))
+        if only_list:
+            continue
+        if not (joined_root / name).is_dir():
+            pictures.setdefault(sheet_file(name, sheet), {})[slot] = pixels
+            continue
+        folder = joined_root / name
+        if name not in tables:
+            path = folder / "tiles.tsv"
+            tables[name] = table(path) if path.exists() else []
+            EXTRA_ORIGINS[name] = []
+        rows = tables[name]
+        at = sheet * ZONE + slot
+        origin = next((r + [""] * 6 for r in place_origins(name) if r[0] == "tile" and int(r[1]) == at), None)
+        if origin is None:
+            # A slot that held no tile of the place: a custom tile, the one drawn in this slot
+            # before if there is one, else a new number.
+            old = next((r for r in rows if r[0].startswith("custom:") and r[1] == str(at)), None)
+            number = int(old[0].split(":")[1]) if old else 1 + max(
+                [int(r[0].split(":")[1]) for r in rows if r[0].startswith("custom:")], default=0)
+            key, was, hint = "custom:%d" % number, "-", str(at)
+            EXTRA_ORIGINS[name].append(["tile", str(at), "custom", str(number), "", "-"])
+        elif origin[2] == "custom":
+            key = "custom:%s" % origin[3]
+            old = next((r for r in rows if r[0] == key), None)
+            if old is None:
+                raise SystemExit("%s: its origins.tsv lists custom tile %s, which its tiles.tsv has not. "
+                                 "Nothing was written" % (name, origin[3]))
+            was, hint = "-", old[1]
+        else:
+            if origin[2] != "-" and origin[4] == "":
+                raise SystemExit("%s: slot %d is an animated tile, which is not drawn. Nothing was written"
+                                 % (name, at))
+            key, hint = "%s:%s:%s:%s" % (origin[2], origin[3], origin[4], origin[5] or "-"), "-"
+            old = next((r for r in rows if r[0] == key), None)
+            if old:
+                was = old[2]
+            else:
+                # The place's tileset as the last join wrote it: nothing was drawn over this tile yet.
+                from PIL import Image
+                image = Image.open(BOOK / "graphics/tileset" / name / ("tiles_%s.png" % "abc"[sheet])).load()
+                was = digits(image[slot % 32 * 8 + p % 8, slot // 32 * 8 + p // 8] for p in range(64))
+        tables[name] = rows = [r for r in rows if r[0] != key] + [[key, hint, was, digits(pixels)]]
+    return pictures, tables
+
+
+def write_drawn_tiles(pictures, tables):
+    """Writes what drawn_tiles planned. Returns the joined places to join again."""
+    from PIL import Image
+    join = []
+    for path, tiles in pictures.items():
+        image = Image.open(path)
+        if image.mode != "P":
+            raise SystemExit("%s is not a picture of colour numbers" % path)
+        pixels = image.load()
+        changed = 0
+        for slot, tile in tiles.items():
+            if slot >= image.width // 8 * (image.height // 8):
+                raise SystemExit("%s has no tile %d" % (path, slot))
+            for p, colour in enumerate(tile):
+                at = (slot % (image.width // 8) * 8 + p % 8, slot // (image.width // 8) * 8 + p // 8)
+                changed += pixels[at] != colour
+                pixels[at] = colour
+        if changed:
+            image.save(path, bits=4)
+        print("%s: %d drawn tile(s), %s" % (path.relative_to(ROOT), len(tiles),
+                                           "%d pixels changed" % changed if changed else "as the picture has them"))
+        # A joined place made of a map that is drawn with this sheet is joined again.
+        for places in sorted((ROOT / "tools/gs-maps/joined").glob("*/places.tsv")):
+            if changed and places.parent.name not in join and any(
+                    path in art_of(row[0]).values() for row in table(places)):
+                join.append(places.parent.name)
+    for name, rows in tables.items():
+        path = ROOT / "tools/gs-maps/joined" / name / "tiles.tsv"
+        text = "tile\tslot\twas\tpixels\n" + "".join("\t".join(r) + "\n" for r in rows)
+        if path.exists() and path.read_text() == text:
+            print("%s: its tiles.tsv has these tiles already" % name)
+            continue
+        path.write_text(text)
+        print("%s: %d drawn tile(s) in its tiles.tsv" % (name, len(rows)))
+        join.append(name)
+    return join
+
+
 def add_to_joined(name, copies):
     """A joined place's copies and paints, added to its edits.tsv. Returns how many rows were
     added."""
@@ -501,8 +680,7 @@ def add_to_joined(name, copies):
         if copy[1] != "paint":
             rows.append("\t".join([*map(str, copy[2:]), copy[1]]))
             continue
-        rows.append(joined_paint(name, [r + [""] * 6 for r in table(folder / "origins.tsv")],
-                                 map_bases(name), copy))
+        rows.append(joined_paint(name, place_origins(name), map_bases(name), copy))
     if lines[-len(rows):] == rows:
         return 0
     path.write_text("\n".join(lines + rows) + "\n")
@@ -615,6 +793,7 @@ def local_maps(copies, only_list):
               % (name, copy[0], copy[6], copy[7], copy[2], copy[3], copy[4], copy[5], copy[1]))
     print("%d local map edit%s on %d map%s" % (len(copies), "" if len(copies) == 1 else "s",
                                                len(by_map), "" if len(by_map) == 1 else "s"))
+    pictures, tables = drawn_tiles(folders, only_list)
     if only_list:
         return
     joined_root = ROOT / "tools/gs-maps/joined"
@@ -630,9 +809,12 @@ def local_maps(copies, only_list):
             continue
         if not (joined_root / name / "origins.tsv").exists():
             raise SystemExit("%s has no origins.tsv: join it first (tools/gs-maps/join_maps.py %s)" % (name, name))
-        origins = [r + [""] * 6 for r in table(joined_root / name / "origins.tsv")]
+        origins = place_origins(name)
         for paint in paints:
             joined_paint(name, origins, map_bases(name), paint)
+    for name in write_drawn_tiles(pictures, tables):
+        if name not in join:
+            join.append(name)
     for name, own in by_map.items():
         if (joined_root / name).is_dir():
             added = add_to_joined(name, own)
@@ -663,11 +845,11 @@ def main():
     if len(arguments) != 1:
         raise SystemExit(__doc__)
     edits, checkpoints, copies = read(arguments[0])
-    if not edits and not copies and not GROWN:
+    if not edits and not copies and not GROWN and not TILES:
         print("no edits in", arguments[0])
         return
     print("%d checkpoint%s in the save" % (checkpoints, "" if checkpoints == 1 else "s"))
-    if copies or GROWN:
+    if copies or GROWN or TILES:
         local_maps(copies, only_list)
     if not edits:
         return

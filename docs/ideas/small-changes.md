@@ -1168,3 +1168,20 @@ done: the layer's start in the grid no longer kept as rows times 128 in 16 bits 
 re-based so that the number stays small), and the places' cells linked where the ROM has room.
 (Claude's, not decided: best done with the planned replacement of the map display code, since
 both go through the same ninety places.)
+
+## Sprite editor: how it is browsed (2026-12-08, not started; follows the tile pixel editor)
+
+The user: "Let’s get the sprite and tile editor in" and: "With respect to the sprite editor. For
+characters and objects, we should be able to select the character or object by scrolling left
+and right. We should be able to scroll through the animation kinds using up or down, and we
+should be able to scroll through the animation frames using l or r. We should also be able to
+load a frame into a slot. Like if ive selected Garet pushing, I should be able to select the
+Isaac pushing frame and then be able to edit it from there.."
+
+So, a browser: Left/Right the character or object, Up/Down the kind of animation, L/R the frame;
+then the frame is drawn in the same pixel screen as a tile. And "load a frame into a slot": with
+a frame chosen (Garet pushing), another's frame (Isaac pushing) is picked and copied in, to be
+edited from there.
+(Claude's, not decided: a frame is far bigger than a tile, about half a kilobyte and more, so
+the save's room counts here and the consolidating of the save files comes in with it; where the
+two sprites differ in size or colours the copy has to say what it does.)
