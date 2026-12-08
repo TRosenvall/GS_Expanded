@@ -6,6 +6,32 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 172 (2026-12-08)
+
+- **Editor build: a sprite editor.** Title, Extras, `Sprite editor`. Left/Right choose the
+  character or object (hold R for ten at a time), Up/Down the animation, L/R the frame. A draws
+  the frame on the pixel editor's screen (SELECT a board of all the colours, R+SELECT zoom, L+B
+  the frame as opened, L+SELECT the game's own, START keep). B takes a frame and SELECT loads
+  it into the frame shown, its colours matched to the ones that sprite uses or as they are; a
+  frame of another size is centred and cut. START offers to forget a redraw. Redrawn frames show
+  in the field.
+- Editor build: redrawn frames are kept on the cartridge (store version 5; older stores are
+  carried over) in the room the edits and tiles have not reached: about 143 frames of 32 by 32
+  in an empty store. `tools/gs-maps/save_sprites.py` lists them and writes them into the sprite
+  sheets.
+- **Editor build: Extras, `Consolidate saves into one`.** One file is kept (or none), the other
+  two are deleted after a warning and a second question, and the room they had goes to redrawn
+  frames (about 100 more). The file screens then show one file. It cannot be undone, and such a
+  save should not be saved to with the ordinary ROM.
+- Editor build: Extras, `Editor save: what it holds`, a row of its own.
+- Fixed: with the Quality of Life pack and Sheba in front, the leader lay on the ground whenever
+  he stood still facing south or east. The leader's idle animation is drawn only on Isaac's and
+  Felix's sheets (Sheba's has her lying down under that number, Mia's and Piers's other poses);
+  shown as one of the other six he now stands as they do.
+- Fixed: on Vale's joined place the camera stopped gliding and jumped to its point every tick
+  once the leader had gone onto Kraden's ground and come back (the hand-over moved a value of the
+  camera's that means "at once").
+
 ## Playtest 171 (2026-12-08)
 
 - **Editor build: a pixel editor for map tiles.** On the paint mode's tile sheet, hold L and

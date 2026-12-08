@@ -26,6 +26,16 @@ static __inline__ void syDMAWait(DMA_REGISTERS volatile *channel)
 // syBupLoadExtraSummary reads part BUP_PART_EXTRA's there.
 #define BUP_BROKEN_SEAL_SECOND_PLAY_TIME_OFFSET (BUP_HEADER_BYTES + 256)
 
+#if GS_EXPANDED
+#include "sdk/bigsave.h"
+#endif
+#if GS_BIGSAVE
+// The editor build's saves once consolidated (syBupConsolidate, further down; docs/bigsave-test.md):
+// one file in the first two places, the sectors after them the sprite frames'.
+Sint32 syBupIsConsolidated(void);
+#define BUP_CONSOLIDATED_SECTORS 6
+#endif
+
 // Allocates the save workspace (heap slot HEAP_SLOT_BUP), installs the BUP_FLASH_TIMER handler of
 // the SDK's flash library, identifies the flash chip (BUP_FLASH_IDENTIFY_ATTEMPTS tries, a tick
 // apart) and reads each part's place, three sectors at a time, into the workspace's occupied,
@@ -51,7 +61,16 @@ Bool syBupInitState(void)
     if (index >= BUP_FLASH_IDENTIFY_ATTEMPTS)
         return TRUE;
 
+#if GS_BIGSAVE
+    // (The places after the consolidated saves' are not looked at: no part is found there, and none
+    // is written there, syBupSelectWriteSector.)
     for (index = 0; index < BUP_SECTOR_COUNT; index += BUP_SECTORS_PER_PART)
+        state->partId[index] = BUP_PART_NONE;
+    for (index = 0; index < (syBupIsConsolidated() ? BUP_CONSOLIDATED_SECTORS : BUP_SECTOR_COUNT);
+         index += BUP_SECTORS_PER_PART)
+#else
+    for (index = 0; index < BUP_SECTOR_COUNT; index += BUP_SECTORS_PER_PART)
+#endif
     {
         Uint32 status;
         Uint16 partId;
@@ -108,7 +127,12 @@ Uint32 syBupSelectWriteSector(Sint32 partId)
 
     occupied = ((BUP_WORKSPACE *)RamHeapSlots->bupState)->occupied;
     count    = 0;
+#if GS_BIGSAVE
+    for (index = 0; index < (syBupIsConsolidated() ? BUP_CONSOLIDATED_SECTORS : BUP_SECTOR_COUNT);
+         index += BUP_SECTORS_PER_PART)
+#else
     for (index = 0; index < BUP_SECTOR_COUNT; index += BUP_SECTORS_PER_PART)
+#endif
     {
         value     = *occupied;
         occupied += BUP_SECTORS_PER_PART;
@@ -644,16 +668,34 @@ static Uint32 syMapStoreHeaderAny(MAP_STORE_HEADER *header)
         syMapStoreGet(MAP_STORE_HEADER_SECTOR + copy, 0, header, sizeof(*header));
         if (header->magic != MAP_STORE_MAGIC)
             continue;
-        // (A version 3 header is a version 4 one with no drawn tiles: its `tileSectors` was a
-        // zero. It is written as version 4 the next time, at the start of the game at the latest.)
-        if ((header->version == MAP_STORE_VERSION || header->version == MAP_STORE_VERSION_3)
-            && header->count <= MAP_STORE_MAX
+        if (header->version == MAP_STORE_VERSION && header->count <= MAP_STORE_MAX
             && header->checksum == syMapStoreSum(header, sizeof(*header) - 4)
+            && header->tileSectors + (header->count + MAP_STORE_PER_SECTOR - 1) / MAP_STORE_PER_SECTOR
+                   <= MAP_STORE_SECTORS)
+        {
+            // (The frames' sectors are never the entries' or the tiles', nor bank 0's while the
+            // saves have it all.)
+            header->sprites &= ~(((1 << (header->count + MAP_STORE_PER_SECTOR - 1) / MAP_STORE_PER_SECTOR) - 1)
+                                 | (((1 << header->tileSectors) - 1) << (MAP_STORE_SECTORS - header->tileSectors)));
+            header->sprites &= MAP_SPRITE_BITS_DATA
+                             | ((header->flags & MAP_STORE_CONSOLIDATED) ? MAP_SPRITE_BITS_SAVES : 0);
+            return MAP_STORE_VERSION;
+        }
+        // (A version 4 header is 288 bytes, its checksum where this one has `sprites`: a version 5
+        // one with no redrawn frames and three save files. A version 3 header is a version 4 one
+        // with no drawn tiles, its `tileSectors` a zero. Either is written as version 5 the next
+        // time, at the start of the game at the latest.)
+        if ((header->version == MAP_STORE_VERSION_4 || header->version == MAP_STORE_VERSION_3)
+            && header->count <= MAP_STORE_MAX
+            && words[MAP_STORE_VERSION_4_WORDS] == syMapStoreSum(header, MAP_STORE_VERSION_4_WORDS * 4)
             && (header->version == MAP_STORE_VERSION_3 ? header->tileSectors == 0
                     : header->tileSectors + (header->count + MAP_STORE_PER_SECTOR - 1) / MAP_STORE_PER_SECTOR
                           <= MAP_STORE_SECTORS))
         {
             header->version = MAP_STORE_VERSION;
+            header->sprites = 0;
+            header->flags   = 0;
+            header->zero    = 0;
             return MAP_STORE_VERSION;
         }
         if (header->count > MAP_STORE_SECTORS * MAP_STORE_OLD_PER_SECTOR)
@@ -662,6 +704,8 @@ static Uint32 syMapStoreHeaderAny(MAP_STORE_HEADER *header)
         if (header->version == 2
             && words[MAP_STORE_VERSION_2_WORDS] == syMapStoreSum(header, MAP_STORE_VERSION_2_WORDS * 4))
         {
+            header->sprites = 0;
+            header->flags = header->zero = 0;
             header->pending = header->oldBad = 0;
             return 2;
         }
@@ -669,6 +713,8 @@ static Uint32 syMapStoreHeaderAny(MAP_STORE_HEADER *header)
             && words[MAP_STORE_VERSION_1_WORDS] == syMapStoreSum(header, MAP_STORE_VERSION_1_WORDS * 4))
         {
             DMA_FILL32(0, header->grown, sizeof(header->grown));
+            header->sprites = 0;
+            header->flags = header->zero = 0;
             header->pending = header->oldBad = 0;
             return 1;
         }
@@ -889,6 +935,8 @@ static Sint32 syMapStorePutHeader(MAP_STORE_HEADER *header, void *sector, Uint32
         || (copies > 1 && syMapStorePut(MAP_STORE_HEADER_SECTOR + 1, sector) != 0);
 }
 
+static Sint32 syMapSpritesVacate(MAP_STORE_HEADER *header, Uint32 data, Uint32 low, Uint32 high);
+
 // The local maps' editor's list: the store's last entries, MAP_STORE_KEEP at most, so that the
 // list has room for as many new ones again. `checksum` takes the count of the entries before
 // them (MAP_STORE_BASE).
@@ -940,9 +988,13 @@ Sint32 syMapEditsWrite(LOCAL_EDITS *edits)
         return 1;
     if (syMapStoreOpen())
     {
-        failed       = 0;
+        failed = 0;
+        // A sector the list now reaches that the sprite frames have is given up by them first.
+        for (s = 0; s < syMapStoreSectors(total) && !failed; s++)
+            failed = syMapSpritesVacate(&header, s, syMapStoreSectors(total),
+                                        MAP_STORE_SECTORS - header.tileSectors);
         header.count = total;
-        if (total != 0)
+        if (total != 0 && !failed)
         {
             s = base / MAP_STORE_PER_SECTOR;
             if (s > (total - 1) / MAP_STORE_PER_SECTOR)
@@ -1112,7 +1164,11 @@ Sint32 syMapTilesWrite(Uint32 index, MAP_TILE *records, Uint32 count)
     DMA_FILL32(0, &records[kept], BUP_SECTOR_SIZE - kept * sizeof(MAP_TILE));
     if (syMapStoreOpen())
     {
-        failed = syMapStorePut(MAP_STORE_FIRST_SECTOR + MAP_STORE_SECTORS - 1 - index, records);
+        // (The sprite frames give the sector up first, if it is theirs.)
+        failed = syMapSpritesVacate(&header, MAP_STORE_SECTORS - 1 - index, syMapStoreSectors(header.count),
+                                    MAP_STORE_SECTORS - 1 - index)
+                     ? 2
+                     : syMapStorePut(MAP_STORE_FIRST_SECTOR + MAP_STORE_SECTORS - 1 - index, records);
         if (!failed)
         {
             if (index >= header.tileSectors)
@@ -1196,15 +1252,464 @@ void syMapStoreRoom(Uint32 *room)
     MAP_STORE_HEADER header;
     Uint32           i;
 
+    Uint32           blocked = 0;
+    Uint32           spare   = 0;
+
     syMapStoreHeader(&header);
-    room[0] = (MAP_STORE_SECTORS - header.tileSectors) * MAP_STORE_PER_SECTOR;
+    // The sprite frames' data sectors are neither's, but for those that bank 0 has room to take
+    // (once the saves are consolidated).
+    for (i = 0; i < 31; i++)
+    {
+        if (i < MAP_STORE_SECTORS)
+            blocked += header.sprites >> i & 1;
+        else if ((MAP_SPRITE_BITS_SAVES >> i & 1) && (header.flags & MAP_STORE_CONSOLIDATED))
+            spare += !(header.sprites >> i & 1);
+    }
+    blocked = blocked > spare ? blocked - spare : 0;
+    room[0] = (MAP_STORE_SECTORS - header.tileSectors - blocked) * MAP_STORE_PER_SECTOR;
     room[1] = 0;
     room[2] = 0;
-    for (i = 0; i < MAP_STORE_SECTORS - syMapStoreSectors(header.count); i++)
+    for (i = 0; i + blocked < MAP_STORE_SECTORS - syMapStoreSectors(header.count); i++)
     {
         room[1] += syMapTilesUsed(&header, i);
         room[2] += MAP_TILES_PER_SECTOR;
     }
+}
+
+// The redrawn sprite frames (book1/map_edits.h, "The redrawn sprite frames").
+
+#include "b1_sprite_rows.h"
+extern ANIMATION_METADATA SpriteAnimationMetadata[];
+
+// Reads from a place: a sector of either bank.
+static void syMapPlaceGet(Uint32 place, Uint32 offset, void *dest, Uint32 size)
+{
+    if (place & 16)
+        syMapStoreGet(place & 15, offset, dest, size);
+    else
+        ReadFlash(place, offset, (Uint8 *)dest, size);
+}
+
+// Writes 4,096 bytes to a place unless it holds them already. Returns 0 when it does in the end.
+static Sint32 syMapPlacePut(Uint32 place, void *from)
+{
+    if (place & 16)
+        return syMapStorePut(place & 15, from);
+    if (VerifyFlashSector(place, (Uint8 *)from) == 0)
+        return 0;
+    return ProgramFlashSectorWork(place, (Uint8 *)from) != 0 || VerifyFlashSector(place, (Uint8 *)from) != 0;
+}
+
+Uint32 syMapSpriteHash(const Uint8 *pixels, Uint32 size)
+{
+    const Uint32 *words = (const Uint32 *)pixels;
+    Uint32        hash  = 0x47535046;
+
+    for (size /= 4; size != 0; size--)
+        hash = (hash << 5 | hash >> 27) ^ *words++;
+    return (hash ^ hash >> 16) & 0xffff;
+}
+
+// A record's check: of its head's other fields and its frame's bytes.
+static Uint32 syMapSpriteCheck(const MAP_SPRITE *head, const Uint8 *data)
+{
+    Uint32 sum = head->sprite * 3 + head->picture * 5 + head->width * 7 + head->height * 11
+               + head->length * 13 + head->rom * 17 + 1;
+    Uint32 i;
+
+    for (i = 0; i < head->length; i++)
+        sum = sum * 31 + data[i];
+    return (sum ^ sum >> 16) & 0xffff;
+}
+
+// The offset after the record at `offset` of a sector in memory, or 0 when no whole record with
+// a good check is there: a sector's records lie from its start, and end at the first that is not
+// one.
+static Uint32 syMapSpriteAt(const Uint8 *sector, Uint32 offset)
+{
+    const MAP_SPRITE *head = (const MAP_SPRITE *)(sector + offset);
+
+    if (offset + sizeof(MAP_SPRITE) >= BUP_SECTOR_SIZE || head->length == 0
+        || head->length > BUP_SECTOR_SIZE - sizeof(MAP_SPRITE) - offset
+        || head->check != syMapSpriteCheck(head, (const Uint8 *)(head + 1)))
+        return 0;
+    return offset + MAP_SPRITE_SIZE(head->length);
+}
+
+MAP_SPRITE_ENTRY *syMapSpriteFindRow(Uint32 sprite, Uint32 picture)
+{
+    MAP_SPRITE_INDEX *index = MAP_SPRITE_INDEX_AT;
+    Uint32            i;
+
+    if (index->magic != MAP_SPRITE_INDEX_MAGIC || index->count > MAP_SPRITE_INDEX_MAX)
+        return NULL;
+    for (i = 0; i < index->count; i++)
+    {
+        if (index->entries[i].sprite == sprite && index->entries[i].picture == picture)
+            return &index->entries[i];
+    }
+    return NULL;
+}
+
+MAP_SPRITE_ENTRY *syMapSpriteFind(void **pictures, Uint32 picture)
+{
+    MAP_SPRITE_INDEX *index = MAP_SPRITE_INDEX_AT;
+    Uint32            i;
+
+    if (index->magic != MAP_SPRITE_INDEX_MAGIC || index->count > MAP_SPRITE_INDEX_MAX || pictures == NULL)
+        return NULL;
+    for (i = 0; i < index->count; i++)
+    {
+        if (index->entries[i].picture == picture
+            && SpriteAnimationMetadata[index->entries[i].sprite].pictures == pictures)
+            return &index->entries[i];
+    }
+    return NULL;
+}
+
+// Makes the index from the sectors the header names, through 4,096 bytes of the caller's.
+static void syMapSpritesIndexFrom(const MAP_STORE_HEADER *header, Uint8 *sector)
+{
+    MAP_SPRITE_INDEX *index = MAP_SPRITE_INDEX_AT;
+    Uint32            bit, offset, next;
+
+    index->magic = MAP_SPRITE_INDEX_MAGIC;
+    index->count = 0;
+    for (bit = 0; bit < 31; bit++)
+    {
+        if (!(header->sprites >> bit & 1))
+            continue;
+        syMapPlaceGet(MAP_SPRITE_BIT_PLACE(bit), 0, sector, BUP_SECTOR_SIZE);
+        for (offset = 0; (next = syMapSpriteAt(sector, offset)) != 0; offset = next)
+        {
+            const MAP_SPRITE *head = (const MAP_SPRITE *)(sector + offset);
+            MAP_SPRITE_ENTRY *entry;
+
+            if (head->sprite >= BOOK1_SPRITE_BANK_ROWS || index->count >= MAP_SPRITE_INDEX_MAX
+                || syMapSpriteFindRow(head->sprite, head->picture) != NULL)
+                continue;
+            entry          = &index->entries[index->count++];
+            entry->sprite  = head->sprite;
+            entry->picture = head->picture;
+            entry->place   = MAP_SPRITE_BIT_PLACE(bit);
+            entry->offset  = offset;
+        }
+    }
+}
+
+void syMapSpritesIndex(void)
+{
+    MAP_STORE_HEADER header;
+    Uint8           *sector = syHeapAllocate(BUP_SECTOR_SIZE);
+
+    if (sector == NULL)
+        return;
+    syMapStoreHeader(&header);
+    syMapSpritesIndexFrom(&header, sector);
+    syHeapRelease(sector);
+}
+
+Sint32 syMapSpriteRead(const MAP_SPRITE_ENTRY *entry, MAP_SPRITE *head, Uint8 *data)
+{
+    Uint32 place = entry->place & MAP_SPRITE_PLACE;
+
+    if (entry->offset + sizeof(*head) >= BUP_SECTOR_SIZE)
+        return 0;
+    syMapPlaceGet(place, entry->offset, head, sizeof(*head));
+    if (head->sprite != entry->sprite || head->picture != entry->picture || head->length == 0
+        || head->length > BUP_SECTOR_SIZE - sizeof(*head) - entry->offset)
+        return 0;
+    syMapPlaceGet(place, entry->offset + sizeof(*head), data, head->length);
+    // (A frame ends with the byte that ends a picture, or the decoder would run on.)
+    if (head->check != syMapSpriteCheck(head, data) || data[head->length - 1] != 0)
+        return 0;
+    return head->length;
+}
+
+// A sector the frames may take: its bit of header.sprites, or -1. Bank 0's first, when the saves
+// are consolidated; else the data sector nearest the middle of those from `low` to before `high`
+// (the ones between the entries' and the tiles').
+static Sint32 syMapSpritesFree(const MAP_STORE_HEADER *header, Uint32 low, Uint32 high)
+{
+    Sint32 best = -1;
+    Sint32 far  = 0;
+    Sint32 bit;
+
+    if (header->flags & MAP_STORE_CONSOLIDATED)
+    {
+        for (bit = 16 + MAP_STORE_SAVE_SECTORS; bit < 16 + BUP_SECTOR_COUNT; bit++)
+        {
+            if (!(header->sprites >> bit & 1))
+                return bit;
+        }
+    }
+    for (bit = low; bit < (Sint32)high; bit++)
+    {
+        Sint32 distance = 2 * bit + 1 - (Sint32)(low + high);
+
+        if (distance < 0)
+            distance = -distance;
+        if (!(header->sprites >> bit & 1) && (best < 0 || distance < far))
+        {
+            best = bit;
+            far  = distance;
+        }
+    }
+    return best;
+}
+
+// The entries or the tiles need data sector `data`: if the frames have it, its records are moved
+// to another sector they may take (not one of `low` to before `high`'s complement: see
+// syMapSpritesFree), the header is written, and the index made again. Returns 0 when the sector
+// is free of them; 1 when there is nowhere to move them, or a write failed. Between
+// syMapStoreOpen and syMapStoreClose.
+static Sint32 syMapSpritesVacate(MAP_STORE_HEADER *header, Uint32 data, Uint32 low, Uint32 high)
+{
+    Uint8 *sector;
+    Sint32 bit;
+    Sint32 failed = 1;
+
+    if (!(header->sprites >> data & 1))
+        return 0;
+    bit = syMapSpritesFree(header, low, high);
+    if (bit < 0 || (Uint32)bit == data)
+        return 1;
+    sector = syHeapAllocate(BUP_SECTOR_SIZE);
+    if (sector == NULL)
+        return 1;
+    syMapPlaceGet(MAP_SPRITE_BIT_PLACE(data), 0, sector, BUP_SECTOR_SIZE);
+    if (syMapPlacePut(MAP_SPRITE_BIT_PLACE(bit), sector) == 0)
+    {
+        header->sprites = (header->sprites & ~(1 << data)) | 1 << bit;
+        failed          = syMapStorePutHeader(header, sector, MAP_STORE_HEADER_COPIES);
+        syMapSpritesIndexFrom(header, sector);
+    }
+    syHeapRelease(sector);
+    return failed;
+}
+
+// Adds a record at `offset` of a sector in memory.
+static void syMapSpriteAppend(Uint8 *sector, Uint32 offset, const MAP_SPRITE *from, const Uint8 *data)
+{
+    MAP_SPRITE *head  = (MAP_SPRITE *)(sector + offset);
+    Uint8      *bytes = (Uint8 *)(head + 1);
+    Uint32      i;
+
+    *head      = *from;
+    head->zero = 0;
+    for (i = 0; i < from->length; i++)
+        bytes[i] = data[i];
+    head->check = syMapSpriteCheck(head, bytes);
+}
+
+Sint32 syMapSpritePut(const MAP_SPRITE *from, const Uint8 *data, Sint32 remove)
+{
+    MAP_STORE_HEADER  header;
+    MAP_SPRITE_ENTRY *entry  = syMapSpriteFindRow(from->sprite, from->picture);
+    Uint32            size   = MAP_SPRITE_SIZE(from->length);
+    Sint32            oldBit = -1;
+    Sint32            newBit = -1;
+    Uint32            used   = 0;
+    Uint32            end    = 0;
+    Sint32            result = 1;
+    Uint8            *old, *new;
+    Uint32            i, next;
+    Sint32            bit;
+
+    if (!syMapStoreHeader(&header))
+        return 1;
+    if (!remove && (from->length == 0 || from->length > MAP_SPRITE_DATA_MAX))
+        return 2;
+    if (entry == NULL)
+    {
+        if (remove)
+            return 0;
+        if (MAP_SPRITE_INDEX_AT->count >= MAP_SPRITE_INDEX_MAX)
+            return 2;
+    }
+    old = syHeapAllocate(2 * BUP_SECTOR_SIZE);
+    if (old == NULL)
+        return 1;
+    new = old + BUP_SECTOR_SIZE;
+    if (entry != NULL)
+    {
+        // The sector the frame's record is in, without it: the records after it moved down.
+        Uint32 place = entry->place & MAP_SPRITE_PLACE;
+
+        oldBit = place >= 16 ? (Sint32)place - 16 - MAP_STORE_FIRST_SECTOR : (Sint32)place + 16;
+        syMapPlaceGet(place, 0, old, BUP_SECTOR_SIZE);
+        used = entry->offset;
+        next = syMapSpriteAt(old, used);
+        if (next == 0)
+            next = used;
+        for (end = next; (i = syMapSpriteAt(old, end)) != 0; end = i)
+            ;
+        for (i = next; i < end; i++)
+            old[used++] = old[i];
+        for (i = used; i < BUP_SECTOR_SIZE; i++)
+            old[i] = 0;
+        if (!remove && used + size <= BUP_SECTOR_SIZE)
+        {
+            syMapSpriteAppend(old, used, from, data);
+            used   += size;
+            newBit  = oldBit;
+        }
+    }
+    if (!remove && newBit < 0)
+    {
+        // Another of the frames' sectors with room after its records, or a sector not yet theirs.
+        for (bit = 0; bit < 31; bit++)
+        {
+            if ((header.sprites >> bit & 1) && bit != oldBit)
+            {
+                syMapPlaceGet(MAP_SPRITE_BIT_PLACE(bit), 0, new, BUP_SECTOR_SIZE);
+                for (end = 0; (i = syMapSpriteAt(new, end)) != 0; end = i)
+                    ;
+                if (end + size <= BUP_SECTOR_SIZE)
+                {
+                    newBit = bit;
+                    break;
+                }
+            }
+        }
+        if (newBit < 0)
+        {
+            newBit = syMapSpritesFree(&header, syMapStoreSectors(header.count),
+                                      MAP_STORE_SECTORS - header.tileSectors);
+            end    = 0;
+            if (newBit < 0)
+            {
+                result = 2;
+                goto done;
+            }
+        }
+        for (i = end; i < BUP_SECTOR_SIZE; i++)
+            new[i] = 0;
+        syMapSpriteAppend(new, end, from, data);
+    }
+    if (syMapStoreOpen())
+    {
+        // The new record first, so that a cut leaves the old one or both, never neither.
+        result = 0;
+        if (newBit >= 0 && newBit != oldBit)
+        {
+            result          = syMapPlacePut(MAP_SPRITE_BIT_PLACE(newBit), new);
+            header.sprites |= 1 << newBit;
+            // (A sector newly theirs is in the header before the old record is taken out.)
+            if (!result)
+                result = syMapStorePutHeader(&header, new, MAP_STORE_HEADER_COPIES);
+        }
+        if (!result && oldBit >= 0)
+        {
+            result = syMapPlacePut(MAP_SPRITE_BIT_PLACE(oldBit), old);
+            if (!result && used == 0)
+            {
+                // The sector has no record left: it is free again.
+                header.sprites &= ~(1 << oldBit);
+                result          = syMapStorePutHeader(&header, old, MAP_STORE_HEADER_COPIES);
+            }
+        }
+        syMapSpritesIndexFrom(&header, old);
+    }
+    syMapStoreClose();
+done:
+    syHeapRelease(old);
+    return result;
+}
+
+void syMapSpriteRoom(Uint32 *room)
+{
+    MAP_SPRITE_INDEX *index = MAP_SPRITE_INDEX_AT;
+    MAP_STORE_HEADER  header;
+    Uint32            i;
+
+    room[0] = room[1] = room[2] = room[3] = 0;
+    if (!syMapStoreHeader(&header))
+        return;
+    if (index->magic == MAP_SPRITE_INDEX_MAGIC)
+        room[0] = index->count;
+    room[2] = MAP_STORE_SECTORS - header.tileSectors - syMapStoreSectors(header.count);
+    room[3] = header.flags & MAP_STORE_CONSOLIDATED;
+    for (i = 0; i < 31; i++)
+    {
+        if (header.sprites >> i & 1)
+        {
+            room[1]++;
+            if (i < MAP_STORE_SECTORS)
+                room[2]--;
+        }
+        else if ((MAP_SPRITE_BITS_SAVES >> i & 1) && room[3])
+            room[2]++;
+    }
+}
+
+Sint32 syBupIsConsolidated(void)
+{
+    MAP_STORE_HEADER header;
+
+    return syMapStoreHeader(&header) && (header.flags & MAP_STORE_CONSOLIDATED) != 0;
+}
+
+// Consolidates the saves: see book1/map_edits.h and docs/bigsave-test.md, "One save file". The
+// order is such that a cut of power leaves the file kept whole in one place or two, and the
+// header says the saves are consolidated only when no part is left outside the first two places.
+Sint32 syBupConsolidate(Sint32 keep)
+{
+    MAP_STORE_HEADER   header;
+    BUP_WORKSPACE     *state;
+    BUP_SECTOR_HEADER *part;
+    Uint32             from   = BUP_SECTOR_COUNT;
+    Uint32             target = BUP_SECTOR_COUNT;
+    Sint32             result = 1;
+    Uint32             place;
+
+    if (!syMapStoreHeader(&header))
+        return 1;
+    if (header.flags & MAP_STORE_CONSOLIDATED)
+        return 0;
+    if (syBupInitState() != 0)
+        goto done;
+    state = RamHeapSlots->bupState;
+    if (keep >= 0)
+    {
+        // The file kept must read back whole before anything is deleted.
+        from = syBupFindLatestSector(keep);
+        if (from >= BUP_SECTOR_COUNT || syBupReadSector(from) != 0)
+            goto done;
+    }
+    result = 2;
+    target = from;
+    if (from < BUP_SECTOR_COUNT && !(keep == 0 && from < BUP_CONSOLIDATED_SECTORS))
+    {
+        // It is written again as file 1 (part 0) in one of the first two places, not the one it
+        // lies in: over a free one, or over another file's, deleted first.
+        target = from == 0 ? BUP_SECTORS_PER_PART : 0;
+        if (from >= BUP_CONSOLIDATED_SECTORS && state->partId[0] != BUP_PART_NONE
+            && state->partId[BUP_SECTORS_PER_PART] == BUP_PART_NONE)
+            target = BUP_SECTORS_PER_PART;
+        if (state->partId[target] != BUP_PART_NONE && syBupInvalidateSector(target))
+            goto done;
+        if (syBupReadSector(from) != 0)
+            goto done;
+        part         = (BUP_SECTOR_HEADER *)state->slot;
+        part->partId = 0;
+        part->count  = 1;
+        if (syBupWriteSector(target) != 0)
+            goto done;
+    }
+    // Every other part the chip has, the newest of a file or not.
+    for (place = 0; place < BUP_SECTOR_COUNT; place += BUP_SECTORS_PER_PART)
+    {
+        if (place != target && state->partId[place] != BUP_PART_NONE && syBupInvalidateSector(place))
+            goto done;
+    }
+    header.flags |= MAP_STORE_CONSOLIDATED;
+    if (syMapStoreOpen() && syMapStorePutHeader(&header, state->slot, MAP_STORE_HEADER_COPIES) == 0)
+        result = 0;
+    syMapStoreClose();
+done:
+    syBupReleaseState();
+    return result;
 }
 
 // Moves one local entry of a joined place by as many cells as the place has grown (as
@@ -1573,6 +2078,9 @@ void syBigSaveBoot(void)
     MAP_STORE_HEADER header;
     Uint32           i, to, version;
 
+    // (No redrawn frame until the store is read.)
+    MAP_SPRITE_INDEX_AT->magic = MAP_SPRITE_INDEX_MAGIC;
+    MAP_SPRITE_INDEX_AT->count = 0;
     if (!syMapStoreOpen())
     {
         syMapStoreClose();
@@ -1613,12 +2121,13 @@ void syBigSaveBoot(void)
                 dropped         = 1;
             }
         }
-        // (The header is written whenever the chip's differs: a version 3 one becomes version 4
-        // here.)
+        // (The header is written whenever the chip's differs: a version 3 or 4 one becomes
+        // version 5 here.)
         if (header.layout != syMapStoreLayout(&header))
             syMapStoreRelayout(&header, (LOCAL_EDIT *)first, second);
         else
             syMapStorePutHeader(&header, first, MAP_STORE_HEADER_COPIES);
+        syMapSpritesIndexFrom(&header, (Uint8 *)first);
     }
     else
     {
@@ -1719,6 +2228,7 @@ void syBigSaveLine(char *out)
     MAP_STORE_HEADER  header;
     Uint32            world[2];
     Uint32            room[3];
+    Uint32            frames[4];
     Uint32            count, id;
     Sint32            i;
     char             *line = out;
@@ -1738,7 +2248,13 @@ void syBigSaveLine(char *out)
         *syBigSaveNumber(syBigSaveText(line, ", room for "), room[0] - header.count) = 0;
         line = syBigSaveNumber(syBigSaveText(out + MAP_STORE_LINE * 2, "Tiles "), room[1]);
         *syBigSaveNumber(syBigSaveText(line, ", room for "), room[2] - room[1]) = 0;
-        *syBigSaveText(out + MAP_STORE_LINE * 3, "Edits and tiles share room") = 0;
+        syMapSpriteRoom(frames);
+        line = syBigSaveNumber(syBigSaveText(out + MAP_STORE_LINE * 3, "Frames "), frames[0]);
+        line = syBigSaveNumber(syBigSaveText(line, ", sectors "), frames[1]);
+        *syBigSaveNumber(syBigSaveText(line, ", free "), frames[2]) = 0;
+        *syBigSaveText(out + MAP_STORE_LINE * 4, "All three share the room") = 0;
+        *syBigSaveText(out + MAP_STORE_LINE * 5,
+                       frames[3] ? "Saves consolidated: one file" : "Saves: three files") = 0;
     }
     else
     {

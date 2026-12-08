@@ -875,8 +875,15 @@ static void fdSeamHandOver(const SEAM_PLACE *from, const SEAM_PLACE *to)
             continue;
         actor->x.fixed += dx;
         actor->z.fixed += dz;
-        actor->homeX   += columns * MAPGRID_METATILE_PIXELS;
-        actor->homeZ   += rows * MAPGRID_METATILE_PIXELS;
+        // (Not the camera's: an actor's home shares its place with the parameter its script
+        // reads, which for the camera is "put on the leader at once". Moved by a hand-over it was
+        // no longer 0, and from then on the camera jumped to the point it keeps to every tick
+        // and did not glide to it: where a camera box ends, half a screen at once.)
+        if (i < ACTOR_FIRST_PLACED)
+        {
+            actor->homeX += columns * MAPGRID_METATILE_PIXELS;
+            actor->homeZ += rows * MAPGRID_METATILE_PIXELS;
+        }
         if (actor->targetX != ACTOR_NO_TARGET)
             actor->targetX += dx;
         if (actor->targetZ != ACTOR_NO_TARGET)

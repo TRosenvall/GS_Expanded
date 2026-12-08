@@ -18,9 +18,9 @@ To carry a save over from the ordinary build to the editor build:
    (export the .sav from the one, import it into the other), or on the Mac just use the same
    .sav file with the other ROM.
 2. Start it once. The saved files are as they were, and the edits the ordinary build had made
-   are copied into the editor build's lists (Title, Extras, Golden Sun: Expanded shows
-   `Editor save: 128 KB chip`, then how many edits and drawn tiles it holds and the room left
-   for each).
+   are copied into the editor build's lists (Title, Extras, **Editor save: what it holds**
+   shows `Editor save: 128 KB chip`, then how many edits, drawn tiles and sprite frames it
+   holds and the room left for each).
 3. Keep editing in the editor build from then on. Going back to the ordinary build with that
    save works for the saved files, but the ordinary build only sees the edits it had made
    itself, not those made since in the editor build.
@@ -179,7 +179,7 @@ The editor build can also change the 8-pixel tiles a map is drawn with, pixel by
    start from, hold R and press A (`Source`); hold R and press Select to jump to the next free
    tile; hold R and press A again (`Copied to the free slot`); hold L and press A and draw it;
    Start; then A takes it for the pen, and you paint it onto the map as any tile.
-6. Title, Extras, Golden Sun: Expanded shows how many tiles are drawn and how many more fit.
+6. Title, Extras, "Editor save: what it holds" shows how many tiles are drawn and how many more fit.
    Tiles and edits share the cartridge's room: with 2,000 edits there is room for 714 tiles.
 7. Send the save and run `save_edits.py` as for the other edits (step 3 above), and build.
    You do not have to forget the drawn tiles afterwards: the first time a map is loaded on the
@@ -187,7 +187,8 @@ The editor build can also change the 8-pixel tiles a map is drawn with, pixel by
    itself. (Do still forget the edits, as before.)
 
 Limits: a tile has the 16 colours of one palette row, the first of them clear; colours
-themselves cannot be changed yet, nor the people and objects (the sprites).
+themselves cannot be changed yet. The people and objects (the sprites) have an editor of their
+own: "The sprite editor", further down.
 
 ## Joined places (the seamless trial)
 
@@ -318,6 +319,143 @@ The ordinary build has none of this: its editor has no such key and its saves ho
 A chunk of 32 by 32 cells can be given to one scene whole, and has columns for an area name, a
 tune and an encounter table of its own, in `tools/gs-maps/joined/NAME/chunks.tsv` (the game does
 not read the last three yet). `charge.tsv` still says by rectangles whose code runs where.
+
+## The sprite editor (the editor build)
+
+The editor build can redraw the pictures of the people and objects: every frame of every
+animation of the field's sprites (both books' party, the townspeople, chests, boats, effects).
+A redrawn frame is kept in the save file and the game shows it in place of its own, on the same
+save, from then on.
+
+**To open it:** Title screen, then the row of icons, **Extras**, then **Sprite editor** (the
+second row of the list in the editor build). No file has to be loaded. It comes back to the
+same screen when you leave it.
+
+### Looking through the sprites
+
+The screen shows one frame: large on the left, at its real size on the right. The panel's
+first line is the sprite's number and name, with `REDRAWN` when the frame shown is one you
+drew. The second line reads like `an 2/39 fr 3/30 p57 32x32`: animation 2 of 0 to 39, the
+third of its 30 frames, picture 57 of the sprite's sheet, 32 by 32 pixels.
+
+| Button | What it does |
+| --- | --- |
+| Left, Right | the sprite before, the next |
+| R held + Left, Right | ten sprites at a time |
+| Up, Down | the animation before, the next. After the last one comes `an all`: every picture of the sprite's sheet, also those no animation uses |
+| L, R (press and let go) | the frame before, the next. An animation's frames are each step's picture for each way the sprite can face (five ways for the party, three for most townspeople) |
+| A | draw this frame (below) |
+| B | take the frame shown as a source |
+| Select | load the taken frame into the frame shown (asks how; below) |
+| Start | a menu: back, `Forget this redraw` (the frame is the game's own again), `Leave the editor`. The panel's last line then says how much is kept, as `Kept 12/170, sectors 2+11` |
+
+Going to another sprite keeps the animation's and the frame's number where the other sprite
+has them, so Isaac's and Garet's frames of the same pose are a Left or Right apart.
+
+Some rows are the same pictures under two names (Book 1's Dora is The Lost Age's Dora): a
+frame redrawn under either is redrawn for both.
+
+### Drawing a frame
+
+Press A on a frame. The frame is shown at four times its size or more, with the 16 colours of
+one row of the palette at the right and an arrow under the colour you draw with; the frame at
+its real size stays above them. The pixel under the cursor blinks.
+
+| Button | What it does |
+| --- | --- |
+| Pad | move over the pixels (a large frame scrolls) |
+| A | draw the pixel; hold it and move to draw a line |
+| B | take the colour under the cursor (the quickest way to a colour: point at it) |
+| L, R (press and let go) | the colour before, the next, of all 224; colour 0 is `clear`, what is behind the sprite shows through |
+| Select | choose among all 224 colours on a board: Pad, A to choose, B to go back |
+| R held + Select | the size shown: 2, 4 or 8 times |
+| L held + B | the frame as it was when you pressed A |
+| L held + Select | the frame as the game came with it |
+| Start | keep the frame and go back to the sprites. The panel says `Frame kept` |
+
+A sprite has no palette of its own: all sprites share the same 224 colours, so any colour can
+be used on any sprite. (In the game some sprites are shown recoloured, a townsperson in
+another shirt; the recolouring is applied to your frame as it is to the game's.)
+
+### Loading a frame into another
+
+To start Garet's pushing frame from Isaac's:
+
+1. Go to Isaac's frame and press B (`Taken. SELECT loads it here`).
+2. Go to Garet's frame (Right once, the same animation and frame number) and press Select.
+3. Choose `Load: match colours` or `Load: as it is`.
+   - **Match colours** (the first, the usual one): every colour of the taken frame that Garet's
+     own sheet never uses is changed to the nearest colour his sheet does use, so the result is
+     in Garet's colours.
+   - **As it is**: the pixels as they are.
+4. The frame is kept at once as a redraw of Garet's (`Loaded, colours matched`). Press A to
+   draw on it.
+
+If the two sprites are not the same size, the taken frame is put with its middle on the
+frame's middle and what sticks out is cut off; the panel says so (`Centred: 64x64 cut to
+32x32`).
+
+### Seeing it in the game, and how much fits
+
+Load a file: the sprite shows your frames wherever the game shows those pictures. They stay in
+the save file (close the emulator, open it again: still there), in this build only; the
+ordinary build shows the game's own until the frames are built in (next).
+
+Extras, **Editor save: what it holds** shows `Frames 12, sectors 2, free 11`. A frame of a
+person takes about 350 bytes, so about 11 fit in a sector of 4,096 bytes; a 64 by 64 frame
+takes about 700 (some up to 3,000). The frames share the second bank's thirteen sectors with
+the map edits and drawn tiles: with nothing else kept about 140 people's frames fit, with six
+sectors of edits and one of tiles about 65. The game keeps 170 frames at most at a time.
+Consolidating the saves (below) gives the frames nine sectors more, about 100 people's frames,
+which they use first.
+
+### Building the frames into the ROM
+
+Get the save file onto the Mac, then:
+
+    python3 tools/gs-maps/save_sprites.py --list path/to/file.sav    # only shows what it holds
+    python3 tools/gs-maps/save_sprites.py --png out/frames path/to/file.sav   # each frame as a small picture, to look at
+    python3 tools/gs-maps/save_sprites.py path/to/file.sav           # writes them into the sprites' sheets
+
+It writes each frame into its sprite's sheet, `games/book1/src/graphics/sprite/NAME.png` (a
+strip of pictures one under another). Then build a playtest (below): the ordinary ROM has your
+frames. You do not have to forget them in the game: the game notices that the ROM's picture is
+now a different one than the frame was drawn over, stops using the kept frame, and the sprite
+editor takes it out of the save the next time it is opened.
+
+(You can also open a sheet in any pixel editor that keeps the picture's palette as it is, and
+draw there. Most sheets in that folder are links to The Lost Age's own in
+`games/tla/src/graphics/sprite/`; never save over those, the plain Lost Age build is made from
+them. `save_sprites.py` replaces a link with a copy before it writes.)
+
+Limits: only the field's pictures are redrawn where the field draws them the usual way. The
+battle's party pictures can be browsed and drawn but that has not been tried in a battle;
+monsters are not in the list; and a few effects that take a sprite's picture apart themselves
+(sand, the Scoop and Grind animations) show the game's own.
+
+## One save file instead of three (the editor build)
+
+The game keeps three save files. In the editor build they can be made one, which gives the
+sprite editor nine sectors (36 KB) more: about half as much room again as the second bank's
+64 KB.
+
+**This deletes saved files, and it cannot be taken back.** Copy the .sav file somewhere first
+if there is anything in it you might want.
+
+1. Title screen, Extras, **Consolidate saves into one**.
+2. Read the warning; A goes on, B cancels.
+3. `Keep one file` (then choose it in the list that opens, which is headed "Copy"), or `Keep
+   none: delete all`.
+4. `Yes: delete, consolidate`. The cursor starts on `No: change nothing`.
+5. `Done: one save file now.` The file you kept is now the first and only file; New Game,
+   Continue and saving all use it, and the list of files says `(consolidated: one file)`.
+   Copy has nowhere to copy to.
+
+After that, do not save with the **ordinary** build on that .sav file: it does not know about
+any of this, still offers three files, and may write a save over the sprite frames (the frames
+it lands on are lost; the editor build then does not see that save either). Loading and
+playing the file in the ordinary build without saving is harmless. There is no way back to
+three files short of a fresh .sav.
 
 ## Building a playtest yourself
 

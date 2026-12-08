@@ -16,6 +16,67 @@ typedef enum SPR_PICTURE_CODEC
 // the table has entries.
 #define FACING_TABLE_ENTRY(table, direction) ((table)[FACING_SECTOR(direction, ARRAY_COUNT(table))])
 
+#if GS_EXPANDED
+#include "sdk/bigsave.h"
+#endif
+#if GS_BIGSAVE
+#include "book1/map_edits.h"
+// The editor build: a layer's picture that was redrawn in the sprite editor (book1/map_edits.h,
+// "The redrawn sprite frames") is drawn from the cartridge's record in place of the ROM's. The
+// index in memory says whether there is one, so a picture that was not redrawn costs a look
+// through it and no flash is read. The first time a record is used since the game started, the
+// ROM's own picture is decoded once more and its number compared with the record's: a record
+// made over another picture (the frame is in the ROM now, or the sheet changed) is marked dead
+// and never shown. Returns 1 when the layer is drawn.
+static Sint32 fdSpriteDrawRedrawn(SPR_ANIMATION *layer, Uint8 *pixels, DRAW_FN decodePicture)
+{
+    MAP_SPRITE_ENTRY *entry = syMapSpriteFind(layer->pictures, layer->picture);
+    MAP_SPRITE        head;
+    Uint8            *data;
+    Sint32            drawn = 0;
+
+    if (entry == NULL || (entry->place & MAP_SPRITE_DEAD))
+        return 0;
+    data = syHeapAllocate(BUP_SECTOR_SIZE);
+    if (data == NULL)
+        return 0;
+    if (syMapSpriteRead(entry, &head, data) == 0)
+        entry->place |= MAP_SPRITE_DEAD;
+    else
+    {
+        if (!(entry->place & MAP_SPRITE_VERIFIED))
+        {
+            ANIMATION_METADATA *metadata = fdResourceGetMetadataRecordStub(entry->sprite);
+            Uint32              size     = metadata->width * metadata->height;
+            Uint8              *rom      = syHeapAllocate(2 * size + 64);
+
+            entry->place |= MAP_SPRITE_DEAD;
+            if (rom != NULL && size != 0 && metadata->width == head.width && metadata->height == head.height)
+            {
+                syWordsClear(rom, size);
+                if (layer->mode == SPRITE_PICTURE_TAGGED_LZ)
+                    syDecompressTaggedLZ(layer->pictures[layer->picture], rom);
+                else if (layer->mode == SPRITE_PICTURE_LZ)
+                    decodePicture(fdDecompressLZ(layer->pictures[layer->picture], rom + size), rom, 0);
+                else
+                    decodePicture(layer->pictures[layer->picture], rom, 0);
+                if (syMapSpriteHash(rom, size) == head.rom)
+                    entry->place ^= MAP_SPRITE_DEAD | MAP_SPRITE_VERIFIED;
+            }
+            if (rom != NULL)
+                syHeapRelease(rom);
+        }
+        if (entry->place & MAP_SPRITE_VERIFIED)
+        {
+            decodePicture(data, pixels, layer->colorMode);
+            drawn = 1;
+        }
+    }
+    syHeapRelease(data);
+    return drawn;
+}
+#endif
+
 // Runs each of the sprite's sprite animations on to its next stop (an end, hold, jump or play
 // command), taking the pictures and settings on the way, and leaves the stop to run next; marks the
 // sprite and each sprite animation changed. The battle's motion calls it before it releases a
@@ -228,6 +289,10 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
         for (i = 0; i < drawCount; i++)
         {
             layer = sprite->entries[*(Uint8 *)&drawOrder[i]];
+#if GS_BIGSAVE
+            if (MAP_SPRITE_INDEX_AT->count != 0 && fdSpriteDrawRedrawn(layer, pixels, decodePicture))
+                continue;
+#endif
             if (layer->mode == SPRITE_PICTURE_TAGGED_LZ)
             {
                 syDecompressTaggedLZ(layer->pictures[layer->picture], pixels);

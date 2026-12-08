@@ -142,11 +142,20 @@
 //                  takes 341 entries' room for 102 tiles (2,000 entries, 6 sectors, leave 7 for
 //                  714 tiles; 13 sectors of tiles hold 1,326).
 //
-// The header, 288 bytes at the sector's start, the rest zeros:
+//                And the redrawn sprite frames (below), in whichever data sectors the header's
+//                `sprites` names: sectors neither the list nor the tiles have reached. The
+//                list or the tiles, needing a sector the frames have, have its records moved
+//                to another first (syMapSpritesVacate), and are refused only when the frames
+//                have nowhere to go.
+//
+// The header, 296 bytes at the sector's start, the rest zeros:
 //
 //   0x00  4      the magic, "GSEB"
-//   0x04  2      the version, 4 (3: the same without drawn tiles, its 0x0E a zero; read as 4, and
-//                written as 4 as the game starts). (1: 228 bytes, without the run-time chunks' table, its
+//   0x04  2      the version, 5. (4: 288 bytes, without the last three fields below, its
+//                checksum at 0x11C the sum of the 71 words before it. 3: as 4 without drawn
+//                tiles, its 0x0E a zero. Either is read as 5 with no frames and the saves not
+//                consolidated, and written as 5 as the game starts, its data sectors untouched.)
+//                (1: 228 bytes, without the run-time chunks' table, its
 //                checksum at 0xE0 the sum of the 56 words before it. 2: 276 bytes, its checksum
 //                at 0x110. Either has 8-byte entries and is widened as the game starts.)
 //   0x06  2      the count of the local list's entries, 0 to 4,433
@@ -180,7 +189,12 @@
 //   0x112 2      `oldBad`: while pending, bit s set when the old form's data sector s failed
 //                its sum
 //   0x114 4 x2   `oldSums`: while pending, the old form's sums of its data sectors 0 and 1
-//   0x11C 4      the checksum: the sum of the 71 words before it
+//   0x11C 4      `sprites`: the sectors that hold redrawn sprite frames, a bit each: bit b from
+//                0 to 12 is data sector b; bit 16 + k, for k from 6 to 14, is the first bank's
+//                sector k, which the frames may take only while the saves are consolidated
+//   0x120 2      `flags`: bit 0, the saves are consolidated (below, "One save file")
+//   0x122 2      zero
+//   0x124 4      the checksum: the sum of the 73 words before it
 //
 // A sum is of 32-bit words, little-endian, not of bytes as sector 15's.
 //
@@ -236,6 +250,56 @@
 // the slot. It also keeps a record from landing on another tile when a joined place's tileset
 // has been numbered afresh. The animation's own tiles (sheet D) are not drawn, and a slot the
 // map's tileset animation writes to is refused by the editor.
+//
+// The redrawn sprite frames (the sprite editor: book1/scene/sprite_editor.c; docs/
+// editing-maps-by-hand.md, "The sprite editor"). A sprite's picture is 8 bits a pixel, a colour
+// of the sprites' 224 (palettes 0 to 13; 0 is clear), packed in the ROM by the sprite's codec. A
+// frame redrawn in the game is a record, 12 bytes and the frame (MAP_SPRITE):
+//
+//    0  2  the sprite: the first row of SpriteAnimationMetadata that has these pictures (rows
+//          share pictures: Book 1's Dora is The Lost Age's)
+//    2  1  the picture, its number in that row's list of pictures
+//    3  1  the sprite's width when the frame was drawn    4  1  its height    5  1  zero
+//    6  2  the frame's length in bytes, 1 to 4,084
+//    8  2  the record's check (syMapSpriteCheck: of the other fields and the frame's bytes)
+//   10  2  a number made of the ROM's own picture, unpacked, when the frame was drawn
+//          (syMapSpriteHash)
+//   12     the frame, packed as the field's decoder reads a raw picture (codec 0): a byte from 1
+//          to 223 a pixel of that colour, a byte from 224 to 255 that many clear pixels less
+//          223, a zero the end; then zeros to a multiple of 4 bytes
+//
+// A sector's records lie one after another from its start and end at the first bytes that are
+// not a whole record with a good check; a sector is written whole (records taken out are closed
+// up), so a write cut short loses that sector's frames, 11 of a person's on average, and no
+// other's. A new record is written before the old one of the same picture is taken out. A 32 by
+// 32 frame packs to about 350 bytes (1,040 at most among the ROM's own), a 64 by 64 one to about
+// 700 (3,092 at most); a frame of more than 4,084 bytes is refused by the editor.
+//
+// As the game starts, the head of every record is read into an index in memory, 6 bytes a
+// frame, 170 frames at most (MAP_SPRITE_INDEX: the first 1,024 bytes of the EWRAM heap, which
+// the editor build's heap starts after). The field, about to draw a layer's picture
+// (fdSpriteComposePicture), looks its pictures and picture number up there: nothing is read
+// from the chip for a picture that was not redrawn. For one that was, the record is read (its
+// check made again), and the first time since the start the ROM's own picture is unpacked once
+// and its number compared with the record's: if the ROM's picture is another now (the frame was
+// built into the sheets by tools/gs-maps/save_sprites.py, or the sheet changed), the record is
+// marked dead in the index and the ROM's picture drawn, from then on; the sprite editor takes
+// dead and stale records off the cartridge as it opens. The record's frame is drawn through the
+// layer's colour mode as the ROM's would be.
+//
+// One save file (syBupConsolidate; Extras, "Consolidate saves into one"; docs/bigsave-test.md).
+// The game's saves are parts of three sectors in five places of the first bank's sectors 0 to
+// 14; a file is written to a free place before its old copy is invalidated, so three files need
+// four places and one file needs two. Consolidating keeps one file (or none) as part 0 in one of
+// the first two places, invalidates every other part, and sets header.flags' bit 0. From then
+// on the editor build's saves look at and write the first two places only (syBupInitState,
+// syBupSelectWriteSector), the File Screen lists one file, and sectors 6 to 14 of the first bank
+// are the sprite frames' to take, before any data sector of the second bank. Sector 15, the
+// ordinary build's list, is left as it is. The order of the writes: the file kept is read
+// whole first (nothing is changed if it does not read back); a place among the first two that
+// another file has is invalidated; the file is written there as part 0; then every other part
+// is invalidated; the header is marked last. A cut of power before the mark leaves a save that
+// is not consolidated, with the file kept whole in one place or two.
 //
 // Run-time chunks. In the editor build a joined place can be given rows and columns of empty
 // chunks from inside the local maps' editor (L+R held, the pad pushed outward on the place's
@@ -515,8 +579,10 @@ typedef WORLD_EDITS LOCAL_EDITS;
 #if GS_BIGSAVE
 // The editor build's store, in the chip's second bank (above).
 #define MAP_STORE_MAGIC          0x42455347 // "GSEB"
-#define MAP_STORE_VERSION        4
-#define MAP_STORE_VERSION_3      3 // the same header, with no drawn tiles
+#define MAP_STORE_VERSION        5
+#define MAP_STORE_VERSION_4      4 // 288 bytes, its checksum at 0x11C: no redrawn sprite frames
+#define MAP_STORE_VERSION_3      3 // as 4, with no drawn tiles
+#define MAP_STORE_VERSION_4_WORDS 71 // a version 3 or 4 header's words before its checksum
 #define MAP_STORE_VERSION_1_WORDS 56 // a version 1 header's words before its checksum
 #define MAP_STORE_VERSION_2_WORDS 68 // a version 2 header's
 #define MAP_STORE_OLD_PER_SECTOR 512 // a version 1 or 2 store's entries of 8 bytes a sector
@@ -572,8 +638,101 @@ typedef struct MAP_STORE_HEADER
     Uint16 pending; // data sectors not yet written in the 12-byte form (syMapStoreWiden); else 0
     Uint16 oldBad;  // while pending: bit s set, the old form's data sector s failed its sum
     Uint32 oldSums[2]; // while pending: the old form's sums of its first two data sectors
+    Uint32 sprites;    // the sectors of redrawn sprite frames (below, MAP_SPRITE_BIT_...)
+    Uint16 flags;      // MAP_STORE_CONSOLIDATED
+    Uint16 zero;
     Uint32 checksum;
 } MAP_STORE_HEADER;
+
+// header.flags: the saves were consolidated (syBupConsolidate): there is one file, kept in bank
+// 0's sectors 0 to 5, and bank 0's sectors 6 to 14 are the sprite frames' to take.
+#define MAP_STORE_CONSOLIDATED 1
+
+// The redrawn sprite frames (above, "The redrawn sprite frames"). A sector of the chip is a
+// `place` here: bank 0's sectors are places 0 to 15, bank 1's 16 to 31. Bit b of header.sprites
+// is data sector b (place 19 + b) for b from 0 to 12, and bank 0's sector b - 16 for b from 22 to
+// 30 (only while the saves are consolidated).
+#define MAP_SPRITE_BITS_DATA     0x00001fff
+#define MAP_SPRITE_BITS_SAVES    0x7fc00000
+#define MAP_SPRITE_BIT_PLACE(b)  ((b) < 16 ? 16 + MAP_STORE_FIRST_SECTOR + (b) : (b) - 16)
+// The saves' sectors once consolidated: two places of three.
+#define MAP_STORE_SAVE_SECTORS   6
+
+typedef struct MAP_SPRITE
+{
+    Uint16 sprite;  // the row of SpriteAnimationMetadata that owns the pictures
+    Uint8  picture; // which of its pictures
+    Uint8  width;   // the sprite's size when the frame was drawn
+    Uint8  height;
+    Uint8  zero;
+    Uint16 length;  // the bytes of the frame after this head, 1 to MAP_SPRITE_DATA_MAX
+    Uint16 check;   // syMapSpriteCheck: of the other fields and the frame's bytes
+    Uint16 rom;     // syMapSpriteHash of the ROM's own picture, decoded, when the frame was drawn
+} MAP_SPRITE;
+
+#define MAP_SPRITE_DATA_MAX  (4096 - 12)
+#define MAP_SPRITE_SIZE(length) (sizeof(MAP_SPRITE) + (((length) + 3) & ~3))
+
+// The frames the store has, in memory from the start of the game: the first 1,024 bytes of the
+// EWRAM heap, which the editor build's heap starts after (syHeapInit). The field looks a picture
+// up here before it draws one (fdSpriteComposePicture), so no flash is read for a frame that was
+// not redrawn.
+typedef struct MAP_SPRITE_ENTRY
+{
+    Uint16 sprite;
+    Uint8  picture;
+    Uint8  place;  // bits 0 to 4 the place; MAP_SPRITE_VERIFIED, MAP_SPRITE_DEAD
+    Uint16 offset; // of the record's head in its sector
+} MAP_SPRITE_ENTRY;
+
+#define MAP_SPRITE_PLACE     0x1f
+// The ROM's picture was decoded once since the game started and is still the one the frame was
+// drawn over;
+#define MAP_SPRITE_VERIFIED  0x40
+// or it is another now (the frame was baked into the sources, or the sheet changed): the frame is
+// not shown, and the sprite editor takes it off the cartridge when it next opens.
+#define MAP_SPRITE_DEAD      0x80
+#define MAP_SPRITE_INDEX_MAX 170
+#define MAP_SPRITE_INDEX_BYTES 1024
+#define MAP_SPRITE_INDEX_MAGIC 0x5846
+
+typedef struct MAP_SPRITE_INDEX
+{
+    Uint16           magic;
+    Uint16           count;
+    MAP_SPRITE_ENTRY entries[MAP_SPRITE_INDEX_MAX];
+} MAP_SPRITE_INDEX;
+
+extern Uint8 EwramHeap[];
+#define MAP_SPRITE_INDEX_AT ((MAP_SPRITE_INDEX *)EwramHeap)
+
+// A number made of `size` bytes of pixels (a multiple of 4), 16 bits.
+Uint32 syMapSpriteHash(const Uint8 *pixels, Uint32 size);
+// The index's entry for a picture of the sprite whose pictures are `pictures` (a row's
+// ANIMATION_METADATA.pictures), or NULL.
+MAP_SPRITE_ENTRY *syMapSpriteFind(void **pictures, Uint32 picture);
+// The same by the owner's row.
+MAP_SPRITE_ENTRY *syMapSpriteFindRow(Uint32 sprite, Uint32 picture);
+// Reads an entry's record: its head, and its frame into `data` (room for MAP_SPRITE_DATA_MAX
+// bytes and 4 more). Returns the frame's length, or 0 when the record is not there or fails its
+// check.
+Sint32 syMapSpriteRead(const MAP_SPRITE_ENTRY *entry, MAP_SPRITE *head, Uint8 *data);
+// Puts a frame in the store in place of the one for its sprite and picture, or with `remove`
+// takes that one out; `head` needs its sprite, picture, width, height, length and rom. Returns
+// 0 when the store holds it, 1 when a write failed (or there is no store), 2 with no room.
+Sint32 syMapSpritePut(const MAP_SPRITE *head, const Uint8 *data, Sint32 remove);
+// room[0]: the frames kept; room[1]: the sectors they are in; room[2]: the sectors they could
+// still take; room[3]: 1 when the saves are consolidated.
+void   syMapSpriteRoom(Uint32 *room);
+// Makes the index again from the cartridge.
+void   syMapSpritesIndex(void);
+// Consolidates the saves (docs/bigsave-test.md): file `keep` (0 to 2; -1 none) becomes the one
+// file, the others are deleted, and the store's header is marked. Returns 0 when done, 1 when
+// nothing was changed (no store, no such file, or the file does not read back), 2 when a write
+// failed part way.
+Sint32 syBupConsolidate(Sint32 keep);
+// 1 while the saves are consolidated.
+Sint32 syBupIsConsolidated(void);
 
 // A drawn tile's record (above, "The drawn tiles").
 typedef struct MAP_TILE
@@ -618,7 +777,7 @@ Sint32 fdMapTileRom(Uint32 tile, Uint32 *out);
 // ROM's own. Returns as syMapTilePut does.
 Sint32 fdMapTileStore(Uint32 tile, const Uint32 *pixels);
 // The Extras screen's lines (syBigSaveLine): so many, so many bytes apart.
-#define MAP_STORE_LINES 4
+#define MAP_STORE_LINES 6
 #define MAP_STORE_LINE  32
 
 // The run-time chunks of the joined place `map`, by SEAM_SIDE_..., into four bytes (zeros with

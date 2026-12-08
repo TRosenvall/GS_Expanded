@@ -555,4 +555,13 @@
 	stub scMapStoreRoom, syMapStoreRoom
 	stub scMapTileRom, fdMapTileRom
 	stub scMapTileStore, fdMapTileStore
+@ The sprite editor (book1/scene/sprite_editor.c) and Extras' rows of the editor build.
+	stub scMapSpriteFindRow, syMapSpriteFindRow
+	stub scMapSpriteRead, syMapSpriteRead
+	stub scMapSpritePut, syMapSpritePut
+	stub scMapSpriteRoom, syMapSpriteRoom
+	stub scMapSpriteHash, syMapSpriteHash
+	stub scSpriteDecompressLZ, fdDecompressLZ
+	stub scBupConsolidate, syBupConsolidate
+	stub scBupIsConsolidated, syBupIsConsolidated
 .endif

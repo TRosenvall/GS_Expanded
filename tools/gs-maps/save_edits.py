@@ -81,7 +81,8 @@ a second time.
 The editor build (docs/bigsave-test.md) keeps the edits in the second bank of a 128 KB save
 instead: a header at 0x10000 and its copy, the World Map's list in a sector of sector 15's form at
 0x12000, the local maps' list from 0x13000 on (map_edits.h, "The editor build"). A store of
-version 3 or 4 (3 from 8 December; 4 adds the drawn tiles) has entries of 12 bytes, 341 a sector and 4,433 at most, whose
+version 3, 4 or 5 (3 from 8 December; 4 adds the drawn tiles; 5 the redrawn sprite frames, which
+tools/gs-maps/save_sprites.py brings in, and a header of 296 bytes) has entries of 12 bytes, 341 a sector and 4,433 at most, whose
 columns and rows are halfwords: a joined place may be more than 256 cells across. A store of
 version 1 or 2 has sector 15's entries of 8 bytes, 512 a sector; the game widens one as it
 starts, and this reads either. (A version 3 store whose header says the widening was cut short
@@ -160,9 +161,9 @@ STORE_MAGIC = b"GSEB"
 STORE_WORLD = 2  # its sectors: the header and its copy, the World Map's list, the local maps'
 STORE_FIRST = 3
 STORE_SECTORS = 13
-STORE_PER_SECTOR = {1: 512, 2: 512, 3: 341, 4: 341}  # entries a data sector, by the store's version
-STORE_ENTRY = {1: 8, 2: 8, 3: 12, 4: 12}  # and an entry's bytes
-STORE_HEADER = {1: 228, 2: 276, 3: 288, 4: 288}  # a header's bytes by its version, the checksum its last word
+STORE_PER_SECTOR = {1: 512, 2: 512, 3: 341, 4: 341, 5: 341}  # entries a data sector, by the store's version
+STORE_ENTRY = {1: 8, 2: 8, 3: 12, 4: 12, 5: 12}  # and an entry's bytes
+STORE_HEADER = {1: 228, 2: 276, 3: 288, 4: 288, 5: 296}  # a header's bytes by its version, the checksum its last word
 STORE_PENDING = 0x110  # version 3: data sectors still to widen (the game was cut short doing it)
 COORDINATE_MAX = 255  # the most an entry's column or row can say: 65,535 in a version 3 store
 STORE_GROWN = 0xE0  # version 2: four records of run-time chunks, 12 bytes each
@@ -172,6 +173,7 @@ GROWN = []
 # The tiles drawn in the game that the store has (version 4; map_edits.h, "The drawn tiles"):
 # (map row, sheet 0 to 2, slot 0 to 511, the tile's 64 pixels a byte each, row after row).
 TILES = []
+STORE_SPRITES = 0x11C  # version 5: the sectors of redrawn sprite frames, a bit each (save_sprites.py)
 STORE_TILE_SECTORS = 0x0E  # version 4: how many of the last data sectors hold drawn tiles
 STORE_TILE_COUNTS = 0x44  # and each one's count of records, in the data sector's `maps` word
 TILE_RECORD = 40
@@ -276,6 +278,9 @@ def read_store(data):
     print("read the editor build's store (version %d) in the second bank%s: %d World Map entries, %d of the local maps'%s"
           % (version, " (its header's copy)" if copy else "", world_count, count - left_out,
              ", %d drawn tiles" % len(TILES) if version >= 4 else ""))
+    if version >= 5 and struct.unpack_from("<I", header, STORE_SPRITES)[0]:
+        # (Version 5: the header's word of the sectors that hold redrawn sprite frames.)
+        print("the store also has redrawn sprite frames: tools/gs-maps/save_sprites.py brings those in")
     return body, layout, wide
 
 

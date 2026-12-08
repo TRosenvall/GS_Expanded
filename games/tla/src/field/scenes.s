@@ -356,4 +356,8 @@ ScenesWork:
 @ The local maps' editor: it keeps the map of the scene it was opened in (gmMainRoutineRun), so
 @ the map named here is never loaded.
 	scene LocalMapEditor, LocalMapEditor, AREA_WORLD_MAP, SCENE_TYPE_OTHER, EmptyMap, 0
+@ The editor build's sprite editor (book1/scene/sprite_editor.c), opened from Extras: it draws
+@ its own screen over an empty map. The ordinary build has the row and an overlay that only
+@ goes back to the File Screen, which nothing opens (assembly is not given GS_BIGSAVE).
+	scene SpriteEditor, SpriteEditor, AREA_WORLD_MAP, SCENE_TYPE_OTHER, EmptyMap, 0
 	.endif

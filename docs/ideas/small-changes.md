@@ -1148,7 +1148,7 @@ cells from its corner (the engine's fixed-point pixels), and a place has one til
 tiles), one palette (14 rows) and 4,095 cell pictures however many chunks it has; a generator or
 a very large place will want those per group of chunks.
 
-## Extras: the editor save made clear, and "consolidate the save files into one" (2026-12-08, not started)
+## Extras: the editor save made clear, and "consolidate the save files into one" (2026-12-08; built the same day, editor build: docs/bigsave-test.md, "One save file")
 
 The user: "On top of the bigger save files, we should update the extras to make the option more
 clear, as well as add a consolidate save files into one. With a note that it will delete all
@@ -1169,7 +1169,7 @@ re-based so that the number stays small), and the places' cells linked where the
 (Claude's, not decided: best done with the planned replacement of the map display code, since
 both go through the same ninety places.)
 
-## Sprite editor: how it is browsed (2026-12-08, not started; follows the tile pixel editor)
+## Sprite editor: how it is browsed (2026-12-08; built the same day, editor build: docs/editing-maps-by-hand.md, "The sprite editor")
 
 The user: "Let’s get the sprite and tile editor in" and: "With respect to the sprite editor. For
 characters and objects, we should be able to select the character or object by scrolling left

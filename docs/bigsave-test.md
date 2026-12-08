@@ -47,10 +47,10 @@ What the switch changes:
 
   | bank 1's sector | file offset | holds |
   | --- | --- | --- |
-  | 0 | 0x10000 | the header: `GSEB`, version 4 (1 to 3 are read and carried over as the game starts), the local list's count, how many of the last data sectors hold drawn tiles, the joined places' layout, and for each data sector its sum, the maps it has entries for and the chunks they write to |
+  | 0 | 0x10000 | the header, 296 bytes: `GSEB`, version 5 (1 to 4 are read and carried over as the game starts: 3 and 4 by writing the header again, the data sectors untouched), the local list's count, how many of the last data sectors hold drawn tiles, the joined places' layout, for each data sector its sum, the maps it has entries for and the chunks they write to, and (version 5) which sectors hold redrawn sprite frames and whether the saves are consolidated |
   | 1 | 0x11000 | the header's copy, written after it |
   | 2 | 0x12000 | the World Map's list, in sector 15's form (`GSME`, 510 entries at most) |
-  | 3 to 15 | 0x13000 | the local maps' list, from sector 3 up: 341 entries of 12 bytes a sector, 4,433 with all 13 sectors (version 3 on; before it 512 of 8 bytes, 6,656). And, from sector 15 down, the tiles drawn in the pixel editor (version 4): 102 records of 40 bytes a sector. A sector belongs to one or the other; each takes sectors as it needs them and is refused the one the other has reached |
+  | 3 to 15 | 0x13000 | the local maps' list, from sector 3 up: 341 entries of 12 bytes a sector, 4,433 with all 13 sectors (version 3 on; before it 512 of 8 bytes, 6,656). And, from sector 15 down, the tiles drawn in the pixel editor (version 4): 102 records of 40 bytes a sector. A sector belongs to one or the other; each takes sectors as it needs them and is refused the one the other has reached. And the redrawn sprite frames (version 5), in sectors neither has reached: see "Sprite frames" below |
 
   Sector 15 of bank 0, the ordinary build's list, is never written by the editor build.
 - **As the game starts** (`syBigSaveBoot`): a chip that says it is a 128 KB one and has no
@@ -84,15 +84,19 @@ What the switch changes:
 
 ## What it shows
 
-Title screen, **Extras**, then the row **Golden Sun: Expanded**: before the credits page a box
-shows four lines, until A is pressed.
+Title screen, **Extras**. The editor build's list starts with three rows of its own: **Editor
+save: what it holds**, **Sprite editor** and **Consolidate saves into one**. The first shows a
+box of six lines, until A is pressed. (Until playtest 171 the box was part of the row "Golden
+Sun: Expanded".)
 
 | The lines | What they mean |
 | --- | --- |
 | `Editor save: 128 KB chip` | the second bank holds the store |
 | `Edits 812, room for 3621` | the World Map's entries and the local maps' together; and how many more local edits fit beside the tiles drawn |
 | `Tiles 37, room for 1187` | the tiles drawn in the pixel editor; and how many more fit beside the edits made |
-| `Edits and tiles share room` | the two rooms are the same 13 sectors: each sector of 341 edits is 102 tiles, so one number falls as the other is used |
+| `Frames 12, sectors 2, free 11` | the sprite frames redrawn; the sectors they are in; and the sectors they could still take |
+| `All three share the room` | the rooms are the same 13 sectors: each sector of 341 edits is 102 tiles or about 11 frames, so one number falls as another is used |
+| `Saves: three files` or `Saves consolidated: one file` | whether the saves were consolidated (below) |
 | `Editor save: none, chip 1B32` | no store: the emulator gave the game a 64 KB chip (1B32, 1CC2, D4BF, 3D1F), or a 128 KB one (1362, 09C2) whose second bank did not hold. The editors still open, and say `Save failed!` on leaving |
 
 ## Loading times
@@ -149,8 +153,82 @@ load costs under nine thousand cycles more than playtest 170's.
 Once a build has the tiles (`save_edits.py`, then a build), a map's first load on that build
 drops their records: that load writes the store, about a second in the emulator.
 
-Going back to playtest 170's editor build with a version 4 store is not safe: it does not know
+Going back to playtest 171's editor build with a version 5 store is not safe either, for the
+same reason. Going back to playtest 170's editor build with a version 4 store is not safe: it does not know
 the version, takes the bank for one without a store and makes an empty one over it.
+
+## Sprite frames
+
+The sprite editor (Extras, **Sprite editor**; how to use it is in
+[editing-maps-by-hand.md](editing-maps-by-hand.md), "The sprite editor") keeps each redrawn
+frame as a record: 12 bytes (the sprite's row, the picture, the size, the length, a check, a
+number made of the ROM's own picture) and the frame packed as the game packs a raw picture, a
+byte a pixel with runs of clear pixels in one byte. The layout is in
+[map_edits.h](../games/tla/include/book1/map_edits.h), "The redrawn sprite frames".
+
+- **Where.** In whole sectors, named by a word of the header (`sprites`): any of the 13 data
+  sectors that the edits (from sector 3 up) and the tiles (from sector 15 down) have not
+  reached, taken from the middle of the gap; and, once the saves are consolidated, the first
+  bank's sectors 6 to 14, which are taken first. When the edits or the tiles grow into a sector
+  the frames hold, its records are moved to another free sector and the header written before
+  the sector is given up; only with nowhere to move them is the edit or tile refused (`Full!`,
+  `No room`).
+- **How many.** A person's 32 by 32 frame packs to 348 bytes on average with its head (the
+  ROM's own 10,201 such pictures; 1,040 at most), 11 a sector. A 64 by 64 frame, 725 on average
+  and up to 3,092, 5 a sector. A 16 by 16 object, 126, 32 a sector.
+
+  | | sectors for frames | people's frames | 64 by 64 frames |
+  | --- | --- | --- | --- |
+  | no edits, no tiles | 13 | about 143 | about 73 |
+  | 2,000 edits (6 sectors), 102 tiles (1) | 6 | about 66 | about 33 |
+  | the same, saves consolidated | 6 + 9 | about 165 | about 84 |
+  | no edits, no tiles, saves consolidated | 13 + 9 | 170 (the index's limit; the sectors would hold about 240) | about 124 |
+
+  The game keeps an index of the frames in memory, 170 at most (`No room: frame not kept`
+  past that).
+- **In the game.** The index (6 bytes a frame, in the first 1,024 bytes of the EWRAM heap,
+  which the editor build's heap starts after) is made as the game starts. The field looks a
+  picture up in it before drawing (`fdSpriteComposePicture`); only for a redrawn picture is
+  the chip read, some 350 bytes. The first use of a record since the start also unpacks the
+  ROM's picture once, to see that it is still the one the frame was drawn over.
+- **Into the ROM.** `tools/gs-maps/save_sprites.py` writes the frames into the sprites' sheets
+  (`--list` only shows them). On the build made from those sheets the records are no longer
+  shown, and the sprite editor takes them off the chip when it next opens.
+- **Written.** A frame is written when the drawing screen is left with START or a frame is
+  loaded into another: one sector (two when the frame moves to another sector), and the header
+  when a sector is taken or freed. A write cut short loses the frames of the sector being
+  written, 11 or so, as with the tiles.
+
+## One save file
+
+Extras, **Consolidate saves into one** (the steps and the warning are in
+[editing-maps-by-hand.md](editing-maps-by-hand.md)). The first bank's sectors 0 to 14 are five
+places of three sectors; a save is written to a free place before the old copy is invalidated,
+so one file needs two places.
+
+| first bank's sectors | before | consolidated |
+| --- | --- | --- |
+| 0 to 2, 3 to 5 | any file's part, or free | the one file (part 0): one of the two places holds it, the other is where the next save is written |
+| 6 to 8, 9 to 11, 12 to 14 | any file's part, or free | the sprite frames' (36 KB), a sector at a time |
+| 15 | the ordinary build's list of edits | the same: never written by the editor build |
+
+What it does, in order: reads the file to keep (if it does not read back whole, nothing is
+changed); if that file is not already file 1 in one of the first two places, clears one of
+those two (deleting the other file that was there) and writes the kept file there as file 1;
+invalidates every other part on the chip; then sets the header's flag (both copies). A cut of
+power before the flag leaves the saves not consolidated, with the kept file whole.
+
+Afterwards the editor build's saves look at the first two places only, the File Screen's list
+has one row and a line `(consolidated: one file)`, New Game and saving use that file, and Copy
+finds no free file.
+
+**The ordinary build on a consolidated save** does not read the second bank and knows none of
+this: it shows three files (the kept one as the first), loads and plays it, and leaves the
+save untouched as long as nothing is saved. If a file is saved with it, the save may be written
+to sectors 6 to 14: any sprite frames in those sectors are overwritten (their sector then ends
+at the first record that fails its check, so they are dropped, not misread), and the editor
+build does not see a save written there. There is no "undo": the flag is only cleared by
+starting from a .sav without the store.
 
 ## Limits
 

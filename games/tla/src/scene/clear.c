@@ -845,6 +845,138 @@ static void scPackFreeRoamStart(void)
 }
 #endif
 
+#if GS_BIGSAVE
+// The editor build's rows of Extras (docs/bigsave-test.md). Their text is plain, in English only.
+const char *ScEditorLines[MAP_STORE_LINES + 1];
+
+// A box of lines over the screen, until A; with `ask`, until A or B. Returns 1 for A.
+static Sint32 scEditorAsk(const char *const *lines, Sint32 count, Sint32 ask)
+{
+    void  *window = mnWindowCreate(0, 2, 30, count * 2 + 3, WINDOW_FLAG_INSTANT);
+    Sint32 i;
+
+    for (i = 0; i < count; i++)
+        mnTextDrawStringInWindow((Uint8 *)lines[i], (Sint32)window, 0, i * 16);
+    mnTextDrawStringInWindow((Uint8 *)(ask ? "A: go on     B: cancel" : "Press A"), (Sint32)window, 0, count * 16);
+    // (A moment before a button counts, so that the press that opened the box is not it.)
+    sySynch(20);
+    do
+        sySynch(1);
+    while (!(PerWork.push & KEY_A) && !(ask && (PerWork.push & KEY_B)));
+    i = (PerWork.push & KEY_A) != 0;
+    mnWindowClose(window, 1);
+    sySynch(1);
+    return i;
+}
+
+static void scEditorBox(const char *const *lines, Sint32 count)
+{
+    scEditorAsk(lines, count, 0);
+}
+
+// A menu of rows over the screen. Returns the row chosen, or -1 for B.
+static Sint32 scEditorMenu(const char *const *rows, Sint32 count)
+{
+    void  *window   = mnWindowCreate(1, 4, 28, count * 2 + 1, WINDOW_FLAG_INSTANT);
+    Sint32 selected = 0;
+    Sint32 dirty    = 1;
+    Sint32 row;
+
+    sySynch(1);
+    for (;;)
+    {
+        if (dirty)
+        {
+            dirty = 0;
+            mnWindowSpriteRedrawSavedRect(window);
+            for (row = 0; row < count; row++)
+            {
+                mnTextDrawStringInWindow((Uint8 *)rows[row], (Sint32)window, 14, row * 16);
+                if (row == selected)
+                    mnTextDrawStringInWindow((Uint8 *)">", (Sint32)window, 2, row * 16);
+            }
+        }
+        sySynch(1);
+        if (PerWork.repeat & KEY_UP)
+        {
+            selected = selected == 0 ? count - 1 : selected - 1;
+            dirty    = 1;
+        }
+        else if (PerWork.repeat & KEY_DOWN)
+        {
+            selected = selected == count - 1 ? 0 : selected + 1;
+            dirty    = 1;
+        }
+        else if (PerWork.push & KEY_B)
+        {
+            selected = -1;
+            break;
+        }
+        else if (PerWork.push & KEY_A)
+            break;
+    }
+    mnWindowClose(window, 1);
+    sySynch(1);
+    return selected;
+}
+
+// (A line of a box holds 28 letters.)
+static const char *const ScConsolidateWarning[] = {
+    "CONSOLIDATE SAVES INTO ONE",
+    "This DELETES saved files.",
+    "One file can be kept; every",
+    "other file is gone for good.",
+    "Then the game has one save",
+    "file and more editor room.",
+};
+static const char *const ScConsolidateKeep[] = { "Keep one file", "Keep none: delete all", "Cancel" };
+static const char *const ScConsolidateSure[] = { "No: change nothing", "Yes: delete, consolidate" };
+static const char *const ScConsolidateDone[] = { "Done: one save file now.", "Extras, Editor save: room." };
+static const char *const ScConsolidateNone[] = { "Nothing changed: no editor", "save, or file unreadable." };
+static const char *const ScConsolidateFail[] = { "A write failed part way.", "Not consolidated: look at", "the files, then try again." };
+static const char *const ScConsolidateIs[]   = { "Already consolidated:", "the game has one save file." };
+
+// Extras, "Consolidate saves into one": the warning, which file to keep, a second question, then
+// syBupConsolidate.
+static void scConsolidate(void)
+{
+    extern Sint32 scBupConsolidate(Sint32 keep);
+    extern Sint32 scBupIsConsolidated(void);
+    Sint32        keep = -1;
+    Sint32        row;
+
+    if (scBupIsConsolidated())
+    {
+        scEditorBox(ScConsolidateIs, 2);
+        return;
+    }
+    if (!scEditorAsk(ScConsolidateWarning, 6, 1))
+        return;
+    row = scEditorMenu(ScConsolidateKeep, 3);
+    if (row != 0 && row != 1)
+        return;
+    if (row == 0)
+    {
+        // The game's own list of the files: the one chosen is loaded, and is the one kept.
+        if (mnSaveScanFileSummaries() <= 0 || mnSaveChooseAndLoadFile(FILE_LIST_COPY) != 0)
+            return;
+        keep = BupSlot;
+    }
+    if (scEditorMenu(ScConsolidateSure, 2) != 1)
+        return;
+    row = scBupConsolidate(keep);
+    if (row == 0)
+    {
+        BupSlot = 0;
+        scEditorBox(ScConsolidateDone, 2);
+    }
+    else if (row == 1)
+        scEditorBox(ScConsolidateNone, 2);
+    else
+        scEditorBox(ScConsolidateFail, 3);
+}
+#endif
+
 Sint32 scInit(void)
 {
     Bool   started = FALSE;
@@ -1101,7 +1233,12 @@ top:
     if (result == FILE_ACTION_CREDITS)
     {
         // The row Extras' cursor is on, kept so that a page read comes back to its row.
+#if GS_BIGSAVE
+        // (The editor build's own rows are shown first: the list starts on the first of them.)
+        Sint32 extrasRow = -1;
+#else
         Sint32 extrasRow = 0;
+#endif
 
     extras:
         result = mnExtrasMenuChoose(extrasRow);
@@ -1132,28 +1269,42 @@ top:
         }
         if (result == BOOK_MENU_CREDITS_EXPANDED)
         {
-#if GS_BIGSAVE
-            // The editor build (docs/bigsave-test.md): its lines on the edits' store, until A.
-            {
-                extern void scBigSaveLine(char *out);
-                char        lines[MAP_STORE_LINES * MAP_STORE_LINE];
-                void       *window = mnWindowCreate(0, 4, 30, 12, WINDOW_FLAG_INSTANT);
-                Sint32      i;
-
-                scBigSaveLine(lines);
-                for (i = 0; i < MAP_STORE_LINES; i++)
-                    mnTextDrawStringInWindow((Uint8 *)&lines[i * MAP_STORE_LINE], (Sint32)window, 0, i * 16);
-                mnTextDrawStringInWindow((Uint8 *)"Press A", (Sint32)window, 0, MAP_STORE_LINES * 16);
-                do
-                    sySynch(1);
-                while (!(PerWork.push & KEY_A));
-                mnWindowClose(window, 1);
-                sySynch(1);
-            }
-#endif
             mnFieldMessageShow((Sint32)MsgGsExpandedCredits, FIELD_MESSAGE_ZOOM);
             goto extras;
         }
+#if GS_BIGSAVE
+        // The editor build's three rows (docs/bigsave-test.md), numbered after the packs'.
+        if (result >= BOOK_MENU_CREDITS_PACKS + mnPacksCount())
+        {
+            Sint32 row = result - BOOK_MENU_CREDITS_PACKS - mnPacksCount();
+
+            if (row == 0)
+            {
+                // What the editor save holds, until A.
+                extern void scBigSaveLine(char *out);
+                char        lines[MAP_STORE_LINES * MAP_STORE_LINE];
+                Sint32      line;
+
+                scBigSaveLine(lines);
+                for (line = 0; line < MAP_STORE_LINES; line++)
+                    ScEditorLines[line] = &lines[line * MAP_STORE_LINE];
+                scEditorBox(ScEditorLines, MAP_STORE_LINES);
+                goto extras;
+            }
+            if (row == 1)
+            {
+                // The sprite editor, a scene of its own (book1/scene/sprite_editor.c); it comes
+                // back to this screen.
+                extern char SceneIdSpriteEditor;
+
+                gmMainRoutineStateInitDefaults();
+                fdScriptSetDestination((Sint32)&SceneIdSpriteEditor, 0);
+                goto finish;
+            }
+            scConsolidate();
+            goto top;
+        }
+#endif
         // A pack's row: its changes, and whose work it is, a page or more (MsgGsPackNotes and
         // on, a message a pack in the packs' order; kept up with the packs).
         if (result >= BOOK_MENU_CREDITS_PACKS)

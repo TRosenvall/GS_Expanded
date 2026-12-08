@@ -48,6 +48,8 @@ def main():
     run("Free Roam map cells", [py, "tools/gs-packs/free_roam_world.py"])
     run("Free Roam flag lists", [py, "tools/gs-packs/free_roam_flags.py"])
     run("packs' text", [py, "tools/gs-packs/reloaded_text.py"], stdout=subprocess.DEVNULL)
+    # (The editor build's sprite editor: the bank's rows, their names and picture counts.)
+    run("sprite editor's table", [py, "tools/gs-maps/sprite_names.py"], stdout=subprocess.DEVNULL)
     if bigsave:
         # The editor build (the 128 KB save chip) is built first, in the same place, and kept under its
         # own name with its symbols; the ordinary build that follows is the one left in out/gs-en.

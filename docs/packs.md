@@ -134,6 +134,10 @@ chosen after it.
 
 ## Extras: a row for each pack
 
+(The editor build shows three rows of its own first: `Editor save: what it holds`, `Sprite
+editor` and `Consolidate saves into one`; they are numbered after the packs' rows, so the rows
+below keep their numbers. [bigsave-test.md](bigsave-test.md).)
+
 Extras (`mnExtrasMenuChoose` in [screens_save.c](../games/tla/src/window/screens_save.c)) lists
 four fixed rows (The Broken Seal's credits, The Lost Age's prologue, its credits, and the build's
 own page) and then **a row for each pack, by the pack's name** (hidden packs too: Free Roam's row
@@ -664,6 +668,7 @@ save file, in two lists:
 | World Map's edits | sector 15, with the rest: 510 entries in all | a sector of their own (bank 1, sector 2): 510 |
 | local maps' copies, paints, stamps | the same 510 | bank 1, sectors 3 to 15: 4,433, less 341 for each sector of drawn tiles |
 | tiles drawn in the pixel editor | none | bank 1, from sector 15 down: 102 a sector |
+| sprite frames redrawn in the sprite editor | none | bank 1, any data sector the other two have not reached (the header's `sprites` word says which), about 11 of a person's frames a sector; and bank 0's sectors 6 to 14 once the saves are consolidated |
 | checkpoints | one set for both editors | each editor its own |
 | "forget all" | every edit | the list of the editor it is asked in |
 
@@ -854,7 +859,9 @@ takes them from the start; 102 tiles fit a sector and 341 edits do, so each star
 tiles lowers the edits' limit by 341 (the panel's `37/4433` then says `37/4092`), and a tile
 that would need a sector the list has reached is refused (`No room: tile not kept`), as an edit
 is that would need a sector the tiles have. With 2,000 edits there is room for 714 tiles; with
-none, 1,326. Extras, `Golden Sun: Expanded`, shows both counts and the room left. As a map is
+none, 1,326. Extras, `Editor save: what it holds`, shows both counts and the room left (and the
+sprite frames', which share the same sectors: a sector they hold is neither the list's nor the
+tiles', and when either needs it the frames are moved to another first). As a map is
 loaded its sheets' drawn tiles are written over the ROM's (`fdMapTilesApply`, field_map_grid.c).
 A tile drawn back to exactly the ROM's (L + SELECT, then START) leaves the store.
 

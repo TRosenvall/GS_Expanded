@@ -300,6 +300,19 @@ void *mnStringFormatPlayTime(Sint32 ticks, Uint8 *out)
 
 // Returns the first save file whose summary shows it empty (level 0), or SAVE_NO_FREE_FILE when all
 // three are in use. The summaries must be loaded.
+#if GS_EXPANDED
+#include "sdk/bigsave.h"
+#endif
+#if GS_BIGSAVE
+// The editor build's saves once consolidated are one file (docs/bigsave-test.md): the list shows
+// and takes the first file only.
+Sint32 syBupIsConsolidated(void);
+#define FILE_LIST_FILES (syBupIsConsolidated() ? 1 : BUP_FILE_COUNT)
+static const Uint8 FileListOneFile[] = "(consolidated: one file)";
+#else
+#define FILE_LIST_FILES BUP_FILE_COUNT
+#endif
+
 Uint32 mnSaveFindFreeFile(void)
 {
     BUP_WORKSPACE *state = RamHeapSlots->bupState;
@@ -307,7 +320,7 @@ Uint32 mnSaveFindFreeFile(void)
     Uint32         i;
 
     summary = state->summary;
-    for (i = 0; i < BUP_FILE_COUNT; i++, summary++)
+    for (i = 0; i < FILE_LIST_FILES; i++, summary++)
     {
         if (summary->level == 0)
             return i;
@@ -1353,9 +1366,28 @@ Sint32 mnPacksCount(void)
 // letters for no more names at once (see the packs menu). The cursor starts on `selected`.
 // Returns the row chosen, the packs' rows numbered on from EXTRAS_FIXED_ROWS, or -1 when
 // cancelled.
+#if GS_BIGSAVE
+// The editor build's own rows (docs/bigsave-test.md), shown first; they are numbered after the
+// packs' rows, so that the other rows keep their numbers.
+#define EXTRAS_EDITOR_ROWS 3
+static const Uint8 ExtrasEditorSave[]        = "Editor save: what it holds";
+static const Uint8 ExtrasSpriteEditor[]      = "Sprite editor";
+static const Uint8 ExtrasConsolidate[]       = "Consolidate saves into one";
+static const Uint8 *const ExtrasEditorRows[] = { ExtrasEditorSave, ExtrasSpriteEditor, ExtrasConsolidate };
+// The row of the list shown in place `shown`, and the place a row is shown in.
+#define EXTRAS_ROW(shown, total)                                                                   \
+    ((shown) < EXTRAS_EDITOR_ROWS ? (total) - EXTRAS_EDITOR_ROWS + (shown) : (shown) - EXTRAS_EDITOR_ROWS)
+#define EXTRAS_SHOWN(row, total)                                                                   \
+    ((row) >= (total) - EXTRAS_EDITOR_ROWS ? (row) - ((total) - EXTRAS_EDITOR_ROWS) : (row) + EXTRAS_EDITOR_ROWS)
+#else
+#define EXTRAS_EDITOR_ROWS       0
+#define EXTRAS_ROW(shown, total) (shown)
+#define EXTRAS_SHOWN(row, total) (row)
+#endif
+
 Sint32 mnExtrasMenuChoose(Sint32 selected)
 {
-    Sint32  total = EXTRAS_FIXED_ROWS + mnPacksCount();
+    Sint32  total = EXTRAS_FIXED_ROWS + mnPacksCount() + EXTRAS_EDITOR_ROWS;
     Sint32  count = total > EXTRAS_SHOWN_ROWS ? EXTRAS_SHOWN_ROWS : total;
     Sint32  top   = 0;
     Sint32  drawn = -1; // the row at the top when the names were last drawn
@@ -1364,7 +1396,9 @@ Sint32 mnExtrasMenuChoose(Sint32 selected)
     WINDOW *window;
 
     if (selected < 0 || selected >= total)
-        selected = 0;
+        selected = EXTRAS_ROW(0, total);
+    // (From here to the end `selected` is the place shown.)
+    selected = EXTRAS_SHOWN(selected, total);
     mnFileListStartPulse();
     window = mnWindowCreate(2, 9 - count, 26, count * 2 + 1, WINDOW_FLAG_INSTANT);
     sySynch(1);
@@ -1378,10 +1412,17 @@ Sint32 mnExtrasMenuChoose(Sint32 selected)
             mnWindowSpritePrepareForRedraw(window);
             for (row = 0; row < count; row++)
             {
-                if (top + row < EXTRAS_FIXED_ROWS)
-                    mnTextDrawMessage((Sint32)CreditsMenuRows[top + row], (Sint32)window, 8, row * 16);
+                Sint32 listed = EXTRAS_ROW(top + row, total);
+
+#if GS_BIGSAVE
+                if (top + row < EXTRAS_EDITOR_ROWS)
+                    mnTextDrawString((Uint8 *)ExtrasEditorRows[top + row], (Sint32)window, 8, row * 16);
                 else
-                    mnTextDrawString((Uint8 *)GsPacks[top + row - EXTRAS_FIXED_ROWS].name,
+#endif
+                if (listed < EXTRAS_FIXED_ROWS)
+                    mnTextDrawMessage((Sint32)CreditsMenuRows[listed], (Sint32)window, 8, row * 16);
+                else
+                    mnTextDrawString((Uint8 *)GsPacks[listed - EXTRAS_FIXED_ROWS].name,
                                      (Sint32)window, 8, row * 16);
             }
             sySynch(1);
@@ -1417,7 +1458,7 @@ Sint32 mnExtrasMenuChoose(Sint32 selected)
         else if (PerWork.push & KEY_A)
         {
             sySoundPlayStub(SE_MENU_CONFIRM);
-            result = selected;
+            result = EXTRAS_ROW(selected, total);
             break;
         }
     }
@@ -1843,6 +1884,14 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 purpose)
     fileList = mnWindowCreate(1, 2, 28, 7, WINDOW_FLAG_INSTANT);
     for (i = 0, summary = save->summary; i < BUP_FILE_COUNT; i++, summary++)
     {
+#if GS_BIGSAVE
+        if (i >= FILE_LIST_FILES)
+        {
+            if (i == 1)
+                mnTextDrawString((Uint8 *)FileListOneFile, (Sint32)fileList, 10, i * 16);
+        }
+        else
+#endif
         if (save->summary[i].level == 0)
         {
             mnTextDrawMessage((Sint32)MsgSaveNoData, (Sint32)fileList, 10, i * 16);
@@ -1970,7 +2019,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 purpose)
             summaryDirty = TRUE;
             do
             {
-                selectedFile = (selectedFile + BUP_FILE_COUNT - 1) % BUP_FILE_COUNT;
+                selectedFile = (selectedFile + FILE_LIST_FILES - 1) % FILE_LIST_FILES;
                 if (purpose == FILE_LIST_SAVE)
                     break;
             } while (save->summary[selectedFile].level == 0
@@ -1987,7 +2036,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 purpose)
             summaryDirty = TRUE;
             do
             {
-                selectedFile = (selectedFile + BUP_FILE_COUNT + 1) % BUP_FILE_COUNT;
+                selectedFile = (selectedFile + FILE_LIST_FILES + 1) % FILE_LIST_FILES;
                 if (purpose == FILE_LIST_SAVE)
                     break;
             } while (save->summary[selectedFile].level == 0

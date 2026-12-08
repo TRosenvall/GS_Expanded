@@ -396,3 +396,9 @@ OverlayMapEditor:
 	.global OverlayLocalMapEditor
 OverlayLocalMapEditor:
 	.incbin "overlays/LocalMapEditor.lz"
+@ The sprite editor's (games/tla/src/book1/scene/sprite_editor.c), added by hand: the editor
+@ build's; the ordinary build's is a scene that only leaves.
+	.balign 4
+	.global OverlaySpriteEditor
+OverlaySpriteEditor:
+	.incbin "overlays/SpriteEditor.lz"

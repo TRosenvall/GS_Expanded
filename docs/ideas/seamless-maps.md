@@ -430,3 +430,69 @@ pixels or more across in one tick on a joined place, the screen is drawn whole i
 column (`fdMapGridUpdateLayerScroll`): seen with the camera pushed 80 pixels in one tick, the
 picture whole. The window now also keeps the ground under the leader, whom a box may hold up to
 96 pixels from the camera's point. Nothing changes on any other map.
+
+## A tile sheet and a palette for each chunk (the user, 8 December, after playtest 171)
+
+The user's words:
+
+> The pixel editor works very well. Is it possible for each map chunk to have its own tile sheet?
+> And if so, is there a way to manually switch between the color pallet of each map chunk? I
+> noticed that vale and vale plaza, the latter of which doesn’t have its own chunk streaming
+> enabled, has a different tile sheet altogether.
+
+(Claude's, not decided.) Possible, within what the screen can hold at once. The window keeps
+four chunks loaded, and the screen can show parts of all four, so whatever the four use must
+be in video memory together: 1,536 tiles and 14 rows of 16 colours in all. A way to build it:
+
+- **Tiles loaded as chunks come in.** Each chunk lists the tiles it uses, drawn from any map's
+  sheet; tiles are copied into video memory when a chunk enters the window and freed when the
+  last chunk using them leaves. A chunk's "own sheet" is then only a list, and the limit is
+  1,536 tiles among the four chunks loaded, not for the whole place.
+- **Palettes by chunk, with the rows shared out.** Colours cannot be swapped under a chunk that
+  is on screen, so chunks seen together share the 14 rows. Each chunk names the rows it uses (a
+  palette set of its own or a neighbour's); the loader gives each set in the window rows of its
+  own and writes the tiles' row numbers to match. Two full 14-row sets cannot meet at a seam:
+  where Vale meets its plaza, one side has to be fitted into fewer rows (the palette fitter
+  already planned) or the two stay apart behind a door with a short fade.
+- **In the editor:** a chunk settings screen: pick the chunk's palette set from the place's sets
+  or from any map's, and browse any map's sheet on the tile sheet screen to bring tiles in. The
+  screen says how many tiles and rows the four loaded chunks use, and refuses a choice that
+  does not fit beside its neighbours.
+
+This is the "tilesets and palettes by chunk group" step already listed, and what lets the plaza
+and the cave mouth join Vale's place.
+
+### The palette limit, and no split down the screen (the user, 8 December)
+
+The user's words, after the limit was explained (16 rows of 16 colours on screen, 14 of them the
+map's; a tile draws with one row only; colours can be changed between screen lines, so a place
+above and one below could each have a full palette, but not two side by side):
+
+> That seems much less of a problem then. But I do wish there were an easier way to handle it or
+> reduce the problem to a set of restrictions that human creators didn’t have to worry about.
+> But it’s a hardware limit it appears. If discard the top bottom pallet swap thing for the
+> screen. Technically possible is fine, but I don’t see how it can be used nicely in chunk
+> streaming.
+
+Decided by the user: the change of colours partway down the screen is not to be used.
+
+Measured the same day: Vale's and its plaza's palettes have 8 of 14 rows the same, 20 different
+rows between them, and 177 different colours in all, under the 210 that 14 rows hold.
+
+(Claude's, not decided.) What a creator would have to know can be one rule: no screenful may use
+more than 14 colour rows. The tools do the rest: a creator picks any tile from any sheet; the
+loader shares rows that are the same and gives out the others as chunks come into view; the
+editor shows a count for the view ("rows 11 of 14") and, when a tile would take the view over,
+offers the tile recoloured to the nearest row already there.
+
+The user, the same day, on the one-rule design above:
+
+> I think that’s a very good idea. I believe Kolima Forest, especially the map transition to
+> around Tret has a large pallet swap. It would be beneficial to have the editor handle things as
+> you described
+
+Agreed by the user: the editor and loader handle the rows as described (any tile from any sheet,
+rows shared and given out by the game, a count for the view, a recoloured tile offered when a
+view would go over 14). Kolima Forest and its way to Tret is the user's example of a large
+change of palette between neighbouring maps, to be measured and used as a test (Claude's note:
+not measured yet).

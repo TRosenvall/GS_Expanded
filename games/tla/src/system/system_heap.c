@@ -1,5 +1,9 @@
 // The heap: its two bump allocators and heap slots. Part of system.c.
 
+#if GS_EXPANDED
+#include "sdk/bigsave.h"
+#endif
+
 // Empties the heap: clears the heap slots (both pool pointers and every slot) and sets the pools'
 // next addresses to IwramHeap and EwramHeap.
 void syHeapInit(void)
@@ -9,6 +13,11 @@ void syHeapInit(void)
     DMA_FILL32(0, state, sizeof(HEAP_SLOTS));
     RamHeapSlots->nextIwram = IwramHeap;
     RamHeapSlots->nextEwram = EwramHeap;
+#if GS_EXPANDED && GS_BIGSAVE
+    // The editor build keeps the redrawn sprite frames' index in the heap's first 1,024 bytes
+    // (book1/map_edits.h, MAP_SPRITE_INDEX), which are never given out.
+    RamHeapSlots->nextEwram = EwramHeap + 1024;
+#endif
 }
 
 // Returns the IWRAM bytes left to allocate, up to the sound mixer's workspace

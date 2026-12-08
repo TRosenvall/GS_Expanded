@@ -277,6 +277,28 @@ void fdQolLeaderAnimation(SPR *sprite, Sint32 animation)
     }
 }
 
+// The leader's idle while he stands (ANIM_LEADER_LOOK_AROUND) is drawn only on Isaac's and Felix's
+// sheets. The other six's give that number to something of their own: Sheba's is her lying on the
+// ground, Mia's a held pose, Piers's a shake of the head. Shown as one of them, the leader stands
+// with ANIM_STAND, which every sheet has.
+Sint32 fdQolLeaderIdle(SPR *sprite, Sint32 animation)
+{
+    Sint32 leaderId = MainRoutineStateWork.leaderActorId;
+    Sint32 front    = MainRoutineStateWork.party[0];
+    ACTOR *leader;
+
+    if (animation != ANIM_LEADER_LOOK_AROUND || FieldStateWork == NULL
+        || !(MainRoutineStateWork.packs[0] & GS_PACK_QUALITY_OF_LIFE))
+        return animation;
+    if (leaderId > PIERS || front > PIERS || front == ISAAC || front == FELIX)
+        return animation;
+    leader = fdActorLookup(leaderId);
+    if (leader == NULL || leader->sprite != sprite
+        || fdActorGetSpriteId(leader) != fdPartyGetCharacterSprite(front))
+        return animation;
+    return ANIM_STAND;
+}
+
 // The leader walks into an actor that gives way (a townsperson on a walk): ANIM_PUSH, but not a
 // push to turn into the leader for, or the front member would change every time someone was in the
 // way.

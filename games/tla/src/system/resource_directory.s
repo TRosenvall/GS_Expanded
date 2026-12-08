@@ -2095,6 +2095,7 @@ ResourceDirectoryTable:
 @ The map editor's overlay (book1/map_edits.h).
 	overlay MapEditor
 	overlay LocalMapEditor
+	overlay SpriteEditor
 	.endif
 
 @ When the edition was built: year, month, day, hour, minute and second, two
