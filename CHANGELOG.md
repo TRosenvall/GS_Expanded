@@ -6,6 +6,17 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 175 (2026-12-08)
+
+- **Editor build: a spare chunk on every side of a joined place.** In the local map editor the
+  cursor may go one chunk beyond the place on every side, onto blank ground. The first paste,
+  paint or stamp there grows the place on that side (a whole row or column of chunks; at a
+  corner both), lands where it was put, and leaves a blank ring beyond again. A grown row or
+  column with no edit in it is given back as the editor is left. Where the place cannot grow
+  (8 chunks down, 63 across) there is no ring on that side and the panel says why. Walking about,
+  nothing changes.
+- `tools/gs-maps/save_edits.py` leaves out an empty outermost grown row or column when it bakes.
+
 ## Playtest 174 (2026-12-08)
 
 - **Editor build, sprite editor: an animation a character lacks can be added.** On one of the six

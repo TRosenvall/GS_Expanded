@@ -335,6 +335,14 @@
 // with its run-time chunks (MAP_STORE_CHUNKS_HIGH, _WIDE; docs/ideas/seamless-maps.md, "What
 // still limits a place").
 //
+// The editor adds them by itself under the first edit laid past the place's edge (its ring:
+// field/seam.h, "The ring"; local_map_editor.c, edRing) and, as it is left, takes back every
+// outermost row or column that no entry reads from or writes to (edGiveBack), so none stays
+// stored empty. With the last one on the south or the east, the cells between the ROM's
+// ground's end and its chunks' end count as that row's or column's, since the game shows them
+// only while the place has run-time chunks there: a record keeps those two gaps (gapX, gapY)
+// for tools/gs-maps/save_edits.py, which leaves an empty row out of a bake by the same rule.
+//
 // A record holds for the ROM it was made on. As the game starts, a record whose place's ROM
 // layout number or chunks are no longer the record's is dropped: the place was joined again
 // with those chunks in it (tools/gs-maps/save_edits.py grows the sources by the counts as it
@@ -640,7 +648,9 @@ typedef struct MAP_STORE_GROWN
     Uint8  sides[4]; // by SEAM_SIDE_...
     Uint16 layout;   // the ROM's the counts were made on
     Uint8  chunksX, chunksY;
-    Uint16 zero;
+    // How many cells the ROM's last chunks have past its ground's end, across and down (zeros in
+    // a record last written before 9 December).
+    Uint8  gapX, gapY;
 } MAP_STORE_GROWN;
 
 typedef struct MAP_STORE_HEADER
@@ -847,8 +857,8 @@ Sint32 fdMapTileStore(Uint32 tile, const Uint32 *pixels);
 #define MAP_STORE_LINE  32
 
 // The run-time chunks of the joined place `map`, by SEAM_SIDE_..., into four bytes (zeros with
-// none, or no store).
-void   syMapStoreGrown(Uint32 map, Uint8 *sides);
+// none, or no store). Returns 1 when there is a store, which could take more.
+Sint32 syMapStoreGrown(Uint32 map, Uint8 *sides);
 // Adds (change 1) or takes back (-1) a row or a column of run-time chunks on a side of the
 // joined place `map`, moves the store's entries when the place's cells move, and writes the
 // header. Returns one of:

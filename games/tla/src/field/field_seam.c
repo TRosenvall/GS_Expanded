@@ -63,6 +63,9 @@ static const SEAM_PLACE *fdSeamCurrentOf(const SEAM_MAP **found)
 #define SEAM_TOP(seam, map)    (SEAM_GROWN_OF(map)->top)
 #define SEAM_RIGHT(seam, map)  (SEAM_GROWN_OF(map)->right)
 #define SEAM_BOTTOM(seam, map) (SEAM_GROWN_OF(map)->bottom)
+// The place's first cell, which the entries count from (the editor's ring is not in it).
+#define SEAM_FIRST_X(map)      (SEAM_GROWN_OF(map)->editor.column)
+#define SEAM_FIRST_Y(map)      (SEAM_GROWN_OF(map)->editor.row)
 // The window's step along the columns or the rows, the place's first chunk not at cell 0.
 #define SEAM_STEP_X(seam, low, high, corner)                                                       \
     fdSeamWindowStep((low) - SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left,                           \
@@ -353,8 +356,8 @@ Sint32 fdSeamEditCopy(const struct LOCAL_EDIT *edit)
     fdSeamWindowCorner(place, &clip[0], &clip[1]);
 #if GS_BIGSAVE
     // (The entries' cells are the place's with its run-time chunks.)
-    clip[0] -= SEAM_LEFT(seam, RamHeapSlots->mapGrid);
-    clip[1] -= SEAM_TOP(seam, RamHeapSlots->mapGrid);
+    clip[0] -= SEAM_FIRST_X(RamHeapSlots->mapGrid);
+    clip[1] -= SEAM_FIRST_Y(RamHeapSlots->mapGrid);
 #endif
     clip[2] = clip[3] = SEAM_WINDOW;
     fdSeamEditCells(edit, clip[0], clip[1], clip);
@@ -376,10 +379,10 @@ static void fdSeamEditsApply(const SEAM_MAP *seam, Sint32 column, Sint32 row, Si
         return;
 #if GS_BIGSAVE
     // (The entries' cells are the place's with its run-time chunks.)
-    column -= SEAM_LEFT(seam, map);
-    clipX  -= SEAM_LEFT(seam, map);
-    row    -= SEAM_TOP(seam, map);
-    clipY  -= SEAM_TOP(seam, map);
+    column -= SEAM_FIRST_X(map);
+    clipX  -= SEAM_FIRST_X(map);
+    row    -= SEAM_FIRST_Y(map);
+    clipY  -= SEAM_FIRST_Y(map);
 #endif
     edits = syHeapAllocate(sizeof(WORLD_EDITS));
     if (edits == NULL)

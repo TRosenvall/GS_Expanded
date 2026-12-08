@@ -496,3 +496,66 @@ rows shared and given out by the game, a count for the view, a recoloured tile o
 view would go over 14). Kolima Forest and its way to Tret is the user's example of a large
 change of palette between neighbouring maps, to be measured and used as a test (Claude's note:
 not measured yet).
+
+## Built: a spare chunk on every side in the editor (the user, 8 December, after playtest 174; the editor build only, not yet in a numbered playtest)
+
+The user's words:
+
+> Very good, is there a chance we can make it so one additional chunk is available in every
+> direction in the editor. And when saving, we just discard the empty chunks? Then if a chunk
+> gets an edit, an additional chunk is just automatically added next to it?
+
+Built as a ring, since a place is a rectangle of chunks and grows by whole rows and columns
+(the grow records of playtest 169). The user's steps, keys and panel texts are in
+[editing-maps-by-hand.md](../editing-maps-by-hand.md), "Adding chunks from inside the game".
+
+**How.**
+
+- **The ring is the window's and the camera's only.** While the editor is the scene,
+  `fdSeamGrownLoad` (field_map_grid.c) moves `SEAM_GROWN`'s limits one chunk out on every side
+  the place could still grow on (under 8 chunks down, under 63 across, a store on the chip).
+  A chunk outside the ROM's was already made blank as it comes into the window, so nothing else
+  was needed to show it. `SEAM_GROWN.editor`, the editor's place, keeps the real corner, and
+  the entries, the cursor and `fdSeamRomCell` now count from that (`SEAM_FIRST_X`, `_Y` in
+  field_seam.c), so the cursor's column and row are negative in the ring's west and north. In
+  any other scene the limits are what they were: seen, the camera's bounds before the editor,
+  in it (a chunk more each way) and after it in one session.
+- **An edit in the ring** (local_map_editor.c, `edRing`): before a paste, a paint or a stamp
+  takes its entry, the sides of the ring its cells lie in are grown by the code the hand-made
+  adding uses (`edGrowDo`: the list written, `syMapStoreGrow`, the list read again, the cursor,
+  the rectangle copied and the stamp taken moved with the cells). The entry is then added in
+  the cells as they now count and the editor opens again, the loader laying it with the rest.
+- **Giving back** (`edGiveBack`): as the editor is left for the scene, `syMapStoreGrow` is
+  asked to take the outermost row or column back on each side until it refuses, which it does
+  for one an entry reads from or writes to, and for the ROM's own. Not on the way to opening
+  again (an undo), so the cells do not move under the cursor in a sitting.
+- **The ground's end.** Vale's place has 60 columns and 126 rows of ground in chunks that end
+  at 64 and 128, and the camera shows those last cells only while the place has run-time chunks
+  on that side. So they count as the first added column's or row's: an edit on them grows the
+  place, and that one is not given back while an entry touches them (`syMapStoreGrow`; the
+  record keeps the two gaps for `save_edits.py`, in the halfword that was zero).
+- **`save_edits.py`** leaves out an empty outermost row or column by the same rule before it
+  grows the sources, moves the entries when that was on the north or the west, and says so.
+
+**Seen in the emulator** (by the agent that built it): the cursor in the ring on all four
+sides of Vale's place and stopped at its far end; a paint and a stamp in the north ring, a
+paste across the west edge, pastes over the east and south ends of the ground, a paste at the
+north-west corner (two sides at once), each landing where it was put, with the older entries
+moved (compared picture for picture); the same after leaving the editor and after a fresh
+boot, walking on ground pasted west and east, and after a game save there and Continue (the
+west); an edit undone, and
+one forgotten back to a checkpoint, and the row gone from the store after leaving; four rows
+added by hand, then no ring north or south and the panel's reason; a save made with playtest
+174's ROM (a row with ground on it, an empty column) showing the same picture, the empty
+column given back once the editor was opened and left. The ordinary build's ROM is byte for
+byte what it was.
+
+**Not seen:** a real bake of such a save into the sources (the listing and a dry run only); a
+side refused part way (one side of a corner grown, the other not: the editor then opens again
+without the edit); the 63-column limit; a chip without the store; a real cartridge.
+
+**Known wrongs.** The ring is as black as any blank chunk, and nothing on the screen marks
+where the place ends (the panel's last line and the cell numbers do). A paint or stamp laid in
+the ring is not checked for room in the table of cell pictures the way one on the place is. A
+stamp whose source is more than a window away shows nothing, on new ground as anywhere (an
+older limit).

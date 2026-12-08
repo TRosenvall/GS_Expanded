@@ -864,12 +864,12 @@ static Uint32 syMapStoreLayout(const MAP_STORE_HEADER *header)
     return layout;
 }
 
-void syMapStoreGrown(Uint32 map, Uint8 *sides)
+Sint32 syMapStoreGrown(Uint32 map, Uint8 *sides)
 {
     MAP_STORE_HEADER header;
     Uint32           i, side;
+    Sint32           store = syMapStoreHeader(&header);
 
-    syMapStoreHeader(&header);
     for (side = 0; side < 4; side++)
         sides[side] = 0;
     for (i = 0; i < MAP_STORE_GROWN_PLACES; i++)
@@ -880,6 +880,7 @@ void syMapStoreGrown(Uint32 map, Uint8 *sides)
                 sides[side] = header.grown[i].sides[side];
         }
     }
+    return store;
 }
 
 // Gives the SDK's flash library the save's timer and asks the chip what it is, with bank 1
@@ -1867,9 +1868,9 @@ static Sint32 syMapStoreRelayout(MAP_STORE_HEADER *header, LOCAL_EDIT *read, LOC
     return syMapStorePutHeader(header, read, MAP_STORE_HEADER_COPIES);
 }
 
-// Whether a local entry reads from or writes to the 32 cells from `low` on, rows for a north or
-// south side and columns for a west or east one.
-static Sint32 syMapStoreTouches(const LOCAL_EDIT *edit, Uint32 side, Sint32 low)
+// Whether a local entry reads from or writes to the cells from `low` to before `high`, rows for a
+// north or south side and columns for a west or east one.
+static Sint32 syMapStoreTouches(const LOCAL_EDIT *edit, Uint32 side, Sint32 low, Sint32 high)
 {
     Uint32 mode   = MAP_EDITS_LOCAL_MODE(edit->map);
     Sint32 shift  = mode == LOCAL_EDIT_STAMP; // (a stamp counts in quarter cells)
@@ -1886,8 +1887,8 @@ static Sint32 syMapStoreTouches(const LOCAL_EDIT *edit, Uint32 side, Sint32 low)
     }
     if (length == 0)
         length = 1;
-    return ((from >> shift) < low + SEAM_CHUNK && ((from + length - 1) >> shift) >= low)
-        || ((to >> shift) < low + SEAM_CHUNK && ((to + length - 1) >> shift) >= low);
+    return ((from >> shift) < high && ((from + length - 1) >> shift) >= low)
+        || ((to >> shift) < high && ((to + length - 1) >> shift) >= low);
 }
 
 Sint32 syMapStoreGrow(Uint32 map, Uint32 side, Sint32 change)
@@ -1900,6 +1901,7 @@ Sint32 syMapStoreGrow(Uint32 map, Uint32 side, Sint32 change)
     Sint32           result  = MAP_GROW_DONE;
     Sint32           columns = 0;
     Sint32           rows    = 0;
+    Sint32           low     = 0;
     Uint32           m, s, i, total;
 
     for (m = 0; m < SeamMapCount; m++)
@@ -1933,8 +1935,10 @@ Sint32 syMapStoreGrow(Uint32 map, Uint32 side, Sint32 change)
         record->layout  = seam->layout;
         record->chunksX = seam->chunksX;
         record->chunksY = seam->chunksY;
-        record->zero    = 0;
     }
+    // (For tools/gs-maps/save_edits.py, which takes an empty row or column back as this does.)
+    record->gapX = seam->chunksX * SEAM_CHUNK - seam->width;
+    record->gapY = seam->chunksY * SEAM_CHUNK - seam->height;
     if (change < 0 && record->sides[side] == 0)
         return MAP_GROW_NONE;
     total = side < SEAM_SIDE_WEST
@@ -1949,6 +1953,15 @@ Sint32 syMapStoreGrow(Uint32 map, Uint32 side, Sint32 change)
         rows = change * SEAM_CHUNK;
     if (side == SEAM_SIDE_WEST)
         columns = change * SEAM_CHUNK;
+    // What is taken back, in the entries' cells: the outermost row or column of chunks; and with
+    // the last one on the south or the east, the cells of the ROM's last chunks past its ground's
+    // end, which only show while the place has run-time chunks there (fdSeamGrownLoad).
+    if (side & 1)
+    {
+        low = (total - 1) * SEAM_CHUNK;
+        if (record->sides[side] == 1)
+            low -= side == SEAM_SIDE_SOUTH ? record->gapY : record->gapX;
+    }
     buffer = syHeapAllocate(2 * BUP_SECTOR_SIZE);
     if (buffer == NULL)
         return MAP_GROW_FAILED;
@@ -1965,7 +1978,7 @@ Sint32 syMapStoreGrow(Uint32 map, Uint32 side, Sint32 change)
                 continue;
             if (change < 0)
             {
-                if (syMapStoreTouches(&edit, side, (side & 1) ? (total - 1) * SEAM_CHUNK : 0))
+                if (syMapStoreTouches(&edit, side, low, (side & 1) ? (Sint32)total * SEAM_CHUNK : SEAM_CHUNK))
                     result = MAP_GROW_USED;
             }
             else if ((columns | rows) != 0 && !syMapStoreMove(&edit, columns, rows))

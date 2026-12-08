@@ -110,26 +110,34 @@ extern const Uint8    SeamMapCount;
 //   (flat), as the tool writes the cells no map covers; the cartridge's entries are then laid
 //   over it as over any chunk.
 // - The cartridge's entries count in the place's cells with the run-time chunks in it: the ROM's
-//   column plus 32 for each column of chunks on the west, and the rows alike (left and top
-//   below are taken from the ROM's to get them).
+//   column plus 32 for each column of chunks on the west, and the rows alike (editor.column and
+//   editor.row below are taken from the ROM's to get them).
 // - A copy's source cell that the window does not hold is read from the ROM (fdSeamRomCell), where
 //   the ordinary build leaves the cell out: what is built in a run-time chunk is copied from
 //   ground that may be chunks away. Such a cell is the ROM's own, without what other edits made
 //   of it: a copy of a copy is right only while its source is in the window with it.
-// - The editor's place is the whole of it: `editor` below, the ROM's with its corner at (left,
-//   top), which fdSeamCurrent gives in the ROM's place.
+// - The editor's place is the whole of it: `editor` below, the ROM's with its corner at the
+//   place's first cell, which fdSeamCurrent gives in the ROM's place.
 // - No scene is handed over in a run-time chunk: the scene the leader came in with stays in
 //   charge, which is the nearest ROM chunk's unless he walked along the place's edge. No camera
 //   box covers one.
+// - The ring. While the local maps' editor is the scene, the window and the camera reach one
+//   row or column of chunks further on every side the place could still be grown on (the limits
+//   of syMapStoreGrow; none without a store): blank chunks like any outside the ROM's, kept
+//   nowhere. left, top, right, bottom, endColumn and endRow below have the ring in them then;
+//   `editor` never has, and its corner is what the entries, the editor's cursor and
+//   fdSeamRomCell count from, so the cursor's column or row is negative in the ring's north and
+//   west. The editor grows the place under the first edit laid in the ring and opens again
+//   (book1/scene/local_map_editor.c, edRing). In any other scene these are the place's own.
 typedef struct SEAM_GROWN
 {
     Uint16     magic;             // SEAM_GROWN_MAGIC once set for the map loaded
-    Sint16     left, top;         // the place's first cell, in the ROM's cells: 0 or less
+    Sint16     left, top;         // the first cell the window may hold, in the ROM's cells: 0 or less
     Sint16     right, bottom;     // the ground's end (SEAM_MAP.width and height, or the chunks' end
-                                  // on a side with run-time chunks)
+                                  // on a side with run-time chunks or the ring)
     Sint16     endColumn, endRow; // the chunks' end
     Uint16     index;             // the joined map's place in SeamMaps
-    SEAM_PLACE editor;
+    SEAM_PLACE editor;            // the place with its run-time chunks, without the ring
 } SEAM_GROWN;
 
 #define SEAM_GROWN_MAGIC   0x5347

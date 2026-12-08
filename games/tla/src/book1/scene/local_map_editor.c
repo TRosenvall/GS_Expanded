@@ -16,6 +16,16 @@
 // B is let go (a stamp, 16 by 16 quarters at most): A then lays the rectangle's tiles, as the
 // layer painted has them at that moment, with their top left at the cursor, one entry a stamp
 // (a LOCAL_STAMP).
+//
+// The ring (the editor build, a joined place; field/seam.h, "The ring"). The cursor and the view go
+// one chunk past the place on every side it could still be grown on, onto blank ground that is
+// kept nowhere (the panel says `New ground`). The first paste, paint or stamp that writes a cell
+// there grows the place by a row or a column of chunks on that side, or on two at a corner,
+// exactly as the hand-made adding does (edGrowDo), takes its entry in the cells as they then
+// count, and the editor opens again on the grown place with a new ring beyond (edRing). As the
+// editor is left for the scene, every outermost row or column of run-time chunks that no entry
+// reads from or writes to is taken back, one after another (edGiveBack): an edit undone or
+// forgotten leaves nothing stored for the ground it was on.
 
 #include "game/game.h"
 #include "field/field.h"
@@ -26,6 +36,7 @@
 #include "window/screens.h"
 #include "window/window.h"
 #include "book1/map_edits.h"
+#include "field/seam.h"
 
 void   scMapEditsRead(LOCAL_EDITS *edits);
 Sint32 scMapEditsWrite(LOCAL_EDITS *edits);
@@ -71,7 +82,9 @@ enum
     NOTE_FORGOTTEN,
     NOTE_BACK,
     NOTE_GROWN,
-    NOTE_SHRUNK
+    NOTE_SHRUNK,
+    // (The editor build: grown under an edit in the ring; with the sides, a bit each.)
+    NOTE_RING = 16
 };
 
 Sint32      CursorX;
@@ -120,11 +133,19 @@ Uint32 PixelWork[8];
 Uint32 PixelOpened[8];
 Uint32 KeysLast;
 Uint32 KeysChord;
+// The place's own cells, the last ones included: all the cursor reaches on any map but a joined
+// place, whose ring lies beyond them. And 1 once the place was grown under an edit: the editor
+// is to open again.
+Sint32 GroundMinX, GroundMinZ, GroundMaxX, GroundMaxZ;
+Sint32 Again;
+#define RING_AGAIN Again
+#define JOINED    (SEAM_GROWN_OF(RamHeapSlots->mapGrid)->magic == SEAM_GROWN_MAGIC)
 #define TOTAL     (MAP_STORE_BASE(&List) + List.count)
 #define LIST_FULL (!edRoom())
 #else
 #define TOTAL     List.count
 #define LIST_FULL (List.count >= MAP_EDITS_MAX)
+#define RING_AGAIN 0
 #endif
 
 extern SCENE_ENTRANCE SceneEntrances[];
@@ -183,6 +204,31 @@ static char *edPutNumber(char *out, Uint32 value)
         *out++ = digits[--count];
     return out;
 }
+
+#if GS_BIGSAVE
+// The sides of the ring that a rectangle of cells lies in, a bit each by SEAM_SIDE_...: 0 for
+// cells that are all the place's own.
+static Uint32 edRingSides(Sint32 x0, Sint32 z0, Sint32 x1, Sint32 z1)
+{
+    return (z0 < GroundMinZ) << SEAM_SIDE_NORTH | (z1 > GroundMaxZ) << SEAM_SIDE_SOUTH
+         | (x0 < GroundMinX) << SEAM_SIDE_WEST | (x1 > GroundMaxX) << SEAM_SIDE_EAST;
+}
+
+#define IN_RING edRingSides(CursorX, CursorZ, CursorX, CursorZ)
+
+// A column or a row, which is negative in the ring's west and north.
+static char *edPutCell(char *out, Sint32 value)
+{
+    if (value < 0)
+    {
+        *out++ = '-';
+        value  = -value;
+    }
+    return edPutNumber(out, value);
+}
+#else
+#define edPutCell edPutNumber
+#endif
 
 static const char *const Modes[MODE_COUNT] = {"All",  "Pict", "Grnd", "Lay0", "Lay1",
                                               "Lay2", "Pnt0", "Pnt1", "Pnt2"};
@@ -455,9 +501,9 @@ static void edDrawPanel(void)
         out = edPutNumber(out, MainRoutineStateWork.editorClip[3]);
         out = edPutString(out, " ");
     }
-    out = edPutNumber(out, CursorX);
+    out = edPutCell(out, CursorX);
     out = edPutString(out, ",");
-    out = edPutNumber(out, CursorZ);
+    out = edPutCell(out, CursorZ);
     if (PAINTING)
     {
         out = edPutString(out, " ");
@@ -503,6 +549,14 @@ static void edDrawPanel(void)
     }
     *out = 0;
     mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Panel, 0, 16);
+#if GS_BIGSAVE
+    // (In the ring, in place of the keys.)
+    if (Notice == 0 && IN_RING)
+    {
+        mnTextDrawStringInWindow((Uint8 *)"New ground: an edit adds it", (Sint32)Panel, 0, 32);
+        return;
+    }
+#endif
     mnTextDrawStringInWindow((Uint8 *)(Notice != 0 ? Notice : Help[HelpShown + (PAINTING ? HELP_LINES : 0)]),
                              (Sint32)Panel, 0, 32);
 }
@@ -565,6 +619,10 @@ static void edRedraw(void)
     scLocalEditPaste(&nothing);
 }
 
+#if GS_BIGSAVE
+static Sint32 edRing(Uint32 sides);
+#endif
+
 // Paints the cursor's quarter with the pen: the list takes an entry, or the quarter's own entry
 // is rewritten if it has one since the last checkpoint and the map's last copy (before either,
 // the order of the entries matters).
@@ -578,7 +636,26 @@ static void edPaint(void)
 
     if (edTileHere() == Pen->tile)
         return;
-#if !GS_BIGSAVE
+#if GS_BIGSAVE
+    // In the ring: the place is grown first, and the entry is laid as the editor opens again.
+    i = edRing(IN_RING);
+    if (i != 0)
+    {
+        if (i > 0)
+        {
+            entry         = (LOCAL_PAINT *)&List.edits[List.count++];
+            entry->map    = map;
+            entry->column = CursorX;
+            entry->row    = CursorZ;
+            entry->tile   = Pen->tile;
+            entry->zero   = 0;
+            entry->where  = where;
+            entry->zero2  = 0;
+            Dirty         = 1;
+        }
+        return;
+    }
+#else
     // (The ordinary build's entries count columns and rows in bytes.)
     if (CursorX > LOCAL_COORDINATE_MAX || CursorZ > LOCAL_COORDINATE_MAX)
     {
@@ -643,6 +720,13 @@ static void edSelected(void)
         Notice        = "Picked up";
         return;
     }
+#if GS_BIGSAVE
+    if (edRingSides(rect[0] >> 1, rect[1] >> 1, (rect[0] + rect[2] - 1) >> 1, (rect[1] + rect[3] - 1) >> 1))
+    {
+        Notice = "New ground: nothing to copy";
+        return;
+    }
+#endif
     // (The ordinary build's entry counts quarters in a byte: the first 128 cells each way, which
     // is every map and all but a joined place larger than that. The editor build's counts them
     // in a halfword.)
@@ -701,6 +785,14 @@ static void edStamp(void)
         Notice = "No room: 4095 cell pictures";
         return;
     }
+#if GS_BIGSAVE
+    // Into the ring: the place is grown first, and the cells count anew.
+    room = edRing(edRingSides(x >> 1, z >> 1, (x + width - 1) >> 1, (z + height - 1) >> 1));
+    if (room < 0)
+        return;
+    x = CursorX * 2 + QuarterX;
+    z = CursorZ * 2 + QuarterZ;
+#endif
     entry             = (LOCAL_STAMP *)&List.edits[List.count++];
     entry->map        = MAP_EDITS_LOCAL_ENTRY(LOCAL_EDIT_STAMP, MainRoutineStateWork.mapId);
     entry->srcColumn  = STAMP_X;
@@ -709,6 +801,12 @@ static void edStamp(void)
     entry->destRow    = z;
     entry->size       = (width - 1) | (height - 1) << 4;
     entry->layer      = PAINT_LAYER;
+#if GS_BIGSAVE
+    // (Laid as the editor opens again on the grown place.)
+    Dirty = 1;
+    if (room > 0)
+        return;
+#endif
     scLocalEditPaste((const LOCAL_EDIT *)entry);
     Dirty  = 1;
     Notice = edDoneNotice("Stamped");
@@ -1310,6 +1408,14 @@ static void edCopy(void)
 
     AnchorX += CursorX - 2 * x + 1; // the width
     AnchorZ += CursorZ - 2 * z + 1;
+#if GS_BIGSAVE
+    if (edRingSides(x, z, x + AnchorX - 1, z + AnchorZ - 1))
+    {
+        AnchorX = -1;
+        Notice  = "New ground: nothing to copy";
+        return;
+    }
+#endif
     // (An entry's width and height are bytes; and the ordinary build's columns and rows.)
     if (AnchorX > 255 || AnchorZ > 255 || x > LOCAL_COORDINATE_MAX || z > LOCAL_COORDINATE_MAX)
     {
@@ -1333,6 +1439,9 @@ static void edPaste(void)
     Sint32      width  = clip[2];
     Sint32      height = clip[3];
     LOCAL_EDIT *entry;
+#if GS_BIGSAVE
+    Sint32      ring;
+#endif
 
     if (width == 0)
     {
@@ -1361,6 +1470,12 @@ static void edPaste(void)
         return;
     }
 #endif
+#if GS_BIGSAVE
+    // Into the ring: the place is grown first, and the cells count anew.
+    ring = edRing(edRingSides(CursorX, CursorZ, CursorX + width - 1, CursorZ + height - 1));
+    if (ring < 0)
+        return;
+#endif
     entry             = (LOCAL_EDIT *)&List.edits[List.count++];
     entry->map        = MAP_EDITS_LOCAL_ENTRY(MainRoutineStateWork.editorMode, MainRoutineStateWork.mapId);
     entry->srcColumn  = CLIP_X;
@@ -1369,6 +1484,12 @@ static void edPaste(void)
     entry->destRow    = CursorZ;
     entry->width      = width;
     entry->height     = height;
+#if GS_BIGSAVE
+    // (Laid as the editor opens again on the grown place.)
+    Dirty = 1;
+    if (ring > 0)
+        return;
+#endif
     scLocalEditPaste(entry);
     Dirty  = 1;
     Notice = "Pasted";
@@ -1476,16 +1597,47 @@ static Sint32 edForget(void)
 }
 
 #if GS_BIGSAVE
-// Run-time chunks (book1/map_edits.h; the editor build, a joined place): asked with L and R held
-// as the pad is pushed outward from the place's outermost row or column on `side`. A adds a row
-// or a column of empty chunks all along that side, SELECT takes the outermost one back if it was
-// added here and no edit reads from it or writes to it, B does neither. The list is written
-// first, since the store's entries are moved when the place's cells move (a row on the north, a
-// column on the west), and the cursor, the rectangle copied and the stamp taken move with them.
-// Returns 1 when it leaves, to open again on the place as it now is.
-static Sint32 edGrow(Sint32 side)
+// Run-time chunks (book1/map_edits.h; the editor build, a joined place).
+
+// As a row of chunks on the north or a column on the west is added or taken back the place's
+// cells count anew: the cursor, the rectangle copied and the stamp taken move with them.
+static void edShift(Sint32 side, Sint32 change)
 {
-    static const char *const sides[4]    = {"North", "South", "West", "East"};
+    Uint8 *clip = MainRoutineStateWork.editorClip;
+    Sint32 x    = side == SEAM_SIDE_WEST ? change * SEAM_CHUNK : 0;
+    Sint32 z    = side == SEAM_SIDE_NORTH ? change * SEAM_CHUNK : 0;
+    Sint32 stamp;
+
+    if ((x | z) == 0)
+        return;
+    // (A cursor on a row or a column taken back is in the ring now, or at the edge: edMove.)
+    CursorX += x;
+    CursorZ += z;
+    if (clip[2] != 0)
+    {
+        Sint32 column = CLIP_X + x;
+        Sint32 row    = CLIP_Z + z;
+
+        if ((Uint32)column > LOCAL_COORDINATE_MAX || (Uint32)row > LOCAL_COORDINATE_MAX)
+            clip[2] = 0;
+        EDITOR_WIDE_SET(clip[0], EDITOR_HIGH_CLIP_COLUMN, column);
+        EDITOR_WIDE_SET(clip[1], EDITOR_HIGH_CLIP_ROW, row);
+    }
+    stamp = STAMP_X + x * 2;
+    if ((Uint32)stamp > LOCAL_COORDINATE_MAX)
+        Pen->quarter &= ~LOCAL_PEN_STAMP;
+    EDITOR_WIDE_SET(Pen->stampColumn, EDITOR_HIGH_STAMP_COLUMN, stamp);
+    stamp = STAMP_Z + z * 2;
+    if ((Uint32)stamp > LOCAL_COORDINATE_MAX)
+        Pen->quarter &= ~LOCAL_PEN_STAMP;
+    EDITOR_WIDE_SET(Pen->stampRow, EDITOR_HIGH_STAMP_ROW, stamp);
+}
+
+// Adds (change 1) or takes back (-1) a row or a column of chunks on `side`. The list is written
+// first, since the store's entries are moved when the place's cells move, and read again after.
+// Returns 1 when done; else 0, and the notice says why not.
+static Sint32 edGrowDo(Sint32 side, Sint32 change)
+{
     static const char *const refusals[7] = {
         0,
         "Only a joined place grows",
@@ -1495,10 +1647,32 @@ static Sint32 edGrow(Sint32 side)
         "Not empty: edits touch them",
         "The save could not be written",
     };
-    Uint8 *clip = MainRoutineStateWork.editorClip;
-    char  *out  = NoticeLine;
+    Sint32 result;
+
+    edSave();
+    Notice = change > 0 ? "Adding chunks..." : "Removing chunks...";
+    edDrawPanel();
+    sySynch(2);
+    result = scMapStoreGrow(MainRoutineStateWork.mapId, side, change);
+    // (The store may have been written again: the list is read as the editor opens.)
+    scMapEditsRead(&List);
+    Notice = refusals[result];
+    if (result != MAP_GROW_DONE)
+        return 0;
+    edShift(side, change);
+    return 1;
+}
+
+// The hand-made way: asked with L and R held as the pad is pushed outward at or past the place's
+// outermost row or column on `side`. A adds a row or a column of empty chunks all along that
+// side, SELECT takes the outermost one back if it was added in the game and no edit reads from
+// it or writes to it, B does neither. Returns 1 when it leaves, to open again on the place as it
+// now is.
+static Sint32 edGrow(Sint32 side)
+{
+    static const char *const sides[4] = {"North", "South", "West", "East"};
+    char  *out = NoticeLine;
     Uint32 push;
-    Sint32 change, result, moved, stamp;
 
     out    = edPutString(out, sides[side]);
     out    = edPutString(out, ": A add, SELECT remove");
@@ -1511,54 +1685,76 @@ static Sint32 edGrow(Sint32 side)
         push = PerWork.push;
     } while (!(push & (KEY_A | KEY_B | KEY_SELECT)));
     Notice = 0;
-    if (push & KEY_B)
+    if ((push & KEY_B) || !edGrowDo(side, (push & KEY_A) ? 1 : -1))
         return 0;
-    change = (push & KEY_A) ? 1 : -1;
-    edSave();
-    Notice = change > 0 ? "Adding chunks..." : "Removing chunks...";
-    edDrawPanel();
-    sySynch(2);
-    result = scMapStoreGrow(MainRoutineStateWork.mapId, side, change);
-    // (The store may have been written again: the list is read as the editor opens.)
-    scMapEditsRead(&List);
-    if (result != MAP_GROW_DONE)
-    {
-        Notice = refusals[result];
-        return 0;
-    }
-    moved = change * 32;
-    if (side == SEAM_SIDE_NORTH || side == SEAM_SIDE_WEST)
-    {
-        Sint32 x = side == SEAM_SIDE_WEST ? moved : 0;
-        Sint32 z = side == SEAM_SIDE_NORTH ? moved : 0;
-
-        CursorX += x;
-        CursorZ += z;
-        if (CursorX < 0)
-            CursorX = 0;
-        if (CursorZ < 0)
-            CursorZ = 0;
-        if (clip[2] != 0)
-        {
-            Sint32 column = CLIP_X + x;
-            Sint32 row    = CLIP_Z + z;
-
-            if ((Uint32)column > LOCAL_COORDINATE_MAX || (Uint32)row > LOCAL_COORDINATE_MAX)
-                clip[2] = 0;
-            EDITOR_WIDE_SET(clip[0], EDITOR_HIGH_CLIP_COLUMN, column);
-            EDITOR_WIDE_SET(clip[1], EDITOR_HIGH_CLIP_ROW, row);
-        }
-        stamp = STAMP_X + x * 2;
-        if ((Uint32)stamp > LOCAL_COORDINATE_MAX)
-            Pen->quarter &= ~LOCAL_PEN_STAMP;
-        EDITOR_WIDE_SET(Pen->stampColumn, EDITOR_HIGH_STAMP_COLUMN, stamp);
-        stamp = STAMP_Z + z * 2;
-        if ((Uint32)stamp > LOCAL_COORDINATE_MAX)
-            Pen->quarter &= ~LOCAL_PEN_STAMP;
-        EDITOR_WIDE_SET(Pen->stampRow, EDITOR_HIGH_STAMP_ROW, stamp);
-    }
-    MainRoutineStateWork.editorNote = change > 0 ? NOTE_GROWN : NOTE_SHRUNK;
+    MainRoutineStateWork.editorNote = (push & KEY_A) ? NOTE_GROWN : NOTE_SHRUNK;
     return 1;
+}
+
+// The ring: an edit is about to write cells on the sides given (edRingSides). Returns 0 with
+// none, the cells being the place's own. Else the place is grown on each side, the cursor, the
+// rectangle copied and the stamp moving with the cells, and the editor is to open again (Again):
+// 1, and the caller adds its entry to the list without laying it on the grid, which the loader
+// does as the place is loaded again; or -1 when the list is full or a side could not be added
+// (the notice says which), and no entry is to be made.
+static Sint32 edRing(Uint32 sides)
+{
+    Uint32 grown = 0;
+    Sint32 side;
+
+    if (sides == 0)
+        return 0;
+    if (LIST_FULL)
+    {
+        Notice = "Full! Send the save, forget";
+        return -1;
+    }
+    for (side = 0; side < 4; side++)
+    {
+        if (!(sides & (1 << side)))
+            continue;
+        if (!edGrowDo(side, 1))
+            break;
+        grown |= 1 << side;
+    }
+    if (grown != 0)
+    {
+        MainRoutineStateWork.editorNote = NOTE_RING + grown;
+        Again                           = 1;
+    }
+    return grown == sides ? 1 : -1;
+}
+
+// As the editor is left for the scene: the outermost rows and columns of run-time chunks that
+// hold nothing are given back, each side until its outermost holds something (syMapStoreGrow
+// refuses one an entry reads from or writes to, and one the ROM has). The stamp taken moves with
+// the cells.
+static void edGiveBack(void)
+{
+    Sint32 side;
+
+    for (side = 0; side < 4; side++)
+    {
+        while (scMapStoreGrow(MainRoutineStateWork.mapId, side, -1) == MAP_GROW_DONE)
+            edShift(side, -1);
+    }
+}
+
+// What to say when the cursor is at the end of what it can reach on a side of a joined place:
+// the ring's own end, or why the place has no ring there.
+static const char *edEdge(Sint32 side)
+{
+    Sint32 rows   = side < SEAM_SIDE_WEST;
+    Sint32 chunks = ((rows ? GroundMaxZ : GroundMaxX) + SEAM_CHUNK) / SEAM_CHUNK;
+
+    if (side == SEAM_SIDE_NORTH ? MinZ < GroundMinZ
+        : side == SEAM_SIDE_SOUTH ? MaxZ > GroundMaxZ
+        : side == SEAM_SIDE_WEST ? MinX < GroundMinX
+                                 : MaxX > GroundMaxX)
+        return "Lay an edit to go further";
+    if (chunks >= (rows ? MAP_STORE_CHUNKS_HIGH : MAP_STORE_CHUNKS_WIDE))
+        return rows ? "No more rows: 8 chunks down" : "No more columns: 63 across";
+    return "No new ground on this side";
 }
 #endif
 
@@ -1580,6 +1776,9 @@ Sint32 scInit(void)
     Dirty     = 0;
     HelpShown = 0;
     Panel     = 0;
+#if GS_BIGSAVE
+    Again     = 0;
+#endif
     Notice    = party->editorNote == NOTE_UNDONE      ? "Undone"
                 : party->editorNote == NOTE_FORGOTTEN ? "All edits forgotten"
                 : party->editorNote == NOTE_BACK      ? "Back at the checkpoint"
@@ -1588,6 +1787,27 @@ Sint32 scInit(void)
                 : party->editorNote == NOTE_SHRUNK    ? "Chunks removed"
 #endif
                                                       : 0;
+#if GS_BIGSAVE
+    if (party->editorNote >= NOTE_RING)
+    {
+        // Grown under an edit in the ring: on which sides.
+        static const char *const sides[4] = {"north", "south", "west", "east"};
+        char  *out = edPutString(NoticeLine, "Grown ");
+        Sint32 side, said = 0;
+
+        for (side = 0; side < 4; side++)
+        {
+            if (party->editorNote & (1 << side))
+            {
+                if (said++)
+                    out = edPutString(out, ", ");
+                out = edPutString(out, sides[side]);
+            }
+        }
+        *out   = 0;
+        Notice = NoticeLine;
+    }
+#endif
     if (party->editorMode >= MODE_COUNT)
         party->editorMode = LOCAL_EDIT_ALL;
     if (Pen->magic != LOCAL_PEN_MAGIC)
@@ -1612,6 +1832,23 @@ Sint32 scInit(void)
     MaxZ    = FIXEDtoINT(map->maxZ) / CELL - 1;
     CursorX = EDITOR_WIDE(party->editorColumn, EDITOR_HIGH_COLUMN);
     CursorZ = EDITOR_WIDE(party->editorRow, EDITOR_HIGH_ROW);
+#if GS_BIGSAVE
+    // (A column or a row in the ring's west or north is negative.)
+    CursorX    = (Sint16)CursorX;
+    CursorZ    = (Sint16)CursorZ;
+    // The place's own cells: a joined place's ground with its run-time chunks, which the camera's
+    // bounds go a ring past (fdSeamGrownLoad).
+    GroundMinX = MinX;
+    GroundMinZ = MinZ;
+    GroundMaxX = MaxX;
+    GroundMaxZ = MaxZ;
+    if (JOINED)
+    {
+        GroundMinX = GroundMinZ = 0;
+        GroundMaxX = SEAM_GROWN_OF(map)->editor.width - 1;
+        GroundMaxZ = SEAM_GROWN_OF(map)->editor.height - 1;
+    }
+#endif
     if (state->camera != 0)
         state->camera->y.fixed = 0;
     edMove(0, 0);
@@ -1695,6 +1932,15 @@ Sint32 scInit(void)
             {
                 if (keys & KEY_R)
                     edPicker();
+#if GS_BIGSAVE
+                else if (IN_RING)
+                {
+                    // (Nothing to take a rectangle of: the blank tile is picked up.)
+                    Pen->tile     = edTileHere();
+                    Pen->quarter &= ~LOCAL_PEN_STAMP;
+                    Notice        = "Picked up";
+                }
+#endif
                 else
                 {
                     // B is down: the tile is picked up, or the rectangle taken, as it is let go.
@@ -1703,6 +1949,10 @@ Sint32 scInit(void)
                     Notice = 0;
                 }
             }
+#if GS_BIGSAVE
+            else if (AnchorX < 0 && IN_RING)
+                Notice = "New ground: nothing to copy";
+#endif
             else if (AnchorX < 0)
             {
                 AnchorX = CursorX;
@@ -1727,6 +1977,12 @@ Sint32 scInit(void)
                 edStamp();
             else
                 edPaint();
+            // (The place grown under the edit: the editor opens again.)
+            if (RING_AGAIN)
+            {
+                again = 1;
+                break;
+            }
             edDrawPanel();
         }
         if (SelX >= 0 && !(keys & KEY_B))
@@ -1742,14 +1998,15 @@ Sint32 scInit(void)
         else
             held = 0;
 #if GS_BIGSAVE
-        // L and R held, the copies' mode, the pad pushed outward from the place's edge: chunks.
+        // L and R held, the copies' mode, the pad pushed outward at the place's edge or past it:
+        // chunks, the hand-made way.
         if (held == 1 && !PAINTING && (keys & (KEY_L | KEY_R)) == (KEY_L | KEY_R))
         {
-            Sint32 side = (keys & KEY_UP) && CursorZ == MinZ      ? SEAM_SIDE_NORTH
-                          : (keys & KEY_DOWN) && CursorZ == MaxZ  ? SEAM_SIDE_SOUTH
-                          : (keys & KEY_LEFT) && CursorX == MinX  ? SEAM_SIDE_WEST
-                          : (keys & KEY_RIGHT) && CursorX == MaxX ? SEAM_SIDE_EAST
-                                                                  : -1;
+            Sint32 side = (keys & KEY_UP) && CursorZ <= GroundMinZ      ? SEAM_SIDE_NORTH
+                          : (keys & KEY_DOWN) && CursorZ >= GroundMaxZ  ? SEAM_SIDE_SOUTH
+                          : (keys & KEY_LEFT) && CursorX <= GroundMinX  ? SEAM_SIDE_WEST
+                          : (keys & KEY_RIGHT) && CursorX >= GroundMaxX ? SEAM_SIDE_EAST
+                                                                        : -1;
 
             if (side >= 0)
             {
@@ -1777,12 +2034,32 @@ Sint32 scInit(void)
                 dz = step;
             if (Notice != 0 && AnchorX < 0)
                 Notice = 0;
+#if GS_BIGSAVE
+            {
+                // A joined place: at the end of what the cursor reaches, the panel says why.
+                Sint32 was = (CursorX * 2 + QuarterX) + (CursorZ * 2 + QuarterZ) * 0x10000;
+
+                edMove(dx, dz);
+                if (was == (CursorX * 2 + QuarterX) + (CursorZ * 2 + QuarterZ) * 0x10000 && JOINED && AnchorX < 0)
+                {
+                    Notice = edEdge(dz < 0 ? SEAM_SIDE_NORTH : dz > 0 ? SEAM_SIDE_SOUTH
+                                    : dx < 0 ? SEAM_SIDE_WEST : SEAM_SIDE_EAST);
+                    edDrawPanel();
+                }
+            }
+#else
             edMove(dx, dz);
+#endif
             // Paint mode: with A held the cursor paints as it goes (one tile; a stamp is laid
             // only as A goes down, an entry each).
             if (PAINTING && (keys & (KEY_A | KEY_L)) == KEY_A && SelX < 0 && !STAMP_ON)
             {
                 edPaint();
+                if (RING_AGAIN)
+                {
+                    again = 1;
+                    break;
+                }
                 edDrawPanel();
             }
         }
@@ -1790,6 +2067,11 @@ Sint32 scInit(void)
     Pen->quarter = (Pen->quarter & LOCAL_PEN_STAMP) | (QuarterX + QuarterZ * 2);
 
     edSave();
+#if GS_BIGSAVE
+    // Left for the scene: the rows and columns of chunks that hold nothing are given back.
+    if (!again && JOINED)
+        edGiveBack();
+#endif
     REG_DISPCNT &= ~(DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
     REG_BLDCNT   = 0;
     mnWindowClose(Panel, 1);

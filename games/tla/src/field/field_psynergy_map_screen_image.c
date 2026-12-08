@@ -1102,8 +1102,8 @@ Sint32 fdLocalMapEditorOpen(void)
         // (And the editor's cells are the place's with its run-time chunks: field/seam.h.)
         if (place != NULL)
         {
-            column -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->left;
-            row    -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->top;
+            column -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->editor.column;
+            row    -= SEAM_GROWN_OF(RamHeapSlots->mapGrid)->editor.row;
         }
 #endif
         EDITOR_WIDE_SET(party->editorColumn, EDITOR_HIGH_COLUMN, column);

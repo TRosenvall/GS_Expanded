@@ -261,26 +261,70 @@ Things to know:
 ### Adding chunks from inside the game (the editor build)
 
 In the editor build (the ROM named `...-bigsave-trimmed.gba`, [bigsave-test.md](bigsave-test.md))
-a joined place can be given chunks without the Mac, from the local maps' editor:
+a joined place grows by itself where you build past its edge, without the Mac.
 
-1. In Vale (not the plaza, which is a map of its own) open the editor: hold L, press SELECT.
-   Stay in the copy modes (the first line of the panel says `All`, `Pict`, `Grnd`, ...; L+SELECT
-   switches between copying and painting).
-2. Move the cursor to the place's outermost row or column on the side you want to grow: hold R
-   and the pad to go fast, until the cursor stops.
-3. Hold **L and R together**, then press the pad **outward** (Up on the top row, Down on the
-   bottom row, Left on the leftmost column, Right on the rightmost). The panel asks, for
-   example, `North: A add, SELECT remove`.
-4. **A** adds one row (or column) of empty chunks all along that side. The editor says `Adding
-   chunks...`, opens again and says `Chunks added`; the cursor is on the same spot of the map
-   (its row number is 32 higher after growing north, its column after growing west). **B**
-   does nothing. **SELECT** takes the outermost row or column back, if it was added this way
-   and nothing was built on it or copied from it.
-5. The new chunks are blank walls. Copy ground onto them as on any chunk (mode `All` carries
-   the pictures and the ground). In the editor build the source of a copy can be anywhere in
-   the place, any distance away, as long as it is ground the map had from the start; a copy of
-   something you built yourself still has to be within about 30 cells of it.
-6. START leaves the editor. Walk onto what you laid; save and continue as anywhere.
+**New ground all round.** In Vale (not the plaza, which is a map of its own) open the editor:
+hold L, press SELECT. The cursor and the view now go one chunk (32 cells) past the place on
+every side, onto blank ground that is stored nowhere. While the cursor is there the panel's last
+line says `New ground: an edit adds it`, and its column or row is shown below 0 on the west and
+the north (`31,-4`). At the far end of that chunk the cursor stops and the panel says `Lay an
+edit to go further`.
+
+**The first edit there grows the place.** A paste, a paint or a stamp that writes even one cell
+of the new ground adds a row of chunks on that side (or a column; both at a corner), with no
+question. The panel says `Adding chunks...`, the editor opens again and says `Grown north`
+(`Grown south`, `Grown west`, `Grown east`, or two of them: `Grown north, west`). The edit is
+where you put it, the cursor on the same spot of the map; rows count 32 higher after growing
+north and columns after growing west, and every older edit, the rectangle copied and the stamp
+taken are moved with them. Beyond the new chunks there is new ground again, so you can go on
+outward, a chunk at a time.
+
+Things to know:
+
+- A paste or a stamp laid near the edge is no longer cut at the edge: what hangs over lands on
+  new ground and grows the place.
+- Nothing can be copied from new ground (`New ground: nothing to copy`): set both corners of a
+  copy, and take a stamp, on the place itself. In paint mode B on new ground picks up the blank
+  tile.
+- The new chunks are blank walls. Copy ground onto them as on any chunk (mode `All` carries the
+  pictures and the ground). In the editor build the source of a copy can be anywhere in the
+  place, any distance away, as long as it is ground the map had from the start; a copy of
+  something you built yourself, and every stamp, still has to be within about 30 cells of its
+  source.
+- In Vale's place the ground ends 4 cells before its last chunk does on the east and 2 on the
+  south. An edit on those cells counts as one on new ground: the place grows there, and the
+  game shows them from then on.
+
+**Empty chunks are given back.** When you leave the editor with START, every outermost row or
+column of added chunks that no edit writes to or copies from is taken away again, one after
+another from the outside in, on each side. So an edit undone (L+B) or forgotten (back to a
+checkpoint) leaves nothing behind: the place is as large as what is built on it. A row with
+nothing on it stays only while a row further out has something. The ROM's own chunks are never
+taken. Walking about, nothing has changed: the new ground beyond the place is the editor's
+only, not seen and not walked on.
+
+**Where it stops.** A place is 8 chunks down and 63 across at most. On a side where it cannot
+grow there is no new ground: the cursor stops on the place's last row or column and the panel
+says `No more rows: 8 chunks down` or `No more columns: 63 across` (`No new ground on this
+side` if the save chip has no room for the editor's store at all).
+
+**By hand.** The older way is still there, in the copy modes (the first line of the panel says
+`All`, `Pict`, `Grnd`, ...; L+SELECT switches between copying and painting):
+
+1. Move the cursor to the place's outermost row or column on the side you want (or past it,
+   onto new ground).
+2. Hold **L and R together**, then press the pad **outward** (Up at the top, Down at the bottom,
+   Left, Right). The panel asks, for example, `North: A add, SELECT remove`.
+3. **A** adds one row (or column) of empty chunks all along that side; the editor says `Adding
+   chunks...`, opens again and says `Chunks added`. **B** does nothing. **SELECT** takes the
+   outermost row or column back, if it was added in the game and nothing was built on it or
+   copied from it (`Chunks removed`).
+
+You would use it to reach further than one chunk in one sitting before anything is built (add
+two rows, build on the far one: the empty one between stays, since the outer one holds
+something), and SELECT to be told why a row is not given back (`Not empty: edits touch
+them`). Chunks added by hand and left empty are given back like any others when you leave the
+editor.
 
 The refusals, as the panel says them:
 
@@ -292,6 +336,7 @@ The refusals, as the panel says them:
 | `No added chunks on that side` | SELECT, but that side has none added from the game (chunks the ROM has are taken away on the Mac, `grow_place.py ... -1`). |
 | `Not empty: edits touch them` | SELECT, but an edit writes to that row or column, or copies from it. Undo those first (L+B, or back to a checkpoint). |
 | `The save could not be written` | The chip is not a 128 KB one, or the write failed. Nothing changed. |
+| `Full! Send the save, forget` | An edit on new ground, but the list has no room for it. The place is not grown. |
 
 Copies, paints and stamps reach every cell of the place, however wide (the editor build's
 edits count columns and rows to 65,535). A rectangle copied is 255 cells a side at most
@@ -306,7 +351,9 @@ the edits you made on them. To put them in the sources:
 
 The first line of what it prints names the chunks (`run-time chunks: 1 on the north, ...`). It
 grows the place by them exactly as `grow_place.py` would, then brings the edits in, then joins
-the place. The new ROM has the chunks itself; when it starts on the same save it sees that its
+the place. An outermost row or column with nothing on it is not baked (`1 empty row of run-time
+chunks on the north left out`), by the rule the editor gives one back by: a save taken while
+the editor was open, or made before 9 December, may still count one. The new ROM has the chunks itself; when it starts on the same save it sees that its
 place is no longer the one the counts were added to, clears them, and leaves your edits where
 they are, so nothing is there twice. Do this **before** growing the same place by hand with
 `grow_place.py`: if the sources have been grown some other way since the save's ROM was built,

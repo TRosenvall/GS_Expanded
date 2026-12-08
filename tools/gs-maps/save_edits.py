@@ -127,6 +127,16 @@ and leaves the entries where they are. Running this again on the same save, befo
 build, finds the sources grown already and grows nothing. If the sources are laid out neither as
 the save's ROM was nor as that ROM grown by the counts (the place was grown on the Mac in
 between), nothing is written: bake a save's run-time chunks before growing the place by hand.
+
+An outermost row or column of run-time chunks that no entry reads from or writes to is left out
+(a line says so), row after row from the outside, as the game's editor gives such a one back when
+it is left (local_map_editor.c, edGiveBack): a save taken while the editor was open, or from a
+build before 9 December, may still count one. Left out on the north or the west, the entries are
+moved by as many cells, and the same save on the next build is moved the same by the game. With
+the last one on the south or the east, the cells between the ROM's ground's end and its chunks'
+end count as that row's or column's (the record's two gap bytes; a record written before 9
+December has none, and the place's own seam_<name>.inc is asked while it is still as the save's
+ROM had it).
 """
 import re
 import struct
@@ -167,8 +177,9 @@ STORE_HEADER = {1: 228, 2: 276, 3: 288, 4: 288, 5: 296}  # a header's bytes by i
 STORE_PENDING = 0x110  # version 3: data sectors still to widen (the game was cut short doing it)
 COORDINATE_MAX = 255  # the most an entry's column or row can say: 65,535 in a version 3 store
 STORE_GROWN = 0xE0  # version 2: four records of run-time chunks, 12 bytes each
-# The run-time chunks the store's header has (version 2): (map row, north, south, west, east, the
-# ROM's layout number they were added to, that ROM's chunksX, chunksY) for each record in use.
+# The run-time chunks the store's header has (version 2): [map row, north, south, west, east, the
+# ROM's layout number they were added to, that ROM's chunksX, chunksY, and how many cells its last
+# chunks had past its ground's end across and down] for each record in use.
 GROWN = []
 # The tiles drawn in the game that the store has (version 4; map_edits.h, "The drawn tiles"):
 # (map row, sheet 0 to 2, slot 0 to 511, the tile's 64 pixels a byte each, row after row).
@@ -246,9 +257,9 @@ def read_store(data):
     del GROWN[:]
     if version >= 2:
         for i in range(4):
-            record = struct.unpack_from("<H4BHBB", header, STORE_GROWN + 12 * i)
+            record = struct.unpack_from("<H4BHBBBB", header, STORE_GROWN + 12 * i)
             if any(record[1:5]):
-                GROWN.append(record)
+                GROWN.append(list(record))
     if version >= 4:
         read_tiles(data, header)
     if version >= 3 and struct.unpack_from("<H", header, STORE_PENDING)[0]:
@@ -703,13 +714,71 @@ def joined_layout():
                for places in (ROOT / "tools/gs-maps/joined").glob("*/places.tsv"))
 
 
-def seam_chunks(name):
-    """A joined place's chunks each way as it was last joined (the engine's table)."""
+def seam_chunks(name, ground=False):
+    """A joined place's chunks each way as it was last joined (the engine's table); or, with
+    `ground`, its ground's width and height in cells."""
     inc = (ROOT / ("games/tla/src/book1/seam_%s.inc" % name)).read_text()
-    found = re.search(r"#define SEAM_%s \{[^,]*, \d+, \d+, (\d+), (\d+)," % name.upper(), inc)
+    found = re.search(r"#define SEAM_%s \{[^,]*, (\d+), (\d+), (\d+), (\d+)," % name.upper(), inc)
     if not found:
         raise SystemExit("seam_%s.inc has no SEAM_%s: join the place first" % (name, name.upper()))
-    return int(found.group(1)), int(found.group(2))
+    return tuple(int(found.group(i)) for i in ((1, 2) if ground else (3, 4)))
+
+
+def leave_out_empty(copies):
+    """Takes back the outermost rows and columns of the save's run-time chunks (GROWN) that no
+    entry of their place reads from or writes to, as the game's editor does when it is left
+    (syMapStoreGrow): the counts are lowered, the place's entries moved when the row was on the
+    north or the column on the west, and LAYOUT with them. Returns the entries."""
+    global LAYOUT
+    folders = map_folders()
+    copies = list(copies)
+    for record in GROWN:
+        map_row, layout, chunks_x, chunks_y, gap_x, gap_y = record[0], *record[5:10]
+        name = folders.get(map_row)
+        if not gap_x and not gap_y and name and (ROOT / ("games/tla/src/book1/seam_%s.inc" % name)).exists():
+            # (A record of before the gaps were kept: the sources', while they are the save's ROM's.)
+            if (layout_number(read_grow(ROOT / "tools/gs-maps/joined" / name)), seam_chunks(name)) == (
+                    layout, (chunks_x, chunks_y)):
+                width, height = seam_chunks(name, ground=True)
+                gap_x, gap_y = chunks_x * 32 - width, chunks_y * 32 - height
+
+        def spans(c, rows):
+            """The spans of cells an entry reads from and writes to, along the rows or the columns."""
+            at = 1 if rows else 0
+            if c[1] == "paint":
+                return [(c[2 + at], c[2 + at])]
+            if c[1] == "stamp":
+                return [(c[i + at] >> 1, (c[i + at] + c[6 + at] - 1) >> 1) for i in (2, 4)]
+            return [(c[i + at], c[i + at] + max(c[6 + at], 1) - 1) for i in (2, 4)]
+
+        for side, said in enumerate(("north", "south", "west", "east")):
+            rows = side < 2
+            taken = 0
+            while record[1 + side]:
+                total = (chunks_y + record[1] + record[2]) if rows else (chunks_x + record[3] + record[4])
+                low, high = 0, 32
+                if side & 1:
+                    low, high = (total - 1) * 32, total * 32
+                    if record[1 + side] == 1:
+                        low -= gap_y if rows else gap_x
+                if any(a < high and b >= low for c in copies if c[0] == map_row for a, b in spans(c, rows)):
+                    break
+                record[1 + side] -= 1
+                taken += 1
+                if not side & 1:
+                    # The place's cells count from 32 further on: its entries, and the layout word.
+                    twice = lambda c: 2 if c[1] == "stamp" else 1  # noqa: E731
+                    pairs = lambda c: (2,) if c[1] == "paint" else (2, 4)  # noqa: E731
+                    at = 1 if rows else 0
+                    copies = [c if c[0] != map_row else tuple(
+                        v - 32 * twice(c) if i - at in pairs(c) else v for i, v in enumerate(c)) for c in copies]
+                    LAYOUT -= 256 if rows else 1
+            if taken:
+                print("%s (map row %d)  %d empty %s of run-time chunks on the %s left out: nothing is built on %s"
+                      % (name, map_row, taken, ("row" if rows else "column") + ("s" if taken > 1 else ""), said,
+                         "them" if taken > 1 else "it"))
+    GROWN[:] = [record for record in GROWN if any(record[1:5])]
+    return copies
 
 
 def runtime_chunks(only_list):
@@ -720,7 +789,7 @@ def runtime_chunks(only_list):
     import grow_place
     folders = map_folders()
     pending, grown = 0, []
-    for map_row, north, south, west, east, layout, chunks_x, chunks_y in GROWN:
+    for map_row, north, south, west, east, layout, chunks_x, chunks_y in (record[:8] for record in GROWN):
         counts = dict(zip(grow_place.SIDES, (north, south, west, east)))
         name = folders.get(map_row)
         said = ", ".join("%d on the %s" % (counts[s], s) for s in grow_place.SIDES if counts[s])
@@ -752,6 +821,7 @@ def runtime_chunks(only_list):
 def local_maps(copies, only_list):
     """Prints the local maps' copies and, unless only listing, plays them on the sources."""
     folders = map_folders()
+    copies = leave_out_empty(copies)
     pending, grown = runtime_chunks(only_list)
     joined = [c for c in copies if (ROOT / "tools/gs-maps/joined" / str(folders.get(c[0]))).is_dir()]
     if joined and LAYOUT != joined_layout() + pending:

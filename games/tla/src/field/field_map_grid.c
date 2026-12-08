@@ -1531,8 +1531,8 @@ void fdSeamGrownLoad(const SEAM_MAP *seam)
 {
     SEAM_GROWN *grown = SEAM_GROWN_OF(RamHeapSlots->mapGrid);
     Uint8       sides[4];
+    Sint32      store = syMapStoreGrown(seam->map, sides);
 
-    syMapStoreGrown(seam->map, sides);
     grown->left      = -sides[SEAM_SIDE_WEST] * SEAM_CHUNK;
     grown->top       = -sides[SEAM_SIDE_NORTH] * SEAM_CHUNK;
     grown->endColumn = (seam->chunksX + sides[SEAM_SIDE_EAST]) * SEAM_CHUNK;
@@ -1547,6 +1547,25 @@ void fdSeamGrownLoad(const SEAM_MAP *seam)
     grown->editor.height = grown->bottom - grown->top;
     grown->index         = seam - SeamMaps;
     grown->magic         = SEAM_GROWN_MAGIC;
+    // The editor's ring (field/seam.h): a row or a column of chunks more on every side the place
+    // could still be grown on (syMapStoreGrow's limits), for the window and the camera only.
+    if (store && MainRoutineStateWork.next == SCENE_LOCAL_MAP_EDITOR)
+    {
+        if (seam->chunksY + sides[SEAM_SIDE_NORTH] + sides[SEAM_SIDE_SOUTH] < MAP_STORE_CHUNKS_HIGH)
+        {
+            if (SeamMapCount == 1)
+                grown->top -= SEAM_CHUNK;
+            grown->endRow += SEAM_CHUNK;
+            grown->bottom  = grown->endRow;
+        }
+        if (seam->chunksX + sides[SEAM_SIDE_WEST] + sides[SEAM_SIDE_EAST] < MAP_STORE_CHUNKS_WIDE)
+        {
+            if (SeamMapCount == 1)
+                grown->left -= SEAM_CHUNK;
+            grown->endColumn += SEAM_CHUNK;
+            grown->right      = grown->endColumn;
+        }
+    }
 }
 
 Uint32 fdSeamRomCell(Sint32 layer, Sint32 column, Sint32 row, Uint8 *shape)
@@ -1556,8 +1575,8 @@ Uint32 fdSeamRomCell(Sint32 layer, Sint32 column, Sint32 row, Uint8 *shape)
     const Uint32     *blank = SeamBlanks[grown->index];
     Sint32            stride, index;
 
-    column += grown->left;
-    row    += grown->top;
+    column += grown->editor.column;
+    row    += grown->editor.row;
     stride  = seam->chunksX * SEAM_CHUNK;
     if ((Uint32)column >= (Uint32)stride || (Uint32)row >= (Uint32)(seam->chunksY * SEAM_CHUNK))
     {

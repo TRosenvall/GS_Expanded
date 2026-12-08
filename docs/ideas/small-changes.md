@@ -1205,3 +1205,17 @@ script to its table. Once baked, the Quality of Life pack's list of poses a fron
 (`QolLeaderPoses`) drops that pose, so the leader no longer turns into Isaac or Felix for it.
 Room: a pose is many frames (Push is 6 steps in 5 facings, 30 frames, about 10 KB), so the
 editor save holds four or five new poses at a time before they are baked.
+
+## The editor build as a patch of its own in later releases (the user, 8 December)
+
+The user's words:
+
+> All is well. I imagine future releases, I can distribute the patch for bigsave with a
+> description of what it can and can’t do. But when we transition to the nds in the distant
+> future, most of these limits will be lifted, let’s continue with the plan for now
+
+(Claude's, not decided.) For that release: a second patch beside the ordinary one, and a page
+of what the editor build holds and its limits, drawn from docs/editing-maps-by-hand.md (the
+128 KB save chip an emulator must honour, one-way save formats, the room for edits, tiles and
+frames, places 8 chunks tall, saves not to be shared between the two ROMs once consolidated).
+Nothing to do now.
