@@ -85,7 +85,7 @@ What the switch changes:
 ## What it shows
 
 Title screen, **Extras**. The editor build's list starts with three rows of its own: **Editor
-save: what it holds**, **Sprite editor** and **Consolidate saves into one**. The first shows a
+save: what it holds**, **Sprite Editor** and **Consolidate Saves Into One**. The first shows a
 box of six lines, until A is pressed. (Until playtest 171 the box was part of the row "Golden
 Sun: Expanded".)
 
@@ -159,7 +159,7 @@ the version, takes the bank for one without a store and makes an empty one over 
 
 ## Sprite frames
 
-The sprite editor (Extras, **Sprite editor**; how to use it is in
+The sprite editor (Extras, **Sprite Editor**; how to use it is in
 [editing-maps-by-hand.md](editing-maps-by-hand.md), "The sprite editor") keeps each redrawn
 frame as a record: 12 bytes (the sprite's row, the picture, the size, the length, a check, a
 number made of the ROM's own picture) and the frame packed as the game packs a raw picture, a
@@ -201,7 +201,7 @@ byte a pixel with runs of clear pixels in one byte. The layout is in
 
 ## One save file
 
-Extras, **Consolidate saves into one** (the steps and the warning are in
+Extras, **Consolidate Saves Into One** (the steps and the warning are in
 [editing-maps-by-hand.md](editing-maps-by-hand.md)). The first bank's sectors 0 to 14 are five
 places of three sectors; a save is written to a free place before the old copy is invalidated,
 so one file needs two places.

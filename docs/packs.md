@@ -134,8 +134,8 @@ chosen after it.
 
 ## Extras: a row for each pack
 
-(The editor build shows three rows of its own first: `Editor save: what it holds`, `Sprite
-editor` and `Consolidate saves into one`; they are numbered after the packs' rows, so the rows
+(The editor build shows three rows of its own first: `Editor Save: What It Holds`, `Sprite
+Editor` and `Consolidate Saves Into One`; they are numbered after the packs' rows, so the rows
 below keep their numbers. [bigsave-test.md](bigsave-test.md).)
 
 Extras (`mnExtrasMenuChoose` in [screens_save.c](../games/tla/src/window/screens_save.c)) lists
@@ -859,7 +859,7 @@ takes them from the start; 102 tiles fit a sector and 341 edits do, so each star
 tiles lowers the edits' limit by 341 (the panel's `37/4433` then says `37/4092`), and a tile
 that would need a sector the list has reached is refused (`No room: tile not kept`), as an edit
 is that would need a sector the tiles have. With 2,000 edits there is room for 714 tiles; with
-none, 1,326. Extras, `Editor save: what it holds`, shows both counts and the room left (and the
+none, 1,326. Extras, `Editor Save: What It Holds`, shows both counts and the room left (and the
 sprite frames', which share the same sectors: a sector they hold is neither the list's nor the
 tiles', and when either needs it the frames are moved to another first). As a map is
 loaded its sheets' drawn tiles are written over the ROM's (`fdMapTilesApply`, field_map_grid.c).

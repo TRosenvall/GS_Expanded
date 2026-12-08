@@ -929,9 +929,11 @@ static const char *const ScConsolidateWarning[] = {
     "Then the game has one save",
     "file and more editor room.",
 };
-static const char *const ScConsolidateKeep[] = { "Keep one file", "Keep none: delete all", "Cancel" };
-static const char *const ScConsolidateSure[] = { "No: change nothing", "Yes: delete, consolidate" };
-static const char *const ScConsolidateDone[] = { "Done: one save file now.", "Extras, Editor save: room." };
+static const char *const ScConsolidateKeep[] = { "Keep One File", "Keep None: Delete All", "Cancel" };
+static const char *const ScConsolidateSure[] = { "No: Change Nothing", "Yes: Delete, Consolidate" };
+static const char *const ScConsolidateDone[] = { "Done: one save file now.", "Extras, Editor Save: room." };
+static const char *const ScConsolidateDoneNone[] = { "Done: every file is deleted.", "The game has room for one." };
+static const char *const ScConsolidateChoose[] = { "Next: pick the file to KEEP.", "The list is the game's own,", "headed Copy; none is copied." };
 static const char *const ScConsolidateNone[] = { "Nothing changed: no editor", "save, or file unreadable." };
 static const char *const ScConsolidateFail[] = { "A write failed part way.", "Not consolidated: look at", "the files, then try again." };
 static const char *const ScConsolidateIs[]   = { "Already consolidated:", "the game has one save file." };
@@ -958,7 +960,8 @@ static void scConsolidate(void)
     if (row == 0)
     {
         // The game's own list of the files: the one chosen is loaded, and is the one kept.
-        if (mnSaveScanFileSummaries() <= 0 || mnSaveChooseAndLoadFile(FILE_LIST_COPY) != 0)
+        if (mnSaveScanFileSummaries() <= 0 || !scEditorAsk(ScConsolidateChoose, 3, 1)
+            || mnSaveChooseAndLoadFile(FILE_LIST_COPY) != 0)
             return;
         keep = BupSlot;
     }
@@ -968,7 +971,7 @@ static void scConsolidate(void)
     if (row == 0)
     {
         BupSlot = 0;
-        scEditorBox(ScConsolidateDone, 2);
+        scEditorBox(keep >= 0 ? ScConsolidateDone : ScConsolidateDoneNone, 2);
     }
     else if (row == 1)
         scEditorBox(ScConsolidateNone, 2);

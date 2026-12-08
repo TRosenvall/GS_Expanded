@@ -975,3 +975,76 @@ static const char SpriteNameText[] =
     "World map island\0"
     "Sheba (1)\0"
     ;
+// The animations' names (tools/gs-maps/sprite_names.py says what can be said of a sheet).
+// A row's set: 0 none; 1 a person, numbers 0 to 4 of the first table; 2 one of the party
+// (the bank's first 8 rows: SpritePartySure has a bit for each number that is surely the
+// table's; Felix's, row 4, are all); 16 and on, a table of its own, 16 the second.
+#define SPRITE_ANIM_PERSON 1
+#define SPRITE_ANIM_PARTY  2
+#define SPRITE_ANIM_OWN    16
+#define SPRITE_ANIM_LEADER_ROW 4
+#define SPRITE_ANIM_PARTY_MOST 30 // the last number named on a party sheet other than the leader's
+static const Uint8 SpriteAnimSet[SPRITE_EDITOR_ROWS] = {
+    2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0,
+    0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1,
+    1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
+    0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1,
+    1, 1, 1, 16, 16, 16, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 23, 0, 0, 0, 0, 0, 0, 19, 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,
+    0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0,
+    1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1,
+    1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    1,
+};
+static const Uint32 SpritePartySure[8] = { 0x7fffffff, 0x4032043f, 0x4032003f, 0x4032001f, 0x7fffffff, 0x47b2043f, 0x4032003f, 0x4032003f };
+static const char *const SpriteAnimNames0[] = { "Still", "Stand", "Walk", "Nod", "Shake Head", "Run", "Spring", "Leap", "Push", "Look Around", "Climb", "Climb Over", "Cling", "Climb Down", "Climb East", "Climb West", "Swing", "Cast", "Tumble", "Collapse", "Cast Start", "Cast End", "Lean Back", "Arrive Alt", "Arrive", "Leave Alt", "Leave", "Walk Back", "Arms Raised", "Cross Rope", "Party Run", "", "Hang", "", "", "", "Fall on Face", "", "Still Again", "Toss", "Flail", "Lie on Back", "Sit Up", "", "", "Swing R Arm", "Swing L Arm", "Kick R Leg", "Kick L Leg", "Sit" };
+static const char *const SpriteAnimNames1[] = { "", "", "", "Excited" };
+static const char *const SpriteAnimNames2[] = { "", "", "Fade", "", "", "", "", "Twinkle", "", "Slow Swell", "Quick Swell" };
+static const char *const SpriteAnimNames3[] = { "", "", "Sink", "Splash" };
+static const char *const SpriteAnimNames4[] = { "", "Float", "Settle", "Roll E or S", "Roll W or N" };
+static const char *const SpriteAnimNames5[] = { "", "Open", "Palm", "Grip", "Flex", "Fist", "Clench" };
+static const char *const SpriteAnimNames6[] = { "", "", "", "Burst" };
+static const char *const SpriteAnimNames7[] = { "", "", "Up" };
+static const char *const SpriteAnimNames8[] = { "Frozen", "Puddle" };
+static const struct { const char *const *names; Uint32 count; } SpriteAnimTables[] = {
+    { SpriteAnimNames0, 50 },
+    { SpriteAnimNames1, 4 },
+    { SpriteAnimNames2, 11 },
+    { SpriteAnimNames3, 4 },
+    { SpriteAnimNames4, 5 },
+    { SpriteAnimNames5, 7 },
+    { SpriteAnimNames6, 4 },
+    { SpriteAnimNames7, 3 },
+    { SpriteAnimNames8, 2 },
+};

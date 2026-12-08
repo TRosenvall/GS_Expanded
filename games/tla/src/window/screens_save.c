@@ -1370,9 +1370,9 @@ Sint32 mnPacksCount(void)
 // The editor build's own rows (docs/bigsave-test.md), shown first; they are numbered after the
 // packs' rows, so that the other rows keep their numbers.
 #define EXTRAS_EDITOR_ROWS 3
-static const Uint8 ExtrasEditorSave[]        = "Editor save: what it holds";
-static const Uint8 ExtrasSpriteEditor[]      = "Sprite editor";
-static const Uint8 ExtrasConsolidate[]       = "Consolidate saves into one";
+static const Uint8 ExtrasEditorSave[]        = "Editor Save: What It Holds";
+static const Uint8 ExtrasSpriteEditor[]      = "Sprite Editor";
+static const Uint8 ExtrasConsolidate[]       = "Consolidate Saves Into One";
 static const Uint8 *const ExtrasEditorRows[] = { ExtrasEditorSave, ExtrasSpriteEditor, ExtrasConsolidate };
 // The row of the list shown in place `shown`, and the place a row is shown in.
 #define EXTRAS_ROW(shown, total)                                                                   \

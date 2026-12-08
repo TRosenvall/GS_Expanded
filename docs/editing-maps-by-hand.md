@@ -18,7 +18,7 @@ To carry a save over from the ordinary build to the editor build:
    (export the .sav from the one, import it into the other), or on the Mac just use the same
    .sav file with the other ROM.
 2. Start it once. The saved files are as they were, and the edits the ordinary build had made
-   are copied into the editor build's lists (Title, Extras, **Editor save: what it holds**
+   are copied into the editor build's lists (Title, Extras, **Editor Save: What It Holds**
    shows `Editor save: 128 KB chip`, then how many edits, drawn tiles and sprite frames it
    holds and the room left for each).
 3. Keep editing in the editor build from then on. Going back to the ordinary build with that
@@ -179,7 +179,7 @@ The editor build can also change the 8-pixel tiles a map is drawn with, pixel by
    start from, hold R and press A (`Source`); hold R and press Select to jump to the next free
    tile; hold R and press A again (`Copied to the free slot`); hold L and press A and draw it;
    Start; then A takes it for the pen, and you paint it onto the map as any tile.
-6. Title, Extras, "Editor save: what it holds" shows how many tiles are drawn and how many more fit.
+6. Title, Extras, "Editor Save: What It Holds" shows how many tiles are drawn and how many more fit.
    Tiles and edits share the cartridge's room: with 2,000 edits there is room for 714 tiles.
 7. Send the save and run `save_edits.py` as for the other edits (step 3 above), and build.
    You do not have to forget the drawn tiles afterwards: the first time a map is loaded on the
@@ -327,27 +327,51 @@ animation of the field's sprites (both books' party, the townspeople, chests, bo
 A redrawn frame is kept in the save file and the game shows it in place of its own, on the same
 save, from then on.
 
-**To open it:** Title screen, then the row of icons, **Extras**, then **Sprite editor** (the
+**To open it:** Title screen, then the row of icons, **Extras**, then **Sprite Editor** (the
 second row of the list in the editor build). No file has to be loaded. It comes back to the
 same screen when you leave it.
 
 ### Looking through the sprites
 
-The screen shows one frame: large on the left, at its real size on the right. The panel's
-first line is the sprite's number and name, with `REDRAWN` when the frame shown is one you
-drew. The second line reads like `an 2/39 fr 3/30 p57 32x32`: animation 2 of 0 to 39, the
-third of its 30 frames, picture 57 of the sprite's sheet, 32 by 32 pixels.
+The screen shows one frame: large on the left, at its real size on the right.
+
+- The panel's first line is the sprite's number and name, with `REDRAWN` when the frame shown
+  is one you drew.
+- The second line is the animation: `an 2/40 Walk` is animation 2 of 0 to 40, and its name.
+- The small window at the bottom right is the frame: `SE 3/6` is the third of the six frames
+  facing south-east, and under it `p57 32x32`, picture 57 of the sprite's sheet, 32 by 32
+  pixels.
+
+**The animation's name** is what that number is for people (Still, Stand, Walk, Nod, Shake
+Head, and for the party Run, Push, Climb, Cast and so on).
+
+- Isaac's and Felix's sheets have them all; the other six of the party do not have every pose,
+  and put something else under some numbers. Where the editor is not sure, the name has a
+  question mark: `an 9/30 Look Around?` on Sheba is the number that is "look around" on
+  Isaac, and her sheet has her lying on the ground there.
+- `an 12/30 =17 Cast` means this number plays the very same animation as number 17: the sheet
+  has no pose of its own for it.
+- Townspeople have the first five names only. Animals, objects and effects number their
+  animations their own way and get no name, apart from a few the game's code names (the
+  Djinn, the Move hand, the floating logs, the stump).
+
+**The facings.** A person is drawn for each way they can face, and L and R go through one
+facing at a time: every frame of the animation facing south, then every frame facing
+south-east, east, north-east, north. The west side is not drawn separately: the game shows
+the east pictures mirrored, so a frame redrawn facing east is also the one facing west (and
+SE is SW, NE is NW). Most townspeople have three facings, shown as `Front`, `Side` and `Back`.
 
 | Button | What it does |
 | --- | --- |
 | Left, Right | the sprite before, the next |
 | R held + Left, Right | ten sprites at a time |
 | Up, Down | the animation before, the next. After the last one comes `an all`: every picture of the sprite's sheet, also those no animation uses |
-| L, R (press and let go) | the frame before, the next. An animation's frames are each step's picture for each way the sprite can face (five ways for the party, three for most townspeople) |
+| L, R (press and let go) | the frame before, the next: through one facing, then on to the next facing |
+| R held + Up, Down | straight to the facing before, the next, at the same step of the animation |
 | A | draw this frame (below) |
 | B | take the frame shown as a source |
 | Select | load the taken frame into the frame shown (asks how; below) |
-| Start | a menu: back, `Forget this redraw` (the frame is the game's own again), `Leave the editor`. The panel's last line then says how much is kept, as `Kept 12/170, sectors 2+11` |
+| Start | a menu: `Back to the Sprites`, `Forget This Redraw` (the frame is the game's own again), `Leave the Editor`. The panel's last line then says how much is kept, as `Kept 12/170, sectors 2+11` |
 
 Going to another sprite keeps the animation's and the frame's number where the other sprite
 has them, so Isaac's and Garet's frames of the same pose are a Left or Right apart.
@@ -383,7 +407,7 @@ To start Garet's pushing frame from Isaac's:
 
 1. Go to Isaac's frame and press B (`Taken. SELECT loads it here`).
 2. Go to Garet's frame (Right once, the same animation and frame number) and press Select.
-3. Choose `Load: match colours` or `Load: as it is`.
+3. Choose `Load: Match Colours` or `Load: As It Is`.
    - **Match colours** (the first, the usual one): every colour of the taken frame that Garet's
      own sheet never uses is changed to the nearest colour his sheet does use, so the result is
      in Garet's colours.
@@ -401,7 +425,7 @@ Load a file: the sprite shows your frames wherever the game shows those pictures
 the save file (close the emulator, open it again: still there), in this build only; the
 ordinary build shows the game's own until the frames are built in (next).
 
-Extras, **Editor save: what it holds** shows `Frames 12, sectors 2, free 11`. A frame of a
+Extras, **Editor Save: What It Holds** shows `Frames 12, sectors 2, free 11`. A frame of a
 person takes about 350 bytes, so about 11 fit in a sector of 4,096 bytes; a 64 by 64 frame
 takes about 700 (some up to 3,000). The frames share the second bank's thirteen sectors with
 the map edits and drawn tiles: with nothing else kept about 140 people's frames fit, with six
@@ -442,12 +466,12 @@ sprite editor nine sectors (36 KB) more: about half as much room again as the se
 **This deletes saved files, and it cannot be taken back.** Copy the .sav file somewhere first
 if there is anything in it you might want.
 
-1. Title screen, Extras, **Consolidate saves into one**.
+1. Title screen, Extras, **Consolidate Saves Into One**.
 2. Read the warning; A goes on, B cancels.
-3. `Keep one file` (then choose it in the list that opens, which is headed "Copy"), or `Keep
-   none: delete all`.
-4. `Yes: delete, consolidate`. The cursor starts on `No: change nothing`.
-5. `Done: one save file now.` The file you kept is now the first and only file; New Game,
+3. `Keep One File` (a box says the game's own list comes next; it is headed "Copy", nothing
+   is copied; choose the file to keep in it), or `Keep None: Delete All`.
+4. `Yes: Delete, Consolidate`. The cursor starts on `No: Change Nothing`.
+5. `Done: one save file now.` (or `Done: every file is deleted.`). The file you kept is now the first and only file; New Game,
    Continue and saving all use it, and the list of files says `(consolidated: one file)`.
    Copy has nowhere to copy to.
 

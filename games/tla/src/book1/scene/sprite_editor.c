@@ -87,6 +87,9 @@ Uint8            *scSpriteDecompressLZ(const Uint8 *src, Uint8 *dest);
 #define SIDE_COLUMN   17
 #define SIDE_ROW      7
 #define SWATCH_ROW    16
+// The browser's small window, under the frame at its own size.
+#define INFO_COLUMN   16
+#define INFO_ROW      15
 // Background 1's and 2's tiles: one of each colour, the mark under the colour chosen, and from
 // 256 on the frame's own pixels.
 #define TILE_MARK     224
@@ -128,6 +131,8 @@ static Sint32      Redrawn; // the frame shown is the store's record
 static Sint32      Width, Height;
 static Sint32      Zoom, OriginX, OriginY; // the enlarged view: screen pixels a pixel, its first column and row
 static Uint8       Frames[256];            // the animation's pictures, in the order L and R go through
+static Uint8       FrameFacing[256];       // each one's facing, a place in FacingNames (0: none)
+static WINDOW     *Info;                   // the browser's small window under the frame at its own size
 static Uint32      KeysLast, KeysChord;
 static WINDOW     *Panel;
 static const char *Notice;
@@ -277,17 +282,34 @@ static Uint32 edPack(const Uint8 *pixels, Uint32 size)
     return length;
 }
 
-// The pictures of the sprite's animation `Animation` into Frames, in the script's order, each
-// picture once: a step's picture for each way the sprite can face. The animation after the
-// sprite's last is all the pictures of its list.
+// The facings: which picture of a step a sprite shows for each way it faces, counted from the
+// step's own (field/facing.c's tables; a mirrored facing is the same picture, drawn the other
+// way round, so the west side is the east's). The order the editor goes through them, each a
+// picture's place after the step's and its name's place in FacingNames.
+static const char *const FacingNames[] = {
+    "", "S", "SE", "E", "NE", "N", "NW", "W", "SW", "Front", "Side", "Back",
+};
+// (Five pictures: the step's is the south-east, then east, north-east, south, north.)
+static const Uint8 FacingFive[5][2]  = {{3, 1}, {0, 2}, {1, 3}, {2, 4}, {4, 5}};
+// (Three: front, a little to one side; side; back.)
+static const Uint8 FacingThree[3][2] = {{0, 9}, {1, 10}, {2, 11}};
+static const Uint8 FacingTwo[2][2]   = {{0, 9}, {1, 11}};
+static const Uint8 FacingEight[8][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 7}, {7, 8}};
+static const Uint8 FacingOne[1][2]   = {{0, 0}};
+
+// The pictures of the sprite's animation `Animation` into Frames, a facing at a time: for each
+// facing in turn, each step of the script, each picture once. The animation after the sprite's
+// last is all the pictures of its list.
 static void edListFrames(void)
 {
     const ANIMATION_METADATA *metadata = edMetadata(Sprite);
     Sint32                    count    = SpritePictureCounts[Sprite];
     Uint8                     seen[32];
+    Uint8                     steps[64][2]; // a step's picture and its facing table's kind
     const Uint8              *script;
     Uint32                    kind = metadata->drawKind;
-    Sint32                    i, facing, facings;
+    Sint32                    stepCount = 0;
+    Sint32                    i, place;
 
     FramesListed = 0;
     for (i = 0; i < 32; i++)
@@ -298,11 +320,14 @@ static void edListFrames(void)
         for (i = 0; i < count; i++)
         {
             if (metadata->pictures[i] != NULL)
-                Frames[FramesListed++] = i;
+            {
+                FrameFacing[FramesListed] = 0;
+                Frames[FramesListed++]    = i;
+            }
         }
         return;
     }
-    for (i = 0; i < 200; i++)
+    for (i = 0; i < 200 && stepCount < 64; i++)
     {
         Uint32 command  = script[i * 2];
         Uint32 argument = script[i * 2 + 1];
@@ -313,23 +338,118 @@ static void edListFrames(void)
             kind = argument;
         if (command >= ANIMCMD_END)
             continue;
-        facings = kind == ANIM_FACING_FIVE_PICTURES    ? 5
-                  : kind == ANIM_FACING_THREE_PICTURES ? 3
-                  : kind == ANIM_FACING_EIGHT_PICTURES ? 8
-                  : kind == ANIM_FACING_FRONT_BACK || kind == ANIM_FACING_TWO_PART
-                          || kind == ANIM_FACING_FRONT_BACK_SWAPPED
-                      ? 2
-                      : 1;
-        for (facing = 0; facing < facings; facing++)
+        steps[stepCount][0] = command;
+        steps[stepCount][1] = kind;
+        stepCount++;
+    }
+    for (place = 0; place < 8; place++)
+    {
+        for (i = 0; i < stepCount; i++)
         {
-            Sint32 picture = command + facing;
+            const Uint8 (*facings)[2];
+            Sint32       most, picture;
 
+            kind = steps[i][1];
+            if (kind == ANIM_FACING_FIVE_PICTURES)
+                facings = FacingFive, most = 5;
+            else if (kind == ANIM_FACING_THREE_PICTURES)
+                facings = FacingThree, most = 3;
+            else if (kind == ANIM_FACING_EIGHT_PICTURES)
+                facings = FacingEight, most = 8;
+            else if (kind == ANIM_FACING_FRONT_BACK || kind == ANIM_FACING_TWO_PART || kind == ANIM_FACING_FRONT_BACK_SWAPPED)
+                facings = FacingTwo, most = 2;
+            else
+                facings = FacingOne, most = 1;
+            if (place >= most)
+                continue;
+            picture = steps[i][0] + facings[place][0];
             if (picture >= count || metadata->pictures[picture] == NULL || (seen[picture >> 3] >> (picture & 7) & 1))
                 continue;
-            seen[picture >> 3]   |= 1 << (picture & 7);
-            Frames[FramesListed++]  = picture;
+            seen[picture >> 3]        |= 1 << (picture & 7);
+            FrameFacing[FramesListed]  = facings[place][1];
+            Frames[FramesListed++]     = picture;
         }
     }
+}
+
+// The frames of the facing that frame `frame` is of: the first's number; *length takes how many.
+static Sint32 edFacingRun(Sint32 frame, Sint32 *length)
+{
+    Sint32 first = frame;
+    Sint32 last  = frame;
+
+    while (first > 0 && FrameFacing[first - 1] == FrameFacing[frame])
+        first--;
+    while (last + 1 < FramesListed && FrameFacing[last + 1] == FrameFacing[frame])
+        last++;
+    *length = last - first + 1;
+    return first;
+}
+
+// What an animation's number is called on the sprite shown: 0 nothing, 1 the table's name but
+// the sheet may draw something else there, 2 surely (sprite_editor_names.inc).
+static Sint32 edAnimationNamed(Sint32 animation, const char **name)
+{
+    Uint32 set   = SpriteAnimSet[Sprite];
+    Uint32 table = set >= SPRITE_ANIM_OWN ? set - SPRITE_ANIM_OWN + 1 : 0;
+
+    if (set == 0 || (Uint32)animation >= SpriteAnimTables[table].count
+        || SpriteAnimTables[table].names[animation][0] == 0)
+        return 0;
+    *name = SpriteAnimTables[table].names[animation];
+    if (set >= SPRITE_ANIM_OWN || animation <= 4)
+        return 2;
+    if (set == SPRITE_ANIM_PERSON)
+        return 0;
+    if (Sprite == SPRITE_ANIM_LEADER_ROW)
+        return 2;
+    if (animation > SPRITE_ANIM_PARTY_MOST)
+        return 0;
+    return (SpritePartySure[Sprite] >> animation & 1) ? 2 : 1;
+}
+
+// The animation's name after its number: " Walk"; " Look Around?" where the sheet may draw
+// another pose under that number; and for a number whose script another number has too, that
+// number first, " =17 Cast" (the one surely named, else the lowest).
+static char *edPutAnimationName(char *out)
+{
+    const ANIMATION_METADATA *metadata = edMetadata(Sprite);
+    const char               *name     = 0;
+    Sint32                    sure     = edAnimationNamed(Animation, &name);
+    Sint32                    other    = -1;
+    Sint32                    b;
+
+    if (sure != 2)
+    {
+        for (b = 0; b < metadata->animationCount; b++)
+        {
+            const char *otherName;
+
+            if (b == Animation || metadata->animation[b] != metadata->animation[Animation])
+                continue;
+            if (edAnimationNamed(b, &otherName) == 2)
+            {
+                other = b;
+                break;
+            }
+            if (other < 0 && b < Animation)
+                other = b;
+        }
+    }
+    if (other >= 0)
+    {
+        out  = edPutString(out, " =");
+        out  = edPutNumber(out, other);
+        sure = edAnimationNamed(other, &name);
+    }
+    if (sure != 0)
+    {
+        *out++ = ' ';
+        out    = edPutString(out, name);
+        if (sure == 1)
+            *out++ = '?';
+    }
+    return out;
 }
 
 // Writes one tile-map byte of the enlarged layer (VRAM takes halfwords).
@@ -501,6 +621,40 @@ static void edStepAnimation(Sint32 step)
     edLoadFrame();
 }
 
+// The browser's small window: the facing and the frame's place among that facing's ("SE 3/6"),
+// then the picture and the size ("p57 32x32").
+static void edDrawInfo(void)
+{
+    char  *out = Line;
+    Sint32 length, first;
+
+    if (Info == 0)
+        return;
+    mnWindowSpriteRedrawSavedRect(Info);
+    if (FramesListed != 0)
+    {
+        first = edFacingRun(Frame, &length);
+        if (FrameFacing[Frame] != 0)
+        {
+            out    = edPutString(out, FacingNames[FrameFacing[Frame]]);
+            *out++ = ' ';
+        }
+        out    = edPutNumber(out, Frame - first + 1);
+        *out++ = '/';
+        out    = edPutNumber(out, length);
+    }
+    *out = 0;
+    mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Info, 0, 0);
+    out    = edPutString(Line, "p");
+    out    = edPutNumber(out, Picture);
+    *out++ = ' ';
+    out    = edPutNumber(out, Width);
+    *out++ = 'x';
+    out    = edPutNumber(out, Height);
+    *out   = 0;
+    mnTextDrawStringInWindow((Uint8 *)Line, (Sint32)Info, 0, 16);
+}
+
 static void edDrawPanel(const char *second, const char *third)
 {
     const ANIMATION_METADATA *metadata = edMetadata(Sprite);
@@ -524,22 +678,15 @@ static void edDrawPanel(const char *second, const char *third)
             out    = edPutNumber(out, Animation);
             *out++ = '/';
             out    = edPutNumber(out, metadata->animationCount - 1);
+            out    = edPutAnimationName(out);
         }
-        out    = edPutString(out, " fr ");
-        out    = edPutNumber(out, Frame + 1);
-        *out++ = '/';
-        out    = edPutNumber(out, FramesListed);
-        out    = edPutString(out, " p");
-        out    = edPutNumber(out, Picture);
-        *out++ = ' ';
-        out    = edPutNumber(out, Width);
-        *out++ = 'x';
-        out    = edPutNumber(out, Height);
         *out   = 0;
         second = Line;
     }
     mnTextDrawStringInWindow((Uint8 *)second, (Sint32)Panel, 0, 16);
     mnTextDrawStringInWindow((Uint8 *)third, (Sint32)Panel, 0, 32);
+    if (second == Line)
+        edDrawInfo();
 }
 
 // A menu of rows of text in a window over the screen. Returns the row chosen, or -1 for B.
@@ -823,6 +970,10 @@ static void edDraw(void)
 
     for (i = 0; i < size; i++)
         Opened[i] = Work[i];
+    // (The colours go where the browser's small window is.)
+    mnWindowClose(Info, 1);
+    Info = 0;
+    sySynch(1);
     if (Zoom < 4)
         Zoom = 4;
     KeysLast = KeysChord = 0;
@@ -947,6 +1098,8 @@ static void edDraw(void)
     Zoom    = edFitZoom();
     OriginX = OriginY = 0;
     edViewPlace(Zoom, 0, 0);
+    Info = mnWindowCreate(INFO_COLUMN, INFO_ROW, 30 - INFO_COLUMN, 5, WINDOW_FLAG_INSTANT);
+    sySynch(1);
     KeysLast = KeysChord = 0;
 }
 
@@ -982,14 +1135,15 @@ static void edSweep(void)
 static const Uint16 MarkTile[16] = {
     0, 0x0f00, 0x000f, 0, 0, 0x0f0f, 0x0f0f, 0, 0x0f00, 0x0f0f, 0x0f0f, 0x000f, 0x0f0f, 0x0f0f, 0x0f0f, 0x0f0f,
 };
-static const char *const LoadRows[] = {"Load: match colours", "Load: as it is", "Cancel"};
-static const char *const MainRows[] = {"Back to the sprites", "Forget this redraw", "Leave the editor"};
+static const char *const LoadRows[] = {"Load: Match Colours", "Load: As It Is", "Cancel"};
+static const char *const MainRows[] = {"Back to the Sprites", "Forget This Redraw", "Leave the Editor"};
 
-static const char *const Help[4] = {
+static const char *const Help[5] = {
     "Left,right sprite  Up,down",
     "L,R frame   A draw this one",
     "B take   SELECT load taken",
-    "R+left,right x10  START menu",
+    "R+left,right: ten sprites",
+    "R+up,down: facing START menu",
 };
 
 Sint32 scInit(void)
@@ -1039,6 +1193,7 @@ Sint32 scInit(void)
     REG_WINOUT  = WINOUT_WIN01_ALL & ~WINOUT_WIN01_BG2;
     REG_BLDCNT  = 0;
     Panel       = mnWindowCreate(0, 0, 30, PANEL_ROWS, WINDOW_FLAG_INSTANT);
+    Info        = mnWindowCreate(INFO_COLUMN, INFO_ROW, 30 - INFO_COLUMN, 5, WINDOW_FLAG_INSTANT);
     sySynch(1);
     mnTextDrawStringInWindow((Uint8 *)"Checking the frames kept...", (Sint32)Panel, 0, 16);
     sySynch(1);
@@ -1054,7 +1209,7 @@ Sint32 scInit(void)
     {
         Uint32 keys, push, lift;
 
-        edDrawPanel(0, Notice != 0 ? Notice : Help[(tick >> 7) & 3]);
+        edDrawPanel(0, Notice != 0 ? Notice : Help[(tick >> 7) % 5]);
         do
         {
             sySynch(1);
@@ -1146,6 +1301,22 @@ Sint32 scInit(void)
                 edStepSprite((keys & KEY_R) ? -10 : -1);
             else if (keys & KEY_RIGHT)
                 edStepSprite((keys & KEY_R) ? 10 : 1);
+            else if ((keys & (KEY_UP | KEY_DOWN)) && (keys & KEY_R))
+            {
+                // The facing before or the next: the same step of it, where it has one.
+                Sint32 length, first, at;
+
+                if (FramesListed != 0)
+                {
+                    first = edFacingRun(Frame, &length);
+                    at    = Frame - first;
+                    Frame = (keys & KEY_DOWN) ? (first + length) % FramesListed
+                                              : (first + FramesListed - 1) % FramesListed;
+                    first = edFacingRun(Frame, &length);
+                    Frame = first + (at < length ? at : length - 1);
+                    edLoadFrame();
+                }
+            }
             else if (keys & KEY_UP)
                 edStepAnimation(-1);
             else if (keys & KEY_DOWN)
@@ -1154,6 +1325,7 @@ Sint32 scInit(void)
     }
 
     mnWindowClose(Panel, 1);
+    mnWindowClose(Info, 1);
     sySynch(1);
     REG_DISPCNT = shown & ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON);
     REG_BG1CNT  = bg1;

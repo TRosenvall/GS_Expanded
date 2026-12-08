@@ -6,6 +6,22 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 173 (2026-12-08)
+
+- Editor build, sprite editor: the browser names the animation (`an 2/40 Walk`). The names are
+  the game's own for the leaders' sheets; on the other six of the party a pose that is not surely
+  the leader's carries a question mark, and a number that plays another's frames says so
+  (`=17 Cast`). Townspeople have names for standing, walking, nodding and shaking the head;
+  sprites that number their animations their own way show none.
+- Editor build, sprite editor: L/R go through one facing's frames and then the next facing's,
+  and a small window shows the facing and the place within it (`SE 3/6`). R held with Up/Down
+  goes to the next facing at the same step.
+- Menu rows that are labels are in title case: Extras' `Editor Save: What It Holds`, `Sprite
+  Editor` and `Consolidate Saves Into One`, the sprite editor's and the consolidation's menus,
+  and the Code menu's `Show This File's Code` and `Enter a Code`.
+- Editor build, consolidation: a box before the file list says the list is headed Copy and
+  nothing is copied; with no file kept the last box says every file is deleted.
+
 ## Playtest 172 (2026-12-08)
 
 - **Editor build: a sprite editor.** Title, Extras, `Sprite editor`. Left/Right choose the
