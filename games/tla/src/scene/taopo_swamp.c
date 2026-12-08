@@ -274,7 +274,11 @@ enum
     CUE_EAST_PILLAR_GUST = CUE_FIRST_GUST + 2,
     CUE_WEST_PILLAR_GUST = CUE_FIRST_GUST + 8,
     // Raised while the vent beside the covered one blows on Flower's ledge.
-    CUE_FLOWER_IN_GUST   = 100
+    CUE_FLOWER_IN_GUST   = 100,
+#if GS_EXPANDED
+    // Raised once the leader has jumped down off Flower's ledge (scTaopoSwampFallFromFlowerLedge).
+    CUE_OFF_FLOWER_LEDGE = 101
+#endif
 };
 
 // The vents room's vents beside the two its pillars can cover, as places in TaopoSwampVentsVents:
@@ -1278,10 +1282,34 @@ void scTaopoSwampDripAtRandom(void)
 
 // The vents room's cycle of VENT_CYCLE_TICKS: two sets of vents blow in turn, and while the second
 // blows with the east pillar over its vent, Flower is blown off its ledge.
+#if GS_EXPANDED
+// Flower's ledge, metatile (25, 20), is a ledge to jump down like any other, and once Flower is
+// off it nothing stands in the way: in The Lost Age the leader then lands on the cliff face below,
+// out of sight, with no way down (seen in the retail game too). Here that jump falls to the room
+// below as the gusts' ledges do, by the exit beside Flower's place there.
+void scTaopoSwampFallFromFlowerLedge(void)
+{
+    scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
+    fdScriptPlaySound(SE_FALL);
+    fdScriptSetFlag(FLAG_ARRIVE_FALLING);
+    scFieldScriptSetExitRequest(TAOPO_SWAMP_VENTS_TO_TAOPO_SWAMP_FLOWER_SOUTHEAST);
+}
+#endif
+
 void scTaopoSwampCycleVentsRoomVents(void)
 {
     Sint32 timer = scVentGetCounter();
 
+#if GS_EXPANDED
+    {
+        // Past where the leader stands to push at the ledge (z 328): the jump lands 16 pixels on.
+        ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+
+        if (FIELD_METATILE(leader->x.fixed) == 25 && leader->z.fixed >= toFIXED(340)
+            && FieldStateWork->raisedCue == 0)
+            FieldStateWork->raisedCue = CUE_OFF_FLOWER_LEDGE;
+    }
+#endif
     switch (timer)
     {
         case 0:
@@ -2587,6 +2615,10 @@ CUE TaopoSwampVentsCues[] = {
     {CUE_RAISED,
      CUE_FLOWER_IN_GUST, FLAG_TAOPO_SWAMP_FLOWER_OFF_LEDGE,
      SCRIPT_REF(scTaopoSwampBlowFlowerOffLedge)},
+#if GS_EXPANDED
+    {CUE_RAISED, CUE_OFF_FLOWER_LEDGE, CONDITION_ALWAYS,
+     SCRIPT_REF(scTaopoSwampFallFromFlowerLedge)},
+#endif
     {CUE_TABLE_END},
 };
 

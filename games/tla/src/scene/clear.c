@@ -1059,6 +1059,38 @@ top:
             gmReloadedBook2Begin();
             scDebugMakeBook2Party();
             fdScriptSetDestination(SCENE_DAILA, 1);
+            // A test start patched into the ROM (Book1TestStart) takes a Book 2 Debug file to its
+            // scene instead, as Felix's four before the reunion, with the test's flags and place.
+            if (Book1TestStart[0] != BOOK1_TEST_START_NONE)
+            {
+                Sint32 i;
+
+                for (i = ISAAC; i <= MIA; i++)
+                    gmPartyRemoveMember(i);
+                syGameFlagClear(FLAG_REUNION);
+                for (i = 0; i < BOOK1_TEST_FLAG_COUNT; i++)
+                {
+                    if (Book1TestFlags[i] != 0)
+                        syGameFlagSet(Book1TestFlags[i] & 0xfff);
+                }
+                if (!(Book1TestStart[1] & 0x8000))
+                    syGameFlagSet(FLAG_NO_ENCOUNTERS);
+                fdScriptSetDestination(Book1TestStart[0], Book1TestStart[1] & 0x0fff);
+                if (Book1TestStart[4] != 0 || Book1TestStart[5] != 0)
+                {
+                    MainRoutineStateWork.x     = toFIXED(Book1TestStart[4]);
+                    MainRoutineStateWork.y     = 0;
+                    MainRoutineStateWork.z     = toFIXED(Book1TestStart[5]);
+                    MainRoutineStateWork.layer = 0;
+                    fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
+                    // What a fresh arrival resets and a kept place does not (fdModeRun).
+                    MainRoutineStateWork.hazardLimit  = 16; // HAZARD_LIMIT_DEFAULT
+                    MainRoutineStateWork.hazardMode   = HAZARD_COUNT_ON_METATILES;
+                    MainRoutineStateWork.hazardDamage = 1;
+                    MainRoutineStateWork.haltedActor  = -1;
+                    MainRoutineStateWork.cloaked      = 0;
+                }
+            }
         }
         MainRoutineStateWork.debugFile = 1;
         goto finish;

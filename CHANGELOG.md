@@ -6,6 +6,18 @@ in Extras, under "Golden Sun: Expanded". There has been no public release yet.
 Playtests before 39 were not recorded one by one. Their work is summed up under
 [Foundation](#foundation-playtests-1-to-38). Faults still open are in [docs/book1/GAPS.md](docs/book1/GAPS.md).
 
+## Playtest 167 (2026-12-07)
+
+- Fixed, Book 2 (reported by Neo): the Spirit Gloves (Shaman Village's chest) no longer carry
+  the first playtests' debug stats; the row is the retail one in every build, and Sol Sanctum's
+  chest holds its Herb again. Boosted stats come only from the Playtest pack's relic.
+- Book 2, Taopo Swamp (reported by Neo): jumping off Flower's ledge once Flower is gone now
+  falls to the room below beside Flower, where The Lost Age itself left the leader hidden on the
+  cliff face with no map change.
+- Debug file: a test start patched into the ROM now also starts a Book 2 Debug file (Felix's
+  four) at a chosen scene.
+- Open: "Trial Road is broken" (Neo) was not reproduced; details and a save are wanted.
+
 ## Playtest 166 (2026-12-07)
 
 - The larger save chip works on the user's emulator (Delta kept the second bank across closing).

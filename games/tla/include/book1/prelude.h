@@ -543,13 +543,9 @@ Sint32 scInit(void)
 }
 #define scInit scB1SceneInit
 
-// The playtest chest (book1/playtest.h): what Sol Sanctum's Herb chest holds.
-#include "book1/playtest.h"
-#if GS_PLAYTEST
-#define BOOK1_SOL_SANCTUM_HERB_CHEST ITEM_SPIRIT_GLOVES_UNUSED
-#else
+// Sol Sanctum's Herb chest. It held the playtest gloves once, on the row of Book 2's own Spirit
+// Gloves (Shaman Village's chest); the Playtest pack's relic does that work now.
 #define BOOK1_SOL_SANCTUM_HERB_CHEST ITEM_HERB
-#endif
 
 // Stand-ins for what Book 1 does not have yet (docs/book1/GAPS.md).
 // The Broken Seal's mark for a battle a script starts, a battle type The Lost Age has no name for:
